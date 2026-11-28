@@ -279,6 +279,8 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         const from = point(entry.object, entry.cue.anchor)!
         const angle = Number.parseFloat((entry.guide.firstElementChild as HTMLElement).style.getPropertyValue('--cue-angle')) || 0
         // Live percentages/counts must remain readable through every input frame.
+        // First mount keeps entranceDelay = 0 so interactive affordance appears immediately on mobile;
+        // only step handovers with an active retiring placard defer briefly for crossfade clarity.
         occupied.push(entry.placard.update({ text, detail: helpText, kind: entry.cue.kind, angle, from, view: rect, occupied, font, locale, fontVersion,
           motion: motion && feedback?.dataset.progress !== 'true', now, entranceDelay: retiring.size ? 120 : 0 }, camera))
       }

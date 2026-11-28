@@ -1341,4 +1341,74 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     motion.mockRestore();
     clock.mockRestore();
   });
+
+  it('mounts meandering sloped riverbanks and shoreline pebbles on non-coastal river scenes, keeps castShadow off, and disposes cleanly', async () => {
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
+    const nightScene = new THREE.Scene();
+    const dayScene = new THREE.Scene();
+    const coastScene = new THREE.Scene();
+    const nightWorld = createCozyEnvironment(nightScene, { id: 'floating-lantern-loy-krathong', loadSky: async () => new THREE.DataTexture() })!;
+    const dayWorld = createCozyEnvironment(dayScene, { id: 'slavic-wreath', loadSky: async () => new THREE.DataTexture() })!;
+    const coastWorld = createCozyEnvironment(coastScene, { id: 'udo-undama', loadSky: async () => new THREE.DataTexture() })!;
+    try {
+      await Promise.all([nightWorld.ready, dayWorld.ready, coastWorld.ready]);
+      nightWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+      dayWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+
+      for (const [label, scene] of [['night', nightScene], ['day', dayScene]] as const) {
+        const left = scene.getObjectByName('river-bank-left') as THREE.Mesh;
+        const right = scene.getObjectByName('river-bank-right') as THREE.Mesh;
+        const pebbles = scene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+        expect(left, label).toBeInstanceOf(THREE.Mesh);
+        expect(right, label).toBeInstanceOf(THREE.Mesh);
+        expect(pebbles, label).toBeInstanceOf(THREE.Mesh);
+        expect(left.position.x, label).toBe(-5);
+        expect(right.position.x, label).toBe(5);
+        expect(left.castShadow, label).toBe(false);
+        expect(right.castShadow, label).toBe(false);
+        expect(pebbles.castShadow, label).toBe(false);
+        expect(pebbles.receiveShadow, label).toBe(true);
+      }
+
+      // Daylight river banks swap smoothly with Komorebi meadow ground and backdrop stone across tones.
+      const dayLeft = dayScene.getObjectByName('river-bank-left') as THREE.Mesh;
+      const dayPebbles = dayScene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+      expect((dayLeft.material as THREE.Material).name).toBe('Komorebi meadow ground');
+      expect((dayPebbles.material as THREE.Material).name).toBe('Komorebi backdrop stone');
+
+      dayWorld.setGrassMethod('original');
+      expect(dayLeft.material).toBeInstanceOf(THREE.MeshStandardMaterial);
+      dayWorld.setGrassMethod('komorebi');
+      expect((dayLeft.material as THREE.Material).name).toBe('Komorebi meadow ground');
+
+      const origPebbleColors = Array.from(dayPebbles.geometry.getAttribute('color').array);
+      dayWorld.setTone('tiny-delivery');
+      dayWorld.setTone('original');
+      dayWorld.setTone('komorebi');
+      expect(Array.from(dayPebbles.geometry.getAttribute('color').array)).toEqual(origPebbleColors);
+
+      // Coastal udo-undama omits riverbanks and shoreline pebbles.
+      expect(coastScene.getObjectByName('river-bank-left')).toBeUndefined();
+      expect(coastScene.getObjectByName('river-bank-right')).toBeUndefined();
+      expect(coastScene.getObjectByName('river-shoreline-pebbles')).toBeUndefined();
+
+      const nightLeft = nightScene.getObjectByName('river-bank-left') as THREE.Mesh;
+      const nightRight = nightScene.getObjectByName('river-bank-right') as THREE.Mesh;
+      const nightPebbles = nightScene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+      const disposals = [
+        vi.spyOn(nightLeft.geometry, 'dispose'),
+        vi.spyOn(nightRight.geometry, 'dispose'),
+        vi.spyOn(nightPebbles.geometry, 'dispose'),
+        vi.spyOn(nightPebbles.material as THREE.Material, 'dispose'),
+      ];
+      nightWorld.dispose();
+      nightWorld.dispose();
+      disposals.forEach(spy => expect(spy).toHaveBeenCalledOnce());
+      expect(nightScene.getObjectByName('river-bank-left')).toBeUndefined();
+    } finally {
+      nightWorld.dispose();
+      dayWorld.dispose();
+      coastWorld.dispose();
+    }
+  });
 });

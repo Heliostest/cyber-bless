@@ -8,6 +8,10 @@ import { applyCueGlass, type CueBackdrop } from './cue-backdrop'
 
 /** Reserved for annotations: the main camera never includes this layer. */
 export const CUE_LAYER = 31
+/** Screen-space standoff before the prop anchor so leaders never poke faces or engraved glyphs. */
+export const CUE_LEADER_STANDOFF_PX = 16
+const CUE_LEADER_MIN_SPAN_PX = 20
+const CUE_LEADER_HIDE_SPAN_PX = 18
 export type CuePoint = { x: number; y: number; z: number }
 export type CueBox = { x: number; y: number; width: number; height: number }
 
@@ -39,12 +43,22 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
   // its geometry nor invalidate Three's shared Sprite quad used by other scenes.
   board.geometry = board.geometry.clone()
   board.name = 'interaction-cue-placard'; board.layers.set(CUE_LAYER); board.renderOrder = 1001
-  const geometry = new LineGeometry().setPositions([0, 0, 0, 0, 0, 0])
-  // Native WebGL lines stay one physical pixel wide. Use a screen-space stroke
-  // so the connector stays readable on high-density mobile displays too.
-  const lineOpacity = .8
-  const lineMaterial = new LineMaterial({ color: 0x527b68, linewidth: 2.5, worldUnits: false, transparent: true, opacity: lineOpacity,
+  const geometry = new LineGeometry()
+    .setPositions([0, 0, 0, 0, 0, 0])
+    // Warm champagne-gold near the placard fading toward soft translucent amber near the prop.
+    .setColors([1.06, 1.04, 0.98, 0.90, 0.78, 0.58])
+  // Native WebGL lines stay one physical pixel wide. Use a delicate warm parchment-gold
+  // screen-space stroke that stays crisp without stabbing into the hero prop on mobile.
+  const lineOpacity = .72
+  const lineMaterial = new LineMaterial({ color: 0xd8b878, linewidth: 1.3, vertexColors: true, worldUnits: false, transparent: true, opacity: lineOpacity,
     depthTest: false, depthWrite: false, toneMapped: false, fog: false })
+  lineMaterial.customProgramCacheKey = () => 'cue-parchment-gold-leader-v1'
+  lineMaterial.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'gl_FragColor = vec4( diffuseColor.rgb, alpha );',
+      'float cueTipFade = mix(1.0, 0.24, smoothstep(0.15, 1.0, clamp(vUv.y * 0.5 + 0.5, 0.0, 1.0)));\n\tgl_FragColor = vec4( diffuseColor.rgb, alpha * cueTipFade );',
+    )
+  }
   const leader = new Line2(geometry, lineMaterial)
   leader.name = 'interaction-cue-leader'; leader.layers.set(CUE_LAYER); leader.renderOrder = 1000
   board.frustumCulled = leader.frustumCulled = false
@@ -53,6 +67,7 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
   let key = '', contentKey = '', width = 0, height = 0, previous: CueBox | undefined
   let transition: ReturnType<typeof animate> | undefined, started = 0
   const reveal = { value: 1, fade: 1, leader: 1, point: 1, lift: 0 }
+  let leaderSpanScale = 1
   let departing = false, layoutFrom: CueBox | undefined
   let pose: { box: CueBox; from: CuePoint; view: { width: number; height: number }; camera: THREE.Camera } | undefined
   let retiring: { sprite: THREE.Sprite; origin: THREE.Vector3; opacity: number } | undefined
@@ -75,8 +90,9 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
         else { transition.cancel(); transition = undefined; reveal.value = reveal.fade = reveal.leader = reveal.point = 0; reveal.lift = -3; releaseRetiring() }
       }
     }
-    material.opacity = reveal.value * reveal.fade; lineMaterial.opacity = lineOpacity * Math.min(1, reveal.leader * 5)
-    leader.visible = reveal.leader > .001
+    material.opacity = reveal.value * reveal.fade
+    lineMaterial.opacity = lineOpacity * leaderSpanScale * Math.min(1, reveal.leader * 4)
+    leader.visible = reveal.leader > .001 && leaderSpanScale > .001
   }
   const at = new THREE.Vector3(), across = new THREE.Vector3(), above = new THREE.Vector3()
   function world(x: number, y: number, z: number, view: { width: number; height: number }, camera: THREE.Camera, out: THREE.Vector3) {
@@ -94,8 +110,25 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
     }
     const edgeX = Math.max(box.x + 8, Math.min(box.x + box.width - 8, from.x))
     const edgeY = Math.max(y + 6, Math.min(y + box.height - 6, from.y))
+    const dx = from.x - edgeX, dy = from.y - edgeY
+    const span = Math.hypot(dx, dy)
     world(edgeX, edgeY, from.z, view, camera, at)
-    world(from.x, from.y, from.z, view, camera, across).lerp(at, 1 - reveal.leader)
+    if (span <= CUE_LEADER_HIDE_SPAN_PX) {
+      leaderSpanScale = 0
+      across.copy(at)
+    } else {
+      leaderSpanScale = span >= CUE_LEADER_MIN_SPAN_PX
+        ? 1
+        : (span - CUE_LEADER_HIDE_SPAN_PX) / (CUE_LEADER_MIN_SPAN_PX - CUE_LEADER_HIDE_SPAN_PX)
+      const standoff = span >= CUE_LEADER_MIN_SPAN_PX
+        ? CUE_LEADER_STANDOFF_PX
+        : Math.min(CUE_LEADER_STANDOFF_PX, Math.max(0, span - 2))
+      const targetX = from.x - (dx / span) * standoff
+      const targetY = from.y - (dy / span) * standoff
+      world(targetX, targetY, from.z, view, camera, across).lerp(at, 1 - reveal.leader)
+    }
+    lineMaterial.opacity = lineOpacity * leaderSpanScale * Math.min(1, reveal.leader * 4)
+    leader.visible = reveal.leader > .001 && leaderSpanScale > .001
     const start = geometry.getAttribute('instanceStart') as THREE.InterleavedBufferAttribute
     const end = geometry.getAttribute('instanceEnd') as THREE.InterleavedBufferAttribute
     start.setXYZ(0, at.x, at.y, at.z); end.setXYZ(0, across.x, across.y, across.z); start.needsUpdate = true
@@ -113,8 +146,8 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
     },
     resume(now = performance.now()) {
       sample(now, true); transition?.cancel(); departing = false; started = now
-      transition = animate(reveal, { value: { to: 1, duration: 260 }, fade: { to: 1, duration: 260 }, leader: { to: 1, duration: 220 },
-        point: { to: 1, delay: 70, duration: 150 }, lift: { to: 0, duration: 260 }, ease: 'outQuint', autoplay: false })
+      transition = animate(reveal, { value: { to: 1, duration: 230 }, fade: { to: 1, duration: 230 }, leader: { to: 1, duration: 210 },
+        point: { to: 1, delay: 60, duration: 140 }, lift: { to: 0, duration: 230 }, ease: 'outCubic', autoplay: false })
     },
     advance(now: number, from: CuePoint) { sample(now, true); if (pose) { pose.from = { ...from }; draw(pose) } },
     settle,
@@ -141,12 +174,13 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
           } else map?.dispose()
           map = undefined
           if (motion) {
-            started = now; departing = false; reveal.fade = 1; layoutFrom = initial ? undefined : pose?.box
             const delay = initial ? entranceDelay : 0
-            transition = animate(reveal, { value: { from: 0, to: 1, delay, duration: 260 },
-              leader: { from: initial ? 0 : reveal.leader, to: 1, delay: initial ? delay + 90 : 0, duration: 280 },
-              point: { from: initial ? 0 : reveal.point, to: 1, delay: initial ? delay + 300 : 0, duration: 150 },
-              lift: { from: initial ? 7 : reveal.lift, to: 0, delay, duration: 260 }, ease: 'outQuint', autoplay: false })
+            started = now + delay; departing = false; reveal.fade = 1; layoutFrom = initial ? undefined : pose?.box
+            // Crisp warm fade-in (~230ms) keeps mobile affordance immediate without a blank delay.
+            transition = animate(reveal, { value: { from: 0, to: 1, duration: 230 },
+              leader: { from: initial ? 0 : reveal.leader, to: 1, delay: initial ? 70 : 0, duration: 240 },
+              point: { from: initial ? 0 : reveal.point, to: 1, delay: initial ? 210 : 0, duration: 150 },
+              lift: { from: initial ? 5 : reveal.lift, to: 0, duration: 230 }, ease: 'outCubic', autoplay: false })
           } else settle()
           contentKey = nextContent
         }
@@ -170,14 +204,14 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
           ink.setTransform(ratio, 0, 0, ratio, 0, 0)
           ink.clearRect(0, 0, width, height)
           const surface = ink.createLinearGradient(0, 4, 0, height - 4)
-          surface.addColorStop(0, '#f8fffd26'); surface.addColorStop(.5, '#effaf314'); surface.addColorStop(1, '#edf7ef0d')
-          ink.shadowColor = '#163e351a'; ink.shadowBlur = 6; ink.shadowOffsetY = 2
+          surface.addColorStop(0, '#fffaf029'); surface.addColorStop(.5, '#fbf3e41a'); surface.addColorStop(1, '#f4e7d210')
+          ink.shadowColor = '#3a291a1c'; ink.shadowBlur = 6; ink.shadowOffsetY = 2
           ink.beginPath(); ink.roundRect(4, 4, width - 8, height - 8, 14)
           ink.fillStyle = surface; ink.fill(); ink.shadowColor = 'transparent'
           const edge = ink.createLinearGradient(0, 4, width * .25, height - 4)
-          edge.addColorStop(0, '#ffffff99'); edge.addColorStop(.45, '#f5fff24d'); edge.addColorStop(1, '#527d6b24')
+          edge.addColorStop(0, '#fff5e499'); edge.addColorStop(.45, '#f6e8cf52'); edge.addColorStop(1, '#b5905638')
           ink.lineWidth = .75; ink.strokeStyle = edge; ink.stroke()
-          ink.save(); ink.translate(28, mainCenter); ink.strokeStyle = '#1d5148'; ink.lineWidth = 1.5
+          ink.save(); ink.translate(28, mainCenter); ink.strokeStyle = '#6b4f35'; ink.lineWidth = 1.5
           ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.beginPath()
           if (kind === 'drag') {
             ink.rotate(heading * Math.PI / 180); ink.moveTo(-8, 0); ink.lineTo(8, 0); ink.moveTo(3, -5); ink.lineTo(8, 0); ink.lineTo(3, 5)
@@ -195,9 +229,9 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
             const ascent = metrics.actualBoundingBoxAscent, descent = metrics.actualBoundingBoxDescent
             ink.fillText(line, x, center + (Number.isFinite(ascent + descent) ? (ascent - descent) / 2 : size * .3))
           }
-          ink.textBaseline = 'alphabetic'; ink.fillStyle = '#102d29'; ink.font = `500 ${size}px ${font}`
+          ink.textBaseline = 'alphabetic'; ink.fillStyle = '#281e15'; ink.font = `500 ${size}px ${font}`
           lines.forEach((line, i) => centeredText(line, 48, mainCenter + (i - (lines.length - 1) / 2) * lineHeight))
-          ink.fillStyle = '#3e625c'; ink.font = `400 11px ${font}`
+          ink.fillStyle = '#5c4a3a'; ink.font = `400 11px ${font}`
           details.forEach((line, i) => centeredText(line, 16, 14 + mainHeight + 8 + (i + .5) * 16))
         }
         map?.dispose()

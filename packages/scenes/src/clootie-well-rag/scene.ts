@@ -149,9 +149,9 @@ function softShadowTexture() {
   return texture
 }
 
-function tube(points: number[][], radius: number, material: THREE.Material, segments = 30) {
+function tube(points: number[][], radius: number, material: THREE.Material, segments = 32) {
   const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, 'centripetal')
-  const geometry = new THREE.TubeGeometry(curve, segments, radius, 9, false)
+  const geometry = new THREE.TubeGeometry(curve, segments, radius, 14, false)
   applyOldTreeBarkShading(geometry)
   const mesh = new THREE.Mesh(geometry, material)
   mesh.castShadow = mesh.receiveShadow = true
@@ -200,6 +200,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3.2, bottom: -1, near: 0.1, far: 12 })
   lights.key.shadow.bias = -0.0008
   lights.key.shadow.normalBias = 0.025
+  lights.key.shadow.radius = 4.8
 
   const world = new THREE.Group()
   world.name = 'clootie-well-and-tree'
@@ -207,9 +208,9 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   const { bark, barkHighlight } = createOldTreeBarkMaterials()
   const canopyMats = createCanopyMaterials()
   const mossMat = createMossMaterial()
-  const stoneColors = [0xc8bfaa, 0xd9cdb6, 0xbabba6, 0xc6c4b2].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 1 }))
+  const stoneColors = [0xdcd3c4, 0xe8dfd0, 0xd1cabd, 0xdad5c8].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 }))
 
-  stoneColors.forEach(material => applyCraftSurface(material, { kind: 'stone', strength: .45 }))
+  stoneColors.forEach(material => applyCraftSurface(material, { kind: 'stone', strength: .32 }))
 
   // A low, open stone well grounded onto the garden sand surface. Separate beveled wedges
   // preserve the dark opening and visible water surface instead of closing it with a cap.
@@ -227,7 +228,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     shape.lineTo(Math.cos(angle + half) * inner, Math.sin(angle + half) * inner)
     shape.absarc(0, 0, inner, angle + half, angle - half, true)
     shape.closePath()
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.165, bevelEnabled: true, bevelThickness: 0.021, bevelSize: 0.02, bevelSegments: 3, curveSegments: 8, steps: 1 })
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.165, bevelEnabled: true, bevelThickness: 0.021, bevelSize: 0.02, bevelSegments: 4, curveSegments: 14, steps: 1 })
     const stone = new THREE.Mesh(geo, stoneColors[(i + row) % stoneColors.length])
     stone.rotation.x = -Math.PI / 2
     stone.position.y = 0.032 + row * 0.19
@@ -240,13 +241,13 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     radialSegments: 16,
     angularSegments: 48,
     deformMode: 'cpu',
-    color: 0x6db5ab,
-    edgeColor: 0xd8f4ea,
-    deepColor: 0x26544e,
-    foamColor: 0xebf8f1,
+    color: 0x82ccc2,
+    edgeColor: 0xe2f9f2,
+    deepColor: 0x45807a,
+    foamColor: 0xf4fcf8,
     foamStrength: 0.11,
     opacity: 0.84,
-    roughness: 0.11,
+    roughness: 0.14,
     meniscusHeight: 0.014,
     maxAmplitude: 0.022,
     seed: 3109,
@@ -263,7 +264,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   water.name = 'clootie-water-target'
   water.position.y = 0.335
   well.add(water)
-  const wellDark = new THREE.Mesh(new THREE.CylinderGeometry(0.348, 0.348, 0.09, 40), new THREE.MeshStandardMaterial({ color: 0x526e64, roughness: 1 }))
+  const wellDark = new THREE.Mesh(new THREE.CylinderGeometry(0.348, 0.348, 0.09, 44), new THREE.MeshStandardMaterial({ color: 0x6b8c84, roughness: 0.94 }))
   wellDark.position.y = 0.245
   well.add(wellDark)
   let dipRippleStage = 0
@@ -271,7 +272,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   let ambientRippleIndex = 0
   let dragWellRippleCooldown = 0
   for (let i = 0; i < 5; i++) {
-    const pebble = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), stoneColors[i % 4])
+    const pebble = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), stoneColors[i % 4])
     pebble.scale.set(0.08 + (i % 2) * 0.025, 0.028, 0.055)
     pebble.position.set(-1.02 + i * 0.21, GROUND_Y + 0.018, 0.65 + Math.sin(i) * 0.06)
     pebble.castShadow = pebble.receiveShadow = true
@@ -291,7 +292,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       return flare + body * crownTaper
     },
     bark,
-    { tubularSegments: 36, radialSegments: 12, rootFlute: 1, minY: GROUND_Y - 0.004, seed: 3 },
+    { tubularSegments: 36, radialSegments: 16, rootFlute: 1, minY: GROUND_Y - 0.004, seed: 3 },
   ))
   // Grounded flaring roots tapering naturally into the earth (no chopped tube ends).
   const rootSpecs: readonly {
@@ -311,7 +312,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       root.pts,
       (t) => THREE.MathUtils.lerp(root.r0, root.r1, Math.pow(t, 0.88)),
       bark,
-      { tubularSegments: 16, radialSegments: 9, minY: GROUND_Y - 0.004, seed: root.seed },
+      { tubularSegments: 16, radialSegments: 12, minY: GROUND_Y - 0.004, seed: root.seed },
     ))
   }
   const branchPts: [number, number, number][] = [[0.77, 1.31, -0.1], [0.52, 1.4, -0.015], [0.24, 1.465, 0.03], [0.04, 1.455, 0.065]]
@@ -321,13 +322,13 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     [[0.82, 1.72, -0.14], [0.98, 1.92, -0.13], [1.10, 2.12, -0.15], [1.18, 2.26, -0.18]],
     (t) => THREE.MathUtils.lerp(0.064, 0.020, Math.pow(t, 0.9)),
     bark,
-    { tubularSegments: 20, radialSegments: 9, seed: 51 },
+    { tubularSegments: 20, radialSegments: 12, seed: 51 },
   ))
   tree.add(taperedTube(
     [[0.82, 1.84, -0.15], [0.60, 2.04, -0.20], [0.41, 2.19, -0.22], [0.28, 2.28, -0.22]],
     (t) => THREE.MathUtils.lerp(0.062, 0.020, Math.pow(t, 0.9)),
     bark,
-    { tubularSegments: 20, radialSegments: 9, seed: 59 },
+    { tubularSegments: 20, radialSegments: 12, seed: 59 },
   ))
   // Six short supporting twigs at the crown join so wood structure visibly cradles the leaf masses.
   const crownTwigs: readonly {
@@ -348,7 +349,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       twig.pts,
       (t) => THREE.MathUtils.lerp(twig.r0, twig.r1, t),
       bark,
-      { tubularSegments: 12, radialSegments: 7, seed: twig.seed },
+      { tubularSegments: 12, radialSegments: 10, seed: twig.seed },
     ))
   }
   // Sparse bark ridges and a rounded knot mark the tree's age gently (seated flush along the curved trunk).
@@ -356,9 +357,9 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     [[0.755, 0.46, 0.004], [0.825, 0.78, 0.012], [0.835, 1.07, -0.002]],
     (t) => THREE.MathUtils.lerp(0.0075, 0.0042, t),
     barkHighlight,
-    { tubularSegments: 16, radialSegments: 7, seed: 101 },
+    { tubularSegments: 16, radialSegments: 10, seed: 101 },
   ))
-  const treeKnotGeo = new THREE.TorusGeometry(0.043, 0.0095, 7, 20)
+  const treeKnotGeo = new THREE.TorusGeometry(0.043, 0.0095, 12, 36)
   applyOldTreeBarkShading(treeKnotGeo)
   const treeKnot = new THREE.Mesh(treeKnotGeo, barkHighlight)
   treeKnot.position.set(0.84, 0.89, 0.012)
@@ -446,8 +447,8 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     world.add(moss)
   }
 
-  const guideMat = new THREE.MeshBasicMaterial({ color: 0xe5c985, transparent: true, opacity: 0.84 })
-  const branchGuide = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.007, 6, 32), guideMat)
+  const guideMat = new THREE.MeshBasicMaterial({ color: 0xf4dc98, transparent: true, opacity: 0.84 })
+  const branchGuide = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.007, 12, 48), guideMat)
   branchGuide.position.copy(TIED)
   branchGuide.name = 'clootie-low-branch-guide'
   world.add(branchGuide)
@@ -492,7 +493,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   })
   const knot = new THREE.Group()
   knot.name = 'clootie-cotton-knot'
-  const wrapGeo = new THREE.TorusGeometry(0.053, 0.013, 10, 28)
+  const wrapGeo = new THREE.TorusGeometry(0.053, 0.013, 14, 44)
   const wrapBand = new THREE.Mesh(wrapGeo, cotton)
   wrapBand.name = 'clootie-branch-wrap'
   // Encircle the low overhanging branch centerline (z ≈ 0.051 at x = 0.12) snugly.
@@ -500,7 +501,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   wrapBand.rotation.y = Math.PI / 2 - 0.17
   wrapBand.scale.set(1.05, 1.05, 1.0)
   knot.add(wrapBand)
-  const knotGeo = new THREE.TorusGeometry(0.043, 0.015, 7, 24)
+  const knotGeo = new THREE.TorusGeometry(0.043, 0.015, 14, 36)
   for (const side of [-1, 1]) {
     const loop = new THREE.Mesh(knotGeo, cotton)
     loop.position.set(side * 0.027, -0.020, -0.013)
@@ -511,7 +512,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   rag.add(knot)
 
   const shadowMap = softShadowTexture()
-  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowMap, color: 0x536349, transparent: true, opacity: 0.27, depthWrite: false })
+  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowMap, color: 0x7a6a72, transparent: true, opacity: 0.18, depthWrite: false })
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.55), shadowMat)
   shadow.name = 'clootie-contact-shadow'
   shadow.rotation.x = -Math.PI / 2

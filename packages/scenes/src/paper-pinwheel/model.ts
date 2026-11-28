@@ -118,8 +118,8 @@ function buildCurvedPaperVane(): THREE.BufferGeometry {
         const pinSeatAo = Math.exp(-w * 7.5) * smoothstep(0.62, 1.0, u)
         const crest = Math.sin(Math.PI * w) * Math.sin(Math.PI * u) * 0.03
         const shade = isFront
-          ? THREE.MathUtils.clamp(0.99 - pocket * 0.14 - pinSeatAo * 0.08 + crest, 0.76, 1.03)
-          : THREE.MathUtils.clamp(0.93 - pocket * 0.16 - pinSeatAo * 0.06, 0.72, 0.98)
+          ? THREE.MathUtils.clamp(0.99 - pocket * 0.09 - pinSeatAo * 0.06 + crest, 0.82, 1.03)
+          : THREE.MathUtils.clamp(0.94 - pocket * 0.10 - pinSeatAo * 0.05, 0.78, 0.99)
         pushVertex(pts[k]!, su, sv, shade, shade * 0.995, shade * 0.988)
       }
     }
@@ -253,7 +253,7 @@ function buildFoldedPaperHub(): THREE.BufferGeometry {
  * (`max radius = 0.025`) centered at `(0, 1.85, z)`, strictly watertight with outward normals.
  */
 function buildCraftPin(): THREE.BufferGeometry {
-  const segs = 28
+  const segs = 36
   const cy = 1.85
   const pos: number[] = []
   const idx: number[] = []
@@ -325,7 +325,7 @@ function buildCraftPin(): THREE.BufferGeometry {
 
 /** Builds a compact flattened craft spacer bead centered on the pin axis `(0, 1.85, zCenter)`. */
 function buildSpacerBead(radiusXY: number, halfDepthZ: number, zCenter: number): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 24, 16)
+  const g = new THREE.SphereGeometry(1, 32, 20)
   g.scale(radiusXY, radiusXY, halfDepthZ)
   g.translate(0, 1.85, zCenter)
   g.computeVertexNormals()
@@ -339,13 +339,13 @@ export function createPinwheelModel() {
   const root = new THREE.Group()
   root.name = 'pinwheel-subject'
 
-  const wood = new THREE.MeshStandardMaterial({ color: '#b9966c', roughness: 0.86 })
-  const metal = new THREE.MeshStandardMaterial({ color: '#b89458', metalness: 0.68, roughness: 0.34 })
-  const tealBead = new THREE.MeshStandardMaterial({ color: '#5ca699', roughness: 0.78 })
-  const ivoryBead = new THREE.MeshStandardMaterial({ color: '#d8c8a7', roughness: 0.80 })
+  const wood = new THREE.MeshStandardMaterial({ color: '#d6b68c', roughness: 0.78 })
+  const metal = new THREE.MeshStandardMaterial({ color: '#dfc07c', metalness: 0.38, roughness: 0.40 })
+  const tealBead = new THREE.MeshStandardMaterial({ color: '#78c4b6', roughness: 0.68 })
+  const ivoryBead = new THREE.MeshStandardMaterial({ color: '#eee2c6', roughness: 0.72 })
 
   const hubPaper = createRitualMaterial(
-    { color: '#d4bc92', roughness: 0.96, vertexColors: true },
+    { color: '#e6d2ad', roughness: 0.94, vertexColors: true },
     {
       kind: 'paper',
       strength: 0.24,
@@ -354,7 +354,7 @@ export function createPinwheelModel() {
     },
   )
   const coralPaper = createRitualMaterial(
-    { color: '#e59277', roughness: 0.95, vertexColors: true },
+    { color: '#f4a48e', roughness: 0.93, vertexColors: true },
     {
       kind: 'paper',
       strength: 0.28,
@@ -363,7 +363,7 @@ export function createPinwheelModel() {
     },
   )
   const tealPaper = createRitualMaterial(
-    { color: '#68b9ab', roughness: 0.95, vertexColors: true },
+    { color: '#7ecdc0', roughness: 0.93, vertexColors: true },
     {
       kind: 'paper',
       strength: 0.28,
@@ -380,7 +380,11 @@ export function createPinwheelModel() {
     return o
   }
 
-  const handle = mesh('pinwheel-handle', new THREE.CylinderGeometry(0.05, 0.05, 1.8, 32).translate(0, 0.95, -0.1), wood)
+  const handleGeo = new THREE.LatheGeometry(
+    [[0, -0.9], [0.036, -0.9], [0.048, -0.888], [0.05, -0.87], [0.05, 0.87], [0.048, 0.888], [0.036, 0.9], [0, 0.9]].map(([r, y]) => new THREE.Vector2(r, y)),
+    40,
+  ).translate(0, 0.95, -0.1)
+  const handle = mesh('pinwheel-handle', handleGeo, wood)
   const pin = mesh('pinwheel-pin', buildCraftPin(), metal)
   const rearBead = mesh('pinwheel-rear-bead', buildSpacerBead(0.038, 0.022, -0.016), tealBead)
   const frontBead = mesh('pinwheel-front-bead', buildSpacerBead(0.038, 0.014, 0.232), ivoryBead)

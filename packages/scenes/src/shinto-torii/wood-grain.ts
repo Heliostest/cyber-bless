@@ -127,9 +127,9 @@ function buildWoodPixels(opts: WoodGrainOptions): { data: Uint8Array<ArrayBuffer
       const knotFactor = opts.lacquer ? 0.46 : 1.0
       const knotDark = (knotCore * 0.27 + knotRing * 0.13 + knotHalo * 0.07) * knotFactor
 
-      const r = THREE.MathUtils.clamp(0.995 + broadWash * 0.65 - lineShade * 0.72 - knotDark * 0.72, 0.54, 1.0)
-      const g = THREE.MathUtils.clamp(0.985 + broadWash * 0.35 - lineShade * 0.96 - knotDark * 0.98, 0.44, 1.0)
-      const b = THREE.MathUtils.clamp(0.975 - broadWash * 0.10 - lineShade * 1.14 - knotDark * 1.18, 0.34, 1.0)
+      const r = THREE.MathUtils.clamp(0.995 + broadWash * 0.65 - lineShade * 0.72 - knotDark * 0.72, 0.66, 1.0)
+      const g = THREE.MathUtils.clamp(0.985 + broadWash * 0.35 - lineShade * 0.96 - knotDark * 0.98, 0.58, 1.0)
+      const b = THREE.MathUtils.clamp(0.975 - broadWash * 0.10 - lineShade * 1.14 - knotDark * 1.18, 0.50, 1.0)
 
       const idx = (py * width + px) * 4
       data[idx] = Math.round(r * 255)

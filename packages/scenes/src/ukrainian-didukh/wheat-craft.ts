@@ -22,12 +22,12 @@ export function createWheatKernelGeometry(): THREE.BufferGeometry {
     // Author in perceptual sRGB and convert to linear for BufferAttribute('color'):
     // toasted wheat-amber base (#c5862e) -> plump honey-gold belly (#e8b84e) -> sunlit tip (#f4d274).
     const s = Math.pow(t, 0.82)
-    let sr = THREE.MathUtils.lerp(0.77, 0.96, s) + dorsal * 0.025 - crease * 0.16
-    let sg = THREE.MathUtils.lerp(0.53, 0.82, s) + dorsal * 0.020 - crease * 0.17
-    let sb = THREE.MathUtils.lerp(0.18, 0.44, Math.pow(t, 0.96)) + dorsal * 0.010 - crease * 0.09
-    sr = THREE.MathUtils.clamp(sr, 0.44, 0.97)
-    sg = THREE.MathUtils.clamp(sg, 0.30, 0.85)
-    sb = THREE.MathUtils.clamp(sb, 0.10, 0.48)
+    let sr = THREE.MathUtils.lerp(0.84, 0.98, s) + dorsal * 0.025 - crease * 0.14
+    let sg = THREE.MathUtils.lerp(0.64, 0.86, s) + dorsal * 0.020 - crease * 0.14
+    let sb = THREE.MathUtils.lerp(0.28, 0.52, Math.pow(t, 0.96)) + dorsal * 0.010 - crease * 0.08
+    sr = THREE.MathUtils.clamp(sr, 0.58, 0.98)
+    sg = THREE.MathUtils.clamp(sg, 0.44, 0.89)
+    sb = THREE.MathUtils.clamp(sb, 0.22, 0.56)
     tmpColor.setRGB(sr, sg, sb, THREE.SRGBColorSpace)
     colors.push(tmpColor.r, tmpColor.g, tmpColor.b)
   }

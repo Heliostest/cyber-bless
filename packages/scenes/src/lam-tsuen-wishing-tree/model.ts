@@ -292,24 +292,24 @@ export function createLamTsuenModel() {
  const root=new THREE.Group();root.name='lamtsuen-root'
  const subject=new THREE.Group();subject.name='lamtsuen-subject';root.add(subject)
  const mat=(color:number,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness})
- const bark=createReplicaBarkMaterial(),orange=mat(0xf79831,.4),cordMat=mat(0xc54230),green=mat(0x557b49)
+ const bark=createReplicaBarkMaterial(),orange=mat(0xffae4a,.48),cordMat=mat(0xdc5a4c),green=mat(0x72a266)
  const {deepLeaf,midLeaf,sunLeaf}=createReplicaCanopyMaterials()
  // Traditional crimson-red xuan/wishing paper with fine UV-anchored pulp tooth,
  // restrained fibers (fine dyed xuan paper, not coarse raw-bark flecks), and highlight guard.
- const redPaper=createRitualMaterial({color:0xd4493b,roughness:.94,vertexColors:true}, {
+ const redPaper=createRitualMaterial({color:0xe66154,roughness:.92,vertexColors:true}, {
   kind:'paper',strength:.34,fiber:'paper',
   paper:{layout:'sheet',aspect:PAPER_W/PAPER_H,grainScale:7.6,grain:.64,fibers:.16,edge:.32,highlightGuard:.58},
  })
  // Matte gold-ochre calligraphy ink absorbed into the same fine paper tooth.
  const inkMat=createRitualMaterial({
-  color:0xf7dfa2,roughness:.96,side:THREE.DoubleSide,
+  color:0xfce6b4,roughness:.96,side:THREE.DoubleSide,
   polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
  }, {
   kind:'paper',strength:.18,fiber:'paper',
   paper:{layout:'sheet',aspect:PAPER_W/PAPER_H,grainScale:7.6,grain:.42,fibers:.12,edge:.0,highlightGuard:.68},
  })
- const holeMat=new THREE.MeshStandardMaterial({color:0x4a211d,roughness:.95})
- applyCraftSurface(cordMat,{kind:'cord',strength:.3})
+ const holeMat=new THREE.MeshStandardMaterial({color:0x6e423e,roughness:.92})
+ applyCraftSurface(cordMat,{kind:'cord',strength:.26})
  const mesh=(g:THREE.BufferGeometry,m:THREE.Material,p:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
  const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
  // Compact chamfered stone tree-planter curb & wooden prep tray grounded on courtyard stones (-0.0475)
@@ -323,8 +323,8 @@ export function createLamTsuenModel() {
   center:[-.76,-.82],
   groundY:-.0475,
   surfaceY:.035,
-  color:0xd8c7a1,
-  trimColor:0xc5b38c,
+  color:0xe6d8b8,
+  trimColor:0xd6c6a2,
   tiers:2,
   moulding:true,
  })
@@ -561,17 +561,17 @@ export function createLamTsuenModel() {
  const holeGeo=new THREE.CircleGeometry(.012,14)
  const holeFront=new THREE.Mesh(holeGeo,holeMat);holeFront.name='lamtsuen-paper-hole-front';holeFront.userData.toonSurface={outline:false};paperRoot.add(holeFront)
  const holeBack=new THREE.Mesh(holeGeo,holeMat);holeBack.name='lamtsuen-paper-hole-back';holeBack.rotation.y=Math.PI;holeBack.userData.toonSurface={outline:false};paperRoot.add(holeBack)
- const paperKnot=mesh(new THREE.SphereGeometry(.014,16,12),cordMat,paperRoot,'lamtsuen-paper-knot');paperKnot.position.set(0,.418,.009)
+ const paperKnot=mesh(new THREE.SphereGeometry(.014,20,14),cordMat,paperRoot,'lamtsuen-paper-knot');paperKnot.position.set(0,.418,.009)
  const calligraphyGroup=new THREE.Group();calligraphyGroup.name='lamtsuen-calligraphy-group';paperRoot.add(calligraphyGroup)
  const strokes=createWishingCalligraphyPieces(inkMat)
  strokes.forEach(s=>calligraphyGroup.add(s.mesh))
  const orangeRoot=new THREE.Group();orangeRoot.name='lamtsuen-orange-root';subject.add(orangeRoot)
- const fruit=mesh(new THREE.SphereGeometry(.21,32,20),orange,orangeRoot,'lamtsuen-orange')
- const seam=mesh(new THREE.TorusGeometry(.209,.0015,6,48),orange,orangeRoot,'lamtsuen-plastic-seam');seam.rotation.x=Math.PI/2
- const stem=mesh(new THREE.CylinderGeometry(.018,.025,.05,10),green,orangeRoot,'lamtsuen-orange-stem');stem.position.y=.225
- const loop=mesh(new THREE.TorusGeometry(.030,.009,8,24),cordMat,orangeRoot,'lamtsuen-orange-tie');loop.position.y=.27
- const segments=Array.from({length:32},(_,i)=>mesh(new THREE.CylinderGeometry(.009,.009,1,8),cordMat,subject,`lamtsuen-cord-${i}`))
- const saddle=mesh(new THREE.SphereGeometry(.009,16,12),cordMat,subject,'lamtsuen-cord-saddle')
+ const fruit=mesh(new THREE.SphereGeometry(.21,40,28),orange,orangeRoot,'lamtsuen-orange')
+ const seam=mesh(new THREE.TorusGeometry(.209,.0015,12,56),orange,orangeRoot,'lamtsuen-plastic-seam');seam.rotation.x=Math.PI/2;seam.userData.toonSurface={outline:false}
+ const stem=mesh(new THREE.CylinderGeometry(.018,.025,.05,20),green,orangeRoot,'lamtsuen-orange-stem');stem.position.y=.225
+ const loop=mesh(new THREE.TorusGeometry(.030,.009,12,36),cordMat,orangeRoot,'lamtsuen-orange-tie');loop.position.y=.27
+ const segments=Array.from({length:32},(_,i)=>mesh(new THREE.CylinderGeometry(.009,.009,1,12),cordMat,subject,`lamtsuen-cord-${i}`))
+ const saddle=mesh(new THREE.SphereGeometry(.009,20,14),cordMat,subject,'lamtsuen-cord-saddle')
  // Back face of resting paper sits at -HALF_T -> exact y = 0.035 on stone paving.
  const paperStart=v(-.48,.035+HALF_T,.89),orangeStart=v(.40,.245,.48),paperEnd=v(.35,.675,.18),orangeEnd=v(.35,.94,-.40)
  const unitY=v(0,1,0),points=Array.from({length:33},()=>v(0,0,0))

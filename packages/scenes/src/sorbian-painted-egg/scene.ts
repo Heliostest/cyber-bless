@@ -48,15 +48,15 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'sorbian-painted-egg', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xe5f0ea, ground: 0xafa896, key: 0xffe8ca, rim: 0xc9e2ec,
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xecf5f0, ground: 0xc4beac, key: 0xffeed4, rim: 0xd4eaf2,
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'egg-spring-workbench'; scene.add(world)
   const material = (color: number, roughness = .83) => new THREE.MeshStandardMaterial({ color, roughness })
-  const blue = material(0x427a83, .67), cream = material(0xf0e3bd), sage = material(0x94aaa0), gold = material(0xcaa26c)
-  const oak = material(0xc7b294), dark = material(0x94795c), clay = material(0xb78169)
+  const blue = material(0x5898a2, .62), cream = material(0xf7edd0), sage = material(0xacc4ba), gold = material(0xe2be86)
+  const oak = material(0xdcc8ac), dark = material(0xb29476), clay = material(0xd09a82)
   const linenRest=sage.clone(),brushFerrule=gold.clone(),cupCream=cream.clone()
   applyCraftSurface(clay, { kind: 'ceramic', strength: .45 })
   applyCraftSurface(dark, { kind: 'wood', strength: .4, axis: 'y' })
@@ -70,9 +70,9 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat = oak, parent: THREE.Object3D = world) =>
     add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
   const lathe = (name: string, profile: [number, number][], mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) =>
-    add(name, new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 64), mat, p, parent)
+    add(name, new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 72), mat, p, parent)
   addCraftTable(world, { name: 'egg-table', topName: 'egg-table-top', width: 3.3, depth: 1.78, surfaceY: .74, thickness: .12, center: [0,0], support: 'joined', finish: 'birch' })
-  const shadow = add('egg-ground-shadow', new THREE.PlaneGeometry(3.9, 2.5), new THREE.ShadowMaterial({ opacity: .13 }), [0, getEnvironmentSurfaceY('sorbian-painted-egg') + .001, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add('egg-ground-shadow', new THREE.PlaneGeometry(3.9, 2.5), new THREE.ShadowMaterial({ opacity: .10 }), [0, getEnvironmentSurfaceY('sorbian-painted-egg') + .001, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box('egg-linen-rest', [1.01, .04, .91], [-.48, .76, .08], linenRest)
   addObjectCradle(world, {
     name: 'egg-brush-rest',
@@ -89,7 +89,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
     bevel: .006,
     kind: 'wood',
     finish: 'birch',
-    color: 0xede0bc,
+    color: 0xf4e8c8,
     roughness: .82,
     surfaceStrength: .24,
   })
@@ -101,13 +101,13 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
     radialSegments: 14,
     angularSegments: 44,
     deformMode: 'cpu',
-    color: 0x3b6c75,
-    edgeColor: 0x90c6cb,
-    deepColor: 0x1d3f48,
-    foamColor: 0xc9e2df,
+    color: 0x528e98,
+    edgeColor: 0xa8dee2,
+    deepColor: 0x3b6e78,
+    foamColor: 0xdcf2f0,
     foamStrength: .20,
     opacity: .94,
-    roughness: .13,
+    roughness: .16,
     meniscusHeight: .010,
     maxAmplitude: .017,
     seed: 8117,
@@ -136,7 +136,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   for (let i = 20; i >= 0; i--) { const y = .25 * i / 20; cupProfile.push([radius(y) + .003, SEATED.y + y]) }
   cupProfile.push([0, .917])
   lathe('egg-cup-bowl', cupProfile, clay, [0, 0, 0], cup)
-  const rim = add('egg-cup-cream-rim', new THREE.TorusGeometry(radius(.25) + .018, .018, 10, 64), cupCream, [0, 1.183, 0], cup); rim.rotation.x = Math.PI / 2
+  const rim = add('egg-cup-cream-rim', new THREE.TorusGeometry(radius(.25) + .018, .018, 16, 64), cupCream, [0, 1.183, 0], cup); rim.rotation.x = Math.PI / 2
   const cupTarget = add('egg-cup-target', new THREE.SphereGeometry(1, 24, 16), cupCream, [0, 1.125, .303], cup); cupTarget.scale.set(.13, .055, .025)
   cupTarget.userData.toonSurface = { outline: false }
   const egg = new THREE.Group(); egg.name = 'sorbian-painted-egg'; world.add(egg)
@@ -178,11 +178,11 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
     stroke('egg-sprig-accent', [[angle, .52], [angle + .11, .60], [angle + .08, .68]], .021, sage)
   }
   const brush = new THREE.Group(); brush.name = 'egg-brush'; world.add(brush)
-  const grip = add('egg-brush-grip', new THREE.CapsuleGeometry(.061, .31, 6, 16), dark, [-.04, 0, 0], brush); grip.rotation.z = Math.PI / 2
-  const ferrule = add('egg-brush-ferrule', new THREE.CylinderGeometry(.043, .043, .13, 16), brushFerrule, [.22, 0, 0], brush); ferrule.rotation.z = Math.PI / 2
-  const tip = add('egg-brush-tip', new THREE.ConeGeometry(.042, .17, 16), cream, [.37, 0, 0], brush); tip.rotation.z = -Math.PI / 2
+  const grip = add('egg-brush-grip', new THREE.CapsuleGeometry(.061, .31, 10, 24), dark, [-.04, 0, 0], brush); grip.rotation.z = Math.PI / 2
+  const ferrule = add('egg-brush-ferrule', new THREE.CylinderGeometry(.043, .043, .13, 28), brushFerrule, [.22, 0, 0], brush); ferrule.rotation.z = Math.PI / 2
+  const tip = add('egg-brush-tip', new THREE.ConeGeometry(.042, .17, 28), cream, [.37, 0, 0], brush); tip.rotation.z = -Math.PI / 2
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
-  const restore = (resetFluid = false) => { egg.position.copy(at >= 2 ? SEATED : HOME); brush.position.copy(BRUSH_HOME); motif.visible = at >= 1; if (resetFluid || reduced()) { liquidClock = 0; dipCooldown = 0; dyePoolLiquid.material.clearcoat = .72; dyePoolLiquid.reset() }; matrices() }
+  const restore = (resetFluid = false) => { egg.position.copy(at >= 2 ? SEATED : HOME); brush.position.copy(BRUSH_HOME); motif.visible = at >= 1; if (resetFluid || reduced()) { liquidClock = 0; dipCooldown = 0; dyePoolLiquid.material.clearcoat = .42; dyePoolLiquid.reset() }; matrices() }
   const carry=createPosePlacement(canvas,camera,{pose(_step,n){egg.position.lerpVectors(HOME,SEATED,n);matrices()},roots:[egg],targets:[paintSurface]},scene)
   const enabled = (step: number) => () => active() && !motion && at === step
   addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: paintSurface, targetLabel: '青蓝蛋壳' })
@@ -306,7 +306,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
       }
       ending.update(dt)
       if (disposed || !active()) return
-      dyePoolLiquid.material.clearcoat = quiet ? .72 : .72 + .12 * Math.sin(liquidClock * 1.45)
+      dyePoolLiquid.material.clearcoat = quiet ? .42 : .42 + .08 * Math.sin(liquidClock * 1.45)
       dyePoolLiquid.update(delta, liquidClock, quiet)
       matrices(); style.render()
     },

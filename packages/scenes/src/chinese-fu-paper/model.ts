@@ -210,7 +210,7 @@ export function createChineseFuPaperModel() {
  const paper=new THREE.Group();paper.name='fu-paper';subject.add(paper)
  const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.94})
  const red=createRitualMaterial({
-  color:0xc83329,
+  color:0xdc493e,
   roughness:.95,
   vertexColors:true,
  },{
@@ -228,7 +228,7 @@ export function createChineseFuPaperModel() {
   },
  })
  const ink=createRitualMaterial({
-  color:0x1e1916,
+  color:0x3b312d,
   roughness:.96,
   polygonOffset:true,
   polygonOffsetFactor:-1,
@@ -247,21 +247,21 @@ export function createChineseFuPaperModel() {
    highlightGuard:.25,
   },
  })
- const wood=mat(0x99734e),woodX=mat(0x99734e),frame=mat(0x78563c),frameX=mat(0x78563c),brass=mat(0xb19965)
- ;[wood,frame].forEach(material=>applyCraftSurface(material,{kind:'wood',strength:.4,axis:'y'}))
- ;[woodX,frameX].forEach(material=>applyCraftSurface(material,{kind:'wood',strength:.4,axis:'x'}))
- applyCraftSurface(brass,{kind:'metal',strength:.45})
+ const wood=mat(0xc8a074),woodX=mat(0xc8a074),frame=mat(0xa87e5a),frameX=mat(0xa87e5a),brass=new THREE.MeshStandardMaterial({color:0xe2c27e,roughness:.50,metalness:.30})
+ ;[wood,frame].forEach(material=>applyCraftSurface(material,{kind:'wood',strength:.32,axis:'y'}))
+ ;[woodX,frameX].forEach(material=>applyCraftSurface(material,{kind:'wood',strength:.32,axis:'x'}))
+ applyCraftSurface(brass,{kind:'metal',strength:.32})
  let serial=0
  const mesh=(g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D,name?:string)=>{const o=new THREE.Mesh(g,m);o.name=name??`fu-detail-${serial++}`;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const box=(name:string,size:[number,number,number],pos:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,bevel=.014)=>{const r=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,r),m,parent,name);o.position.set(...pos);return o}
+ const box=(name:string,size:[number,number,number],pos:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,bevel=.016)=>{const r=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],3,r),m,parent,name);o.position.set(...pos);return o}
  const door=new THREE.Group();door.name='fu-door-leaf';subject.add(door)
  // Adjacent planks have the same front plane: the completed paper is flush across them.
- for(let i=0;i<5;i++)box(`fu-door-plank-${i}`,[1.28/5-.003,2.10,.16],[-.22+(i+.5)*1.28/5,1.05,-.11],applyCraftSurface(mat([0xa48057,0x9f7951,0xa88259,0x9c764f,0xa27d55][i]!),{kind:'wood',strength:.4,axis:'y'}),door,.009)
+ for(let i=0;i<5;i++)box(`fu-door-plank-${i}`,[1.28/5-.003,2.10,.16],[-.22+(i+.5)*1.28/5,1.05,-.11],applyCraftSurface(mat([0xd2aa7e,0xcca478,0xd6b084,0xc89f74,0xcfa87b][i]!),{kind:'wood',strength:.32,axis:'y'}),door,.009)
  box('fu-frame-left',[.10,2.16,.24],[-.28,1.08,-.05],frame,subject,.016)
  box('fu-frame-right',[.10,2.16,.24],[1.12,1.08,-.05],frame,subject,.016)
  box('fu-frame-top',[1.60,.13,.24],[.42,2.15,-.04],frameX,subject,.016)
  box('fu-threshold',[1.60,.055,.30],[.42,-.0275,-.03],woodX,subject,.013)
- const handle=mesh(new THREE.TorusGeometry(.06,.012,8,32),brass,subject,'fu-door-handle');handle.position.set(.87,.45,.018)
+ const handle=mesh(new THREE.TorusGeometry(.06,.012,16,48),brass,subject,'fu-door-handle');handle.position.set(.87,.45,.018)
  box('fu-handle-mount',[.035,.055,.033],[.87,.51,-.012],brass,subject,.006)
  // A low chamfered display holder supports the diamond tip. Front/back rails leave a real slot.
  box('fu-holder-base',[.38,.09,.29],[-.88,-.01,.55],woodX,subject,.014)
@@ -280,7 +280,7 @@ export function createChineseFuPaperModel() {
   glyph.add(o)
  })
  // Two restrained stone edges ground this small entry vignette, without a temple reconstruction.
- box('fu-entry-slab',[2.75,.05,1.35],[-.1,-.08,.19],applyCraftSurface(mat(0xc8bba3),{kind:'stone',strength:.45}),root)
+ box('fu-entry-slab',[2.75,.05,1.35],[-.1,-.08,.19],applyCraftSurface(mat(0xded4c2),{kind:'stone',strength:.30}),root)
  const positions:[number,number,number][]=[[-.88,.64,.55],[-.88,1.06,.55],[.42,1.26,.55],[.42,1.38,-.029]]
  const pose=(step:number,n:number)=>{
   const t=Number.isFinite(n)?THREE.MathUtils.clamp(n,0,1):0,index=THREE.MathUtils.clamp(Math.floor(step),0,3)

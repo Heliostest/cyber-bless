@@ -139,11 +139,11 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   // Wooden eave beam the chime hangs from; extend cleanly with chamfered rafters and
   // corbel end-brackets so wide-screen aspect ratios never expose raw cut box ends.
   const beamMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xb98c60, roughness: 0.92 }),
-    { kind: 'wood', strength: .4, axis: 'x' },
+    new THREE.MeshStandardMaterial({ color: 0xdab384, roughness: 0.90 }),
+    { kind: 'wood', strength: .30, axis: 'x' },
   )
   const beam = new THREE.Mesh(
-    new RoundedBoxGeometry(6.8, 0.14, 0.3, 2, 0.025),
+    new RoundedBoxGeometry(6.8, 0.14, 0.3, 3, 0.025),
     beamMat,
   )
   beam.name = 'furin-eave'
@@ -151,11 +151,11 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   world.add(beam)
 
   const fasciaMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xa67a50, roughness: 0.90 }),
-    { kind: 'wood', strength: .38, axis: 'x' },
+    new THREE.MeshStandardMaterial({ color: 0xcba276, roughness: 0.88 }),
+    { kind: 'wood', strength: .30, axis: 'x' },
   )
   const fascia = new THREE.Mesh(
-    new RoundedBoxGeometry(7.0, 0.068, 0.42, 2, 0.018),
+    new RoundedBoxGeometry(7.0, 0.068, 0.42, 3, 0.018),
     fasciaMat,
   )
   fascia.name = 'furin-eave-fascia'
@@ -163,12 +163,12 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   world.add(fascia)
 
   const rafterMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x9c7149, roughness: 0.88 }),
-    { kind: 'wood', strength: .42, axis: 'z' },
+    new THREE.MeshStandardMaterial({ color: 0xc2986e, roughness: 0.88 }),
+    { kind: 'wood', strength: .32, axis: 'z' },
   )
   for (const [i, x] of [-2.9, -1.55, 1.55, 2.9].entries()) {
     const rafter = new THREE.Mesh(
-      new RoundedBoxGeometry(0.11, 0.088, 0.56, 2, 0.018),
+      new RoundedBoxGeometry(0.11, 0.088, 0.56, 3, 0.018),
       rafterMat,
     )
     rafter.name = `furin-eave-rafter-${i}`
@@ -177,12 +177,12 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   }
 
   const bracketMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x946a44, roughness: 0.88 }),
-    { kind: 'wood', strength: .44, axis: 'y' },
+    new THREE.MeshStandardMaterial({ color: 0xba9068, roughness: 0.88 }),
+    { kind: 'wood', strength: .32, axis: 'y' },
   )
   for (const [sideIdx, side] of ([-1, 1] as const).entries()) {
     const bracket = new THREE.Mesh(
-      new RoundedBoxGeometry(0.12, 0.24, 0.18, 2, 0.022),
+      new RoundedBoxGeometry(0.12, 0.24, 0.18, 3, 0.022),
       bracketMat,
     )
     bracket.name = sideIdx === 0 ? 'furin-eave-bracket-left' : 'furin-eave-bracket-right'
@@ -190,7 +190,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     world.add(bracket)
 
     const brace = new THREE.Mesh(
-      new RoundedBoxGeometry(0.24, 0.08, 0.15, 2, 0.018),
+      new RoundedBoxGeometry(0.24, 0.08, 0.15, 3, 0.018),
       beamMat,
     )
     brace.name = sideIdx === 0 ? 'furin-eave-brace-left' : 'furin-eave-brace-right'
@@ -199,7 +199,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     world.add(brace)
 
     const endCap = new THREE.Mesh(
-      new RoundedBoxGeometry(0.12, 0.165, 0.34, 2, 0.024),
+      new RoundedBoxGeometry(0.12, 0.165, 0.34, 3, 0.024),
       bracketMat,
     )
     endCap.name = sideIdx === 0 ? 'furin-eave-end-left' : 'furin-eave-end-right'
@@ -214,28 +214,28 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   world.add(pivot)
 
   const cord = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.006, 0.006, 0.3, 6),
-    new THREE.MeshStandardMaterial({ color: 0xd2574d, roughness: 0.95 }),
+    new THREE.CylinderGeometry(0.006, 0.006, 0.3, 12),
+    new THREE.MeshStandardMaterial({ color: 0xe66b64, roughness: 0.92 }),
   )
-  applyCraftSurface(cord.material, { kind: 'cord', strength: .28 })
+  applyCraftSurface(cord.material, { kind: 'cord', strength: .24 })
   cord.position.y = -0.15
   pivot.add(cord)
 
   const bellMat = createRitualMaterial({
-    color: 0xc8e7fb,
-    emissive: 0x7ab8d8,
+    color: 0xd4effe,
+    emissive: 0x8ac8e8,
     emissiveIntensity: 0.04,
     metalness: 0,
-    roughness: 0.14,
+    roughness: 0.16,
     transmission: .58,
-    attenuationColor: 0xd2efff,
+    attenuationColor: 0xdcf4ff,
     attenuationDistance: 2,
-    clearcoat: .65,
-    clearcoatRoughness: .18,
+    clearcoat: .28,
+    clearcoatRoughness: .22,
     side: THREE.DoubleSide,
   }, { kind: 'glass', thickness: .035, strength: .65 })
   const bell = new THREE.Mesh(
-    new THREE.SphereGeometry(BELL_RADIUS, 32, 16, 0, Math.PI * 2, 0, BELL_SWEEP),
+    new THREE.SphereGeometry(BELL_RADIUS, 48, 24, 0, Math.PI * 2, 0, BELL_SWEEP),
     bellMat,
   )
   bell.name = 'furin-bell'
@@ -244,15 +244,15 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
 
   // Opaque lip and crown on the clear glass: the ink pass only outlines opaque
   // surfaces, so these give the bell a crisp drawn mouth and top.
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xb4e0f2, roughness: 0.9 })
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xc6ebfa, roughness: 0.88 })
   const lip = new THREE.Mesh(
-    new THREE.TorusGeometry(BELL_RADIUS * Math.sin(BELL_SWEEP), 0.009, 8, 48),
+    new THREE.TorusGeometry(BELL_RADIUS * Math.sin(BELL_SWEEP), 0.009, 14, 64),
     rimMat,
   )
   lip.rotation.x = Math.PI / 2
   lip.position.y = bell.position.y + BELL_RADIUS * Math.cos(BELL_SWEEP)
   pivot.add(lip)
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 8), rimMat)
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.035, 24, 16), rimMat)
   crown.position.y = bell.position.y + BELL_RADIUS
   pivot.add(crown)
 
@@ -276,18 +276,18 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   clapperPivot.name = 'furin-clapper-pivot'
   clapperPivot.position.y = -0.45
   pivot.add(clapperPivot)
-  const clapperStringMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.9 })
-  applyCraftSurface(clapperStringMat, { kind: 'cord', strength: .28 })
+  const clapperStringMat = new THREE.MeshStandardMaterial({ color: 0xf8f4ec, roughness: 0.9 })
+  applyCraftSurface(clapperStringMat, { kind: 'cord', strength: .24 })
   const clapperString = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.004, 0.004, 0.45, 6),
+    new THREE.CylinderGeometry(0.004, 0.004, 0.45, 12),
     clapperStringMat,
   )
   clapperString.position.y = -0.225
   clapperPivot.add(clapperString)
-  const clapperMat = new THREE.MeshStandardMaterial({ color: 0x94704c, roughness: 0.72 })
-  applyCraftSurface(clapperMat, { kind: 'wood', axis: 'y', scale: 1.55, strength: 0.56 })
+  const clapperMat = new THREE.MeshStandardMaterial({ color: 0xc29a72, roughness: 0.78 })
+  applyCraftSurface(clapperMat, { kind: 'wood', axis: 'y', scale: 1.55, strength: 0.35 })
   const clapper = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12),
+    new THREE.CylinderGeometry(0.03, 0.03, 0.05, 24),
     clapperMat,
   )
   clapper.name = 'furin-clapper'
@@ -317,7 +317,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   }
 
   const ribbonMat = createRitualMaterial({
-    color: 0xf0a8b6,
+    color: 0xf7b8c6,
     roughness: 0.94,
     side: THREE.DoubleSide,
   }, {
@@ -335,11 +335,11 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     },
   })
   const ribbonEdgeMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xf0a8b6).lerp(new THREE.Color(0xfbf1e6), 0.62),
+    color: new THREE.Color(0xf7b8c6).lerp(new THREE.Color(0xfbf1e6), 0.62),
     roughness: 0.96,
     side: THREE.DoubleSide,
   })
-  const holeBoreMat = new THREE.MeshStandardMaterial({ color: 0x45353a, roughness: 0.95 })
+  const holeBoreMat = new THREE.MeshStandardMaterial({ color: 0x68545c, roughness: 0.95 })
 
   const ribbonSurface = createPaperStripSurface(RIBBON_W, RIBBON_H, {
     segX: RIBBON_SEG_X,
@@ -360,7 +360,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
 
   const holeAnchor = new THREE.Group()
   holeAnchor.name = 'furin-ribbon-hole'
-  const holeGeo = new THREE.CircleGeometry(0.0072, 12)
+  const holeGeo = new THREE.CircleGeometry(0.0072, 20)
   const frontBore = new THREE.Mesh(holeGeo, holeBoreMat)
   frontBore.position.z = RIBBON_THICKNESS * 0.56
   frontBore.userData.toonSurface = { outline: false }
@@ -368,7 +368,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   backBore.position.z = -RIBBON_THICKNESS * 0.56
   backBore.rotation.y = Math.PI
   backBore.userData.toonSurface = { outline: false }
-  const stringKnot = new THREE.Mesh(new THREE.TorusGeometry(0.0082, 0.0026, 6, 14), clapperStringMat)
+  const stringKnot = new THREE.Mesh(new THREE.TorusGeometry(0.0082, 0.0026, 12, 24), clapperStringMat)
   stringKnot.rotation.y = Math.PI / 2
   stringKnot.position.y = 0.006
   stringKnot.userData.toonSurface = { outline: false }

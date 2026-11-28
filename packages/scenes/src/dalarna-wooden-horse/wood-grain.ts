@@ -200,8 +200,8 @@ function buildWoodPixels(spec: WoodTextureSpec): CachedPixels {
 
       // Combine stylized earlywood (warm light ~1.02) -> latewood (warm shaded) -> sparse knot amber.
       const grainDark = grainTone * spec.contrast
-      const knotDark = (knotCoreMax * 0.21 + knotRingShade * 0.18 + knotHaloMax * 0.10) * (0.68 + spec.contrast * 2.0)
-      const totalDark = Math.min(0.46, grainDark + knotDark)
+      const knotDark = (knotCoreMax * 0.18 + knotRingShade * 0.15 + knotHaloMax * 0.08) * (0.64 + spec.contrast * 1.7)
+      const totalDark = Math.min(0.32, grainDark + knotDark)
 
       // Subtle warm amber chromatic shift in darker latewood and knot eyes (never gray/muddy).
       const warmShift = (grainDark * 0.65 + knotDark * 1.35) * warmth

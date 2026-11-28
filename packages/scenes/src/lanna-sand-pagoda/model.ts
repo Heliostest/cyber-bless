@@ -263,9 +263,9 @@ function createSandMaterial(baseHex: number, repeat: number, seed: number): THRE
     const ripple = Math.sin((y / size) * Math.PI * 12 + Math.sin((x / size) * Math.PI * 4) * 0.65) * 0.5
     const delta = fine * 18 + med * 12 + ripple * 5
     const idx = (y * size + x) * 4
-    color[idx] = THREE.MathUtils.clamp(Math.round(br + delta * 0.95), 0, 242)
-    color[idx + 1] = THREE.MathUtils.clamp(Math.round(bg + delta * 0.88), 0, 224)
-    color[idx + 2] = THREE.MathUtils.clamp(Math.round(bb + delta * 0.72), 0, 184)
+    color[idx] = THREE.MathUtils.clamp(Math.round(br + delta * 0.95), 0, 250)
+    color[idx + 1] = THREE.MathUtils.clamp(Math.round(bg + delta * 0.88), 0, 238)
+    color[idx + 2] = THREE.MathUtils.clamp(Math.round(bb + delta * 0.72), 0, 208)
     color[idx + 3] = 255
     const h = THREE.MathUtils.clamp(Math.round(128 + fine * 58 + med * 34 + ripple * 16), 36, 224)
     bump[idx] = bump[idx + 1] = bump[idx + 2] = h
@@ -341,11 +341,11 @@ export function createLannaSandPagodaModel() {
  const root=new THREE.Group();root.name='lanna-sand-pagoda-root'
  const subject=new THREE.Group();subject.name='lanna-sand-pagoda-subject';root.add(subject)
  const flag=new THREE.Group();flag.name='lanna-flag';subject.add(flag)
- const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.93})
- const sand=createSandMaterial(0xd7b67d,4.5,113),sandLight=createSandMaterial(0xe4c995,3.2,241),bamboo=mat(0xa5864e),node=mat(0xc4aa6b),wood=mat(0x90714f),curbStone=mat(0xc2b69c)
+ const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.88})
+ const sand=createSandMaterial(0xe8cc9a,4.5,113),sandLight=createSandMaterial(0xf2ddb0,3.2,241),bamboo=mat(0xc4a46c),node=mat(0xdcc488),wood=mat(0xb4926e),curbStone=mat(0xd8ceba)
  const paper=createRitualMaterial({
-  color:0xf0bf83,
-  roughness:.94,
+  color:0xf8d29c,
+  roughness:.92,
   vertexColors:true,
  },{
   kind:'paper',
@@ -361,15 +361,15 @@ export function createLannaSandPagodaModel() {
    highlightGuard:.68,
   },
  })
- const holeMat=mat(0x4e3b28)
- const binding=mat(0xc4aa6b) // Separate fixing cord from the equally coloured bamboo nodes.
- applyCraftSurface(wood,{kind:'wood',strength:.4,axis:'y'})
- applyCraftSurface(curbStone,{kind:'stone',strength:.38})
- for(const cane of[bamboo,node])applyCraftSurface(cane,{kind:'bamboo',strength:.35,axis:'y'})
- applyCraftSurface(binding,{kind:'cord',strength:.3})
+ const holeMat=mat(0x765c48)
+ const binding=mat(0xdcc488) // Separate fixing cord from the equally coloured bamboo nodes.
+ applyCraftSurface(wood,{kind:'wood',strength:.28,axis:'y'})
+ applyCraftSurface(curbStone,{kind:'stone',strength:.28})
+ for(const cane of[bamboo,node])applyCraftSurface(cane,{kind:'bamboo',strength:.26,axis:'y'})
+ applyCraftSurface(binding,{kind:'cord',strength:.24})
  let serial=0
  const mesh=(g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D,name?:string)=>{const o=new THREE.Mesh(g,m);o.name=name??`lanna-detail-${serial++}`;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const bedGeo=new THREE.CylinderGeometry(1.38,1.43,.08,64);applySandVertexShading(bedGeo,'bed')
+ const bedGeo=new THREE.CylinderGeometry(1.38,1.43,.08,72);applySandVertexShading(bedGeo,'bed')
  const ground=mesh(bedGeo,sand,root,'lanna-sand-bed');ground.position.y=-.04
  // Low chamfered courtyard stone curb ring frames the widened sand bed cleanly at -0.0625..-0.08.
  const curbProfile=[
@@ -381,31 +381,31 @@ export function createLannaSandPagodaModel() {
   new THREE.Vector2(1.372,.006),
   new THREE.Vector2(1.37,-.08),
  ]
- const curbGeo=new THREE.LatheGeometry(curbProfile,64);curbGeo.computeVertexNormals()
+ const curbGeo=new THREE.LatheGeometry(curbProfile,72);curbGeo.computeVertexNormals()
  mesh(curbGeo,curbStone,root,'lanna-sand-curb')
  const tower=new THREE.Group();tower.name='lanna-tower';tower.position.set(-.16,0,-.18);subject.add(tower)
  // A continuous, capped lathe surface with stepped sand mouldings, not stacked floating solids.
  const profile=[[0,0],[.49,0],[.49,.09],[.44,.11],[.44,.17],[.39,.19],[.39,.25],[.34,.27],[.31,.34],[.30,.46],[.27,.57],[.22,.68],[.16,.76],[.12,.78],[.12,.82],[.09,.84],[.065,.91],[.045,.98],[0,1.06]]
- const g=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r!,y!)),48);g.computeVertexNormals();applySandVertexShading(g,'tower');mesh(g,sandLight,tower,'lanna-sand-tower')
+ const g=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r!,y!)),64);g.computeVertexNormals();applySandVertexShading(g,'tower');mesh(g,sandLight,tower,'lanna-sand-tower')
  const holderBaseGeo=new THREE.LatheGeometry([
   new THREE.Vector2(0,0),new THREE.Vector2(.148,0),new THREE.Vector2(.15,.006),
   new THREE.Vector2(.136,.032),new THREE.Vector2(.126,.04),new THREE.Vector2(0,.04),
- ],28);holderBaseGeo.computeVertexNormals()
+ ],40);holderBaseGeo.computeVertexNormals()
  const base=mesh(holderBaseGeo,wood,subject,'lanna-holder-base');base.position.set(-1.02,0,.58)
- const holder=mesh(new THREE.TorusGeometry(.055,.018,8,24),wood,subject,'lanna-holder-ring');holder.rotation.x=Math.PI/2;holder.position.set(-1.02,.095,.58)
- for(const dx of[-.055,.055]){const foot=mesh(new THREE.CylinderGeometry(.012,.014,.06,8),wood,subject);foot.position.set(-1.02+dx,.06,.58)}
- const pole=mesh(new THREE.CylinderGeometry(.016,.019,1.52,12),bamboo,flag,'lanna-pole');pole.position.y=.76
- for(const y of[.22,.57,.92,1.27]){const ring=mesh(new THREE.TorusGeometry(.017,.003,6,12),node,flag);ring.rotation.x=Math.PI/2;ring.position.y=y}
- const crossbar=mesh(new THREE.CylinderGeometry(.009,.009,.34,8),bamboo,flag,'lanna-crossbar');crossbar.rotation.z=Math.PI/2;crossbar.position.set(.16,1.48,0)
+ const holder=mesh(new THREE.TorusGeometry(.055,.018,16,40),wood,subject,'lanna-holder-ring');holder.rotation.x=Math.PI/2;holder.position.set(-1.02,.095,.58)
+ for(const dx of[-.055,.055]){const foot=mesh(new THREE.CylinderGeometry(.012,.014,.06,18),wood,subject);foot.position.set(-1.02+dx,.06,.58)}
+ const pole=mesh(new THREE.CylinderGeometry(.016,.019,1.52,24),bamboo,flag,'lanna-pole');pole.position.y=.76
+ for(const y of[.22,.57,.92,1.27]){const ring=mesh(new THREE.TorusGeometry(.017,.003,12,24),node,flag);ring.rotation.x=Math.PI/2;ring.position.y=y}
+ const crossbar=mesh(new THREE.CylinderGeometry(.009,.009,.34,20),bamboo,flag,'lanna-crossbar');crossbar.rotation.z=Math.PI/2;crossbar.position.set(.16,1.48,0)
  // Unwritten pale-orange twin-swallowtail paper banner with geometric quarter-fold creases and hanging drape.
  const tungPaper=createTungPaperGeometry()
  const tung=mesh(tungPaper.geometry,paper,flag,'lanna-tung');tung.position.z=.009
  for(const [i,x] of[.09,.24].entries()){
-  const tie=mesh(new THREE.TorusGeometry(.019,.0025,6,16),binding,flag,`lanna-binding-${i}`);tie.rotation.y=Math.PI/2;tie.position.set(x,1.477,.006)
+  const tie=mesh(new THREE.TorusGeometry(.019,.0025,12,28),binding,flag,`lanna-binding-${i}`);tie.rotation.y=Math.PI/2;tie.position.set(x,1.477,.006)
   // Top punch holes directly aligned with each binding loop (front and back).
   const [hx,hy,hz]=evalTungOffset(x,1.462,0,0)
   for(const side of[1,-1]){
-   const hole=new THREE.Mesh(new THREE.CircleGeometry(.0052,12),holeMat)
+   const hole=new THREE.Mesh(new THREE.CircleGeometry(.0052,16),holeMat)
    hole.name=`lanna-tung-hole-${i}-${side>0?'f':'b'}`
    hole.position.set(hx,hy,hz+side*(TUNG_HALF_T+.0004))
    if(side<0)hole.rotation.y=Math.PI
@@ -414,8 +414,8 @@ export function createLannaSandPagodaModel() {
   }
  }
  // Small irregular grains stay on the sand surface, away from the holder and planted pole.
- const grainMat=mat(0xbfa274)
- for(let i=0;i<25;i++){const a=i*2.39996,r=.77+.16*Math.sin(i*4.1),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-.68,z-.58)<.16||x<-.8)continue;const grain=mesh(new THREE.DodecahedronGeometry(.012+(i%3)*.004,0),grainMat,root);grain.position.set(x,.007,z);grain.scale.y=.4}
+ const grainMat=mat(0xd8be94)
+ for(let i=0;i<25;i++){const a=i*2.39996,r=.77+.16*Math.sin(i*4.1),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-.68,z-.58)<.16||x<-.8)continue;const grain=mesh(new THREE.SphereGeometry(.012+(i%3)*.004,12,8),grainMat,root);grain.position.set(x,.007,z);grain.scale.set(1.08,.4,.92);grain.userData.toonSurface={outline:false}}
  let lastAirX=0,lastAirZ=0
  const pose=(step:number,n:number)=>{
   const t=Number.isFinite(n)?THREE.MathUtils.clamp(n,0,1):0

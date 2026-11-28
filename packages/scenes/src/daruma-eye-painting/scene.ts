@@ -84,7 +84,9 @@ function disk(cx: number, cy: number, rx: number, ry: number, offset: number) {
 /** Low-relief brush marks, with no copied or invented religious lettering. */
 function stroke(points: readonly (readonly [number, number])[], width: number, material: THREE.Material, offset = 0.025) {
   const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => frontPoint(x, y, offset)))
-  return new THREE.Mesh(new THREE.TubeGeometry(curve, 32, width, 5, false), material)
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, width, 12, false), material)
+  mesh.userData.toonSurface = { outline: false }
+  return mesh
 }
 
 function makeShadow() {
@@ -160,23 +162,23 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   scene.add(world)
 
   const red = new THREE.MeshPhysicalMaterial({
-    color: 0xb82f29, roughness: 0.48, metalness: 0.02, clearcoat: 0.42, clearcoatRoughness: 0.28, vertexColors: true,
+    color: 0xd94b44, roughness: 0.64, metalness: 0.02, clearcoat: 0.42, clearcoatRoughness: 0.56, envMapIntensity: 0.36, vertexColors: true,
   })
-  applyCraftSurface(red, { kind: 'lacquer', strength: 0.28 })
-  const cream = new THREE.MeshStandardMaterial({ color: 0xffebcf, roughness: 0.9, side: THREE.DoubleSide })
-  const white = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.91, side: THREE.DoubleSide })
-  const ink = new THREE.MeshStandardMaterial({ color: 0x24201c, roughness: 0.91, side: THREE.DoubleSide })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd9aa4c, roughness: 0.34, metalness: 0.56, side: THREE.DoubleSide })
-  applyCraftSurface(gold, { kind: 'metal', scale: 3.2, strength: 0.42 })
-  const redPaint = new THREE.MeshStandardMaterial({ color: 0xa42a25, roughness: 0.86 })
-  const wood = new THREE.MeshStandardMaterial({ color: 0xa8794f, roughness: 0.88, vertexColors: true })
-  const darkWood = new THREE.MeshStandardMaterial({ color: 0x78523b, roughness: 0.9, vertexColors: true })
-  const inkstoneMat = new THREE.MeshStandardMaterial({ color: 0x3b3a3d, roughness: 0.88, vertexColors: true })
-  const wetInkMat = createRitualMaterial({ color: 0x1d1a18, roughness: 0.14, metalness: 0.02 }, { kind: 'wet', strength: 0.45 })
+  applyCraftSurface(red, { kind: 'lacquer', strength: 0.22 })
+  const cream = new THREE.MeshStandardMaterial({ color: 0xfff0d8, roughness: 0.9, side: THREE.DoubleSide })
+  const white = new THREE.MeshStandardMaterial({ color: 0xfffcf0, roughness: 0.91, side: THREE.DoubleSide })
+  const ink = new THREE.MeshStandardMaterial({ color: 0x3d3538, roughness: 0.91, side: THREE.DoubleSide })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xecc46c, roughness: 0.46, metalness: 0.34, side: THREE.DoubleSide })
+  applyCraftSurface(gold, { kind: 'metal', scale: 3.2, strength: 0.30 })
+  const redPaint = new THREE.MeshStandardMaterial({ color: 0xc84842, roughness: 0.86 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd8b482, roughness: 0.88, vertexColors: true })
+  const darkWood = new THREE.MeshStandardMaterial({ color: 0xb48a66, roughness: 0.9, vertexColors: true })
+  const inkstoneMat = new THREE.MeshStandardMaterial({ color: 0x686572, roughness: 0.88, vertexColors: true })
+  const wetInkMat = createRitualMaterial({ color: 0x3b353c, roughness: 0.34, metalness: 0.02 }, { kind: 'wet', strength: 0.35 })
 
-  ;[wood, darkWood].forEach(material => applyCraftSurface(material, { kind: 'wood', strength: .4 }))
-  applyCraftSurface(inkstoneMat, { kind: 'stone', scale: 2.2, strength: 0.46 })
-  const standGeo = bakeCreviceAO(new RoundedBoxGeometry(1.72, 0.13, 1.04, 3, 0.055), { groundY: -0.065, groundRange: 0.045, strength: 0.26, tint: 0x523b2c })
+  ;[wood, darkWood].forEach(material => applyCraftSurface(material, { kind: 'wood', strength: .30 }))
+  applyCraftSurface(inkstoneMat, { kind: 'stone', scale: 2.2, strength: 0.32 })
+  const standGeo = bakeCreviceAO(new RoundedBoxGeometry(1.72, 0.13, 1.04, 3, 0.055), { groundY: -0.065, groundRange: 0.045, strength: 0.13, tint: 0xb59aa4 })
   const stand = new THREE.Mesh(standGeo, wood)
   stand.name = 'daruma-stand'
   stand.position.y = 0.065
@@ -184,22 +186,23 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   const floorY = getEnvironmentSurfaceY('daruma-eye-painting')
   const footH = 0.045 - floorY
   for (const x of [-0.59, 0.59]) {
-    const footGeo = bakeCreviceAO(new RoundedBoxGeometry(0.18, footH, 0.64, 2, 0.02), { groundY: -footH / 2, groundRange: 0.05, strength: 0.32, tint: 0x4b3528 })
+    const footGeo = bakeCreviceAO(new RoundedBoxGeometry(0.18, footH, 0.64, 3, 0.02), { groundY: -footH / 2, groundRange: 0.05, strength: 0.14, tint: 0xb59aa4 })
     const foot = new THREE.Mesh(footGeo, darkWood)
     foot.position.set(x, floorY + footH / 2, 0)
     world.add(foot)
   }
   // Sparse, shallow wood-grain lines remain legible on small screens.
   for (let i = 0; i < 4; i++) {
-    const lineGeo = bakeCreviceAO(new RoundedBoxGeometry(0.24 + i * 0.08, 0.003, 0.006, 2, 0.002), { strength: 0.15, tint: 0x4b3528 })
+    const lineGeo = bakeCreviceAO(new RoundedBoxGeometry(0.24 + i * 0.08, 0.003, 0.006, 2, 0.002), { strength: 0.10, tint: 0xb59aa4 })
     const line = new THREE.Mesh(lineGeo, darkWood)
     line.position.set(-0.37 + i * 0.24, 0.132, 0.39 - i * 0.045)
+    line.userData.toonSurface = { outline: false }
     world.add(line)
   }
   const shadowMap = makeShadow()
   const makeShadowPlane = (name: string, width: number, depth: number, y: number, opacity: number, x = 0, z = 0) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshBasicMaterial({
-      map: shadowMap, color: 0x3f2f2b, opacity, transparent: true, depthWrite: false,
+      map: shadowMap, color: 0x7a6268, opacity, transparent: true, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, toneMapped: false,
     }))
     mesh.name = name
@@ -213,11 +216,11 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     world.add(mesh)
     return mesh
   }
-  makeShadowPlane('daruma-ground-shadow', 2.28, 1.52, floorY + 0.0018, 0.24)
-  const contactShadow = makeShadowPlane('daruma-contact-shadow', 1.24, 0.91, 0.132, 0.36)
+  makeShadowPlane('daruma-ground-shadow', 2.28, 1.52, floorY + 0.0018, 0.18)
+  const contactShadow = makeShadowPlane('daruma-contact-shadow', 1.24, 0.91, 0.132, 0.26)
   // Compact dark-slate inkstone with wet sumi ink pool beside the doll on the stand's front-left.
   const inkstoneGeo = bakeCreviceAO(new RoundedBoxGeometry(0.24, 0.036, 0.30, 3, 0.010), {
-    groundY: -0.018, groundRange: 0.016, cavityCenter: [0, 0.02], cavityRadius: 0.085, cavityTopY: 0.018, strength: 0.38, tint: 0x222024,
+    groundY: -0.018, groundRange: 0.016, cavityCenter: [0, 0.02], cavityRadius: 0.085, cavityTopY: 0.018, strength: 0.15, tint: 0x9c8294,
   })
   const inkstone = new THREE.Mesh(inkstoneGeo, inkstoneMat)
   inkstone.name = 'daruma-inkstone'
@@ -230,13 +233,13 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     radialSegments: 12,
     angularSegments: 32,
     deformMode: 'cpu',
-    color: 0x181a1f,
-    edgeColor: 0x525c6b,
-    deepColor: 0x090b0f,
-    foamColor: 0x737d8c,
+    color: 0x3b3d4a,
+    edgeColor: 0x7c8498,
+    deepColor: 0x2c2e3a,
+    foamColor: 0x9ca4b8,
     foamStrength: 0.07,
     opacity: 1.0,
-    roughness: 0.08,
+    roughness: 0.28,
     meniscusHeight: 0.0032,
     maxAmplitude: 0.007,
     seed: 6011,
@@ -255,8 +258,8 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     inkPoolLiquid.triggerRipple(lx, lz, strength)
     inkPoolLiquid.addTiltImpulse(lx * 24 + 0.35, lz * 24 - 0.25)
   }
-  makeShadowPlane('daruma-inkstone-shadow', 0.30, 0.36, 0.1318, 0.24, -0.62, 0.34)
-  makeShadowPlane('daruma-brush-rest-shadow', 0.20, 0.20, 0.1318, 0.22, 0.66, 0.455)
+  makeShadowPlane('daruma-inkstone-shadow', 0.30, 0.36, 0.1318, 0.18, -0.62, 0.34)
+  makeShadowPlane('daruma-brush-rest-shadow', 0.20, 0.20, 0.1318, 0.16, 0.66, 0.455)
 
   const doll = new THREE.Group()
   doll.name = 'daruma-doll'
@@ -275,7 +278,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     colors.push(shade, shade, shade)
   }
   bodyGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  bakeCreviceAO(bodyGeometry, { groundY: 0, groundRange: 0.34, strength: 0.36, tint: 0x4b1d1a })
+  bakeCreviceAO(bodyGeometry, { groundY: 0, groundRange: 0.34, strength: 0.14, tint: 0xb59aa4 })
   const shell = new THREE.Mesh(bodyGeometry, red)
   shell.name = 'daruma-shell'
   doll.add(shell)
@@ -307,7 +310,9 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   faceGeometry.setAttribute('position', new THREE.Float32BufferAttribute(faceVertices, 3))
   faceGeometry.setIndex(faceIndices)
   faceGeometry.computeVertexNormals()
-  doll.add(new THREE.Mesh(faceGeometry, cream))
+  const faceMesh = new THREE.Mesh(faceGeometry, cream)
+  faceMesh.userData.toonSurface = { outline: false }
+  doll.add(faceMesh)
 
   const pupils: THREE.Mesh[] = []
   const eyes: THREE.Mesh[] = []
@@ -319,6 +324,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
       const { geometry, centre } = disk(x, 1.075, rx, ry, offset)
       const mesh = new THREE.Mesh(geometry, material)
       mesh.position.copy(centre)
+      mesh.userData.toonSurface = { outline: false }
       doll.add(mesh)
       return mesh
     }
@@ -354,7 +360,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
 
   // The brush rests on a small wooden block at the stand's front-right, inside a
   // phone-width frame, its inked tip already pointing toward the face.
-  const restGeo = bakeCreviceAO(new RoundedBoxGeometry(0.13, 0.081, 0.13, 2, 0.022), { groundY: -0.0405, groundRange: 0.03, strength: 0.28, tint: 0x4b3528 })
+  const restGeo = bakeCreviceAO(new RoundedBoxGeometry(0.13, 0.081, 0.13, 3, 0.022), { groundY: -0.0405, groundRange: 0.03, strength: 0.14, tint: 0xb59aa4 })
   const rest = new THREE.Mesh(restGeo, darkWood)
   rest.name = 'daruma-brush-rest'
   rest.position.set(0.66, 0.1705, 0.455)
@@ -365,25 +371,25 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   brush.position.copy(brushHome)
   brush.rotation.z = BRUSH_REST_TILT
   world.add(brush)
-  const bamboo = new THREE.MeshStandardMaterial({ color: 0xcaa56c, roughness: 0.72, vertexColors: true })
-  applyCraftSurface(bamboo, { kind: 'bamboo', strength: .42, axis: 'y' })
-  const hair = new THREE.MeshStandardMaterial({ color: 0xf2e8d2, roughness: 0.95 })
-  const shaftGeo = bakeCreviceAO(new THREE.CylinderGeometry(0.03, 0.034, 0.5, 18), { strength: 0.18, tint: 0x5c4630 })
+  const bamboo = new THREE.MeshStandardMaterial({ color: 0xe2c48c, roughness: 0.76, vertexColors: true })
+  applyCraftSurface(bamboo, { kind: 'bamboo', strength: .30, axis: 'y' })
+  const hair = new THREE.MeshStandardMaterial({ color: 0xfaf2e0, roughness: 0.95 })
+  const shaftGeo = bakeCreviceAO(new THREE.CylinderGeometry(0.03, 0.034, 0.5, 28), { strength: 0.12, tint: 0xb59aa4 })
   const shaft = new THREE.Mesh(shaftGeo, bamboo)
   shaft.name = 'daruma-brush-shaft'
   brush.add(shaft)
   for (const y of [-0.07, 0.12]) {
-    const nodeGeo = bakeCreviceAO(new THREE.TorusGeometry(0.032, 0.006, 6, 20), { strength: 0.22, tint: 0x5c4630 })
+    const nodeGeo = bakeCreviceAO(new THREE.TorusGeometry(0.032, 0.006, 12, 36), { strength: 0.12, tint: 0xb59aa4 })
     const node = new THREE.Mesh(nodeGeo, bamboo)
     node.rotation.x = Math.PI / 2
     node.position.y = y
     brush.add(node)
   }
-  const capGeo = bakeCreviceAO(new THREE.SphereGeometry(0.034, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), { strength: 0.20, tint: 0x4b3528 })
+  const capGeo = bakeCreviceAO(new THREE.SphereGeometry(0.034, 20, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), { strength: 0.12, tint: 0xb59aa4 })
   const cap = new THREE.Mesh(capGeo, darkWood)
   cap.position.y = -0.25
   brush.add(cap)
-  const collarGeo = bakeCreviceAO(new THREE.CylinderGeometry(0.043, 0.035, 0.07, 18), { strength: 0.22, tint: 0x4b3528 })
+  const collarGeo = bakeCreviceAO(new THREE.CylinderGeometry(0.043, 0.035, 0.07, 28), { strength: 0.12, tint: 0xb59aa4 })
   const collar = new THREE.Mesh(collarGeo, darkWood)
   collar.position.y = 0.282
   brush.add(collar)
@@ -392,7 +398,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     Array.from({ length: 13 }, (_, i) => {
       const t = from + (to - from) * i / 12
       return new THREE.Vector2(Math.max(0.0015, 0.047 * Math.sin(Math.PI * Math.min(1, 0.32 + t * 0.68)) * (1 - t * 0.18)), t * 0.2)
-    }), 18), material)
+    }), 32), material)
   const hairBase = head(0, 0.5, hair)
   hairBase.position.y = 0.315
   brush.add(hairBase)
@@ -733,7 +739,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
         const p = pupilBloom, c = 1.9
         pupils[returning ? 1 : 0].scale.setScalar(p >= 1 ? 1 : 0.35 + 0.65 * (1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2))
       }
-      ;(contactShadow.material as THREE.MeshBasicMaterial).opacity = 0.37 - (doll.position.y - REST_Y) * 0.8
+      ;(contactShadow.material as THREE.MeshBasicMaterial).opacity = 0.26 - (doll.position.y - REST_Y) * 0.6
       camera.position.copy(cameraHome)
       camera.lookAt(cameraLookAt)
       styleRenderer.render()

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 
 function woodHash(ix: number, iy: number, seed: number): number {
@@ -214,8 +215,8 @@ function createKanteleWoodMaterial(
       roughness: opts.roughness,
       metalness: 0,
       clearcoat: opts.clearcoat,
-      clearcoatRoughness: opts.clearcoatRoughness ?? .42,
-      envMapIntensity: .74,
+      clearcoatRoughness: opts.clearcoatRoughness ?? .52,
+      envMapIntensity: .40,
     })
     : new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -242,30 +243,30 @@ export function createKanteleModel() {
   const rimWood = createKanteleWoodMaterial(
     {
       key: 'kantele-birch-rim-v3',
-      light: [176, 122, 72],
-      dark: [120, 74, 38],
-      warm: [192, 138, 84],
-      knot: [86, 48, 22],
+      light: [204, 156, 108],
+      dark: [158, 114, 76],
+      warm: [216, 170, 120],
+      knot: [132, 92, 60],
       orientation: 'u',
       rings: 6.4,
       spread: 0.44,
       arch: .52,
       wobble: .84,
       cathedrals: [{ along: 0.34, across: 0.42, widthAlong: 0.25, widthAcross: 0.24, lift: 1.55 }],
-      knots: [{ along: 0.62, across: 0.42, ra: 0.068, rc: 0.044, deflect: 0.96, depth: 0.88, tilt: 0.06 }],
+      knots: [{ along: 0.62, across: 0.42, ra: 0.068, rc: 0.044, deflect: 0.96, depth: 0.72, tilt: 0.06 }],
       repeat: [.40, 1.60],
       offset: [.34, .0],
       seed: 19,
     },
-    { axis: 'x', roughness: .70, clearcoat: .18, clearcoatRoughness: .40, bumpScale: .0026, scale: .76, strength: .15 },
+    { axis: 'x', roughness: .76, clearcoat: .04, clearcoatRoughness: .54, bumpScale: .0022, scale: .76, strength: .14 },
   )
   const topWood = createKanteleWoodMaterial(
     {
       key: 'kantele-spruce-top-v4',
-      light: [216, 174, 114],
-      dark: [164, 116, 66],
-      warm: [228, 190, 130],
-      knot: [122, 80, 42],
+      light: [236, 202, 148],
+      dark: [192, 152, 102],
+      warm: [244, 214, 162],
+      knot: [160, 120, 78],
       orientation: 'u',
       rings: 7.2,
       spread: 0.50,
@@ -277,21 +278,21 @@ export function createKanteleModel() {
       ],
       knots: [
         // Front-left & front-right open spruce soundboard, clear of the circular sound hole (tex ~ 0.554, 0.157).
-        { along: 0.35, across: 0.17, ra: 0.048, rc: 0.033, deflect: 1.05, depth: 0.78, tilt: 0.07 },
-        { along: 0.74, across: 0.18, ra: 0.038, rc: 0.026, deflect: 0.82, depth: 0.74, tilt: -0.09 },
+        { along: 0.35, across: 0.17, ra: 0.048, rc: 0.033, deflect: 1.05, depth: 0.68, tilt: 0.07 },
+        { along: 0.74, across: 0.18, ra: 0.038, rc: 0.026, deflect: 0.82, depth: 0.64, tilt: -0.09 },
       ],
       repeat: [.27, .54],
       offset: [.50, .50],
       seed: 37,
     },
-    { axis: 'x', roughness: .74, clearcoat: .16, clearcoatRoughness: .44, bumpScale: .0024, scale: .42, strength: .11 },
+    { axis: 'x', roughness: .78, clearcoat: .04, clearcoatRoughness: .55, bumpScale: .0020, scale: .42, strength: .11 },
   )
   const pegGripWarm = createKanteleWoodMaterial(
     {
       key: 'kantele-grip-birch-a-v3',
-      light: [198, 146, 92],
-      dark: [142, 94, 52],
-      warm: [212, 162, 106],
+      light: [222, 178, 126],
+      dark: [176, 134, 90],
+      warm: [234, 192, 140],
       orientation: 'u',
       rings: 6.0,
       spread: 0.38,
@@ -301,14 +302,14 @@ export function createKanteleModel() {
       offset: [.12, .18],
       seed: 43,
     },
-    { axis: 'x', roughness: .64, clearcoat: .14, clearcoatRoughness: .42, bumpScale: .0020, scale: 1.06, strength: .18 },
+    { axis: 'x', roughness: .74, clearcoat: .04, clearcoatRoughness: .54, bumpScale: .0018, scale: 1.06, strength: .16 },
   )
   const pegGripToasted = createKanteleWoodMaterial(
     {
       key: 'kantele-grip-birch-b-v3',
-      light: [186, 134, 82],
-      dark: [130, 84, 46],
-      warm: [200, 148, 96],
+      light: [212, 166, 116],
+      dark: [166, 124, 84],
+      warm: [224, 180, 130],
       orientation: 'u',
       rings: 6.8,
       spread: 0.42,
@@ -318,14 +319,14 @@ export function createKanteleModel() {
       offset: [.47, .33],
       seed: 49,
     },
-    { axis: 'x', roughness: .64, clearcoat: .14, clearcoatRoughness: .42, bumpScale: .0020, scale: 1.18, strength: .18 },
+    { axis: 'x', roughness: .74, clearcoat: .04, clearcoatRoughness: .54, bumpScale: .0018, scale: 1.18, strength: .16 },
   )
   const pegWood = createKanteleWoodMaterial(
     {
       key: 'kantele-peg-walnut-v3',
-      light: [128, 84, 52],
-      dark: [88, 54, 32],
-      warm: [142, 98, 64],
+      light: [168, 126, 94],
+      dark: [132, 96, 70],
+      warm: [180, 138, 104],
       orientation: 'v',
       rings: 4.8,
       spread: 0.34,
@@ -334,14 +335,14 @@ export function createKanteleModel() {
       repeat: [1, 1],
       seed: 53,
     },
-    { axis: 'y', roughness: .60, bumpScale: .0020, scale: 1.24, strength: .22 },
+    { axis: 'y', roughness: .72, bumpScale: .0018, scale: 1.24, strength: .18 },
   )
   const bridgeWood = createKanteleWoodMaterial(
     {
       key: 'kantele-bridge-walnut-v3',
-      light: [132, 86, 54],
-      dark: [90, 54, 32],
-      warm: [146, 100, 66],
+      light: [172, 128, 96],
+      dark: [134, 96, 70],
+      warm: [184, 140, 106],
       orientation: 'u',
       rings: 5.2,
       spread: 0.36,
@@ -350,21 +351,21 @@ export function createKanteleModel() {
       repeat: [1, 1],
       seed: 71,
     },
-    { axis: 'x', roughness: .62, bumpScale: .0020, scale: .96, strength: .19 },
+    { axis: 'x', roughness: .72, bumpScale: .0018, scale: .96, strength: .16 },
   )
-  const steel=new THREE.MeshStandardMaterial({color:'#9daea9',metalness:.78,roughness:.38})
+  const steel=new THREE.MeshStandardMaterial({color:'#bacac6',metalness:.64,roughness:.44})
   const add=(name:string,g:THREE.BufferGeometry,mat:THREE.MeshStandardMaterial,parent:THREE.Object3D,x=0,y=0,z=0)=>{const mesh=new THREE.Mesh(g,mat);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh}
   const outline=[[-1.72,-.82],[1.62,-.82],[1.62,.82],[-.70,.82]]
   const polygon=(scale=1)=>new THREE.Shape(outline.map(([x,z])=>new THREE.Vector2(x!*scale,-z!*scale)))
   const rimShape=polygon();rimShape.holes.push(new THREE.Path(outline.map(([x,z])=>new THREE.Vector2(x!*.90,-z!*.90)).reverse()))
-  const slab=(shape:THREE.Shape,depth:number,bevel=false)=>{const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel,bevelSegments:1,steps:1,bevelSize:.02,bevelThickness:.02,curveSegments:32});for(const key of ['position','normal']){const p=g.getAttribute(key);for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);p.setY(i,z);p.setZ(i,-y)}}return g}
+  const slab=(shape:THREE.Shape,depth:number,bevel=false)=>{const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel,bevelSegments:3,steps:1,bevelSize:.02,bevelThickness:.02,curveSegments:40});for(const key of ['position','normal']){const p=g.getAttribute(key);for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);p.setY(i,z);p.setZ(i,-y)}}return g}
   const rim=add('kantele-hollow-rim',slab(rimShape,.24),rimWood,fixed)
   const topShape=polygon(),hole=new THREE.Path();hole.absarc(.20,-.635,.085,0,Math.PI*2,false);topShape.holes.push(hole)
   const top=add('kantele-soundboard',slab(topShape,.12,true),topWood,fixed,0,.24)
   const pegs:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],radius=.020
-  for(let i=0;i<5;i++){const x=-1.45+i*.14,z=-.52+i*.26;pegs.push(add(`kantele-peg-${i}`,new THREE.CylinderGeometry(.075,.075,.28,16),pegWood,fixed,x,.50,z));add(`kantele-peg-grip-${i}`,new THREE.BoxGeometry(.20,.06,.09),i%2===0?pegGripWarm:pegGripToasted,fixed,x,.65,z)}
-  for(const [i,z]of[-.67,.67].entries())add(`kantele-anchor-support-${i}`,new THREE.BoxGeometry(.17,.15,.16),bridgeWood,fixed,1.32,.435,z)
-  const bar=add('kantele-anchor-bar',new THREE.CylinderGeometry(.045,.045,1.42,20),steel,fixed,1.32,.49);bar.rotation.x=Math.PI/2
+  for(let i=0;i<5;i++){const x=-1.45+i*.14,z=-.52+i*.26;pegs.push(add(`kantele-peg-${i}`,new THREE.CylinderGeometry(.075,.075,.28,28),pegWood,fixed,x,.50,z));add(`kantele-peg-grip-${i}`,new RoundedBoxGeometry(.20,.06,.09,3,.016),i%2===0?pegGripWarm:pegGripToasted,fixed,x,.65,z)}
+  for(const [i,z]of[-.67,.67].entries())add(`kantele-anchor-support-${i}`,new RoundedBoxGeometry(.17,.15,.16,3,.022),bridgeWood,fixed,1.32,.435,z)
+  const bar=add('kantele-anchor-bar',new THREE.CylinderGeometry(.045,.045,1.42,28),steel,fixed,1.32,.49);bar.rotation.x=Math.PI/2
   const frames=32,sides=8
   const wireGeometry=()=>{const g=new THREE.BufferGeometry(),indices:number[]=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(((frames+1)*sides+2)*3),3).setUsage(THREE.DynamicDrawUsage));for(let i=0;i<frames;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+j,d=(i+1)*sides+(j+1)%sides;indices.push(a,b,c,b,d,c)}const start=(frames+1)*sides,end=start+1;for(let j=0;j<sides;j++){indices.push(start,(j+1)%sides,j,end,frames*sides+j,frames*sides+(j+1)%sides)}g.setIndex(indices);return g}
   const wires=Array.from({length:5},(_,i)=>add(`kantele-string-${i}`,wireGeometry(),steel,subject,0,.49,-.52+i*.26))

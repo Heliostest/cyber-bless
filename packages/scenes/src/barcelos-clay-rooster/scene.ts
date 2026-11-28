@@ -52,27 +52,27 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .5 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'rooster-pottery-workbench'; scene.add(world)
-  const material = (color: number, roughness = .8) => new THREE.MeshStandardMaterial({ color, roughness })
-  const charcoal = createCraftMaterial({ color: 0x293c40, roughness: .48 }, { kind: 'ceramic' })
-  const red = createCraftMaterial({ color: 0xbd5142, roughness: .56 }, { kind: 'ceramic' })
-  const cream = material(0xf0dfae), green = material(0x739481)
-  const clay = createCraftMaterial({ color: 0xad7359, roughness: .8 }, { kind: 'ceramic', strength: .8 })
-  const oak = material(0xc4aa85), dark = material(0x8f7153), gold = material(0xcea060)
-  const linen = createCraftMaterial({ color: 0xabc0ad, roughness: .88 }, { kind: 'fabric', strength: .28 })
-  const plinthTopMat = createCraftMaterial({ color: 0xf0dfae, roughness: .62 }, { kind: 'ceramic', strength: .24 })
+  const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
+  const charcoal = createCraftMaterial({ color: 0x465260, roughness: .56 }, { kind: 'ceramic', strength: .35 })
+  const red = createCraftMaterial({ color: 0xdc6256, roughness: .58 }, { kind: 'ceramic', strength: .35 })
+  const cream = material(0xf9ecc8), green = material(0x84b898)
+  const clay = createCraftMaterial({ color: 0xcf9174, roughness: .82 }, { kind: 'ceramic', strength: .45 })
+  const oak = material(0xdcc39d), dark = material(0xb08b69), gold = material(0xe6ba76)
+  const linen = createCraftMaterial({ color: 0xb8d4bc, roughness: .88 }, { kind: 'fabric', strength: .24 })
+  const plinthTopMat = createCraftMaterial({ color: 0xfaf0d2, roughness: .66 }, { kind: 'ceramic', strength: .22 })
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat = oak, parent: THREE.Object3D = world) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v * .24))), mat, p, parent)
   const lathe = (name: string, profile: [number, number][], mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) =>
-    add(name, new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 64), mat, p, parent)
+    add(name, new THREE.LatheGeometry(profile.map(v => new THREE.Vector2(...v)), 72), mat, p, parent)
   const tube = (name: string, points: [number, number, number][], width: number, mat: THREE.Material, parent: THREE.Object3D) =>
-    add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 32, width, 10, false), mat, [0, 0, 0], parent)
+    add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 40, width, 14, false), mat, [0, 0, 0], parent)
   addCraftTable(world, { name: 'rooster-table', topName: 'rooster-table-top', width: 3.65, depth: 1.88, surfaceY: .74, thickness: .12, center: [0,0], support: 'arched', finish: 'honey' })
-  const shadow = add('rooster-ground-shadow', new THREE.PlaneGeometry(4.15, 2.65), new THREE.ShadowMaterial({ opacity: .13 }), [0, getEnvironmentSurfaceY('barcelos-clay-rooster') + .001, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add('rooster-ground-shadow', new THREE.PlaneGeometry(4.15, 2.65), new THREE.ShadowMaterial({ opacity: .11 }), [0, getEnvironmentSurfaceY('barcelos-clay-rooster') + .001, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box('rooster-linen-rest', [1.18, .04, 1.00], [-.75, .76, -.06], linen)
   addObjectCradle(world, {
     name: 'rooster-brush-rest',
@@ -87,24 +87,24 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
     grooveDepth: .016,
     grooveWidth: .14,
     bevel: .006,
-    color: 0xf0dfae,
+    color: 0xf8ebd0,
     roughness: .80,
     applySurface: false,
   })
-  lathe('rooster-dye-dish', [[0, 0], [.22, 0], [.25, .03], [.26, .085], [.24, .10], [.21, .06], [0, .06]], clay, [-1.44, .74, -.62])
+  lathe('rooster-dye-dish', [[0, 0], [.215, 0], [.236, .012], [.252, .034], [.26, .078], [.252, .096], [.24, .10], [.224, .092], [.21, .064], [.188, .06], [0, .06]], clay, [-1.44, .74, -.62])
   const dyePoolLiquid = createVesselLiquid({
     preset: 'pigment-dye',
     radius: .214,
     radialSegments: 14,
     angularSegments: 40,
     deformMode: 'cpu',
-    color: 0x628c77,
-    edgeColor: 0xa9ceb8,
-    deepColor: 0x355848,
-    foamColor: 0xcfe4d6,
+    color: 0x76b090,
+    edgeColor: 0xbfe2cc,
+    deepColor: 0x4f846b,
+    foamColor: 0xe6f6ec,
     foamStrength: .18,
     opacity: .96,
-    roughness: .13,
+    roughness: .16,
     meniscusHeight: .009,
     maxAmplitude: .016,
     seed: 7103,
@@ -130,7 +130,7 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   const plinthTop = lathe('rooster-plinth-top', [[0, .915], [.535, .915], [.535, .942], [.527, .950], [0, .950]], plinthTopMat, [.77, 0, -.06], plinth)
   for (let i = 0; i < 22; i++) {
     const a = i / 22 * Math.PI * 2
-    const dash = add('rooster-plinth-brush-dash', new THREE.CapsuleGeometry(.011, .027, 3, 6), green, [.77 + .579 * Math.sin(a), .833, -.06 + .579 * Math.cos(a)], plinth)
+    const dash = add('rooster-plinth-brush-dash', new THREE.CapsuleGeometry(.011, .027, 4, 10), green, [.77 + .579 * Math.sin(a), .833, -.06 + .579 * Math.cos(a)], plinth)
     dash.userData.toonSurface = { outline: false }
   }
   const rooster = new THREE.Group(); rooster.name = 'barcelos-rooster'; world.add(rooster)
@@ -209,9 +209,9 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   }
   for (let i = 0; i < 14; i++) stroke('rooster-neck-dash', [[i * Math.PI * 2 / 14, .57], [i * Math.PI * 2 / 14 + .07, .60]], .035, cream)
   const brush = new THREE.Group(); brush.name = 'rooster-brush'; world.add(brush)
-  const grip = add('rooster-brush-grip', new THREE.CapsuleGeometry(.067, .34, 6, 16), dark, [-.04, 0, 0], brush); grip.rotation.z = Math.PI / 2
-  const ferrule = add('rooster-brush-ferrule', new THREE.CylinderGeometry(.045, .045, .13, 16), gold, [.245, 0, 0], brush); ferrule.rotation.z = Math.PI / 2
-  const tip = add('rooster-brush-tip', new THREE.ConeGeometry(.045, .17, 16), green, [.385, 0, 0], brush); tip.rotation.z = -Math.PI / 2
+  const grip = add('rooster-brush-grip', new THREE.CapsuleGeometry(.067, .34, 10, 24), dark, [-.04, 0, 0], brush); grip.rotation.z = Math.PI / 2
+  const ferrule = add('rooster-brush-ferrule', new THREE.CylinderGeometry(.045, .045, .13, 28), gold, [.245, 0, 0], brush); ferrule.rotation.z = Math.PI / 2
+  const tip = add('rooster-brush-tip', new THREE.ConeGeometry(.045, .17, 28), green, [.385, 0, 0], brush); tip.rotation.z = -Math.PI / 2
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = (resetFluid = false) => { rooster.position.copy(at >= 2 ? SEATED : HOME); brush.position.copy(BRUSH_HOME); motif.visible = at >= 1; if (resetFluid || reduced()) { liquidClock = 0; dipCooldown = 0; dyePoolLiquid.reset() }; matrices() }
   const carry=createPosePlacement(canvas,camera,{pose(_step,n){rooster.position.lerpVectors(HOME,SEATED,n);matrices()},roots:[rooster],targets:[paintSurface]},scene)

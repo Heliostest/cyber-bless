@@ -169,14 +169,14 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'faroese-wool-knit', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xeff2e9, ground: 0xada58d, key: 0xfff0d9, rim: 0xd6e6e4, keyPosition: [-3, 5, 4], keyIntensity: 1.7, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .015
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4f7ef, ground: 0xc4bca6, key: 0xfff2dc, rim: 0xdef0ee, keyPosition: [-3, 5, 4], keyIntensity: 1.7, rimIntensity: .5 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .015; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 12 })
   const world = new THREE.Group(); world.name = 'wool-workbench'; scene.add(world)
   const mat = (color: number, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness })
-  const wood = mat(0xba956c), darkWood = mat(0x8d7053), needleWood = mat(0xc39254, .68), needleEnd = mat(0x956b40, .72)
-  const woolMat = (color: number) => applyCraftSurface(mat(color, .96), { kind: 'cord', scale: 1.65, strength: .24 })
-  const cream = woolMat(0xeee3cc), grey = woolMat(0x7b8982), ballShade = woolMat(0xd8cbb4)
+  const wood = mat(0xdcc09a), darkWood = mat(0xb89472), needleWood = mat(0xdfb67e, .72), needleEnd = mat(0xbd8e62, .74)
+  const woolMat = (color: number) => applyCraftSurface(mat(color, .96), { kind: 'cord', scale: 1.65, strength: .22 })
+  const cream = woolMat(0xf7efe0), grey = woolMat(0x9baaa4), ballShade = woolMat(0xeadfcd)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -295,17 +295,17 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
 
   // Small needle rests keep the tapered shafts above the knitted loops.
   const leftNeedle = new THREE.Group(); leftNeedle.name = 'wool-left-needle'; leftNeedle.position.set(-.62, .66, .215); leftNeedle.rotation.z = -Math.PI / 2; board.add(leftNeedle)
-  add('wool-left-needle-shaft', new THREE.CylinderGeometry(.037, .037, 1.74, 14), needleWood, [0, 0, 0], leftNeedle)
-  add('wool-left-needle-tip', new THREE.ConeGeometry(.037, .19, 14), needleWood, [0, .965, 0], leftNeedle)
-  add('wool-left-needle-stop', new THREE.SphereGeometry(.068, 14, 10), needleEnd, [0, -.91, 0], leftNeedle)
+  add('wool-left-needle-shaft', new THREE.CylinderGeometry(.037, .037, 1.74, 24), needleWood, [0, 0, 0], leftNeedle)
+  add('wool-left-needle-tip', new THREE.ConeGeometry(.037, .19, 24), needleWood, [0, .965, 0], leftNeedle)
+  add('wool-left-needle-stop', new THREE.SphereGeometry(.068, 22, 16), needleEnd, [0, -.91, 0], leftNeedle)
   box('wool-left-needle-rest', [.15, .15, .15], [-1.45, .66, .102], darkWood, board)
   const needle = new THREE.Group(); needle.name = 'wool-right-needle'; needle.rotation.z = NEEDLE_ANGLE; board.add(needle)
-  const grip = add('wool-right-needle-grip', new THREE.CylinderGeometry(.047, .047, .52, 16), needleWood, [0, -.32, 0], needle)
-  add('wool-right-needle-shaft', new THREE.CylinderGeometry(.038, .047, .58, 16), needleWood, [0, .23, 0], needle)
-  add('wool-right-needle-tip', new THREE.ConeGeometry(.038, .18, 16), needleWood, [0, .61, 0], needle)
-  add('wool-right-needle-stop', new THREE.SphereGeometry(.063, 14, 10), needleEnd, [0, -.61, 0], needle)
+  const grip = add('wool-right-needle-grip', new THREE.CylinderGeometry(.047, .047, .52, 24), needleWood, [0, -.32, 0], needle)
+  add('wool-right-needle-shaft', new THREE.CylinderGeometry(.038, .047, .58, 24), needleWood, [0, .23, 0], needle)
+  add('wool-right-needle-tip', new THREE.ConeGeometry(.038, .18, 24), needleWood, [0, .61, 0], needle)
+  add('wool-right-needle-stop', new THREE.SphereGeometry(.063, 22, 16), needleEnd, [0, -.61, 0], needle)
   const rightRest = box('wool-right-needle-rest', [.19, .13, .16], [1.17, -.33, .107], darkWood, board); rightRest.rotation.z = NEEDLE_ANGLE
-  for (const n of [leftNeedle, needle]) n.traverse(o => { if ((o as THREE.Mesh).isMesh) o.userData.toonSurface = { outline: false, roughness: .68 } })
+  for (const n of [leftNeedle, needle]) n.traverse(o => { if ((o as THREE.Mesh).isMesh) o.userData.toonSurface = { roughness: .72 } })
 
   // Plush layered wool yarn ball: 5 overlapping plied winding bands hugging an inner wool core.
   const ball = new THREE.Group(); ball.name = 'wool-yarnball'; ball.position.set(1.02, -.70, 0); board.add(ball)

@@ -93,28 +93,29 @@ function createContemplativeArcGeometry(
 export function createWaterBowlsModel(){
  const root=new THREE.Group();root.name='water-bowls-subject';root.position.y=-.012
  const material=(color:number,metalness=0,roughness=.7,vertexColors=false)=>new THREE.MeshStandardMaterial({color,metalness,roughness,vertexColors})
- const gold=material(0xd4ac58,.25,.52),copper=material(0xc88454,.62,.32,true),jugmat=material(0xe2cda0,.48,.34,true)
+ const gold=material(0xe8c470,.24,.48),copper=material(0xdc986a,.44,.38,true),jugmat=material(0xeddab0,.38,.38,true)
  // Warm storybook gilt-bronze materials with vertex-color AO for the Loop-subdivided seated statue.
- const giltSkin=material(0xe0b55c,.28,.44,true)
- const giltRobe=material(0xc9963e,.22,.56,true)
- const giltSash=material(0xb98232,.20,.60,true)
- const statueHair=material(0x3b4c4e,.12,.68,true)
- const statueFeature=material(0x364446,.08,.74,false)
- applyCraftSurface(copper, { kind: 'metal', scale: 2.8, strength: .54 })
- applyCraftSurface(jugmat, { kind: 'metal', scale: 2.2, strength: .44 })
+ const giltSkin=material(0xf0c974,.26,.44,true)
+ const giltRobe=material(0xdead58,.22,.52,true)
+ const giltSash=material(0xd09a4a,.20,.56,true)
+ const statueHair=material(0x526468,.10,.66,true)
+ const statueFeature=material(0x4c5c60,.06,.72,false)
+ applyCraftSurface(copper, { kind: 'metal', scale: 2.8, strength: .42 })
+ applyCraftSurface(jugmat, { kind: 'metal', scale: 2.2, strength: .36 })
 
- const watermat=createRitualMaterial({color:0x75bec8,transparent:true,opacity:.8,roughness:.19,metalness:0,depthWrite:false},{kind:'water',strength:.3})
+ const watermat=createRitualMaterial({color:0x86d0da,transparent:true,opacity:.8,roughness:.19,metalness:0,depthWrite:false},{kind:'water',strength:.3})
  const finish=(source:THREE.BufferGeometry)=>{
-  const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),faces:number[]=[]
-  for(let i=0;i<p.count;i+=3){const v=[0,1,2].map(n=>new THREE.Vector3().fromBufferAttribute(p,i+n));if(new THREE.Triangle(v[0]!,v[1]!,v[2]!).getArea()>1e-12)v.forEach(q=>faces.push(q.x,q.y,q.z))}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
+  if(!source.getAttribute('normal'))source.computeVertexNormals()
+  const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),nAttr=raw.getAttribute('normal'),faces:number[]=[],normals:number[]=[]
+  for(let i=0;i<p.count;i+=3){const v=[0,1,2].map(n=>new THREE.Vector3().fromBufferAttribute(p,i+n));if(new THREE.Triangle(v[0]!,v[1]!,v[2]!).getArea()>1e-12){v.forEach(q=>faces.push(q.x,q.y,q.z));if(nAttr)for(let n=0;n<3;n++)normals.push(nAttr.getX(i+n),nAttr.getY(i+n),nAttr.getZ(i+n))}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));if(normals.length===faces.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
  }
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(finish(g),m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- const lathe=(profile:number[][])=>new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),48)
+ const lathe=(profile:number[][])=>new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),64)
  // root.position.y is already -0.012 (garden sand surface), so local groundY=0 lands legs flush at world -0.012.
  const altarBuild=addOfferingTable(root,{
   name:'altar-table',topName:'altar-top',width:3.7,depth:1.7,surfaceY:1.0,thickness:.11,center:[0,0],groundY:0,
-  finish:'walnut',color:0x945d3e,frameColor:0x74472e,planks:3,breadboardEnds:true,legThickness:.13,legInset:.15,apron:true,stretchers:true,bevel:.016,
+  finish:'walnut',color:0xb47c5a,frameColor:0x946448,planks:3,breadboardEnds:true,legThickness:.13,legInset:.15,apron:true,stretchers:true,bevel:.016,
  })
  const seenAltarNames=new Map<string,number>()
  altarBuild.root.traverse(o=>{const n=seenAltarNames.get(o.name)??0;seenAltarNames.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
@@ -301,12 +302,12 @@ export function createWaterBowlsModel(){
  const bowlLiquids:ReturnType<typeof createVesselLiquid>[]=[]
  const meniscusTops:number[]=[]
  const bowlProfile=[[0,0],[.065,0],[.08,.025],[.095,.04],[.19,.17],[.19,.185],[.176,.185],[.176,.17],[.082,.045],[0,.045]]
- addContactShadow(root,{name:'buddha-plinth-contact-ao',width:1.22,depth:.80,y:1.0018,center:[0,-.43],shape:'ellipse',opacity:.24})
+ addContactShadow(root,{name:'buddha-plinth-contact-ao',width:1.22,depth:.80,y:1.0018,center:[0,-.43],shape:'ellipse',opacity:.16})
  for(let i=0;i<7;i++){
   const bowl=mesh('offering-bowl-'+i,lathe(bowlProfile),copper,root,(i-3)*.394,1,.2)
-  bakeCreviceAO(bowl.geometry,{groundY:0,groundRange:.045,cavityCenter:[0,0],cavityRadius:.178,cavityTopY:.185,strength:.48,tint:0x4b3328})
+  bakeCreviceAO(bowl.geometry,{groundY:0,groundRange:.045,cavityCenter:[0,0],cavityRadius:.178,cavityTopY:.185,strength:.22,tint:0x725444})
   bowls.push(bowl)
-  addContactShadow(root,{name:'offering-bowl-contact-ao-'+i,width:.28,depth:.28,y:1.0018,center:[(i-3)*.394,.2],shape:'ellipse',opacity:.28})
+  addContactShadow(root,{name:'offering-bowl-contact-ao-'+i,width:.28,depth:.28,y:1.0018,center:[(i-3)*.394,.2],shape:'ellipse',opacity:.18})
 
   const liq=createVesselLiquid({
    preset:'clear-water',
@@ -314,13 +315,13 @@ export function createWaterBowlsModel(){
    radialSegments:12,
    angularSegments:36,
    deformMode:'gpu',
-   color:0x78c7d2,
-   edgeColor:0xdcf7f5,
-   deepColor:0x3b8696,
-   foamColor:0xfff8eb,
+   color:0x86d2dc,
+   edgeColor:0xe4faf8,
+   deepColor:0x4e9cab,
+   foamColor:0xfffaf0,
    foamStrength:.06,
    opacity:.74,
-   roughness:.10,
+   roughness:.12,
    meniscusHeight:.0045,
    maxAmplitude:.012,
    seed:1337+i*71,
@@ -336,13 +337,15 @@ export function createWaterBowlsModel(){
 
  const jug=new THREE.Group();jug.name='water-jug';root.add(jug)
  const body=mesh('jug-body',lathe([[0,0],[.13,0],[.2,.06],[.22,.28],[.19,.47],[.15,.5],[.13,.5],[.17,.46],[.195,.28],[.17,.07],[0,.035]]),jugmat,jug)
- bakeCreviceAO(body.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.18,cavityTopY:.50,strength:.38,tint:0x594230})
- const handle=mesh('jug-handle',new THREE.TorusGeometry(.17,.035,12,32),jugmat,jug,-.23,.28,0);handle.scale.set(.7,1,1)
- bakeCreviceAO(handle.geometry,{strength:.24,tint:0x594230})
+ bakeCreviceAO(body.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.18,cavityTopY:.50,strength:.20,tint:0x806652})
+ const handle=mesh('jug-handle',new THREE.TorusGeometry(.17,.035,16,40),jugmat,jug,-.23,.28,0);handle.scale.set(.7,1,1)
+ bakeCreviceAO(handle.geometry,{strength:.16,tint:0x806652})
  // A closed pouring lip joins the hollow body; its end is the actual stream origin.
- const lipShape=new THREE.Shape();lipShape.moveTo(-.075,-.16);lipShape.lineTo(.075,-.16);lipShape.lineTo(.035,-.27);lipShape.lineTo(-.035,-.27);lipShape.closePath()
- const lip=mesh('jug-pouring-lip',new THREE.ExtrudeGeometry(lipShape,{depth:.022,bevelEnabled:false}),jugmat,jug,0,.49,0);lip.rotation.x=Math.PI/2
- bakeCreviceAO(lip.geometry,{strength:.22,tint:0x594230})
+ const lipShape=new THREE.Shape();lipShape.moveTo(-.073,-.16);lipShape.lineTo(.073,-.16);lipShape.lineTo(.033,-.268);lipShape.lineTo(-.033,-.268);lipShape.closePath()
+ const lipGeo=new THREE.ExtrudeGeometry(lipShape,{depth:.018,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2})
+ lipGeo.translate(0,0,.002)
+ const lip=mesh('jug-pouring-lip',lipGeo,jugmat,jug,0,.49,0);lip.rotation.x=Math.PI/2
+ bakeCreviceAO(lip.geometry,{strength:.14,tint:0x806652})
  const jugWater=mesh('jug-water',new THREE.CylinderGeometry(.1,.1,.1,48),watermat,jug);jugWater.castShadow=false
  // Clip the modeled inner volume by a horizontal world plane; a tilted disk would cross the wall.
  const insideRadius=(y:number)=>y<.07?.17*(y-.035)/.035:y<.28?.17+.025*(y-.07)/.21:y<.46?.195-.025*(y-.28)/.18:.17-.04*(y-.46)/.04
@@ -356,7 +359,7 @@ export function createWaterBowlsModel(){
  }
 
  // Tapered core retains exact matrixWorld endpoint contract; livingStream adds curved surface-tension arc & splash crown.
- const stream=mesh('water-stream',new THREE.CylinderGeometry(.0052,.0038,1,12),watermat);stream.castShadow=false
+ const stream=mesh('water-stream',new THREE.CylinderGeometry(.0052,.0038,1,20),watermat);stream.castShadow=false
  const livingStream=createLivingPourStream({
   preset:'clear-water',
   topRadius:.0092,
@@ -393,7 +396,7 @@ export function createWaterBowlsModel(){
  const tip=new THREE.Vector3(0,.493,-.285),flowStart=new THREE.Vector3(),flowEnd=new THREE.Vector3(),axis=new THREE.Vector3(0,1,0)
  const lastLocalStart=new THREE.Vector3(),lastLocalEnd=new THREE.Vector3()
  const rest=new THREE.Vector3(-1.5,1,.64),left=new THREE.Vector3(-1.182,1.6,.72),right=new THREE.Vector3(1.182,1.6,.72)
- const jugShadow=addContactShadow(root,{name:'water-jug-contact-ao',width:.44,depth:.44,y:1.0018,center:[rest.x,rest.z],shape:'ellipse',opacity:.28})
+ const jugShadow=addContactShadow(root,{name:'water-jug-contact-ao',width:.44,depth:.44,y:1.0018,center:[rest.x,rest.z],shape:'ellipse',opacity:.18})
  let currentActiveBowl=-1,liquidClock=0,bowlRippleTimer=.11
 
  const setWater=(i:number,f:number)=>{
@@ -423,7 +426,7 @@ export function createWaterBowlsModel(){
   }else if(step===2){jug.position.copy(right);if(t<.7)jug.position.lerpVectors(right,new THREE.Vector3(-1.5,1.6,.64),smooth(t/.7));else jug.position.lerpVectors(new THREE.Vector3(-1.5,1.6,.64),rest,smooth((t-.7)/.3))}
   currentActiveBowl=stream.visible?activeBowl:-1
   const jugLift=Math.max(0,jug.position.y-rest.y),jugDrift=Math.hypot(jug.position.x-rest.x,jug.position.z-rest.z)
-  ;(jugShadow.material as THREE.MeshBasicMaterial).opacity=.28*THREE.MathUtils.clamp(1-jugLift*2.2-jugDrift*1.4,0,1)
+  ;(jugShadow.material as THREE.MeshBasicMaterial).opacity=.18*THREE.MathUtils.clamp(1-jugLift*2.2-jugDrift*1.4,0,1)
   for(let i=0;i<7;i++)setWater(i,THREE.MathUtils.clamp(progress*7-i,0,1))
   const exitLevel=.5*Math.cos(jug.rotation.x)+.128*Math.sin(jug.rotation.x)
   jugLiquid(Math.min(THREE.MathUtils.lerp(.32-.15*progress,exitLevel,tilt),exitLevel-1e-8),jug.rotation.x)

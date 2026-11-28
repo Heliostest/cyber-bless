@@ -43,7 +43,7 @@ const GUEST_SPAN = 0.20
 const MAX_ARM_LEN = 0.92 // physical reach limit so cylindrical arms never over-elongate
 const FRINGE_COUNT = 9
 const FRINGE_SEGS = 6
-const FRINGE_RADIAL = 6
+const FRINGE_RADIAL = 8
 
 const smoothstep = (t: number) => {
   const c = THREE.MathUtils.clamp(t, 0, 1)
@@ -150,12 +150,12 @@ function createFringeTube(segments: number, radial: number, material: THREE.Mate
 export function createKhataModel(options: KhataModelOptions = {}) {
   const root = new THREE.Group(); root.name = 'khata-root'
   const subject = new THREE.Group(); subject.name = 'khata-subject'; root.add(subject)
-  const cream = new THREE.MeshStandardMaterial({ color: 0xfff4db, roughness: .48, vertexColors: true })
-  const edgeCream = createRitualMaterial({ color: 0xfff4db, roughness: .48 }, { kind: 'cloth', strength: .10, fiber: false })
-  const hem = createRitualMaterial({ color: 0xe1dbc4, roughness: .6 }, { kind: 'cloth', strength: .14, fiber: false })
-  const skin = createStylizedSkinMaterial({ color: 0xe2b18b, roughness: .86, scatterStrength: .12, name: 'khata-skin' })
-  const hair = new THREE.MeshStandardMaterial({ color: 0x584f43, roughness: .85, vertexColors: true })
-  const shoe = new THREE.MeshStandardMaterial({ color: 0x555852, roughness: .88, vertexColors: true })
+  const cream = new THREE.MeshStandardMaterial({ color: 0xfff6e2, roughness: .56, vertexColors: true })
+  const edgeCream = createRitualMaterial({ color: 0xfff6e2, roughness: .56 }, { kind: 'cloth', strength: .10, fiber: false })
+  const hem = createRitualMaterial({ color: 0xefe9d4, roughness: .64 }, { kind: 'cloth', strength: .14, fiber: false })
+  const skin = createStylizedSkinMaterial({ color: 0xecbe9c, roughness: .86, scatterStrength: .12, name: 'khata-skin' })
+  const hair = new THREE.MeshStandardMaterial({ color: 0x6b625a, roughness: .85, vertexColors: true })
+  const shoe = new THREE.MeshStandardMaterial({ color: 0x6e726e, roughness: .88, vertexColors: true })
   applyCraftSurface(cream, { kind: 'fabric', strength: .18 })
 
   const mesh = (name: string, g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], parent: THREE.Object3D = subject) => {
@@ -836,11 +836,11 @@ export function createKhataModel(options: KhataModelOptions = {}) {
 
   // Keep exact 17 indexed closed 2-manifold meshes per person (53 total meshes in root).
   const people = [
-    { name: 'giver', x: -.83, dir: 1, color: 0xc18b56 },
-    { name: 'guest', x: .83, dir: -1, color: 0x6b9a91 },
+    { name: 'giver', x: -.83, dir: 1, color: 0xd8a370 },
+    { name: 'guest', x: .83, dir: -1, color: 0x7eb2a8 },
   ].map(({ name, x, dir, color }, personIdx) => {
     const coat = createStylizedGarmentMaterial({ color, roughness: .91, fabricStrength: .26, name: `khata-${name}-coat` })
-    const pants = createStylizedGarmentMaterial({ color: name === 'giver' ? 0x667c85 : 0x828371, roughness: .92, fabricStrength: .26, name: `khata-${name}-pants` })
+    const pants = createStylizedGarmentMaterial({ color: name === 'giver' ? 0x7e96a0 : 0x9c9e8b, roughness: .92, fabricStrength: .26, name: `khata-${name}-pants` })
     const faceYaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2
 
     // Warm everyday Tibetan-inspired crossed-collar chuba robe with gentle cinched waist sash shading.
@@ -873,9 +873,9 @@ export function createKhataModel(options: KhataModelOptions = {}) {
           const r = col.getX(i), g = col.getY(i), b = col.getZ(i)
           col.setXYZ(
             i,
-            THREE.MathUtils.lerp(r, r * .76, sashBand * .65),
-            THREE.MathUtils.lerp(g, g * .74, sashBand * .65),
-            THREE.MathUtils.lerp(b, b * .78, sashBand * .65),
+            THREE.MathUtils.lerp(r, r * .84, sashBand * .65),
+            THREE.MathUtils.lerp(g, g * .82, sashBand * .65),
+            THREE.MathUtils.lerp(b, b * .85, sashBand * .65),
           )
         }
         if (collarTrim > .05) {
@@ -924,7 +924,7 @@ export function createKhataModel(options: KhataModelOptions = {}) {
     hairMesh.rotation.y = faceYaw
 
     const noseCage = new THREE.IcosahedronGeometry(1, 0)
-    const noseGeo = subdivideClosedCage(noseCage, { iterations: 1 })
+    const noseGeo = subdivideClosedCage(noseCage, { iterations: 2 })
     noseCage.dispose()
     noseGeo.scale(.022, .026, .022)
     const nose = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-nose', noseGeo, skin), 'skin')

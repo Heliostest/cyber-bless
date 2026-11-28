@@ -141,10 +141,10 @@ function buildOldBarkPixels(variant: 'bark' | 'highlight'): PixelBuffers {
   const color = new Uint8Array(size * size * 4)
   const bump = new Uint8Array(size * size * 4)
   const roughness = new Uint8Array(size * size * 4)
-  // Living weathered woodland bark anchored to warm umber tones (restrained contrast, never striped).
+  // Living weathered woodland bark anchored to warm honey-cocoa pastel tones (restrained contrast, never striped).
   const pal = variant === 'bark'
-    ? { light: [164, 132, 104], mid: [147, 114, 89], warm: [155, 122, 94], dark: [108, 82, 62], lichen: [140, 150, 118], seed: 137 }
-    : { light: [190, 162, 126], mid: [178, 148, 112], warm: [184, 154, 117], dark: [132, 104, 78], lichen: [160, 164, 132], seed: 251 }
+    ? { light: [188, 156, 126], mid: [170, 138, 110], warm: [178, 145, 115], dark: [132, 106, 86], lichen: [162, 174, 140], seed: 137 }
+    : { light: [208, 180, 146], mid: [194, 166, 132], warm: [200, 172, 138], dark: [152, 126, 102], lichen: [178, 186, 154], seed: 251 }
 
   const tau = Math.PI * 2
   for (let y = 0; y < size; y++) {
@@ -184,9 +184,9 @@ function buildOldBarkPixels(variant: 'bark' | 'highlight'): PixelBuffers {
       b = THREE.MathUtils.lerp(b, pal.lichen[2], lichenMask)
 
       const idx = (y * size + x) * 4
-      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 206)
-      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 178)
-      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 144)
+      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 225)
+      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 200)
+      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 170)
       color[idx + 3] = 255
 
       const h = THREE.MathUtils.clamp(Math.round(128 + flutes * 42 + streaks * 26), 40, 218)
@@ -242,15 +242,15 @@ export function applyOldTreeBarkShading(geometry: THREE.BufferGeometry): void {
     const y = pos.getY(i)
     const ny = norm ? norm.getY(i) : 0
     // Warm earth-moss deepening near ground roots (y < 0.36) and soft canopy shade near crown throat (y > 1.72).
-    const rootShade = (1 - THREE.MathUtils.smoothstep(y, 0.02, 0.36)) * 0.22
-    const crownShade = THREE.MathUtils.smoothstep(y, 1.76, 2.34) * 0.18
-    const underBranch = Math.max(0, -ny) * 0.12
-    const shade = THREE.MathUtils.clamp(rootShade + crownShade + underBranch, 0, 0.38)
+    const rootShade = (1 - THREE.MathUtils.smoothstep(y, 0.02, 0.36)) * 0.14
+    const crownShade = THREE.MathUtils.smoothstep(y, 1.76, 2.34) * 0.12
+    const underBranch = Math.max(0, -ny) * 0.08
+    const shade = THREE.MathUtils.clamp(rootShade + crownShade + underBranch, 0, 0.26)
     // Slight mossy green earth-bounce tint right at ground contact.
-    const earthMoss = (1 - THREE.MathUtils.smoothstep(y, 0.01, 0.20)) * 0.045
-    colors[i * 3] = THREE.MathUtils.clamp(1.01 - shade * 0.85 - earthMoss * 0.6, 0.68, 1.03)
-    colors[i * 3 + 1] = THREE.MathUtils.clamp(1.00 - shade * 0.88 + earthMoss * 0.35, 0.68, 1.03)
-    colors[i * 3 + 2] = THREE.MathUtils.clamp(0.98 - shade * 1.02 - earthMoss * 0.5, 0.60, 1.00)
+    const earthMoss = (1 - THREE.MathUtils.smoothstep(y, 0.01, 0.20)) * 0.04
+    colors[i * 3] = THREE.MathUtils.clamp(1.01 - shade * 0.85 - earthMoss * 0.6, 0.78, 1.03)
+    colors[i * 3 + 1] = THREE.MathUtils.clamp(1.00 - shade * 0.88 + earthMoss * 0.35, 0.78, 1.03)
+    colors[i * 3 + 2] = THREE.MathUtils.clamp(0.98 - shade * 0.92 - earthMoss * 0.4, 0.74, 1.01)
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
 }
@@ -588,10 +588,10 @@ export function createCanopyClusterGeometry(options?: CanopyClusterOptions): THR
     const innerAO = THREE.MathUtils.lerp(0.84, 1.03, outerAir)
     const ao = pocketAO * innerAO
 
-    // Warm sunlit olive-gold crest -> balanced woodland olive -> airy cool sage underside.
-    const r = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.76, 1.13, Math.pow(lightFactor, 0.86)) * ao, 0.64, 1.15)
-    const g = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.86, 1.10, Math.pow(lightFactor, 0.82)) * ao, 0.70, 1.13)
-    const b = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.86, 0.85, Math.pow(lightFactor, 1.08)) * ao, 0.66, 0.96)
+    // Warm sunlit pistachio-gold crest -> balanced matcha pastel -> airy soft sage underside.
+    const r = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.84, 1.13, Math.pow(lightFactor, 0.86)) * ao, 0.78, 1.15)
+    const g = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.90, 1.11, Math.pow(lightFactor, 0.82)) * ao, 0.82, 1.13)
+    const b = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.90, 0.90, Math.pow(lightFactor, 1.08)) * ao, 0.78, 0.99)
     colors[i * 3] = r
     colors[i * 3 + 1] = g
     colors[i * 3 + 2] = b
@@ -613,12 +613,12 @@ function buildCanopyPixels(variant: CanopyVariant): PixelBuffers {
   const bump = new Uint8Array(size * size * 4)
   const roughness = new Uint8Array(size * size * 4)
 
-  // Warm Komorebi woodland olive / sage palette (sunlit golden-olive crests -> airy cool sage shade).
+  // Warm Komorebi pastel pistachio / matcha / sage canopy palette (sunlit lemon-matcha crests -> airy mint-sage shade).
   const pal = variant === 'olive'
-    ? { sun: [158, 180, 100], mid: [116, 146, 86], shade: [72, 106, 76], seed: 307 }
+    ? { sun: [182, 212, 132], mid: [144, 182, 116], shade: [106, 146, 108], seed: 307 }
     : variant === 'sage'
-      ? { sun: [144, 170, 106], mid: [104, 138, 92], shade: [66, 100, 82], seed: 431 }
-      : { sun: [176, 192, 102], mid: [132, 160, 88], shade: [88, 118, 78], seed: 547 }
+      ? { sun: [170, 204, 138], mid: [134, 174, 124], shade: [98, 140, 114], seed: 431 }
+      : { sun: [198, 222, 136], mid: [158, 194, 120], shade: [118, 156, 108], seed: 547 }
 
   // Soft gouache underpainting base.
   const heightField = new Float32Array(size * size)
@@ -683,9 +683,9 @@ function buildCanopyPixels(variant: CanopyVariant): PixelBuffers {
     b = THREE.MathUtils.lerp(b, pal.shade[2], shadeMix)
 
     const idx = i * 4
-    color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 210)
-    color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 216)
-    color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 156)
+    color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 232)
+    color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 236)
+    color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 184)
     color[idx + 3] = 255
 
     const h = THREE.MathUtils.clamp(Math.round(76 + heightField[i]! * 124), 52, 206)
@@ -817,10 +817,10 @@ export function createMossClusterGeometry(options?: MossCushionOptions): THREE.B
       nVec.lerp(upBias, 0.25).normalize()
       norm.setXYZ(i, nVec.x, nVec.y, nVec.z)
     }
-    // Deep woodland earth shadow at root-ground seam -> warm sunlit olive-moss velvet crest.
-    colors[i * 3] = THREE.MathUtils.lerp(0.66, 1.08, Math.pow(h, 0.78))
-    colors[i * 3 + 1] = THREE.MathUtils.lerp(0.74, 1.08, Math.pow(h, 0.74))
-    colors[i * 3 + 2] = THREE.MathUtils.lerp(0.62, 0.86, Math.pow(h, 0.95))
+    // Soft woodland earth shadow at root-ground seam -> warm sunlit pistachio-moss velvet crest.
+    colors[i * 3] = THREE.MathUtils.lerp(0.78, 1.08, Math.pow(h, 0.78))
+    colors[i * 3 + 1] = THREE.MathUtils.lerp(0.84, 1.09, Math.pow(h, 0.74))
+    colors[i * 3 + 2] = THREE.MathUtils.lerp(0.76, 0.92, Math.pow(h, 0.95))
   }
   norm.needsUpdate = true
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
@@ -836,10 +836,10 @@ export function createMossMaterial(): THREE.MeshStandardMaterial {
     const color = new Uint8Array(size * size * 4)
     const bump = new Uint8Array(size * size * 4)
     const roughness = new Uint8Array(size * size * 4)
-    // Richer Komorebi woodland olive-moss tones anchored to the meadow & weathered bark.
-    const sun = [154, 174, 96] as const
-    const mid = [114, 142, 82] as const
-    const deep = [68, 94, 58] as const
+    // Bright pastel pistachio-matcha moss tones anchored to the meadow & warm bark.
+    const sun = [178, 206, 126] as const
+    const mid = [142, 176, 110] as const
+    const deep = [104, 138, 94] as const
 
     for (let y = 0; y < size; y++) {
       const v = y / size
@@ -859,9 +859,9 @@ export function createMossMaterial(): THREE.MeshStandardMaterial {
         b = THREE.MathUtils.lerp(b, deep[2], lo)
 
         const idx = (y * size + x) * 4
-        color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 192)
-        color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 200)
-        color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 126)
+        color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 218)
+        color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 226)
+        color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 160)
         color[idx + 3] = 255
 
         const h = THREE.MathUtils.clamp(Math.round(128 + (pile - 0.5) * 56 + (clump - 0.5) * 28), 58, 204)

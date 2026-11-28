@@ -42,22 +42,22 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'sicilian-painted-cart', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff0dc, ground: 0xb8b8a0, key: 0xffe7c7, rim: 0xdce7da, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff5e4, ground: 0xc8c6b2, key: 0xffeed2, rim: 0xe6f0e4, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'cart-workbench'; scene.add(world)
   const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .86 })
-  const cream = material(0xeee1be), mustard = material(0xcfa245), teal = material(0x3f7b79), coral = material(0xb9644f), ink = material(0x514437), oak = material(0xc4a47a), walnut = material(0x866747), iron = material(0x675d50)
+  const cream = material(0xf6ecd0), mustard = material(0xe4ba5e), teal = material(0x569a98), coral = material(0xd87c66), ink = material(0x66564c), oak = material(0xd8ba92), walnut = material(0xa68464), iron = material(0x82786c)
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, xyz: [number, number, number], name: string, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, xyz: [number, number, number], name: string, parent: THREE.Object3D = world, radius = .012) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(radius, h / 3, d / 3)), mat, xyz, name, parent)
   const axle = (r: number, length: number, mat: THREE.Material, xyz: [number, number, number], name: string, parent: THREE.Object3D) => {
-    const mesh = add(new THREE.CylinderGeometry(r, r, length, 32), mat, xyz, name, parent); mesh.rotation.x = Math.PI / 2; return mesh
+    const mesh = add(new THREE.CylinderGeometry(r, r, length, 40), mat, xyz, name, parent); mesh.rotation.x = Math.PI / 2; return mesh
   }
   addCraftTable(world, { name: 'cart-table', topName: 'cart-table', width: 4.7, depth: 2.05, surfaceY: .72, thickness: .12, center: [0,0], support: 'trestle', finish: 'honey' })
-  const shadow = add(new THREE.PlaneGeometry(5.1, 2.7), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0], 'cart-contact-shadow'); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add(new THREE.PlaneGeometry(5.1, 2.7), new THREE.ShadowMaterial({ opacity: .09 }), [0, .004, 0], 'cart-contact-shadow'); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box(2.18, .14, 1.66, walnut, [1.05, .79, -.08], 'cart-display-plinth')
   const mat = box(2.12, .02, 1.60, cream, [1.05, .87, -.08], 'cart-display-mat')
   box(1.08, .02, .31, cream, [-1.76, .73, .85], 'cart-wheel-pad')
@@ -76,10 +76,10 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
     box(1.48, .07, .105, mustard, [.015, 1.225, side * .438], 'cart-top-rail', cart)
     for (const x of [-.67, -.225, .225, .70]) box(.046, .43, .10, mustard, [x, 1.02, side * .45], 'cart-side-batten', cart)
     for (const x of [-.4475, 0, .4625]) {
-      box(.355, .235, .012, ink, [x, 1.025, side * .48], 'cart-panel-border', cart, .001)
-      box(.315, .194, .012, teal, [x, 1.025, side * .492], 'cart-teal-panel', cart, .001)
-      box(.24, .055, .012, mustard, [x, 1.065, side * .504], 'cart-panel-gold-band', cart, .001)
-      box(.19, .034, .012, cream, [x, .995, side * .504], 'cart-panel-cream-band', cart, .001)
+      box(.355, .235, .012, ink, [x, 1.025, side * .48], 'cart-panel-border', cart, .001).userData.toonSurface = { outline: false }
+      box(.315, .194, .012, teal, [x, 1.025, side * .492], 'cart-teal-panel', cart, .001).userData.toonSurface = { outline: false }
+      box(.24, .055, .012, mustard, [x, 1.065, side * .504], 'cart-panel-gold-band', cart, .001).userData.toonSurface = { outline: false }
+      box(.19, .034, .012, cream, [x, .995, side * .504], 'cart-panel-cream-band', cart, .001).userData.toonSurface = { outline: false }
     }
   }
   for (const x of [-.70, .73]) {
@@ -97,18 +97,23 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
   box(.085, .075, .67, teal, [1.24, .71, 0], 'cart-shaft-crosspiece', cart)
   const wheel = (name: string, parent: THREE.Object3D) => {
     const group = new THREE.Group(); group.name = name; parent.add(group)
-    const ring = (outer: number, inner: number, depth: number, z: number, mat: THREE.Material, suffix: string) => {
-      const shape = new THREE.Shape(); shape.absarc(0, 0, outer, 0, Math.PI * 2, false)
-      const hole = new THREE.Path(); hole.absarc(0, 0, inner, 0, Math.PI * 2, true); shape.holes.push(hole)
-      return add(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 48 }), mat, [0, 0, z], name + suffix, group)
+    const ring = (outer: number, inner: number, depth: number, z: number, mat: THREE.Material, suffix: string, bevel = false) => {
+      const bSize = bevel ? .004 : 0, bThick = bevel ? .006 : 0
+      const shape = new THREE.Shape(); shape.absarc(0, 0, outer - bSize, 0, Math.PI * 2, false)
+      const hole = new THREE.Path(); hole.absarc(0, 0, inner + bSize, 0, Math.PI * 2, true); shape.holes.push(hole)
+      const geo = new THREE.ExtrudeGeometry(shape, bevel
+        ? { depth: depth - bThick * 2, bevelEnabled: true, bevelThickness: bThick, bevelSize: bSize, bevelSegments: 2, curveSegments: 56 }
+        : { depth, bevelEnabled: false, curveSegments: 56 })
+      if (bevel) geo.translate(0, 0, bThick)
+      return add(geo, mat, [0, 0, z], name + suffix, group)
     }
-    ring(.50, .403, .09, -.045, ink, '-rim')
-    ring(.482, .422, .012, .045, mustard, '-rim-paint')
+    ring(.50, .403, .09, -.045, ink, '-rim', true)
+    ring(.482, .422, .012, .045, mustard, '-rim-paint').userData.toonSurface = { outline: false }
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6
       const spoke = box(.054, .37, .078, i % 2 ? coral : teal, [Math.sin(a) * .265, Math.cos(a) * .265, 0], name + '-spoke-' + i, group, .006)
       spoke.rotation.z = -a
-      const band = box(.056, .052, .008, cream, [Math.sin(a) * .34, Math.cos(a) * .34, .043], name + '-spoke-band-' + i, group, .001); band.rotation.z = -a
+      const band = box(.056, .052, .008, cream, [Math.sin(a) * .34, Math.cos(a) * .34, .043], name + '-spoke-band-' + i, group, .001); band.rotation.z = -a; band.userData.toonSurface = { outline: false }
     }
     axle(.135, .15, mustard, [0, 0, 0], name + '-hub-body', group)
     const hub = axle(.112, .092, coral, [0, 0, .085], name === 'cart-detached-wheel' ? 'cart-wheel-hub' : name + '-hub-cap', group)

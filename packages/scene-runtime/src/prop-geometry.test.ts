@@ -63,6 +63,45 @@ describe('prop geometry and crevice AO kit', () => {
     cylinder.dispose();
   });
 
+  it('defaults to gentle warm pastel mauve-apricot crevice AO and clamps extreme darkness above near-zero black', () => {
+    const defaultCyl = new THREE.CylinderGeometry(0.12, 0.12, 0.3, 20, 6);
+    defaultCyl.translate(0, 0.15, 0);
+    bakeCreviceAO(defaultCyl, { groundY: 0, groundRange: 0.08 });
+
+    const bottomLuma = averageBrightness(defaultCyl, (_x, y) => y < 0.02);
+    const upperLuma = averageBrightness(defaultCyl, (_x, y, _z, _nx, ny) => y > 0.24 && ny >= 0);
+    // Gentler default strength (~0.17) keeps shaded bases light and pastel rather than dark mud.
+    expect(bottomLuma).toBeLessThan(upperLuma);
+    expect(bottomLuma).toBeGreaterThan(upperLuma * 0.85);
+
+    // Warm pastel mauve-apricot tint (0xb59aa4) shifts shaded vertices gently toward R > B > G.
+    const defCol = defaultCyl.getAttribute('color');
+    const defPos = defaultCyl.getAttribute('position');
+    let bottomChecked = 0;
+    for (let i = 0; i < defPos.count; i++) {
+      if (defPos.getY(i) < 0.005) {
+        expect(defCol.getX(i)).toBeGreaterThan(defCol.getZ(i));
+        expect(defCol.getZ(i)).toBeGreaterThan(defCol.getY(i));
+        bottomChecked++;
+      }
+    }
+    expect(bottomChecked).toBeGreaterThan(0);
+
+    // Extreme caller overrides (strength: 1, black tint) never crush vertex colors to near-zero black.
+    const extremeCyl = new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16, 4);
+    extremeCyl.translate(0, 0.15, 0);
+    bakeCreviceAO(extremeCyl, { groundY: 0, groundRange: 0.08, strength: 1.0, tint: 0x000000 });
+    const extCol = extremeCyl.getAttribute('color');
+    let minChannel = Infinity;
+    for (let i = 0; i < extCol.count; i++) {
+      minChannel = Math.min(minChannel, extCol.getX(i), extCol.getY(i), extCol.getZ(i));
+    }
+    expect(minChannel).toBeGreaterThanOrEqual(0.239);
+
+    defaultCyl.dispose();
+    extremeCyl.dispose();
+  });
+
   it('builds a thrown vessel with welded seam normals, valid manifold indices, wall thickness, and darkened base/interior AO', () => {
     const profile: [number, number][] = [
       [0.055, 0.0],

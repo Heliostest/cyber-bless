@@ -142,23 +142,23 @@ export function addCelLights(
 }
 
 /**
- * The cel rig for the host's night stage (navy sky, moon upper right): the
- * bounce drops to under half and turns cool, the key becomes pale moonlight
- * from the moon's side, and a cool rim keeps silhouettes reading against the
- * navy. A scene's own lamps (warm emissive, a point light, a halo) are then
- * the warmest, brightest things in frame, not the props they light.
+ * The cel rig for the host's illustration night stage (pastel lilac-periwinkle
+ * sky, moon upper right): the bounce softens relative to daylight while staying
+ * airy and lifted in soft plum-lavender (no black mud), the key becomes milky
+ * periwinkle moonlight from the moon's side, and a sakura-peach rim gently
+ * lifts silhouettes so lamps and candles read warm and luminous.
  * Art direction: 画面风格为三渲二，强调浓厚的日式二次元动画氛围，材质表现干净，轮廓明确，色彩柔和但富有…
  */
 export const NIGHT_CEL_LIGHTS: CelLightOpts = {
-  sky: 0x8fa6d6,
-  ground: 0x1f3446,
-  key: 0xc6d4ff,
-  rim: 0x9cc2ff,
-  keyIntensity: 0.6,
+  sky: 0xc8c4fa,
+  ground: 0x7c6aa0,
+  key: 0xe0dcff,
+  rim: 0xffd6ea,
+  keyIntensity: 0.68,
   keyPosition: [2.5, 4, 2],
-  ambientIntensity: 0.16,
-  hemiIntensity: 0.36,
-  rimIntensity: 0.55,
+  ambientIntensity: 0.29,
+  hemiIntensity: 0.43,
+  rimIntensity: 0.48,
 }
 
 /** The scene's own warm rig by day, the moonlit one on the night stage. */
@@ -559,6 +559,12 @@ export type CameraStageFramingOptions = {
   maxElevationDeg?: number
   /** Gentle pullback multiplier on narrow portrait viewports (< 0.8 aspect, default 0.22). */
   portraitPullback?: number
+  /**
+   * Optional narrow telephoto vertical FOV in degrees (e.g. 26–30). Scales the framed
+   * distance by tan(baseFov/2) / tan(telephotoFov/2) using the camera's initial baseline
+   * FOV so 3D foreshortening flattens into an illustration look with identical subject size.
+   */
+  telephotoFov?: number
 }
 
 export type CameraStageFraming = {
@@ -621,6 +627,29 @@ export function createCameraStageFraming(
       : 0.24
   const tightDist = baseDist * (1 - tightness)
 
+  const hasTelephoto =
+    options.telephotoFov !== undefined &&
+    Number.isFinite(options.telephotoFov) &&
+    options.telephotoFov > 0
+  const baseFov = THREE.MathUtils.clamp(
+    Number.isFinite(camera.fov) && camera.fov > 0 ? camera.fov : 40,
+    5,
+    150,
+  )
+  const targetFov = hasTelephoto
+    ? THREE.MathUtils.clamp(options.telephotoFov!, 10, 120)
+    : undefined
+  const telephotoScale =
+    targetFov !== undefined
+      ? Math.tan(THREE.MathUtils.degToRad(baseFov * 0.5)) /
+        Math.tan(THREE.MathUtils.degToRad(targetFov * 0.5))
+      : 1
+  if (targetFov !== undefined) {
+    camera.fov = targetFov
+    camera.updateProjectionMatrix()
+  }
+  const framedDist = tightDist * telephotoScale
+
   const portraitPullback =
     options.portraitPullback !== undefined && Number.isFinite(options.portraitPullback)
       ? Math.max(0, options.portraitPullback)
@@ -629,7 +658,7 @@ export function createCameraStageFraming(
   const position = new THREE.Vector3()
   const computeForAspect = (aspect: number) => {
     const pullbackScale = 1 + portraitBoost(aspect, 1 / 0.8) * portraitPullback
-    position.copy(target).addScaledVector(viewDir, tightDist * pullbackScale)
+    position.copy(target).addScaledVector(viewDir, framedDist * pullbackScale)
   }
 
   const initW = canvas.clientWidth || canvas.parentElement?.clientWidth || 0
@@ -642,6 +671,7 @@ export function createCameraStageFraming(
     const parent = canvas.parentElement
     const width = canvas.clientWidth || parent?.clientWidth || 1
     const height = canvas.clientHeight || parent?.clientHeight || 1
+    if (targetFov !== undefined) camera.fov = targetFov
     const aspect = sizeStage(canvas, renderer, style ?? noopStyle, camera)
     computeForAspect(aspect)
     camera.position.copy(position)

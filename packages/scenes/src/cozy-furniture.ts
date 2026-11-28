@@ -36,9 +36,9 @@ export interface ContactShadowOptions {
   center?: [number, number]
   /** Soft falloff silhouette: `'ellipse'` (default) or `'rounded-rect'`. */
   shape?: ContactShadowShape
-  /** Warm purple-umber AO tint (defaults to `0x3f2f2b`). */
+  /** Soft warm cocoa-mauve AO tint (defaults to `0x7a6268`). */
   color?: THREE.ColorRepresentation
-  /** Peak opacity in `[0, 1]` (defaults to `0.24`). */
+  /** Peak opacity in `[0, 1]` (defaults to `0.17`). */
   opacity?: number
   /** Optional Y rotation in radians (defaults to `0`). */
   rotationY?: number
@@ -210,18 +210,18 @@ export const CRAFT_TABLE_SCENE_IDS: Readonly<Record<string, string>> = {
 }
 
 const FINISHES = {
-  honey: { board: 0xbd9463, frame: 0x8d6742, end: 0xa77e4f, peg: 0xd4b080 },
-  birch: { board: 0xc4a47a, frame: 0x997d58, end: 0xb19067, peg: 0xd6ba8e },
-  chestnut: { board: 0xae8356, frame: 0x7d593d, end: 0x976f48, peg: 0xc89e6b },
-  walnut: { board: 0x7a563c, frame: 0x573b27, end: 0x694932, peg: 0x987152 },
-  cedar: { board: 0xb98258, frame: 0x8b5b39, end: 0xa36e47, peg: 0xd09f76 },
-  lacquerRed: { board: 0x94362c, frame: 0x6c241d, end: 0x802d24, peg: 0xb45446 },
+  honey: { board: 0xd4ae7c, frame: 0xad865c, end: 0xc29b6a, peg: 0xe6c79a },
+  birch: { board: 0xdcc098, frame: 0xb89c78, end: 0xcbae88, peg: 0xebd3ad },
+  chestnut: { board: 0xc79e72, frame: 0x9d785a, end: 0xb38a62, peg: 0xdcb78a },
+  walnut: { board: 0x9e7a60, frame: 0x7e5f4b, end: 0x8e6c55, peg: 0xb89479 },
+  cedar: { board: 0xd19d74, frame: 0xaa7956, end: 0xbf8b64, peg: 0xe4b892 },
+  lacquerRed: { board: 0xb24e42, frame: 0x8c3a32, end: 0x9f443a, peg: 0xcc6f60 },
 } satisfies Record<TimberFinish, { board: number; frame: number; end: number; peg: number }>
 
 const SURFACE_PRESETS = {
-  stone: { main: 0xb6ac9b, trim: 0x9d9382, roughness: .90, scale: .95, strength: .34 },
-  ceramic: { main: 0xd9cfc0, trim: 0xc2b6a4, roughness: .56, scale: 1.10, strength: .28 },
-  fabric: { main: 0xdfd3be, trim: 0xcbbca3, roughness: .92, scale: 1.45, strength: .36 },
+  stone: { main: 0xc9c2b5, trim: 0xb4aca0, roughness: .90, scale: .95, strength: .28 },
+  ceramic: { main: 0xe8dfd2, trim: 0xd5c9b8, roughness: .56, scale: 1.10, strength: .22 },
+  fabric: { main: 0xede3d2, trim: 0xdccfba, roughness: .92, scale: 1.45, strength: .28 },
 } as const
 
 type PlankRecipe = {
@@ -395,7 +395,7 @@ function createContactShadowTexture(shape: ContactShadowShape): THREE.DataTextur
 }
 
 /**
- * Adds a lightweight warm purple-umber procedural contact AO plane slightly above
+ * Adds a lightweight warm cocoa-mauve procedural contact AO plane slightly above
  * the local ground plane. Excluded from grounding sweeps, outlines, outdoor hiding,
  * and pointer/grounding raycasts.
  */
@@ -406,8 +406,8 @@ export function addContactShadow(parent: THREE.Object3D, options: ContactShadowO
     y = 0.0018,
     center = [0, 0],
     shape = 'ellipse',
-    color = 0x3f2f2b,
-    opacity = 0.24,
+    color = 0x7a6268,
+    opacity = 0.17,
     rotationY = 0,
   } = options
   const geom = new THREE.PlaneGeometry(Math.max(0.01, width), Math.max(0.01, depth))
@@ -545,7 +545,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
     { scale = .8, strength = .38, roughness = .78 }: { scale?: number; strength?: number; roughness?: number } = {},
   ) => applyCraftSurface(new THREE.MeshStandardMaterial({ color, roughness }), { kind: 'wood', axis, scale, strength })
   const peg = wood(colors.peg, 'y', { scale: 1.14, strength: .34, roughness: .8 })
-  const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(colors.frame, -.005, .015, -.14), roughness: .94 })
+  const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(colors.frame, -.005, .015, -.08), roughness: .94 })
   const add = (part: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: XYZ, owner: THREE.Object3D = root) =>
     addStandMesh(name, part, geometry, mat, p, owner)
   const box = (
@@ -743,14 +743,14 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
     })
   }
 
-  // Warm purple-umber contact AO footprint under the craft table and its supports.
+  // Soft warm cocoa-mauve contact AO footprint under the craft table and its supports.
   addContactShadow(root, {
     prefix: name,
     width: w * .96,
     depth: d * .96,
     y: .0018,
     shape: 'rounded-rect',
-    opacity: .21,
+    opacity: .15,
   })
   if (support === 'trestle') {
     const footPadW = Math.min(.36, Math.max(.22, w - span * 2))
@@ -762,7 +762,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x, 0],
         shape: 'rounded-rect',
-        opacity: .22,
+        opacity: .16,
       })
     }
   } else if (support === 'arched') {
@@ -775,7 +775,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x, 0],
         shape: 'rounded-rect',
-        opacity: .22,
+        opacity: .16,
       })
     }
   } else {
@@ -788,7 +788,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x * 1.035, z * 1.055],
         shape: 'ellipse',
-        opacity: .22,
+        opacity: .16,
       })
     }
   }
@@ -866,7 +866,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
     const ratioShift = seed % plankCount
     const recipeShift = (seed >>> 3) % recipes.length
     const seamGap = Math.min(.005, d * .006)
-    const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(frameBase, -.005, .015, -.14), roughness: .94 })
+    const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(frameBase, -.005, .015, -.08), roughness: .94 })
     let cursorZ = -d / 2
     for (let i = 0; i < plankCount; i++) {
       const ratio = baseRatios[(i + ratioShift) % plankCount]!
@@ -996,7 +996,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
       depth: d * .96,
       y: .0018,
       shape: 'rounded-rect',
-      opacity: .22,
+      opacity: .16,
     })
     const legPad = Math.min(
       legSize * 2.2,
@@ -1012,7 +1012,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
           y: .002,
           center: [sx * legX, sz * legZ],
           shape: 'ellipse',
-          opacity: .20,
+          opacity: .14,
         })
       }
     }
@@ -1159,7 +1159,7 @@ export function addRoundLowTable(parent: THREE.Object3D, options: RoundLowTableO
     depth: rz * 1.94,
     y: .0018,
     shape: 'ellipse',
-    opacity: .23,
+    opacity: .16,
   })
   const legPad = Math.min(legR * 2.8, rx * .30, rz * .30)
   for (const [lx, lz] of legCoords) {
@@ -1170,7 +1170,7 @@ export function addRoundLowTable(parent: THREE.Object3D, options: RoundLowTableO
       y: .002,
       center: [lx, lz],
       shape: 'ellipse',
-      opacity: .18,
+      opacity: .13,
     })
   }
 
@@ -1339,7 +1339,7 @@ export function addObjectCradle(parent: THREE.Object3D, options: ObjectCradleOpt
     depth: d,
     y: Math.min(.0018, h * .25),
     shape: 'rounded-rect',
-    opacity: .22,
+    opacity: .16,
   })
 
   return { root, top, surfaceY, groundY }
@@ -1487,7 +1487,7 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
       depth: baseTier ? baseTier.d : baseD,
       y: .0018,
       shape: 'rounded-rect',
-      opacity: .24,
+      opacity: .17,
     })
   } else {
     const rx = options.radius ?? (options.width ? options.width / 2 : .45)
@@ -1578,7 +1578,7 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
       depth: baseShadowD,
       y: .0018,
       shape: 'ellipse',
-      opacity: .24,
+      opacity: .17,
     })
   }
 

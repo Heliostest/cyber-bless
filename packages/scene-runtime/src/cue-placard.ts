@@ -204,14 +204,14 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
           ink.setTransform(ratio, 0, 0, ratio, 0, 0)
           ink.clearRect(0, 0, width, height)
           const surface = ink.createLinearGradient(0, 4, 0, height - 4)
-          surface.addColorStop(0, '#fffaf029'); surface.addColorStop(.5, '#fbf3e41a'); surface.addColorStop(1, '#f4e7d210')
-          ink.shadowColor = '#3a291a1c'; ink.shadowBlur = 6; ink.shadowOffsetY = 2
+          surface.addColorStop(0, '#fffdf73d'); surface.addColorStop(.5, '#fffaf02e'); surface.addColorStop(1, '#f9f0e322')
+          ink.shadowColor = '#8d757814'; ink.shadowBlur = 4; ink.shadowOffsetY = 1
           ink.beginPath(); ink.roundRect(4, 4, width - 8, height - 8, 14)
           ink.fillStyle = surface; ink.fill(); ink.shadowColor = 'transparent'
           const edge = ink.createLinearGradient(0, 4, width * .25, height - 4)
-          edge.addColorStop(0, '#fff5e499'); edge.addColorStop(.45, '#f6e8cf52'); edge.addColorStop(1, '#b5905638')
-          ink.lineWidth = .75; ink.strokeStyle = edge; ink.stroke()
-          ink.save(); ink.translate(28, mainCenter); ink.strokeStyle = '#6b4f35'; ink.lineWidth = 1.5
+          edge.addColorStop(0, '#fffdf8cc'); edge.addColorStop(.5, '#f9eedc85'); edge.addColorStop(1, '#d8bc8e5c')
+          ink.lineWidth = .95; ink.strokeStyle = edge; ink.stroke()
+          ink.save(); ink.translate(28, mainCenter); ink.strokeStyle = '#6e5148'; ink.lineWidth = 1.5
           ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.beginPath()
           if (kind === 'drag') {
             ink.rotate(heading * Math.PI / 180); ink.moveTo(-8, 0); ink.lineTo(8, 0); ink.moveTo(3, -5); ink.lineTo(8, 0); ink.lineTo(3, 5)
@@ -229,9 +229,9 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
             const ascent = metrics.actualBoundingBoxAscent, descent = metrics.actualBoundingBoxDescent
             ink.fillText(line, x, center + (Number.isFinite(ascent + descent) ? (ascent - descent) / 2 : size * .3))
           }
-          ink.textBaseline = 'alphabetic'; ink.fillStyle = '#281e15'; ink.font = `500 ${size}px ${font}`
+          ink.textBaseline = 'alphabetic'; ink.fillStyle = '#382924'; ink.font = `500 ${size}px ${font}`
           lines.forEach((line, i) => centeredText(line, 48, mainCenter + (i - (lines.length - 1) / 2) * lineHeight))
-          ink.fillStyle = '#5c4a3a'; ink.font = `400 11px ${font}`
+          ink.fillStyle = '#65524b'; ink.font = `400 11px ${font}`
           details.forEach((line, i) => centeredText(line, 16, 14 + mainHeight + 8 + (i + .5) * 16))
         }
         map?.dispose()

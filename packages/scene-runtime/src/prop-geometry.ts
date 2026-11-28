@@ -96,8 +96,9 @@ function lerp(a: number, b: number, t: number): number {
 
 /**
  * Deterministic vertex-color ambient occlusion baker (zero runtime shader cost).
- * Darkens base ground contact, downward/inward concavities, and interior vessel
- * cavities toward a warm purple-umber tint while preserving existing vertex colors.
+ * Gently shades base ground contact, downward/inward concavities, and interior
+ * vessel cavities toward a warm pastel mauve-apricot tint while preserving
+ * existing vertex colors and preventing crushed black crevices.
  */
 export function bakeCreviceAO(
   geometry: THREE.BufferGeometry,
@@ -122,9 +123,9 @@ export function bakeCreviceAO(
   const hasCavityRadius = Number.isFinite(options.cavityRadius) && options.cavityRadius! > 0;
   const cavityRadius = hasCavityRadius ? options.cavityRadius! : 0;
   const cavityTopY = Number.isFinite(options.cavityTopY) ? options.cavityTopY! : box.max.y;
-  const strength = Number.isFinite(options.strength) ? clamp(options.strength!, 0, 1) : 0.34;
+  const strength = Number.isFinite(options.strength) ? clamp(options.strength!, 0, 1) : 0.17;
 
-  const tintColor = new THREE.Color(options.tint ?? 0x5e4942);
+  const tintColor = new THREE.Color(options.tint ?? 0xb59aa4);
   const existingColor = geometry.getAttribute('color');
   const baseColor =
     options.baseColor !== undefined
@@ -173,7 +174,7 @@ export function bakeCreviceAO(
     }
 
     const occ = clamp(1 - (1 - groundAO) * (1 - underAO) * (1 - cavityAO), 0, 1);
-    const factor = clamp(occ * strength, 0, 0.92);
+    const factor = clamp(occ * strength, 0, 0.78);
 
     let r = existingColor ? existingColor.getX(i) : 1;
     let g = existingColor ? existingColor.getY(i) : 1;
@@ -184,9 +185,10 @@ export function bakeCreviceAO(
       b *= baseColor.b;
     }
 
-    colors[i * 3] = r * lerp(1, tintColor.r, factor);
-    colors[i * 3 + 1] = g * lerp(1, tintColor.g, factor);
-    colors[i * 3 + 2] = b * lerp(1, tintColor.b, factor);
+    // Clamp extreme crevice attenuation so even strong overrides never crush to near-zero black.
+    colors[i * 3] = r * Math.max(0.24, lerp(1, tintColor.r, factor));
+    colors[i * 3 + 1] = g * Math.max(0.24, lerp(1, tintColor.g, factor));
+    colors[i * 3 + 2] = b * Math.max(0.24, lerp(1, tintColor.b, factor));
   }
 
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -453,7 +455,7 @@ export function createThrownVessel(
       cavityCenter: [0, 0],
       cavityRadius: Math.max(0.005, maxInnerR * 1.02),
       cavityTopY: lipY,
-      strength: 0.34,
+      strength: 0.25,
     });
   }
 
@@ -1525,7 +1527,7 @@ export function createCraftBoxWithJoinery(
   const positions = new Float32Array(vertexCount * 3);
   const uvs = new Float32Array(vertexCount * 2);
   const colors = useCreviceAO ? new Float32Array(vertexCount * 3) : null;
-  const warmShadowTint = new THREE.Color(0x5e4942);
+  const warmShadowTint = new THREE.Color(0xb59aa4);
 
   for (let i = 0; i < rowCount; i++) {
     const row = rows[i]!;
@@ -1604,7 +1606,7 @@ export function createCraftBoxWithJoinery(
       cavityCenter: [0, 0],
       cavityRadius: hollow ? innerDiag * 1.02 : 0,
       cavityTopY: part === 'base' ? height - rabbetHeight * 0.25 : height,
-      strength: 0.34,
+      strength: 0.24,
     });
   }
 

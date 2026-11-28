@@ -542,6 +542,117 @@ export function portraitBoost(aspect: number, factor = 3) {
   return aspect < 0.8 ? (0.8 - aspect) * factor : 0
 }
 
+export type CameraStageFramingOptions = {
+  camera: THREE.PerspectiveCamera
+  canvas: HTMLCanvasElement
+  renderer: THREE.WebGLRenderer
+  style?: { resize(width: number, height: number): void }
+  position: THREE.Vector3 | readonly [number, number, number]
+  target: THREE.Vector3 | readonly [number, number, number]
+  /** Fractional pull-in along the view ray toward target (default 0.24). */
+  tightness?: number
+  /** Optional explicit hero elevation angle in degrees (e.g. 19–27). */
+  elevationDeg?: number
+  /** Optional minimum elevation angle in degrees. */
+  minElevationDeg?: number
+  /** Optional maximum elevation angle in degrees. */
+  maxElevationDeg?: number
+  /** Gentle pullback multiplier on narrow portrait viewports (< 0.8 aspect, default 0.22). */
+  portraitPullback?: number
+}
+
+export type CameraStageFraming = {
+  apply(): { width: number; height: number }
+  position: THREE.Vector3
+  target: THREE.Vector3
+}
+
+function toStageVec3(value: THREE.Vector3 | readonly [number, number, number]): THREE.Vector3 {
+  return value instanceof THREE.Vector3
+    ? value.clone()
+    : new THREE.Vector3(value[0], value[1], value[2])
+}
+
+/**
+ * Deterministic, purely FIXED tight hero stage framing helper for mobile viewports.
+ * Pulls the fixed camera closer along the view ray toward `target`, optionally
+ * clamps elevation to an intimate hero portrait pitch, adapts gently on narrow
+ * portrait aspects via `portraitBoost`, and applies `sizeStage` + `lookAt(target)`
+ * with zero continuous follow-cam motion.
+ */
+export function createCameraStageFraming(
+  options: CameraStageFramingOptions,
+): CameraStageFraming {
+  const { camera, canvas, renderer, style } = options
+  const target = toStageVec3(options.target)
+  const basePosition = toStageVec3(options.position)
+
+  const offset = basePosition.clone().sub(target)
+  let baseDist = offset.length()
+  if (!Number.isFinite(baseDist) || baseDist < 1e-4) {
+    offset.set(0, 1, 2)
+    baseDist = offset.length()
+  }
+
+  const horiz = Math.hypot(offset.x, offset.z)
+  const azX = horiz > 1e-6 ? offset.x / horiz : 0
+  const azZ = horiz > 1e-6 ? offset.z / horiz : 1
+  const baseElevDeg = THREE.MathUtils.radToDeg(Math.atan2(offset.y, horiz))
+
+  let elevDeg =
+    options.elevationDeg !== undefined && Number.isFinite(options.elevationDeg)
+      ? options.elevationDeg
+      : baseElevDeg
+  if (options.minElevationDeg !== undefined && Number.isFinite(options.minElevationDeg)) {
+    elevDeg = Math.max(elevDeg, options.minElevationDeg)
+  }
+  if (options.maxElevationDeg !== undefined && Number.isFinite(options.maxElevationDeg)) {
+    elevDeg = Math.min(elevDeg, options.maxElevationDeg)
+  }
+  elevDeg = THREE.MathUtils.clamp(elevDeg, -82, 82)
+
+  const elevRad = THREE.MathUtils.degToRad(elevDeg)
+  const cosElev = Math.cos(elevRad)
+  const viewDir = new THREE.Vector3(azX * cosElev, Math.sin(elevRad), azZ * cosElev).normalize()
+
+  const tightness =
+    options.tightness !== undefined && Number.isFinite(options.tightness)
+      ? THREE.MathUtils.clamp(options.tightness, 0, 0.65)
+      : 0.24
+  const tightDist = baseDist * (1 - tightness)
+
+  const portraitPullback =
+    options.portraitPullback !== undefined && Number.isFinite(options.portraitPullback)
+      ? Math.max(0, options.portraitPullback)
+      : 0.22
+
+  const position = new THREE.Vector3()
+  const computeForAspect = (aspect: number) => {
+    const pullbackScale = 1 + portraitBoost(aspect, 1 / 0.8) * portraitPullback
+    position.copy(target).addScaledVector(viewDir, tightDist * pullbackScale)
+  }
+
+  const initW = canvas.clientWidth || canvas.parentElement?.clientWidth || 0
+  const initH = canvas.clientHeight || canvas.parentElement?.clientHeight || 0
+  computeForAspect(initW > 0 && initH > 0 ? initW / initH : 1)
+
+  const noopStyle = { resize() {} }
+
+  const apply = () => {
+    const parent = canvas.parentElement
+    const width = canvas.clientWidth || parent?.clientWidth || 1
+    const height = canvas.clientHeight || parent?.clientHeight || 1
+    const aspect = sizeStage(canvas, renderer, style ?? noopStyle, camera)
+    computeForAspect(aspect)
+    camera.position.copy(position)
+    camera.lookAt(target)
+    camera.updateMatrixWorld(true)
+    return { width, height }
+  }
+
+  return { apply, position, target }
+}
+
 /** Track the rendered canvas box: a tray can change it without resizing its host. */
 export function observeCanvasResize(canvas: HTMLCanvasElement, resize: () => void) {
   if (typeof ResizeObserver === 'undefined') return () => {}

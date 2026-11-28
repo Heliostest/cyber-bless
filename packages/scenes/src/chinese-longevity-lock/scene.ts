@@ -39,7 +39,7 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-longevity-lock', label: '银锁寄安' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2ead5, ground: 0x837457, key: 0xffdfb9, rim: 0xaac8f3, keyPosition: [-3, 5, 4], keyIntensity: 2.4, rimIntensity: .8 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4ecd8, ground: 0x87745a, key: 0xffe2bc, rim: 0xffdfae, keyPosition: [-7.8, 7.6, 5.4], keyIntensity: 2.5, rimIntensity: .95 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createLongevityLockModel({ isActive: active, isReducedMotion: () => !!ctx.isReducedMotion?.() }); scene.add(model.root)
@@ -118,10 +118,10 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
   const resize = () => {
     calm(); inspection?.cancel()
     pointer.cancel(); if (!motion) reset()
-    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(-.05,.36,.12), direction = new THREE.Vector3(1.6,5.6,7).normalize()
+    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(-.02,.28,.05), direction = new THREE.Vector3(1.35,3.45,6.95).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target);camera.updateMatrixWorld(true)
-    const inverse=camera.quaternion.clone().invert(),tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),p=new THREE.Vector3();let distance=3.4
-    const fit=(box:THREE.Box3)=>{for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z]){p.set(x,y,z).sub(target).applyQuaternion(inverse);distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.86),p.z+Math.abs(p.y)/(tangent*.86))}}
+    const inverse=camera.quaternion.clone().invert(),tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),p=new THREE.Vector3();let distance=2.9
+    const fit=(box:THREE.Box3)=>{for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z]){p.set(x,y,z).sub(target).applyQuaternion(inverse);distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.905),p.z+Math.abs(p.y)/(tangent*.905))}}
     // Frame the presentation mat, case, stand and the complete carrier at every placement checkpoint;
     // the scripted path is straight between them, so its ends bound it.
     fit(new THREE.Box3().setFromObject(model.mat)); fit(new THREE.Box3().setFromObject(model.box)); fit(new THREE.Box3().setFromObject(model.stand))

@@ -1,172 +1,846 @@
-import { createQuietEnding } from '../quiet-ending'
+import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
+import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
+import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
+import { bakeCreviceAO, sampleNaturalDrapedCurve } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
-import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
-import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget, insideCanvas } from '../touch-target'
+import { addContactShadow } from '../cozy-furniture'
 import { completesDirectionalDrag } from '../directional-drag'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { createObjectPointer } from '../object-pointer'
+import {
+  addStageLights,
+  CEL_STYLE,
+  createPointerRay,
+  createSceneFeedback,
+  createStepOverlay,
+  createWarmStage,
+  disposeTree,
+  observeCanvasResize,
+  setSafeText,
+  sizeStage,
+} from '../procedural-kit'
+import { createQuietEnding } from '../quiet-ending'
+import { addInteractionCue } from '../scene-localization'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 
 type XYZ = [number, number, number]
 type Checkpoint = 0 | 1 | 2 | 3
+
 const COPY = {
-  title: '玻珠凝彩', wind: '拿住左侧金属杆柄，向上短拖，让彩色细带绕上玻珠。',
+  title: '玻珠凝彩',
+  wind: '拿住左侧金属杆柄，向上短拖，让彩色细带绕上玻珠。',
   thread: '色带已凝定。拿住蓝绿色玻珠，向右轻移，让珠孔离开短杆、穿上细绳。',
   quiet: '轻点玻珠静看：透亮的颜色、绕行的细带，还有穿过珠孔的一根绳。',
   cooling: '彩带绕过珠面，暖色慢慢淡下，玻珠安静凝彩……',
   threading: '玻珠缓缓离开杆端，细绳从珠孔中穿过……',
   done: '愿日常留一点明亮。',
 } as const
-const GRIP: XYZ = [0, .035, .055], BEAD: XYZ = [0, .20, .43]
+
+const GRIP: XYZ = [0, .035, .055]
+const BEAD: XYZ = [0, .20, .43]
+const MANDREL_Y = 1.03
+const GRIP_MAX_RADIUS = .075
+const CORD_RADIUS = .0175
 const ease = (t: number) => t * t * (3 - 2 * t)
+
+function seededHash(x: number, y: number, seed: number): number {
+  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123
+  return n - Math.floor(n)
+}
+
+/** Deterministic procedural Venetian aventurine gold-sand / hammered foil textures. */
+function createAventurineGoldTextures(): { colorMap: THREE.DataTexture; roughnessMap: THREE.DataTexture } {
+  const size = 64
+  const colorData = new Uint8Array(size * size * 4)
+  const roughData = new Uint8Array(size * size * 4)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size
+      const v = y / size
+      const idx = (y * size + x) * 4
+      const foilWave = 0.5 + 0.5 * Math.sin(u * Math.PI * 10 + Math.sin(v * Math.PI * 6) * 0.9)
+      const hammer = 0.5 + 0.5 * Math.cos((u * 14 - v * 9) * Math.PI)
+      const speck = seededHash(x, y, 13)
+      const glint = speck > 0.89 ? (speck - 0.89) / 0.11 : 0
+      const copper = seededHash(x, y, 37)
+
+      const baseR = 212 + foilWave * 24 + hammer * 12 - copper * 18
+      const baseG = 148 + foilWave * 28 + hammer * 10 - copper * 22
+      const baseB = 56 + foilWave * 16 - copper * 14
+
+      colorData[idx] = Math.min(255, Math.round(baseR + glint * 43))
+      colorData[idx + 1] = Math.min(255, Math.round(baseG + glint * 84))
+      colorData[idx + 2] = Math.min(255, Math.round(baseB + glint * 116))
+      colorData[idx + 3] = 255
+
+      const rough = Math.round(THREE.MathUtils.clamp(0.32 - foilWave * 0.08 - glint * 0.24 + copper * 0.06, 0.04, 0.45) * 255)
+      roughData[idx] = roughData[idx + 1] = roughData[idx + 2] = rough
+      roughData[idx + 3] = 255
+    }
+  }
+  const colorMap = new THREE.DataTexture(colorData, size, size)
+  colorMap.colorSpace = THREE.SRGBColorSpace
+  colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping
+  colorMap.repeat.set(3, 2)
+  colorMap.magFilter = colorMap.minFilter = THREE.LinearFilter
+  colorMap.generateMipmaps = false
+  colorMap.needsUpdate = true
+
+  const roughnessMap = new THREE.DataTexture(roughData, size, size)
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping
+  roughnessMap.repeat.set(3, 2)
+  roughnessMap.magFilter = roughnessMap.minFilter = THREE.LinearFilter
+  roughnessMap.generateMipmaps = false
+  roughnessMap.needsUpdate = true
+
+  return { colorMap, roughnessMap }
+}
+
+/** Deterministic swirled lattimo cream, coral, and amber-gold lampwork cane stripe texture. */
+function createLattimoCaneTexture(): THREE.DataTexture {
+  const w = 64
+  const h = 32
+  const data = new Uint8Array(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    const v = y / h
+    for (let x = 0; x < w; x++) {
+      const u = x / w
+      const idx = (y * w + x) * 4
+      const phase = (v + u * 3.0) * Math.PI * 2
+      const creamBand = Math.pow(0.5 + 0.5 * Math.sin(phase), 3.0)
+      const coralBand = Math.pow(0.5 + 0.5 * Math.sin(phase + Math.PI * 0.72), 4.0)
+      // Base amber-gold fused with glossy milk-glass lattimo and warm coral filament
+      let r = 244, g = 180, b = 78
+      r = THREE.MathUtils.lerp(r, 255, creamBand * 0.78)
+      g = THREE.MathUtils.lerp(g, 244, creamBand * 0.78)
+      b = THREE.MathUtils.lerp(b, 218, creamBand * 0.78)
+      r = THREE.MathUtils.lerp(r, 234, coralBand * 0.52)
+      g = THREE.MathUtils.lerp(g, 114, coralBand * 0.52)
+      b = THREE.MathUtils.lerp(b, 74, coralBand * 0.52)
+      data[idx] = Math.round(r)
+      data[idx + 1] = Math.round(g)
+      data[idx + 2] = Math.round(b)
+      data[idx + 3] = 255
+    }
+  }
+  const map = new THREE.DataTexture(data, w, h)
+  map.colorSpace = THREE.SRGBColorSpace
+  map.wrapS = map.wrapT = THREE.RepeatWrapping
+  map.repeat.set(8, 1)
+  map.magFilter = map.minFilter = THREE.LinearFilter
+  map.generateMipmaps = false
+  map.needsUpdate = true
+  return map
+}
+
+/** Outer radius profile of the sculpted Venetian olive/barrel bead for axial x in [-0.30, +0.30]. */
+function beadOuterRadius(x: number): number {
+  const u = THREE.MathUtils.clamp(x / .30, -1, 1)
+  const arch = Math.sqrt(Math.max(0, 1 - u * u))
+  // Full classical lampwork barrel contour with gently rounded shoulders
+  return .112 + .378 * Math.pow(arch, .88)
+}
+
+/** Closed lathed Murano olive/barrel bead with smooth fire-polished lip collars and open axial bore. */
+function createMuranoBeadGeometry(): THREE.BufferGeometry {
+  const profile: THREE.Vector2[] = []
+  const boreR = .105
+  // Fire-polished lower bore lip collar
+  profile.push(new THREE.Vector2(boreR, -.284))
+  profile.push(new THREE.Vector2(.122, -.298))
+  profile.push(new THREE.Vector2(.154, -.296))
+  // Sculpted outer barrel curve
+  for (let i = 1; i < 42; i++) {
+    const t = i / 42
+    const x = THREE.MathUtils.lerp(-.288, .288, t)
+    profile.push(new THREE.Vector2(beadOuterRadius(x), x))
+  }
+  // Fire-polished upper bore lip collar returning into open axial bore
+  profile.push(new THREE.Vector2(.154, .296))
+  profile.push(new THREE.Vector2(.122, .298))
+  profile.push(new THREE.Vector2(boreR, .284))
+  profile.push(new THREE.Vector2(boreR, 0))
+  profile.push(new THREE.Vector2(boreR, -.284))
+  return new THREE.LatheGeometry(profile, 88).rotateZ(-Math.PI / 2)
+}
+
+/** Concentric inner aventurine gold-foil core sleeve enclosed inside the glass wall, leaving the bore open. */
+function createGoldFoilCoreGeometry(): THREE.BufferGeometry {
+  const profile: THREE.Vector2[] = []
+  const innerR = .128
+  profile.push(new THREE.Vector2(innerR, -.235))
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24
+    const x = THREE.MathUtils.lerp(-.245, .245, t)
+    const u = x / .245
+    const swell = Math.sqrt(Math.max(0, 1 - u * u))
+    const outerR = .142 + .056 * Math.pow(swell, .75)
+    profile.push(new THREE.Vector2(outerR, x))
+  }
+  profile.push(new THREE.Vector2(innerR, .235))
+  profile.push(new THREE.Vector2(innerR, -.235))
+  return new THREE.LatheGeometry(profile, 56).rotateZ(-Math.PI / 2)
+}
+
+/** Fluted 12-petal lotus/scallop-rimmed porcelain dish with smooth glazed inner basin and grounded foot ring. */
+function createScallopedPorcelainDishGeometry(groundY: number): THREE.BufferGeometry {
+  const baseProfile: [number, number][] = [
+    [0, groundY + .016],
+    [.52, groundY + .016],
+    [.58, groundY],
+    [.68, groundY],
+    [.73, groundY + .020],
+    [.86, groundY + .064],
+    [.96, groundY + .132],
+    [1.02, groundY + .186],
+    [1.035, groundY + .210],
+    [1.005, groundY + .226],
+    [.962, groundY + .222],
+    [.905, groundY + .186],
+    [.78, groundY + .112],
+    [.66, groundY + .078],
+    [.44, groundY + .064],
+    [.18, groundY + .058],
+    [0, groundY + .056],
+  ]
+  const radialSegs = 96
+  const geom = new THREE.LatheGeometry(
+    baseProfile.map(([r, y]) => new THREE.Vector2(r, y)),
+    radialSegs,
+  )
+  const pos = geom.getAttribute('position')
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i)
+    const vy = pos.getY(i)
+    const vz = pos.getZ(i)
+    const r = Math.hypot(vx, vz)
+    if (r < 1e-4) continue
+    // Modulate only the outer fluted lotus lip; keep the inner resting basin smooth.
+    const radialMask = THREE.MathUtils.smoothstep(r, .74, .96)
+    const heightMask = THREE.MathUtils.smoothstep(vy, groundY + .065, groundY + .175)
+    const flute = radialMask * heightMask
+    if (flute <= 1e-4) continue
+    const theta = Math.atan2(vz, vx)
+    const petal = Math.cos(theta * 12)
+    const subPetal = Math.cos(theta * 24)
+    const nextR = r + flute * (.030 * petal + .006 * subPetal)
+    const scale = nextR / r
+    pos.setXYZ(i, vx * scale, vy + flute * .014 * petal, vz * scale)
+  }
+  pos.needsUpdate = true
+  geom.computeVertexNormals()
+
+  // Weld radial seam normals across theta = 0 / 2pi for silky porcelain glaze highlights.
+  const normals = geom.getAttribute('normal').array as Float32Array
+  const rows = baseProfile.length
+  const stride = radialSegs + 1
+  for (let row = 0; row < rows; row++) {
+    const a = row * stride * 3
+    const b = (row * stride + radialSegs) * 3
+    const nx = normals[a]! + normals[b]!
+    const ny = normals[a + 1]! + normals[b + 1]!
+    const nz = normals[a + 2]! + normals[b + 2]!
+    const len = Math.hypot(nx, ny, nz) || 1
+    normals[a] = normals[b] = nx / len
+    normals[a + 1] = normals[b + 1] = ny / len
+    normals[a + 2] = normals[b + 2] = nz / len
+  }
+  geom.getAttribute('normal').needsUpdate = true
+  bakeCreviceAO(geom, {
+    groundY,
+    groundRange: .055,
+    cavityCenter: [0, 0],
+    cavityRadius: .84,
+    cavityTopY: groundY + .226,
+    strength: .26,
+  })
+  geom.computeBoundingBox()
+  geom.computeBoundingSphere()
+  return geom
+}
+
+/** Turned wooden mandrel handle with flat central barrel (exact max radius = 0.075) and tapered end bolsters. */
+function createTurnedGripGeometry(): THREE.BufferGeometry {
+  const r = GRIP_MAX_RADIUS
+  const profile: [number, number][] = [
+    [0, -.19],
+    [.044, -.19],
+    [.058, -.182],
+    [.068, -.165],
+    [r, -.142],
+    [r, 0],
+    [r, .142],
+    [.068, .165],
+    [.056, .182],
+    [.042, .19],
+    [0, .19],
+  ]
+  return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 40).rotateZ(-Math.PI / 2)
+}
+
+/** Dual-tone zero-render-target transmitted glass caustic shader (peacock-cyan heart + warm amber-gold rim). */
+function createCausticPatchMaterial(): THREE.ShaderMaterial {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    uniforms: {
+      uPhase: { value: 0 },
+      uFocus: { value: 0.72 },
+      uShift: { value: new THREE.Vector2(-0.18, -0.04) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uPhase;
+      uniform float uFocus;
+      uniform vec2 uShift;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float discFade = 1.0 - smoothstep(0.68, 1.0, length(p));
+        vec2 q = (p - uShift) * vec2(1.08, 1.24);
+        float r = length(q);
+        float ang = atan(q.y, q.x);
+        float ripple = 0.5 + 0.5 * sin(ang * 3.0 + uPhase + r * 6.5) * cos(ang * 2.0 - uPhase * 0.7);
+        float ribbonArc = 0.5 + 0.5 * sin(ang * 5.0 - uPhase * 1.2 + r * 9.0);
+        // Luminous peacock-cyan refractive core crescent
+        float cyanCore = exp(-pow((r - 0.14) / (0.34 - 0.08 * uFocus), 2.0)) * (0.70 + 0.30 * ripple);
+        // Warm amber-gold dispersion ring from the inner gold foil & lattimo cane
+        float goldRing = exp(-pow((r - 0.42) / 0.17, 2.0)) * (0.58 + 0.42 * ribbonArc);
+        float hotCrescent = exp(-pow((r - 0.25) / 0.11, 2.0)) * smoothstep(-0.2, 0.85, cos(ang - 0.65 - uPhase * 0.25));
+        vec3 cyanCol = vec3(0.08, 0.74, 0.82);
+        vec3 goldCol = vec3(0.95, 0.62, 0.22);
+        vec3 col = cyanCol * (cyanCore * 0.34 + hotCrescent * 0.24) + goldCol * (goldRing * 0.26 + hotCrescent * 0.14);
+        float alpha = clamp((cyanCore * 0.38 + goldRing * 0.30 + hotCrescent * 0.28) * discFade * (0.76 + 0.28 * uFocus), 0.0, 0.62);
+        gl_FragColor = vec4(col * discFade * (0.85 + 0.25 * uFocus), alpha);
+      }
+    `,
+  })
+  // Keep opacity strictly < 1 so pointer hit filters & grounding sweeps ignore this optical patch.
+  mat.opacity = 0.85
+  return mat
+}
 
 /** Original contemporary lampwork appreciation. Authored winding/cooling, not a thermal simulation or a complete craft lesson. */
 export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
-  const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
+  const { canvas, overlay, shared } = ctx
+  const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
+  const groundY = getEnvironmentSurfaceY('venetian-glass-bead')
+
   let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1; time: number; from: number } | null = null
   let winding = 0, transfer = 0, lowering = 0, warmth = 0, dragging = false, moved = false, invalid = false
   let maxTravel = 0, pathTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '向上转动金属杆柄' }, safe)
-  ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
+  ui.actionBtn.style.minWidth = '44px'
+  ui.actionBtn.style.minHeight = '44px'
+
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
-  const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
-  const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'venetian-glass-bead', label: COPY.title }); style.setStyle(CEL_STYLE)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFShadowMap
+  const camera = new THREE.PerspectiveCamera(36, 1, .1, 40)
+  const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'venetian-glass-bead', label: COPY.title })
+  style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xe8f4ed, ground: 0x9d9279, key: 0xffedc5, rim: 0xd8fbff, keyPosition: [-3, 5, 4], keyIntensity: 2.2, rimIntensity: 1.1 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .012
+  const lights = addStageLights(scene, ctx.stage, {
+    sky: 0xe8f4ed,
+    ground: 0x9d9279,
+    key: 0xffedc5,
+    rim: 0xd8fbff,
+    keyPosition: [-3.4, 4.6, 3.8],
+    keyIntensity: 2.2,
+    rimIntensity: 1.15,
+  })
+  lights.key.castShadow = true
+  lights.key.shadow.mapSize.set(1024, 1024)
+  lights.key.shadow.bias = -.0005
+  lights.key.shadow.normalBias = .012
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2, near: .1, far: 15 })
-  const subject = new THREE.Group(); subject.name = 'glass-subject'; scene.add(subject)
-  const assembly = new THREE.Group(); assembly.name = 'glass-hero-assembly'; subject.add(assembly)
-  const spindle = new THREE.Group(); spindle.name = 'glass-spindle'; spindle.position.set(0, 1.03, 0); subject.add(spindle)
-  const matte = (color: number, roughness = .8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const porcelain = new THREE.MeshPhysicalMaterial({ color: 0xf6e6ce, roughness: .3, clearcoat: .55, clearcoatRoughness: .24 })
-  const metal = matte(0xa0afb0, .23, .72), darkMetal = matte(0x596b70, .3, .55), cordMaterial = matte(0xc9a56c, .96)
-  const glass = (color: number) => createRitualMaterial({ color, roughness: .12, metalness: 0, transmission: .24, thickness: .45, ior: 1.46, clearcoat: 1, clearcoatRoughness: .08, attenuationColor: color, attenuationDistance: .8, depthWrite: true }, { kind: 'glass', thickness: .45, strength: .24 })
-  const turquoise = glass(0x20b5bd), amber = glass(0xf4ad46), coral = glass(0xe87862)
-  const ribbonMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf3b055, roughness: .19, clearcoat: 1, clearcoatRoughness: .1, emissive: 0xef743b, emissiveIntensity: 0 })
-  const white = new THREE.MeshBasicMaterial({ color: 0xf5ffef, transparent: true, opacity: .62, depthWrite: false })
+
+  const ownedTextures: THREE.Texture[] = []
+  const aventurineTex = createAventurineGoldTextures()
+  const lattimoTex = createLattimoCaneTexture()
+  ownedTextures.push(aventurineTex.colorMap, aventurineTex.roughnessMap, lattimoTex)
+
+  const subject = new THREE.Group()
+  subject.name = 'glass-subject'
+  scene.add(subject)
+  const assembly = new THREE.Group()
+  assembly.name = 'glass-hero-assembly'
+  subject.add(assembly)
+  const spindle = new THREE.Group()
+  spindle.name = 'glass-spindle'
+  spindle.position.set(0, MANDREL_Y, 0)
+  subject.add(spindle)
+
+  // Craft & layered optical materials
+  const dishPorcelain = createCraftMaterial(
+    { color: 0xf4ece0, roughness: .24, clearcoat: .74, clearcoatRoughness: .10, vertexColors: true },
+    { kind: 'ceramic', scale: 1.1, strength: .48 },
+  )
+  const balusterPorcelain = createCraftMaterial(
+    { color: 0xeae4d6, roughness: .24, clearcoat: .72, clearcoatRoughness: .10, vertexColors: true },
+    { kind: 'ceramic', scale: 1.25, strength: .46 },
+  )
+  const walnutStandMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0x4b3122, roughness: .52, vertexColors: true }),
+    { kind: 'wood', axis: 'y', scale: 1.45, strength: .42 },
+  )
+  const gripWalnutMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0x452b1e, roughness: .46 }),
+    { kind: 'wood', axis: 'x', scale: 1.9, strength: .44 },
+  )
+  const brassMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0xc99c4e, roughness: .26, metalness: .84, envMapIntensity: 1.22 }),
+    { kind: 'metal', axis: 'y', scale: 2.3, strength: .62 },
+  )
+  const mandrelSteelMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0x9aa6ab, roughness: .24, metalness: .84, envMapIntensity: 1.18 }),
+    { kind: 'metal', axis: 'x', scale: 2.4, strength: .54 },
+  )
+  const cordMaterial = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: .86 }),
+    { kind: 'cord', scale: 2.2, strength: .56 },
+  )
+  const cordKnotMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0xc89a4d, roughness: .32, metalness: .76 }),
+    { kind: 'metal', axis: 'x', scale: 3.0, strength: .52 },
+  )
+  const foilCoreMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({
+      color: 0xf4c254,
+      map: aventurineTex.colorMap,
+      roughnessMap: aventurineTex.roughnessMap,
+      roughness: .20,
+      metalness: .90,
+      emissive: 0xa65a14,
+      emissiveIntensity: .32,
+      envMapIntensity: 1.24,
+    }),
+    { kind: 'metal', axis: 'x', scale: 4.8, strength: .78 },
+  )
+  const filigreeMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({
+      color: 0xf8dea4,
+      roughness: .18,
+      metalness: .76,
+      emissive: 0x8f4e12,
+      emissiveIntensity: .22,
+      envMapIntensity: 1.22,
+    }),
+    { kind: 'metal', axis: 'x', scale: 3.4, strength: .55 },
+  )
+  const glass = (color: number, attenuation: number, transmission = .62, thickness = .52) =>
+    createRitualMaterial(
+      {
+        color,
+        roughness: .07,
+        metalness: 0,
+        transmission,
+        thickness,
+        ior: 1.52,
+        clearcoat: 1,
+        clearcoatRoughness: .04,
+        envMapIntensity: 1.28,
+        attenuationColor: new THREE.Color(attenuation),
+        attenuationDistance: 1.85,
+        depthWrite: true,
+      },
+      { kind: 'glass', thickness, strength: .32 },
+    )
+  const turquoise = glass(0x16a8b8, 0x0b6e7d, .62, .52)
+  const amber = glass(0xf2a73b, 0xa85510, .54, .34)
+  const coral = glass(0xe46854, 0x8e261f, .52, .32)
+  const citrine = glass(0xe8bd48, 0x9b6612, .54, .34)
+
+  const ribbonMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xf6be68,
+    map: lattimoTex,
+    roughness: .12,
+    clearcoat: 1,
+    clearcoatRoughness: .05,
+    envMapIntensity: 1.24,
+    emissive: 0xf06b2d,
+    emissiveIntensity: 0,
+  })
+  const companionSwirlMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf7e6c4,
+    map: lattimoTex,
+    roughness: .14,
+    clearcoat: .95,
+    clearcoatRoughness: .06,
+  })
+  const caneRodMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe69c3c,
+    roughness: .10,
+    clearcoat: 1,
+    clearcoatRoughness: .05,
+    envMapIntensity: 1.22,
+  })
+  const caneTipMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffa640,
+    roughness: .12,
+    clearcoat: 1,
+    clearcoatRoughness: .06,
+    emissive: 0xff621a,
+    emissiveIntensity: .88,
+  })
+  const causticMaterial = createCausticPatchMaterial()
+
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ = [0, 0, 0], parent: THREE.Object3D = subject) => {
-    const m = new THREE.Mesh(geometry, material); m.name = name; m.position.set(...p); m.castShadow = m.receiveShadow = true; parent.add(m); return m
+    const m = new THREE.Mesh(geometry, material)
+    m.name = name
+    m.position.set(...p)
+    m.castShadow = m.receiveShadow = true
+    parent.add(m)
+    return m
   }
-  const tube = (name: string, points: XYZ[], radius: number, material: THREE.Material, parent = subject) => add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 96, radius, 10, false), material, [0, 0, 0], parent)
-  // A closed lathed lens profile with an actual open axial bore. No sphere fills the hole.
-  const profile: THREE.Vector2[] = []
-  for (let i = 0; i <= 40; i++) { const a = -Math.PI / 2 + i / 40 * Math.PI; profile.push(new THREE.Vector2(.11 + .38 * Math.cos(a), .30 * Math.sin(a))) }
-  profile.push(new THREE.Vector2(.105, .285), new THREE.Vector2(.105, -.285), profile[0]!.clone())
-  const beadGeometry = new THREE.LatheGeometry(profile, 80).rotateZ(-Math.PI / 2)
+
+  // Layer 1 & 2: Inner aventurine gold-foil bore liner + pre-fused warm filigree wave (rendered opaque before glass transmission)
+  const foilCoreGeo = createGoldFoilCoreGeometry()
+  const foilCore = add('glass-foil-core', foilCoreGeo, foilCoreMat, [0, 0, 0], assembly)
+  foilCore.castShadow = foilCore.receiveShadow = false
+  foilCore.renderOrder = 0
+  foilCore.userData.toonSurface = { outline: false }
+
+  const filigreePts: THREE.Vector3[] = []
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72
+    const theta = t * Math.PI * 2
+    const x = Math.sin(theta * 5) * .095
+    const r = .242 + .022 * Math.cos(theta * 5)
+    filigreePts.push(new THREE.Vector3(x, Math.cos(theta) * r, Math.sin(theta) * r))
+  }
+  const baseFiligree = add(
+    'glass-base-filigree',
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(filigreePts, true), 96, .0105, 8, true),
+    filigreeMat,
+    [0, 0, 0],
+    assembly,
+  )
+  baseFiligree.castShadow = baseFiligree.receiveShadow = false
+  baseFiligree.renderOrder = 0
+  baseFiligree.userData.toonSurface = { outline: false }
+
+  // Layer 2: Sculpted Venetian peacock-turquoise crystal glass body with open axial bore and fire-polished lips
+  const beadGeometry = createMuranoBeadGeometry()
   const bead = add('glass-hero-bead', beadGeometry, turquoise, [0, 0, 0], assembly)
-  bead.castShadow = false; bead.receiveShadow = false; bead.renderOrder = 2; bead.userData.toonSurface = { outline: false }
-  // The stripe is original geometry on the lens surface, revealed by index range.
+  bead.castShadow = false
+  bead.receiveShadow = false
+  bead.renderOrder = 2
+  bead.userData.toonSurface = { outline: false }
+
+  // Layer 3: Glossy lattimo & gold-amber helical cane ribbon revealed interactively by winding
   const ribbonPoints: THREE.Vector3[] = []
   for (let i = 0; i <= 200; i++) {
-    const t = i / 200, x = -.245 + .49 * t, radius = .11 + .38 * Math.sqrt(1 - (x / .30) ** 2) + .009, a = -.7 + t * Math.PI * 4
+    const t = i / 200
+    const x = -.245 + .49 * t
+    const radius = beadOuterRadius(x) + .009
+    const a = -.7 + t * Math.PI * 4
     ribbonPoints.push(new THREE.Vector3(x, Math.cos(a) * radius, Math.sin(a) * radius))
   }
-  const ribbonGeometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribbonPoints), 200, .025, 8, false)
+  const ribbonGeometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribbonPoints), 200, .024, 8, false)
   const ribbon = add('glass-colored-ribbon', ribbonGeometry, ribbonMaterial, [0, 0, 0], assembly)
-  ribbon.castShadow = false; ribbon.receiveShadow = false; ribbon.userData.toonSurface = { outline: false }
-  // Soft reflected window strokes reinforce the polished finish without texture assets.
-  for (const side of [-1, 1]) {
-    const points: XYZ[] = []
-    for (let i = 0; i <= 24; i++) { const x = -.13 + i / 24 * .19, r = .11 + .38 * Math.sqrt(1 - (x / .3) ** 2) + .013, angle = side === 1 ? .55 : 2.56; points.push([x, r * Math.cos(angle), r * Math.sin(angle)]) }
-    const highlight = tube(`glass-soft-reflection-${side}`, points, side === 1 ? .018 : .009, white, assembly)
-    highlight.castShadow = highlight.receiveShadow = false; highlight.renderOrder = 3; highlight.userData.toonSurface = { outline: false }
-  }
-  const rod = add('glass-metal-mandrel', new THREE.CylinderGeometry(.035, .035, 1.66, 24).rotateZ(Math.PI / 2), metal, [-.51, 0, 0], spindle)
-  const grip = add('glass-mandrel-grip', new THREE.CylinderGeometry(.075, .075, .38, 32).rotateZ(Math.PI / 2), darkMetal, [-1.24, 0, 0], spindle)
-  for (let i = 0; i < 6; i++) {
-    const ring = add(`glass-grip-ring-${i}`, new THREE.TorusGeometry(.076, .004, 6, 32).rotateY(Math.PI / 2), metal, [-1.38 + i * .054, 0, 0], spindle)
+  ribbon.castShadow = false
+  ribbon.receiveShadow = false
+  ribbon.userData.toonSurface = { outline: false }
+
+  // Tapered steel mandrel + turned dark walnut handle + fine knurled brass ferrule rings
+  const rod = add('glass-metal-mandrel', new THREE.CylinderGeometry(.038, .029, 1.66, 28).rotateZ(Math.PI / 2), mandrelSteelMat, [-.51, 0, 0], spindle)
+  const grip = add('glass-mandrel-grip', createTurnedGripGeometry(), gripWalnutMat, [-1.24, 0, 0], spindle)
+  for (const [i, xOff] of [-1.402, -1.378, -1.354, -1.126, -1.102, -1.078].entries()) {
+    const ring = add(`glass-grip-ring-${i}`, new THREE.TorusGeometry(.0735, .0042, 8, 32).rotateY(Math.PI / 2), brassMat, [xOff, 0, 0], spindle)
     ring.userData.toonSurface = { outline: false }
   }
-  rod.userData.toonSurface = { outline: false }; grip.userData.toonSurface = { outline: false }
-  // One compact ceramic rod rest and a low dish; there is no table or signboard.
-  const rest = add('glass-ceramic-rod-rest', new THREE.CylinderGeometry(.09, .20, .925, 40), porcelain, [-1.13, .4925, -.025]); rest.scale.z = .75
-  const restFoot = add('glass-rod-rest-foot', new THREE.SphereGeometry(1, 32, 16), porcelain, [-1.13, .08, -.025]); restFoot.scale.set(.30, .085, .22)
-  const dishProfile = [new THREE.Vector2(0, .025), new THREE.Vector2(.67, .025), new THREE.Vector2(.89, .065), new THREE.Vector2(1, .17), new THREE.Vector2(1.02, .20), new THREE.Vector2(.98, .225), new THREE.Vector2(.91, .19), new THREE.Vector2(.74, .09), new THREE.Vector2(0, .085)]
-  const dish = add('glass-low-ceramic-dish', new THREE.LatheGeometry(dishProfile, 80), porcelain, [.37, 0, .10]); dish.scale.set(1.13, 1, .84)
+  rod.userData.toonSurface = { outline: false }
+  grip.userData.toonSurface = { outline: false }
+
+  // Artisanal turned waisted brass-and-porcelain mandrel stand grounded cleanly to veranda surfaceY
+  const restHeight = MANDREL_Y - GRIP_MAX_RADIUS - groundY
+  const restGroup = new THREE.Group()
+  restGroup.name = 'glass-ceramic-rod-rest'
+  restGroup.position.set(-1.13, groundY, -.025)
+  subject.add(restGroup)
+
+  const plinthGeo = new THREE.LatheGeometry(
+    [
+      [0, 0], [.255, 0], [.265, .014], [.258, .042], [.236, .064], [.212, .086], [.192, .098], [0, .098],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    44,
+  )
+  bakeCreviceAO(plinthGeo, { groundY: 0, groundRange: .035, strength: .34 })
+  add('glass-rest-plinth', plinthGeo, walnutStandMat, [0, 0, 0], restGroup)
+
+  const brassFootGeo = new THREE.LatheGeometry(
+    [
+      [.188, .092], [.204, .100], [.206, .114], [.190, .128], [.166, .140], [.148, .144],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    44,
+  )
+  const brassFoot = add('glass-rest-brass-foot', brassFootGeo, brassMat, [0, 0, 0], restGroup)
+  brassFoot.userData.toonSurface = { outline: false }
+
+  const balusterGeo = new THREE.LatheGeometry(
+    [
+      [0, .140], [.158, .140], [.186, .205], [.196, .285], [.176, .375], [.126, .465],
+      [.092, .545], [.088, .605], [.104, .660], [.128, .710], [.118, .748], [.102, .795], [.116, .845], [0, .845],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    48,
+  )
+  bakeCreviceAO(balusterGeo, { groundY: .140, groundRange: .08, strength: .30 })
+  add('glass-rest-baluster', balusterGeo, balusterPorcelain, [0, 0, 0], restGroup)
+
+  const cradleGeo = new THREE.LatheGeometry(
+    [
+      [.100, .840], [.124, .852], [.126, .872], [.106, .886], [.098, .918],
+      [.124, .954], [.134, .978], [.128, restHeight], [.084, restHeight], [0, restHeight - .004],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    44,
+  )
+  const cradleMesh = add('glass-rest-brass-cradle', cradleGeo, brassMat, [0, 0, 0], restGroup)
+  cradleMesh.userData.toonSurface = { outline: false }
+
+  // Fluted 12-petal lotus/scallop-rimmed porcelain dish grounded flush to veranda surfaceY
+  const dish = add('glass-low-ceramic-dish', createScallopedPorcelainDishGeometry(groundY), dishPorcelain, [.38, 0, .09])
+  dish.scale.set(1.08, 1, .85)
   dish.userData.toonSurface = { outline: false }
-  for (const [i, p] of [[-.08, .28, .64], [.49, .25, .63], [-.25, .29, .15]].entries()) {
-    const m = add(`glass-companion-bead-${i}`, beadGeometry, i === 1 ? coral : amber, p as XYZ); m.scale.setScalar(i === 1 ? .38 : .43); m.rotation.set(.35, -.3 + i * .6, .2); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 2; m.userData.toonSurface = { outline: false }
+
+  // Dual-tone transmitted caustic light patch on the porcelain dish inner basin
+  const causticPatch = new THREE.Mesh(new THREE.CircleGeometry(.48, 40).rotateX(-Math.PI / 2), causticMaterial)
+  causticPatch.name = 'glass-caustic-patch'
+  causticPatch.position.set(.48, groundY + .076, .08)
+  causticPatch.castShadow = causticPatch.receiveShadow = false
+  causticPatch.renderOrder = 1
+  causticPatch.raycast = () => {}
+  causticPatch.userData.effect = true
+  causticPatch.userData.toonSurface = { outline: false }
+  subject.add(causticPatch)
+
+  // Ground contact AO beneath the stand plinth and scalloped dish
+  addContactShadow(subject, { name: 'glass-stand-contact-ao', width: .66, depth: .66, y: groundY + .002, center: [-1.13, -.025], shape: 'ellipse', opacity: .24 })
+  addContactShadow(subject, { name: 'glass-dish-contact-ao', width: 1.72, depth: 1.38, y: groundY + .002, center: [.38, .09], shape: 'ellipse', opacity: .22 })
+
+  // Companion finished Murano beads in the porcelain dish with inner gold cores and lattimo swirl bands
+  const companionSwirlPts: THREE.Vector3[] = []
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48
+    const x = -.22 + .44 * t
+    const r = beadOuterRadius(x) + .011
+    const a = t * Math.PI * 3.0
+    companionSwirlPts.push(new THREE.Vector3(x, Math.cos(a) * r, Math.sin(a) * r))
   }
-  const cord = add('glass-threading-cord', new THREE.CylinderGeometry(.018, .018, .72, 12, 12).rotateZ(Math.PI / 2), cordMaterial, [.97, 1.03, 0])
+  const companionSwirlGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(companionSwirlPts), 56, .024, 6, false)
+  scene.updateMatrixWorld(true)
+  const dishRay = new THREE.Raycaster()
+  const companionSpecs: readonly [XYZ, number, THREE.Material, XYZ][] = [
+    [[-.06, .18, .55], .40, amber, [.34, -.28, .22]],
+    [[.44, .18, .56], .36, coral, [.28, .42, .16]],
+    [[-.22, .18, .13], .41, citrine, [.38, .92, -.18]],
+  ]
+  for (const [i, [pos, sc, mat, rot]] of companionSpecs.entries()) {
+    dishRay.set(new THREE.Vector3(pos[0], 2.5, pos[2]), new THREE.Vector3(0, -1, 0))
+    const dishHit = dishRay.intersectObject(dish)[0]
+    const seatY = (dishHit ? dishHit.point.y : groundY + .064) + .47 * sc
+    const m = add(`glass-companion-bead-${i}`, beadGeometry, mat, [pos[0], seatY, pos[2]])
+    m.scale.setScalar(sc)
+    m.rotation.set(...rot)
+    m.castShadow = m.receiveShadow = false
+    m.renderOrder = 2
+    m.userData.toonSurface = { outline: false }
+    const core = add(`glass-companion-core-${i}`, foilCoreGeo, foilCoreMat, [0, 0, 0], m)
+    core.castShadow = core.receiveShadow = false
+    core.renderOrder = 0
+    core.userData.toonSurface = { outline: false }
+    const swirl = add(`glass-companion-swirl-${i}`, companionSwirlGeo, companionSwirlMat, [0, 0, 0], m)
+    swirl.castShadow = swirl.receiveShadow = false
+    swirl.userData.toonSurface = { outline: false }
+  }
+
+  // First-frame bench warmth accent: slender amber glass cane rod resting beside the dish with a warm glowing tip
+  const caneGroup = new THREE.Group()
+  caneGroup.name = 'glass-cane-assembly'
+  caneGroup.position.set(-.64, groundY, .66)
+  caneGroup.rotation.y = -.36
+  subject.add(caneGroup)
+  const caneRest = add('glass-cane-rest', new THREE.LatheGeometry([[0, 0], [.055, 0], [.048, .024], [.032, .036], [0, .036]].map(([r, y]) => new THREE.Vector2(r, y)), 20), brassMat, [.14, 0, 0], caneGroup)
+  caneRest.userData.toonSurface = { outline: false }
+  const caneRod = add('glass-cane-rod', new THREE.CylinderGeometry(.014, .016, .66, 16).rotateZ(-Math.PI / 2), caneRodMat, [-.02, .034, 0], caneGroup)
+  caneRod.rotation.z = .052
+  caneRod.userData.toonSurface = { outline: false }
+  const caneTip = add('glass-cane-tip', new THREE.SphereGeometry(.020, 18, 12), caneTipMat, [.318, .052, 0], caneGroup)
+  caneTip.scale.set(1.45, .95, .95)
+  caneTip.userData.toonSurface = { outline: false }
+
+  // Threading silk/leather cord + natural gravity-draped left & right runs + whipped brass end collars
+  const cord = add('glass-threading-cord', new THREE.CylinderGeometry(CORD_RADIUS, CORD_RADIUS, .72, 12, 12).rotateZ(Math.PI / 2), cordMaterial, [.97, MANDREL_Y, 0])
   cord.userData.toonSurface = { outline: false }
-  const cordCentre = new THREE.Object3D(); cordCentre.name = 'glass-cord-threading-centre'; cordCentre.position.set(.97, 1.03, 0); subject.add(cordCentre)
-  const leftCurve = new THREE.CubicBezierCurve3(new THREE.Vector3(.35, 1.03, 0), new THREE.Vector3(.42, 1.03, 0), new THREE.Vector3(.48, 1.03, 0), new THREE.Vector3(.61, 1.03, 0))
-  const rightCurve = new THREE.CatmullRomCurve3([[1.33, 1.03, 0], [1.45, 1.03, 0], [1.48, .70, .05], [1.19, .27, .12], [.55, .17, .35], [.28, .19, .66], [.48, .23, .79]].map(p => new THREE.Vector3(...p as XYZ)))
-  const leftDrape = add('glass-cord-left-drape', new THREE.TubeGeometry(leftCurve, 64, .018, 10, false), cordMaterial)
-  const rightDrape = add('glass-cord-right-drape', new THREE.TubeGeometry(rightCurve, 64, .018, 10, false), cordMaterial)
+  const cordCentre = new THREE.Object3D()
+  cordCentre.name = 'glass-cord-threading-centre'
+  cordCentre.position.set(.97, MANDREL_Y, 0)
+  subject.add(cordCentre)
+
+  const buildLeftCurve = (height: number, low: number) =>
+    sampleNaturalDrapedCurve({
+      points: [
+        [THREE.MathUtils.lerp(.35, .24, low), THREE.MathUtils.lerp(MANDREL_Y, groundY + .095, low), .11 * low],
+        [THREE.MathUtils.lerp(.47, .42, low), THREE.MathUtils.lerp(MANDREL_Y, height - .06, low), .04 * low],
+        [.61, height, 0],
+      ],
+      radius: CORD_RADIUS,
+      sag: .018 * (1 - low * .4),
+      floorY: groundY + .065,
+    })
+
+  const buildRightCurve = (height: number, low: number) =>
+    sampleNaturalDrapedCurve({
+      points: [
+        [1.33, height, 0],
+        [1.41, THREE.MathUtils.lerp(height - .08, height - .03, low), .02],
+        [1.38, THREE.MathUtils.lerp(.46, .27, low), .16],
+        [1.12, THREE.MathUtils.lerp(.21, .185, low), .38],
+        [.76, groundY + .092, .60],
+        [.46, groundY + .098, .72],
+      ],
+      radius: CORD_RADIUS,
+      sag: .028,
+      floorY: groundY + .065,
+    })
+
+  const leftDrape = add('glass-cord-left-drape', new THREE.TubeGeometry(buildLeftCurve(MANDREL_Y, 0), 64, CORD_RADIUS, 10, false), cordMaterial)
+  const rightDrape = add('glass-cord-right-drape', new THREE.TubeGeometry(buildRightCurve(MANDREL_Y, 0), 64, CORD_RADIUS, 10, false), cordMaterial)
   leftDrape.userData.toonSurface = rightDrape.userData.toonSurface = { outline: false }
+
+  const knotGeo = new THREE.CylinderGeometry(CORD_RADIUS * 1.24, CORD_RADIUS * 1.18, .052, 14)
+  const leftKnot = add('glass-cord-left-knot', knotGeo, cordKnotMat)
+  const rightKnot = add('glass-cord-right-knot', knotGeo, cordKnotMat)
+  leftKnot.userData.toonSurface = rightKnot.userData.toonSurface = { outline: false }
+
+  const cordUp = new THREE.Vector3(0, 1, 0)
   // Reuse the same buffers throughout the drape, including cancellation/restore.
-  const deformCord = (mesh: THREE.Mesh, curve: THREE.Curve<THREE.Vector3>) => {
-    curve.updateArcLengths(); const frames = curve.computeFrenetFrames(64, false), positions = mesh.geometry.getAttribute('position'), normals = mesh.geometry.getAttribute('normal')
+  const deformCord = (mesh: THREE.Mesh, curve: THREE.Curve<THREE.Vector3>, endKnot: THREE.Mesh, knotAtStart: boolean) => {
+    curve.updateArcLengths()
+    const frames = curve.computeFrenetFrames(64, false)
+    const positions = mesh.geometry.getAttribute('position')
+    const normals = mesh.geometry.getAttribute('normal')
     for (let i = 0; i <= 64; i++) {
-      const centre = curve.getPointAt(i / 64)
+      const t = i / 64
+      const centre = curve.getPointAt(t)
       for (let j = 0; j <= 10; j++) {
-        const a = j / 10 * Math.PI * 2, n = frames.normals[i]!.clone().multiplyScalar(-Math.cos(a)).addScaledVector(frames.binormals[i]!, Math.sin(a)), index = i * 11 + j
-        positions.setXYZ(index, centre.x + n.x * .018, centre.y + n.y * .018, centre.z + n.z * .018); normals.setXYZ(index, n.x, n.y, n.z)
+        const a = (j / 10) * Math.PI * 2
+        const ply = 1 + .055 * Math.cos(3 * a + t * 28)
+        const n = frames.normals[i]!.clone().multiplyScalar(-Math.cos(a)).addScaledVector(frames.binormals[i]!, Math.sin(a))
+        const index = i * 11 + j
+        positions.setXYZ(index, centre.x + n.x * CORD_RADIUS * ply, centre.y + n.y * CORD_RADIUS * ply, centre.z + n.z * CORD_RADIUS * ply)
+        normals.setXYZ(index, n.x, n.y, n.z)
       }
     }
-    positions.needsUpdate = normals.needsUpdate = true; mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere()
+    positions.needsUpdate = normals.needsUpdate = true
+    mesh.geometry.computeBoundingBox()
+    mesh.geometry.computeBoundingSphere()
+
+    const kt = knotAtStart ? .025 : .975
+    endKnot.position.copy(curve.getPointAt(kt))
+    endKnot.quaternion.setFromUnitVectors(cordUp, curve.getTangentAt(kt).normalize())
   }
-  // Find the first real underside contact against the ceramic surface once.
+
+  // Find the first real underside contact against the scalloped porcelain dish once.
   // The colored glass ribbon is part of the bead and can be its lowest point.
   scene.updateMatrixWorld(true)
-  const supportRay = new THREE.Raycaster(), supportPoint = new THREE.Vector3(); let underside = Infinity, restingHeight = 0
-  for (const geometry of [beadGeometry, ribbonGeometry]) { const vertices = geometry.getAttribute('position'); for (let i = 0; i < vertices.count; i++) underside = Math.min(underside, vertices.getY(i)) }
+  const supportRay = new THREE.Raycaster()
+  const supportPoint = new THREE.Vector3()
+  let underside = Infinity
+  let restingHeight = 0
+  for (const geometry of [beadGeometry, ribbonGeometry]) {
+    const vertices = geometry.getAttribute('position')
+    for (let i = 0; i < vertices.count; i++) underside = Math.min(underside, vertices.getY(i))
+  }
   for (const geometry of [beadGeometry, ribbonGeometry]) {
     const vertices = geometry.getAttribute('position')
     for (let i = 0; i < vertices.count; i++) {
       if (vertices.getY(i) > underside + .04) continue
-      supportPoint.set(.97 + vertices.getX(i), 3, vertices.getZ(i)); supportRay.set(supportPoint, new THREE.Vector3(0, -1, 0))
-      const hit = supportRay.intersectObject(dish)[0]; if (hit) restingHeight = Math.max(restingHeight, hit.point.y - vertices.getY(i))
+      supportPoint.set(.97 + vertices.getX(i), 3, vertices.getZ(i))
+      supportRay.set(supportPoint, new THREE.Vector3(0, -1, 0))
+      const hit = supportRay.intersectObject(dish)[0]
+      if (hit) restingHeight = Math.max(restingHeight, hit.point.y - vertices.getY(i))
     }
   }
   restingHeight += .0004
+
   let lastCordLowering = -1
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const setPose = () => {
-    const height = THREE.MathUtils.lerp(1.03, restingHeight, lowering)
-    assembly.position.set(-.38 + 1.35 * transfer, height, 0); assembly.rotation.set(winding * Math.PI * 2, 0, 0); spindle.rotation.x = winding * Math.PI * 2
+    const height = THREE.MathUtils.lerp(MANDREL_Y, restingHeight, lowering)
+    assembly.position.set(-.38 + 1.35 * transfer, height, 0)
+    assembly.rotation.set(winding * Math.PI * 2, 0, 0)
+    spindle.rotation.x = winding * Math.PI * 2
     cord.position.y = cordCentre.position.y = height
     if (lastCordLowering !== lowering) {
       lastCordLowering = lowering
-      leftCurve.v0.set(THREE.MathUtils.lerp(.35, .25, lowering), THREE.MathUtils.lerp(1.03, .12, lowering), .12 * lowering)
-      leftCurve.v1.set(THREE.MathUtils.lerp(.42, .36, lowering), THREE.MathUtils.lerp(1.03, .12, lowering), .04 * lowering)
-      leftCurve.v2.set(.48, height, 0); leftCurve.v3.set(.61, height, 0)
-      rightCurve.points[0]!.set(1.33, height, 0); rightCurve.points[1]!.set(1.45, height, 0); rightCurve.points[2]!.y = THREE.MathUtils.lerp(.70, .37, lowering)
-      deformCord(leftDrape, leftCurve); deformCord(rightDrape, rightCurve)
+      deformCord(leftDrape, buildLeftCurve(height, lowering), leftKnot, true)
+      deformCord(rightDrape, buildRightCurve(height, lowering), rightKnot, false)
     }
-    ribbonGeometry.setDrawRange(0, Math.floor(winding * 200) * 8 * 6); ribbonMaterial.emissiveIntensity = warmth * .38; matrices()
+    ribbonGeometry.setDrawRange(0, Math.floor(winding * 200) * 8 * 6)
+    ribbonMaterial.emissiveIntensity = warmth * .48
+    // Keep bench cane tip warm on first frame and softly dimmed once ribbon cools
+    caneTipMat.emissiveIntensity = at === 0 ? .88 - winding * .28 + warmth * .20 : .16
+    // Shift and focus dual-tone caustic light patch smoothly with bead winding, transfer, and settling
+    causticMaterial.uniforms.uPhase.value = winding * Math.PI * 2 + transfer * 1.8
+    causticMaterial.uniforms.uFocus.value = .68 + .32 * lowering
+    causticMaterial.uniforms.uShift.value.set(THREE.MathUtils.lerp(-.24, .34, transfer), THREE.MathUtils.lerp(-.06, -.02, transfer))
+    matrices()
   }
   const pose = (step: 0 | 1, amount: number) => { if (step === 0) { winding = amount; warmth = amount } else { transfer = amount; lowering = 0 }; setPose() }
   const restore = () => { winding = at > 0 ? 1 : 0; transfer = lowering = at >= 2 ? 1 : 0; warmth = 0; setPose() }
 
-  transfer=1;lowering=0;setPose();const transferGoal=bead.localToWorld(new THREE.Vector3(...BEAD));transfer=0;setPose()
-  const railStart=new THREE.Vector2(),railPath=new THREE.Vector2();let railRadius=0
-  const project=(p:THREE.Vector3)=>{const q=p.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(q.x+1)*r.width/2,r.top+(1-q.y)*r.height/2)}
-  const prepareRail=(x:number,y:number)=>{const from=project(bead.localToWorld(new THREE.Vector3(...BEAD))),goal=project(transferGoal.clone());railStart.set(x,y);railPath.copy(goal).sub(from);railRadius=Math.min(22,railPath.length()*.42)}
-  const moveRail=(x:number,y:number)=>{if(invalid||!insideCanvas(canvas,x,y))return false;const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railStart).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1);pose(1,n);return n>0&&project(bead.localToWorld(new THREE.Vector3(...BEAD))).distanceTo(project(transferGoal.clone()))<=railRadius&&!touch.occluded(x,y,bead,{ignore:subject})}
+  transfer = 1; lowering = 0; setPose()
+  const transferGoal = bead.localToWorld(new THREE.Vector3(...BEAD))
+  transfer = 0; setPose()
+
+  const railStart = new THREE.Vector2(), railPath = new THREE.Vector2()
+  let railRadius = 0
+  const project = (p: THREE.Vector3) => {
+    const q = p.project(camera), r = canvas.getBoundingClientRect()
+    return new THREE.Vector2(r.left + (q.x + 1) * r.width / 2, r.top + (1 - q.y) * r.height / 2)
+  }
+  const prepareRail = (x: number, y: number) => {
+    const from = project(bead.localToWorld(new THREE.Vector3(...BEAD)))
+    const goal = project(transferGoal.clone())
+    railStart.set(x, y); railPath.copy(goal).sub(from); railRadius = Math.min(22, railPath.length() * .42)
+  }
+  const moveRail = (x: number, y: number) => {
+    if (invalid || !insideCanvas(canvas, x, y)) return false
+    const n = THREE.MathUtils.clamp(new THREE.Vector2(x, y).sub(railStart).dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
+    pose(1, n)
+    return n > 0 && project(bead.localToWorld(new THREE.Vector3(...BEAD))).distanceTo(project(transferGoal.clone())) <= railRadius && !touch.occluded(x, y, bead, { ignore: subject })
+  }
 
   const enabled = (step: number) => () => inputActive() && !motion && at === step
   const removeCues = [
     addInteractionCue(grip, { kind: 'drag', direction: [0, -1], label: '向上转动金属杆柄', anchor: GRIP, priority: 3, enabled: enabled(0) }),
-    addInteractionCue(bead, { kind: 'drag', destination:()=>transferGoal.clone(),targetLabel:'玻珠穿绳位置', label: '穿珠上绳', anchor: BEAD, priority: 3, enabled: enabled(1) }),
+    addInteractionCue(bead, { kind: 'drag', destination: () => transferGoal.clone(), targetLabel: '玻珠穿绳位置', label: '穿珠上绳', anchor: BEAD, priority: 3, enabled: enabled(1) }),
     addInteractionCue(bead, { kind: 'tap', label: '轻点玻珠静观', anchor: BEAD, priority: 3, enabled: enabled(2) }),
   ]
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene)
   const nearestHit = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const mesh = o as THREE.Mesh; if (!mesh.isMesh) return
+    scene.traverseVisible(o => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || mesh.userData.effect) return
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       // The visible glass shell is a real target. Compare it with opaque surfaces
       // by ray distance; never accept a bead through a nearer rod, dish or stripe.
@@ -179,16 +853,18 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return nearestHit(x, y) === target() || touch.hit(x, y, target()) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
-      down.set(x, y); previous.copy(down); dragging = at < 2; moved = invalid = false; maxTravel = pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0;if(at===1)prepareRail(x,y)
+      down.set(x, y); previous.copy(down); dragging = at < 2; moved = invalid = false; maxTravel = pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0
+      if (at === 1) prepareRail(x, y)
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if(at===1){if(moveRail(x,y)&&pointer.finish()){dragging=false;advance(true)};return}
+      if (at === 1) { if (moveRail(x, y) && pointer.finish()) { dragging = false; advance(true) }; return }
       pathTravel += Math.hypot(x - previous.x, y - previous.y); previous.set(x, y)
       const dx = x - down.x, dy = y - down.y
       along = at === 0 ? -dy : dx; maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along)
@@ -196,17 +872,27 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
       if (dragging) pose(at as 0 | 1, THREE.MathUtils.clamp(along / 60, 0, 1))
     },
     onRelease(x, y) {
-      if(at===1){const valid=dragging&&moveRail(x,y);dragging=false;if(valid)advance();else reset();return}
+      if (at === 1) { const valid = dragging && moveRail(x, y); dragging = false; if (valid) advance(); else reset(); return }
       const dx = x - down.x, dy = y - down.y, end = at === 0 ? -dy : dx
       const travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
-      const valid = !invalid && Number.isFinite(x) && Number.isFinite(y) && (at < 2 ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: at === 0 ? dx : dy, travel })
+      const valid = !invalid && Number.isFinite(x) && Number.isFinite(y) && (at < 2
+        ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: at === 0 ? dx : dy, travel })
         : travel < 12 && maxTravel < 12 && Math.hypot(dx, dy) < 12 && nearestHit(x, y) === bead)
       dragging = false; if (valid) advance(); else reset()
-    }, onCancel: reset,
+    },
+    onCancel: reset,
   })
-  const ending = createQuietEnding(ctx, { ui, isActive: () => inputActive(), duration: 3, motion: 'glow',
-    targets: () => [bead], cancelInput: () => pointer.cancel(), complete: () => advance(),
+
+  const ending = createQuietEnding(ctx, {
+    ui,
+    isActive: () => inputActive(),
+    duration: 3,
+    motion: 'glow',
+    targets: () => [bead],
+    cancelInput: () => pointer.cancel(),
+    complete: () => advance(),
   })
+
   const sync = () => {
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
@@ -223,7 +909,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     at = (motion.step + 1) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => { ctx.onProgress?.(at); if (callbackActive()) sound() })
   }
-  function advance(accepted=false) {
+  function advance(accepted = false) {
     if (at === 2 && !ending.completing) return
     if (!inputActive() || (pointer.isBusy() && !accepted) || motion || at === 3) return
     if (at === 2) {
@@ -232,25 +918,50 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     motion = { step: at, time: 0, from: at === 0 ? winding : transfer }; sync(); if (ctx.isReducedMotion?.()) settle()
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }
+  const focus = () => { focused = true; if (!disposed) sync() }
+
+  // Fixed tighter low-angle (~22 deg) studio macro framing covering all pose vertices cleanly.
   const resize = () => {
-    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0, .76, .12), direction = new THREE.Vector3(.70, .72, 1.65).normalize()
-    camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)
-    const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), p = new THREE.Vector3(), saved = [winding, transfer, lowering, warmth]; let distance = 3.5
-    // Fit every vertex of both ends of the transfer and intermediate winding.
-    for (const pose of [[0, 0, 0], [.25, 0, 0], [.5, 0, 0], [.75, 0, 0], [1, 0, 0], [1, .5, 0], [1, 1, 0], [1, 1, .5], [1, 1, 1]]) {
-      [winding, transfer, lowering] = pose; setPose()
-      subject.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; const vertices = m.geometry.getAttribute('position')
-        for (let i = 0; i < vertices.count; i++) { p.fromBufferAttribute(vertices, i).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .87), p.z + Math.abs(p.y) / (tangent * .87)) }
+    const aspect = sizeStage(canvas, renderer, style, camera)
+    const viewTarget = new THREE.Vector3(-.02, .64, .11)
+    const direction = new THREE.Vector3(.50, .72, 1.72).normalize()
+    camera.position.copy(viewTarget).add(direction)
+    camera.lookAt(viewTarget)
+    camera.updateMatrixWorld(true)
+    const inverse = camera.quaternion.clone().invert()
+    const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    const p = new THREE.Vector3()
+    const saved = [winding, transfer, lowering, warmth]
+    let distance = 2.6
+    // Fit every vertex of both ends of the transfer and intermediate winding within tight hero margins.
+    for (const samplePose of [[0, 0, 0], [.25, 0, 0], [.5, 0, 0], [.75, 0, 0], [1, 0, 0], [1, .5, 0], [1, 1, 0], [1, 1, .5], [1, 1, 1]]) {
+      ;[winding, transfer, lowering] = samplePose
+      setPose()
+      subject.traverse(o => {
+        const m = o as THREE.Mesh
+        if (!m.geometry) return
+        const vertices = m.geometry.getAttribute('position')
+        for (let i = 0; i < vertices.count; i++) {
+          p.fromBufferAttribute(vertices, i).applyMatrix4(m.matrixWorld).sub(viewTarget).applyQuaternion(inverse)
+          distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .915), p.z + Math.abs(p.y) / (tangent * .915))
+        }
       })
     }
-    [winding, transfer, lowering, warmth] = saved; setPose(); camera.position.copy(target).addScaledVector(direction, distance); camera.lookAt(target); matrices()
+    ;[winding, transfer, lowering, warmth] = saved
+    setPose()
+    camera.position.copy(viewTarget).addScaledVector(direction, distance)
+    camera.lookAt(viewTarget)
+    matrices()
   }
+
   restore(); sync()
   return {
     start() {
       if (started || disposed) return
-      started = true; const initial = ctx.initialProgress ?? 0; at = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
+      started = true
+      const initial = ctx.initialProgress ?? 0
+      at = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
       restore(); resize(); stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
       ui.actionBtn.addEventListener('click', action); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
     },
@@ -262,8 +973,15 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       if (motion) {
         motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / .95)
-        if (motion.step === 0) { winding = THREE.MathUtils.lerp(motion.from, 1, ease(Math.min(1, motion.time / .55))); warmth = (1 - ease(motion.time)) * winding; setPose() }
-        else { transfer = THREE.MathUtils.lerp(motion.from, 1, ease(Math.min(1, motion.time / .4))); lowering = ease(THREE.MathUtils.clamp((motion.time - .4) / .6, 0, 1)); setPose() }
+        if (motion.step === 0) {
+          winding = THREE.MathUtils.lerp(motion.from, 1, ease(Math.min(1, motion.time / .55)))
+          warmth = (1 - ease(motion.time)) * winding
+          setPose()
+        } else {
+          transfer = THREE.MathUtils.lerp(motion.from, 1, ease(Math.min(1, motion.time / .4)))
+          lowering = ease(THREE.MathUtils.clamp((motion.time - .4) / .6, 0, 1))
+          setPose()
+        }
         if (motion.time === 1) settle()
       }
       if (!active()) return
@@ -273,9 +991,13 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     },
     dispose() {
       if (disposed) return
-      ending.dispose(); disposed = true; lifecycleVersion++; pointer.dispose(); stopResize(); feedback.dispose(); removeCues.forEach(remove => remove()); ui.actionBtn.removeEventListener('click', action)
+      ending.dispose(); disposed = true; lifecycleVersion++; pointer.dispose(); stopResize(); feedback.dispose()
+      removeCues.forEach(remove => remove()); ui.actionBtn.removeEventListener('click', action)
       guardedEvents.forEach(type => { window.removeEventListener(type, guardCallbackInput, true); ui.hitLayer.removeEventListener(type, guardCallbackInput, true) })
-      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); disposeTree(subject); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
+      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus)
+      style.dispose(); disposeTree(subject); ownedTextures.forEach(tex => tex.dispose())
+      Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss()
+      overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
     },
   }
 }

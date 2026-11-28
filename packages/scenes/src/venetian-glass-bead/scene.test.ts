@@ -13,6 +13,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
 import * as Shared from '@wbr/shared'
+import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import type { SceneContext, SceneInstance } from '../contract'
 import type { InteractionCue } from '@wbr/scene-runtime/interaction-cues'
 import * as mod from './index'
@@ -376,6 +377,28 @@ expect(s.progress).toEqual([at + 1])})
     expect(release).toHaveBeenCalledExactlyOnceWith(1); expect(s.progress).toEqual([]); expect(s.saveWish).not.toHaveBeenCalled(); expect(rendered.render.mock.calls.length).toBe(frames)
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
+  })
+  it('builds a three-layer lampwork bead without white reflection tubes, grounds stand/dish to veranda, and adds dish caustics', () => {
+    const s = mount(0)
+    const groundY = getEnvironmentSurfaceY('venetian-glass-bead')
+    expect(s.scene.getObjectByName('glass-soft-reflection--1')).toBeUndefined()
+    expect(s.scene.getObjectByName('glass-soft-reflection-1')).toBeUndefined()
+    const foilCore = s.scene.getObjectByName('glass-foil-core') as THREE.Mesh
+    expect(foilCore).toBeTruthy()
+    expect((foilCore.material as THREE.MeshStandardMaterial).userData.craftSurface?.kind).toBe('metal')
+    expect(s.scene.getObjectByName('glass-base-filigree')).toBeTruthy()
+    const beadMat = (s.scene.getObjectByName('glass-hero-bead') as THREE.Mesh).material as THREE.MeshPhysicalMaterial
+    expect(beadMat.transmission).toBeGreaterThanOrEqual(.5)
+    expect(beadMat.ior).toBeGreaterThanOrEqual(1.5)
+    const caustic = s.scene.getObjectByName('glass-caustic-patch') as THREE.Mesh
+    expect(caustic).toBeTruthy()
+    expect(caustic.material).toBeInstanceOf(THREE.ShaderMaterial)
+    expect((caustic.material as THREE.ShaderMaterial).depthWrite).toBe(false)
+    const restBox = new THREE.Box3().setFromObject(s.scene.getObjectByName('glass-ceramic-rod-rest')!)
+    const dishBox = new THREE.Box3().setFromObject(s.scene.getObjectByName('glass-low-ceramic-dish')!)
+    expect(Math.abs(restBox.min.y - groundY)).toBeLessThan(.002)
+    expect(Math.abs(dishBox.min.y - groundY)).toBeLessThan(.002)
+    expect(s.scene.getObjectByName('glass-cane-tip')).toBeTruthy()
   })
 })
 

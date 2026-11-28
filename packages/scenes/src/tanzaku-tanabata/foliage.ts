@@ -4,7 +4,103 @@ import { applyBotanicalSurface } from '@wbr/scene-runtime/botanical-surfaces'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
-type Vec3Tuple = readonly [number, number, number]
+export type Vec3Tuple = readonly [number, number, number]
+
+export type BambooCulmId = 'main' | 'left' | 'right'
+
+export interface BambooCulmSpec {
+  id: BambooCulmId
+  name: string
+  waypoints: readonly Vec3Tuple[]
+  baseRadius: number
+  tipRadius: number
+  nodes: number
+  nodeRidgeGain: number
+  radialSegments: number
+  tubularSegments: number
+  color: number
+  roughness: number
+}
+
+/**
+ * Shared sculptural centerline definitions for the three arched sasa bamboo culms
+ * in bamboo-group local coordinates. Both `scene.ts` (culm meshes) and `foliage.ts`
+ * (branchlet roots) derive from these exact waypoints so every twig emerges directly
+ * from its host culm with zero floating gap.
+ */
+export const TANZAKU_BAMBOO_CULMS: readonly BambooCulmSpec[] = [
+  {
+    id: 'main',
+    name: 'tanzaku-bamboo-culm-main',
+    // Upright basal internode coaxial with the hidden basal CylinderGeometry(0.05, 0.056, 0.5)
+    // anchor at (-0.26, 0.22, -0.16), then arching gracefully across the upper hero frame.
+    waypoints: [
+      [-0.26, -0.032, -0.16],
+      [-0.26, 0.47, -0.16],
+      [-0.22, 1.15, -0.17],
+      [-0.08, 1.82, -0.15],
+      [0.14, 2.36, -0.12],
+      [0.46, 2.65, -0.10],
+      [0.78, 2.66, -0.11],
+    ],
+    baseRadius: 0.061,
+    tipRadius: 0.017,
+    nodes: 6,
+    nodeRidgeGain: 1.25,
+    radialSegments: 22,
+    tubularSegments: 72,
+    color: 0x7cb054,
+    roughness: 0.50,
+  },
+  {
+    id: 'left',
+    name: 'tanzaku-bamboo-culm-left',
+    waypoints: [
+      [-0.42, -0.032, -0.22],
+      [-0.44, 0.58, -0.22],
+      [-0.49, 1.28, -0.22],
+      [-0.56, 1.90, -0.22],
+      [-0.68, 2.34, -0.25],
+      [-0.86, 2.49, -0.29],
+    ],
+    baseRadius: 0.043,
+    tipRadius: 0.014,
+    nodes: 5,
+    nodeRidgeGain: 1.20,
+    radialSegments: 18,
+    tubularSegments: 60,
+    color: 0x6ea34c,
+    roughness: 0.54,
+  },
+  {
+    id: 'right',
+    name: 'tanzaku-bamboo-culm-right',
+    waypoints: [
+      [0.24, -0.032, -0.06],
+      [0.27, 0.54, -0.05],
+      [0.33, 1.22, -0.03],
+      [0.39, 1.84, 0.00],
+      [0.50, 2.26, -0.01],
+      [0.70, 2.42, -0.05],
+    ],
+    baseRadius: 0.045,
+    tipRadius: 0.014,
+    nodes: 5,
+    nodeRidgeGain: 1.20,
+    radialSegments: 18,
+    tubularSegments: 60,
+    color: 0x87b85e,
+    roughness: 0.52,
+  },
+] as const
+
+/** Exact branchlet tie coordinates for all four tanzaku cords (3 preset + 1 loose). */
+export const TANZAKU_TIE_ANCHORS = {
+  coral: [-0.20, 2.46, -0.08] as Vec3Tuple,
+  mint: [0.25, 2.14, 0.02] as Vec3Tuple,
+  marigold: [-0.50, 1.91, -0.16] as Vec3Tuple,
+  sakura: [0.45, 1.93, 0.06] as Vec3Tuple,
+} as const
 
 interface SasaLeafSpec {
   /** Attachment parameter along the branchlet curve (0..1). */
@@ -15,19 +111,44 @@ interface SasaLeafSpec {
   roll: number
   /** Blade geometry variant. */
   size: 'long' | 'mid' | 'short'
-  /** Shade index into the warm Komorebi bamboo-leaf material palette. */
-  shade: 0 | 1 | 2
+  /** Shade index into the backlit emerald-gold bamboo-leaf material palette. */
+  shade: 0 | 1 | 2 | 3
 }
 
 interface SasaSpraySpec {
   name: string
-  /** Control points in bamboo group local coordinates. */
-  points: readonly Vec3Tuple[]
+  /** Host culm from which this branchlet sprouts. */
+  culm: BambooCulmId
+  /** Approximate arc-length parameter (0..1) along the host culm where this twig joins. */
+  culmT: number
+  /** Remaining branchlet waypoints beyond the exact host-culm root point. */
+  tailPoints: readonly Vec3Tuple[]
   rBase: number
   rTip: number
   /** Subtle bamboo-twig node swells along the branchlet (t in 0..1). */
   nodes: readonly number[]
   leaves: readonly SasaLeafSpec[]
+}
+
+const CULM_CURVES: Record<BambooCulmId, THREE.CatmullRomCurve3> = {
+  main: new THREE.CatmullRomCurve3(
+    TANZAKU_BAMBOO_CULMS[0]!.waypoints.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    false,
+    'centripetal',
+    0.5,
+  ),
+  left: new THREE.CatmullRomCurve3(
+    TANZAKU_BAMBOO_CULMS[1]!.waypoints.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    false,
+    'centripetal',
+    0.5,
+  ),
+  right: new THREE.CatmullRomCurve3(
+    TANZAKU_BAMBOO_CULMS[2]!.waypoints.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    false,
+    'centripetal',
+    0.5,
+  ),
 }
 
 /**
@@ -222,6 +343,7 @@ function createBambooLeafMaterial(
   veinColor: number,
   baseColor: number,
   roughness: number,
+  scatterStrength: number,
   seed: number,
 ): THREE.MeshStandardMaterial {
   const mat = createRitualMaterial(
@@ -229,17 +351,17 @@ function createBambooLeafMaterial(
       color,
       roughness,
       metalness: 0,
-      envMapIntensity: 0.44,
+      envMapIntensity: 0.60,
       side: THREE.FrontSide,
     },
-    { kind: 'leaf', strength: 0.24, fiber: false },
+    { kind: 'leaf', strength: scatterStrength, fiber: false },
   )
   return applyBotanicalSurface(mat, {
     kind: 'leaf',
     venation: 'parallel',
-    strength: 0.62,
-    scale: 1.0,
-    foldRidge: 0.62,
+    strength: 0.72,
+    scale: 1.05,
+    foldRidge: 0.78,
     veinColor,
     baseColor,
     seed,
@@ -247,203 +369,234 @@ function createBambooLeafMaterial(
 }
 
 /**
- * Authored sasa branchlet & leaf sprays emerging from upper bamboo culm nodes.
- * - The 3 preset hanging-cord tie loops (`(-0.50, 1.98, -0.20)`, `(-0.21, 2.48, -0.19)`,
- *   `(0.25, 2.03, 0.04)`) thread cleanly around their host sasa branchlets.
- * - Each blade rolls ~46-58 deg toward the viewer so the tapered lanceolate silhouette,
- *   midrib V-fold, and parallel bamboo venation read clearly at 346x332 without blocking
- *   the front face of any of the 4 paper tanzaku strips.
+ * Authored sasa branchlet & backlit golden-vein leaf sprays emerging directly from
+ * the three arched bamboo culms:
+ * - All 4 tanzaku hanging cords (`coral`, `mint`, `marigold`, `sakura`) tie cleanly
+ *   around real arched sasa branchlets (`TANZAKU_TIE_ANCHORS`).
+ * - Sunlit emerald-gold blades catch Stage 1's sculptural back-rim light along their
+ *   folded parallel-vein ridges while keeping all 4 paper strip faces unobstructed.
  */
 const SASA_SPRAYS: readonly SasaSpraySpec[] = [
-  // Stalk 0 (x=-0.35, z=-0.20), node y=1.50 — lower right-back sprig (below coral strip)
+  // 1. Main culm upper-left branchlet holding coral cord tie (-0.20, 2.46, -0.08)
   {
-    name: 'tanzaku-sasa-s0-n2',
-    points: [
-      [-0.33, 1.485, -0.20],
-      [-0.22, 1.540, -0.25],
-      [-0.12, 1.575, -0.31],
+    name: 'tanzaku-sasa-main-coral',
+    culm: 'main',
+    culmT: 0.72,
+    tailPoints: [
+      TANZAKU_TIE_ANCHORS.coral,
+      [-0.38, 2.53, -0.15],
     ],
-    rBase: 0.009,
-    rTip: 0.0042,
-    nodes: [0.52],
+    rBase: 0.0096,
+    rTip: 0.0040,
+    nodes: [0.38, 0.74],
     leaves: [
-      { t: 0.62, dir: [0.80, 0.34, -0.50], roll: 0.88, size: 'mid', shade: 2 },
-      { t: 0.94, dir: [0.92, -0.02, -0.39], roll: 0.94, size: 'long', shade: 1 },
-      { t: 0.98, dir: [0.76, -0.38, -0.52], roll: 0.78, size: 'short', shade: 2 },
+      { t: 0.72, dir: [-0.66, 0.66, -0.36], roll: -0.94, size: 'mid', shade: 0 },
+      { t: 0.93, dir: [-0.94, 0.16, -0.30], roll: -0.98, size: 'long', shade: 0 },
+      { t: 0.98, dir: [-0.80, -0.26, -0.54], roll: -0.84, size: 'short', shade: 1 },
     ],
   },
-  // Stalk 0 (x=-0.35, z=-0.20), node y=2.00 — left branchlet holding marigold cord tie (-0.50, 1.98, -0.20)
+  // 2. Right culm left-sweeping branchlet holding mint cord tie (0.25, 2.14, 0.02)
   {
-    name: 'tanzaku-sasa-s0-n3',
-    points: [
-      [-0.37, 1.988, -0.20],
-      [-0.50, 1.980, -0.20],
-      [-0.63, 2.018, -0.24],
+    name: 'tanzaku-sasa-right-mint',
+    culm: 'right',
+    culmT: 0.78,
+    tailPoints: [
+      TANZAKU_TIE_ANCHORS.mint,
+      [0.09, 2.21, -0.07],
     ],
-    rBase: 0.0098,
-    rTip: 0.0044,
+    rBase: 0.0094,
+    rTip: 0.0040,
     nodes: [0.36, 0.74],
     leaves: [
-      { t: 0.70, dir: [-0.70, 0.62, -0.36], roll: -0.92, size: 'mid', shade: 0 },
-      { t: 0.94, dir: [-0.94, 0.14, -0.30], roll: -0.96, size: 'long', shade: 1 },
-      { t: 0.97, dir: [-0.82, -0.30, -0.49], roll: -0.82, size: 'mid', shade: 2 },
+      { t: 0.76, dir: [-0.64, 0.68, -0.36], roll: -0.92, size: 'short', shade: 0 },
+      { t: 0.95, dir: [-0.88, 0.24, -0.41], roll: -0.96, size: 'mid', shade: 1 },
+      { t: 0.98, dir: [-0.74, -0.22, -0.63], roll: -0.82, size: 'short', shade: 2 },
     ],
   },
-  // Stalk 0 (x=-0.35, z=-0.20), node y=2.50 — right branchlet holding coral cord tie (-0.21, 2.48, -0.19)
+  // 3. Left culm forward-arched branchlet holding marigold cord tie (-0.50, 1.91, -0.16)
   {
-    name: 'tanzaku-sasa-s0-n4',
-    points: [
-      [-0.33, 2.488, -0.20],
-      [-0.21, 2.480, -0.19],
-      [-0.08, 2.538, -0.24],
+    name: 'tanzaku-sasa-left-marigold',
+    culm: 'left',
+    culmT: 0.72,
+    tailPoints: [
+      TANZAKU_TIE_ANCHORS.marigold,
+      [-0.37, 1.96, -0.24],
     ],
-    rBase: 0.0098,
+    rBase: 0.0096,
     rTip: 0.0042,
+    nodes: [0.40, 0.74],
+    leaves: [
+      { t: 0.78, dir: [0.64, 0.56, -0.52], roll: 0.88, size: 'short', shade: 1 },
+      { t: 0.96, dir: [0.84, 0.08, -0.54], roll: 0.94, size: 'mid', shade: 2 },
+    ],
+  },
+  // 4. Right culm right-forward branchlet holding loose sakura cord tie (0.45, 1.93, 0.06)
+  {
+    name: 'tanzaku-sasa-right-sakura',
+    culm: 'right',
+    culmT: 0.72,
+    tailPoints: [
+      TANZAKU_TIE_ANCHORS.sakura,
+      [0.64, 1.99, -0.02],
+    ],
+    rBase: 0.0094,
+    rTip: 0.0040,
     nodes: [0.38, 0.76],
     leaves: [
-      { t: 0.72, dir: [0.64, 0.68, -0.36], roll: 0.94, size: 'mid', shade: 0 },
-      { t: 0.94, dir: [0.92, 0.22, -0.32], roll: 0.98, size: 'long', shade: 0 },
-      { t: 0.98, dir: [0.78, -0.20, -0.59], roll: 0.86, size: 'short', shade: 1 },
+      { t: 0.74, dir: [0.72, 0.58, -0.38], roll: 0.94, size: 'mid', shade: 0 },
+      { t: 0.94, dir: [0.94, 0.08, -0.33], roll: 0.98, size: 'long', shade: 1 },
+      { t: 0.98, dir: [0.80, -0.32, -0.50], roll: 0.82, size: 'short', shade: 2 },
     ],
   },
-  // Stalk 0 (x=-0.35, z=-0.20), node y=2.50 — balanced left-up crown spray against the sky
+  // 5. Left culm outward-left expressive mid cascade
   {
-    name: 'tanzaku-sasa-s0-n4-crown',
-    points: [
-      [-0.36, 2.490, -0.21],
-      [-0.48, 2.555, -0.24],
-      [-0.58, 2.605, -0.28],
-    ],
-    rBase: 0.0086,
-    rTip: 0.0038,
-    nodes: [0.55],
-    leaves: [
-      { t: 0.64, dir: [-0.62, 0.72, -0.32], roll: -0.92, size: 'short', shade: 0 },
-      { t: 0.93, dir: [-0.94, 0.20, -0.28], roll: -0.98, size: 'long', shade: 0 },
-      { t: 0.97, dir: [-0.84, -0.26, -0.47], roll: -0.84, size: 'mid', shade: 1 },
-    ],
-  },
-  // Stalk 1 (x=0.05, z=-0.08), node y=1.50 — lower right-back sprig (strictly behind mint strip)
-  {
-    name: 'tanzaku-sasa-s1-n2',
-    points: [
-      [0.07, 1.485, -0.09],
-      [0.18, 1.535, -0.16],
-      [0.29, 1.560, -0.24],
-    ],
-    rBase: 0.009,
-    rTip: 0.0040,
-    nodes: [0.50],
-    leaves: [
-      { t: 0.64, dir: [0.78, 0.36, -0.51], roll: 0.86, size: 'mid', shade: 2 },
-      { t: 0.96, dir: [0.90, -0.12, -0.42], roll: 0.92, size: 'mid', shade: 1 },
-    ],
-  },
-  // Stalk 1 (x=0.05, z=-0.08), node y=2.00 — mid left-back spray (well behind coral strip)
-  {
-    name: 'tanzaku-sasa-s1-n3',
-    points: [
-      [0.03, 1.988, -0.10],
-      [-0.08, 2.055, -0.19],
-      [-0.19, 2.105, -0.29],
-    ],
-    rBase: 0.0092,
-    rTip: 0.0040,
-    nodes: [0.54],
-    leaves: [
-      { t: 0.66, dir: [-0.68, 0.52, -0.52], roll: -0.88, size: 'short', shade: 2 },
-      { t: 0.95, dir: [-0.88, 0.14, -0.46], roll: -0.92, size: 'mid', shade: 1 },
-    ],
-  },
-  // Stalk 1 (x=0.05, z=-0.08), node y=2.50 — airy upper crown spray in the open sky gap
-  {
-    name: 'tanzaku-sasa-s1-n4',
-    points: [
-      [0.07, 2.488, -0.09],
-      [0.19, 2.565, -0.15],
-      [0.31, 2.630, -0.21],
-    ],
-    rBase: 0.0095,
-    rTip: 0.0040,
-    nodes: [0.46],
-    leaves: [
-      { t: 0.60, dir: [0.60, 0.72, -0.35], roll: 0.94, size: 'short', shade: 0 },
-      { t: 0.92, dir: [0.90, 0.24, -0.36], roll: 0.98, size: 'long', shade: 0 },
-      { t: 0.97, dir: [0.80, -0.22, -0.56], roll: 0.86, size: 'mid', shade: 1 },
-    ],
-  },
-  // Stalk 1 (x=0.05, z=-0.08), node y=3.00 — tall apex spray gently arching down-left
-  {
-    name: 'tanzaku-sasa-s1-n5',
-    points: [
-      [0.03, 2.975, -0.09],
-      [-0.10, 2.950, -0.14],
-      [-0.24, 2.900, -0.20],
+    name: 'tanzaku-sasa-left-mid',
+    culm: 'left',
+    culmT: 0.70,
+    tailPoints: [
+      [-0.69, 1.96, -0.24],
+      [-0.84, 2.01, -0.27],
     ],
     rBase: 0.0090,
     rTip: 0.0038,
-    nodes: [0.50],
-    leaves: [
-      { t: 0.66, dir: [-0.82, 0.18, -0.54], roll: -0.90, size: 'mid', shade: 0 },
-      { t: 0.95, dir: [-0.90, -0.32, -0.30], roll: -0.96, size: 'long', shade: 1 },
-    ],
-  },
-  // Stalk 2 (x=0.40, z=0.04), node y=1.50 — lower right-back spray (behind future hung pink strip z=0.12)
-  {
-    name: 'tanzaku-sasa-s2-n2',
-    points: [
-      [0.42, 1.488, 0.02],
-      [0.54, 1.545, -0.06],
-      [0.66, 1.580, -0.15],
-    ],
-    rBase: 0.0092,
-    rTip: 0.0042,
     nodes: [0.48],
     leaves: [
-      { t: 0.62, dir: [0.78, 0.48, -0.40], roll: 0.90, size: 'mid', shade: 0 },
-      { t: 0.93, dir: [0.92, 0.04, -0.39], roll: 0.96, size: 'long', shade: 1 },
-      { t: 0.98, dir: [0.78, -0.34, -0.52], roll: 0.82, size: 'short', shade: 2 },
+      { t: 0.56, dir: [-0.66, 0.64, -0.39], roll: -0.92, size: 'mid', shade: 0 },
+      { t: 0.90, dir: [-0.95, 0.10, -0.29], roll: -0.98, size: 'long', shade: 1 },
+      { t: 0.96, dir: [-0.84, -0.34, -0.42], roll: -0.86, size: 'mid', shade: 2 },
     ],
   },
-  // Stalk 2 (x=0.40, z=0.04), node y=2.00 — left branchlet holding mint cord tie (0.25, 2.03, 0.04)
+  // 6. Left culm lower-left airy frond
   {
-    name: 'tanzaku-sasa-s2-n3',
-    points: [
-      [0.38, 1.995, 0.04],
-      [0.25, 2.030, 0.04],
-      [0.14, 2.095, -0.04],
+    name: 'tanzaku-sasa-left-low',
+    culm: 'left',
+    culmT: 0.50,
+    tailPoints: [
+      [-0.62, 1.41, -0.25],
+      [-0.75, 1.44, -0.29],
     ],
-    rBase: 0.0096,
-    rTip: 0.0042,
-    nodes: [0.36, 0.74],
+    rBase: 0.0086,
+    rTip: 0.0038,
+    nodes: [0.52],
     leaves: [
-      { t: 0.74, dir: [-0.66, 0.68, -0.32], roll: -0.92, size: 'short', shade: 0 },
-      { t: 0.96, dir: [-0.88, 0.24, -0.41], roll: -0.96, size: 'mid', shade: 1 },
+      { t: 0.62, dir: [-0.76, 0.44, -0.48], roll: -0.88, size: 'mid', shade: 2 },
+      { t: 0.94, dir: [-0.92, -0.10, -0.38], roll: -0.94, size: 'long', shade: 2 },
+      { t: 0.98, dir: [-0.78, -0.42, -0.46], roll: -0.80, size: 'short', shade: 3 },
     ],
   },
-  // Stalk 2 (x=0.40, z=0.04), node y=2.50 — prominent right upper crown spray against the sky
+  // 7. Left culm upper-left backlit crown against sky
   {
-    name: 'tanzaku-sasa-s2-n4',
-    points: [
-      [0.42, 2.488, 0.03],
-      [0.56, 2.555, -0.02],
-      [0.69, 2.610, -0.08],
+    name: 'tanzaku-sasa-left-crown',
+    culm: 'left',
+    culmT: 0.96,
+    tailPoints: [
+      [-0.95, 2.54, -0.31],
+      [-1.06, 2.56, -0.34],
     ],
-    rBase: 0.0096,
-    rTip: 0.0042,
-    nodes: [0.44, 0.78],
+    rBase: 0.0082,
+    rTip: 0.0035,
+    nodes: [0.50],
     leaves: [
-      { t: 0.60, dir: [0.62, 0.72, -0.32], roll: 0.94, size: 'short', shade: 0 },
-      { t: 0.92, dir: [0.94, 0.16, -0.30], roll: 1.00, size: 'long', shade: 0 },
-      { t: 0.97, dir: [0.84, -0.28, -0.46], roll: 0.86, size: 'mid', shade: 1 },
+      { t: 0.55, dir: [-0.60, 0.72, -0.35], roll: -0.94, size: 'short', shade: 0 },
+      { t: 0.90, dir: [-0.94, 0.22, -0.26], roll: -1.00, size: 'long', shade: 0 },
+      { t: 0.97, dir: [-0.86, -0.24, -0.45], roll: -0.86, size: 'mid', shade: 1 },
+    ],
+  },
+  // 8. Main culm lower-back depth sprig (strictly behind coral & marigold strips)
+  {
+    name: 'tanzaku-sasa-main-low',
+    culm: 'main',
+    culmT: 0.45,
+    tailPoints: [
+      [-0.08, 1.50, -0.24],
+      [0.04, 1.54, -0.30],
+    ],
+    rBase: 0.0088,
+    rTip: 0.0038,
+    nodes: [0.52],
+    leaves: [
+      { t: 0.62, dir: [0.76, 0.36, -0.54], roll: 0.86, size: 'mid', shade: 3 },
+      { t: 0.95, dir: [0.88, -0.10, -0.46], roll: 0.92, size: 'mid', shade: 2 },
+    ],
+  },
+  // 9. Main culm upper-center sunlit crown arch spray
+  {
+    name: 'tanzaku-sasa-main-arch-mid',
+    culm: 'main',
+    culmT: 0.85,
+    tailPoints: [
+      [0.44, 2.66, -0.14],
+      [0.58, 2.72, -0.18],
+    ],
+    rBase: 0.0088,
+    rTip: 0.0036,
+    nodes: [0.48],
+    leaves: [
+      { t: 0.52, dir: [-0.28, 0.88, -0.38], roll: -0.82, size: 'short', shade: 0 },
+      { t: 0.86, dir: [0.74, 0.56, -0.37], roll: 0.96, size: 'mid', shade: 0 },
+      { t: 0.96, dir: [0.94, 0.14, -0.31], roll: 1.00, size: 'long', shade: 0 },
+    ],
+  },
+  // 10. Main culm graceful weeping tip cascade (signature arched sasa silhouette)
+  {
+    name: 'tanzaku-sasa-main-tip',
+    culm: 'main',
+    culmT: 0.99,
+    tailPoints: [
+      [0.90, 2.62, -0.13],
+      [1.02, 2.52, -0.16],
+    ],
+    rBase: 0.0080,
+    rTip: 0.0034,
+    nodes: [0.50],
+    leaves: [
+      { t: 0.48, dir: [0.76, 0.52, -0.39], roll: 0.94, size: 'mid', shade: 0 },
+      { t: 0.84, dir: [0.94, -0.06, -0.33], roll: 0.98, size: 'long', shade: 0 },
+      { t: 0.96, dir: [0.78, -0.48, -0.40], roll: 0.86, size: 'long', shade: 1 },
+    ],
+  },
+  // 11. Right culm lower-right airy frond (strictly behind hung sakura strip z=0.12)
+  {
+    name: 'tanzaku-sasa-right-low',
+    culm: 'right',
+    culmT: 0.55,
+    tailPoints: [
+      [0.49, 1.50, -0.09],
+      [0.64, 1.54, -0.16],
+    ],
+    rBase: 0.0090,
+    rTip: 0.0040,
+    nodes: [0.48],
+    leaves: [
+      { t: 0.60, dir: [0.78, 0.44, -0.44], roll: 0.90, size: 'mid', shade: 2 },
+      { t: 0.92, dir: [0.92, -0.02, -0.39], roll: 0.96, size: 'long', shade: 2 },
+      { t: 0.98, dir: [0.76, -0.38, -0.52], roll: 0.80, size: 'short', shade: 3 },
+    ],
+  },
+  // 12. Right culm upper-right backlit crown spray
+  {
+    name: 'tanzaku-sasa-right-crown',
+    culm: 'right',
+    culmT: 0.96,
+    tailPoints: [
+      [0.80, 2.45, -0.08],
+      [0.92, 2.44, -0.13],
+    ],
+    rBase: 0.0084,
+    rTip: 0.0036,
+    nodes: [0.46],
+    leaves: [
+      { t: 0.58, dir: [0.62, 0.70, -0.35], roll: 0.96, size: 'short', shade: 0 },
+      { t: 0.90, dir: [0.94, 0.14, -0.31], roll: 1.00, size: 'long', shade: 1 },
+      { t: 0.97, dir: [0.84, -0.30, -0.45], roll: 0.86, size: 'mid', shade: 1 },
     ],
   },
 ]
 
 /**
  * Adds slim tapered sasa branchlets with midrib-folded, arched, parallel-veined
- * bamboo leaf sprays to the bamboo group while leaving poles, nodes, cords, and
- * paper strips completely untouched.
+ * backlit emerald-gold bamboo leaf sprays emerging directly from the arched bamboo
+ * culms while leaving all four paper strip front faces completely unobstructed.
  */
 export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
   const foliage = new THREE.Group()
@@ -451,54 +604,61 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
 
   const twigMat = applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
-      color: 0x6b9b48,
-      roughness: 0.64,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.44,
-      specularIntensity: 0.38,
+      color: 0x679844,
+      roughness: 0.56,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.36,
+      specularIntensity: 0.44,
     }),
-    { kind: 'bamboo', strength: 0.34, scale: 1.3, axis: 'y' },
+    { kind: 'bamboo', strength: 0.38, scale: 1.35, axis: 'y' },
   )
 
-  const leafMats: readonly [THREE.MeshStandardMaterial, THREE.MeshStandardMaterial, THREE.MeshStandardMaterial] = [
-    createBambooLeafMaterial(0x69a446, 0xa8cf72, 0x487a32, 0.56, 1.3),
-    createBambooLeafMaterial(0x57923d, 0x92be62, 0x3d6b2a, 0.60, 3.7),
-    createBambooLeafMaterial(0x498034, 0x80ab55, 0x335a24, 0.64, 6.1),
+  // Four-step emerald-gold backlit leaf palette: sunlit golden-vein crown blades -> deep shaded inner blades.
+  const leafMats: readonly [
+    THREE.MeshStandardMaterial,
+    THREE.MeshStandardMaterial,
+    THREE.MeshStandardMaterial,
+    THREE.MeshStandardMaterial,
+  ] = [
+    createBambooLeafMaterial(0x74b247, 0xd4e67c, 0x4b8030, 0.44, 0.54, 1.3),
+    createBambooLeafMaterial(0x5e9c3e, 0xbcd86a, 0x3f702a, 0.48, 0.46, 3.7),
+    createBambooLeafMaterial(0x4c8835, 0x9ec45b, 0x335d24, 0.54, 0.38, 6.1),
+    createBambooLeafMaterial(0x3e732c, 0x87af50, 0x294d1e, 0.60, 0.32, 8.9),
   ]
 
   const bladeGeos: Record<'long' | 'mid' | 'short', THREE.BufferGeometry> = {
     long: createBladeLeafGeometry({
-      length: 0.265,
+      length: 0.275,
       maxWidth: 0.062,
       widthStation: 0.30,
       tip: 'acuminate',
-      midribFold: 15,
-      arch: 0.032,
-      tipDroop: 0.036,
+      midribFold: 16,
+      arch: 0.034,
+      tipDroop: 0.038,
       thickness: 0.0028,
       widthSegments: 4,
       lengthSegments: 6,
     }),
     mid: createBladeLeafGeometry({
-      length: 0.220,
+      length: 0.225,
       maxWidth: 0.054,
       widthStation: 0.32,
       tip: 'acuminate',
       midribFold: 16,
-      arch: 0.026,
-      tipDroop: 0.026,
+      arch: 0.027,
+      tipDroop: 0.028,
       thickness: 0.0026,
       widthSegments: 4,
       lengthSegments: 6,
     }),
     short: createBladeLeafGeometry({
-      length: 0.175,
+      length: 0.180,
       maxWidth: 0.046,
       widthStation: 0.34,
       tip: 'acuminate',
-      midribFold: 16,
-      arch: 0.020,
-      tipDroop: 0.018,
+      midribFold: 17,
+      arch: 0.021,
+      tipDroop: 0.019,
       thickness: 0.0025,
       widthSegments: 4,
       lengthSegments: 5,
@@ -509,7 +669,13 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
     const sprayGroup = new THREE.Group()
     sprayGroup.name = spray.name
 
-    const twigGeo = createSasaBranchletGeometry(spray.points, spray.rBase, spray.rTip, spray.nodes)
+    const rootPt = CULM_CURVES[spray.culm].getPointAt(spray.culmT)
+    const points: Vec3Tuple[] = [
+      [rootPt.x, rootPt.y, rootPt.z],
+      ...spray.tailPoints,
+    ]
+
+    const twigGeo = createSasaBranchletGeometry(points, spray.rBase, spray.rTip, spray.nodes)
     const twigMesh = new THREE.Mesh(twigGeo, twigMat)
     twigMesh.name = `${spray.name}-twig`
     twigMesh.castShadow = true
@@ -517,7 +683,7 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
     twigMesh.userData.toonSurface = { outline: false }
     sprayGroup.add(twigMesh)
 
-    const curve = new THREE.CatmullRomCurve3(spray.points.map(([x, y, z]) => new THREE.Vector3(x, y, z)))
+    const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)))
     spray.leaves.forEach((leaf, idx) => {
       const anchor = curve.getPoint(leaf.t)
       const blade = new THREE.Mesh(bladeGeos[leaf.size], leafMats[leaf.shade])

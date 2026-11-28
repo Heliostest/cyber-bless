@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { addSasaBambooFoliage } from './foliage'
+import { addSasaBambooFoliage, TANZAKU_TIE_ANCHORS } from './foliage'
 
 describe('tanzaku-tanabata sasa bamboo foliage', () => {
-  it('replaces flat discs with sasa twigs and parallel-veined arched bamboo leaves', () => {
+  it('replaces flat discs with sasa twigs and parallel-veined backlit emerald-gold bamboo leaves', () => {
     const bamboo = new THREE.Group()
     const foliage = addSasaBambooFoliage(bamboo)
     foliage.updateMatrixWorld(true)
@@ -17,7 +17,7 @@ describe('tanzaku-tanabata sasa bamboo foliage', () => {
     })
 
     expect(twigs.length).toBeGreaterThanOrEqual(10)
-    expect(leaves.length).toBeGreaterThanOrEqual(22)
+    expect(leaves.length).toBeGreaterThanOrEqual(28)
 
     for (const mesh of [...twigs, ...leaves]) {
       expect(mesh.geometry instanceof THREE.CircleGeometry, mesh.name).toBe(false)
@@ -35,19 +35,19 @@ describe('tanzaku-tanabata sasa bamboo foliage', () => {
       expect(mat.userData.ritualOptics?.kind, leaf.name).toBe('leaf')
       uniqueLeafColors.add(mat.color.getHex())
     }
-    expect(uniqueLeafColors.size).toBeGreaterThanOrEqual(3)
+    expect(uniqueLeafColors.size).toBeGreaterThanOrEqual(4)
   })
 
-  it('threads through the three preset hanging-cord ties and stays behind the front face of all four tanzaku strips', () => {
+  it('threads through all four tanzaku hanging-cord ties and stays behind the front face of all four strips', () => {
     const bamboo = new THREE.Group()
     const foliage = addSasaBambooFoliage(bamboo)
     foliage.updateMatrixWorld(true)
 
-    // Preset tie loops sit on branchlets at (-0.50, 1.98, -0.20), (-0.21, 2.48, -0.19), (0.25, 2.03, 0.04).
-    const presetTies = [
-      new THREE.Vector3(-0.50, 1.98, -0.20),
-      new THREE.Vector3(-0.21, 2.48, -0.19),
-      new THREE.Vector3(0.25, 2.03, 0.04),
+    const allTies = [
+      new THREE.Vector3(...TANZAKU_TIE_ANCHORS.coral),
+      new THREE.Vector3(...TANZAKU_TIE_ANCHORS.mint),
+      new THREE.Vector3(...TANZAKU_TIE_ANCHORS.marigold),
+      new THREE.Vector3(...TANZAKU_TIE_ANCHORS.sakura),
     ]
     const twigVertices: THREE.Vector3[] = []
     const leafVertices: THREE.Vector3[] = []
@@ -59,7 +59,7 @@ describe('tanzaku-tanabata sasa bamboo foliage', () => {
         target.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld))
       }
     })
-    for (const tie of presetTies) {
+    for (const tie of allTies) {
       const nearest = Math.min(...twigVertices.map(v => v.distanceTo(tie)))
       expect(nearest, `twig near tie ${tie.toArray().join(',')}`).toBeLessThan(0.018)
     }

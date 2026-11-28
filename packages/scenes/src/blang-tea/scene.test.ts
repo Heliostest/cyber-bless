@@ -251,5 +251,12 @@ describe('a contemporary tea break inspired by Blang tea ecology',()=>{
     expect((cupBody.material as THREE.MeshPhysicalMaterial).clearcoat).toBeGreaterThan(.5)
     const trayBase = s.scene.getObjectByName('tea-tray-base') as THREE.Mesh
     expect(trayBase.geometry.getAttribute('color')).toBeTruthy()
+    expect((s.camera as THREE.PerspectiveCamera).fov).toBe(28)
+    expect((s.scene.getObjectByName('tea-table-furniture')!.userData.furniture as { finish: string }).finish).toBe('birch')
+    expect((trayBase.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xdcc09a)
+    expect((potBody.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xdca08a)
+    expect((cupBody.material as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0xfbf6ee)
+    expect(((s.scene.getObjectByName('tea-cup-saucer') as THREE.Mesh).material as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0xaad4bc)
+    expect(((s.scene.getObjectByName('tea-pot-contact-ao') as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(.16)
   })
 })

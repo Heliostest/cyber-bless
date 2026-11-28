@@ -332,8 +332,10 @@ describe('diya shape and lifecycle', () => {
 
     const plateBody = object('diya-plate-body') as THREE.Mesh
     const plateMat = plateBody.material as THREE.MeshStandardMaterial
-    expect(plateMat.metalness).toBeGreaterThanOrEqual(0.8)
-    expect(plateMat.roughness).toBeLessThanOrEqual(0.32)
+    expect(plateMat.metalness).toBeGreaterThanOrEqual(0.25)
+    expect(plateMat.metalness).toBeLessThanOrEqual(0.45)
+    expect(plateMat.roughness).toBeGreaterThanOrEqual(0.40)
+    expect(plateMat.roughness).toBeLessThanOrEqual(0.58)
     expect(object('diya-plate-relief')).toBeDefined()
     expect(object('diya-plate-beads')).toBeDefined()
     expect(object('diya-plate-petals-marigold')).toBeDefined()

@@ -255,12 +255,13 @@ describe('Loy Krathong leaf float', () => {
     expect(box.max.x).toBeGreaterThan(0.06)
     expect(s.progress).toEqual([])
   })
-  it('renders a velvet night river, double-tier leaf crown, calyx seat, beeswax candle and shadowless dock mooring lantern at step 0', () => {
+  it('renders a dreamy periwinkle-lilac cel night river, double-tier leaf crown, calyx seat, beeswax candle and shadowless dock mooring lantern at step 0', () => {
     const s = mount(0, { stage: 'night' })
     const water = object('stylized-water-surface') as THREE.Mesh
     const waterMat = water.material as THREE.MeshPhysicalMaterial
-    expect(waterMat.color.getHex()).toBe(0x1b465e)
-    expect(waterMat.opacity).toBeCloseTo(0.78, 2)
+    expect(waterMat.color.getHex()).toBe(0x6f7cc4)
+    expect(waterMat.opacity).toBeCloseTo(0.74, 2)
+    expect(waterMat.envMapIntensity).toBeCloseTo(0.34, 2)
 
     // Restrained first-frame pilot light on dock piling: active from frame 0, shadowless, while central candle remains unlit.
     const dockLantern = object('krathong-dock-lantern')

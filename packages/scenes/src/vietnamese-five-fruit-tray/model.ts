@@ -7,32 +7,32 @@ export function createVietnameseFiveFruitTrayModel(){
  const root=new THREE.Group();root.name='vietnamese-five-fruit-tray-root'
  const subject=new THREE.Group();subject.name='vietnamese-five-fruit-tray-subject';root.add(subject)
  const material=(color:number,roughness=.65)=>new THREE.MeshStandardMaterial({color,roughness})
- const orangeMat=material(0xe69331,.55),appleMat=material(0x83aa48,.48),pearMat=material(0xd4b75f,.68),pomeloMat=material(0xb6bf4e,.68),bananaMat=material(0x7fa24c,.72),leafMat=material(0x477642,.85),stemMat=material(0x6f5430,.88),red=material(0x974936,.55),gold=material(0xc6a35b,.4)
- applyCraftSurface(red, { kind: 'wood', strength: .35 })
+ const orangeMat=material(0xf4a84e,.56),appleMat=material(0x9ec464,.50),pearMat=material(0xe6ce7e,.66),pomeloMat=material(0xcbd46c,.66),bananaMat=material(0x99bc68,.70),leafMat=material(0x669960,.82),stemMat=material(0x967652,.86),red=material(0xc46854,.54),gold=new THREE.MeshStandardMaterial({color:0xe4c37a,roughness:.46,metalness:.30})
+ applyCraftSurface(red, { kind: 'wood', strength: .26 })
 
  const mesh=(parent:THREE.Object3D,name:string,g:THREE.BufferGeometry,mat:THREE.Material,x=0,y=0,z=0)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Compact turned stone pedestal beneath the lacquer tray and a footed lipped wooden prep tray with ceramic bed.
  addSteppedPedestal(subject,{
   name:'fruit-tray-pedestal',topName:'fruit-tray-pedestal-top',shape:'round',kind:'stone',
-  center:[.65,0],radius:.72,groundY:-.10,surfaceY:0,color:0xc0bca5,trimColor:0xa9a58f,
-  roughness:.94,surfaceStrength:.42,tiers:2,bevel:.014,
+  center:[.65,0],radius:.72,groundY:-.10,surfaceY:0,color:0xd9d5c2,trimColor:0xc4c0ac,
+  roughness:.92,surfaceStrength:.28,tiers:2,bevel:.014,
  })
  const prepTray=addObjectCradle(subject,{
   name:'fruit-prep-tray',topName:'fruit-preparation-board',style:'tray',footed:true,
-  kind:'wood',finish:'chestnut',width:.84,depth:2.18,center:[-1.50,0],groundY:-.10,surfaceY:.05,
-  lipHeight:.020,lipThickness:.032,insetColor:0x77928a,insetKind:'ceramic',axis:'z',
+  kind:'wood',finish:'honey',width:.84,depth:2.18,center:[-1.50,0],groundY:-.10,surfaceY:.05,
+  lipHeight:.020,lipThickness:.032,insetColor:0x96b3aa,insetKind:'ceramic',axis:'z',
  })
  const seenNames=new Map<string,number>()
  prepTray.root.traverse(o=>{if(!o.name)return;const n=seenNames.get(o.name)??0;seenNames.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
  const trayProfile=[[0,0],[.5,0],[.72,.04],[1.10,.065],[1.18,.12],[1.15,.15],[1.10,.10],[0,.10]].map(([r,y])=>new THREE.Vector2(r,y))
  mesh(subject,'fruit-red-tray',new THREE.LatheGeometry(trayProfile,64),red,.65,0,0)
- const rim=mesh(subject,'fruit-tray-rim',new THREE.TorusGeometry(1.165,.012,8,80),gold,.65,.125,0);rim.rotation.x=Math.PI/2
+ const rim=mesh(subject,'fruit-tray-rim',new THREE.TorusGeometry(1.165,.012,14,80),gold,.65,.125,0);rim.rotation.x=Math.PI/2
  const leafShape=new THREE.Shape();leafShape.moveTo(0,0);leafShape.quadraticCurveTo(.10,.075,.23,.02);leafShape.quadraticCurveTo(.12,-.055,0,0)
- const leafGeo=new THREE.ExtrudeGeometry(leafShape,{depth:.006,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:1,curveSegments:10});leafGeo.translate(0,0,-.003)
+ const leafGeo=new THREE.ExtrudeGeometry(leafShape,{depth:.006,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:16});leafGeo.translate(0,0,-.003)
  const fruit=(name:string,profile:number[][],mat:THREE.Material,top:number)=>{
   const f=new THREE.Group();f.name=name;subject.add(f)
-  mesh(f,name+'-skin',new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),40),mat)
-  mesh(f,name+'-stem',new THREE.CylinderGeometry(.012,.017,.05,8),stemMat,0,top+.025,0)
+  mesh(f,name+'-skin',new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),56),mat)
+  mesh(f,name+'-stem',new THREE.CylinderGeometry(.012,.017,.05,16),stemMat,0,top+.025,0)
   const leaf=mesh(f,name+'-leaf',leafGeo,leafMat,0,top+.025,0);leaf.rotation.y=.5
   return f
  }
@@ -43,14 +43,14 @@ export function createVietnameseFiveFruitTrayModel(){
  const bunch=new THREE.Group();bunch.name='banana-bunch';subject.add(bunch)
  const bananaGeometry=(offset:number)=>{
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.27,.08,offset),new THREE.Vector3(-.12,.08,offset),new THREE.Vector3(.08,.12,offset),new THREE.Vector3(.30,.40,offset)])
-  const segments=24,sides=10,frames=curve.computeFrenetFrames(segments,false),positions:number[]=[],indices:number[]=[]
+  const segments=24,sides=16,frames=curve.computeFrenetFrames(segments,false),positions:number[]=[],indices:number[]=[]
   for(let i=0;i<=segments;i++){const t=i/segments,c=curve.getPoint(t),radius=.008+.048*Math.pow(Math.sin(Math.PI*t),.38);for(let j=0;j<sides;j++){const theta=j/sides*Math.PI*2,p=c.clone().addScaledVector(frames.normals[i]!,Math.cos(theta)*radius).addScaledVector(frames.binormals[i]!,Math.sin(theta)*radius);positions.push(p.x,p.y,p.z)}}
   for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+j,d=(i+1)*sides+(j+1)%sides;indices.push(a,b,c,b,d,c)}
   for(const end of[0,segments]){const p=curve.getPoint(end/segments),center=positions.length/3;positions.push(p.x,p.y,p.z);for(let j=0;j<sides;j++){const a=end*sides+j,b=end*sides+(j+1)%sides;indices.push(...(end===0?[center,b,a]:[center,a,b]))}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g
  }
- for(let i=0;i<4;i++){const offset=(i-1.5)*.16;mesh(bunch,'banana-'+i,bananaGeometry(offset),bananaMat);mesh(bunch,'banana-tip-'+i,new THREE.SphereGeometry(.012,10,8),stemMat,.30,.40,offset)}
- const stalk=mesh(bunch,'banana-joined-stem',new THREE.CylinderGeometry(.024,.020,.52,12),stemMat,-.27,.08,0);stalk.rotation.x=Math.PI/2
+ for(let i=0;i<4;i++){const offset=(i-1.5)*.16;mesh(bunch,'banana-'+i,bananaGeometry(offset),bananaMat);mesh(bunch,'banana-tip-'+i,new THREE.SphereGeometry(.012,16,12),stemMat,.30,.40,offset)}
+ const stalk=mesh(bunch,'banana-joined-stem',new THREE.CylinderGeometry(.024,.020,.52,24),stemMat,-.27,.08,0);stalk.rotation.x=Math.PI/2
  const bottom=new THREE.Box3().setFromObject(bunch).min.y;for(const child of bunch.children)child.position.y-=bottom
  bunch.position.set(.10,.10,-.35)
  const fruits=[orange,apple,pear];fruits.forEach(f=>f.name='prepared-fruit-'+f.name)

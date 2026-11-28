@@ -4,8 +4,8 @@ import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 /** Original utilitarian metate. Assisted contact and grain transformation, not a fracture or food-process simulation. */
 export function createMetateModel(){
  const subject=new THREE.Group();subject.name='metate-subject'
- const stone=new THREE.MeshStandardMaterial({color:0x747a70,roughness:.94,vertexColors:true}),manoMat=new THREE.MeshStandardMaterial({color:0x686b64,roughness:.93,vertexColors:true})
- const maize=new THREE.MeshStandardMaterial({color:0xdfbe72,roughness:.9}),meal=new THREE.MeshStandardMaterial({color:0xebd5a0,roughness:.95})
+ const stone=new THREE.MeshStandardMaterial({color:0x9ea59d,roughness:.92,vertexColors:true}),manoMat=new THREE.MeshStandardMaterial({color:0x90958f,roughness:.90,vertexColors:true})
+ const maize=new THREE.MeshStandardMaterial({color:0xf4d88c,roughness:.88}),meal=new THREE.MeshStandardMaterial({color:0xfaecc0,roughness:.94})
  const add=(name:string,g:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D=subject)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  const rows=Array.from({length:65},(_,i)=>Math.fround(-1.6+i*.05)),ys=rows.map(z=>Math.fround(.72+.12*z*z-.16*z)),cols=17
  const heightAt=(z:number)=>{let i=THREE.MathUtils.clamp(Math.floor((z+1.6)/.05),0,rows.length-2);while(i>0&&z<rows[i]!)i--;while(i<rows.length-2&&z>rows[i+1]!)i++;return THREE.MathUtils.lerp(ys[i]!,ys[i+1]!,THREE.MathUtils.clamp((z-rows[i]!)/(rows[i+1]!-rows[i]!),0,1))}
@@ -21,7 +21,7 @@ export function createMetateModel(){
  const bed=add('metate-concave-bed',tint(bedGeometry,true),stone)
  const feet:THREE.Mesh[]=[]
  for(const[x,z]of[[-.85,1.28],[.85,1.28],[0,-1.02]]){
-  const positions:number[]=[],indices:number[]=[],n=12
+  const positions:number[]=[],indices:number[]=[],n=28
   for(let l=0;l<2;l++)for(let k=0;k<n;k++){const a=k*Math.PI*2/n,r=l===0?.17:.23,px=x!+r*Math.cos(a),pz=z!+r*Math.sin(a);positions.push(px,l===0?0:heightAt(pz)-.21,pz)}
   positions.push(x!,0,z!,x!,heightAt(z!)-.21,z!)
   for(let k=0;k<n;k++){const next=(k+1)%n;indices.push(k,n+k,next,n+k,n+next,next,2*n,k,next,2*n+1,n+next,n+k)}
@@ -34,8 +34,8 @@ export function createMetateModel(){
  const radial:THREE.Vector2[]=[],seen=new Set<string>(),bp=bodyGeometry.getAttribute('position')
  for(let i=0;i<bp.count;i++){const y=bp.getY(i),z=bp.getZ(i),key=[y,z].map(v=>Math.round(v*1e6)).join();if(Math.hypot(y,z)>.1&&!seen.has(key)){seen.add(key);radial.push(new THREE.Vector2(z,y))}}
  radial.sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x))
- const grains=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,8,6),maize,26),powder=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,8,4),meal,96)
- grains.name='metate-maize-grains';powder.name='metate-fine-grains';for(const m of[grains,powder]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;subject.add(m)}
+ const grains=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,14,10),maize,26),powder=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,12,8),meal,96)
+ grains.name='metate-maize-grains';powder.name='metate-fine-grains';powder.userData.toonSurface={outline:false};for(const m of[grains,powder]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;subject.add(m)}
  const scatter=(i:number,total:number,x:number,z:number)=>{const r=Math.sqrt((i+.35)/total),a=i*2.3999632297;return new THREE.Vector2(x*r*Math.cos(a),z*r*Math.sin(a))}
  const grainPoints=Array.from({length:26},(_,i)=>scatter(i,26,.78,.36))
  const powderPoints=Array.from({length:96},(_,i)=>scatter(i,96,.88,.43))

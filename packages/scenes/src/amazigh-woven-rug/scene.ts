@@ -207,35 +207,35 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'amazigh-woven-rug', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf3e9d4, ground: 0xaba596, key: 0xffefdc, rim: 0xd4e7eb,
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff5e6, ground: 0xd4cebe, key: 0xfff2dd, rim: 0xe2f0f2,
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'rug-workbench'; scene.add(world)
   const material = (color: number, roughness = .94) => new THREE.MeshStandardMaterial({ color, roughness })
-  const fabricMat = (color: number, roughness = .95, scale = 2.0, strength = .24) =>
+  const fabricMat = (color: number, roughness = .95, scale = 2.0, strength = .20) =>
     applyCraftSurface(material(color, roughness), { kind: 'fabric', scale, strength })
-  const yarnMat = (color: number, roughness = .95, scale = 2.1, strength = .26) =>
+  const yarnMat = (color: number, roughness = .95, scale = 2.1, strength = .22) =>
     applyCraftSurface(material(color, roughness), { kind: 'cord', scale, strength })
-  const woodMat = (color: number, roughness = .80) =>
-    applyCraftSurface(material(color, roughness), { kind: 'wood', scale: 1.25, strength: .30 })
+  const woodMat = (color: number, roughness = .76) =>
+    applyCraftSurface(material(color, roughness), { kind: 'wood', scale: 1.25, strength: .26 })
 
-  // Preserve original warm ivory / ochre / rust / muted indigo / flax / oak palette.
-  const ivory = fabricMat(0xe6d9bd, .95, 2.2, .22)
-  const gapBacking = fabricMat(0xd6c7a9, .97, 2.4, .28)
-  const ivoryWeft = yarnMat(0xede1c7, .96, 2.2, .22)
-  const ivoryWeftAlt = yarnMat(0xdfd0b2, .96, 2.2, .24)
-  const warpFlax = yarnMat(0xcbbca0, .96, 2.5, .26)
-  const ochre = yarnMat(0xb78343, .95)
-  const ochreLight = yarnMat(0xc79453, .95)
-  const rust = yarnMat(0xa95f4c, .95)
-  const rustShade = yarnMat(0x985341, .95)
-  const indigo = yarnMat(0x566e83, .95)
-  const indigoShade = yarnMat(0x4b6276, .95)
-  const flax = yarnMat(0xd2c4a7, .96)
-  const fringeIvory = yarnMat(0xeae0c8, .96, 2.3, .22)
-  const oak = woodMat(0xc4aa83, .80), wood = woodMat(0xa08463, .80)
+  // Preserve original warm ivory / ochre / rust / muted indigo / flax / oak palette lifted into creamy cel pastels.
+  const ivory = fabricMat(0xf5ebd6, .94, 2.2, .18)
+  const gapBacking = fabricMat(0xe7d9be, .95, 2.4, .22)
+  const ivoryWeft = yarnMat(0xf8efe0, .95, 2.2, .18)
+  const ivoryWeftAlt = yarnMat(0xefe2ca, .95, 2.2, .20)
+  const warpFlax = yarnMat(0xdfd1b8, .95, 2.5, .20)
+  const ochre = yarnMat(0xdca560, .94)
+  const ochreLight = yarnMat(0xe9b775, .94)
+  const rust = yarnMat(0xd67c6a, .94)
+  const rustShade = yarnMat(0xc46b5a, .94)
+  const indigo = yarnMat(0x7490aa, .94)
+  const indigoShade = yarnMat(0x66829d, .94)
+  const flax = yarnMat(0xe7dac0, .95)
+  const fringeIvory = yarnMat(0xf6edd9, .95, 2.3, .18)
+  const oak = woodMat(0xdfc49c, .76), wood = woodMat(0xc9a882, .76)
 
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
@@ -258,8 +258,8 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
     return mesh as THREE.Mesh<THREE.TubeGeometry>
   }
 
-  addCraftTable(world, { name: 'rug-table', topName: 'rug-table-top', width: 3.26, depth: 1.52, surfaceY: .74, thickness: .12, center: [0,.02], support: 'trestle', finish: 'chestnut' })
-  const ground = add('rug-contact-shadow', new THREE.PlaneGeometry(3.7, 1.95), new THREE.ShadowMaterial({ opacity: .13 }), [0, .002, .02]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
+  addCraftTable(world, { name: 'rug-table', topName: 'rug-table-top', width: 3.26, depth: 1.52, surfaceY: .74, thickness: .12, center: [0,.02], support: 'trestle', finish: 'honey' })
+  const ground = add('rug-contact-shadow', new THREE.PlaneGeometry(3.7, 1.95), new THREE.ShadowMaterial({ opacity: .10 }), [0, .002, .02]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
   const stand = (prefix: string, x: number) => {
     const group = new THREE.Group(); group.name = `${prefix}-stand`; world.add(group)
     box(`${prefix}-base`, [1.42, .08, .48], [x, .78, -.04], wood, group)
@@ -269,10 +269,10 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   }
   stand('rug-home', -.75); const seat = stand('rug-display', .75)
   const rug = new THREE.Group(); rug.name = 'rug-body'; world.add(rug)
-  const wool = box('rug-wool', [1.08, 1.34, .068], [0, 0, 0], ivory, rug); wool.userData.toonSurface = { outline: false, roughness: .95 }
+  const wool = box('rug-wool', [1.08, 1.34, .068], [0, 0, 0], ivory, rug); wool.userData.toonSurface = { roughness: .95 }
   const grip = box('rug-top-grip', [1.34, .10, .17], [0, .70, -.01], wood, rug)
   for (const x of [-.46, .46]) {
-    const peg = add('rug-clamp-peg', new THREE.CylinderGeometry(.026, .026, .016, 16), oak, [x, .70, .082], rug); peg.rotation.x = Math.PI / 2
+    const peg = add('rug-clamp-peg', new THREE.CylinderGeometry(.026, .026, .016, 24), oak, [x, .70, .082], rug); peg.rotation.x = Math.PI / 2
   }
 
   // Overcast whip-stitched selvedges along left and right edges, binding all weft turns.
@@ -383,14 +383,14 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   // the finished ochre weft courses (front z = 0.047..0.053) once woven!
   const gap = box('rug-weft-gap', [1.00, .13, .013], [0, -.55, .029], gapBacking, rug)
   gap.userData.toonSurface = { outline: false, roughness: .97 }
-  const warpGeo = new THREE.CylinderGeometry(.0042, .0042, .185, 6)
+  const warpGeo = new THREE.CylinderGeometry(.0042, .0042, .185, 12)
   for (let i = 0; i < WARP_COUNT; i++) {
     const wx = warpX(i)
     const warp = add('rug-warp-thread', warpGeo, warpFlax, [wx, -.556, .0368], rug)
     warp.userData.toonSurface = { outline: false, roughness: .96 }
   }
   // Subtle top warp header ticks peeking cleanly beneath the wooden clamp bar.
-  const topWarpGeo = new THREE.CylinderGeometry(.0042, .0042, .038, 6)
+  const topWarpGeo = new THREE.CylinderGeometry(.0042, .0042, .038, 12)
   for (let i = 0; i < WARP_COUNT; i++) {
     const tw = add('rug-top-warp', topWarpGeo, warpFlax, [warpX(i), .642, .035], rug)
     tw.userData.toonSurface = { outline: false, roughness: .96 }
@@ -417,7 +417,7 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
 
   // Warp-aligned knotted wool fringe pairs along the lower hem (18 pairs × 2 strands = 36 fringes).
   // Pre-allocated dynamic TubeGeometries allow calm analytical carry-sway with zero allocation.
-  const knotGeo = new THREE.TorusGeometry(.0125, .0072, 7, 12)
+  const knotGeo = new THREE.TorusGeometry(.0125, .0072, 12, 20)
   type FringeSpec = {
     mesh: THREE.Mesh<THREE.TubeGeometry>
     x: number
@@ -496,9 +496,26 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
 
   // Wooden boat shuttle wound with continuous cross-laid helical ochre wool matching the finishing weft.
   const shuttle = new THREE.Group(); shuttle.name = 'rug-shuttle'; world.add(shuttle)
-  const hullShape = new THREE.Shape().moveTo(-.35, 0).lineTo(-.23, -.10).lineTo(.23, -.10).lineTo(.35, 0).lineTo(.23, .10).lineTo(-.23, .10).closePath()
-  const hull = add('rug-shuttle-hull', new THREE.ExtrudeGeometry(hullShape, { depth: .08, bevelEnabled: false }), wood, [0, .04, 0], shuttle); hull.rotation.x = Math.PI / 2
-  const yarn = add('rug-shuttle-yarn', new THREE.CylinderGeometry(.044, .044, .31, 20), ochre, [-.045, .049, 0], shuttle); yarn.rotation.z = Math.PI / 2
+  const hullShape = new THREE.Shape()
+    .moveTo(-.34, 0)
+    .quadraticCurveTo(-.27, -.086, -.22, -.09)
+    .lineTo(.22, -.09)
+    .quadraticCurveTo(.27, -.086, .34, 0)
+    .quadraticCurveTo(.27, .086, .22, .09)
+    .lineTo(-.22, .09)
+    .quadraticCurveTo(-.27, .086, -.34, 0)
+    .closePath()
+  const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+    depth: .056,
+    bevelEnabled: true,
+    bevelThickness: .012,
+    bevelSize: .010,
+    bevelSegments: 3,
+    curveSegments: 12,
+  })
+  hullGeo.translate(0, 0, .012)
+  const hull = add('rug-shuttle-hull', hullGeo, wood, [0, .04, 0], shuttle); hull.rotation.x = Math.PI / 2
+  const yarn = add('rug-shuttle-yarn', new THREE.CylinderGeometry(.044, .044, .31, 28), ochre, [-.045, .049, 0], shuttle); yarn.rotation.z = Math.PI / 2
   yarn.userData.toonSurface = { outline: false, roughness: .95 }
   // Continuous helical cross-wound ochre wool layers (kept as `rug-shuttle-coil` children of `shuttle`).
   for (let pass = 0; pass < 2; pass++) {

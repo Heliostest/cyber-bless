@@ -216,7 +216,7 @@ export function createTaperedBranchGeometry(options: TaperedBranchOptions): THRE
  * blush-rose folded petals. Designed to share `createSpringBlossomMaterial()`.
  */
 export function createSpringBudGeometry(length = 0.068, radius = 0.021): THREE.BufferGeometry {
-  const radialSegments = 12
+  const radialSegments = 16
   const heightSegments = 6
   const ringCount = heightSegments - 1
   // No UV seam vertex duplication: mirrored U keeps strict index-level manifold edges.
@@ -226,10 +226,10 @@ export function createSpringBudGeometry(length = 0.068, radius = 0.021): THREE.B
   const uvs = new Float32Array(totalVerts * 2)
   const indices: number[] = []
 
-  const cCalyx = new THREE.Color(0x5c8244)
-  const cSepal = new THREE.Color(0xb84a68)
-  const cPetal = new THREE.Color(0xf0a6b8)
-  const cTip = new THREE.Color(0xf9d8df)
+  const cCalyx = new THREE.Color(0x739c5b)
+  const cSepal = new THREE.Color(0xd16582)
+  const cPetal = new THREE.Color(0xf5b8c7)
+  const cTip = new THREE.Color(0xfce2e8)
   const tmp = new THREE.Color()
 
   const setColor = (vi: number, v: number) => {
@@ -426,7 +426,7 @@ export function buildMartisorTreeBranches(
         return taper * collar * subtleOval
       },
       tubularSegments: twig.segs,
-      radialSegments: 12,
+      radialSegments: 16,
       capStart: 'dome',
       capEnd: 'dome',
       uvLengthScale: twig.uvScale,
@@ -457,7 +457,7 @@ export function buildMartisorTreeBranches(
       points: [spec.base, spec.mid, spec.tip],
       radiusAt: (t) => THREE.MathUtils.lerp(0.0085, 0.0046, t),
       tubularSegments: 6,
-      radialSegments: 8,
+      radialSegments: 12,
       capStart: 'dome',
       capEnd: 'dome',
       uvLengthScale: 0.25,

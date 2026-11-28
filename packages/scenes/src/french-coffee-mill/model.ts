@@ -1,16 +1,17 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** Original unbranded mill. Assisted crank/drawer motion; beans and grounds stay static. */
 export function createCoffeeMillModel(){
  const subject=new THREE.Group();subject.name='coffee-subject'
  const crank=new THREE.Group();crank.name='coffee-crank';subject.add(crank)
  const drawer=new THREE.Group();drawer.name='coffee-drawer';subject.add(drawer)
- const wood=new THREE.MeshStandardMaterial({color:'#b17b45',roughness:.78}),cut=new THREE.MeshStandardMaterial({color:'#d5b27b',roughness:.85})
- const green=new THREE.MeshStandardMaterial({color:'#577c67',roughness:.72}),steel=new THREE.MeshStandardMaterial({color:'#7e9699',roughness:.43,metalness:.55})
- const brass=new THREE.MeshStandardMaterial({color:'#b7a26b',roughness:.58,metalness:.45}),grounds=new THREE.MeshStandardMaterial({color:'#5b3b26',roughness:1})
- const beanMaterial=new THREE.MeshStandardMaterial({color:'#70442b',roughness:.86,vertexColors:true}),frameSolids:THREE.Mesh[]=[]
+ const wood=new THREE.MeshStandardMaterial({color:'#d09c68',roughness:.76}),cut=new THREE.MeshStandardMaterial({color:'#ebd0a2',roughness:.82})
+ const green=new THREE.MeshStandardMaterial({color:'#7ca892',roughness:.72}),steel=new THREE.MeshStandardMaterial({color:'#a8c2c6',roughness:.46,metalness:.32,envMapIntensity:.42})
+ const brass=new THREE.MeshStandardMaterial({color:'#e6ca84',roughness:.48,metalness:.32,envMapIntensity:.42}),grounds=new THREE.MeshStandardMaterial({color:'#7c5840',roughness:.96})
+ const beanMaterial=new THREE.MeshStandardMaterial({color:'#946448',roughness:.84,vertexColors:true}),frameSolids:THREE.Mesh[]=[]
  const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D=subject)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);if(parent===subject)frameSolids.push(o);return o}
- const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:THREE.Material=wood,parent:THREE.Object3D=subject)=>{const o=mesh(name,new THREE.BoxGeometry(w,h,d),mat,parent);o.position.set(x,y,z);return o}
+ const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:THREE.Material=wood,parent:THREE.Object3D=subject)=>{const o=mesh(name,new RoundedBoxGeometry(w,h,d,3,Math.min(.012,w/4,h/4,d/4)),mat,parent);o.position.set(x,y,z);return o}
  const caseBase=box('coffee-case-base',0,.05,0,1.3,.1,1.3)
  for(const sign of[-1,1])box('coffee-case-side-'+sign,sign*.6,.60,0,.1,1.00,1.3)
  box('coffee-case-back',0,.60,-.6,1.1,1.00,.1)
@@ -18,22 +19,22 @@ export function createCoffeeMillModel(){
  for(const sign of[-1,1]){box('coffee-top-side-'+sign,sign*.385,1.15,0,.53,.1,1.3,cut);box('coffee-top-end-'+sign,0,1.15,sign*.385,.24,.1,.53,cut)}
  const rails=[-1,1].map(sign=>box('coffee-internal-runner-'+sign,sign*.46,.13,0,.1,.06,1.1,cut))
  const lathe=(profile:number[][],segments:number)=>new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),segments)
- const bearing=mesh('coffee-bearing',lathe([[.055,1.16],[.23,1.16],[.23,1.32],[.055,1.32],[.055,1.16]],24),steel)
- const hopper=mesh('coffee-hopper',lathe([[.21,1.28],[.25,1.28],[.55,1.72],[.51,1.72],[.21,1.28]],32),brass)
- const shaft=mesh('coffee-shaft',new THREE.CylinderGeometry(.035,.035,1.31,24),steel,crank);shaft.position.y=1.415
- const hub=mesh('coffee-crank-hub',new THREE.CylinderGeometry(.09,.09,.1,16),steel,crank);hub.position.y=2.02
+ const bearing=mesh('coffee-bearing',lathe([[.055,1.16],[.224,1.16],[.23,1.168],[.23,1.312],[.222,1.32],[.063,1.32],[.055,1.312],[.055,1.16]],48),steel)
+ const hopper=mesh('coffee-hopper',lathe([[.21,1.28],[.25,1.28],[.55,1.712],[.544,1.72],[.516,1.72],[.51,1.712],[.21,1.28]],48),brass)
+ const shaft=mesh('coffee-shaft',new THREE.CylinderGeometry(.035,.035,1.31,32),steel,crank);shaft.position.y=1.415
+ const hub=mesh('coffee-crank-hub',new THREE.CylinderGeometry(.09,.09,.1,32),steel,crank);hub.position.y=2.02
  const arm=box('coffee-crank-arm',.36,2.02,0,.72,.07,.10,steel,crank)
- const pin=mesh('coffee-grip-pin',new THREE.CylinderGeometry(.035,.035,.15,12),steel,crank);pin.position.set(.72,2.075,0)
- const grip=mesh('coffee-grip',new THREE.CylinderGeometry(.085,.085,.36,12),green,crank);grip.position.set(.72,2.3,0)
+ const pin=mesh('coffee-grip-pin',new THREE.CylinderGeometry(.035,.035,.15,24),steel,crank);pin.position.set(.72,2.075,0)
+ const grip=mesh('coffee-grip',new THREE.CylinderGeometry(.085,.085,.36,28),green,crank);grip.position.set(.72,2.3,0)
  const drawerFloor=box('coffee-drawer-floor',0,.19,.02,1.04,.06,1.06,cut,drawer)
  for(const sign of[-1,1])box('coffee-drawer-side-'+sign,sign*.49,.37,.05,.06,.30,1.00,cut,drawer)
  box('coffee-drawer-back',0,.37,-.48,1.04,.30,.06,cut,drawer);box('coffee-drawer-front',0,.41,.59,1.04,.38,.08,wood,drawer)
- const stem=mesh('coffee-drawer-knob-stem',new THREE.CylinderGeometry(.035,.035,.12,12),brass,drawer);stem.rotation.x=Math.PI/2;stem.position.set(0,.41,.66)
- const knob=mesh('coffee-drawer-knob',new THREE.SphereGeometry(.09,16,8),green,drawer);knob.position.set(0,.41,.74)
- const powder=mesh('coffee-grounds',new THREE.CylinderGeometry(.37,.39,.045,24),grounds,drawer);powder.position.set(0,.2425,.03)
+ const stem=mesh('coffee-drawer-knob-stem',new THREE.CylinderGeometry(.035,.035,.12,24),brass,drawer);stem.rotation.x=Math.PI/2;stem.position.set(0,.41,.66)
+ const knob=mesh('coffee-drawer-knob',new THREE.SphereGeometry(.09,24,16),green,drawer);knob.position.set(0,.41,.74)
+ const powder=mesh('coffee-grounds',new THREE.CylinderGeometry(.37,.39,.045,40),grounds,drawer);powder.position.set(0,.2425,.03)
  const beans:THREE.Mesh[]=[]
  for(let k=0;k<8;k++){
-  const phi=k*Math.PI/4,g=new THREE.SphereGeometry(1,12,8);g.scale(.07,.04,.055)
+  const phi=k*Math.PI/4,g=new THREE.SphereGeometry(1,16,12);g.scale(.07,.04,.055)
   const p=g.attributes.position!,colors=new Float32Array(p.count*3)
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),groove=Math.exp(-((z/.012)**2))*Math.max(0,1-(x/.075)**2)*Math.max(0,y/.04);p.setY(i,y*(1-.30*groove));const shade=1-.35*groove;colors.set([shade,shade,shade],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.rotateY(phi);g.computeVertexNormals()

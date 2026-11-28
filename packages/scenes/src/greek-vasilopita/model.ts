@@ -1,6 +1,7 @@
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addOfferingTable } from '../cozy-furniture'
 
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z),R=.52,H=.24,half=Math.PI/6
@@ -8,23 +9,25 @@ const outline=()=>[new THREE.Vector2(0,0),...Array.from({length:33},(_,i)=>{cons
 // This side-opening cavity is an authored way to reveal a baked-in coin after serving.
 const uv=(u:number,v:number)=>new THREE.Vector2(.5*u-Math.sqrt(3)/2*v,Math.sqrt(3)/2*u+.5*v)
 function footprint(notch=false){const p=outline();if(notch)p.splice(1,0,uv(.22,0),uv(.22,.21),uv(.44,.21),uv(.44,0));return p}
-function prism(points:THREE.Vector2[],bottom:number,height:number){
- const shape=new THREE.Shape(points),g=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1,curveSegments:1});
+function prism(points:THREE.Vector2[],bottom:number,height:number,bevel=false){
+ const shape=new THREE.Shape(points)
+ const bt=bevel?Math.min(.008,height*.22):0
+ const g=new THREE.ExtrudeGeometry(shape,{depth:height-bt*2,bevelEnabled:bevel,bevelThickness:bt,bevelSize:bevel?.0025:0,bevelSegments:bevel?3:0,steps:1,curveSegments:1})
  // Shape x/y becomes world x/-z; flip its second coordinate to preserve winding.
  g.rotateX(-Math.PI/2);g.scale(1,1,-1);const index=g.index;
  if(index){for(let i=0;i<index.count;i+=3){const b=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,b)}}else{for(const attribute of Object.values(g.attributes)){for(let i=0;i<attribute.count;i+=3)for(let k=0;k<attribute.itemSize;k++){const a=attribute.array,one=(i+1)*attribute.itemSize+k,two=(i+2)*attribute.itemSize+k,tmp=a[one]!;a[one]=a[two]!;a[two]=tmp}}}
- g.translate(0,bottom,0);g.computeVertexNormals();g.computeBoundingBox();return g
+ g.translate(0,bottom+bt,0);g.computeVertexNormals();g.computeBoundingBox();return g
 }
-function plateGeometry(_inner:number,outer:number){return new THREE.LatheGeometry([[0,0],[outer-.02,0],[outer,.009],[outer,.021],[outer-.01,.028],[0,.028]].map(p=>new THREE.Vector2(...p as [number,number])),64)}
+function plateGeometry(_inner:number,outer:number){return new THREE.LatheGeometry([[0,0],[outer-.024,0],[outer-.006,.004],[outer,.012],[outer,.021],[outer-.006,.027],[outer-.014,.028],[0,.028]].map(p=>new THREE.Vector2(...p as [number,number])),64)}
 
 /** Precut Vasilopita, a real supported cake server, a side cavity and a removable coin. */
 export function createVasilopitaModel(){
  const root=new THREE.Group();root.name='vasilopita-subject';const subject=root
- const bread=new THREE.MeshStandardMaterial({color:0xe8bd70,roughness:.94}),crust=new THREE.MeshStandardMaterial({color:0xb66c35,roughness:.85}),sugar=new THREE.MeshStandardMaterial({color:0xfff5d9,roughness:.96}),ceramic=new THREE.MeshStandardMaterial({color:0xeee6ce,roughness:.52}),blue=new THREE.MeshStandardMaterial({color:0x3c9292,roughness:.66}),metal=new THREE.MeshStandardMaterial({color:0xbdc5c1,metalness:.72,roughness:.3}),gold=new THREE.MeshStandardMaterial({color:0xd7af50,metalness:.66,roughness:.3})
- applyCraftSurface(ceramic,{kind:'ceramic',strength:.45})
- ;[metal,gold].forEach(material=>applyCraftSurface(material,{kind:'metal',strength:.45}))
+ const bread=new THREE.MeshStandardMaterial({color:0xf4cf8a,roughness:.90}),crust=new THREE.MeshStandardMaterial({color:0xd48e58,roughness:.84}),sugar=new THREE.MeshStandardMaterial({color:0xfff8e6,roughness:.94}),ceramic=new THREE.MeshStandardMaterial({color:0xf6f0de,roughness:.52}),blue=new THREE.MeshStandardMaterial({color:0x62b4b4,roughness:.66}),metal=new THREE.MeshStandardMaterial({color:0xd8e0dc,metalness:.32,roughness:.42,envMapIntensity:.44}),gold=new THREE.MeshStandardMaterial({color:0xf0cc74,metalness:.34,roughness:.42,envMapIntensity:.44})
+ applyCraftSurface(ceramic,{kind:'ceramic',strength:.28})
+ ;[metal,gold].forEach(material=>applyCraftSurface(material,{kind:'metal',strength:.28}))
  const make=(name:string,g:THREE.BufferGeometry,m:THREE.Material|THREE.Material[],parent:THREE.Object3D=root)=>{const mesh=new THREE.Mesh(g,m);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh}
- const tableBuild=addOfferingTable(root,{name:'vasilopita-table',topName:'vasilopita-table',width:3,depth:3,surfaceY:.50,thickness:.09,center:[0,.4],groundY:getEnvironmentSurfaceY('greek-vasilopita'),finish:'chestnut',color:0xa87548,frameColor:0x865b37,planks:4,breadboardEnds:true,legThickness:.14,legInset:.16,apron:true,stretchers:true,bevel:.018})
+ const tableBuild=addOfferingTable(root,{name:'vasilopita-table',topName:'vasilopita-table',width:3,depth:3,surfaceY:.50,thickness:.09,center:[0,.4],groundY:getEnvironmentSurfaceY('greek-vasilopita'),finish:'honey',color:0xcca070,frameColor:0xb08458,planks:4,breadboardEnds:true,legThickness:.14,legInset:.16,apron:true,stretchers:true,bevel:.018})
  const table=tableBuild.top
  const legs=tableBuild.root.children.filter(c=>c.name==='vasilopita-table-leg') as THREE.Mesh[]
  const seenTableNames=new Map<string,number>()
@@ -32,20 +35,20 @@ export function createVasilopitaModel(){
  const platter=make('vasilopita-platter',plateGeometry(.56,.67),ceramic);platter.position.set(-.58,.50,-.2)
  const familyPlate=make('vasilopita-family-plate',plateGeometry(.49,.59),ceramic);familyPlate.position.set(.65,.50,.2)
  const cake=new THREE.Group();cake.name='vasilopita-cake';cake.position.set(-.58,.528,-.2);root.add(cake)
- const pieces:THREE.Mesh[]=[];for(let i=1;i<6;i++){const piece=make('vasilopita-cake-piece-'+i,prism(footprint(),0,H),[crust,bread],cake);piece.rotation.y=i*Math.PI/3;pieces.push(piece)}
+ const pieces:THREE.Mesh[]=[];for(let i=1;i<6;i++){const piece=make('vasilopita-cake-piece-'+i,prism(footprint(),0,H,true),[crust,bread],cake);piece.rotation.y=i*Math.PI/3;pieces.push(piece)}
  const slice=new THREE.Group();slice.name='vasilopita-family-slice';root.add(slice)
  const sliceBottom=make('vasilopita-slice-bottom',prism(footprint(),0,.025),bread,slice)
  const sliceMiddle=make('vasilopita-slice-pocket',prism(footprint(true),.025,.20),bread,slice)
- const sliceTop=make('vasilopita-slice-top',prism(footprint(),.225,.015),crust,slice)
+ const sliceTop=make('vasilopita-slice-top',prism(footprint(),.225,.015,true),crust,slice)
  // Thin closed sugar sectors sit on the actual top surfaces; no floating decals.
- for(let i=0;i<6;i++){const g=prism(outline().map(p=>p.clone().multiplyScalar(.91)),0,.0025);const m=make('vasilopita-sugar-'+i,g,sugar,i===0?slice:cake);m.position.y=H;m.rotation.y=i*Math.PI/3}
+ for(let i=0;i<6;i++){const g=prism(outline().map(p=>p.clone().multiplyScalar(.91)),0,.0025);const m=make('vasilopita-sugar-'+i,g,sugar,i===0?slice:cake);m.position.y=H;m.rotation.y=i*Math.PI/3;m.userData.toonSurface={outline:false}}
  const server=new THREE.Group();server.name='vasilopita-server-root';root.add(server)
  const blade=make('vasilopita-server-blade',prism(outline().map(p=>p.clone().multiplyScalar(.92)),-.008,.008),metal,server)
- const neck=make('vasilopita-server-neck',new THREE.BoxGeometry(.045,.008,.20),metal,server);neck.position.set(0,-.004,.55)
- const grip=make('vasilopita-grip',new THREE.CapsuleGeometry(.045,.26,6,12),blue,server);grip.rotation.x=Math.PI/2;grip.position.set(0,.038,.79)
- const rivet=make('vasilopita-grip-rivet',new THREE.CylinderGeometry(.013,.013,.003,12),metal,server);rivet.position.set(0,.082,.79)
- const coin=make('vasilopita-coin',new THREE.CylinderGeometry(.09,.09,.008,40),gold,slice)
- const coinMark=make('vasilopita-coin-ring',new THREE.TorusGeometry(.064,.002,6,40),gold,coin);coinMark.rotation.x=Math.PI/2;coinMark.position.y=.004
+ const neck=make('vasilopita-server-neck',new RoundedBoxGeometry(.045,.008,.20,3,.003),metal,server);neck.position.set(0,-.004,.55)
+ const grip=make('vasilopita-grip',new THREE.CapsuleGeometry(.045,.26,12,24),blue,server);grip.rotation.x=Math.PI/2;grip.position.set(0,.038,.79)
+ const rivet=make('vasilopita-grip-rivet',new THREE.CylinderGeometry(.013,.013,.003,24),metal,server);rivet.position.set(0,.082,.79);rivet.userData.toonSurface={outline:false}
+ const coin=make('vasilopita-coin',new THREE.CylinderGeometry(.09,.09,.008,48),gold,slice)
+ const coinMark=make('vasilopita-coin-ring',new THREE.TorusGeometry(.064,.002,10,48),gold,coin);coinMark.rotation.x=Math.PI/2;coinMark.position.y=.004;coinMark.userData.toonSurface={outline:false}
  const outward=V(Math.sqrt(3)/2,0,-.5),upright=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),outward),flat=new THREE.Quaternion()
  // Seat the actual faceted coin on the cavity floor, including its rim geometry.
  coin.quaternion.copy(upright);root.updateMatrixWorld(true);const coinFloor=new THREE.Box3().setFromObject(coin,true).min.y

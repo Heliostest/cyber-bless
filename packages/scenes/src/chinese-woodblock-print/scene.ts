@@ -334,37 +334,37 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-woodblock-print', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2eedf, ground: 0xa8afa1, key: 0xfff0d8, rim: 0xdce9e2, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .015
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf8f6ea, ground: 0xc9cfc0, key: 0xfff5e0, rim: 0xe6f2ec, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .015; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 12 })
   const world = new THREE.Group(); world.name = 'woodblock-workbench'; scene.add(world)
-  const mat = (color: number, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness })
+  const mat = (color: number, roughness = .88) => new THREE.MeshStandardMaterial({ color, roughness })
   const satinWood = (
     color: number,
     axis: 'x' | 'y' | 'z',
     {
-      roughness = .68,
-      clearcoat = .14,
-      clearcoatRoughness = .5,
+      roughness = .72,
+      clearcoat = .05,
+      clearcoatRoughness = .54,
       scale = .9,
-      strength = .5,
+      strength = .30,
     }: { roughness?: number; clearcoat?: number; clearcoatRoughness?: number; scale?: number; strength?: number } = {},
   ) =>
     applyCraftSurface(
-      new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat, clearcoatRoughness }),
+      new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat, clearcoatRoughness, envMapIntensity: .46 }),
       { kind: 'wood', axis, scale, strength },
     )
-  const blockWood = satinWood(0x7f5b3f, 'x', { roughness: .69, clearcoat: .14, clearcoatRoughness: .50, scale: .64, strength: .54 })
-  const railFrontWood = satinWood(0x7a5438, 'x', { roughness: .65, clearcoat: .17, clearcoatRoughness: .45, scale: .66, strength: .58 })
-  const railBackWood = satinWood(0x8c6546, 'x', { roughness: .71, clearcoat: .13, clearcoatRoughness: .52, scale: .94, strength: .50 })
-  const railLeftWood = satinWood(0x734e34, 'z', { roughness: .68, clearcoat: .15, clearcoatRoughness: .48, scale: .76, strength: .56 })
-  const railRightWood = satinWood(0x865f41, 'z', { roughness: .64, clearcoat: .18, clearcoatRoughness: .44, scale: 1.04, strength: .52 })
-  const cutWood = satinWood(0xa98053, 'x', { roughness: .71, clearcoat: .09, clearcoatRoughness: .58, scale: .46, strength: .54 })
-  const gougeWoodA = applyCraftSurface(mat(0xb28a5d, .77), { kind: 'wood', axis: 'x', scale: .60, strength: .30 })
-  const gougeWoodB = applyCraftSurface(mat(0xa37b4f, .81), { kind: 'wood', axis: 'x', scale: .84, strength: .35 })
-  const clampWood = satinWood(0xc49f6f, 'x', { roughness: .72, clearcoat: .12, clearcoatRoughness: .52, scale: 1.14, strength: .44 })
-  const barenCapWood = satinWood(0x724e35, 'x', { roughness: .61, clearcoat: .20, clearcoatRoughness: .40, scale: .82, strength: .56 })
-  const gripWood = satinWood(0xc7a06c, 'x', { roughness: .67, clearcoat: .14, clearcoatRoughness: .48, scale: 1.38, strength: .46 })
+  const blockWood = satinWood(0xb58d6c, 'x', { roughness: .72, clearcoat: .05, clearcoatRoughness: .54, scale: .64, strength: .32 })
+  const railFrontWood = satinWood(0xad8564, 'x', { roughness: .70, clearcoat: .06, clearcoatRoughness: .52, scale: .66, strength: .32 })
+  const railBackWood = satinWood(0xbe9674, 'x', { roughness: .74, clearcoat: .05, clearcoatRoughness: .54, scale: .94, strength: .30 })
+  const railLeftWood = satinWood(0xa67e5d, 'z', { roughness: .72, clearcoat: .05, clearcoatRoughness: .54, scale: .76, strength: .32 })
+  const railRightWood = satinWood(0xb8906e, 'z', { roughness: .70, clearcoat: .06, clearcoatRoughness: .52, scale: 1.04, strength: .30 })
+  const cutWood = satinWood(0xd2ad7e, 'x', { roughness: .74, clearcoat: .04, clearcoatRoughness: .58, scale: .46, strength: .30 })
+  const gougeWoodA = applyCraftSurface(mat(0xdcb88a, .77), { kind: 'wood', axis: 'x', scale: .60, strength: .24 })
+  const gougeWoodB = applyCraftSurface(mat(0xcda678, .81), { kind: 'wood', axis: 'x', scale: .84, strength: .26 })
+  const clampWood = satinWood(0xe4c292, 'x', { roughness: .72, clearcoat: .05, clearcoatRoughness: .54, scale: 1.14, strength: .28 })
+  const barenCapWood = satinWood(0xa88062, 'x', { roughness: .68, clearcoat: .06, clearcoatRoughness: .50, scale: .82, strength: .30 })
+  const gripWood = satinWood(0xe6c696, 'x', { roughness: .70, clearcoat: .05, clearcoatRoughness: .52, scale: 1.38, strength: .28 })
   const paperBuffers = getWoodblockPaperBuffers()
   const printFaceMap = makePaperDataTexture(paperBuffers.face)
   const cleanBackMap = makePaperDataTexture(paperBuffers.cleanBack)
@@ -406,8 +406,8 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   }
   facePaperMat.addEventListener('dispose', releaseFaceMap)
   const paperEdge = createRitualMaterial({ color: 0xd9cbb0, roughness: .95 }, { kind: 'paper', strength: .14, fiber: 'paper' })
-  const ink = applyCraftSurface(mat(0x334c5b, .68), { kind: 'wood', axis: 'x', scale: 1.05, strength: .24 })
-  const sage = mat(0x91a89a), bristle = mat(0x8f754d), palmFibre = mat(0xa98a5d, .88)
+  const ink = applyCraftSurface(mat(0x527285, .68), { kind: 'wood', axis: 'x', scale: 1.05, strength: .20 })
+  const sage = mat(0xb0cab8), bristle = mat(0xb89c72), palmFibre = mat(0xceb084, .88)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -431,8 +431,8 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), Math.max(8, points.length * 8), radius, 5, false), material, [0, 0, 0], parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
-  addCraftTable(world, { name: 'woodblock-table', topName: 'woodblock-table', width: 3.55, depth: 2.45, surfaceY: .745, thickness: .13, center: [0,.08], support: 'trestle', finish: 'chestnut' })
-  const shadow = add('woodblock-contact-shadow', new THREE.PlaneGeometry(3.8, 2.75), new THREE.ShadowMaterial({ opacity: .13 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  addCraftTable(world, { name: 'woodblock-table', topName: 'woodblock-table', width: 3.55, depth: 2.45, surfaceY: .745, thickness: .13, center: [0,.08], support: 'trestle', finish: 'honey' })
+  const shadow = add('woodblock-contact-shadow', new THREE.PlaneGeometry(3.8, 2.75), new THREE.ShadowMaterial({ opacity: .10 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   // Inner pearwood slab surrounded by four crisp butt-joined perimeter frame rails
   // with separated grain axes (X front/back, Z left/right), scales, tones, and local phases.
   box('woodblock-carved-block', [1.976, .14, 1.796], [.1, .824, .08], blockWood, world, { offset: [-.24, .16, .31], radius: .012 })
@@ -539,15 +539,16 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   for (const points of BRANCHES) tube('woodblock-relief-stem', points.map(([x, , z]) => [x, .006, z]), .021, ink, carving)
   for (const [x, z, angle, length] of LEAF_POSITIONS) {
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.bezierCurveTo(-length * .49, length * .38, -length * .34, length * .84, 0, length); shape.bezierCurveTo(length * .36, length * .72, length * .48, length * .32, 0, 0)
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth: .015, bevelEnabled: false, curveSegments: 8 })
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: .011, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2, curveSegments: 12 })
+    geometry.translate(0, 0, .002)
     geometry.rotateX(Math.PI / 2); geometry.rotateY(angle)
     const leaf = add('woodblock-relief-leaf', geometry, ink, [x, .009, z], carving); leaf.userData.toonSurface = { outline: false }
   }
   box('woodblock-paper-hinge-clamp', [1.45, .045, .11], [.1, 1.0, -.77], clampWood, world, { offset: [-.36, .18, .22] })
   box('woodblock-pad-rest', [.52, .025, .58], [-1.34, .761, .60], sage)
   const pad = new THREE.Group(); pad.name = 'woodblock-rubbing-pad'; world.add(pad)
-  add('woodblock-rubbing-bristles', new THREE.CylinderGeometry(.205, .222, .11, 40), bristle, [0, -.043, 0], pad)
-  const capGeom = new THREE.CylinderGeometry(.178, .201, .075, 40)
+  add('woodblock-rubbing-bristles', new THREE.CylinderGeometry(.205, .222, .11, 48), bristle, [0, -.043, 0], pad)
+  const capGeom = new THREE.CylinderGeometry(.178, .201, .075, 48)
   capGeom.rotateY(.52)
   add('woodblock-rubbing-cap', capGeom, barenCapWood, [0, .049, 0], pad)
   // Concentric bindings and individual bristle ridges are attached to the tool.

@@ -190,8 +190,8 @@ export function createSpringLeafMaterial(): THREE.MeshStandardMaterial {
 
 export function createLivingBarkMaterial(): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x7d5d43,
-    roughness: 0.90,
+    color: 0x9c7b60,
+    roughness: 0.88,
     metalness: 0,
     envMapIntensity: 0.36,
   })
@@ -336,11 +336,11 @@ export function createSpringBlossomPetalGeometry(
   const length = s * 1.04
   const maxHalfW = s * 0.54
 
-  const cThroat = new THREE.Color(variant === 'blush' ? 0xc24968 : 0xcf5d78)
-  const cMid = new THREE.Color(variant === 'blush' ? 0xee9eb0 : 0xf4c2c6)
-  const cOuter = new THREE.Color(variant === 'blush' ? 0xf7cfd6 : 0xf8e3dc)
-  const cTip = new THREE.Color(variant === 'blush' ? 0xfae5e8 : 0xfbf1e8)
-  const cBack = new THREE.Color(variant === 'blush' ? 0xd98698 : 0xe4b5b6)
+  const cThroat = new THREE.Color(variant === 'blush' ? 0xd96683 : 0xe27993)
+  const cMid = new THREE.Color(variant === 'blush' ? 0xf3afc0 : 0xf7cfd2)
+  const cOuter = new THREE.Color(variant === 'blush' ? 0xf9d9df : 0xfae9e3)
+  const cTip = new THREE.Color(variant === 'blush' ? 0xfcedef : 0xfdf5ee)
+  const cBack = new THREE.Color(variant === 'blush' ? 0xe8a3b2 : 0xf0c9ca)
 
   return buildThinShellXY({
     segU: 6,
@@ -417,11 +417,11 @@ export function createSpringPollenGeometry(large: boolean): THREE.BufferGeometry
  * so it matches the original 3 leaves' placement and camera envelope cleanly.
  */
 export function createYoungBranchLeafGeometry(): THREE.BufferGeometry {
-  const cBase = new THREE.Color(0x588144)
-  const cMid = new THREE.Color(0x7aa957)
-  const cTip = new THREE.Color(0x9ec46d)
-  const cRib = new THREE.Color(0xb6d682)
-  const cBack = new THREE.Color(0x4e733e)
+  const cBase = new THREE.Color(0x6f9d58)
+  const cMid = new THREE.Color(0x91bf6e)
+  const cTip = new THREE.Color(0xb3d884)
+  const cRib = new THREE.Color(0xc8e498)
+  const cBack = new THREE.Color(0x668f52)
 
   const length = 0.186
   const maxHalfW = 0.033

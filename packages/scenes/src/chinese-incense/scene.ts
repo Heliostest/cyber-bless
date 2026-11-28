@@ -244,11 +244,11 @@ function createIncenseWoodTextures(spec: IncenseWoodSpec): { map: THREE.DataText
  */
 function createIncenseSleevePrintMap(width = 512, height = 256): THREE.DataTexture {
   const data = new Uint8Array(width * height * 4)
-  // Original terracotta paper (0xc98468), sand-cream cuff/seam (0xe6b995), cream sprig ink (0xf2e4c7), inner lining.
-  const terraR = 204, terraG = 132, terraB = 104
-  const cuffR = 232, cuffG = 188, cuffB = 152
-  const inkR = 244, inkG = 232, inkB = 204
-  const innerR = 236, innerG = 218, innerB = 186
+  // Creamy apricot-terracotta paper, sand-cream cuff/seam, cream sprig ink, pale inner lining.
+  const terraR = 224, terraG = 152, terraB = 126
+  const cuffR = 244, cuffG = 206, cuffB = 174
+  const inkR = 250, inkG = 240, inkB = 218
+  const innerR = 244, innerG = 230, innerB = 204
 
   // Evaluate distance from a point to a 2D line segment for crisp matte ink strokes.
   const segDist = (px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
@@ -412,7 +412,7 @@ function createIncenseSleeveGeometry(): THREE.BufferGeometry {
       const xIn = x * (1 - (wallT / halfW) * (1 - 0.55 * arch))
       const edgeCreaseAO = 1 - 0.10 * Math.pow(Math.abs(xNorm), 6)
       const botFoldAO = 1 - 0.09 * Math.pow(1 - v, 7)
-      const inDepthShade = THREE.MathUtils.lerp(0.34, 0.94, Math.pow(v, 1.35))
+      const inDepthShade = THREE.MathUtils.lerp(0.60, 0.96, Math.pow(v, 1.35))
 
       const idx = iv * stride + is
       outerPts[idx] = [x, y, zOut]
@@ -502,12 +502,12 @@ function createIncenseSleeveGeometry(): THREE.BufferGeometry {
   const floorCenterIdx = positions.length / 3
   positions.push(0, yBot + 0.010, zCenter)
   uvs.push(0.92, 0.05)
-  colors.push(0.30, 0.30, 0.30)
+  colors.push(0.60, 0.60, 0.60)
   for (let is = 0; is <= segS; is++) {
     const p = innerPts[is]!
     positions.push(p[0], p[1], p[2])
     uvs.push(0.92, 0.05)
-    colors.push(0.32, 0.32, 0.32)
+    colors.push(0.62, 0.62, 0.62)
   }
   for (let is = 0; is < segS; is++) {
     indices.push(floorCenterIdx, floorCenterIdx + 1 + is, floorCenterIdx + 1 + is + 1)
@@ -539,15 +539,15 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-incense', label: COPY.title })
   style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff2dd, ground: 0xb1bbac, key: 0xffe4c5, rim: 0xd8e9df,
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff7ea, ground: 0xcfd6c6, key: 0xfff1dc, rim: 0xe6f4ec,
     keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'incense-world'; scene.add(world)
-  const material = (color: number, roughness = .86) => new THREE.MeshStandardMaterial({ color, roughness })
-  const jade = material(0x9db9a8, .66), jadeLight = material(0xc0d2bd, .71), jadeDark = material(0x718d7c)
-  const clay = material(0xba9676), cream = material(0xf0e2c3)
+  const material = (color: number, roughness = .84) => new THREE.MeshStandardMaterial({ color, roughness })
+  const jade = material(0xb4d4c0, .60), jadeLight = material(0xd4e6d2, .64), jadeDark = material(0x8cb09c, .68)
+  const clay = material(0xdab698, .74), cream = material(0xfbf1dc, .68)
   const makeIncenseWood = (
     spec: IncenseWoodSpec,
     opts: { axis: 'x' | 'y' | 'z'; roughness: number; clearcoat?: number; clearcoatRoughness?: number; bumpScale: number; scale?: number; strength?: number },
@@ -562,8 +562,8 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
         roughness: opts.roughness,
         metalness: 0,
         clearcoat: opts.clearcoat,
-        clearcoatRoughness: opts.clearcoatRoughness ?? .38,
-        envMapIntensity: .74,
+        clearcoatRoughness: opts.clearcoatRoughness ?? .52,
+        envMapIntensity: .46,
       })
       : new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -581,15 +581,14 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
     mat.addEventListener('dispose', release)
     return applyCraftSurface(mat, { kind: 'wood', axis: opts.axis, scale: opts.scale ?? .62, strength: opts.strength ?? .14 })
   }
-  // Distinct warm elm/walnut differentiation: flowing single-slab honey-elm tabletop with sparse visible knots,
-  // deeper smoked-elm apron, two subtly varied walnut-elm vertical legs, and rich oiled dark-walnut incense tray.
+  // Distinct warm elm/walnut differentiation lifted into creamy honey-elm and soft milk-cocoa walnut tones.
   const woodLight = makeIncenseWood(
     {
-      key: 'incense-table-top-v4',
-      light: [198, 154, 106],
-      dark: [152, 108, 66],
-      warm: [212, 170, 120],
-      knot: [108, 70, 38],
+      key: 'incense-table-top-v5',
+      light: [232, 198, 156],
+      dark: [200, 162, 120],
+      warm: [242, 212, 170],
+      knot: [164, 124, 88],
       orientation: 'u',
       rings: 6.8,
       spread: 0.50,
@@ -609,14 +608,14 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
       offset: [.02, .02],
       seed: 23,
     },
-    { axis: 'x', roughness: .68, bumpScale: .0024, scale: .42, strength: .11 },
+    { axis: 'x', roughness: .70, bumpScale: .0020, scale: .42, strength: .10 },
   )
   const wood = makeIncenseWood(
     {
-      key: 'incense-table-apron-v3',
-      light: [152, 110, 74],
-      dark: [108, 72, 42],
-      warm: [166, 124, 86],
+      key: 'incense-table-apron-v4',
+      light: [206, 168, 130],
+      dark: [170, 132, 96],
+      warm: [218, 182, 144],
       orientation: 'u',
       rings: 5.2,
       spread: 0.42,
@@ -625,15 +624,15 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
       repeat: [1.0, .45],
       seed: 37,
     },
-    { axis: 'x', roughness: .72, bumpScale: .0022, scale: .68, strength: .16 },
+    { axis: 'x', roughness: .74, bumpScale: .0018, scale: .68, strength: .14 },
   )
   const woodLegA = makeIncenseWood(
     {
-      key: 'incense-table-leg-a-v3',
-      light: [142, 100, 66],
-      dark: [96, 62, 36],
-      warm: [156, 114, 78],
-      knot: [70, 42, 22],
+      key: 'incense-table-leg-a-v4',
+      light: [198, 160, 124],
+      dark: [162, 124, 90],
+      warm: [210, 174, 138],
+      knot: [138, 102, 72],
       orientation: 'v',
       rings: 5.8,
       spread: 0.40,
@@ -643,15 +642,15 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
       repeat: [.68, 1.0],
       seed: 53,
     },
-    { axis: 'y', roughness: .72, bumpScale: .0022, scale: 1.08, strength: .22 },
+    { axis: 'y', roughness: .74, bumpScale: .0018, scale: 1.08, strength: .18 },
   )
   const woodLegB = makeIncenseWood(
     {
-      key: 'incense-table-leg-b-v3',
-      light: [152, 108, 72],
-      dark: [104, 68, 40],
-      warm: [166, 122, 84],
-      knot: [76, 46, 24],
+      key: 'incense-table-leg-b-v4',
+      light: [204, 166, 130],
+      dark: [168, 130, 96],
+      warm: [216, 180, 144],
+      knot: [144, 108, 78],
       orientation: 'v',
       rings: 6.4,
       spread: 0.44,
@@ -662,16 +661,16 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
       offset: [.26, .18],
       seed: 59,
     },
-    { axis: 'y', roughness: .72, bumpScale: .0022, scale: 1.24, strength: .22 },
+    { axis: 'y', roughness: .74, bumpScale: .0018, scale: 1.24, strength: .18 },
   )
-  const woodGrainInlay = applyCraftSurface(material(0x9e744c, .74), { kind: 'wood', axis: 'x', scale: .78, strength: .14 })
+  const woodGrainInlay = applyCraftSurface(material(0xc49c74, .74), { kind: 'wood', axis: 'x', scale: .78, strength: .14 })
   const woodTray = makeIncenseWood(
     {
-      key: 'incense-wood-tray-v3',
-      light: [132, 88, 56],
-      dark: [84, 50, 30],
-      warm: [148, 102, 66],
-      knot: [58, 32, 18],
+      key: 'incense-wood-tray-v4',
+      light: [188, 146, 112],
+      dark: [148, 108, 78],
+      warm: [202, 160, 124],
+      knot: [122, 86, 62],
       orientation: 'u',
       rings: 7.2,
       spread: 0.46,
@@ -683,7 +682,7 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
       offset: [.02, .02],
       seed: 67,
     },
-    { axis: 'x', roughness: .56, clearcoat: .18, clearcoatRoughness: .38, bumpScale: .0024, scale: .94, strength: .15 },
+    { axis: 'x', roughness: .66, clearcoat: .05, clearcoatRoughness: .52, bumpScale: .0020, scale: .94, strength: .14 },
   )
   const sleevePrintMap = createIncenseSleevePrintMap(512, 256)
   const paperMat = createRitualMaterial({
@@ -702,19 +701,19 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
     sleevePrintMap.dispose()
   }
   paperMat.addEventListener('dispose', releaseSleeveMap)
-  const stickMat = material(0x88624c), bamboo = material(0xcbab73)
-  const ash = material(0xd4c9b3), dark = material(0x625f50)
-  const emberMat = new THREE.MeshStandardMaterial({ color: 0xd96b38, emissive: 0xff5a1f, emissiveIntensity: 1.35, roughness: .9 })
+  const stickMat = material(0xae866c, .82), bamboo = material(0xe6ca92, .70)
+  const ash = material(0xebe3d2, .88), dark = material(0x888476, .78)
+  const emberMat = new THREE.MeshStandardMaterial({ color: 0xef8558, emissive: 0xff6e34, emissiveIntensity: 1.35, roughness: .86 })
   // Cream/clay also appear in ash, paper printing and the woven pad.
-  const matFabric = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .25 })
-  const matThread = applyCraftSurface(clay.clone(), { kind: 'fabric', strength: .25 })
-  const creamCeramic = applyCraftSurface(cream.clone(), { kind: 'ceramic', strength: .45 })
-  const jadeCenserBody = applyCraftSurface(material(0x9db9a8, .66), { kind: 'ceramic', strength: .45 })
+  const matFabric = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .20 })
+  const matThread = applyCraftSurface(clay.clone(), { kind: 'fabric', strength: .20 })
+  const creamCeramic = applyCraftSurface(cream.clone(), { kind: 'ceramic', strength: .30 })
+  const jadeCenserBody = applyCraftSurface(material(0xb4d4c0, .60), { kind: 'ceramic', strength: .30 })
   jadeCenserBody.vertexColors = true
-  const creamCupBody = applyCraftSurface(cream.clone(), { kind: 'ceramic', strength: .45 })
+  const creamCupBody = applyCraftSurface(cream.clone(), { kind: 'ceramic', strength: .30 })
   creamCupBody.vertexColors = true
-  ;[jade, jadeLight, jadeDark, clay, dark].forEach(mat => applyCraftSurface(mat, { kind: 'ceramic', strength: .45 }))
-  applyCraftSurface(bamboo, { kind: 'bamboo', strength: .35, axis: 'y' })
+  ;[jade, jadeLight, jadeDark, clay, dark].forEach(mat => applyCraftSurface(mat, { kind: 'ceramic', strength: .30 }))
+  applyCraftSurface(bamboo, { kind: 'bamboo', strength: .28, axis: 'y' })
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world, name = '') => {
     const mesh = new THREE.Mesh(geo, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -725,11 +724,12 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   const lathe = (points: number[][], mat: THREE.Material, parent: THREE.Object3D, name: string) =>
     add(new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), 64), mat, [0, 0, 0], parent, name)
   const ring = (radius: number, thickness: number, p: [number, number, number], mat: THREE.Material, parent: THREE.Object3D = world) => {
-    const mesh = add(new THREE.TorusGeometry(radius, thickness, 8, 56), mat, p, parent); mesh.rotation.x = Math.PI / 2; return mesh
+    const mesh = add(new THREE.TorusGeometry(radius, thickness, 12, 64), mat, p, parent); mesh.rotation.x = Math.PI / 2; return mesh
   }
-  const tube = (points: THREE.Vector3[], thickness: number, mat: THREE.Material, parent: THREE.Object3D, name = '') => {
-    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, thickness, 7, false), mat, [0, 0, 0], parent, name)
-    mesh.userData.toonSurface = { outline: false }; return mesh
+  const tube = (points: THREE.Vector3[], thickness: number, mat: THREE.Material, parent: THREE.Object3D, name = '', outline = false) => {
+    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, thickness, 12, false), mat, [0, 0, 0], parent, name)
+    if (!outline) mesh.userData.toonSurface = { outline: false }
+    return mesh
   }
 
   const floorY = getEnvironmentSurfaceY('chinese-incense')
@@ -744,12 +744,11 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   for (const z of [-.45, -.06, .33]) {
     tube([new THREE.Vector3(-1.40, .553, z), new THREE.Vector3(-.6, .553, z + .023), new THREE.Vector3(.25, .553, z - .012), new THREE.Vector3(1.40, .553, z + .008)], .004, woodGrainInlay, table)
   }
-  const shadow = add(new THREE.PlaneGeometry(3.9, 2.5), new THREE.ShadowMaterial({ opacity: .12 }), [0, floorY + .001, 0])
+  const shadow = add(new THREE.PlaneGeometry(3.9, 2.5), new THREE.ShadowMaterial({ opacity: .10 }), [0, floorY + .001, 0])
   shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
-  const mat = add(new RoundedBoxGeometry(1.51, .025, 1.34, 4, .13), matFabric, [.12, .565, -.22], world, 'incense-woven-mat')
-  mat.userData.toonSurface = { outline: false }
+  add(new RoundedBoxGeometry(1.51, .025, 1.34, 4, .13), matFabric, [.12, .565, -.22], world, 'incense-woven-mat')
   for (let i = 0; i < 15; i++) {
-    const thread = add(new THREE.BoxGeometry(.006, .003, 1.12), matThread, [-.51 + i * .09, .580, -.22]); thread.userData.toonSurface = { outline: false }
+    const thread = add(new RoundedBoxGeometry(.006, .003, 1.12, 2, .001), matThread, [-.51 + i * .09, .580, -.22]); thread.userData.toonSurface = { outline: false }
   }
 
   const censer = new THREE.Group(); censer.name = 'incense-censer'; censer.position.set(.12, .78, -.22); world.add(censer)
@@ -762,18 +761,18 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   }
   const body = lathe([[0, .015], [.20, .015], [.36, .045], [.47, .13], [.56, .29], [.574, .40], [.55, .48], [.49, .55],
     [.495, .60], [.52, .62], [.52, .65], [.47, .655], [.448, .62], [.45, .55], [.494, .45], [.51, .36], [.46, .20], [.33, .115], [0, .10]], jadeCenserBody, censer, 'incense-censer-body')
-  bakeCreviceAO(body.geometry, { groundY: .015, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .51, cavityTopY: .655, strength: .36 })
+  bakeCreviceAO(body.geometry, { groundY: .015, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .51, cavityTopY: .655, strength: .14, tint: 0xb59aa4 })
   ring(.505, .025, [0, .635, 0], jadeLight, censer)
   ring(.352, .012, [0, .085, 0], clay, censer)
   // Two restrained scroll ears are ceramic handles, not an inherited pot silhouette.
   for (const side of [-1, 1]) {
-    tube([new THREE.Vector3(side * .51, .36, -.01), new THREE.Vector3(side * .67, .38, -.015), new THREE.Vector3(side * .71, .52, -.018), new THREE.Vector3(side * .64, .57, -.02), new THREE.Vector3(side * .56, .50, -.02)], .044, jadeLight, censer, `incense-scroll-ear-${side}`)
+    tube([new THREE.Vector3(side * .51, .36, -.01), new THREE.Vector3(side * .67, .38, -.015), new THREE.Vector3(side * .71, .52, -.018), new THREE.Vector3(side * .64, .57, -.02), new THREE.Vector3(side * .56, .50, -.02)], .044, jadeLight, censer, `incense-scroll-ear-${side}`, true)
   }
   const sand = add(new THREE.CylinderGeometry(.44, .42, .035, 56), ash, [0, .572, 0], censer, 'incense-ash-bed')
   sand.userData.toonSurface = { outline: false }
   for (let i = 0; i < 5; i++) ring(.18 + i * .041, .003, [0, .592, 0], cream, censer).userData.toonSurface = { outline: false }
   // A recessed, broad ceramic socket is visibly dark and physically hittable through its opening.
-  const socket = add(new THREE.CylinderGeometry(.165, .165, .018, 40), dark, [0, .605, 0], censer, 'incense-socket')
+  const socket = add(new THREE.CylinderGeometry(.165, .165, .018, 48), dark, [0, .605, 0], censer, 'incense-socket')
   ring(.182, .025, [0, .608, 0], jadeLight, censer)
 
   const lid = new THREE.Group(); lid.name = 'incense-lid'; world.add(lid)
@@ -793,38 +792,37 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   // and minimalist sprig are printed directly into handmade terracotta paper fiber tooth.
   const grip = add(createIncenseSleeveGeometry(), paperMat, [0, .315, .035], paper, 'incense-paper-grip')
   grip.userData.toonSurface = { shading: 'smooth' }
-  const tray = add(new RoundedBoxGeometry(.70, .045, .56, 4, .10), woodTray, [-1, .5725, .22], world, 'incense-stick-tray')
-  tray.userData.toonSurface = { outline: false }
+  add(new RoundedBoxGeometry(.70, .045, .56, 4, .10), woodTray, [-1, .5725, .22], world, 'incense-stick-tray')
   const stick = new THREE.Group(); stick.name = 'incense-stick'; world.add(stick)
-  add(new THREE.CylinderGeometry(.018, .018, .25, 12), bamboo, [0, .125, 0], stick, 'incense-stick-base')
+  add(new THREE.CylinderGeometry(.018, .018, .25, 20), bamboo, [0, .125, 0], stick, 'incense-stick-base')
   const foot = new THREE.Object3D(); foot.name = 'incense-stick-foot'; stick.add(foot)
-  add(new THREE.CylinderGeometry(.022, .022, .80, 14), stickMat, [0, .65, 0], stick, 'incense-fine-stick')
+  add(new THREE.CylinderGeometry(.022, .022, .80, 20), stickMat, [0, .65, 0], stick, 'incense-fine-stick')
   const ember = pebble([0, 1.055, 0], [.023, .026, .023], emberMat, stick, 'incense-ember')
   const smoke = new THREE.Group(); smoke.name = 'incense-smoke'; smoke.position.set(.12, 2.465, -.22); world.add(smoke)
   const incensePlume = createSoftPlume({ kind: 'incense', height: .72, width: .085, opacity: .46, strands: 2, wisps: 4, seed: 17 })
   smoke.add(incensePlume.root)
 
   const tea = new THREE.Group(); tea.name = 'incense-tea'; tea.position.set(-.04, .55, .64); world.add(tea)
-  const saucer = add(new THREE.CylinderGeometry(.29, .26, .038, 48), jadeLight, [0, .022, 0], tea, 'incense-tea-saucer')
+  const saucer = add(new THREE.CylinderGeometry(.29, .26, .038, 56), jadeLight, [0, .022, 0], tea, 'incense-tea-saucer')
   ring(.276, .012, [0, .043, 0], creamCeramic, tea)
   const cup = new THREE.Group(); cup.name = 'incense-teacup'; cup.position.set(0, .04, -.075); tea.add(cup)
   const cupBody = lathe([[0, 0], [.11, 0], [.14, .03], [.184, .13], [.191, .20], [.177, .21], [.167, .18], [.14, .065], [.09, .035], [0, .035]], creamCupBody, cup, 'incense-teacup-body')
-  bakeCreviceAO(cupBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .172, cavityTopY: .21, strength: .36 })
+  bakeCreviceAO(cupBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .172, cavityTopY: .21, strength: .14, tint: 0xb59aa4 })
   ring(.181, .009, [0, .202, 0], clay, cup)
   const cupTea = createVesselLiquid({
     preset: 'amber-tea', radius: .165, radialSegments: 12, angularSegments: 36, deformMode: 'gpu',
-    color: 0xa46c2b, edgeColor: 0xe3b874, deepColor: 0x572f0e, foamColor: 0xf4dcb4, foamStrength: .14,
+    color: 0xdca05a, edgeColor: 0xf8dfb2, deepColor: 0xb06c34, foamColor: 0xfff2dc, foamStrength: .14,
     opacity: .84, roughness: .14, meniscusHeight: .007, maxAmplitude: .012, seed: 4019, name: 'incense-tea-surface',
   })
   cupTea.mesh.position.set(0, .176, 0); cup.add(cupTea.mesh)
   const teaPlume = createSoftPlume({ kind: 'steam', height: .22, width: .09, opacity: .22, strands: 2, wisps: 5, seed: 31 })
   teaPlume.root.position.set(-.04, .775, .565); world.add(teaPlume.root)
 
-  addContactShadow(world, { prefix: 'incense-table', width: 3.15, depth: 1.72, y: floorY + .002, shape: 'rounded-rect', opacity: .22 })
-  addContactShadow(world, { prefix: 'incense-censer', width: 1.02, depth: 1.02, y: .582, center: [.12, -.22], shape: 'ellipse', opacity: .24 })
-  addContactShadow(world, { prefix: 'incense-lid-rest', width: 1.24, depth: 1.24, y: .552, center: [1.035, .36], shape: 'ellipse', opacity: .22 })
-  addContactShadow(world, { prefix: 'incense-tea-saucer', width: .66, depth: .66, y: .552, center: [-.04, .64], shape: 'ellipse', opacity: .22 })
-  addContactShadow(world, { prefix: 'incense-stick-tray', width: .78, depth: .64, y: .552, center: [-1, .22], shape: 'rounded-rect', opacity: .22 })
+  addContactShadow(world, { prefix: 'incense-table', width: 3.15, depth: 1.72, y: floorY + .002, shape: 'rounded-rect', opacity: .13 })
+  addContactShadow(world, { prefix: 'incense-censer', width: 1.02, depth: 1.02, y: .582, center: [.12, -.22], shape: 'ellipse', opacity: .14 })
+  addContactShadow(world, { prefix: 'incense-lid-rest', width: 1.24, depth: 1.24, y: .552, center: [1.035, .36], shape: 'ellipse', opacity: .13 })
+  addContactShadow(world, { prefix: 'incense-tea-saucer', width: .66, depth: .66, y: .552, center: [-.04, .64], shape: 'ellipse', opacity: .13 })
+  addContactShadow(world, { prefix: 'incense-stick-tray', width: .78, depth: .64, y: .552, center: [-1, .22], shape: 'rounded-rect', opacity: .13 })
 
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   function pose(resetFluid = true) {

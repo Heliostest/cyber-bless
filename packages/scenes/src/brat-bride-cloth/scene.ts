@@ -49,8 +49,20 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'brat-bride-cloth', label: '窗布祈护', invalidate: markDirty }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xc6d3ec, ground: 0x62647b, key: 0xffdfb9, rim: 0xaac8f3, keyPosition: [-3, 5, 4], keyIntensity: 2, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  const nightStage = ctx.stage !== 'day'
+  const lights = addStageLights(scene, nightStage ? 'night' : 'day', { sky: 0xe6e4fa, ground: 0x9b8db4, key: 0xfff0dc, rim: 0xffdce8, keyPosition: [-3, 5, 4], keyIntensity: 1.55, ambientIntensity: .44, hemiIntensity: .74, rimIntensity: .65 })
+  if (nightStage) {
+    lights.ambient.color.setHex(0xe4d8f8)
+    lights.ambient.intensity = 0.50
+    lights.hemi.color.setHex(0xdad2ff)
+    lights.hemi.groundColor.setHex(0x9a82b4)
+    lights.hemi.intensity = 0.68
+    lights.key.color.setHex(0xffeef6)
+    lights.key.intensity = 0.90
+    lights.rim.color.setHex(0xffd8c8)
+    lights.rim.intensity = 0.62
+  }
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createBratBrideModel({ isActive: active, isReducedMotion: () => !!ctx.isReducedMotion?.() }); scene.add(model.root)
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }

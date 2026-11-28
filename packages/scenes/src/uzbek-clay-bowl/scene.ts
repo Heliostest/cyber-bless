@@ -63,18 +63,18 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'uzbek-clay-bowl', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2ecdb, ground: 0xc9bba1, key: 0xfff2d9, rim: 0xe7e8d9,
-    keyPosition: [-3, 5, 4], keyIntensity: 2.3, rimIntensity: .7, ambientIntensity: .42, hemiIntensity: .9 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f2e6, ground: 0xd6cab6, key: 0xfff6e5, rim: 0xedf0e4,
+    keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .72, ambientIntensity: .46, hemiIntensity: .92 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0006; lights.key.shadow.normalBias = .018
+  lights.key.shadow.bias = -.0006; lights.key.shadow.normalBias = .018; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'clay-workbench'; scene.add(world)
   const wheel = new THREE.Group(); wheel.name = 'clay-wheel'; wheel.position.y = .82; world.add(wheel)
-  const clayMaterial = new THREE.MeshStandardMaterial({ color: 0xad785a, roughness: .62, metalness: 0 })
-  const wood = new THREE.MeshStandardMaterial({ color: 0x937452, roughness: .83 })
-  const woodSide = new THREE.MeshStandardMaterial({ color: 0x806349, roughness: .89 })
-  const woodLight = new THREE.MeshStandardMaterial({ color: 0xc9ac7e, roughness: .82 })
-  const woodDark = new THREE.MeshStandardMaterial({ color: 0x69533c, roughness: .9 })
+  const clayMaterial = new THREE.MeshStandardMaterial({ color: 0xcc9678, roughness: .64, metalness: 0 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xb89672, roughness: .83 })
+  const woodSide = new THREE.MeshStandardMaterial({ color: 0xa68768, roughness: .88 })
+  const woodLight = new THREE.MeshStandardMaterial({ color: 0xe2ca9e, roughness: .82 })
+  const woodDark = new THREE.MeshStandardMaterial({ color: 0x90765c, roughness: .88 })
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -82,26 +82,26 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
   const footGeometry = new RoundedBoxGeometry(1.60, .07, .17, 3, .018)
   add('clay-wood-foot-front', footGeometry, woodDark, [0, .035, .48])
   add('clay-wood-foot-back', footGeometry, woodDark, [0, .035, -.48])
-  add('clay-spindle', new THREE.CylinderGeometry(.18, .25, .49, 24), woodDark, [0, .495, 0])
+  add('clay-spindle', new THREE.CylinderGeometry(.18, .25, .49, 36), woodDark, [0, .495, 0])
   // Two braces visibly carry the axle from the base to the turning head.
   for (const x of [-.47, .47]) {
-    const brace = add('clay-wheel-brace', new RoundedBoxGeometry(.17, .45, .22, 2, .022), wood, [x, .405, 0])
+    const brace = add('clay-wheel-brace', new RoundedBoxGeometry(.17, .45, .22, 3, .022), wood, [x, .405, 0])
     brace.rotation.z = x > 0 ? .52 : -.52
   }
   const rim = add('clay-wheel-rim', new THREE.CylinderGeometry(1.08, 1.08, .16, 64), wood, [0, 0, 0], wheel)
-  const ringGeometry = new THREE.TorusGeometry(1.052, .012, 6, 64)
+  const ringGeometry = new THREE.TorusGeometry(1.052, .012, 12, 64)
   const band = add('clay-wheel-edge', ringGeometry, woodLight, [0, .068, 0], wheel); band.rotation.x = Math.PI / 2
   // Turned growth rings and a contrasting inset make the motion perceptible.
   for (const r of [.68, .79, .91]) {
-    const grain = add('clay-wheel-grain', new THREE.TorusGeometry(r, .004, 4, 64), woodDark, [0, .081, 0], wheel)
+    const grain = add('clay-wheel-grain', new THREE.TorusGeometry(r, .004, 8, 64), woodDark, [0, .081, 0], wheel)
     grain.rotation.x = Math.PI / 2; grain.userData.toonSurface = { outline: false }
   }
-  const mark = add('clay-wheel-mark', new RoundedBoxGeometry(.09, .008, .32, 2, .01), woodLight, [.70, .083, .62], wheel)
+  const mark = add('clay-wheel-mark', new RoundedBoxGeometry(.09, .008, .32, 3, .004), woodLight, [.70, .083, .62], wheel)
   mark.rotation.y = .85
-  const markEnd = add('clay-wheel-mark-edge', new THREE.BoxGeometry(.065, .12, .012), woodLight, [.80, 0, .721], wheel)
+  const markEnd = add('clay-wheel-mark-edge', new RoundedBoxGeometry(.065, .12, .012, 3, .004), woodLight, [.80, 0, .721], wheel)
   markEnd.rotation.y = .84
   const clay = add('clay-body', new THREE.LatheGeometry(clayProfile(0), SEGMENTS), clayMaterial, [0, .90, 0])
-  clay.userData.toonSurface = { outline: false, roughness: .62, metalness: 0 }
+  clay.userData.toonSurface = { roughness: .64, metalness: 0 }
   const pullCue: InteractionCue = { kind: 'drag', direction: [0, -1], label: COPY.pullAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 1, anchor: [0, 0, 0] }
   const quietCue: InteractionCue = { kind: 'tap', label: COPY.quietAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 2, anchor: [0, 0, 0] }
   const removeCues = [

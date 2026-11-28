@@ -39,8 +39,8 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'indonesian-angklung', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf8efcf, ground: 0x6f8661, key: 0xffe5b0, rim: 0xe7f4df, keyPosition: [-3, 6, 5], keyIntensity: 2.1, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff8e4, ground: 0x9cb490, key: 0xfff0cc, rim: 0xf0faea, keyPosition: [-3, 6, 5], keyIntensity: 1.85, rimIntensity: .55 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 15 })
   const world = new THREE.Group(); world.name = 'angklung-world'; scene.add(world)
   const subject = new THREE.Group(); subject.name = 'angklung-subject'; world.add(subject)
@@ -51,17 +51,18 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   }
   const rod = (name: string, a: XYZ, b: XYZ, radius: number, material = bamboo, parent: THREE.Object3D = frame) => {
     const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), direction = to.clone().sub(from)
-    const mesh = add(name, new THREE.CylinderGeometry(radius, radius * 1.025, direction.length(), 20), material, [0, 0, 0], parent)
+    const mesh = add(name, new THREE.CylinderGeometry(radius, radius * 1.025, direction.length(), 28), material, [0, 0, 0], parent)
     mesh.position.copy(from).lerp(to, .5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize()); return mesh
   }
-  const tube = (name: string, points: XYZ[], radius: number, material: THREE.Material, parent: THREE.Object3D, segments = 20) => {
+  const tube = (name: string, points: XYZ[], radius: number, material: THREE.Material, parent: THREE.Object3D, segments = 20, outline = false) => {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)))
-    const mesh = add(name, new THREE.TubeGeometry(curve, segments, radius, 6, false), material, [0, 0, 0], parent)
-    mesh.userData.toonSurface = material === grain ? { outline: false, roughness: .92 } : { outline: false }; return mesh as THREE.Mesh<THREE.TubeGeometry>
+    const mesh = add(name, new THREE.TubeGeometry(curve, segments, radius, 10, false), material, [0, 0, 0], parent)
+    if (!outline) mesh.userData.toonSurface = material === grain ? { outline: false, roughness: .92 } : { outline: false }
+    return mesh as THREE.Mesh<THREE.TubeGeometry>
   }
   const marker = (name: string, p: XYZ, parent: THREE.Object3D) => { const o = new THREE.Object3D(); o.name = name; o.position.set(...p); parent.add(o); return o }
   const ring = (name: string, y: number, radius: number, parent: THREE.Object3D, material = node, thickness = .012) => {
-    const m = add(name, new THREE.TorusGeometry(radius, thickness, 6, 40), material, [0, y, 0], parent); m.rotation.x = Math.PI / 2; return m
+    const m = add(name, new THREE.TorusGeometry(radius, thickness, 12, 48), material, [0, y, 0], parent); m.rotation.x = Math.PI / 2; return m
   }
   // Slotted resonator shell: lower chamber is annular; the upper front half is cut away.
   // The back tongue and two exposed cut edges remain real thick geometry.
@@ -114,12 +115,12 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   const resonators: THREE.Group[] = []
   for (const [size, x, height, railY] of [['long', -.43, 2.3, 2.82], ['short', .43, 1.78, 2.30]] as const) {
     const socket = new THREE.Group(); socket.name = `angklung-socket-${size}`; socket.position.set(x, .38, 0); frame.add(socket)
-    add(`angklung-socket-floor-${size}`, new RoundedBoxGeometry(.36, .07, .41, 2, .015), socketBamboo, [0, -.1, 0], socket)
+    add(`angklung-socket-floor-${size}`, new RoundedBoxGeometry(.36, .07, .41, 3, .015), socketBamboo, [0, -.1, 0], socket)
     const group = new THREE.Group(); group.name = `angklung-tube-${size}`; group.position.set(x, .38, 0); frame.add(group); resonators.push(group)
-    add(`angklung-foot-${size}`, new THREE.SphereGeometry(.065, 16, 12), footBamboo, [0, 0, 0], group)
+    add(`angklung-foot-${size}`, new THREE.SphereGeometry(.065, 20, 14), footBamboo, [0, 0, 0], group)
     rod(`angklung-foot-neck-${size}`, [0, .01, 0], [0, .17, 0], .064, fresh, group)
     add(`angklung-tube-${size}-body`, resonator(height), shellMaterial, [0, 0, 0], group)
-    add(`angklung-diaphragm-${size}`, new THREE.CylinderGeometry(.153, .153, .035, 40), inside, [0, .12, 0], group)
+    add(`angklung-diaphragm-${size}`, new THREE.CylinderGeometry(.153, .153, .035, 48), inside, [0, .12, 0], group)
     ring(`angklung-tube-${size}-basal-node`, .16, .194, group, node, .015)
     ring(`angklung-tube-${size}-node`, height * .48, .194, group, tubeNode, .015)
     for (const [i, a] of [.35, 1.02, 1.8, 2.8, 3.7, 4.7, 5.6].entries()) {
@@ -129,9 +130,9 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
     for (const [side, sign] of [['front', -1], ['back', 1]] as const) {
       const a = marker(`angklung-suspension-${size}-frame-${side}`, [x + sign * .12, railY, -.16], frame)
       const b = marker(`angklung-suspension-${size}-tube-${side}`, [sign * .12, height - .12, -.147], group)
-      const fastening = add(`angklung-tie-${size}-${side}`, new THREE.TorusGeometry(.032, .012, 7, 16), rattanRing, [sign * .12, height - .12, -.147], group); fastening.rotation.y = sign * .6
-      const railWrap = add(`angklung-rail-wrap-${size}-${side}`, new THREE.TorusGeometry(.054, .011, 7, 16), rattanRing, [x + sign * .12, railY, -.21]); railWrap.rotation.y = Math.PI / 2
-      const mesh = tube(`angklung-lashing-${size}-${side}`, [[0, 0, 0], [0, .1, 0], [0, .2, 0]], .011, rattan, frame)
+      const fastening = add(`angklung-tie-${size}-${side}`, new THREE.TorusGeometry(.032, .012, 12, 24), rattanRing, [sign * .12, height - .12, -.147], group); fastening.rotation.y = sign * .6
+      const railWrap = add(`angklung-rail-wrap-${size}-${side}`, new THREE.TorusGeometry(.054, .011, 12, 24), rattanRing, [x + sign * .12, railY, -.21]); railWrap.rotation.y = Math.PI / 2
+      const mesh = tube(`angklung-lashing-${size}-${side}`, [[0, 0, 0], [0, .1, 0], [0, .2, 0]], .011, rattan, frame, 20, true)
       const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
       const normal = mesh.geometry.getAttribute('normal') as THREE.BufferAttribute
       position.setUsage(THREE.DynamicDrawUsage); normal.setUsage(THREE.DynamicDrawUsage)
@@ -150,8 +151,8 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
       const frames = curve.computeFrenetFrames(20, false), position = mesh.geometry.getAttribute('position'), normal = mesh.geometry.getAttribute('normal')
       for (let i = 0; i <= 20; i++) {
         curve.getPointAt(i / 20, point)
-        for (let j = 0; j <= 6; j++) {
-          const a = j / 6 * Math.PI * 2, index = i * 7 + j
+        for (let j = 0; j <= 10; j++) {
+          const a = j / 10 * Math.PI * 2, index = i * 11 + j
           radial.copy(frames.normals[i]).multiplyScalar(-Math.cos(a)).addScaledVector(frames.binormals[i], Math.sin(a)).normalize()
           position.setXYZ(index, point.x + radial.x * .011, point.y + radial.y * .011, point.z + radial.z * .011); normal.setXYZ(index, radial.x, radial.y, radial.z)
         }

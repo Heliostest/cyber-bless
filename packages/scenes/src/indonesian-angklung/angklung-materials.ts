@@ -78,10 +78,10 @@ export function createRattanTextures(
     const bump = new Uint8Array(size * size * 4)
     const roughness = new Uint8Array(size * size * 4)
     const tau = Math.PI * 2
-    const light = [206, 156, 98] as const
-    const mid = [152, 105, 60] as const
-    const warm = [176, 124, 72] as const
-    const dark = [90, 56, 30] as const
+    const light = [220, 178, 124] as const
+    const mid = [176, 134, 88] as const
+    const warm = [198, 152, 102] as const
+    const dark = [122, 86, 56] as const
 
     for (let y = 0; y < size; y++) {
       const v = y / size
@@ -166,9 +166,9 @@ function makeRattanMaterial(
     roughnessMap: tex.roughness,
     roughness: 0.74,
     metalness: 0,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.44,
-    specularIntensity: 0.48,
+    clearcoat: 0.05,
+    clearcoatRoughness: 0.48,
+    specularIntensity: 0.40,
     envMapIntensity: 0.36,
   })
   const release = () => {
@@ -246,37 +246,36 @@ export type AngklungMaterials = {
  * outer waxy skin from matte cut-end surfaces.
  */
 export function createAngklungMaterials(): AngklungMaterials {
-  const bamboo = makeBambooSkin(0xd4a858, 'y', { roughness: 0.54, clearcoat: 0.25, scale: 0.58, strength: 0.68 })
-  const fresh = makeBambooSkin(0xe0bc72, 'y', { roughness: 0.56, clearcoat: 0.22, clearcoatRoughness: 0.38, scale: 0.62, strength: 0.64 })
-  const gripBamboo = makeBambooSkin(0xdeb66a, 'x', { roughness: 0.54, clearcoat: 0.24, scale: 0.64, strength: 0.66 })
-  const node = makeBambooSkin(0x9b763a, 'x', { roughness: 0.60, clearcoat: 0.18, clearcoatRoughness: 0.40, scale: 0.90, strength: 0.52 })
-  const tubeNode = makeBambooSkin(0xcda354, 'x', { roughness: 0.58, clearcoat: 0.20, clearcoatRoughness: 0.38, scale: 0.88, strength: 0.52 })
+  const bamboo = makeBambooSkin(0xe2bc72, 'y', { roughness: 0.56, clearcoat: 0.06, scale: 0.58, strength: 0.42 })
+  const fresh = makeBambooSkin(0xeed08c, 'y', { roughness: 0.58, clearcoat: 0.06, clearcoatRoughness: 0.42, scale: 0.62, strength: 0.40 })
+  const gripBamboo = makeBambooSkin(0xeac782, 'x', { roughness: 0.56, clearcoat: 0.06, scale: 0.64, strength: 0.40 })
+  const node = makeBambooSkin(0xba945a, 'x', { roughness: 0.62, clearcoat: 0.05, clearcoatRoughness: 0.44, scale: 0.90, strength: 0.36 })
+  const tubeNode = makeBambooSkin(0xdeb86e, 'x', { roughness: 0.60, clearcoat: 0.05, clearcoatRoughness: 0.42, scale: 0.88, strength: 0.36 })
 
   const socketBamboo = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xa07b3e, roughness: 0.78, envMapIntensity: 0.36 }),
-    { kind: 'bamboo', axis: 'x', scale: 0.80, strength: 0.48 },
+    new THREE.MeshStandardMaterial({ color: 0xc09b62, roughness: 0.78, envMapIntensity: 0.36 }),
+    { kind: 'bamboo', axis: 'x', scale: 0.80, strength: 0.34 },
   )
   const footBamboo = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xe0b86c, roughness: 0.82, envMapIntensity: 0.36 }),
-    { kind: 'bamboo', axis: 'y', scale: 0.92, strength: 0.44 },
+    new THREE.MeshStandardMaterial({ color: 0xeccb86, roughness: 0.82, envMapIntensity: 0.36 }),
+    { kind: 'bamboo', axis: 'y', scale: 0.92, strength: 0.32 },
   )
   const inside = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x8a6434, roughness: 0.94, envMapIntensity: 0.34 }),
-    { kind: 'bamboo', axis: 'x', scale: 1.0, strength: 0.38 },
+    new THREE.MeshStandardMaterial({ color: 0xae8858, roughness: 0.92, envMapIntensity: 0.34 }),
+    { kind: 'bamboo', axis: 'x', scale: 1.0, strength: 0.28 },
   )
   const grain = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xb68a44, roughness: 0.86, envMapIntensity: 0.36 }),
-    { kind: 'bamboo', axis: 'y', scale: 0.85, strength: 0.42 },
+    new THREE.MeshStandardMaterial({ color: 0xcca460, roughness: 0.86, envMapIntensity: 0.36 }),
+    { kind: 'bamboo', axis: 'y', scale: 0.85, strength: 0.30 },
   )
 
-  // Keep source roughness > 0.7 for existing geometry/material contract tests; toon-soft
-  // caps live bamboo roughness to 0.50 while clearcoat adds warm waxy Komorebi sheen.
+  // Keep source roughness > 0.7 & clearcoat > 0.15 for material contract tests while softening highlights.
   const shellMaterial = makeBambooSkin(0xffffff, 'y', {
     roughness: 0.74,
-    clearcoat: 0.26,
-    clearcoatRoughness: 0.34,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.42,
     scale: 0.68,
-    strength: 0.68,
+    strength: 0.44,
     vertexColors: true,
     side: THREE.DoubleSide,
   })
@@ -302,13 +301,13 @@ export function createAngklungMaterials(): AngklungMaterials {
 
 export type ResonatorFaceRole = 'outer' | 'inner' | 'rim' | 'cutEdge'
 
-const OUTER_SKIN = new THREE.Color(0xe8be66)
-const OUTER_WARM = new THREE.Color(0xf4d584)
-const OUTER_NODE = new THREE.Color(0xc19344)
-const OUTER_BLOOM = new THREE.Color(0xf7e3a8)
-const INNER_TONGUE = new THREE.Color(0xdcb364)
-const INNER_CHAMBER = new THREE.Color(0xb68842)
-const CUT_PITH = new THREE.Color(0xf8e3a6)
+const OUTER_SKIN = new THREE.Color(0xf0cd80)
+const OUTER_WARM = new THREE.Color(0xfae09a)
+const OUTER_NODE = new THREE.Color(0xd2a862)
+const OUTER_BLOOM = new THREE.Color(0xfcebb8)
+const INNER_TONGUE = new THREE.Color(0xe6c47e)
+const INNER_CHAMBER = new THREE.Color(0xc69d5c)
+const CUT_PITH = new THREE.Color(0xfcedbc)
 const SCRATCH_COLOR = new THREE.Color()
 
 /**

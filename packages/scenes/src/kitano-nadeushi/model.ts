@@ -10,24 +10,32 @@ import {
   createStylizedThumbGeometry,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { addSteppedPedestal } from '../cozy-furniture'
 
 /** An original stone recumbent ox: no museum object's dimensions or surface art are copied. */
 export function createNadeushiModel() {
   const root = new THREE.Group(); root.name = 'nadeushi-subject'; root.position.y = -.012
-  const stone = new THREE.MeshStandardMaterial({ color: 0x6c8182, roughness: .88 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x384f54, roughness: .82 })
-  const skin = createStylizedSkinMaterial({ color: 0xf0bc91, tone: 'warm-peach', roughness: .84, scatterStrength: .13, name: 'nadeushi-visitor-skin' })
-  const cuff = createStylizedGarmentMaterial({ color: 0xd5ede3, roughness: .91, fabricStrength: .25, axis: 'z', name: 'nadeushi-visitor-cuff' })
-  applyCraftSurface(stone,{kind:'stone',strength:.45})
-  // Remove the degenerate pole triangles from sphere/lathe primitives before rendering.
+  const stone = new THREE.MeshStandardMaterial({ color: 0x90a9ac, roughness: .86 })
+  const dark = new THREE.MeshStandardMaterial({ color: 0x5c7278, roughness: .82 })
+  const skin = createStylizedSkinMaterial({ color: 0xf6c9a4, tone: 'warm-peach', roughness: .84, scatterStrength: .13, name: 'nadeushi-visitor-skin' })
+  const cuff = createStylizedGarmentMaterial({ color: 0xe2f5ed, roughness: .91, fabricStrength: .22, axis: 'z', name: 'nadeushi-visitor-cuff' })
+  applyCraftSurface(stone,{kind:'stone',strength:.28})
+  // Remove the degenerate pole triangles from sphere/lathe primitives while preserving smooth/creased normals.
   const clean = (source: THREE.BufferGeometry) => {
-    const raw = source.index ? source.toNonIndexed() : source, p = raw.getAttribute('position'), values: number[] = []
+    const raw = toCreasedNormals(source, Math.PI * .42)
+    const p = raw.getAttribute('position'), nAttr = raw.getAttribute('normal'), values: number[] = [], normals: number[] = []
     for (let i=0;i<p.count;i+=3) {
       const a = new THREE.Vector3().fromBufferAttribute(p,i), b = new THREE.Vector3().fromBufferAttribute(p,i+1), c = new THREE.Vector3().fromBufferAttribute(p,i+2)
-      if (new THREE.Triangle(a,b,c).getArea() > 1e-12) values.push(...a.toArray(),...b.toArray(),...c.toArray())
+      if (new THREE.Triangle(a,b,c).getArea() > 1e-12) {
+        values.push(...a.toArray(),...b.toArray(),...c.toArray())
+        for (let k=0;k<3;k++) normals.push(nAttr.getX(i+k),nAttr.getY(i+k),nAttr.getZ(i+k))
+      }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(values,3)); g.computeVertexNormals(); g.computeBoundingSphere()
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position',new THREE.Float32BufferAttribute(values,3))
+    g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
+    g.computeBoundingSphere()
     if (source !== raw) raw.dispose(); source.dispose(); return g
   }
   const mesh = (name:string, g:THREE.BufferGeometry, material:THREE.Material, parent:THREE.Object3D=root) => {
@@ -44,14 +52,14 @@ export function createNadeushiModel() {
     kind: 'stone',
     groundY: .008,
     surfaceY: .365,
-    color: 0xb6bfae,
-    trimColor: 0xa4ae9d,
-    roughness: .95,
-    surfaceStrength: .45,
+    color: 0xd4ddc9,
+    trimColor: 0xc6d0c0,
+    roughness: .92,
+    surfaceStrength: .28,
     tiers: [
-      { width: 2.98, depth: 1.46, height: .117, bevel: .014, color: 0xa4ae9d },
-      { width: 2.86, depth: 1.36, height: .155, bevel: .018, color: 0xb6bfae },
-      { width: 2.78, depth: 1.30, height: .085, bevel: .016, color: 0xc0c8b8 },
+      { width: 2.98, depth: 1.46, height: .117, bevel: .014, color: 0xc6d0c0 },
+      { width: 2.86, depth: 1.36, height: .155, bevel: .018, color: 0xd4ddc9 },
+      { width: 2.78, depth: 1.30, height: .085, bevel: .016, color: 0xe0e7d6 },
     ],
   }).root
   const ox=new THREE.Group();ox.name='recumbent-ox';root.add(ox)
@@ -69,8 +77,8 @@ export function createNadeushiModel() {
     ellipsoid('folded-hind-leg-'+side,[.66,.46,z],[.42,.105,.13],stone,ox)
     ellipsoid('hind-hoof-'+side,[.30,.45,z],[.16,.085,.12],stone,ox)
     const ear=ellipsoid('ox-ear-'+side,[-.56,1.38,.18+side*.31],[.18,.075,.10],stone,ox);ear.rotation.x=side*.32
-    ellipsoid('eye-'+side,[-.99,1.33,.18+side*.255],[.044,.029,.022],dark,ox)
-    ellipsoid('nostril-'+side,[-1.325,1.14,.32+side*.145],[.024,.026,.032],dark,ox)
+    const eye=ellipsoid('eye-'+side,[-.99,1.33,.18+side*.255],[.044,.029,.022],dark,ox);eye.userData.toonSurface={outline:false}
+    const nostril=ellipsoid('nostril-'+side,[-1.325,1.14,.32+side*.145],[.024,.026,.032],dark,ox);nostril.userData.toonSurface={outline:false}
     const points=[new THREE.Vector3(-.63,1.40,.18+side*.19),new THREE.Vector3(-.49,1.56,.18+side*.28),new THREE.Vector3(-.52,1.72,.18+side*.32)]
     const curve=new THREE.CatmullRomCurve3(points)
     const rings=18, radial=12, vertices:number[]=[],frames=curve.computeFrenetFrames(rings,false)

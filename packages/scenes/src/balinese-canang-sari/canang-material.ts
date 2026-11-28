@@ -62,11 +62,11 @@ function buildDataTexture(
 
 // Young coconut leaf (janur) palette softly capped below Komorebi keyIntensity=2.0 clip.
 const JANUR = {
-  creamRib: [222, 220, 152] as const,
-  yellowLeaf: [204, 212, 132] as const,
-  budGreen: [178, 198, 108] as const,
-  leafMid: [158, 182, 92] as const,
-  foldShade: [116, 140, 68] as const,
+  creamRib: [222, 224, 156] as const,
+  yellowLeaf: [212, 218, 144] as const,
+  budGreen: [190, 208, 126] as const,
+  leafMid: [172, 196, 112] as const,
+  foldShade: [142, 166, 94] as const,
 }
 
 /**
@@ -457,12 +457,12 @@ export function createCanangTrayMaterials(): CanangTrayMaterials {
   const leafSeam = sampiyanStripLight
 
   // Bamboo rim stitches (semat) pinned vertically along the tray lip.
-  const rimStitch = new THREE.MeshStandardMaterial({ color: 0x9b7755, roughness: 0.78 })
-  applyCraftSurface(rimStitch, { kind: 'bamboo', axis: 'y', scale: 2.0, strength: 0.36 })
+  const rimStitch = new THREE.MeshStandardMaterial({ color: 0xc9a57e, roughness: 0.76 })
+  applyCraftSurface(rimStitch, { kind: 'bamboo', axis: 'y', scale: 2.0, strength: 0.28 })
 
   // Unlit incense sticks running along Z on the tray's right side.
-  const incenseStick = new THREE.MeshStandardMaterial({ color: 0x947057, roughness: 0.86 })
-  applyCraftSurface(incenseStick, { kind: 'wood', axis: 'z', scale: 1.8, strength: 0.38 })
+  const incenseStick = new THREE.MeshStandardMaterial({ color: 0xb99478, roughness: 0.84 })
+  applyCraftSurface(incenseStick, { kind: 'wood', axis: 'z', scale: 1.8, strength: 0.28 })
 
   let disposed = false
   return {

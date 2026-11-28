@@ -54,11 +54,11 @@ function buildDataTexture(
 
 // Deep leathery Japanese hiiragi (Osmanthus heterophyllus) evergreen palette anchored to 0x426e42.
 const HOLLY_PALETTE = {
-  deep: [38, 72, 42] as const,
-  mid: [58, 102, 58] as const,
-  lit: [82, 128, 72] as const,
-  midrib: [134, 162, 94] as const,
-  margin: [108, 138, 78] as const,
+  deep: [48, 86, 52] as const,
+  mid: [70, 118, 70] as const,
+  lit: [94, 146, 86] as const,
+  midrib: [142, 174, 106] as const,
+  margin: [116, 152, 92] as const,
 }
 
 /**
@@ -176,14 +176,14 @@ export function createHollyLeafMaterial(): THREE.MeshPhysicalMaterial {
     bumpMap: tex.bump,
     bumpScale: 0.0046,
     roughnessMap: tex.roughness,
-    roughness: 0.46,
+    roughness: 0.50,
     metalness: 0,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.28,
-    specularIntensity: 0.66,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.36,
+    specularIntensity: 0.52,
     sheen: 0.14,
     sheenRoughness: 0.68,
-    sheenColor: new THREE.Color(0x9ec47c),
+    sheenColor: new THREE.Color(0xb2d892),
     envMapIntensity: 0.38,
     vertexColors: true,
   })

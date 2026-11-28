@@ -4,24 +4,26 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 /** Original plain hand bellows; leather is a thin sheet, air is an illustration. */
 export function createBellowsModel() {
   const subject = new THREE.Group(); subject.name = 'bellows-subject'
-  const wood = new THREE.MeshStandardMaterial({ color: 0xaf794d, roughness: .76 })
-  const handleWood = new THREE.MeshStandardMaterial({ color: 0xd3a06c, roughness: .79 })
-  const hide = new THREE.MeshStandardMaterial({ color: 0x684b3d, roughness: .94, side: THREE.DoubleSide })
-  const brass = new THREE.MeshStandardMaterial({ color: 0xb79654, metalness: .55, roughness: .4 })
-  const grain = new THREE.MeshStandardMaterial({ color: 0x91664d, roughness: .9 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd29c6e, roughness: .76 })
+  const handleWood = new THREE.MeshStandardMaterial({ color: 0xe8bd8c, roughness: .78 })
+  const hide = new THREE.MeshStandardMaterial({ color: 0x9c7b6e, roughness: .92, side: THREE.DoubleSide })
+  const brass = new THREE.MeshStandardMaterial({ color: 0xeac980, metalness: .32, roughness: .46, envMapIntensity: .42 })
+  const grain = new THREE.MeshStandardMaterial({ color: 0xba8d6c, roughness: .88 })
   const contour = Array.from({ length: 64 }, (_, i) => {
     const t = i * Math.PI * 2 / 64
     return new THREE.Vector2(Math.min(2.04, 1.1 - 1.05 * Math.cos(t)), .78 * Math.sin(t) * (.45 + .275 * (1 - Math.cos(t))))
   })
-  const boardShape = new THREE.Shape(contour)
-  const board = new THREE.ExtrudeGeometry(boardShape, { depth: .14, bevelEnabled: false, steps: 1 })
-  board.rotateX(Math.PI / 2); board.translate(0, .14, 0)
+  const bevelSize = .012, bevelThickness = .014
+  const boardContour = contour.map(p => new THREE.Vector2(Math.min(2.04 - bevelSize, p.x), p.y))
+  const boardShape = new THREE.Shape(boardContour)
+  const board = new THREE.ExtrudeGeometry(boardShape, { depth: .14 - bevelThickness * 2, bevelEnabled: true, bevelThickness, bevelSize, bevelSegments: 3, steps: 1 })
+  board.rotateX(Math.PI / 2); board.translate(0, .14 - bevelThickness, 0)
   const handleShape = new THREE.Shape()
-  handleShape.moveTo(-.46, -.13); handleShape.lineTo(.44, -.13)
-  handleShape.quadraticCurveTo(.55, -.13, .55, 0); handleShape.quadraticCurveTo(.55, .13, .44, .13)
-  handleShape.lineTo(-.46, .13); handleShape.closePath()
-  const handleGeometry = new THREE.ExtrudeGeometry(handleShape, { depth: .14, bevelEnabled: false, curveSegments: 5 })
-  handleGeometry.rotateX(Math.PI / 2); handleGeometry.translate(0, .14, 0)
+  handleShape.moveTo(-.46 + bevelSize, -.13 + bevelSize); handleShape.lineTo(.44 - bevelSize, -.13 + bevelSize)
+  handleShape.quadraticCurveTo(.55 - bevelSize, -.13 + bevelSize, .55 - bevelSize, 0); handleShape.quadraticCurveTo(.55 - bevelSize, .13 - bevelSize, .44 - bevelSize, .13 - bevelSize)
+  handleShape.lineTo(-.46 + bevelSize, .13 - bevelSize); handleShape.closePath()
+  const handleGeometry = new THREE.ExtrudeGeometry(handleShape, { depth: .14 - bevelThickness * 2, bevelEnabled: true, bevelThickness, bevelSize, bevelSegments: 3, curveSegments: 14 })
+  handleGeometry.rotateX(Math.PI / 2); handleGeometry.translate(0, .14 - bevelThickness, 0)
   const mesh = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, parent: THREE.Object3D) => {
     const m = new THREE.Mesh(geometry, material); m.name = name; m.castShadow = m.receiveShadow = true; parent.add(m); return m
   }
@@ -31,7 +33,7 @@ export function createBellowsModel() {
   mesh('bellows-upper-board', board, wood, joint)
   mesh('bellows-lower-handle', handleGeometry, handleWood, lower).position.x = 2.5
   const handle = mesh('bellows-upper-handle', handleGeometry, handleWood, joint); handle.position.x = 2.5
-  const studGeometry = new THREE.SphereGeometry(.026, 8, 6)
+  const studGeometry = new THREE.SphereGeometry(.026, 16, 12)
   for (const [leaf, name] of [[lower, 'lower'], [joint, 'upper']] as const) {
     for (let i = 3; i < 64; i += 4) {
       const p = contour[i]!, s = mesh(`bellows-${name}-stud-${i}`, studGeometry, brass, leaf)
@@ -40,7 +42,8 @@ export function createBellowsModel() {
     for (let i = 0; i < 4; i++) {
       const z = (i - 1.5) * .14
       const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(.36, .143, z * .6), new THREE.Vector3(.8, .143, z), new THREE.Vector3(1.35, .143, z + .025), new THREE.Vector3(1.78, .143, z * .65)])
-      mesh(`bellows-${name}-grain-${i}`, new THREE.TubeGeometry(curve, 12, .004, 4, false), grain, leaf)
+      const g = mesh(`bellows-${name}-grain-${i}`, new THREE.TubeGeometry(curve, 16, .004, 8, false), grain, leaf)
+      g.userData.toonSurface = { outline: false }
     }
   }
   const leatherGeometry = new THREE.BufferGeometry(), positions = new Float32Array(64 * 11 * 3), indices: number[] = []
@@ -63,11 +66,13 @@ export function createBellowsModel() {
   const creasedTube = toCreasedNormals(tube, .7); if (creasedTube !== tube) tube.dispose()
   const nozzle = mesh('bellows-brass-nozzle', creasedTube, brass, subject); nozzle.position.set(-1.25, .23, 0)
   const air = new THREE.Group(); air.name = 'bellows-air-illustration'; air.position.set(-2.19, .23, 0); subject.add(air)
-  const airMaterial = new THREE.MeshStandardMaterial({ color: 0xe0eee4, transparent: true, opacity: 0, roughness: .9, depthWrite: false })
+  const airMaterial = new THREE.MeshStandardMaterial({ color: 0xeef8f2, transparent: true, opacity: 0, roughness: .9, depthWrite: false })
   for (let i = 0; i < 3; i++) {
     const z = (i - 1) * .08
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.02, 0, z), new THREE.Vector3(-.3, .04 + i * .015, z * 1.2), new THREE.Vector3(-.62, .08, z * 1.9), new THREE.Vector3(-.9, .14 + i * .02, z * 2.4)])
-    mesh('bellows-air-line-' + i, new THREE.TubeGeometry(curve, 16, .009, 4, false), airMaterial, air).castShadow = false
+    const line = mesh('bellows-air-line-' + i, new THREE.TubeGeometry(curve, 18, .009, 10, false), airMaterial, air)
+    line.castShadow = false
+    line.userData.toonSurface = { outline: false }
   }
   const angles = [.08, .38, .07, .16]
   const pose = (step: number, amount: number) => {

@@ -26,7 +26,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const smooth=(x:number)=>{const t=THREE.MathUtils.clamp(x,0,1);return t*t*(3-2*t)}
-const vessel=(profile:number[][])=>{const g=new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),48).toNonIndexed();g.computeVertexNormals();return g}
+const vessel=(profile:number[][])=>{const g=new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),96).toNonIndexed();g.computeVertexNormals();return g}
 
 /** Builds a softly sculpted rounded ear via Loop subdivision. */
 function createElderEarGeometry(): THREE.BufferGeometry {
@@ -64,7 +64,7 @@ function createFacialArcGeometry(
     return new THREE.Vector3(pt.x, pt.y, headOffset.z + hit.point.z + radius * 0.25)
   })
   const curve = new THREE.CatmullRomCurve3(snapped, false, 'centripetal')
-  const geo = new THREE.TubeGeometry(curve, 10, radius, 8, false)
+  const geo = new THREE.TubeGeometry(curve, 10, radius, 12, false)
   geo.computeVertexNormals()
   return geo
 }
@@ -105,12 +105,12 @@ function createBowlSurfaceMaterial() {
     wbrSongReduced: { value: 0 },
   }
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0x88d5e3,
-    roughness: 0.12,
+    color: 0x9ce0ec,
+    roughness: 0.16,
     metalness: 0,
     ior: 1.333,
-    clearcoat: 0.82,
-    clearcoatRoughness: 0.09,
+    clearcoat: 0.30,
+    clearcoatRoughness: 0.16,
     transparent: true,
     opacity: 0.65,
     side: THREE.DoubleSide,
@@ -143,8 +143,8 @@ uniform float wbrSongReduced;
       float t = wbrSongTime * (1.0 - wbrSongReduced);
       float caust = 0.5 + 0.5 * sin(wbrSongWorld.x * 29.0 + t * 2.1) * cos(wbrSongWorld.z * 27.0 - t * 1.7);
       float sloshEnergy = clamp(length(wbrSongSlosh) * 0.9, 0.0, 0.55);
-      vec3 edgeTint = vec3(0.84, 0.97, 0.95);
-      vec3 deepTint = vec3(0.29, 0.60, 0.68);
+      vec3 edgeTint = vec3(0.86, 0.98, 0.96);
+      vec3 deepTint = vec3(0.46, 0.74, 0.82);
       vec3 viewDir = normalize(vViewPosition);
       float fres = pow(clamp(1.0 - abs(dot(normalize(vNormal), viewDir)), 0.0, 1.0), 2.6);
       diffuseColor.rgb = mix(deepTint, diffuseColor.rgb, 0.62 + caust * 0.28);
@@ -159,24 +159,24 @@ uniform float wbrSongReduced;
 export function createSongkranModel(){
  const root=new THREE.Group();root.name='songkran-subject'
  const make=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(g,m);o.name='songkran-'+name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const matte=(color:number,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness})
+ const matte=(color:number,roughness=.86)=>new THREE.MeshStandardMaterial({color,roughness})
  // Warm Komorebi stylized skin, woven Thai blouse & sarong garments, silver-white elder hair.
- const skin=createStylizedSkinMaterial({color:0xd89f76,tone:'honey-ochre',roughness:.86,scatterStrength:.14,name:'songkran-skin'})
- const shirt=createStylizedGarmentMaterial({color:0xf5e7bb,roughness:.92,fabricStrength:.26,name:'songkran-shirt'})
- const pants=createStylizedGarmentMaterial({color:0x468b8a,roughness:.92,fabricStrength:.26,name:'songkran-pants'})
- const hair=new THREE.MeshStandardMaterial({color:0xe5e3d6,roughness:.84,vertexColors:true})
- const shoeMat=new THREE.MeshStandardMaterial({color:0x55595a,roughness:.88,vertexColors:true})
- const featureMat=matte(0x4f5355,.86)
- const browMat=matte(0xdcd9ca,.88)
- const wood=matte(0x9c6c43),legWood=matte(0x885c37),sideWood=matte(0x8e613b),stone=matte(0xdacfc0),metal=new THREE.MeshStandardMaterial({color:0x9dc2c3,metalness:.35,roughness:.42})
- applyCraftSurface(wood, { kind: 'wood', strength: .4, axis: 'x' })
- applyCraftSurface(legWood, { kind: 'wood', strength: .42, axis: 'y' })
- applyCraftSurface(sideWood, { kind: 'wood', strength: .40, axis: 'z' })
- applyCraftSurface(metal, { kind: 'metal', strength: .45 })
- applyCraftSurface(stone, { kind: 'stone', strength: .4 })
+ const skin=createStylizedSkinMaterial({color:0xebba94,tone:'honey-ochre',roughness:.84,scatterStrength:.14,name:'songkran-skin'})
+ const shirt=createStylizedGarmentMaterial({color:0xfaf0ce,roughness:.90,fabricStrength:.24,name:'songkran-shirt'})
+ const pants=createStylizedGarmentMaterial({color:0x66a8a7,roughness:.90,fabricStrength:.24,name:'songkran-pants'})
+ const hair=new THREE.MeshStandardMaterial({color:0xf0eee4,roughness:.82,vertexColors:true})
+ const shoeMat=new THREE.MeshStandardMaterial({color:0x7c7f82,roughness:.86,vertexColors:true})
+ const featureMat=matte(0x68656a,.84)
+ const browMat=matte(0xe6e3d8,.86)
+ const wood=matte(0xc6986d),legWood=matte(0xb3855d),sideWood=matte(0xb98c63),stone=matte(0xe9e1d4),metal=new THREE.MeshStandardMaterial({color:0xbedbdd,metalness:.32,roughness:.44})
+ applyCraftSurface(wood, { kind: 'wood', strength: .28, axis: 'x' })
+ applyCraftSurface(legWood, { kind: 'wood', strength: .28, axis: 'y' })
+ applyCraftSurface(sideWood, { kind: 'wood', strength: .28, axis: 'z' })
+ applyCraftSurface(metal, { kind: 'metal', strength: .28 })
+ applyCraftSurface(stone, { kind: 'stone', strength: .28 })
 
  const GROUND_Y=.0175
- const roundedBox=(name:string,size:number[],p:number[],m:THREE.Material,parent:THREE.Object3D=root,radius=.014)=>{const r=Math.min(radius,size[0]!/3,size[1]!/3,size[2]!/3);const o=make(name,new RoundedBoxGeometry(size[0]!,size[1]!,size[2]!,2,r),m,parent);o.position.set(...p as [number,number,number]);return o}
+ const roundedBox=(name:string,size:number[],p:number[],m:THREE.Material,parent:THREE.Object3D=root,radius=.014)=>{const r=Math.min(radius,size[0]!/3,size[1]!/3,size[2]!/3);const o=make(name,new RoundedBoxGeometry(size[0]!,size[1]!,size[2]!,3,r),m,parent);o.position.set(...p as [number,number,number]);return o}
  const bench=new THREE.Group();bench.name='songkran-bench';root.add(bench)
  // Chamfered elder stool with vertical-grain legs, aprons, and lower stretchers grounded cleanly on +0.0175.
  roundedBox('bench-seat',[1.04,.08,.64],[0,.56,-.46],wood,bench,.016)
@@ -394,13 +394,13 @@ export function createSongkranModel(){
  // Seat the catch basin and chamfered stone water-bowl pedestal cleanly onto the courtyard flagstones (+0.0175).
  const basin=make('basin',vessel([[0,0],[.40,0],[.46,.025],[.50,.18],[.474,.18],[.438,.035],[.39,.024],[0,.024]]),metal);basin.position.set(0,GROUND_Y,.80)
  const padProfile=[[0,GROUND_Y],[.308,GROUND_Y],[.322,GROUND_Y+.0065],[.322,GROUND_Y+.014],[.304,GROUND_Y+.021],[.308,.052],[.294,.060],[0,.060]]
- const padGeo=new THREE.LatheGeometry(padProfile.map(([r,y])=>new THREE.Vector2(r!,y!)),48);padGeo.computeVertexNormals()
+ const padGeo=new THREE.LatheGeometry(padProfile.map(([r,y])=>new THREE.Vector2(r!,y!)),64);padGeo.computeVertexNormals()
  const pad=make('pad',padGeo,stone);pad.position.set(-.80,0,.60)
  const cup=new THREE.Group();cup.name='songkran-cup-root';root.add(cup)
  const bowl=make('bowl',vessel([[0,0],[.12,0],[.155,.018],[.26,.18],[.244,.18],[.138,.026],[.115,.018],[0,.018]]),metal,cup)
  const home=V(-.80,.06,.60),lifted=V(-.80,.74,.60),ready=V(-.38,1.15,.425)
 
- const waterMaterial=createRitualMaterial({color:0x93d8e6,transparent:true,opacity:.64,roughness:.14,metalness:0,side:THREE.DoubleSide,depthWrite:false},{kind:'water',strength:.34})
+ const waterMaterial=createRitualMaterial({color:0xa3e0ec,transparent:true,opacity:.64,roughness:.14,metalness:0,side:THREE.DoubleSide,depthWrite:false},{kind:'water',strength:.34})
  const bowlSurface=createBowlSurfaceMaterial()
  const waterGeometry=new THREE.BufferGeometry();waterGeometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(256*9),3));waterGeometry.setDrawRange(0,0)
  const water=make('water-surface',waterGeometry,bowlSurface.material);water.userData.effect=true;water.castShadow=false
@@ -423,9 +423,9 @@ export function createSongkranModel(){
   radialSegments:16,
   angularSegments:48,
   deformMode:'gpu',
-  color:0x86d4df,
-  edgeColor:0xdcf8f5,
-  deepColor:0x3f8f9e,
+  color:0x98dde6,
+  edgeColor:0xe4faf7,
+  deepColor:0x62aebc,
   foamColor:0xfff8eb,
   foamStrength:.09,
   opacity:.66,

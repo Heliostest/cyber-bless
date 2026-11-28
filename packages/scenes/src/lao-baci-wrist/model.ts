@@ -184,7 +184,7 @@ function buildCottonTipGeometry(radius = 0.0114, length = 0.013): THREE.BufferGe
     new THREE.Vector2(radius * 0.48, length * 0.84),
     new THREE.Vector2(0.0, length),
   ]
-  const g = new THREE.LatheGeometry(pts, 12)
+  const g = new THREE.LatheGeometry(pts, 24)
   g.computeVertexNormals()
   return g
 }
@@ -193,11 +193,11 @@ function buildCottonTipGeometry(radius = 0.0114, length = 0.013): THREE.BufferGe
 export function createBaciModel() {
   const root = new THREE.Group(); root.name = 'baci-root'
   const subject = new THREE.Group(); subject.name = 'baci-subject'; root.add(subject)
-  const skin = createStylizedSkinMaterial({ color: 0xc78d68, tone: 'warm-caramel', roughness: .86, scatterStrength: 0, name: 'baci-forearm-skin' })
-  const handSkin = createStylizedSkinMaterial({ color: 0xc78d68, tone: 'warm-caramel', roughness: .85, scatterStrength: .12, name: 'baci-hand-skin' })
-  const nail = new THREE.MeshStandardMaterial({ color: 0xe3baa0, roughness: .56, metalness: 0 })
-  const cloth = createStylizedGarmentMaterial({ color: 0x57938b, roughness: .91, fabricStrength: .25, axis: 'z', name: 'baci-sleeve-cloth' })
-  const hem = createStylizedGarmentMaterial({ color: 0xe4b976, roughness: .90, fabricStrength: .25, axis: 'z', name: 'baci-cuff-hem' })
+  const skin = createStylizedSkinMaterial({ color: 0xdda782, tone: 'warm-caramel', roughness: .86, scatterStrength: 0, name: 'baci-forearm-skin' })
+  const handSkin = createStylizedSkinMaterial({ color: 0xdda782, tone: 'warm-caramel', roughness: .85, scatterStrength: .12, name: 'baci-hand-skin' })
+  const nail = new THREE.MeshStandardMaterial({ color: 0xf2cfc0, roughness: .56, metalness: 0 })
+  const cloth = createStylizedGarmentMaterial({ color: 0x76b4ac, roughness: .91, fabricStrength: .22, axis: 'z', name: 'baci-sleeve-cloth' })
+  const hem = createStylizedGarmentMaterial({ color: 0xf2cd8d, roughness: .90, fabricStrength: .22, axis: 'z', name: 'baci-cuff-hem' })
   const baciMat = createBaciMatMaterials()
   const cottonTex = createSpunCottonTextures()
   const cotton = new THREE.MeshStandardMaterial({
@@ -231,8 +231,8 @@ export function createBaciModel() {
   // Recessed parallel strands give the mat a modest woven surface without a table.
   for (let i = -10; i <= 10; i++) {
     const z = i * .09, length = 2.72 * Math.sqrt(Math.max(0, 1 - z * z / 1.12 ** 2))
-    const line = mesh('baci-mat-weft-' + i, new THREE.CylinderGeometry(.0035, .0035, length, 6), i % 2 ? baciMat.weftWarm : baciMat.weftPale)
-    line.rotation.z = Math.PI / 2; line.position.set(0, .0045, z)
+    const line = mesh('baci-mat-weft-' + i, new THREE.CylinderGeometry(.0035, .0035, length, 12), i % 2 ? baciMat.weftWarm : baciMat.weftPale)
+    line.rotation.z = Math.PI / 2; line.position.set(0, .0045, z); line.userData.toonSurface = { outline: false }
   }
   // Warm Komorebi stylized forearm, cupped palm-up hand, and rolled fabric cuff (Loop-subdivided closed 2-manifolds).
   const sleeveGeo = createStylizedSleeveCuffGeometry({
@@ -364,7 +364,6 @@ export function createBaciModel() {
   const yarn = mesh('baci-cotton-strand', new THREE.BufferGeometry(), cotton, thread)
   const caps = [0, 1].map(i => {
     const cap = mesh('baci-thread-end-' + i, buildCottonTipGeometry(), cotton, thread)
-    cap.userData.toonSurface = { outline: false }
     return cap
   })
 

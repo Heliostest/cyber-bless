@@ -19,13 +19,13 @@ const CORD_Z = -0.5
 export function createDiaboloModel(options: DiaboloModelOptions = {}) {
   const subject = new THREE.Group(); subject.name = 'diabolo-subject'
   const material = (color: number, roughness = .72) => new THREE.MeshStandardMaterial({ color, roughness })
-  const bamboo = material(0xd9ad67), cap = material(0xf1d49d), teal = material(0x3c928a), inner = material(0x775235), coral = material(0xcb7454), cordMat = material(0xecd394, .92)
-  applyCraftSurface(cordMat, { kind: 'cord', strength: .25 })
+  const bamboo = material(0xe8c78a, .70), cap = material(0xfae6bc, .70), teal = material(0x63b2a8, .70), inner = material(0xa88266, .74), coral = material(0xe68d70, .70), cordMat = material(0xf6e4b4, .88)
+  applyCraftSurface(cordMat, { kind: 'cord', strength: .22 })
   const add = (parent: THREE.Object3D, name: string, geometry: THREE.BufferGeometry, mat: THREE.Material) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const cylinderZ = (parent: THREE.Object3D, name: string, radius: number, depth: number, mat: THREE.Material, z = 0) => {
-    const mesh = add(parent, name, new THREE.CylinderGeometry(radius, radius, depth, 40), mat); mesh.rotation.x = Math.PI / 2; mesh.position.z = z; return mesh
+    const mesh = add(parent, name, new THREE.CylinderGeometry(radius, radius, depth, 48), mat); mesh.rotation.x = Math.PI / 2; mesh.position.z = z; return mesh
   }
   const rotor = new THREE.Group(); rotor.name = 'diabolo-rotor'; subject.add(rotor)
   cylinderZ(rotor, 'diabolo-axle', .075, 1.12, inner)
@@ -33,7 +33,7 @@ export function createDiaboloModel(options: DiaboloModelOptions = {}) {
     const wheel = new THREE.Group(); wheel.name = `diabolo-wheel-${i}`; wheel.position.z = z; rotor.add(wheel)
     for (const sign of [-1, 1]) {
       cylinderZ(wheel, `diabolo-cap-${i}-${sign}`, .52, .025, cap, sign * .1125)
-      const rim = add(wheel, `diabolo-rim-${i}-${sign}`, new THREE.TorusGeometry(.505, .013, 6, 48), teal); rim.position.z = sign * .126
+      const rim = add(wheel, `diabolo-rim-${i}-${sign}`, new THREE.TorusGeometry(.505, .013, 14, 60), teal); rim.position.z = sign * .126
       cylinderZ(wheel, `diabolo-hub-${i}-${sign}`, .135, .015, bamboo, sign * .133)
       for (let n = 0; n < 3; n++) {
         const marker = cylinderZ(wheel, `diabolo-mark-${i}-${sign}-${n}`, .044, .004, n === 0 ? coral : teal, sign * .127)
@@ -44,9 +44,9 @@ export function createDiaboloModel(options: DiaboloModelOptions = {}) {
     const slots = [[0, .15], [Math.PI / 2, .065], [Math.PI + .25, .065], [Math.PI * 1.5, .065]]
     for (let n = 0; n < slots.length; n++) {
       const start = slots[n]![0]! + slots[n]![1]!, next = slots[(n + 1) % slots.length]!, end = next[0]! - next[1]! + (n === slots.length - 1 ? Math.PI * 2 : 0)
-      const shape = new THREE.Shape(); shape.moveTo(.52 * Math.cos(start), .52 * Math.sin(start)); shape.absarc(0, 0, .52, start, end, false)
-      shape.lineTo(.468 * Math.cos(end), .468 * Math.sin(end)); shape.absarc(0, 0, .468, end, start, true); shape.closePath()
-      const wall = new THREE.ExtrudeGeometry(shape, { depth: .20, bevelEnabled: false, curveSegments: 12 }); wall.translate(0, 0, -.10)
+      const shape = new THREE.Shape(); shape.moveTo(.516 * Math.cos(start), .516 * Math.sin(start)); shape.absarc(0, 0, .516, start, end, false)
+      shape.lineTo(.472 * Math.cos(end), .472 * Math.sin(end)); shape.absarc(0, 0, .472, end, start, true); shape.closePath()
+      const wall = new THREE.ExtrudeGeometry(shape, { depth: .188, bevelEnabled: true, bevelThickness: .006, bevelSize: .004, bevelSegments: 2, curveSegments: 20 }); wall.translate(0, 0, -.094)
       add(wheel, `diabolo-wall-${i}-${n}`, wall, bamboo)
     }
   }
@@ -60,7 +60,7 @@ export function createDiaboloModel(options: DiaboloModelOptions = {}) {
   })
 
   // Keep exact 0.012 cord radius and 32 named segments so stick-tip contact, axle wrap, and geometry identity stay exact.
-  const cordGeometry = new THREE.CylinderGeometry(.012, .012, 1, 8)
+  const cordGeometry = new THREE.CylinderGeometry(.012, .012, 1, 16)
   const segments = Array.from({ length: CORD_SEGMENTS }, (_, i) => add(subject, `diabolo-cord-${i}`, cordGeometry, cordMat))
   const analyticalPoints = Array.from({ length: CORD_POINTS }, () => new THREE.Vector3())
   const simRefPoints = Array.from({ length: CORD_POINTS }, () => new THREE.Vector3())

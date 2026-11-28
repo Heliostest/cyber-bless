@@ -268,7 +268,7 @@ function makeTexture(
   return texture;
 }
 
-const SUN_DIR = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
+const SUN_DIR = new THREE.Vector3(-6.2, 10.2, 5.2).normalize();
 
 /**
  * Push an irregular hand-dressed polygonal stone block (N perimeter vertices, top plateau fan +
@@ -398,8 +398,8 @@ function pushOrganicPolygonStone(
 
     const sunDot = fx * SUN_DIR.x + fy * SUN_DIR.y + fz * SUN_DIR.z;
     const sunT = THREE.MathUtils.clamp((sunDot + 0.4) / 1.1, 0, 1);
-    const topFactor = THREE.MathUtils.lerp(0.86, 1.04, sunT);
-    const baseFactor = THREE.MathUtils.lerp(0.68, 0.80, sunT);
+    const topFactor = THREE.MathUtils.lerp(0.92, 1.04, sunT);
+    const baseFactor = THREE.MathUtils.lerp(0.82, 0.90, sunT);
 
     bevelTopIdx.push(pushVertex(b, pT[0], pT[1], pT[2], fx, fy, fz, topUvs[i]![0], topUvs[i]![1], scaleRgb(color, topFactor)));
     bevelBaseIdx.push(pushVertex(b, pB[0], pB[1], pB[2], fx, fy, fz, baseUvs[i]![0], baseUvs[i]![1], scaleRgb(color, baseFactor)));
@@ -513,8 +513,8 @@ function pushGardenCobble(
     const dz = bp[2] - cz;
     const len = Math.hypot(dx, dz) || 1;
     const sunDot = (dx / len) * SUN_DIR.x + (dz / len) * SUN_DIR.z;
-    sIdx.push(pushVertex(b, sp[0], sp[1], sp[2], (dx / len) * 0.42, 0.91, (dz / len) * 0.42, uv[0], uv[1], scaleRgb(color, 0.96 + sunDot * 0.08)));
-    bIdx.push(pushVertex(b, bp[0], bp[1], bp[2], (dx / len) * 0.82, 0.57, (dz / len) * 0.82, uv[0], uv[1], scaleRgb(color, 0.73 + sunDot * 0.06)));
+    sIdx.push(pushVertex(b, sp[0], sp[1], sp[2], (dx / len) * 0.42, 0.91, (dz / len) * 0.42, uv[0], uv[1], scaleRgb(color, 0.97 + sunDot * 0.06)));
+    bIdx.push(pushVertex(b, bp[0], bp[1], bp[2], (dx / len) * 0.82, 0.57, (dz / len) * 0.82, uv[0], uv[1], scaleRgb(color, 0.83 + sunDot * 0.05)));
   }
 
   for (let s = 0; s < segs; s++) {
@@ -693,12 +693,12 @@ function buildOuterMossGeometry(
   const indices: number[] = [];
 
   const mossDark = parseHex(
-    skin === 'japanese-karesansui' ? '#4f7637' : skin === 'warm-terracotta-arch' ? '#627c44' : '#537939',
+    skin === 'japanese-karesansui' ? '#72a862' : skin === 'warm-terracotta-arch' ? '#82ac6c' : '#76aa64',
   );
   const mossLight = parseHex(
-    skin === 'japanese-karesansui' ? '#82a74f' : skin === 'warm-terracotta-arch' ? '#92a65a' : '#84a652',
+    skin === 'japanese-karesansui' ? '#a4cf84' : skin === 'warm-terracotta-arch' ? '#b2d28c' : '#a6ce86',
   );
-  const pebbleTone = parseHex(skin === 'chinese-jiangnan' ? '#6e7579' : '#7b766d');
+  const pebbleTone = parseHex(skin === 'chinese-jiangnan' ? '#a6aeb6' : '#b4aea6');
 
   // 9 natural asymmetric cluster zones hugging concave bays and curb crevices around the courtyard rim.
   const clusterAngles = [0.18, 0.88, 1.54, 2.24, 2.94, 3.66, 4.38, 5.10, 5.78];
@@ -873,10 +873,10 @@ function buildJapaneseKaresansuiPad(): THREE.BufferGeometry {
   const rings = 34;
   const segs = 56;
 
-  const gravelTrough = parseHex('#9f998c');
-  const gravelMid = parseHex('#beb8aa');
-  const gravelCrest = parseHex('#d2ccc0');
-  const gravelRimShadow = parseHex('#8b867a');
+  const gravelTrough = parseHex('#c6c0b6');
+  const gravelMid = parseHex('#dcd6ca');
+  const gravelCrest = parseHex('#ede8de');
+  const gravelRimShadow = parseHex('#b5afa4');
 
   const sampleRakedField = (x: number, z: number, radialFrac: number): { y: number; wave01: number } => {
     const r = Math.hypot(x * 0.88, z * 1.12);
@@ -946,7 +946,7 @@ function buildJapaneseKaresansuiPad(): THREE.BufferGeometry {
     [1.50, -1.62, 0.23, 0.165, -0.24],
     [1.92, -1.78, 0.17, 0.125, 0.34],
   ];
-  const stepColor = parseHex('#96938b');
+  const stepColor = parseHex('#bab6ae');
   for (let i = 0; i < steppingStones.length; i++) {
     const [sx, sz, rx, rz, rot] = steppingStones[i]!;
     const ring = buildSteppingStoneRing(sx, sz, rx, rz, rot, 31.7 + i * 19.3, 14);
@@ -954,11 +954,11 @@ function buildJapaneseKaresansuiPad(): THREE.BufferGeometry {
   }
 
   const graniteCurbPalette: readonly RGB[] = [
-    '#a39f97',
-    '#9a9790',
-    '#aeaaa0',
-    '#939089',
-    '#a8a49b',
+    '#c4c0b8',
+    '#bcb8b2',
+    '#cecac2',
+    '#b6b2ac',
+    '#c8c4bc',
   ].map(parseHex);
   pushOrganicPerimeterCurbRing(
     b,
@@ -991,15 +991,15 @@ function buildChineseJiangnanPad(): THREE.BufferGeometry {
   const innerRz = 1.96;
   const edgeSeed = 203;
 
-  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#6d706c'), parseHex('#5f6c54'), edgeSeed);
+  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#9ba0a2'), parseHex('#8ea486'), edgeSeed);
 
   const bluestonePalette: readonly RGB[] = [
-    '#9da5a8',
-    '#939c9f',
-    '#a7adaa',
-    '#8c9598',
-    '#adb2ae',
-    '#97a0a2',
+    '#c0c8cc',
+    '#b6c0c4',
+    '#cad0ce',
+    '#b0babf',
+    '#d0d5d2',
+    '#bac4c8',
   ].map(parseHex);
 
   const rowDepth = 0.56;
@@ -1067,10 +1067,10 @@ function buildChineseJiangnanPad(): THREE.BufferGeometry {
   }
 
   const grayBrickPalette: readonly RGB[] = [
-    '#6b7176',
-    '#747b80',
-    '#62686d',
-    '#7c8286',
+    '#989fa6',
+    '#a2a9b0',
+    '#8f969e',
+    '#aab0b6',
   ].map(parseHex);
   pushOrganicPerimeterCurbRing(
     b,
@@ -1103,18 +1103,18 @@ function buildWarmTerracottaPad(): THREE.BufferGeometry {
   const innerRz = 1.98;
   const edgeSeed = 307;
 
-  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#9a8970'), parseHex('#847d5e'), edgeSeed);
+  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#c2b49e'), parseHex('#aeb08e'), edgeSeed);
 
   const terracottaPalette: readonly RGB[] = [
-    '#c47f58',
-    '#bc7650',
-    '#cb8962',
-    '#b5704c',
-    '#cf926b',
-    '#bf7b55',
+    '#dfa584',
+    '#d89c7c',
+    '#e6ae8e',
+    '#d29676',
+    '#eab696',
+    '#dca180',
   ].map(parseHex);
-  const cobaltInlay = parseHex('#3b6a94');
-  const ochreInlay = parseHex('#d6a44e');
+  const cobaltInlay = parseHex('#76a4ca');
+  const ochreInlay = parseHex('#eac278');
 
   const tileSize = 0.50;
   const seam = 0.032;
@@ -1190,11 +1190,11 @@ function buildWarmTerracottaPad(): THREE.BufferGeometry {
   }
 
   const limestoneCurbPalette: readonly RGB[] = [
-    '#d6c9b2',
-    '#ccbda5',
-    '#dcd0ba',
-    '#c4b49b',
-    '#d1c4ad',
+    '#e8dcc8',
+    '#e0d3be',
+    '#eee4d2',
+    '#d8cab4',
+    '#e4d8c4',
   ].map(parseHex);
   pushOrganicPerimeterCurbRing(
     b,
@@ -1227,14 +1227,14 @@ function buildNeutralGardenCourtyardPad(): THREE.BufferGeometry {
   const innerRz = 1.98;
   const edgeSeed = 409;
 
-  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#877d69'), parseHex('#747c58'), edgeSeed);
+  pushOrganicEllipticalBed(b, innerRx + 0.18, innerRz + 0.16, -0.007, parseHex('#b4aa98'), parseHex('#9fae88'), edgeSeed);
 
   const naturalStonePalette: readonly RGB[] = [
-    '#c7baa2',
-    '#c2b499',
-    '#bdb29d',
-    '#b8a990',
-    '#b4a894',
+    '#dfd4c0',
+    '#dbd0ba',
+    '#d7cdbc',
+    '#d2c6b0',
+    '#cec5b4',
   ].map(parseHex);
 
   const rowDepth = 0.62;
@@ -1292,10 +1292,10 @@ function buildNeutralGardenCourtyardPad(): THREE.BufferGeometry {
   }
 
   const fieldstoneCurbPalette: readonly RGB[] = [
-    '#aba393',
-    '#9f9889',
-    '#b5ad9c',
-    '#989284',
+    '#cac2b4',
+    '#c0b9ac',
+    '#d4ccb8',
+    '#b8b2a6',
   ].map(parseHex);
   pushOrganicPerimeterCurbRing(
     b,
@@ -1366,7 +1366,7 @@ function buildSpringRingPadGeometry(): {
   padGeometry.computeBoundingSphere();
 
   const curbBuilder = createBuilder();
-  const curbPalette: readonly RGB[] = ['#aba393', '#9d9788', '#b5ad9d', '#949082'].map(parseHex);
+  const curbPalette: readonly RGB[] = ['#cac2b4', '#beb8aa', '#d4ccb8', '#b6b0a4'].map(parseHex);
   pushOrganicPerimeterCurbRing(
     curbBuilder,
     rx - 0.14,
@@ -1442,7 +1442,7 @@ export function createGardenCourtyardPad({
     ownedTextures.push(springDetailTex);
 
     const padMaterial = new THREE.MeshStandardMaterial({
-      color: night ? 0x9c927d : 0xdccaa2,
+      color: night ? 0xbcb4cc : 0xeadcc0,
       vertexColors: true,
       roughness: 1,
       metalness: 0,
@@ -1474,7 +1474,7 @@ export function createGardenCourtyardPad({
     komorebiBorderMaterial.userData.komorebiPigment = true;
 
     standardBorderMaterial = new THREE.MeshStandardMaterial({
-      color: night ? 0x9d9c99 : 0xd8d0c2,
+      color: night ? 0xb6b0ca : 0xe8e0d4,
       map: borderStdMap,
       vertexColors: true,
       roughness: 0.96,
@@ -1519,14 +1519,14 @@ export function createGardenCourtyardPad({
 
     const nightTint =
       skin === 'japanese-karesansui'
-        ? 0xa0a6ad
+        ? 0xb8b6d0
         : skin === 'chinese-jiangnan'
-          ? 0x9aa4ae
+          ? 0xb2b6d2
           : skin === 'warm-terracotta-arch'
-            ? 0xa89b91
-            : 0xa29e98;
+            ? 0xc4b4cc
+            : 0xbab4cc;
     standardPadMaterial = new THREE.MeshStandardMaterial({
-      color: night ? nightTint : 0xd6cec0,
+      color: night ? nightTint : 0xe6dfd4,
       map: standardMap,
       vertexColors: true,
       roughness: 0.96,
@@ -1590,9 +1590,17 @@ export function createGardenCourtyardPad({
       mesh.material = useKomorebi ? komorebiPadMaterial : standardPadMaterial;
       if (!useKomorebi) {
         if (night) {
-          standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xaca8a0 : 0xa0a2a6);
+          const padNightTint =
+            skin === 'japanese-karesansui'
+              ? 0xb8b6d0
+              : skin === 'chinese-jiangnan'
+                ? 0xb2b6d2
+                : skin === 'warm-terracotta-arch'
+                  ? 0xc4b4cc
+                  : 0xbab4cc;
+          standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xb8b6c8 : padNightTint);
         } else {
-          standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xdfd3be : 0xd6cec0);
+          standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xede2cf : 0xe6dfd4);
         }
       }
     }

@@ -107,9 +107,9 @@ function appendGeometry(
       const t = THREE.MathUtils.clamp((vPos.y - aoMinY) / aoSpan, 0, 1);
       shade *= THREE.MathUtils.lerp(aoBottom, aoTop, t);
     }
-    // Slight ground-contact darkening right where masonry meets the earth.
+    // Gentle ground-contact softening where masonry meets the earth (never murky dark).
     const groundAO = THREE.MathUtils.smoothstep(vPos.y, 0.0, 0.24);
-    shade *= 0.87 + 0.13 * groundAO;
+    shade *= 0.93 + 0.07 * groundAO;
 
     const c = scaleRgb(color, shade);
     b.positions.push(vPos.x, vPos.y, vPos.z);
@@ -419,11 +419,11 @@ function addBambooClump(
   maxHeight: number,
   seed: number,
 ) {
-  const culmBase = parseHex('#547b3f');
-  const culmTop = parseHex('#789c4f');
-  const nodeColor = parseHex('#3e5a30');
-  const leafDark = parseHex('#4a7638');
-  const leafLight = parseHex('#7fa84f');
+  const culmBase = parseHex('#6fa163');
+  const culmTop = parseHex('#96c47c');
+  const nodeColor = parseHex('#5c8252');
+  const leafDark = parseHex('#6ea462');
+  const leafLight = parseHex('#9cc87e');
 
   for (let i = 0; i < stalkCount; i++) {
     const ox = (hash2(seed + i, 3) - 0.5) * 0.72;
@@ -520,24 +520,24 @@ function buildJapaneseKaresansuiCourtyard(
   compactWing: boolean,
 ) {
   const wallZ = -4.95;
-  const cedarDark = parseHex('#4c392b');
-  const cedarMid = parseHex('#634b38');
-  const cedarWarm = parseHex('#7c6047');
-  const shojiCream = parseHex('#ece3cf');
-  const plasterWarm = parseHex('#e4dccb');
-  const tileDark = parseHex('#4a5058');
-  const tileMid = parseHex('#5d646d');
-  const tileRib = parseHex('#6a727c');
-  const graniteBase = parseHex('#928e86');
-  const graniteLight = parseHex('#aba79e');
-  const bambooA = parseHex('#a29468');
-  const bambooB = parseHex('#93875e');
-  const bambooRail = parseHex('#877a54');
-  const ropeBlack = parseHex('#2e2a27');
-  const mossCap = parseHex('#698b44');
-  const lanternStone = parseHex('#a29e95');
-  const lanternRoof = parseHex('#8d8b82');
-  const lanternGlow = parseHex('#f5e5c0');
+  const cedarDark = parseHex('#8a6f5b');
+  const cedarMid = parseHex('#a5886f');
+  const cedarWarm = parseHex('#be9e80');
+  const shojiCream = parseHex('#f7f1e6');
+  const plasterWarm = parseHex('#f2ebe0');
+  const tileDark = parseHex('#7d8492');
+  const tileMid = parseHex('#9299a8');
+  const tileRib = parseHex('#a4abb8');
+  const graniteBase = parseHex('#b6b2ac');
+  const graniteLight = parseHex('#cac6be');
+  const bambooA = parseHex('#c4b68c');
+  const bambooB = parseHex('#b5a882');
+  const bambooRail = parseHex('#a89a76');
+  const ropeBlack = parseHex('#6b605c');
+  const mossCap = parseHex('#8abf72');
+  const lanternStone = parseHex('#c2beb6');
+  const lanternRoof = parseHex('#b0ada5');
+  const lanternGlow = parseHex('#fff0d6');
 
   const wingFrontZ = compactWing ? -3.95 : -2.55;
 
@@ -725,20 +725,20 @@ function buildChineseJiangnanCourtyard(
   compactWing: boolean,
 ) {
   const wallZ = -4.95;
-  const limeWall = parseHex('#ebe5da');
-  const limeReveal = parseHex('#dcd5c8');
-  const limeRidge = parseHex('#efeae0');
-  const plinthStone = parseHex('#787e82');
-  const grayBrick = parseHex('#697075');
-  const grayBrickLight = parseHex('#7f868a');
-  const tileDark = parseHex('#444b52');
-  const tileMid = parseHex('#586068');
-  const tileRib = parseHex('#677078');
-  const timberChestnut = parseHex('#5c382c');
-  const timberWarm = parseHex('#734838');
-  const taihuRock = parseHex('#adb0ac');
-  const mossGreen = parseHex('#5d8140');
-  const lanternGlow = parseHex('#f5e5bf');
+  const limeWall = parseHex('#f6f1e8');
+  const limeReveal = parseHex('#eae3d8');
+  const limeRidge = parseHex('#f9f5ee');
+  const plinthStone = parseHex('#a4aab2');
+  const grayBrick = parseHex('#969ea8');
+  const grayBrickLight = parseHex('#aeb5be');
+  const tileDark = parseHex('#747c8a');
+  const tileMid = parseHex('#8992a0');
+  const tileRib = parseHex('#9ba3b0');
+  const timberChestnut = parseHex('#9a6d5e');
+  const timberWarm = parseHex('#b2816e');
+  const taihuRock = parseHex('#c6c8c6');
+  const mossGreen = parseHex('#82b86e');
+  const lanternGlow = parseHex('#fff0d4');
 
   const wallThick = 0.28;
   const wingFrontZ = compactWing ? -3.95 : -2.55;
@@ -947,30 +947,30 @@ function buildWarmTerracottaArchCourtyard(
   compactWing: boolean,
 ) {
   const wallZ = -4.95;
-  const stuccoWarm = parseHex('#ead8c0');
-  const stuccoBlush = parseHex('#dfb08e');
-  const terracottaWall = parseHex('#d28962');
-  const ochreTrim = parseHex('#d99d50');
-  const limestone = parseHex('#d5c7ae');
-  const limestoneDark = parseHex('#b9aa90');
-  const tileClayA = parseHex('#b96240');
-  const tileClayB = parseHex('#ca7550');
-  const tileRidge = parseHex('#d7865e');
-  const cedarTimber = parseHex('#6a4834');
-  const azulejoBlue = parseHex('#3b6d96');
-  const azulejoCream = parseHex('#ece2ce');
-  const clayPot = parseHex('#c16a44');
-  const clayPotRim = parseHex('#cf7b54');
-  const soilDark = parseHex('#4a3829');
-  const leafDark = parseHex('#366832');
-  const leafBright = parseHex('#5c8d40');
-  const orangeA = parseHex('#eb8928');
-  const orangeB = parseHex('#f2a238');
-  const bougA = parseHex('#c83e69');
-  const bougB = parseHex('#dd5a83');
-  const bougDark = parseHex('#a63056');
-  const bronzeDark = parseHex('#3b322c');
-  const lanternGlow = parseHex('#fae2a8');
+  const stuccoWarm = parseHex('#f7eadc');
+  const stuccoBlush = parseHex('#f0ccb8');
+  const terracottaWall = parseHex('#e6ab8e');
+  const ochreTrim = parseHex('#eab87c');
+  const limestone = parseHex('#e8dcc8');
+  const limestoneDark = parseHex('#d4c6b0');
+  const tileClayA = parseHex('#d88c6e');
+  const tileClayB = parseHex('#e49e80');
+  const tileRidge = parseHex('#eeb092');
+  const cedarTimber = parseHex('#9c7862');
+  const azulejoBlue = parseHex('#72a2c8');
+  const azulejoCream = parseHex('#f6efe2');
+  const clayPot = parseHex('#dc9272');
+  const clayPotRim = parseHex('#e8a384');
+  const soilDark = parseHex('#826d5e');
+  const leafDark = parseHex('#6aa064');
+  const leafBright = parseHex('#8dc07a');
+  const orangeA = parseHex('#f6aa5c');
+  const orangeB = parseHex('#fabf72');
+  const bougA = parseHex('#e47ca0');
+  const bougB = parseHex('#f29cb8');
+  const bougDark = parseHex('#ca6488');
+  const bronzeDark = parseHex('#766664');
+  const lanternGlow = parseHex('#ffecd0');
 
   const wallThick = 0.32;
   const wingFrontZ = compactWing ? -3.95 : -2.55;
@@ -1401,7 +1401,7 @@ function createKomorebiArchSurface(map: THREE.DataTexture, name: string): THREE.
     baseCompile.call(surface, shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace(
       'vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment',
-      'vec3 outgoingLight=mix(vec3(.46,.45,.47),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+      'vec3 outgoingLight=mix(vec3(.78,.74,.80),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
     );
   };
   surface.customProgramCacheKey = () => 'komorebi-courtyard-arch-v1';
@@ -1444,9 +1444,9 @@ export function createRegionalCourtyard({
   );
 
   const nightWallTint =
-    skin === 'warm-terracotta-arch' ? 0xaba09a : skin === 'chinese-jiangnan' ? 0x9aa6b5 : 0x9fa8b2;
+    skin === 'warm-terracotta-arch' ? 0xc4b4cc : skin === 'chinese-jiangnan' ? 0xb4b6d2 : 0xbdb2cc;
   const standardStructureMat = new THREE.MeshStandardMaterial({
-    color: night ? nightWallTint : 0xdfd7ca,
+    color: night ? nightWallTint : 0xeee7de,
     map: standardMap,
     vertexColors: true,
     roughness: 0.92,
@@ -1455,7 +1455,7 @@ export function createRegionalCourtyard({
   standardStructureMat.name = `Regional courtyard structure (${skin}${night ? ', night' : ''})`;
   standardStructureMat.userData.komorebiPigment = true;
 
-  // Lantern firebox glow: soft warm cream washi/glass by day; subtle HDR warm glow at night for AgX + Bloom.
+  // Lantern firebox glow: soft warm cream washi/glass by day; creamy peach-pearl glow at night.
   const komorebiGlowMat = createKomorebiSurface();
   komorebiGlowMat.color.setRGB(1, 1, 1);
   komorebiGlowMat.vertexColors = true;
@@ -1465,11 +1465,11 @@ export function createRegionalCourtyard({
 
   const standardGlowMat = night
     ? new THREE.MeshBasicMaterial({
-        color: new THREE.Color(1.48, 0.98, 0.48),
+        color: new THREE.Color(1.38, 1.08, 0.88),
         toneMapped: false,
       })
     : new THREE.MeshStandardMaterial({
-        color: 0xf2e2be,
+        color: 0xf9edd4,
         vertexColors: true,
         roughness: 0.72,
         metalness: 0,
@@ -1512,7 +1512,7 @@ export function createRegionalCourtyard({
       structureMesh.material = standardStructureMat;
       glowMesh.material = standardGlowMat;
       standardStructureMat.color.setHex(
-        tone === 'tiny-delivery' ? 0xb4aba2 : nightWallTint,
+        tone === 'tiny-delivery' ? 0xbcb6c8 : nightWallTint,
       );
       return;
     }
@@ -1520,7 +1520,7 @@ export function createRegionalCourtyard({
     structureMesh.material = useKomorebi ? komorebiStructureMat : standardStructureMat;
     glowMesh.material = useKomorebi ? komorebiGlowMat : standardGlowMat;
     if (!useKomorebi) {
-      standardStructureMat.color.setHex(tone === 'tiny-delivery' ? 0xe6dccb : 0xdfd7ca);
+      standardStructureMat.color.setHex(tone === 'tiny-delivery' ? 0xf0e7d9 : 0xeee7de);
     }
   }
 

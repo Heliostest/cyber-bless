@@ -9,6 +9,8 @@ export interface SunbeamVeilOptions {
   readonly surfaceY: number;
   readonly night: boolean;
   readonly coastal?: boolean;
+  /** Opt-in flag; disabled by default in the high-key cel/macaron look (saves 1 draw call). */
+  readonly enabled?: boolean;
 }
 
 export interface SunbeamVeilHandle {
@@ -20,19 +22,22 @@ export interface SunbeamVeilHandle {
   dispose(): void;
 }
 
-/** Golden-hour sun travel direction (from upper-left (-7.8, 7.6, 5.4) toward lower-right-back). */
-const BEAM_TRAVEL_DIR = new THREE.Vector3(7.8, -7.6, -5.4).normalize();
+/** Sun travel direction aligned with Komorebi daylight sun offset (-6.2, 10.2, 5.2). */
+const BEAM_TRAVEL_DIR = new THREE.Vector3(6.2, -10.2, -5.2).normalize();
 
 /**
- * Only mount sunbeam whisper shafts on daylight veranda, garden, and courtyard stages.
- * Skip night, coastal, river, table (keeps paper folding crisp), and open-sky wind scenes.
+ * Disabled by default in the high-key pastel cel stage so volumetric shafts do not haze pastel surfaces.
+ * When explicitly opted in (`enabled: true`), mounts only on daylight veranda, garden, and courtyard stages
+ * while skipping night, coastal, river, table (keeps paper folding crisp), and open-sky wind scenes.
  */
 export function shouldMountSunbeamVeil({
   id,
   kind,
   night,
   coastal = false,
-}: Pick<SunbeamVeilOptions, 'id' | 'kind' | 'night' | 'coastal'>): boolean {
+  enabled = false,
+}: Pick<SunbeamVeilOptions, 'id' | 'kind' | 'night' | 'coastal' | 'enabled'>): boolean {
+  if (enabled !== true) return false;
   if (night || coastal) return false;
   if (kind !== 'veranda' && kind !== 'garden' && kind !== 'courtyard') return false;
   if (isOpenSkyWindScene(id)) return false;

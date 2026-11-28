@@ -5,29 +5,38 @@ import { createToonSurfaces } from './toon-surfaces';
 import { createSunbeamVeil, shouldMountSunbeamVeil } from './sunbeam-veil';
 
 describe('volumetric sunbeam whisper veil', () => {
-  it('mounts on daylight veranda, garden, and courtyard stages while skipping night, table, coastal, river, and open-sky wind scenes', () => {
-    expect(shouldMountSunbeamVeil({ id: 'woodfish', kind: 'veranda', night: false })).toBe(true);
-    expect(shouldMountSunbeamVeil({ id: 'venetian-glass-bead', kind: 'veranda', night: false })).toBe(true);
-    expect(shouldMountSunbeamVeil({ id: 'blang-tea', kind: 'garden', night: false })).toBe(true);
-    expect(shouldMountSunbeamVeil({ id: 'tanzaku-tanabata', kind: 'garden', night: false })).toBe(true);
-    expect(shouldMountSunbeamVeil({ id: 'chinese-longevity-lock', kind: 'courtyard', night: false })).toBe(true);
+  it('stays disabled by default and mounts only when explicitly enabled on eligible daylight veranda, garden, and courtyard stages', () => {
+    // Default off (saves 1 draw call and avoids hazing high-key pastel stages).
+    expect(shouldMountSunbeamVeil({ id: 'woodfish', kind: 'veranda', night: false })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'blang-tea', kind: 'garden', night: false })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'chinese-longevity-lock', kind: 'courtyard', night: false })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'woodfish', kind: 'veranda', night: false, enabled: false })).toBe(false);
+    expect(createSunbeamVeil({ id: 'woodfish', kind: 'veranda', surfaceY: -0.945, night: false })).toBeNull();
+    expect(createSunbeamVeil({ id: 'blang-tea', kind: 'garden', surfaceY: -0.04, night: false })).toBeNull();
 
-    // Strictly skipped stages.
-    expect(shouldMountSunbeamVeil({ id: 'crane', kind: 'table', night: false })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'diya-oil-lamp', kind: 'courtyard', night: true })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'floating-lantern-loy-krathong', kind: 'river', night: true })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'slavic-wreath', kind: 'river', night: false })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'udo-undama', kind: 'river', night: false, coastal: true })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'weifang-paper-kite', kind: 'garden', night: false })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'paper-pinwheel', kind: 'garden', night: false })).toBe(false);
-    expect(shouldMountSunbeamVeil({ id: 'japanese-koinobori', kind: 'garden', night: false })).toBe(false);
+    // Opt-in (`enabled: true`) preserves original stage eligibility filtering.
+    expect(shouldMountSunbeamVeil({ id: 'woodfish', kind: 'veranda', night: false, enabled: true })).toBe(true);
+    expect(shouldMountSunbeamVeil({ id: 'venetian-glass-bead', kind: 'veranda', night: false, enabled: true })).toBe(true);
+    expect(shouldMountSunbeamVeil({ id: 'blang-tea', kind: 'garden', night: false, enabled: true })).toBe(true);
+    expect(shouldMountSunbeamVeil({ id: 'tanzaku-tanabata', kind: 'garden', night: false, enabled: true })).toBe(true);
+    expect(shouldMountSunbeamVeil({ id: 'chinese-longevity-lock', kind: 'courtyard', night: false, enabled: true })).toBe(true);
 
-    expect(createSunbeamVeil({ id: 'crane', kind: 'table', surfaceY: -0.665, night: false })).toBeNull();
-    expect(createSunbeamVeil({ id: 'diya-oil-lamp', kind: 'courtyard', surfaceY: -0.0225, night: true })).toBeNull();
+    // Strictly skipped stages even when enabled: true.
+    expect(shouldMountSunbeamVeil({ id: 'crane', kind: 'table', night: false, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'diya-oil-lamp', kind: 'courtyard', night: true, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'floating-lantern-loy-krathong', kind: 'river', night: true, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'slavic-wreath', kind: 'river', night: false, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'udo-undama', kind: 'river', night: false, coastal: true, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'weifang-paper-kite', kind: 'garden', night: false, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'paper-pinwheel', kind: 'garden', night: false, enabled: true })).toBe(false);
+    expect(shouldMountSunbeamVeil({ id: 'japanese-koinobori', kind: 'garden', night: false, enabled: true })).toBe(false);
+
+    expect(createSunbeamVeil({ id: 'crane', kind: 'table', surfaceY: -0.665, night: false, enabled: true })).toBeNull();
+    expect(createSunbeamVeil({ id: 'diya-oil-lamp', kind: 'courtyard', surfaceY: -0.0225, night: true, enabled: true })).toBeNull();
   });
 
-  it('builds a single merged 1-draw-call ShaderMaterial mesh with soft edge fades, zero raycast/shadows, motion freeze, and clean idempotent disposal', () => {
-    const veil = createSunbeamVeil({ id: 'woodfish', kind: 'veranda', surfaceY: -0.945, night: false })!;
+  it('builds a single merged 1-draw-call ShaderMaterial mesh when opted in, with soft edge fades, zero raycast/shadows, motion freeze, and clean idempotent disposal', () => {
+    const veil = createSunbeamVeil({ id: 'woodfish', kind: 'veranda', surfaceY: -0.945, night: false, enabled: true })!;
     expect(veil).not.toBeNull();
 
     const { mesh, geometry, material } = veil;

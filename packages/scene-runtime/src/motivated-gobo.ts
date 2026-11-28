@@ -22,11 +22,11 @@ export function isOpenSkyWindScene(id: string): boolean {
 export interface MotivatedGoboSpec {
   readonly mode: MotivatedGoboMode;
   readonly modeIndex: 1 | 2 | 3 | 4;
-  /** A-tier Poetic Chiaroscuro darkening depth (0.32..0.42 in veranda/courtyard/garden, 0.28..0.36 at night). */
+  /** Soft high-key pastel shade depth (0.11..0.14 in veranda/courtyard/garden, 0.08..0.12 open-sky/table, 0.14..0.18 at night). */
   readonly shadeDepth: number;
-  /** Luminance-normalized chromatic shade tint in display space (breathable jade/tea/indigo, never murky black). */
+  /** Luminance-normalized chromatic pastel shade tint in display space (milky blue/lilac/almond, never murky dark). */
   readonly shadeTint: readonly [number, number, number];
-  /** Gentle sunlit focal wash in display space (kept near 1.0 so paper surfaces stay well below Bloom). */
+  /** Gentle sunlit focal wash in display space (<= 1.005 daylight, <= 1.0 table/night so paper stays strictly below Bloom). */
   readonly sunTint: readonly [number, number, number];
   /** World-XZ focal center and inverse half-extents: [cx, cz, 1/rx, 1/rz]. */
   readonly stageRect: readonly [number, number, number, number];
@@ -59,12 +59,12 @@ function normalizeChromaticTint(r: number, g: number, b: number): readonly [numb
 }
 
 /**
- * Resolve A-tier Poetic Chiaroscuro gobo parameters from scene kind, regional courtyard skin, and day/night stage.
- * - Veranda / Courtyard: diagonal architectural eave slash + soft lattice window dapple (34%-40% shade).
- * - Table (`crane`): gentle wide open center so paper folding stays crisp and strictly below Bloom.
- * - Garden: tranquil cool sky-jade canopy shade (34%-39%) + gently breathing warm leaf-gap pools.
- * - Open-sky wind / river / coastal daylight: broad sky-lit focal center with crisp subtle peripheral framing.
- * - Night: velvety indigo outer moonlight falloff (28%-36%) framing the central stage.
+ * Resolve high-key macaron pastel gobo parameters from scene kind, regional courtyard skin, and day/night stage.
+ * - Veranda / Courtyard: gentle translucent architectural eave wash + soft lattice hint (11%-14% pastel shade).
+ * - Table (`crane`): ultra-gentle framing (10%) with sunTint <= 1.0 so paper folding stays crisp and strictly below Bloom.
+ * - Garden: airy milk-salt sky-blue / soft lilac canopy veil (12%-14%) + softly breathing Komorebi leaf-gap pools.
+ * - Open-sky wind / river / coastal daylight: broad sky-lit focal center with subtle peripheral framing (8%-12%).
+ * - Night: dreamy lilac-powder-blue illustration-night framing (14%-18%) keeping the central stage neutral [1, 1, 1].
  */
 export function resolveMotivatedGoboSpec({
   id,
@@ -83,8 +83,8 @@ export function resolveMotivatedGoboSpec({
     return {
       mode: 'night-moon',
       modeIndex: 4,
-      shadeDepth: 0.33,
-      shadeTint: normalizeChromaticTint(0.76, 0.89, 1.16),
+      shadeDepth: 0.16,
+      shadeTint: normalizeChromaticTint(0.95, 0.94, 1.09),
       sunTint: [1.0, 1.0, 1.0],
       stageRect: [0.0, 0.05, 1 / 1.55, 1 / 1.35],
       pattern: [0.0, 0.0, 1.0, 0.0],
@@ -95,9 +95,9 @@ export function resolveMotivatedGoboSpec({
     return {
       mode: 'open-sky',
       modeIndex: 3,
-      shadeDepth: 0.18,
-      shadeTint: normalizeChromaticTint(0.88, 0.96, 1.04),
-      sunTint: [1.006, 1.0, 0.978],
+      shadeDepth: 0.09,
+      shadeTint: normalizeChromaticTint(0.95, 0.99, 1.05),
+      sunTint: [1.004, 1.0, 0.992],
       stageRect: [0.0, 0.0, 1 / 2.1, 1 / 1.8],
       pattern: [0.0, 0.0, 1.0, 0.0],
     };
@@ -107,9 +107,9 @@ export function resolveMotivatedGoboSpec({
     return {
       mode: 'open-sky',
       modeIndex: 3,
-      shadeDepth: 0.26,
-      shadeTint: normalizeChromaticTint(0.88, 0.95, 1.03),
-      sunTint: [1.01, 1.0, 0.97],
+      shadeDepth: 0.10,
+      shadeTint: normalizeChromaticTint(0.95, 0.98, 1.05),
+      sunTint: [1.004, 1.0, 0.990],
       stageRect: [0.0, 0.05, 1 / 1.85, 1 / 1.55],
       pattern: [0.0, 0.0, 1.0, 0.0],
     };
@@ -119,12 +119,12 @@ export function resolveMotivatedGoboSpec({
     return {
       mode: 'eave',
       modeIndex: 1,
-      shadeDepth: 0.28,
-      shadeTint: normalizeChromaticTint(0.95, 0.91, 0.88),
+      shadeDepth: 0.10,
+      shadeTint: normalizeChromaticTint(0.99, 0.97, 1.01),
       // Never lift paper folding tabletop above 1.0.
-      sunTint: [1.0, 0.996, 0.978],
+      sunTint: [1.0, 0.998, 0.992],
       stageRect: [0.0, 0.28, 1 / 1.65, 1 / 1.25],
-      pattern: [-1.05, 0.14, 1.0, 0.0],
+      pattern: [-1.05, 0.08, 1.0, 0.0],
     };
   }
 
@@ -132,34 +132,34 @@ export function resolveMotivatedGoboSpec({
     const isEastAsianSkin = skin === 'chinese-jiangnan' || skin === 'japanese-karesansui';
     const isWarmTerracotta = skin === 'warm-terracotta-arch';
     const shadeTint = isEastAsianSkin
-      ? normalizeChromaticTint(0.84, 0.94, 1.03)
+      ? normalizeChromaticTint(0.94, 0.97, 1.06)
       : isWarmTerracotta
-        ? normalizeChromaticTint(0.96, 0.89, 0.85)
+        ? normalizeChromaticTint(1.01, 0.97, 1.00)
         : kind === 'veranda'
-          ? normalizeChromaticTint(0.94, 0.90, 0.88)
-          : normalizeChromaticTint(0.89, 0.93, 0.98);
-    const shadeDepth = isEastAsianSkin ? 0.39 : isWarmTerracotta ? 0.38 : kind === 'veranda' ? 0.37 : 0.36;
-    const latticeAmount = skin !== 'none' ? 0.24 : 0.16;
+          ? normalizeChromaticTint(0.99, 0.97, 1.03)
+          : normalizeChromaticTint(0.95, 0.97, 1.05);
+    const shadeDepth = isEastAsianSkin ? 0.13 : isWarmTerracotta ? 0.13 : kind === 'veranda' ? 0.12 : 0.11;
+    const latticeAmount = skin !== 'none' ? 0.14 : 0.10;
     return {
       mode: 'eave',
       modeIndex: 1,
       shadeDepth,
       shadeTint,
-      sunTint: [1.01, 0.998, 0.962],
+      sunTint: [1.004, 1.0, 0.988],
       stageRect: [0.0, 0.15, 1 / 1.42, 1 / 1.05],
       pattern: [-0.72, latticeAmount, 1.0, 0.0],
     };
   }
 
-  // Garden / bamboo forest Komorebi canopy shade + breathing leaf-gap pools.
+  // Garden / bamboo forest airy pastel Komorebi canopy veil + gently breathing leaf-gap pools.
   return {
     mode: 'canopy',
     modeIndex: 2,
-    shadeDepth: 0.37,
-    shadeTint: normalizeChromaticTint(0.80, 0.95, 1.04),
-    sunTint: [1.01, 0.998, 0.958],
+    shadeDepth: 0.13,
+    shadeTint: normalizeChromaticTint(0.92, 0.98, 1.07),
+    sunTint: [1.004, 1.0, 0.988],
     stageRect: [0.0, 0.08, 1 / 1.55, 1 / 1.18],
-    pattern: [0.0, 0.0, 0.95, 0.34],
+    pattern: [0.0, 0.0, 0.95, 0.42],
   };
 }
 
@@ -292,7 +292,7 @@ vec3 wbrEvalMotivatedGobo(vec2 worldXZ) {
   vec3 target = mix(shadeColor, uGoboSunTint, lit);
   if (uGoboMode < 2.5) {
     float penumbra = 4.0 * lit * (1.0 - lit);
-    target += vec3(0.024, 0.011, -0.007) * penumbra;
+    target += vec3(0.006, 0.003, 0.0) * penumbra;
   }
   return mix(vec3(1.0), target, uGoboStrength);
 }
@@ -405,9 +405,8 @@ export function evaluateMotivatedGobo(
 
   if (spec.modeIndex <= 2) {
     const penumbra = 4 * lit * (1 - lit);
-    tR += 0.024 * penumbra;
-    tG += 0.011 * penumbra;
-    tB -= 0.007 * penumbra;
+    tR += 0.006 * penumbra;
+    tG += 0.003 * penumbra;
   }
 
   return [

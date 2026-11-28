@@ -98,12 +98,12 @@ export function createKomorebiMeadow({
     `);
     // Preserve the source's upward, soft normals on both sides of each ribbon.
     shader.fragmentShader = 'varying float kmTipCalm;\n' + shader.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', 'normal *= 1.0;'))
-      .replace('vec3 outgoingLight=clamp(', 'kmPigment*=1.0-.2*kmTipCalm;\nvec3 outgoingLight=clamp(');
+      .replace('vec3 outgoingLight=clamp(', 'kmPigment*=1.0-.10*kmTipCalm;\nvec3 outgoingLight=clamp(');
   };
   material.customProgramCacheKey = () => 'komorebi-meadow-v2';
   const batches: { mesh: THREE.InstancedMesh; points: [number, number][] }[] = [];
   for (let variant = 0; variant < 3; variant++) {
-    const data = createMeadowGrass(variant, '#74a951', 'meadow'), geometry = new THREE.BufferGeometry(), colors: number[] = [];
+    const data = createMeadowGrass(variant, '#8ec978', 'meadow'), geometry = new THREE.BufferGeometry(), colors: number[] = [];
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
     for (let i = 0; i < data.colors.length; i += 4) {
       colors.push(...data.colors.slice(i, i + 3));
@@ -160,7 +160,7 @@ export function createKomorebiMeadow({
       const x=(col/(size-1)-.5)*100,z=(.5-row/(size-1))*100-12;
       const value=meadowSurfaceTint(x,z,seed);
       if (delivery) color.set(0x83bf3b).multiplyScalar(.78+value*.27);
-      else color.setRGB(0x63/255*(.82+value*.35),0x97/255*(.7+value*.22),0x4d/255*(.6+value*.16));
+      else color.setRGB(0x78/255*(.88+value*.22),0xa4/255*(.80+value*.18),0x6b/255*(.78+value*.18));
       const rgb=color.getRGB({r:0,g:0,b:0},THREE.SRGBColorSpace), at=(row*size+col)*4;
       bytes.set([rgb.r*255,rgb.g*255,rgb.b*255,255],at);
     }
@@ -170,7 +170,7 @@ export function createKomorebiMeadow({
         const tint=meadowInstanceTint(x,z,seed);
         color.setRGB(tint[0],tint[1],tint[2]);
         if (delivery) color.multiply(new THREE.Color(1.07,1.02,.8));
-        else color.multiply(new THREE.Color(.86,.89,.95));
+        else color.multiply(new THREE.Color(.96,1.00,.92));
         mesh.setColorAt(i,color);
       });
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

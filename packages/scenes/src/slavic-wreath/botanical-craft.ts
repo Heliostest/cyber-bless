@@ -128,7 +128,7 @@ export function createGrassyStrandGeometry(
   curve: THREE.Curve<THREE.Vector3>,
   tubularSegments = 180,
   radius = 0.016,
-  radialSegments = 8,
+  radialSegments = 12,
 ): THREE.TubeGeometry {
   const geo = new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, true)
   const pos = geo.getAttribute('position')
@@ -326,7 +326,7 @@ export function createCalyxCupGeometry(topR: number, botR: number, height: numbe
     new THREE.Vector2(topR, height * 0.92),
     new THREE.Vector2(topR * 0.72, height),
     new THREE.Vector2(0, height * 0.92),
-  ], 12)
+  ], 18)
   geo.computeVertexNormals()
   return geo
 }
@@ -359,10 +359,10 @@ type WreathPalette = {
 
 const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
   stem: {
-    baseHex: 0x6f9f4a,
-    lowHex: 0x4b7433,
-    midHex: 0x709f4a,
-    highHex: 0x9ec465,
+    baseHex: 0x7aad55,
+    lowHex: 0x5a8542,
+    midHex: 0x7bad55,
+    highHex: 0xacd074,
     scatterTint: [1.06, 1.15, 0.68],
     bounceTint: [0.98, 1.05, 0.80],
     wrapAmount: 0.40,
@@ -373,10 +373,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.14,
   },
   reed: {
-    baseHex: 0x7ea156,
-    lowHex: 0x486936,
-    midHex: 0x769b4e,
-    highHex: 0xa4bf66,
+    baseHex: 0x89ae62,
+    lowHex: 0x587c45,
+    midHex: 0x82a85a,
+    highHex: 0xb2cc76,
     scatterTint: [1.06, 1.14, 0.68],
     bounceTint: [0.98, 1.04, 0.82],
     wrapAmount: 0.38,
@@ -387,10 +387,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.14,
   },
   leaf: {
-    baseHex: 0x75ad50,
-    lowHex: 0x4b7b37,
-    midHex: 0x74ac50,
-    highHex: 0xb1cf71,
+    baseHex: 0x82ba5c,
+    lowHex: 0x5a8c45,
+    midHex: 0x81b95c,
+    highHex: 0xbdd97f,
     scatterTint: [1.14, 1.24, 0.56],
     bounceTint: [0.98, 1.07, 0.78],
     wrapAmount: 0.44,
@@ -401,10 +401,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.20,
   },
   'daisy-petal': {
-    baseHex: 0xfaf4e6,
-    lowHex: 0xf0dc96,
-    midHex: 0xfbf5e8,
-    highHex: 0xfffbf2,
+    baseHex: 0xfcf6ea,
+    lowHex: 0xf4e2a4,
+    midHex: 0xfdf8ec,
+    highHex: 0xfffcf5,
     scatterTint: [1.08, 1.00, 0.85],
     bounceTint: [1.06, 1.00, 0.88],
     wrapAmount: 0.56,
@@ -415,10 +415,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.15,
   },
   'daisy-center': {
-    baseHex: 0xf0be4a,
-    lowHex: 0xc98225,
-    midHex: 0xf0bd48,
-    highHex: 0xfbde74,
+    baseHex: 0xf5c85b,
+    lowHex: 0xd49236,
+    midHex: 0xf5c758,
+    highHex: 0xfde484,
     scatterTint: [1.12, 0.96, 0.72],
     bounceTint: [1.08, 0.96, 0.78],
     wrapAmount: 0.46,
@@ -429,10 +429,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.12,
   },
   'poppy-petal': {
-    baseHex: 0xd94836,
-    lowHex: 0x3b181d,
-    midHex: 0xd94633,
-    highHex: 0xf27153,
+    baseHex: 0xe45a48,
+    lowHex: 0x6e363c,
+    midHex: 0xe45846,
+    highHex: 0xf78468,
     scatterTint: [1.22, 0.76, 0.62],
     bounceTint: [1.12, 0.82, 0.74],
     wrapAmount: 0.52,
@@ -443,10 +443,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.20,
   },
   'poppy-pod': {
-    baseHex: 0x6f8449,
-    lowHex: 0x4b5f35,
-    midHex: 0x73884c,
-    highHex: 0x2d2022,
+    baseHex: 0x7e9458,
+    lowHex: 0x5c7144,
+    midHex: 0x82985c,
+    highHex: 0x5c494d,
     scatterTint: [1.04, 1.08, 0.82],
     bounceTint: [1.00, 1.02, 0.88],
     wrapAmount: 0.36,
@@ -457,10 +457,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.10,
   },
   'cornflower-petal': {
-    baseHex: 0x6386df,
-    lowHex: 0x3b4aa6,
-    midHex: 0x6286df,
-    highHex: 0xa1bdf6,
+    baseHex: 0x7496e8,
+    lowHex: 0x4f60be,
+    midHex: 0x7396e8,
+    highHex: 0xb0c9fa,
     scatterTint: [0.92, 0.98, 1.18],
     bounceTint: [0.94, 0.98, 1.12],
     wrapAmount: 0.52,
@@ -471,10 +471,10 @@ const WREATH_PALETTES: Record<WreathShaderKind, WreathPalette> = {
     ritualStrength: 0.16,
   },
   calyx: {
-    baseHex: 0x5c8444,
-    lowHex: 0x416430,
-    midHex: 0x5f8845,
-    highHex: 0x87ad5d,
+    baseHex: 0x6b9452,
+    lowHex: 0x50763e,
+    midHex: 0x6e9854,
+    highHex: 0x96bc6c,
     scatterTint: [1.06, 1.14, 0.72],
     bounceTint: [0.98, 1.04, 0.82],
     wrapAmount: 0.38,

@@ -34,7 +34,7 @@ export function createGreekNewYearPomegranate(ctx: SceneContext): SceneInstance 
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'greek-new-year-pomegranate', label: '破榴迎新' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, { sky: 0xeaf4ed, ground: 0xa39c74, key: 0xffedca, rim: 0xd6f3ff, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createPomegranateModel(); scene.add(model.root)
   const placementSteps = new Set([0,1])

@@ -384,7 +384,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   })
   styleRenderer.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, {
-    sky: 0xfff5e3, ground: 0xd7c8ad, key: 0xffe1b9, rim: 0xffe5e4,
+    sky: 0xfff7e8, ground: 0xdfd1b8, key: 0xffe4c2, rim: 0xffe8e7,
     keyIntensity: 1.1, keyPosition: [-2.5, 4.2, 3],
   })
   const world = new THREE.Group()
@@ -398,22 +398,22 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   const cream = createMalaiBudMaterial('jasmine')
   const rose = createMalaiBudMaterial('rose')
   const thread = new THREE.MeshStandardMaterial({
-    color: 0xd7c897,
+    color: 0xe0d2a4,
     roughness: 0.92,
     map: cordTex.map,
     bumpMap: cordTex.bump,
     bumpScale: 0.0024,
   })
   const threadWrap = new THREE.MeshStandardMaterial({
-    color: 0xc2ad75,
+    color: 0xd2be8a,
     roughness: 0.90,
     map: cordTex.map,
     bumpMap: cordTex.bump,
     bumpScale: 0.0028,
   })
-  const paleGold = new THREE.MeshStandardMaterial({ color: 0xe5c885, roughness: 0.9 })
-  const pedestalMat = new THREE.MeshStandardMaterial({ color: 0xf5dfbf, roughness: 0.93, vertexColors: true })
-  const trayMat = new THREE.MeshStandardMaterial({ color: 0xbd956d, roughness: 0.96, vertexColors: true })
+  const paleGold = new THREE.MeshStandardMaterial({ color: 0xeed496, roughness: 0.88 })
+  const pedestalMat = new THREE.MeshStandardMaterial({ color: 0xf8e5c8, roughness: 0.92, vertexColors: true })
+  const trayMat = new THREE.MeshStandardMaterial({ color: 0xd0a880, roughness: 0.94, vertexColors: true })
   /** Subtle deterministic matte tonal shading on turned display surfaces without implying an unverified substrate. */
   const applyTurnedMatteTone = (geom: THREE.BufferGeometry, minY: number, maxY: number, contrast = 0.055) => {
     const pos = geom.getAttribute('position')
@@ -522,7 +522,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
 
   const nextSegment = new THREE.Group()
   nextSegment.name = 'next-segment'
-  const guide = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.008, 6, 24), paleGold)
+  const guide = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.008, 12, 32), paleGold)
   guide.userData.toonSurface = { outline: false }
   nextSegment.add(guide)
   garland.add(nextSegment)
@@ -734,7 +734,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   ]
   const top = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(topProfile, 56), 0.160, 0.230, 0.045), pedestalMat)
   top.name = 'pedestal-top'
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.612, 0.011, 8, 56), paleGold)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.612, 0.011, 14, 64), paleGold)
   rim.rotation.x = Math.PI / 2
   rim.position.y = 0.228
   // Raised cradle mounted on the pedestal top physically supports the garland at rest, clear of both tassels.
@@ -749,7 +749,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.046, 0.272),
     new THREE.Vector2(0, 0.272),
   ]
-  const standBase = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(standBaseProfile, 28), 0.228, 0.272, 0.05), pedestalMat)
+  const standBase = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(standBaseProfile, 40), 0.228, 0.272, 0.05), pedestalMat)
   standBase.position.set(0, 0, 0.088)
   const standStemProfile = [
     new THREE.Vector2(0, 0.268),
@@ -761,16 +761,16 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.032, 0.630),
     new THREE.Vector2(0, 0.630),
   ]
-  const standStem = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(standStemProfile, 24), 0.268, 0.630, 0.055), pedestalMat)
+  const standStem = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(standStemProfile, 36), 0.268, 0.630, 0.055), pedestalMat)
   standStem.position.set(0, 0, 0.088)
-  const standCollar = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.007, 8, 24), paleGold)
+  const standCollar = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.007, 14, 32), paleGold)
   standCollar.rotation.x = Math.PI / 2
   standCollar.position.set(0, 0.622, 0.088)
-  const standCradle = new THREE.Mesh(applyTurnedMatteTone(new THREE.TorusGeometry(0.11, 0.015, 12, 32, Math.PI), -0.125, 0.125, 0.04), pedestalMat)
+  const standCradle = new THREE.Mesh(applyTurnedMatteTone(new THREE.TorusGeometry(0.11, 0.015, 16, 40, Math.PI), -0.125, 0.125, 0.04), pedestalMat)
   standCradle.rotation.z = Math.PI
   standCradle.position.set(0, 0.735, 0.092)
   const cradleTips = [-1, 1].map((side) => {
-    const tip = new THREE.Mesh(applyTurnedMatteTone(new THREE.SphereGeometry(0.015, 10, 8), -0.015, 0.015, 0.03), pedestalMat)
+    const tip = new THREE.Mesh(applyTurnedMatteTone(new THREE.SphereGeometry(0.015, 16, 12), -0.015, 0.015, 0.03), pedestalMat)
     tip.position.set(side * 0.11, 0.735, 0.092)
     return tip
   })
@@ -789,7 +789,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.440, 0.2925),
     new THREE.Vector2(0, 0.2925),
   ]
-  const trayBase = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(trayBaseProfile, 40), 0.246, 0.305, 0.055), trayMat)
+  const trayBase = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(trayBaseProfile, 56), 0.246, 0.305, 0.055), trayMat)
   trayBase.scale.set(1.25, 1, 0.4)
   trayBase.position.set(0, 0, 0.68)
   const trayStandProfile = [
@@ -803,7 +803,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.285, 0.252),
     new THREE.Vector2(0, 0.252),
   ]
-  const trayStand = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(trayStandProfile, 36), baseY, 0.252, 0.07), trayMat)
+  const trayStand = new THREE.Mesh(applyTurnedMatteTone(new THREE.LatheGeometry(trayStandProfile, 48), baseY, 0.252, 0.07), trayMat)
   trayStand.scale.set(1.2, 1, 0.43)
   trayStand.position.set(0, 0, 0.68)
   tray.add(trayBase, trayStand)

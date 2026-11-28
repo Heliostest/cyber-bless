@@ -7,11 +7,18 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const lerp=(a:THREE.Vector3,b:THREE.Vector3,t:number)=>a.clone().lerp(b,t)
 function chalkGeometry(){
- const lathe=new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.014,.015),new THREE.Vector2(.04,.06),new THREE.Vector2(.043,.28),new THREE.Vector2(.037,.35),new THREE.Vector2(0,.35)],16)
- const p=lathe.attributes.position!,ix=lathe.index!,vertices:number[]=[]
- // A lathe pole creates one collapsed triangle per sector. Keep only real faces.
- for(let i=0;i<ix.count;i+=3){const v=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(p,ix.getX(i+j)));if(v[1]!.clone().sub(v[0]!).cross(v[2]!.clone().sub(v[0]!)).lengthSq()>1e-16)for(const point of v)vertices.push(...point.toArray())}
- lathe.dispose();const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();return geometry
+ const lathe=new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.014,.015),new THREE.Vector2(.04,.06),new THREE.Vector2(.043,.28),new THREE.Vector2(.037,.35),new THREE.Vector2(0,.35)],28)
+ lathe.computeVertexNormals()
+ const p=lathe.attributes.position!,n=lathe.attributes.normal!,ix=lathe.index!,vertices:number[]=[],normals:number[]=[]
+ // A lathe pole creates one collapsed triangle per sector. Keep only real faces while preserving smooth normals.
+ for(let i=0;i<ix.count;i+=3){
+  const ids=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)]
+  const v=ids.map(id=>new THREE.Vector3().fromBufferAttribute(p,id))
+  if(v[1]!.clone().sub(v[0]!).cross(v[2]!.clone().sub(v[0]!)).lengthSq()>1e-16){
+   for(let j=0;j<3;j++){vertices.push(...v[j]!.toArray());normals.push(n.getX(ids[j]!),n.getY(ids[j]!),n.getZ(ids[j]!))}
+  }
+ }
+ lathe.dispose();const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return geometry
 }
 
 /** Original doorway; the year is an explicitly documented 2026 example, not a clock. */
@@ -19,8 +26,8 @@ export function createSternsingerModel(){
  const root=new THREE.Group();root.name='sternsinger-subject'
  const make=(name:string,g:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const material=(color:number,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness})
- const stone=material(0xc7ba9d),plaster=material(0xf3d9aa),woodY=material(0x366c79,.85),darkX=material(0x234955,.92),darkY=material(0x234955,.92),edgeX=material(0x60959a,.83),edgeY=material(0x60959a,.83),chalkMaterial=material(0xfff9df),metal=material(0xa98a4c,.43)
- metal.metalness=.6
+ const stone=material(0xd6cab0),plaster=material(0xf8e3bc),woodY=material(0x4f8996,.85),darkX=material(0x3b6875,.92),darkY=material(0x3b6875,.92),edgeX=material(0x77adb2,.83),edgeY=material(0x77adb2,.83),chalkMaterial=material(0xfffbe6),metal=material(0xc4a462,.45)
+ metal.metalness=.38
  applyCraftSurface(woodY, { kind: 'wood', axis: 'y', strength: .4 })
  applyCraftSurface(darkX, { kind: 'wood', axis: 'x', strength: .22 })
  applyCraftSurface(darkY, { kind: 'wood', axis: 'y', strength: .22 })
@@ -29,7 +36,7 @@ export function createSternsingerModel(){
  applyCraftSurface(metal, { kind: 'metal', strength: .45 })
  applyCraftSurface(stone, { kind: 'stone', strength: .4 })
 
- const rbox=(name:string,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material,radius=.014)=>{const o=make(name,new RoundedBoxGeometry(w,h,d,2,Math.min(radius,w/3,h/3,d/3)),mat);o.position.set(x,y,z);return o}
+ const rbox=(name:string,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material,radius=.014)=>{const o=make(name,new RoundedBoxGeometry(w,h,d,3,Math.min(radius,w/3,h/3,d/3)),mat);o.position.set(x,y,z);return o}
  const floor=.14
  const groundY=getEnvironmentProfile('sternsinger-house-blessing')?.floor??-.065
  rbox('sternsinger-threshold',3.46,floor-groundY,1.32,0,(floor+groundY)/2,.29,stone,.022)
@@ -48,7 +55,7 @@ export function createSternsingerModel(){
  rbox('sternsinger-upper-field',1.62,.80,.015,0,1.41,.0825,woodY,.004)
  rbox('sternsinger-lower-field',1.62,.34,.015,0,.55,.0825,woodY,.004)
  const plate=rbox('sternsinger-handle-plate',.085,.21,.018,.82,1.02,.099,metal,.004)
- const handle=make('sternsinger-handle',new THREE.SphereGeometry(.042,16,10),metal);handle.position.set(.82,1.02,.15)
+ const handle=make('sternsinger-handle',new THREE.SphereGeometry(.042,24,16),metal);handle.position.set(.82,1.02,.15)
  const chalk=new THREE.Group();chalk.name='sternsinger-chalk';root.add(chalk)
  // Bevelled tip contacts the surface; the barrel stays wholly in front of it.
  const chalkBody=make('sternsinger-chalk-body',chalkGeometry(),chalkMaterial,chalk)

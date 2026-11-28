@@ -10,7 +10,7 @@ import { createBambooSieveMaterials, warmBambooTint } from './sieve-material'
 /** Original generalized washing station; named practice, authored materials and assistance. */
 export function createCoinWashingModel(){
  const root=new THREE.Group();root.name='wash-subject'
- const stone=new THREE.MeshStandardMaterial({color:'#b9b098',roughness:.94,vertexColors:true}),ledgeStone=new THREE.MeshStandardMaterial({color:'#d1c4a8',roughness:.95,vertexColors:true}),ladleCupMat=new THREE.MeshStandardMaterial({color:'#c8a369',roughness:.72,vertexColors:true}),ladleHandleMat=new THREE.MeshStandardMaterial({color:'#c59d62',roughness:.74,vertexColors:true}),railWood=new THREE.MeshStandardMaterial({color:'#c0945a',roughness:.78,vertexColors:true}),sieveMats=createBambooSieveMaterials(),clothMat=new THREE.MeshStandardMaterial({color:'#f4ead6',roughness:.94,vertexColors:true}),metal=new THREE.MeshStandardMaterial({color:'#d2ae5e',roughness:.28,metalness:.78,vertexColors:true}),waterMat=createRitualMaterial({color:'#8bd5d6',transparent:true,opacity:.58,roughness:.16,metalness:0,depthWrite:false},{kind:'water',strength:.35})
+ const stone=new THREE.MeshStandardMaterial({color:'#c9c0a8',roughness:.94,vertexColors:true}),ledgeStone=new THREE.MeshStandardMaterial({color:'#ded3ba',roughness:.95,vertexColors:true}),ladleCupMat=new THREE.MeshStandardMaterial({color:'#d8b47c',roughness:.72,vertexColors:true}),ladleHandleMat=new THREE.MeshStandardMaterial({color:'#d4ae74',roughness:.74,vertexColors:true}),railWood=new THREE.MeshStandardMaterial({color:'#d0a56c',roughness:.78,vertexColors:true}),sieveMats=createBambooSieveMaterials(),clothMat=new THREE.MeshStandardMaterial({color:'#fbf3e2',roughness:.94,vertexColors:true}),metal=new THREE.MeshStandardMaterial({color:'#e2c06e',roughness:.34,metalness:.42,vertexColors:true}),waterMat=createRitualMaterial({color:'#8bd5d6',transparent:true,opacity:.58,roughness:.16,metalness:0,depthWrite:false},{kind:'water',strength:.35})
  applyCraftSurface(ladleCupMat, { kind: 'bamboo', scale: 1.35, strength: .46, axis: 'y' })
  applyCraftSurface(ladleHandleMat, { kind: 'bamboo', scale: 1.35, strength: .44, axis: 'z' })
  applyCraftSurface(railWood, { kind: 'wood', strength: .42, axis: 'x' })
@@ -23,15 +23,15 @@ export function createCoinWashingModel(){
  applyCraftSurface(ledgeStone, { kind: 'stone', scale: 1.15, strength: .45 })
 
  const make=(name:string,g:THREE.BufferGeometry,mat:THREE.Material|THREE.Material[],parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(g,mat);o.name=name;const opaque=Array.isArray(mat)?mat.every(m=>!m.transparent):!mat.transparent;o.castShadow=o.receiveShadow=opaque;parent.add(o);return o}
- const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:THREE.Material,parent:THREE.Object3D=root)=>{const o=make(name,new THREE.BoxGeometry(w,h,d),mat,parent);o.position.set(x,y,z);return o}
+ const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:THREE.Material,parent:THREE.Object3D=root)=>{const o=make(name,new RoundedBoxGeometry(w,h,d,3,Math.min(.012,w/3,h/3,d/3)),mat,parent);o.position.set(x,y,z);return o}
  const n=48,ring=(r:number,y:number)=>Array.from({length:n},(_,i)=>new THREE.Vector3(r*Math.cos(i*2*Math.PI/n),y,r*Math.sin(i*2*Math.PI/n)))
  const meshData=()=>{const p:number[]=[],ix:number[]=[];const strip=(a:THREE.Vector3[],b:THREE.Vector3[])=>{const start=p.length/3,count=a.length;for(const v of[...a,...b])p.push(v.x,v.y,v.z);for(let i=0;i<count;i++){const j=(i+1)%count;ix.push(start+i,start+count+i,start+count+j,start+i,start+count+j,start+j)}};const cap=(a:THREE.Vector3[],center:THREE.Vector3,up:boolean)=>{const start=p.length/3;p.push(center.x,center.y,center.z);for(const v of a)p.push(v.x,v.y,v.z);for(let i=0;i<a.length;i++){const j=(i+1)%a.length;ix.push(start,start+1+(up?j:i),start+1+(up?i:j))}};const geometry=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g};return{p,ix,strip,cap,geometry}}
  const vessel=(profile:[number,number][],bottom:number,floor:number)=>{const d=meshData(),loops=profile.map(([r,y])=>ring(r,y));for(let i=0;i<loops.length-1;i++)d.strip(loops[i]!,loops[i+1]!);d.cap(loops[0]!,new THREE.Vector3(0,bottom,0),false);d.cap(loops.at(-1)!,new THREE.Vector3(0,floor,0),true);return d.geometry()}
- const basinGeo=bakeCreviceAO(vessel([[1.53,0],[1.58,.035],[1.75,.56],[1.745,.64],[1.71,.68],[1.51,.68],[1.48,.64],[1.45,.12]],0,.12),{groundY:0,groundRange:.18,cavityCenter:[0,0],cavityRadius:1.50,cavityTopY:.68,strength:.42,tint:0x52453b})
+ const basinGeo=bakeCreviceAO(vessel([[1.53,0],[1.58,.035],[1.75,.56],[1.745,.64],[1.71,.68],[1.51,.68],[1.48,.64],[1.45,.12]],0,.12),{groundY:0,groundRange:.18,cavityCenter:[0,0],cavityRadius:1.50,cavityTopY:.68,strength:.15,tint:0xb59aa4})
  const basin=make('wash-basin',basinGeo,stone)
- const ledgeGeo=bakeCreviceAO(new RoundedBoxGeometry(.56,.68,.55,3,.038),{groundY:-.34,groundRange:.18,strength:.34,tint:0x56483e})
+ const ledgeGeo=bakeCreviceAO(new RoundedBoxGeometry(.56,.68,.55,3,.038),{groundY:-.34,groundRange:.18,strength:.14,tint:0xb59aa4})
  const ledge=make('wash-cloth-stone',ledgeGeo,ledgeStone);ledge.position.set(-2.05,.34,1)
- const rails=[-.2,.2].map((z,i)=>{const railGeo=bakeCreviceAO(new RoundedBoxGeometry(3.30,.03,.08,3,.014),{groundY:-.015,groundRange:.018,strength:.24,tint:0x563f30});const o=make('wash-sieve-support-'+i,railGeo,railWood);o.position.set(0,.695,z);return o})
+ const rails=[-.2,.2].map((z,i)=>{const railGeo=bakeCreviceAO(new RoundedBoxGeometry(3.30,.03,.08,3,.014),{groundY:-.015,groundRange:.018,strength:.12,tint:0xb59aa4});const o=make('wash-sieve-support-'+i,railGeo,railWood);o.position.set(0,.695,z);return o})
  addContactShadow(root,{name:'wash-basin-contact-ao',width:3.04,depth:3.04,y:.002,center:[0,0],shape:'ellipse',opacity:.28})
  addContactShadow(root,{name:'wash-ledge-contact-ao',width:.68,depth:.67,y:.002,center:[-2.05,1],shape:'rounded-rect',opacity:.26})
  const clothShadow=addContactShadow(root,{name:'wash-cloth-contact-ao',width:.34,depth:.34,y:.6818,center:[-2.05,1],shape:'rounded-rect',opacity:.22})
@@ -87,19 +87,19 @@ export function createCoinWashingModel(){
  sieveNorm.needsUpdate=true
  for(const grp of sieveGroups)sieveGeo.addGroup(grp.start,grp.count,grp.materialIndex)
  const sieve=make('wash-sieve',sieveGeo,[...sieveMats.all])
- const coinGeo=bakeCreviceAO(new THREE.CylinderGeometry(.13,.13,.035,32),{groundY:-.0175,groundRange:.018,strength:.18,tint:0x5d4728})
+ const coinGeo=bakeCreviceAO(new THREE.CylinderGeometry(.13,.13,.035,44),{groundY:-.0175,groundRange:.018,strength:.11,tint:0xb59aa4})
  const coin=make('wash-coin',coinGeo,metal);coin.position.set(0,.7625,0)
  const ladle=new THREE.Group();ladle.name='wash-ladle';root.add(ladle)
- const cupGeo=bakeCreviceAO(vessel([[.10,0],[.14,.18],[.12,.18],[.08,.035]],0,.035),{groundY:0,groundRange:.05,cavityCenter:[0,0],cavityRadius:.12,cavityTopY:.18,strength:.36,tint:0x5c4632})
+ const cupGeo=bakeCreviceAO(vessel([[.10,0],[.14,.18],[.12,.18],[.08,.035]],0,.035),{groundY:0,groundRange:.05,cavityCenter:[0,0],cavityRadius:.12,cavityTopY:.18,strength:.14,tint:0xb59aa4})
  const cup=make('wash-cup',cupGeo,ladleCupMat,ladle)
- const handle=box('wash-handle',0,.31,.44,.055,.055,.72,ladleHandleMat,ladle);handle.geometry.rotateX(-.55);bakeCreviceAO(handle.geometry,{strength:.20,tint:0x5c4632})
+ const handle=box('wash-handle',0,.31,.44,.055,.055,.72,ladleHandleMat,ladle);handle.geometry.rotateX(-.55);bakeCreviceAO(handle.geometry,{strength:.12,tint:0xb59aa4})
  const cupLiquid=createVesselLiquid({preset:'clear-water',radius:.112,radialSegments:10,angularSegments:32,deformMode:'gpu',color:'#86d6d6',edgeColor:'#c4f4ef',deepColor:'#4a9ea5',opacity:.64,roughness:.14,meniscusHeight:.0045,maxAmplitude:.022,name:'wash-cup-water'})
  const fill=cupLiquid.mesh;fill.position.y=.13;ladle.add(fill);cupLiquid.trackContainer(ladle)
- const cloth=box('wash-cloth',-2.05,.695,1,.28,.03,.28,clothMat);bakeCreviceAO(cloth.geometry,{groundY:-.015,groundRange:.014,strength:.22,tint:0x6c5a4b})
+ const cloth=box('wash-cloth',-2.05,.695,1,.28,.03,.28,clothMat);bakeCreviceAO(cloth.geometry,{groundY:-.015,groundRange:.014,strength:.12,tint:0xb59aa4})
  const pourStream=createLivingPourStream({preset:'clear-water',topRadius:.015,bottomRadius:.009,segments:16,radialSegments:10,arcForward:.22,showSplashCrown:true,splashRadius:.042,color:'#8bd5d6',opacity:.62,roughness:.14,name:'wash-pour'})
  const stream=pourStream.mesh;root.add(stream)
  const splashCrown=pourStream.splashCrown;splashCrown.userData.effect=true
- const droplets=[[-.065,.035],[.06,.04],[0,-.065]].map(([x,z],i)=>{const o=make('wash-droplet-'+i,new THREE.SphereGeometry(.025,12,8),waterMat);o.position.set(x!, .797,z!);return o})
+ const droplets=[[-.065,.035],[.06,.04],[0,-.065]].map(([x,z],i)=>{const o=make('wash-droplet-'+i,new THREE.SphereGeometry(.025,16,12),waterMat);o.position.set(x!, .797,z!);o.userData.toonSurface={outline:false};return o})
  const home=new THREE.Vector3(.85,.28,0),raised=new THREE.Vector3(0,1.30,0),pouring=new THREE.Vector3(0,1.18,-.205),parked=new THREE.Vector3(.85,1.30,0),clothHome=new THREE.Vector3(-2.05,.695,1)
  const pourStart=new THREE.Vector3(),pourEnd=new THREE.Vector3(0,.79,0)
  let liquidClock=0

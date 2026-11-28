@@ -64,14 +64,14 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0008; lights.key.shadow.normalBias = .025
+  lights.key.shadow.bias = -.0008; lights.key.shadow.normalBias = .025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'navruz-courtyard-hearth'; scene.add(world)
   const mat = (color: number, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness })
-  const clay = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xba8a66, roughness: .96, vertexColors: true }), { kind: 'terracotta', strength: .42 })
-  const clayLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xcfaa83, roughness: .95, vertexColors: true }), { kind: 'terracotta', strength: .38 })
-  const soot = mat(0x504740, .96), iron = mat(0x6d7973), ironRim = mat(0x85948b)
+  const clay = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xcc9d78, roughness: .96, vertexColors: true }), { kind: 'terracotta', strength: .42 })
+  const clayLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xddbc96, roughness: .95, vertexColors: true }), { kind: 'terracotta', strength: .38 })
+  const soot = mat(0x6b5f58, .96), iron = mat(0x82908a), ironRim = mat(0x9aa9a0)
   iron.vertexColors = true
-  const hearthGlowMat = new THREE.MeshStandardMaterial({ color: 0x6b2f1c, emissive: 0xe85a1c, emissiveIntensity: .88, roughness: .92 })
+  const hearthGlowMat = new THREE.MeshStandardMaterial({ color: 0x8a4830, emissive: 0xf0783c, emissiveIntensity: .88, roughness: .92 })
   /** Subtle deterministic matte mud-brick variation without applying ceramic glaze to raw earthen clay. */
   const applyEarthenTone = (geom: THREE.BufferGeometry, seed = 0) => {
     const pos = geom.getAttribute('position')
@@ -87,11 +87,11 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     geom.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     return geom
   }
-  const caramel = createRitualMaterial({ color: 0xa76231, roughness: .43, clearcoat: .32, clearcoatRoughness: .28 }, { kind: 'wet', strength: .3 }), wood = mat(0xc19057), woodLight = mat(0xd6ab70)
-  const glaze = mat(0x78a9a7, .28), cream = mat(0xf1dec2, .4), weave = mat(0xd2ab78), terracotta = mat(0xb27355)
+  const caramel = createRitualMaterial({ color: 0xbc7a44, roughness: .46, clearcoat: .22, clearcoatRoughness: .34 }, { kind: 'wet', strength: .3 }), wood = mat(0xd4a46e), woodLight = mat(0xe6be88)
+  const glaze = mat(0x8bbcb9, .38), cream = mat(0xf7e8d0, .44), weave = mat(0xe2be8e), terracotta = mat(0xc8886a)
   glaze.vertexColors = true
   // Same pigment spans ceramics, textiles and guide beads; keep their surfaces separate.
-  const bowlCream=mat(0xf1dec2,.4), matStripe=mat(0xf1dec2,.4)
+  const bowlCream=mat(0xf7e8d0,.44), matStripe=mat(0xf7e8d0,.44)
   for(const cookware of[iron,ironRim])applyCraftSurface(cookware,{kind:'metal',strength:.45})
   for(const timber of[wood,woodLight])applyCraftSurface(timber,{kind:'wood',strength:.35,axis:'y'})
   for(const vessel of[glaze,bowlCream])applyCraftSurface(vessel,{kind:'ceramic',strength:.45})
@@ -101,7 +101,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   function tube(points: THREE.Vector3[], radius: number, material: THREE.Material, parent: THREE.Object3D, name = '', closed = false) {
-    return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(20, points.length * 3), radius, 7, closed), material, [0, 0, 0], parent, name)
+    return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(20, points.length * 3), radius, 14, closed), material, [0, 0, 0], parent, name)
   }
   // A low earthen mud-brick hearth grounded directly on the courtyard supports the broad round kazan. No ceremonial fire.
   const hearthProfile = [
@@ -115,10 +115,10 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(.67, .44),
     new THREE.Vector2(0, .44),
   ]
-  add(bakeCreviceAO(applyEarthenTone(new THREE.LatheGeometry(hearthProfile, 44), 1.3), { groundY: -.04, groundRange: .16, strength: .30 }), clay, [POT_X, 0, POT_Z], world, 'navruz-clay-hearth')
+  add(bakeCreviceAO(applyEarthenTone(new THREE.LatheGeometry(hearthProfile, 56), 1.3), { groundY: -.04, groundRange: .16, strength: .14, tint: 0xb59aa4 }), clay, [POT_X, 0, POT_Z], world, 'navruz-clay-hearth')
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2
-    const brick = add(applyEarthenTone(new RoundedBoxGeometry(.3, .12, .18, 2, .025), i * 2.1), i % 2 ? clayLight : clay, [POT_X + Math.cos(a) * .65, .44, POT_Z + Math.sin(a) * .65])
+    const brick = add(applyEarthenTone(new RoundedBoxGeometry(.3, .12, .18, 3, .028), i * 2.1), i % 2 ? clayLight : clay, [POT_X + Math.cos(a) * .65, .44, POT_Z + Math.sin(a) * .65])
     brick.rotation.y = -a + Math.PI / 2
   }
   add(new RoundedBoxGeometry(.34, .20, .06, 3, .07), soot, [POT_X, .16, POT_Z + .71], world, 'navruz-hearth-opening')
@@ -126,39 +126,38 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   const hearthGlow = add(new RoundedBoxGeometry(.25, .10, .016, 2, .012), hearthGlowMat, [POT_X, .135, POT_Z + .742], world, 'navruz-hearth-warmth')
   hearthGlow.castShadow = false; hearthGlow.receiveShadow = false; hearthGlow.userData.toonSurface = { outline: false }
   for (const x of [-.08, .07]) {
-    const log = add(new THREE.CylinderGeometry(.04, .045, .27, 9), wood, [POT_X + x, .085, POT_Z + .70]); log.rotation.x = Math.PI / 2
+    const log = add(new THREE.CylinderGeometry(.04, .045, .27, 18), wood, [POT_X + x, .085, POT_Z + .70]); log.rotation.x = Math.PI / 2
   }
   const kazan = new THREE.Group(); kazan.name = 'navruz-kazan'; kazan.position.set(POT_X, 0, POT_Z); world.add(kazan)
   const profile = [[0, .39], [.25, .405], [.46, .50], [.60, .69], [.69, .94], [.685, 1.02], [.644, 1.02], [.62, .87], [.5, .7], [.28, .59], [0, .59]].map(([x, y]) => new THREE.Vector2(x, y))
-  const cauldronBody = add(new THREE.LatheGeometry(profile, 56), iron, [0, 0, 0], kazan, 'navruz-round-cauldron-body')
-  bakeCreviceAO(cauldronBody.geometry, { groundY: .39, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .64, cavityTopY: 1.02, strength: .38 })
-  const rim = add(new THREE.TorusGeometry(.671, .035, 9, 64), ironRim, [0, 1.014, 0], kazan, 'navruz-cauldron-rim'); rim.rotation.x = Math.PI / 2
+  const cauldronBody = add(new THREE.LatheGeometry(profile, 64), iron, [0, 0, 0], kazan, 'navruz-round-cauldron-body')
+  bakeCreviceAO(cauldronBody.geometry, { groundY: .39, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .64, cavityTopY: 1.02, strength: .14, tint: 0xb59aa4 })
+  const rim = add(new THREE.TorusGeometry(.671, .035, 16, 64), ironRim, [0, 1.014, 0], kazan, 'navruz-cauldron-rim'); rim.rotation.x = Math.PI / 2
   for (const side of [-1, 1]) {
     tube([new THREE.Vector3(side * .62, .89, -.14), new THREE.Vector3(side * .86, .94, -.15), new THREE.Vector3(side * .9, 1.02, 0), new THREE.Vector3(side * .86, .94, .15), new THREE.Vector3(side * .62, .89, .14)], .04, ironRim, kazan, `navruz-kazan-handle-${side < 0 ? 'left' : 'right'}`)
   }
   const cauldronLiquid = createVesselLiquid({
     preset: 'sumalak', radius: .630, radialSegments: 16, angularSegments: 48, deformMode: 'gpu',
-    color: 0x9b6226, edgeColor: 0xcf9550, deepColor: 0x5c3510, foamColor: 0xe6bb7e, foamStrength: .34,
-    opacity: 1, roughness: .26, meniscusHeight: .026, maxAmplitude: .036, seed: 2021, name: 'navruz-cauldron-food',
+    color: 0xb67b3e, edgeColor: 0xdfa966, deepColor: 0x7d4e24, foamColor: 0xf2cc92, foamStrength: .34,
+    opacity: 1, roughness: .28, meniscusHeight: .026, maxAmplitude: .036, seed: 2021, name: 'navruz-cauldron-food',
   })
   cauldronLiquid.mesh.position.set(0, .976, 0); kazan.add(cauldronLiquid.mesh)
   const sharingMat = add(new RoundedBoxGeometry(.86, .043, .9, 3, .06), weave, [.79, SURFACE_Y + .0215, -.62], world, 'navruz-sharing-mat')
-  sharingMat.userData.toonSurface = { outline: false }
   for (let i = 0; i < 13; i++) {
-    const stripe = add(new THREE.BoxGeometry(.76, .005, .013), i % 3 ? matStripe : terracotta, [.79, SURFACE_Y + .0455, -.98 + i * .06])
+    const stripe = add(new RoundedBoxGeometry(.76, .005, .013, 2, .0016), i % 3 ? matStripe : terracotta, [.79, SURFACE_Y + .0455, -.98 + i * .06])
     stripe.userData.toonSurface = { outline: false }
   }
-  for (const x of [.46, 1.12]) add(new THREE.BoxGeometry(.025, .006, .75), terracotta, [x, SURFACE_Y + .0465, -.62]).userData.toonSurface = { outline: false }
+  for (const x of [.46, 1.12]) add(new RoundedBoxGeometry(.025, .006, .75, 2, .002), terracotta, [x, SURFACE_Y + .0465, -.62]).userData.toonSurface = { outline: false }
   function makeBowl(name: string, position: THREE.Vector3, scale = 1) {
     const bowl = new THREE.Group(); bowl.name = name; bowl.position.copy(position); bowl.scale.setScalar(scale); world.add(bowl)
     const profile = [[0, 0], [.12, 0], [.15, .04], [.23, .09], [.285, .20], [.278, .224], [.25, .215], [.2, .115], [.1, .065], [0, .065]].map(([x, y]) => new THREE.Vector2(x, y))
-    const bowlBody = add(new THREE.LatheGeometry(profile, 40), glaze, [0, 0, 0], bowl)
-    bakeCreviceAO(bowlBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .255, cavityTopY: .224, strength: .36 })
-    const edge = add(new THREE.TorusGeometry(.272, .013, 6, 40), bowlCream, [0, .215, 0], bowl); edge.rotation.x = Math.PI / 2
-    const basin = add(new THREE.CylinderGeometry(.18, .11, .015, 32), bowlCream, [0, .09, 0], bowl, `${name}-basin`)
+    const bowlBody = add(new THREE.LatheGeometry(profile, 52), glaze, [0, 0, 0], bowl)
+    bakeCreviceAO(bowlBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .255, cavityTopY: .224, strength: .14, tint: 0xb59aa4 })
+    const edge = add(new THREE.TorusGeometry(.272, .013, 14, 48), bowlCream, [0, .215, 0], bowl); edge.rotation.x = Math.PI / 2
+    const basin = add(new THREE.CylinderGeometry(.18, .11, .015, 36), bowlCream, [0, .09, 0], bowl, `${name}-basin`)
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2
-      const dot = add(new THREE.SphereGeometry(.018, 7, 5), bowlCream, [Math.cos(a) * .253, .16, Math.sin(a) * .253], bowl)
+      const dot = add(new THREE.SphereGeometry(.018, 12, 8), bowlCream, [Math.cos(a) * .253, .16, Math.sin(a) * .253], bowl)
       dot.scale.y = 1.6; dot.userData.toonSurface = { outline: false }
     }
     return { bowl, basin }
@@ -166,8 +165,8 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   const { bowl, basin } = makeBowl('navruz-serving-bowl', BOWL); basin.name = 'navruz-empty-bowl-basin'
   const bowlLiquid = createVesselLiquid({
     preset: 'sumalak', radius: .246, radialSegments: 12, angularSegments: 36, deformMode: 'gpu',
-    color: 0x9b6226, edgeColor: 0xcf9550, deepColor: 0x5c3510, foamColor: 0xe6bb7e, foamStrength: .34,
-    opacity: 1, roughness: .26, meniscusHeight: .012, maxAmplitude: .018, seed: 2029, name: 'navruz-serving-food',
+    color: 0xb67b3e, edgeColor: 0xdfa966, deepColor: 0x7d4e24, foamColor: 0xf2cc92, foamStrength: .34,
+    opacity: 1, roughness: .28, meniscusHeight: .012, maxAmplitude: .018, seed: 2029, name: 'navruz-serving-food',
   })
   const food = bowlLiquid.mesh; food.position.set(0, .184, 0); bowl.add(food); bowlLiquid.trackContainer(bowl)
   makeBowl('navruz-neighbor-bowl', new THREE.Vector3(.24, SURFACE_Y, -.93), .64)
@@ -189,16 +188,16 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     ;(servingBowlShadow.material as THREE.MeshBasicMaterial).opacity = .24 * THREE.MathUtils.clamp(1 - lift * 3.5, 0, 1)
   }
   const spoon = new THREE.Group(); spoon.name = 'navruz-wooden-spoon'; world.add(spoon)
-  const head = add(new THREE.SphereGeometry(1, 24, 12), wood, [0, 0, 0], spoon, 'navruz-wooden-spoon-bowl'); head.scale.set(.15, .055, .205)
-  const hollow = add(new THREE.SphereGeometry(1, 20, 10), woodLight, [0, .04, -.005], spoon); hollow.scale.set(.12, .012, .165)
+  const head = add(new THREE.SphereGeometry(1, 28, 16), wood, [0, 0, 0], spoon, 'navruz-wooden-spoon-bowl'); head.scale.set(.15, .055, .205)
+  const hollow = add(new THREE.SphereGeometry(1, 24, 14), woodLight, [0, .04, -.005], spoon); hollow.scale.set(.12, .012, .165)
   const handle = tube([new THREE.Vector3(0, .015, -.13), new THREE.Vector3(-.04, .25, -.2), new THREE.Vector3(-.1, .55, -.27), new THREE.Vector3(-.14, .82, -.31)], .031, wood, spoon, 'navruz-long-wooden-handle')
   tube([new THREE.Vector3(-.012, .13, -.172), new THREE.Vector3(-.071, .43, -.242), new THREE.Vector3(-.13, .75, -.288)], .005, woodLight, spoon).userData.toonSurface = { outline: false }
-  const spoonFood = add(new THREE.SphereGeometry(1, 20, 10), caramel, [0, .051, 0], spoon, 'navruz-spoon-food'); spoonFood.scale.set(.12, .018, .163)
+  const spoonFood = add(new THREE.SphereGeometry(1, 24, 14), caramel, [0, .051, 0], spoon, 'navruz-spoon-food'); spoonFood.scale.set(.12, .018, .163)
   const guides = new THREE.Group(); guides.name = 'navruz-stir-arc'; world.add(guides)
   tube(Array.from({ length: 41 }, (_, i) => arcPoint(i / 40)), .01, cream, guides, 'navruz-curved-stir-path').userData.toonSurface = { outline: false }
   const beads = Array.from({ length: 8 }, (_, i) => {
     const p = arcPoint((i + 1) / 8)
-    return add(new THREE.SphereGeometry(.072, 12, 8), cream.clone(), [p.x, p.y, p.z], guides, `navruz-stir-bead-${i + 1}`)
+    return add(new THREE.SphereGeometry(.072, 18, 12), cream.clone(), [p.x, p.y, p.z], guides, `navruz-stir-bead-${i + 1}`)
   })
   const canCue = () => active() && !motion
   addInteractionCue(head, { kind: 'drag', label: '沿圆点缓搅', enabled: () => canCue() && checkpoint === 0,
@@ -237,7 +236,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   }
   function pose(resetFluid = true) {
     stirPath.reset(); nextBead = 1
-    beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xf1dec2))
+    beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xf7e8d0))
     spoon.position.copy(checkpoint === 0 ? arcPoint(0) : checkpoint === 1 ? arcPoint(1) : PARKED)
     spoon.rotation.set(0, 0, checkpoint >= 2 ? -.2 : 0)
     spoonFood.visible = checkpoint === 1
@@ -279,7 +278,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     stirPath.sample([dragPoint.x, dragPoint.z]); nextBead = stirPath.next
     spoon.position.copy(dragPoint)
     injectStirWake(dragPoint.x, dragPoint.z, 1.15)
-    beads.forEach((bead, i) => (bead.material as THREE.MeshStandardMaterial).color.setHex(i < nextBead - 1 ? 0x79ac82 : 0xf1dec2))
+    beads.forEach((bead, i) => (bead.material as THREE.MeshStandardMaterial).color.setHex(i < nextBead - 1 ? 0x8ec298 : 0xf7e8d0))
     ui.hintEl.dataset.progress = 'true'
     setSafeText(ui.hintEl, stirReady(x, y) ? '弧线已搅完，松手即可。' : stirPath.progress === 1 ? '弧线已搅完，回到最后一处圆点附近松手。' : sceneTemplate("已沿弧线前进 {p0}%，继续经过下一处浅色圆点。", { p0: Math.round(stirPath.progress * 100) }), shared.assertSafeCopy)
     world.updateMatrixWorld(true)

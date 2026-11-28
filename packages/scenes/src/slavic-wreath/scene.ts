@@ -175,11 +175,11 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     geometry: waterGeo,
     normal: 'y',
     depth: 0.24,
-    color: 0x67beb9,
-    shallowColor: 0x99d9cc,
-    deepColor: 0x265a63,
-    bedColor: 0xa5b48a,
-    foamColor: 0xffe4bd,
+    color: 0x76c9c4,
+    shallowColor: 0xa7e2d6,
+    deepColor: 0x38727c,
+    bedColor: 0xb3c298,
+    foamColor: 0xffe8c6,
     opacity: 0.48,
     waveScale: 1.15,
     waveAmplitude: 0.016,
@@ -194,7 +194,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
 
   // Reeds along both banks.
   const reedMat = createWreathBotanicalMaterial('reed')
-  const reedGeo = new THREE.ConeGeometry(0.018, 0.7, 5)
+  const reedGeo = new THREE.ConeGeometry(0.018, 0.7, 10)
   for (let i = 0; i < 18; i++) {
     const side = i % 2 ? 1 : -1
     const z = 1.6 - Math.floor(i / 2) * 1.1
@@ -213,22 +213,22 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   fire.position.set(-3.22, 0.012, -7.5)
   world.add(fire)
   const mound = new THREE.Mesh(
-    new THREE.SphereGeometry(0.72, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0x9aa865, roughness: 0.95 }),
+    new THREE.SphereGeometry(0.72, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xaab776, roughness: 0.95 }),
   )
   mound.scale.y = 0.32
   fire.add(mound)
-  const logMat = new THREE.MeshStandardMaterial({ color: 0x6b4630, roughness: 0.95 })
+  const logMat = new THREE.MeshStandardMaterial({ color: 0x865d45, roughness: 0.95 })
  applyCraftSurface(logMat, { kind: 'wood', strength: .35, axis: 'y' })
 
   for (let i = 0; i < 4; i++) {
-    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.6, 8), logMat)
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.6, 16), logMat)
     const a = (i / 4) * Math.PI * 2
     log.position.set(Math.cos(a) * 0.1, 0.4, Math.sin(a) * 0.1)
     log.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6)
     fire.add(log)
   }
-  const flameMats = [0xffb24a, 0xffd36e].map(
+  const flameMats = [0xffba58, 0xffdb7e].map(
     (color) =>
       new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9, roughness: 1 }),
   )
@@ -238,12 +238,13 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     [0.08, 0.2, 0.42],
     [-0.08, 0.2, 0.46],
   ].forEach(([x, r, h], i) => {
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(r * 0.5, h, 10), flameMats[i ? 1 : 0])
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(r * 0.5, h, 16), flameMats[i ? 1 : 0])
     flame.position.set(x, 0.3 + h / 2, 0)
+    flame.userData.toonSurface = { outline: false }
     fire.add(flame)
     flames.push(flame)
   })
-  const fireLight = new THREE.PointLight(0xff9a50, 3, 14, 1.6)
+  const fireLight = new THREE.PointLight(0xffa45e, 3, 14, 1.6)
   fireLight.position.set(0, 0.9, 0.3)
   fire.add(fireLight)
 
@@ -254,9 +255,9 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   wreath.rotation.x = 0.45
   world.add(wreath)
   const strands: THREE.Mesh[] = []
-  ;[0x6f9f4a, 0x86b35a, 0x5d8a3e].forEach((color, i) => {
+  ;[0x7aad55, 0x92bf68, 0x6a9a4b].forEach((color, i) => {
     const strand = new THREE.Mesh(
-      createGrassyStrandGeometry(new WovenStrand((i / 3) * Math.PI * 2, 9, 0.028), 180, 0.016, 8),
+      createGrassyStrandGeometry(new WovenStrand((i / 3) * Math.PI * 2, 9, 0.028), 180, 0.016, 12),
       createWreathBotanicalMaterial('stem', color),
     )
     strand.name = `wreath-stem-${i}`
@@ -271,8 +272,8 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   }
 
   const leafMats = [
-    createWreathBotanicalMaterial('leaf', 0x77b051),
-    createWreathBotanicalMaterial('leaf', 0x629944),
+    createWreathBotanicalMaterial('leaf', 0x84bc5d),
+    createWreathBotanicalMaterial('leaf', 0x6fa850),
   ]
   const leafGeo = createWreathLeafGeometry()
   const blooms: { obj: THREE.Object3D; at: number }[] = []
@@ -293,7 +294,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   const poppyOuterGeo = createPoppyPetalGeometry(0.056, 0.068, 0.015, 0.028)
   const poppyInnerGeo = createPoppyPetalGeometry(0.050, 0.060, 0.017, 0.035)
   const poppyPodGeo = createPoppyPodGeometry()
-  const poppyAntherGeo = new THREE.SphereGeometry(0.0036, 7, 5)
+  const poppyAntherGeo = new THREE.SphereGeometry(0.0036, 12, 8)
   const cornOuterGeo = createCornflowerFloretGeometry(0.040, 0.0175)
   const cornInnerGeo = createCornflowerFloretGeometry(0.028, 0.013)
   const cornCalyxGeo = createCalyxCupGeometry(0.016, 0.007, 0.018)
@@ -302,7 +303,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   const centerYellow = createWreathBotanicalMaterial('daisy-center')
   const poppyRed = createWreathBotanicalMaterial('poppy-petal')
   const poppyPodMat = createWreathBotanicalMaterial('poppy-pod')
-  const poppyStamenMat = new THREE.MeshStandardMaterial({ color: 0x352028, roughness: 0.85, side: THREE.FrontSide })
+  const poppyStamenMat = new THREE.MeshStandardMaterial({ color: 0x5e4650, roughness: 0.85, side: THREE.FrontSide })
   const cornflowerBlue = createWreathBotanicalMaterial('cornflower-petal')
   const calyxMat = createWreathBotanicalMaterial('calyx')
 
@@ -349,6 +350,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       const anther = new THREE.Mesh(poppyAntherGeo, poppyStamenMat)
       anther.position.set(Math.cos(a) * 0.0165, 0.016 + (s % 2) * 0.002, Math.sin(a) * 0.0165)
       anther.scale.set(0.85, 1.3, 0.85)
+      anther.userData.toonSurface = { outline: false }
       g.add(anther)
     }
     return g
@@ -398,11 +400,12 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   for (const b of blooms) if (b.obj.userData.size === undefined) b.obj.userData.size = 1
 
   // Expanding ripple rings when the wreath touches the water.
-  const rippleMat = new THREE.MeshBasicMaterial({ color: 0xffebd0, transparent: true, opacity: 0, depthWrite: false })
+  const rippleMat = new THREE.MeshBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: 0, depthWrite: false })
   const ripples = [0, 1, 2].map(() => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 48), rippleMat)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 12, 64), rippleMat)
     ring.rotation.x = Math.PI / 2
     ring.position.copy(WATER_POS).setY(0.03)
+    ring.userData.toonSurface = { outline: false }
     world.add(ring)
     return ring
   })

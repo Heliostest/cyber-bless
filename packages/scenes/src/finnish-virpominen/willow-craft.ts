@@ -42,9 +42,9 @@ export const VIRPOMINEN_WILLOW_PALETTES: Record<VirpominenWillowTone, WillowTone
     dark: [132, 84, 42],
     pith: [152, 98, 50],
     seed: 131,
-    roughness: 0.68,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.44,
+    roughness: 0.72,
+    clearcoat: 0.10,
+    clearcoatRoughness: 0.56,
   },
   1: {
     light: [230, 188, 122],
@@ -53,9 +53,9 @@ export const VIRPOMINEN_WILLOW_PALETTES: Record<VirpominenWillowTone, WillowTone
     dark: [152, 108, 58],
     pith: [170, 122, 66],
     seed: 229,
-    roughness: 0.66,
-    clearcoat: 0.19,
-    clearcoatRoughness: 0.41,
+    roughness: 0.71,
+    clearcoat: 0.11,
+    clearcoatRoughness: 0.54,
   },
   2: {
     light: [236, 202, 142],
@@ -64,9 +64,9 @@ export const VIRPOMINEN_WILLOW_PALETTES: Record<VirpominenWillowTone, WillowTone
     dark: [168, 126, 74],
     pith: [184, 140, 82],
     seed: 347,
-    roughness: 0.68,
-    clearcoat: 0.17,
-    clearcoatRoughness: 0.43,
+    roughness: 0.72,
+    clearcoat: 0.10,
+    clearcoatRoughness: 0.55,
   },
 }
 
@@ -75,11 +75,11 @@ export const VIRPOMINEN_WILLOW_PALETTES: Record<VirpominenWillowTone, WillowTone
  * pale-ochre lenticels so the creamy white pussy-willow buds stand out cleanly.
  */
 export const WILLOW_BARK_PALETTE = {
-  light: [172, 126, 82] as const,
-  mid: [124, 84, 50] as const,
-  warm: [146, 98, 58] as const,
-  dark: [66, 40, 22] as const,
-  lenticel: [188, 152, 108] as const,
+  light: [174, 130, 86] as const,
+  mid: [128, 88, 54] as const,
+  warm: [150, 104, 64] as const,
+  dark: [82, 52, 32] as const,
+  lenticel: [192, 156, 114] as const,
 }
 
 const cachedPixels = new Map<string, CraftPixelBuffers>()
@@ -631,36 +631,36 @@ export function createVirpominenWillowMaterials(): VirpominenWillowMaterials {
   }) as [THREE.MeshPhysicalMaterial, THREE.MeshPhysicalMaterial, THREE.MeshPhysicalMaterial, THREE.MeshPhysicalMaterial]
 
   const baseSide = makePhysicalCraftMaterial(createVirpominenBasketFootTextures([6, 1]), {
-    roughness: 0.70,
+    roughness: 0.74,
     bumpScale: 0.0078,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.45,
+    clearcoat: 0.09,
+    clearcoatRoughness: 0.56,
     vertexColors: true,
   })
 
   const baseFloor = makePhysicalCraftMaterial(createVirpominenBasketFloorTextures(), {
-    roughness: 0.72,
+    roughness: 0.75,
     bumpScale: 0.0082,
-    clearcoat: 0.13,
-    clearcoatRoughness: 0.46,
+    clearcoat: 0.09,
+    clearcoatRoughness: 0.56,
     vertexColors: true,
   })
 
   const barkStem = makePhysicalCraftMaterial(createWillowBarkTextures('v', [1, 2.4], [0.08, 0.0]), {
-    roughness: 0.72,
+    roughness: 0.74,
     bumpScale: 0.0082,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.46,
+    clearcoat: 0.10,
+    clearcoatRoughness: 0.56,
     specularIntensity: 0.44,
     envMapIntensity: 0.34,
     vertexColors: true,
   })
 
   const barkFork = makePhysicalCraftMaterial(createWillowBarkTextures('u', [1.8, 1], [0.23, 0.12]), {
-    roughness: 0.72,
+    roughness: 0.74,
     bumpScale: 0.0072,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.46,
+    clearcoat: 0.10,
+    clearcoatRoughness: 0.56,
     specularIntensity: 0.44,
     envMapIntensity: 0.34,
     vertexColors: true,

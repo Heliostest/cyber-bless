@@ -46,13 +46,13 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const lights = addStageLights(scene, ctx.stage, { sky: 0xffedda, ground: 0xb4a193, key: 0xffe6c7, rim: 0xe5ddd3, keyPosition: [-3, 5, 3], keyIntensity: 1.15, rimIntensity: .4 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'homeward-top-workshop'; scene.add(world)
-  const wood = new THREE.MeshStandardMaterial({ color: 0xc3a074, roughness: .76 })
-  const walnut = new THREE.MeshStandardMaterial({ color: 0x8b6445, roughness: .8 })
-  const pale = new THREE.MeshStandardMaterial({ color: 0xe1c69e, roughness: .8 })
-  const cotton = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xeee2bd, roughness: .96 }), { kind: 'cord', scale: 2.2, strength: .34 })
-  const sage = new THREE.MeshStandardMaterial({ color: 0x819d8d, roughness: .84 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd5b489, roughness: .78 })
+  const walnut = new THREE.MeshStandardMaterial({ color: 0xa67c5c, roughness: .8 })
+  const pale = new THREE.MeshStandardMaterial({ color: 0xedd5b0, roughness: .8 })
+  const cotton = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xf6ebd0, roughness: .96 }), { kind: 'cord', scale: 2.2, strength: .34 })
+  const sage = new THREE.MeshStandardMaterial({ color: 0x9ab5a6, roughness: .84 })
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.position.set(...position); mesh.name = name
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
@@ -60,8 +60,7 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const oval = (position: [number, number, number], scale: [number, number, number], material: THREE.Material, name = '', parent = world) => {
     const mesh = add(new THREE.SphereGeometry(1, 32, 20), material, position, name, parent); mesh.scale.set(...scale); return mesh
   }
-  const board = add(new RoundedBoxGeometry(2.9, .14, 1.62, 5, .065), wood, [0, .14, 0], 'top-board')
-  board.userData.toonSurface = { outline: false }
+  add(new RoundedBoxGeometry(2.9, .14, 1.62, 5, .065), wood, [0, .14, 0], 'top-board')
   for (const x of [-1.05, 1.05]) add(new RoundedBoxGeometry(.23, .09, 1.2, 3, .035), walnut, [x, .045, 0], 'top-board-foot')
   for (const x of [-1.2, -.82, -.05, .7]) {
     const grain = add(new RoundedBoxGeometry(.013, .005, 1.27, 2, .002), pale, [x, .213, -.02], 'top-board-grain')
@@ -72,7 +71,7 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const profile = [[0, 0], [.025, 0], [.055, .035], [.13, .13], [.29, .27], [.45, .40], [.52, .53], [.53, .62], [.49, .71], [.38, .80], [.24, .845], [.12, .85], [0, .85]]
   add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), wood, [0, 0, 0], 'top-rounded-body', rotor)
   for (const [y, radius, material] of [[.53, .519, walnut], [.67, .513, pale], [.755, .435, sage]] as const) {
-    const ring = add(new THREE.TorusGeometry(radius, .014, 8, 64), material, [0, y, 0], 'top-inlay-ring', rotor); ring.rotation.x = Math.PI / 2; ring.userData.toonSurface = { outline: false }
+    const ring = add(new THREE.TorusGeometry(radius, .014, 14, 64), material, [0, y, 0], 'top-inlay-ring', rotor); ring.rotation.x = Math.PI / 2; ring.userData.toonSurface = { outline: false }
   }
   add(new THREE.CylinderGeometry(.08, .09, .31, 32), walnut, [0, .955, 0], 'top-spindle', rotor)
   const cap = oval([0, 1.14, 0], [.17, .095, .17], pale, 'top-cap', rotor)

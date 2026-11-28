@@ -36,59 +36,59 @@ type BirchPalette = {
  */
 export const BIRCH_BARK_PALETTES: Record<BirchBarkTone, BirchPalette> = {
   0: {
-    light: [232, 178, 108],
-    mid: [212, 152, 84],
-    warm: [224, 166, 96],
-    dark: [158, 100, 48],
-    lenticel: [110, 62, 28],
-    halo: [236, 190, 124],
+    light: [236, 188, 124],
+    mid: [220, 166, 102],
+    warm: [230, 178, 114],
+    dark: [172, 118, 68],
+    lenticel: [126, 78, 42],
+    halo: [238, 198, 138],
     seed: 103,
-    roughness: 0.72,
-    clearcoat: 0.14,
+    roughness: 0.78,
+    clearcoat: 0.05,
   },
   1: {
-    light: [238, 196, 128],
-    mid: [224, 176, 106],
-    warm: [234, 188, 118],
-    dark: [172, 118, 60],
-    lenticel: [120, 72, 34],
-    halo: [238, 204, 140],
+    light: [238, 202, 140],
+    mid: [228, 184, 122],
+    warm: [236, 196, 132],
+    dark: [184, 134, 80],
+    lenticel: [136, 88, 50],
+    halo: [238, 206, 148],
     seed: 227,
-    roughness: 0.70,
-    clearcoat: 0.16,
+    roughness: 0.76,
+    clearcoat: 0.05,
   },
   2: {
-    light: [238, 206, 144],
-    mid: [228, 189, 122],
-    warm: [235, 198, 134],
-    dark: [180, 132, 74],
-    lenticel: [126, 78, 38],
-    halo: [238, 210, 150],
+    light: [238, 208, 148],
+    mid: [232, 196, 136],
+    warm: [236, 204, 144],
+    dark: [192, 148, 94],
+    lenticel: [142, 96, 56],
+    halo: [238, 208, 150],
     seed: 331,
-    roughness: 0.71,
-    clearcoat: 0.15,
+    roughness: 0.77,
+    clearcoat: 0.05,
   },
   3: {
-    light: [220, 158, 90],
-    mid: [198, 134, 68],
-    warm: [210, 148, 80],
-    dark: [142, 84, 38],
-    lenticel: [96, 52, 22],
-    halo: [228, 170, 102],
+    light: [228, 172, 108],
+    mid: [210, 150, 88],
+    warm: [222, 162, 100],
+    dark: [158, 104, 58],
+    lenticel: [116, 70, 38],
+    halo: [234, 182, 118],
     seed: 443,
-    roughness: 0.74,
-    clearcoat: 0.13,
+    roughness: 0.78,
+    clearcoat: 0.04,
   },
   edge: {
-    light: [204, 144, 82],
-    mid: [178, 118, 62],
-    warm: [192, 132, 72],
-    dark: [124, 74, 36],
-    lenticel: [88, 48, 22],
-    halo: [212, 154, 92],
+    light: [216, 162, 102],
+    mid: [194, 138, 82],
+    warm: [206, 150, 92],
+    dark: [142, 92, 52],
+    lenticel: [108, 66, 36],
+    halo: [224, 172, 112],
     seed: 557,
-    roughness: 0.75,
-    clearcoat: 0.12,
+    roughness: 0.80,
+    clearcoat: 0.04,
   },
 }
 
@@ -391,15 +391,15 @@ export function createBirchBasketMaterials(): BirchBasketMaterials {
 
   const scoopWood = applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
-      color: 0xd9bc8c,
-      roughness: 0.62,
+      color: 0xe8cfa2,
+      roughness: 0.74,
       metalness: 0,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.42,
-      specularIntensity: 0.48,
-      envMapIntensity: 0.42,
+      clearcoat: 0.05,
+      clearcoatRoughness: 0.50,
+      specularIntensity: 0.36,
+      envMapIntensity: 0.40,
     }),
-    { kind: 'wood', axis: 'x', scale: 1.15, strength: 0.58 },
+    { kind: 'wood', axis: 'x', scale: 1.15, strength: 0.36 },
   )
 
   return { barkStrip, barkSolid, rimBark, footBark, scoopWood }
@@ -418,10 +418,10 @@ export function writeBirchStripVertexColor(
 ): void {
   // overWave in [-1, 1]: +1 arches outward over crossing strip, -1 tucks into recess.
   const tuck = Math.pow((1 - THREE.MathUtils.clamp(overWave, -1, 1)) * 0.5, 1.2)
-  const baseShade = (1 - THREE.MathUtils.smoothstep(heightNorm, 0.0, 0.30)) * 0.16
-  const rimTuck = THREE.MathUtils.smoothstep(heightNorm, 0.88, 1.0) * 0.16
-  const innerShade = isInnerFace ? 0.14 : 0.0
-  const recess = THREE.MathUtils.clamp(tuck * 0.38 + baseShade + rimTuck + innerShade, 0, 0.72)
+  const baseShade = (1 - THREE.MathUtils.smoothstep(heightNorm, 0.0, 0.30)) * 0.12
+  const rimTuck = THREE.MathUtils.smoothstep(heightNorm, 0.88, 1.0) * 0.12
+  const innerShade = isInnerFace ? 0.10 : 0.0
+  const recess = THREE.MathUtils.clamp(tuck * 0.28 + baseShade + rimTuck + innerShade, 0, 0.56)
   const warmDrift = Math.sin(heightNorm * Math.PI * 2 + stripPhase) * 0.03
 
   const r = THREE.MathUtils.clamp(1.04 - recess * 0.18 + warmDrift, 0.78, 1.06)

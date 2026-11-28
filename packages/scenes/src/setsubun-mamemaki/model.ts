@@ -268,10 +268,10 @@ export function createSetsubunModel() {
   const subject=new THREE.Group();subject.name='beans-subject';root.add(subject)
   const mat=(color:number,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness})
   const shojiBacklightMap = createShojiBacklightMap(256)
-  const wood=mat(0xae7b4c),lightWood=mat(0xd7ad73)
+  const wood=mat(0xc08f60),lightWood=mat(0xe3be88)
   const paper = createRitualMaterial({
-    color: 0xf8ecd0,
-    emissive: 0xffdea0,
+    color: 0xfbf2da,
+    emissive: 0xffe4ae,
     emissiveMap: shojiBacklightMap,
     emissiveIntensity: 0.42,
     roughness: 0.96,
@@ -297,8 +297,8 @@ export function createSetsubunModel() {
   }
   paper.addEventListener('dispose', releaseBacklight)
 
-  const stone=mat(0xc5c6ab),floor=mat(0xc99560),beanMat=mat(0xd9b667,.7),hilumMat=mat(0x94714b)
-  const woodY=mat(0xae7b4c),woodZ=mat(0xae7b4c),lightWoodY=mat(0xd7ad73),lightWoodZ=mat(0xd7ad73)
+  const stone=mat(0xd2d3ba),floor=mat(0xd6a674),beanMat=mat(0xe5c478,.7),hilumMat=mat(0xa8845e)
+  const woodY=mat(0xc08f60),woodZ=mat(0xc08f60),lightWoodY=mat(0xe3be88),lightWoodZ=mat(0xe3be88)
   applyCraftSurface(wood, { kind: 'wood', axis: 'x', strength: .4 })
   applyCraftSurface(woodY, { kind: 'wood', axis: 'y', strength: .4 })
   applyCraftSurface(woodZ, { kind: 'wood', axis: 'z', strength: .4 })
@@ -309,8 +309,8 @@ export function createSetsubunModel() {
   applyCraftSurface(stone, { kind: 'stone', strength: .4 })
 
   const mesh=(g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-  const box=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(new THREE.BoxGeometry(...size),m,parent,name);o.position.set(...p);return o}
-  const rbox=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,radius=.014)=>{const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,Math.min(radius,size[0]/3,size[1]/3,size[2]/3)),m,parent,name);o.position.set(...p);return o}
+  const box=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,Math.min(.0013,size[0]/3,size[1]/3,size[2]/3)),m,parent,name);o.position.set(...p);o.userData.toonSurface={outline:false};return o}
+  const rbox=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,radius=.014)=>{const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],3,Math.min(radius,size[0]/3,size[1]/3,size[2]/3)),m,parent,name);o.position.set(...p);return o}
   const inside=rbox('beans-inside-floor',[3,.16,2.5],[0,.015,.70],floor,subject,.016)
   // Ground the carved stone threshold directly into the courtyard floor; scattered outdoor beans land on the courtyard path itself.
   const outside=rbox('beans-threshold',[3,.16,.35],[0,.015,-.725],stone,subject,.016)
@@ -345,8 +345,8 @@ export function createSetsubunModel() {
   for(const [batch,label] of ['out','in'].entries()){
     const g=new THREE.Group();g.name='beans-'+label+'-root';subject.add(g);groups.push(g);const list:THREE.Mesh[]=[]
     for(let i=0;i<3;i++){
-      const b=mesh(new THREE.SphereGeometry(1,20,12),beanMat,g,i===1?'beans-'+label:'beans-'+label+'-'+i);b.scale.set(.105,.083,.085);list.push(b)
-      const h=mesh(new THREE.SphereGeometry(1,12,8),hilumMat,b,'beans-'+label+'-hilum-'+i);h.scale.set(.32,.13,.12);h.position.set(0,.10,.94)
+      const b=mesh(new THREE.SphereGeometry(1,24,16),beanMat,g,i===1?'beans-'+label:'beans-'+label+'-'+i);b.scale.set(.105,.083,.085);list.push(b)
+      const h=mesh(new THREE.SphereGeometry(1,14,10),hilumMat,b,'beans-'+label+'-hilum-'+i);h.scale.set(.32,.13,.12);h.position.set(0,.10,.94);h.userData.toonSurface={outline:false}
     }
     bodies.push(list);targets.push(list[1]!)
   }

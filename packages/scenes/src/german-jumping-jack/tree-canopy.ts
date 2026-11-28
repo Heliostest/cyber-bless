@@ -54,14 +54,14 @@ const KEY_DIR = new THREE.Vector3(-3, 5, 4).normalize()
 
 // Warm storybook bark & autumn maple palette anchored to `maple-round.glb` (`#8e7560` wood,
 // `#c35c3e` / `#753b2e` / `#dba366` leaves), tuned to sit right in the backdrop maple family.
-const BARK_DARK = new THREE.Color('#534034')
-const BARK_MID = new THREE.Color('#7b624d')
-const BARK_LIGHT = new THREE.Color('#a38669')
-const BARK_MOSS_TINT = new THREE.Color('#636448')
+const BARK_DARK = new THREE.Color('#6b5548')
+const BARK_MID = new THREE.Color('#927862')
+const BARK_LIGHT = new THREE.Color('#b99d80')
+const BARK_MOSS_TINT = new THREE.Color('#7c7e5f')
 
-const LEAF_BASE = new THREE.Color('#c95e41')
-const LEAF_SHADOW = new THREE.Color('#8e4031')
-const LEAF_SUN = new THREE.Color('#e69c5d')
+const LEAF_BASE = new THREE.Color('#d97658')
+const LEAF_SHADOW = new THREE.Color('#a65748')
+const LEAF_SUN = new THREE.Color('#f0b174')
 
 // Base unit icosahedron (12 vertices, 20 strictly equilateral CCW outward faces):
 // sculpted per pufflet into a compact, plump, rounded 3D maple-leaf tuft with zero thin

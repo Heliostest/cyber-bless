@@ -67,7 +67,7 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     rim: 0xd4e5d1, keyPosition: [-2.5, 4.3, 3.3], keyIntensity: 1.2, rimIntensity: 0.45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: 0.1, far: 12 })
-  lights.key.shadow.bias = -0.0008; lights.key.shadow.normalBias = 0.02
+  lights.key.shadow.bias = -0.0008; lights.key.shadow.normalBias = 0.02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'omikuji-courtyard-work'; scene.add(world)
   const material = (color: number, roughness = 0.91) => new THREE.MeshStandardMaterial({ color, roughness })
   const woodTextures: THREE.DataTexture[] = []
@@ -86,28 +86,28 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     woodTextures.push(map)
     return applyCraftSurface(new THREE.MeshStandardMaterial({ color, roughness, map, vertexColors }), { kind: 'wood', strength, scale, axis })
   }
-  const honey = woodMat(0xd9ad6e, 0.78, 'y', 0.78, 0.2, {
+  const honey = woodMat(0xe6be84, 0.78, 'y', 0.78, 0.2, {
     seed: 11, rings: 5.8, drift: 0.088, arch: 0.068, contrast: 0.165, wash: 0.048,
     knots: [
       { u: 0.24, v: 0.30, rx: 0.068, ry: 0.036, pull: 0.76, depth: 0.84 },
       { u: 0.75, v: 0.74, rx: 0.056, ry: 0.032, pull: 0.72, depth: 0.78 },
     ],
   }, 0, 0, true)
-  const rimWoodTop = woodMat(0xdeb579, 0.81, 'x', 0.66, 0.18, {
+  const rimWoodTop = woodMat(0xe3b87d, 0.81, 'x', 0.66, 0.18, {
     seed: 19, rings: 5.2, drift: 0.075, arch: 0.055, contrast: 0.135, wash: 0.038,
     knots: [{ u: 0.74, v: 0.28, rx: 0.062, ry: 0.034, pull: 0.70, depth: 0.68 }],
   }, 0, 0, true)
-  const rimWoodBottom = woodMat(0xd2a66a, 0.82, 'x', 0.82, 0.2, {
+  const rimWoodBottom = woodMat(0xdcaf73, 0.82, 'x', 0.82, 0.2, {
     seed: 23, rings: 6.2, drift: 0.082, arch: 0.052, contrast: 0.15, wash: 0.042,
   }, 0.24, 0.41, true)
-  const stickWood = woodMat(0xe2b778, 0.79, 'y', 0.9, 0.2, {
+  const stickWood = woodMat(0xedc78e, 0.79, 'y', 0.9, 0.2, {
     seed: 31, rings: 5.6, drift: 0.065, arch: 0.042, contrast: 0.125, wash: 0.032,
   })
-  const edge = woodMat(0xb27e49, 0.82, 'y', 0.86, 0.22, {
+  const edge = woodMat(0xc69462, 0.82, 'y', 0.86, 0.22, {
     seed: 37, rings: 6.8, drift: 0.078, arch: 0.048, contrast: 0.155, wash: 0.04,
   })
-  const grainAccent = material(0xc0905b, 0.86)
-  const standTop = woodMat(0xbe9265, 0.78, 'x', 0.62, 0.2, {
+  const grainAccent = material(0xd2a472, 0.86)
+  const standTop = woodMat(0xd2a87c, 0.78, 'x', 0.62, 0.2, {
     seed: 43, rings: 5.8, drift: 0.092, arch: 0.076, contrast: 0.175, wash: 0.052,
     knots: [
       { u: 0.48, v: 0.78, rx: 0.056, ry: 0.036, pull: 0.78, depth: 0.92 },
@@ -115,38 +115,38 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
       { u: 0.79, v: 0.25, rx: 0.058, ry: 0.034, pull: 0.72, depth: 0.8 },
     ],
   }, 0, 0, true)
-  const standApron = woodMat(0xaa7b4f, 0.82, 'x', 0.84, 0.22, {
+  const standApron = woodMat(0xc09268, 0.82, 'x', 0.84, 0.22, {
     seed: 53, rings: 6.6, drift: 0.08, arch: 0.058, contrast: 0.16, wash: 0.044,
     knots: [{ u: 0.64, v: 0.48, rx: 0.054, ry: 0.028, pull: 0.72, depth: 0.78 }],
   }, 0, 0, true)
-  const standLegA = woodMat(0xb88b5f, 0.81, 'y', 0.72, 0.2, {
+  const standLegA = woodMat(0xcca176, 0.81, 'y', 0.72, 0.2, {
     seed: 61, rings: 5.6, drift: 0.088, arch: 0.06, contrast: 0.165, wash: 0.048,
     knots: [{ u: 0.46, v: 0.54, rx: 0.072, ry: 0.042, pull: 0.76, depth: 0.84 }],
   }, 0, 0, true)
-  const standLegB = woodMat(0xac7f55, 0.83, 'y', 0.88, 0.22, {
+  const standLegB = woodMat(0xc2966c, 0.83, 'y', 0.88, 0.22, {
     seed: 71, rings: 6.4, drift: 0.084, arch: 0.055, contrast: 0.17, wash: 0.046,
     knots: [{ u: 0.68, v: 0.44, rx: 0.066, ry: 0.038, pull: 0.72, depth: 0.8 }],
   }, 0, 0, true)
-  const cream = material(0xffefd2), paperEdge = material(0xe6d5b3)
-  const sage = material(0x829a80), sageLight = material(0xafb9a0), ink = material(0x947a60), coral = material(0xc77e65)
+  const cream = material(0xfff3dc), paperEdge = material(0xede0c2)
+  const sage = material(0x96b094), sageLight = material(0xc0cab2), ink = material(0xa2886e), coral = material(0xdc927a)
   // Paper-only optics: the slip and envelope keep a soft fibrous body, while the
   // badge, seal and decorative marks stay flat pigment.
-  const slipPaper = createRitualMaterial({ color: 0xfff1d6, roughness: .9 }, { kind: 'paper', strength: .2, fiber: 'paper' })
-  const envelopePaper = createRitualMaterial({ color: 0x90a98d, roughness: .9 }, { kind: 'paper', strength: .14, fiber: 'paper' })
-  const envelopeLining = material(0x5f7a63), hole = material(0x4a3a2c)
+  const slipPaper = createRitualMaterial({ color: 0xfff5e0, roughness: .9 }, { kind: 'paper', strength: .2, fiber: 'paper' })
+  const envelopePaper = createRitualMaterial({ color: 0xa4bda0, roughness: .9 }, { kind: 'paper', strength: .14, fiber: 'paper' })
+  const envelopeLining = material(0x76947a), hole = material(0x625046)
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, name: string, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p)
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const tube = (points: [number, number, number][], radius: number, mat: THREE.Material, parent: THREE.Object3D) => {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)))
-    const mesh = add(new THREE.TubeGeometry(curve, Math.max(10, points.length * 4), radius, 6, false), mat, '', [0, 0, 0], parent)
+    const mesh = add(new THREE.TubeGeometry(curve, Math.max(10, points.length * 4), radius, 10, false), mat, '', [0, 0, 0], parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
   // A low stand keeps the box and the open envelope grounded in the courtyard.
-  const standTopGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(2.16, 0.14, 1.05, 3, 0.045), 'x', 0.46, 0.88, 0.5, 0.5), { groundY: -0.07, groundRange: 0.045, strength: 0.22, tint: 0x563f31 })
+  const standTopGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(2.16, 0.14, 1.05, 3, 0.045), 'x', 0.46, 0.88, 0.5, 0.5), { groundY: -0.07, groundRange: 0.045, strength: 0.12, tint: 0xb59aa4 })
   add(standTopGeo, standTop, 'omikuji-stand-top', [0, 0.44, 0.13])
-  const standApronGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(2.05, 0.055, 0.96, 3, 0.022), 'x', 0.5, 1.2, 0.38, 0.5), { strength: 0.24, tint: 0x563f31 })
+  const standApronGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(2.05, 0.055, 0.96, 3, 0.022), 'x', 0.5, 1.2, 0.38, 0.5), { strength: 0.12, tint: 0xb59aa4 })
   add(standApronGeo, standApron, 'omikuji-stand-apron', [0, 0.345, 0.13])
   const legSpecs: [number, number, THREE.Material, number, number][] = [
     [-0.83, -0.22, standLegB, 0.28, 0.62],
@@ -156,20 +156,20 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   ]
   const floorY = getEnvironmentSurfaceY('omikuji')
   const legH = 0.35 - floorY
-  addContactShadow(world, { name: 'omikuji-stand-contact-ao', width: 2.08, depth: 1.02, y: floorY + 0.0018, center: [0, 0.13], shape: 'rounded-rect', opacity: 0.20 })
+  addContactShadow(world, { name: 'omikuji-stand-contact-ao', width: 2.08, depth: 1.02, y: floorY + 0.0018, center: [0, 0.13], shape: 'rounded-rect', opacity: 0.18 })
   for (const [idx, [x, z, legMat, offU, offV]] of legSpecs.entries()) {
-    const legGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(0.14, legH, 0.16, 3, 0.027), 'y', 2.2, 2.6, offU, offV), { groundY: -legH / 2, groundRange: 0.12, strength: 0.34, tint: 0x513b2d })
+    const legGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(0.14, legH, 0.16, 3, 0.027), 'y', 2.2, 2.6, offU, offV), { groundY: -legH / 2, groundRange: 0.12, strength: 0.14, tint: 0xb59aa4 })
     add(legGeo, legMat, 'omikuji-stand-leg', [x, floorY + legH / 2, z])
-    addContactShadow(world, { name: `omikuji-stand-leg-contact-ao-${idx}`, width: 0.28, depth: 0.30, y: floorY + 0.0022, center: [x, z], shape: 'ellipse', opacity: 0.24 })
+    addContactShadow(world, { name: `omikuji-stand-leg-contact-ao-${idx}`, width: 0.28, depth: 0.30, y: floorY + 0.0022, center: [x, z], shape: 'ellipse', opacity: 0.22 })
   }
   const stretcherY = floorY + 0.11
   for (const [idx, x] of ([-0.83, 0.83] as const).entries()) {
-    const sideGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(0.065, 0.055, 0.69, 2, 0.012), 'z', 1.2, 2.0, idx ? 0.62 : 0.28, 0.5), { strength: 0.24, tint: 0x563f31 })
+    const sideGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(0.065, 0.055, 0.69, 3, 0.014), 'z', 1.2, 2.0, idx ? 0.62 : 0.28, 0.5), { strength: 0.12, tint: 0xb59aa4 })
     add(sideGeo, standApron, 'omikuji-stand-side-stretcher', [x, stretcherY, 0.125])
   }
-  const crossGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(1.66, 0.052, 0.065, 2, 0.012), 'x', 0.55, 1.4, 0.44, 0.5), { strength: 0.24, tint: 0x563f31 })
+  const crossGeo = bakeCreviceAO(projectWoodUVs(new RoundedBoxGeometry(1.66, 0.052, 0.065, 3, 0.014), 'x', 0.55, 1.4, 0.44, 0.5), { strength: 0.12, tint: 0xb59aa4 })
   add(crossGeo, standApron, 'omikuji-stand-cross-stretcher', [0, stretcherY, 0.125])
-  const boxShadow = addContactShadow(world, { name: 'omikuji-box-contact-ao', width: 0.74, depth: 0.74, y: 0.5118, center: [READY.x, READY.z], shape: 'ellipse', opacity: 0.26 })
+  const boxShadow = addContactShadow(world, { name: 'omikuji-box-contact-ao', width: 0.74, depth: 0.74, y: 0.5118, center: [READY.x, READY.z], shape: 'ellipse', opacity: 0.22 })
   addObjectCradle(world, {
     name: 'omikuji-envelope-slot',
     topName: 'omikuji-envelope-slot',
@@ -185,7 +185,7 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     bevel: 0.006,
     kind: 'wood',
     finish: 'honey',
-    color: 0xb6875a,
+    color: 0xc99c70,
     roughness: 0.80,
     surfaceStrength: 0.24,
   })
@@ -193,18 +193,18 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     tube([[-0.98, 0.514, z], [-0.24, 0.514, z + bend], [0.32, 0.514, z - bend * 0.6], [0.98, 0.514, z]], 0.0021, grainAccent, world)
   }
   const box = new THREE.Group(); box.name = 'omikuji-box'; world.add(box)
-  const bodyGeo = bakeCreviceAO(projectHexPrismWoodUVs(hexagon(0.315, 0.8), 1.15, 1.75, 0.5, 0.5), { groundY: -0.4, groundRange: 0.14, strength: 0.30, tint: 0x5c4333 })
+  const bodyGeo = bakeCreviceAO(projectHexPrismWoodUVs(hexagon(0.315, 0.8), 1.15, 1.75, 0.5, 0.5), { groundY: -0.4, groundRange: 0.14, strength: 0.14, tint: 0xb59aa4 })
   const body = add(bodyGeo, honey, 'omikuji-box-body', [0, 0, 0], box)
   for (const y of [-0.42, 0.42]) {
     const rimMat = y > 0 ? rimWoodTop : rimWoodBottom
-    const rimGeo = bakeCreviceAO(projectWoodUVs(hexagon(0.335, 0.09), 'x', 1.1, 1.2, y > 0 ? 0.5 : 0.18, y > 0 ? 0.5 : 0.64), { groundY: -0.045, groundRange: 0.035, strength: 0.24, tint: 0x5c4333 })
+    const rimGeo = bakeCreviceAO(projectWoodUVs(hexagon(0.335, 0.09), 'x', 1.1, 1.2, y > 0 ? 0.5 : 0.18, y > 0 ? 0.5 : 0.64), { groundY: -0.045, groundRange: 0.035, strength: 0.12, tint: 0xb59aa4 })
     add(rimGeo, rimMat, 'omikuji-box-rim', [0, y, 0], box)
     add(projectWoodUVs(hexagon(0.34, 0.022, 0.005), 'x', 1.2, 1.4, y > 0 ? 0.32 : 0.71, 0.5), edge, 'omikuji-box-band', [0, y + (y > 0 ? -0.044 : 0.044), 0], box)
   }
   // A small round opening in the lid: the stick visibly rises out of a real hole.
-  const slot = add(new THREE.CylinderGeometry(0.056, 0.05, 0.012, 28), hole, 'omikuji-box-slot', [0, 0.466, 0], box)
+  const slot = add(new THREE.CylinderGeometry(0.056, 0.05, 0.012, 36), hole, 'omikuji-box-slot', [0, 0.466, 0], box)
   slot.userData.toonSurface = { outline: false }
-  const slotRim = add(new THREE.TorusGeometry(0.064, 0.012, 8, 32), edge, 'omikuji-box-slot-rim', [0, 0.47, 0], box)
+  const slotRim = add(new THREE.TorusGeometry(0.064, 0.012, 14, 40), edge, 'omikuji-box-slot-rim', [0, 0.47, 0], box)
   slotRim.rotation.x = Math.PI / 2
   const grain = new THREE.Group(); grain.name = 'omikuji-wood-grain'; box.add(grain)
   for (let face = 0; face < 6; face++) {
@@ -221,7 +221,7 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   badge.userData.toonSurface = { outline: false }
   tube([[0, -0.115, 0.307], [-0.017, -0.035, 0.307], [0.025, 0.075, 0.307]], 0.006, sage, box)
   for (const [x, y, angle] of [[-0.025, -0.07, -0.6], [0.021, 0.005, 0.55], [0.012, 0.075, -0.5]]) {
-    const leaf = add(new THREE.SphereGeometry(1, 12, 8), sage, 'omikuji-badge-leaf', [x, y, 0.307], box)
+    const leaf = add(new THREE.SphereGeometry(1, 16, 10), sage, 'omikuji-badge-leaf', [x, y, 0.307], box)
     leaf.scale.set(0.032, 0.015, 0.004); leaf.rotation.z = angle; leaf.userData.toonSurface = { outline: false }
   }
   // A readable stick: rounded body, painted coral tip band and three abstract
@@ -272,16 +272,16 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   lining.userData.toonSurface = { outline: false }
   const pocket = add(new RoundedBoxGeometry(0.67, 0.43, 0.026, 3, 0.012), envelopePaper, 'omikuji-envelope-pocket', [0, -0.014, 0.039], envelope)
   const flapShape = new THREE.Shape(); flapShape.moveTo(-0.32, 0); flapShape.quadraticCurveTo(-0.04, 0.2, 0, 0.245); flapShape.quadraticCurveTo(0.04, 0.2, 0.32, 0); flapShape.closePath()
-  const flapGeometry = new THREE.ExtrudeGeometry(flapShape, { depth: 0.008, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 10 })
+  const flapGeometry = new THREE.ExtrudeGeometry(flapShape, { depth: 0.008, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 18 })
   const flap = add(flapGeometry, sageLight, 'omikuji-envelope-open-flap', [0, 0.222, -0.03], envelope)
   flap.rotation.x = -0.42
   tube([[-0.306, 0.17, 0.056], [0, -0.065, 0.056], [0.306, 0.17, 0.056]], 0.0045, sageLight, envelope)
   tube([[-0.31, -0.19, 0.056], [0, -0.066, 0.056], [0.31, -0.19, 0.056]], 0.0032, sageLight, envelope)
-  const envelopeSeal = add(new THREE.CircleGeometry(0.038, 24), cream, 'omikuji-envelope-dot', [0, -0.07, 0.058], envelope)
+  const envelopeSeal = add(new THREE.CircleGeometry(0.038, 28), cream, 'omikuji-envelope-dot', [0, -0.07, 0.058], envelope)
   envelopeSeal.userData.toonSurface = { outline: false }
   // An original leaf pair beside the seal echoes the box badge; no shrine mark.
   for (const [x, angle] of [[-0.058, 0.7], [0.058, -0.7]] as const) {
-    const sprig = add(new THREE.SphereGeometry(1, 12, 8), cream, 'omikuji-envelope-leaf', [x, -0.064, 0.058], envelope)
+    const sprig = add(new THREE.SphereGeometry(1, 16, 10), cream, 'omikuji-envelope-leaf', [x, -0.064, 0.058], envelope)
     sprig.scale.set(0.03, 0.013, 0.003); sprig.rotation.z = angle; sprig.userData.toonSurface = { outline: false }
   }
 

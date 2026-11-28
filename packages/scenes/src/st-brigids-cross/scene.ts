@@ -43,10 +43,10 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   camera.position.set(0,1.7,5.05); camera.lookAt(look)
   const style=createDebugRenderStyle(renderer,scene,camera,{id:ctx.sceneId??'st-brigids-cross',label:COPY.title})
   style.setStyle(CEL_STYLE)
-  const lights=addStageLights(scene,ctx.stage,{sky:0xfff2d6,ground:0xc1c8a1,key:0xffe3bd,rim:0xe2ead2})
+  const lights=addStageLights(scene,ctx.stage,{sky:0xfff5de,ground:0xcdd4ae,key:0xffe6c4,rim:0xe8f0da})
   const world=new THREE.Group(); scene.add(world)
   const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.94})
-  const timber=mat(0xbe916e), postTimber=mat(0xbe916e), edge=mat(0x947657), postEdge=mat(0x947657), cream=mat(0xf4e6c1), cord=mat(0xd4ba8c)
+  const timber=mat(0xd0a47e), postTimber=mat(0xd0a47e), edge=mat(0xad8d6c), postEdge=mat(0xad8d6c), cream=mat(0xfaf0d2), cord=mat(0xe0c99e)
   applyCraftSurface(timber, { kind: 'wood', strength: .4 })
   applyCraftSurface(postTimber, { kind: 'wood', strength: .4, axis: 'y' })
   applyCraftSurface(edge, { kind: 'wood', strength: .4 })
@@ -60,8 +60,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   }
   const stalk=(points:[number,number,number][],material:THREE.Material,parent:THREE.Object3D,radius=.014)=>{
     const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)))
-    const mesh=add(new THREE.TubeGeometry(curve,Math.max(12,points.length*5),radius,6,false),material,[0,0,0],parent)
-    mesh.userData.toonSurface={outline:false}; return mesh
+    return add(new THREE.TubeGeometry(curve,Math.max(12,points.length*5),radius,10,false),material,[0,0,0],parent)
   }
   // A small working table in front of an original cottage lintel.
   const groundY = getEnvironmentSurfaceY('st-brigids-cross')
@@ -72,21 +71,21 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   const tableLegTop = 0.215
   const tableLegH = tableLegTop - groundY
   add(new RoundedBoxGeometry(2.58,.14,1.3,3,.05),timber,[0,.27,.3])
-  add(new RoundedBoxGeometry(2.4,.022,1.14,2,.015),cream,[0,.35,.32]).userData.toonSurface={outline:false}
+  add(new RoundedBoxGeometry(2.4,.022,1.14,3,.015),cream,[0,.35,.32]).userData.toonSurface={outline:false}
   for(const x of [-1.05,1.05]) {
     add(new RoundedBoxGeometry(.17,postH,.2,3,.04),postTimber,[x,(groundY+postTop)/2,-.18]).name='brigid-door-post'
-    add(new RoundedBoxGeometry(.28,footH,.52,2,.02),edge,[x,(groundY+footTop)/2,-.1]).name='brigid-door-foot'
+    add(new RoundedBoxGeometry(.28,footH,.52,3,.02),edge,[x,(groundY+footTop)/2,-.1]).name='brigid-door-foot'
     for(const z of [.06,.78]) {
-      add(new RoundedBoxGeometry(.14,tableLegH,.14,2,.03),postEdge,[x,(groundY+tableLegTop)/2,z]).name='brigid-table-leg'
+      add(new RoundedBoxGeometry(.14,tableLegH,.14,3,.03),postEdge,[x,(groundY+tableLegTop)/2,z]).name='brigid-table-leg'
     }
   }
   add(new RoundedBoxGeometry(2.35,.2,.25,3,.045),timber,[0,2.07,-.13])
-  add(new RoundedBoxGeometry(.11,.12,.08,2,.018),edge,[0,1.965,-.01]).name='brigid-peg-bracket'
-  const peg=add(new THREE.CylinderGeometry(.020,.025,.285,14),edge,[0,1.951,.1575]); peg.rotation.x=Math.PI/2; peg.name='brigid-lintel-peg'
-  const pegTip=add(new THREE.SphereGeometry(.028,12,8),edge,[0,1.958,.302]); pegTip.scale.z=.65; pegTip.name='brigid-peg-tip'
+  add(new RoundedBoxGeometry(.11,.12,.08,3,.018),edge,[0,1.965,-.01]).name='brigid-peg-bracket'
+  const peg=add(new THREE.CylinderGeometry(.020,.025,.285,24),edge,[0,1.951,.1575]); peg.rotation.x=Math.PI/2; peg.name='brigid-lintel-peg'
+  const pegTip=add(new THREE.SphereGeometry(.028,16,12),edge,[0,1.958,.302]); pegTip.scale.z=.65; pegTip.name='brigid-peg-tip'
   const invisible=new THREE.MeshBasicMaterial({visible:false})
   const hangTarget=add(new THREE.SphereGeometry(.21,16,12),invisible,[0,1.98,.24]); hangTarget.name='brigid-hang-target'
-  const hookRing=add(new THREE.TorusGeometry(.1,.012,6,24),cord,[0,1.96,.2656])
+  const hookRing=add(new THREE.TorusGeometry(.1,.012,14,40),cord,[0,1.96,.2656])
 
   const suspension=new THREE.Group(); suspension.name='brigid-suspension'; world.add(suspension)
   const cross=new THREE.Group(); cross.name='brigid-cross'; cross.scale.setScalar(CROSS_SCALE); suspension.add(cross)
@@ -116,7 +115,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   }
   const looseHit=add(new THREE.SphereGeometry(.23,16,12),invisible,[0,0,.025],loose); looseHit.name='brigid-reed-hit'
   const weaveTarget=add(new THREE.SphereGeometry(.18,16,12),invisible,[0,0,0]); weaveTarget.name='brigid-weave-target'
-  const guide=add(new THREE.TorusGeometry(.075,.009,6,24),new THREE.MeshBasicMaterial({color:0xb8d6b3,transparent:true,opacity:.65,depthWrite:false}),[0,0,0])
+  const guide=add(new THREE.TorusGeometry(.075,.009,12,32),new THREE.MeshBasicMaterial({color:0xb8d6b3,transparent:true,opacity:.65,depthWrite:false}),[0,0,0])
   guide.userData.toonSurface={outline:false}
   const canCue=()=>active()&&!settling&&step<3
   addInteractionCue(looseHit,{kind:'drag',label:'拖草束到折编点',enabled:()=>canCue()&&step===0,destination:weaveTarget,targetLabel:'当前折编点'})

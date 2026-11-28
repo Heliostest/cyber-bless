@@ -228,15 +228,15 @@ describe('craft material style compatibility', () => {
     const terracotta = createCraftMaterial({ color: 0xb86b49 }, { kind: 'terracotta' });
 
     expect(lacquer).toBeInstanceOf(THREE.MeshPhysicalMaterial);
-    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.76, 5);
-    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.16, 5);
-    expect(lacquer.roughness).toBeCloseTo(0.32, 5);
+    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.36, 5);
+    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.24, 5);
+    expect(lacquer.roughness).toBeCloseTo(0.42, 5);
     expect(lacquer.metalness).toBe(0);
 
     expect(ceramic).toBeInstanceOf(THREE.MeshPhysicalMaterial);
-    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.65, 5);
-    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.12, 5);
-    expect(ceramic.roughness).toBeCloseTo(0.34, 5);
+    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.30, 5);
+    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.22, 5);
+    expect(ceramic.roughness).toBeCloseTo(0.44, 5);
     expect(ceramic.metalness).toBe(0);
 
     expect(terracotta.roughness).toBeCloseTo(0.78, 5);
@@ -295,6 +295,36 @@ describe('craft material style compatibility', () => {
     expect(terracottaShader.fragmentShader).toContain('craftPeak > 1.02');
 
     [ceramic, metal, stone, fabric, cord, lacquer, terracotta].forEach(material => material.dispose());
+  });
+
+  it('keeps normal relief softened (~0.40x) and eases dark wood/metal/terracotta smudge across craft kinds', () => {
+    const expectedRelief: Record<string, number> = {
+      wood: 0.00032,
+      bamboo: 0.00025,
+      straw: 0.00029,
+      fabric: 0.00026,
+      cord: 0.00026,
+      lacquer: 0.00010,
+      terracotta: 0.00029,
+      stone: 0.00026,
+      metal: 0.00024,
+      ceramic: 0.00015,
+    };
+    for (const [kind, relief] of Object.entries(expectedRelief)) {
+      const mat = createCraftMaterial({}, { kind: kind as never });
+      const shader = compile(mat);
+      const match = shader.fragmentShader.match(/craftHeight\s*=\s*craftHeightPattern\(\)\s*\*\s*craftStrength\s*\*\s*([0-9.eE+-]+)/);
+      expect(match, `Missing relief multiplier for ${kind}`).not.toBeNull();
+      expect(Number(match![1])).toBeCloseTo(relief, 6);
+      mat.dispose();
+    }
+    const wood = createCraftMaterial({}, { kind: 'wood' });
+    const metal = createCraftMaterial({}, { kind: 'metal' });
+    const terracotta = createCraftMaterial({}, { kind: 'terracotta' });
+    expect(compile(wood).fragmentShader).toContain('vec3(0.79, 0.69, 0.58)');
+    expect(compile(metal).fragmentShader).toContain('vec3(0.74, 0.74, 0.80)');
+    expect(compile(terracotta).fragmentShader).toContain('mix(1.0, 0.86, clamp(craftTerraSpeck * 0.26');
+    [wood, metal, terracotta].forEach(m => m.dispose());
   });
 
   it('keeps matte wood and straw below daylight Bloom while allowing specular catchlights on finish surfaces and compiling cleanly on toon shaders', () => {

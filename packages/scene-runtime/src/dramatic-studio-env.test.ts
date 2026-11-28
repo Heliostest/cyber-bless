@@ -68,7 +68,7 @@ describe('dramatic studio environment reflection map', () => {
     }
   });
 
-  it('generates deterministic finite daylight HDR data with warm-gold key band, cool celadon rim, calm surround, and wood bounce', () => {
+  it('generates deterministic finite daylight data with milky cream key band, soft pastel rim, lifted cream-apricot surround, and butter-wood bounce', () => {
     const dataA = createDramaticStudioEnvData(false);
     const dataB = createDramaticStudioEnvData(false);
     expect(dataA).toEqual(dataB);
@@ -89,35 +89,36 @@ describe('dramatic studio environment reflection map', () => {
       if (dataA[i + 2] > peakB) peakB = dataA[i + 2];
     }
 
-    // Warm cream-gold key window peaks near linear HDR ~1.85 (rgb ~1.92, 1.62, 1.16)
+    // Soft milky cream window key peaks gently in [0.90, 1.08] instead of harsh 1.85 studio glare
     const keyRgb = sampleDirection(dataA, DRAMATIC_STUDIO_KEY_DIR.day);
-    expect(peakR).toBeGreaterThan(1.75);
-    expect(peakR).toBeLessThan(2.05);
-    expect(keyRgb[0]).toBeGreaterThan(1.75);
+    expect(peakR).toBeGreaterThanOrEqual(0.90);
+    expect(peakR).toBeLessThanOrEqual(1.08);
+    expect(keyRgb[0]).toBeGreaterThanOrEqual(0.90);
+    expect(keyRgb[0]).toBeLessThanOrEqual(1.08);
     expect(keyRgb[0]).toBeGreaterThan(keyRgb[1]);
     expect(keyRgb[1]).toBeGreaterThan(keyRgb[2]);
 
-    // Opposite upper-back cool celadon sky rim band (~0.44 linear, blue > green > red)
+    // Opposite upper-back soft sky-celadon pastel rim band (blue > green > red)
     const rimRgb = sampleDirection(dataA, DRAMATIC_STUDIO_RIM_DIR.day);
     expect(rimRgb[2]).toBeGreaterThan(rimRgb[1]);
     expect(rimRgb[1]).toBeGreaterThan(rimRgb[0]);
     expect(luma(rimRgb)).toBeGreaterThan(0.32);
     expect(luma(rimRgb)).toBeLessThan(0.55);
 
-    // Gallery surround away from light bands stays deep (~0.045–0.095 linear) for sculptural contrast
+    // Lifted creamy milk-apricot surround (~0.18–0.26 linear) prevents dark KeyShot reflections
     const surroundRgb = sampleDirection(dataA, [0.0, 0.25, -1.0]);
-    expect(luma(surroundRgb)).toBeGreaterThan(0.04);
-    expect(luma(surroundRgb)).toBeLessThan(0.105);
+    expect(luma(surroundRgb)).toBeGreaterThanOrEqual(0.18);
+    expect(luma(surroundRgb)).toBeLessThanOrEqual(0.26);
 
-    // Warm wood-table bounce below equator (~0.12 linear, red > green > blue)
+    // Warm butter-apricot table bounce below equator (red > green > blue)
     const bounceRgb = sampleDirection(dataA, [-0.5, -0.45, 0.65]);
     expect(bounceRgb[0]).toBeGreaterThan(bounceRgb[1]);
     expect(bounceRgb[1]).toBeGreaterThan(bounceRgb[2]);
-    expect(luma(bounceRgb)).toBeGreaterThan(0.095);
-    expect(luma(bounceRgb)).toBeLessThan(0.16);
+    expect(luma(bounceRgb)).toBeGreaterThan(0.22);
+    expect(luma(bounceRgb)).toBeLessThan(0.34);
   });
 
-  it('generates deep midnight-indigo night studio data with low amber flame band and upper silver-blue moon rim', () => {
+  it('generates soft lilac-lavender night studio data with creamy peach flame band and periwinkle moon rim', () => {
     const data = createDramaticStudioEnvData(true);
 
     for (let i = 0; i < data.length; i += 4) {
@@ -126,24 +127,24 @@ describe('dramatic studio environment reflection map', () => {
       expect(data[i + 3]).toBe(1);
     }
 
-    // Deep velvet midnight-indigo surround (~0.015–0.038 linear, blue-dominant)
+    // Soft lilac-lavender night surround (~0.12–0.20 linear, blue-violet > red, no dead black)
     const surroundRgb = sampleDirection(data, [0.0, 0.4, -1.0]);
     expect(surroundRgb[2]).toBeGreaterThan(surroundRgb[0]);
-    expect(luma(surroundRgb)).toBeGreaterThan(0.012);
-    expect(luma(surroundRgb)).toBeLessThan(0.042);
+    expect(luma(surroundRgb)).toBeGreaterThanOrEqual(0.12);
+    expect(luma(surroundRgb)).toBeLessThanOrEqual(0.20);
 
-    // Low-angle warm amber flame window band (~rgb(1.68, 1.02, 0.40))
+    // Low-angle creamy peach warm window band (~0.92–1.08 peak)
     const flameRgb = sampleDirection(data, DRAMATIC_STUDIO_KEY_DIR.night);
-    expect(flameRgb[0]).toBeGreaterThan(1.50);
-    expect(flameRgb[0]).toBeLessThan(1.80);
+    expect(flameRgb[0]).toBeGreaterThanOrEqual(0.92);
+    expect(flameRgb[0]).toBeLessThanOrEqual(1.08);
     expect(flameRgb[0]).toBeGreaterThan(flameRgb[1]);
     expect(flameRgb[1]).toBeGreaterThan(flameRgb[2]);
 
-    // Upper-right silver-blue moonlight rim band (~rgb(0.35, 0.48, 0.74))
+    // Upper-right periwinkle-lilac moonlight rim band (blue > green > red)
     const moonRgb = sampleDirection(data, DRAMATIC_STUDIO_RIM_DIR.night);
     expect(moonRgb[2]).toBeGreaterThan(moonRgb[1]);
     expect(moonRgb[1]).toBeGreaterThan(moonRgb[0]);
-    expect(luma(moonRgb)).toBeGreaterThan(0.38);
-    expect(luma(moonRgb)).toBeLessThan(0.62);
+    expect(luma(moonRgb)).toBeGreaterThan(0.32);
+    expect(luma(moonRgb)).toBeLessThan(0.56);
   });
 });

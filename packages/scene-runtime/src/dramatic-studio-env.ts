@@ -139,51 +139,51 @@ export function createDramaticStudioEnvData(
       let b: number;
 
       if (!night) {
-        // Deep warm tea-umber / gallery slate surround (~0.045–0.095 linear)
+        // Soft creamy milk-apricot studio surround (~0.18–0.26 linear) for gentle pastel reflections
         const upperT = Math.pow(clamp01(sinTheta), 0.72);
-        const wallR = lerp(0.088, 0.048, upperT);
-        const wallG = lerp(0.078, 0.054, upperT);
-        const wallB = lerp(0.066, 0.064, upperT);
+        const wallR = lerp(0.265, 0.205, upperT);
+        const wallG = lerp(0.242, 0.198, upperT);
+        const wallB = lerp(0.214, 0.192, upperT);
 
         if (sinTheta >= 0) {
           r = wallR;
           g = wallG;
           b = wallB;
         } else {
-          // Subtle warm wood-table bounce (~0.12 linear) below the equator, grounded near nadir
+          // Soft butter-apricot table bounce (~0.24–0.30 linear) below the equator
           const below = clamp01(-sinTheta);
           const tableBand = smoothstep(0.02, 0.30, below) * (1 - smoothstep(0.58, 0.98, below) * 0.58);
           const keyAz = 0.5 + 0.5 * (ray[0] * keyBasis.dir[0] + ray[2] * keyBasis.dir[2]);
-          const bounceBoost = 0.90 + 0.20 * keyAz;
-          const tableR = 0.146 * bounceBoost;
-          const tableG = 0.114 * bounceBoost;
-          const tableB = 0.082 * bounceBoost;
+          const bounceBoost = 0.92 + 0.16 * keyAz;
+          const tableR = 0.305 * bounceBoost;
+          const tableG = 0.262 * bounceBoost;
+          const tableB = 0.218 * bounceBoost;
           const nadirMix = smoothstep(0.50, 1.0, below);
-          const floorR = lerp(wallR, 0.066, nadirMix);
-          const floorG = lerp(wallG, 0.052, nadirMix);
-          const floorB = lerp(wallB, 0.040, nadirMix);
+          const floorR = lerp(wallR, 0.210, nadirMix);
+          const floorG = lerp(wallG, 0.185, nadirMix);
+          const floorB = lerp(wallB, 0.160, nadirMix);
           r = lerp(floorR, tableR, tableBand);
           g = lerp(floorG, tableG, tableBand);
           b = lerp(floorB, tableB, tableBand);
         }
 
-        // Sweeping diagonal Warm Cream-Gold Studio Window Key Band (peak ~rgb(1.92, 1.62, 1.16))
+        // Gentle Milky Cream Window Key Band (peak ~rgb(1.01, 0.96, 0.86) within 0.90–1.08)
         const keyBand = evaluateStudioBand(ray, keyBasis, 0.60, 0.21, 0.92, 0.40, 0.20);
-        r += keyBand * 1.855;
-        g += keyBand * 1.555;
-        b += keyBand * 1.095;
+        r += keyBand * 0.785;
+        g += keyBand * 0.745;
+        b += keyBand * 0.665;
 
-        // Secondary Cool Celadon Sky Rim Band on the opposite upper-back rim (~rgb(0.28, 0.43, 0.54))
+        // Secondary Soft Sky-Celadon Pastel Rim Band on the opposite upper-back rim
         const rimBand = evaluateStudioBand(ray, rimBasis, 0.56, 0.20, 0.85, 0.36, 0.16);
-        r += rimBand * 0.215;
-        g += rimBand * 0.365;
-        b += rimBand * 0.475;
+        r += rimBand * 0.135;
+        g += rimBand * 0.215;
+        b += rimBand * 0.275;
       } else {
-        // Deep velvet midnight-indigo surround (~0.015–0.038 linear)
+        // Soft lilac-lavender pastel night surround (~0.12–0.20 linear, blue-violet > red, never pitch black)
         const upperT = Math.pow(clamp01(sinTheta), 0.70);
-        const wallR = lerp(0.022, 0.014, upperT);
-        const wallG = lerp(0.026, 0.018, upperT);
-        const wallB = lerp(0.044, 0.034, upperT);
+        const wallR = lerp(0.175, 0.145, upperT);
+        const wallG = lerp(0.152, 0.126, upperT);
+        const wallB = lerp(0.242, 0.210, upperT);
 
         if (sinTheta >= 0) {
           r = wallR;
@@ -193,22 +193,22 @@ export function createDramaticStudioEnvData(
           const below = clamp01(-sinTheta);
           const flameAz = Math.max(0, ray[0] * keyBasis.dir[0] + ray[2] * keyBasis.dir[2]);
           const tableSheen = smoothstep(0.04, 0.35, below) * (1 - smoothstep(0.65, 1.0, below)) * flameAz;
-          r = lerp(wallR, 0.016, below) + tableSheen * 0.020;
-          g = lerp(wallG, 0.018, below) + tableSheen * 0.011;
-          b = lerp(wallB, 0.028, below) + tableSheen * 0.004;
+          r = lerp(wallR, 0.132, below) + tableSheen * 0.048;
+          g = lerp(wallG, 0.118, below) + tableSheen * 0.034;
+          b = lerp(wallB, 0.186, below) + tableSheen * 0.024;
         }
 
-        // Low-angle Warm Amber Flame Window Band (peak ~rgb(1.68, 1.02, 0.40))
+        // Low-angle Creamy Peach Warm Window Band (peak ~rgb(1.00, 0.81, 0.67) within 0.92–1.08)
         const flameBand = evaluateStudioBand(ray, keyBasis, 0.54, 0.20, 0.88, 0.38, 0.22);
-        r += flameBand * 1.658;
-        g += flameBand * 0.996;
-        b += flameBand * 0.360;
+        r += flameBand * 0.835;
+        g += flameBand * 0.665;
+        b += flameBand * 0.435;
 
-        // Upper-right Silver-Blue Moonlight Rim Band (~rgb(0.35, 0.48, 0.74))
+        // Upper-right Soft Periwinkle-Lilac Moonlight Rim Band
         const moonBand = evaluateStudioBand(ray, rimBasis, 0.52, 0.19, 0.82, 0.35, 0.18);
-        r += moonBand * 0.332;
-        g += moonBand * 0.458;
-        b += moonBand * 0.702;
+        r += moonBand * 0.215;
+        g += moonBand * 0.285;
+        b += moonBand * 0.415;
       }
 
       const offset = (y * w + x) * 4;

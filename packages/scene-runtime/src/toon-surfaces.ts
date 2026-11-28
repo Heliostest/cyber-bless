@@ -19,6 +19,72 @@ type Painted = THREE.MeshToonMaterial | THREE.MeshStandardMaterial;
 type Adapted = [source: Lit, toon: Painted, fixedColor: THREE.Color | undefined, usesStudioEnv: boolean];
 type Entry = { original: THREE.Material | THREE.Material[]; members: THREE.Material[]; signature: string; styled: THREE.Material | THREE.Material[]; owned: Painted[]; adapted: Adapted[] };
 
+function isTransmissiveGlass(source: THREE.Material): source is THREE.MeshPhysicalMaterial {
+  return source instanceof THREE.MeshPhysicalMaterial &&
+    (source.transmission > 0 || source.userData.ritualOptics?.kind === 'glass');
+}
+
+function buildCreamyCelChunk(inSoftBackdrop: boolean) {
+  const fwScale = inSoftBackdrop ? '1.55' : '1.15';
+  const fwMin = inSoftBackdrop ? '0.024' : '0.014';
+  const dayFloor = inSoftBackdrop ? '0.78' : '0.72';
+  const nightFloor = inSoftBackdrop ? '0.62' : '0.58';
+  const dayMid = inSoftBackdrop ? '0.92' : '0.89';
+  const nightMid = inSoftBackdrop ? '0.82' : '0.80';
+  const dayLit = inSoftBackdrop ? '1.01' : '1.02';
+  const nightLit = inSoftBackdrop ? '0.98' : '1.00';
+  const flameBoostScale = inSoftBackdrop ? '0.06' : '0.12';
+  const dayTintMix = inSoftBackdrop ? '0.11' : '0.16';
+  const nightTintMix = inSoftBackdrop ? '0.15' : '0.20';
+  const specWeight = inSoftBackdrop ? '0.35' : '1.0';
+  const rimWeight = inSoftBackdrop ? '0.035' : '0.07';
+  return `{
+  vec3 celLumaW = vec3(0.2126, 0.7152, 0.0722);
+  vec3 celDiff = max(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(0.0));
+  vec3 celSpec = max(outgoingLight - totalEmissiveRadiance - celDiff, vec3(0.0));
+  float celPigmentLuma = max(dot(diffuseColor.rgb, celLumaW), 0.03);
+  float celDielectric = max(1.0 - metalnessFactor, 0.08);
+  vec3 celEffDiff = metalnessFactor > 0.95 ? max(celSpec * 0.85, diffuseColor.rgb * 0.15) : celDiff / celDielectric;
+  float celRawLight = dot(celEffDiff, celLumaW) / celPigmentLuma;
+  // Soft Half-Lambert remapping + fwidth-antialiased 2.5-band creamy cel step (shadow / narrow midtone / lit).
+  float celHalf = clamp(celRawLight * mix(0.58, 1.15, uCelNight) + mix(0.14, 0.12, uCelNight), 0.0, 1.0);
+  float celFw = clamp(fwidth(celHalf) * ${fwScale}, ${fwMin}, 0.10);
+  float celMid = smoothstep(0.44 - celFw * 1.25, 0.44 + celFw * 1.25, celHalf);
+  float celLit = smoothstep(0.62 - celFw * 0.95, 0.62 + celFw * 0.95, celHalf);
+  float celShadowMask = 1.0 - celMid;
+  float celFloor = mix(${dayFloor}, ${nightFloor}, uCelNight);
+  float celMidVal = mix(${dayMid}, ${nightMid}, uCelNight);
+  float celLitVal = mix(${dayLit}, ${nightLit}, uCelNight);
+  float celFlameBoost = uCelNight * smoothstep(0.92, 1.85, celRawLight) * ${flameBoostScale};
+  float celBand = mix(celFloor, celMidVal, celMid);
+  celBand = mix(celBand, celLitVal + celFlameBoost, celLit);
+  // Preserve warm local lamp/candle chromaticity in night scenes while keeping daylight pigments clean.
+  float celChromaTrust = smoothstep(0.04, 0.24, celRawLight);
+  vec3 celLightChroma = celEffDiff / max(celRawLight, 0.04);
+  vec3 celBaseBody = mix(diffuseColor.rgb, celLightChroma, celChromaTrust * mix(0.42, 0.78, uCelNight));
+  // Luminance-normalized pastel shadow hue shift: milky taro/almond-rose by day, lilac-lavender by night.
+  vec3 celDayShadowTint = vec3(1.03, 0.94, 1.04) / 0.9664;
+  vec3 celNightShadowTint = vec3(0.96, 0.93, 1.18) / 0.9544;
+  vec3 celShadowTarget = mix(celDayShadowTint, celNightShadowTint, uCelNight) * celPigmentLuma;
+  float celTintStrength = mix(${dayTintMix}, ${nightTintMix}, uCelNight);
+  vec3 celShaded = mix(celBaseBody, celShadowTarget, celShadowMask * celTintStrength) * celBand;
+  // Replace oily continuous GGX specular with crisp fwidth-stepped milky icing catchlights + fine pastel Fresnel rim.
+  float celSpecLuma = dot(celSpec, celLumaW);
+  float celSpecFw = clamp(fwidth(celSpecLuma) * 1.15, 0.012, 0.08);
+  float celSpecSoft = smoothstep(0.11 - celSpecFw, 0.11 + celSpecFw, celSpecLuma);
+  float celSpecCore = smoothstep(0.32 - celSpecFw, 0.32 + celSpecFw, celSpecLuma);
+  float celGlossGate = 1.0 - smoothstep(0.62, 0.88, roughnessFactor);
+  float celSpecAmt = (celSpecSoft * 0.13 + celSpecCore * 0.20) * mix(0.25, 1.0, max(celGlossGate, metalnessFactor)) * ${specWeight};
+  vec3 celSpecTint = mix(vec3(1.02, 0.98, 0.91), mix(diffuseColor.rgb, vec3(1.02, 0.98, 0.91), 0.62), metalnessFactor * 0.75);
+  vec3 celSteppedSpec = celSpecTint * celSpecAmt * mix(1.0, 0.45, celShadowMask);
+  float celNdotV = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
+  float celRim = pow(1.0 - celNdotV, 4.0) * ${rimWeight};
+  vec3 celRimColor = mix(vec3(1.04, 0.97, 0.95), vec3(0.94, 0.90, 1.06), uCelNight);
+  vec3 celRimGlow = mix(diffuseColor.rgb, celRimColor, 0.65) * celRim * mix(0.55, 1.0, celMid);
+  outgoingLight = celShaded + celSteppedSpec + celRimGlow + totalEmissiveRadiance;
+}`;
+}
+
 export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sceneId = '') {
   // Standard Three.js gradient-map configuration, not a custom shader.
   const crisp = style === "toon-ink" || style === "toon-outline";
@@ -37,6 +103,7 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
   gradient.generateMipmaps = false;
   gradient.needsUpdate = true;
   const cache = new Map<THREE.Mesh, Entry>();
+  const celNightUniform: THREE.IUniform<number> = { value: 0 };
   let colorLevels = 3;
   const mapFields = ['map','normalMap','bumpMap','aoMap','roughnessMap','metalnessMap','alphaMap','emissiveMap','lightMap','displacementMap','envMap'] as const;
 
@@ -56,7 +123,10 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
     if (inEnvironment) return false;
     if (source.userData.komorebiSurface) return false;
     if (source.userData.ritualOptics?.kind === 'paper') return false;
-    if (style !== 'toon-soft' && !keepFinish) return false;
+    // In creamy cel toon-soft, drop studio HDR window reflections from opaque wood/bamboo/ceramic/lacquer/metal
+    // and reserve lightweight pastel reflection strictly for transmissive glass/jelly beads.
+    if (style === 'toon-soft') return isTransmissiveGlass(source);
+    if (!keepFinish) return false;
     if (!(source instanceof THREE.MeshStandardMaterial || source instanceof THREE.MeshPhongMaterial || source instanceof THREE.MeshLambertMaterial)) return false;
     const pbr = source instanceof THREE.MeshStandardMaterial ? source : undefined;
     const craftKind = source.userData.craftSurface?.kind;
@@ -75,6 +145,13 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
     usesStudioEnv: boolean,
     hint: ToonSurface,
   ) {
+    if (style === 'toon-soft') {
+      if (source.envMap !== null) return source.envMapIntensity;
+      if (usesStudioEnv || isTransmissiveGlass(source)) return Math.min(source.envMapIntensity, 0.46);
+      if (isCraftFinish || craftKind === 'bamboo') return Math.min(source.envMapIntensity, 0.52);
+      if (craftKind === 'terracotta') return Math.min(source.envMapIntensity, 0.46);
+      return Math.min(source.envMapIntensity, 0.45);
+    }
     if (isCraftFinish) {
       if (usesStudioEnv && source.envMapIntensity === 1) return 1.18;
       return Math.min(source.envMapIntensity, usesStudioEnv ? 1.28 : 1.18);
@@ -115,7 +192,8 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
     // This source owns its pigment/light response and deformation. Replacing it
     // with a toon shader would copy incompatible Phong hooks and erase vertex color.
     if (source.userData.komorebiSurface) return source;
-    const glass = source instanceof THREE.MeshPhysicalMaterial && source.userData.ritualOptics?.kind === 'glass';
+    const glass = isTransmissiveGlass(source);
+    const isPaper = source.userData.ritualOptics?.kind === 'paper';
     if (!(source instanceof THREE.MeshStandardMaterial || source instanceof THREE.MeshPhongMaterial || source instanceof THREE.MeshLambertMaterial) || source.transparent && !(style === 'toon-soft' && glass)) return source;
     const pbr = source instanceof THREE.MeshStandardMaterial ? source : undefined;
     const keepFinish = isKeepFinish(source, hint);
@@ -169,21 +247,62 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
       const before = toon.onBeforeCompile, baseKey = toon.customProgramCacheKey();
       toon.onBeforeCompile = function(shader, renderer) {
         before.call(this, shader, renderer);
+        if (shader.fragmentShader.includes('/* WBR_JELLY_GLASS_V1 */')) return;
+        shader.uniforms.uCelNight = celNightUniform;
+        if (!shader.fragmentShader.includes('uniform float uCelNight;')) {
+          shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uCelNight;\nvoid main() {');
+        }
         shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
-          // Product art: gentle grazing-angle absorption makes a thin clear
-          // rim readable against sky. Multiplication keeps night glass dark.
-          float iconGlassRim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
-          outgoingLight *= mix(vec3(1.0), mix(vec3(0.32), diffuseColor.rgb, 0.65), iconGlassRim * 0.7);
-          #include <opaque_fragment>
-        `);
+/* WBR_JELLY_GLASS_V1 */
+{
+  // Translucent anime soda-jelly glass rim + stepped milky catchlight dot & diagonal reflection bar.
+  vec3 celGlassN = normalize(normal);
+  vec3 celGlassV = normalize(vViewPosition);
+  float celGlassNdotV = clamp(abs(dot(celGlassN, celGlassV)), 0.0, 1.0);
+  float celGlassRim = pow(1.0 - celGlassNdotV, 2.2);
+  vec3 celJellyEdge = mix(diffuseColor.rgb, vec3(0.96, 0.99, 1.02), 0.42);
+  outgoingLight = mix(outgoingLight, max(outgoingLight * 0.92 + celJellyEdge * 0.16, outgoingLight), celGlassRim * 0.58);
+  vec3 celGlassKey = normalize(vec3(-0.46, 0.68, 0.57));
+  vec3 celGlassH = normalize(celGlassKey + celGlassV);
+  float celGlassNdotH = max(dot(celGlassN, celGlassH), 0.0);
+  float celGlassFw = clamp(fwidth(celGlassNdotH) * 1.15, 0.004, 0.04);
+  float celGlassDot = smoothstep(0.955 - celGlassFw, 0.955 + celGlassFw, celGlassNdotH);
+  float celGlassDiag = abs(celGlassN.x * 0.66 - celGlassN.y * 0.75 + 0.16);
+  float celGlassStrip = (1.0 - smoothstep(0.055, 0.095, celGlassDiag)) * smoothstep(0.35, 0.62, celGlassN.z) * smoothstep(0.28, 0.60, celGlassN.y + 0.35);
+  vec3 celGlassSpec = max(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.0));
+  float celGlassSpecLuma = dot(celGlassSpec, vec3(0.2126, 0.7152, 0.0722));
+  float celGlassSpecStep = smoothstep(0.18, 0.28, celGlassSpecLuma);
+  float celGlassCatch = clamp(max(celGlassDot * 0.92, max(celGlassStrip * 0.52, celGlassSpecStep * 0.58)), 0.0, 1.0);
+  vec3 celMilkyGlint = mix(vec3(1.02, 0.99, 0.95), vec3(1.04, 0.96, 0.92), uCelNight);
+  outgoingLight = mix(outgoingLight, max(outgoingLight, celMilkyGlint), celGlassCatch * 0.78);
+}
+#include <opaque_fragment>`);
       };
-      toon.customProgramCacheKey = () => `${baseKey}|icon-glass-rim-v1`;
+      toon.customProgramCacheKey = () => `${baseKey}|icon-glass-rim-v2`;
     }
     if (source.userData.treeClusterNormals) softenTreeFoliage(toon);
     copyKomorebiTreeWind(source, toon);
     if (source.userData.komorebiGrass) {
       toon.onBeforeCompile = source.onBeforeCompile;
       toon.customProgramCacheKey = source.customProgramCacheKey;
+    }
+    // 100% exempt ritual-optics paper (including sheet layout), transmissive glass, and komorebiGrass.
+    if (style === 'toon-soft' && !isPaper && !glass && !source.userData.komorebiGrass) {
+      const inSoftBackdrop = inEnvironment || hint.shading === 'smooth';
+      const before = toon.onBeforeCompile, baseKey = toon.customProgramCacheKey();
+      toon.onBeforeCompile = function(shader, renderer) {
+        before.call(this, shader, renderer);
+        if (shader.fragmentShader.includes('/* WBR_CREAMY_CEL_V1 */')) return;
+        shader.uniforms.uCelNight = celNightUniform;
+        if (!shader.fragmentShader.includes('uniform float uCelNight;')) {
+          shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uCelNight;\nvoid main() {');
+        }
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `\n/* WBR_CREAMY_CEL_V1 */\n${buildCreamyCelChunk(inSoftBackdrop)}\n#include <opaque_fragment>`,
+        );
+      };
+      toon.customProgramCacheKey = () => `${baseKey}|wbr-creamy-cel-v1:${inSoftBackdrop ? 'env' : 'hero'}`;
     }
     if (usesStudioEnv && toon instanceof THREE.MeshStandardMaterial) {
       toon.envMap = getDramaticStudioEnv(night);
@@ -193,7 +312,7 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
         if (shader.fragmentShader.includes('/* WBR_STUDIO_IBL_DECOUPLE */')) return;
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <lights_fragment_end>',
-          '/* WBR_STUDIO_IBL_DECOUPLE */\niblIrradiance *= 0.16;\n#include <lights_fragment_end>',
+          '\n/* WBR_STUDIO_IBL_DECOUPLE */\niblIrradiance *= 0.16;\n#include <lights_fragment_end>',
         );
       };
       toon.customProgramCacheKey = () => `${baseKey}|studio-ibl-decouple-v1`;
@@ -224,6 +343,7 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
       const outlined: THREE.Mesh[] = [];
       const restore = () => { swaps.forEach(([mesh, entry]) => { mesh.material = entry.original; }); };
       const night = !!scene.userData.environmentNight;
+      celNightUniform.value = night ? 1 : 0;
       try {
         scene.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;

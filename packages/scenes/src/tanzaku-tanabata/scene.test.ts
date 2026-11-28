@@ -96,6 +96,8 @@ describe('tanzaku-tanabata arched sasa bamboo & planter craftsmanship', () => {
       expect(culm.geometry.getAttribute('color')).toBeDefined()
       const mat = culm.material as THREE.MeshPhysicalMaterial
       expect(mat.userData.craftSurface?.kind).toBe('bamboo')
+      expect(mat.roughness).toBeGreaterThanOrEqual(0.62)
+      expect(culm.userData.toonSurface?.roughness).toBeGreaterThanOrEqual(0.62)
       const box = new THREE.Box3().setFromObject(culm)
       // Culms arch horizontally rather than standing as vertical cylinders
       expect(box.max.x - box.min.x, `culm ${id} arches`).toBeGreaterThan(0.35)
@@ -105,6 +107,10 @@ describe('tanzaku-tanabata arched sasa bamboo & planter craftsmanship', () => {
     const planter = scene.getObjectByName('tanzaku-bamboo-planter-pedestal')!
     expect(planter).toBeTruthy()
     expect(new THREE.Box3().setFromObject(planter).min.y).toBeLessThanOrEqual(groundY + 0.005)
+    const planterShadow = scene.getObjectByName('tanzaku-bamboo-planter-contact-ao') as THREE.Mesh
+    expect((planterShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
+    const trayShadow = scene.getObjectByName('tanzaku-strip-tray-contact-ao') as THREE.Mesh
+    expect((trayShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
     expect(scene.getObjectByName('tanzaku-planter-hoop-0')).toBeInstanceOf(THREE.Mesh)
     expect(scene.getObjectByName('tanzaku-planter-hoop-1')).toBeInstanceOf(THREE.Mesh)
     expect(scene.getObjectByName('tanzaku-planter-moss')).toBeInstanceOf(THREE.Mesh)
@@ -141,8 +147,9 @@ describe('tanzaku-tanabata arched sasa bamboo & planter craftsmanship', () => {
     expect(pointLights[0]!.intensity).toBe(0)
   })
 
-  it('frames the resting strip tray and hanging target cleanly inside the 346x332 mobile stage', () => {
+  it('frames the resting strip tray and hanging target cleanly inside the 346x332 mobile stage with 28deg telephoto FOV', () => {
     const { scene, camera } = mount(0, [346, 332])
+    expect(camera.fov).toBe(28)
     const loose = scene.getObjectByName('tanzaku-loose-strip')!
     const bamboo = scene.getObjectByName('tanzaku-bamboo')!
     const pickNdc = loose.localToWorld(new THREE.Vector3(0, -0.21, 0)).project(camera)

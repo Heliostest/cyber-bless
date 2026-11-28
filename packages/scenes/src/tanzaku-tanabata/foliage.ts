@@ -49,8 +49,8 @@ export const TANZAKU_BAMBOO_CULMS: readonly BambooCulmSpec[] = [
     nodeRidgeGain: 1.25,
     radialSegments: 22,
     tubularSegments: 72,
-    color: 0x7cb054,
-    roughness: 0.50,
+    color: 0x9ad48b,
+    roughness: 0.62,
   },
   {
     id: 'left',
@@ -69,8 +69,8 @@ export const TANZAKU_BAMBOO_CULMS: readonly BambooCulmSpec[] = [
     nodeRidgeGain: 1.20,
     radialSegments: 18,
     tubularSegments: 60,
-    color: 0x6ea34c,
-    roughness: 0.54,
+    color: 0x8bc981,
+    roughness: 0.64,
   },
   {
     id: 'right',
@@ -89,8 +89,8 @@ export const TANZAKU_BAMBOO_CULMS: readonly BambooCulmSpec[] = [
     nodeRidgeGain: 1.20,
     radialSegments: 18,
     tubularSegments: 60,
-    color: 0x87b85e,
-    roughness: 0.52,
+    color: 0xa4da94,
+    roughness: 0.62,
   },
 ] as const
 
@@ -351,7 +351,7 @@ function createBambooLeafMaterial(
       color,
       roughness,
       metalness: 0,
-      envMapIntensity: 0.60,
+      envMapIntensity: 0.32,
       side: THREE.FrontSide,
     },
     { kind: 'leaf', strength: scatterStrength, fiber: false },
@@ -359,9 +359,9 @@ function createBambooLeafMaterial(
   return applyBotanicalSurface(mat, {
     kind: 'leaf',
     venation: 'parallel',
-    strength: 0.72,
+    strength: 0.44,
     scale: 1.05,
-    foldRidge: 0.78,
+    foldRidge: 0.46,
     veinColor,
     baseColor,
     seed,
@@ -604,26 +604,26 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
 
   const twigMat = applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
-      color: 0x679844,
-      roughness: 0.56,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.36,
-      specularIntensity: 0.44,
+      color: 0x8ec97f,
+      roughness: 0.66,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.56,
+      specularIntensity: 0.22,
     }),
-    { kind: 'bamboo', strength: 0.38, scale: 1.35, axis: 'y' },
+    { kind: 'bamboo', strength: 0.30, scale: 1.35, axis: 'y' },
   )
 
-  // Four-step emerald-gold backlit leaf palette: sunlit golden-vein crown blades -> deep shaded inner blades.
+  // Four-step bright mint-sprout & matcha-cream cel leaf palette: zero dark olive shadow mud.
   const leafMats: readonly [
     THREE.MeshStandardMaterial,
     THREE.MeshStandardMaterial,
     THREE.MeshStandardMaterial,
     THREE.MeshStandardMaterial,
   ] = [
-    createBambooLeafMaterial(0x74b247, 0xd4e67c, 0x4b8030, 0.44, 0.54, 1.3),
-    createBambooLeafMaterial(0x5e9c3e, 0xbcd86a, 0x3f702a, 0.48, 0.46, 3.7),
-    createBambooLeafMaterial(0x4c8835, 0x9ec45b, 0x335d24, 0.54, 0.38, 6.1),
-    createBambooLeafMaterial(0x3e732c, 0x87af50, 0x294d1e, 0.60, 0.32, 8.9),
+    createBambooLeafMaterial(0xa3de8e, 0xe7f5b8, 0x7bc472, 0.72, 0.48, 1.3),
+    createBambooLeafMaterial(0x8cd17d, 0xdcf0aa, 0x6ab368, 0.72, 0.44, 3.7),
+    createBambooLeafMaterial(0x7bc472, 0xcde89d, 0x5da362, 0.74, 0.38, 6.1),
+    createBambooLeafMaterial(0x6ab368, 0xbfe096, 0x5da362, 0.76, 0.34, 8.9),
   ]
 
   const bladeGeos: Record<'long' | 'mid' | 'short', THREE.BufferGeometry> = {
@@ -680,7 +680,7 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
     twigMesh.name = `${spray.name}-twig`
     twigMesh.castShadow = true
     twigMesh.receiveShadow = true
-    twigMesh.userData.toonSurface = { outline: false }
+    twigMesh.userData.toonSurface = { outline: false, roughness: 0.66 }
     sprayGroup.add(twigMesh)
 
     const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)))
@@ -694,7 +694,7 @@ export function addSasaBambooFoliage(bamboo: THREE.Group): THREE.Group {
       blade.quaternion.copy(orientBladeQuaternion(leaf.dir, leaf.roll))
       blade.castShadow = true
       blade.receiveShadow = true
-      blade.userData.toonSurface = { outline: false }
+      blade.userData.toonSurface = { outline: false, roughness: 0.72 }
       sprayGroup.add(blade)
     })
 

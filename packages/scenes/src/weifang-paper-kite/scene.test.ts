@@ -205,12 +205,22 @@ describe('an original connected paper swallow kite', () => {
     expect(kite0.rotation.x).toBeGreaterThan(-0.08)
 
     // Craft surfaces applied to bamboo frame, carved wooden reel flanges, and hemp cord.
-    const sparMat = (s0.scene.getObjectByName('kite-bamboo-left') as THREE.Mesh).material as THREE.Material
-    const flangeMat = (s0.scene.getObjectByName('kite-reel-flange-left') as THREE.Mesh).material as THREE.Material
+    const sparMat = (s0.scene.getObjectByName('kite-bamboo-left') as THREE.Mesh).material as THREE.MeshPhysicalMaterial
+    const flangeMat = (s0.scene.getObjectByName('kite-reel-flange-left') as THREE.Mesh).material as THREE.MeshPhysicalMaterial
     const lineMat = (s0.scene.getObjectByName('kite-flying-line') as THREE.Mesh).material as THREE.Material
     expect(sparMat.userData.craftSurface?.kind).toBe('bamboo')
     expect(flangeMat.userData.craftSurface?.kind).toBe('wood')
+    expect(flangeMat.clearcoat).toBeLessThanOrEqual(0.10)
     expect(lineMat.userData.craftSurface?.kind).toBe('cord')
+
+    // Telephoto 28° camera framing and softened pastel contact shadows.
+    const cam = s0.camera as THREE.PerspectiveCamera
+    expect(cam.fov).toBe(28)
+    expect(cam.far).toBeGreaterThanOrEqual(60)
+    const standShadow = s0.scene.getObjectByName('kite-stand-contact-ao') as THREE.Mesh
+    const cradleShadow = s0.scene.getObjectByName('kite-reel-cradle-contact-ao') as THREE.Mesh
+    expect((standShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
+    expect((cradleShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
   })
   it('allows only gentle active non-reduced idle wind and preserves the same settled checkpoint geometry', () => {
     let active = true; const s = mount(2, { isActive: () => active }), kite = s.scene.getObjectByName('kite-airframe')!, rotation = kite.rotation.z

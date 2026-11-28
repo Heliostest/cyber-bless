@@ -56,6 +56,48 @@ const COPY = {
 // coral, jade-mint, marigold, wisteria-lavender, sakura.
 const STRIP_COLORS = [0xee826a, 0x6ec0a6, 0xf2c552, 0xa090da, 0xf298b6]
 
+const TANZAKU_LEGACY_FOV = 40
+const TANZAKU_TELEPHOTO_FOV = 28
+const TANZAKU_TELEPHOTO_SCALE =
+  Math.tan(THREE.MathUtils.degToRad(TANZAKU_LEGACY_FOV / 2))
+  / Math.tan(THREE.MathUtils.degToRad(TANZAKU_TELEPHOTO_FOV / 2))
+
+/** Lifts bamboo culm vertex colors out of dark olive node crevices into fresh pistachio-matcha accents. */
+function liftCulmVertexColors(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const attr = geometry.getAttribute('color') as THREE.BufferAttribute | undefined
+  if (!attr) return geometry
+  const creaseFloor = new THREE.Color(0xdcf2cf)
+  const bloomLift = new THREE.Color(0xf7fde8)
+  const c = new THREE.Color()
+  for (let i = 0; i < attr.count; i++) {
+    c.setRGB(attr.getX(i), attr.getY(i), attr.getZ(i))
+    const luma = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+    const trough = 1 - THREE.MathUtils.smoothstep(luma, 0.55, 0.94)
+    c.lerp(creaseFloor, trough * 0.62)
+    const crest = THREE.MathUtils.smoothstep(luma, 0.90, 1.0)
+    c.lerp(bloomLift, crest * 0.40)
+    attr.setXYZ(
+      i,
+      THREE.MathUtils.clamp(c.r, 0, 1),
+      THREE.MathUtils.clamp(c.g, 0, 1),
+      THREE.MathUtils.clamp(c.b, 0, 1),
+    )
+  }
+  attr.needsUpdate = true
+  return geometry
+}
+
+/** Softens a furniture piece's ground contact shadow so no dark smudge pools on the pastel path. */
+function softenFurnitureContactShadow(root: THREE.Object3D, opacity: number, color = 0x7c6a6b): void {
+  root.traverse(obj => {
+    if (!(obj instanceof THREE.Mesh) || !obj.name.endsWith('-contact-ao')) return
+    const mat = obj.material as THREE.MeshBasicMaterial | undefined
+    if (!mat) return
+    mat.opacity = opacity
+    if (mat.color) mat.color.setHex(color)
+  })
+}
+
 /** Builds a smooth closed oval bamboo-weave hoop geometry around the garden planter waist. */
 function createOvalHoopGeometry(rx: number, rz: number, tubeRadius: number, segments = 48): THREE.TubeGeometry {
   const pts: THREE.Vector3[] = []
@@ -67,14 +109,14 @@ function createOvalHoopGeometry(rx: number, rz: number, tubeRadius: number, segm
   return new THREE.TubeGeometry(curve, segments, tubeRadius, 8, true)
 }
 
-/** Builds a gently undulating domed cushion-moss pillow with natural sunlit/crevice vertex tinting. */
+/** Builds a gently undulating domed cushion-moss pillow with airy pistachio-moss vertex tinting. */
 function createCushionMossGeometry(rx: number, rz: number, peakHeight: number): THREE.BufferGeometry {
   const geom = new THREE.SphereGeometry(1, 32, 14, 0, Math.PI * 2, 0, Math.PI * 0.5)
   const pos = geom.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
-  const shadowMoss = new THREE.Color(0x3a612c)
-  const midMoss = new THREE.Color(0x558434)
-  const sunlitMoss = new THREE.Color(0x74a342)
+  const shadowMoss = new THREE.Color(0x6cb368)
+  const midMoss = new THREE.Color(0x7dc274)
+  const sunlitMoss = new THREE.Color(0x8ed17e)
   const c = new THREE.Color()
 
   for (let i = 0; i < pos.count; i++) {
@@ -100,7 +142,7 @@ function createCushionMossGeometry(rx: number, rz: number, peakHeight: number): 
   }
   geom.setAttribute('color', new THREE.BufferAttribute(colors, 3))
   geom.computeVertexNormals()
-  return bakeCreviceAO(geom, { groundY: 0, groundRange: peakHeight * 0.42, strength: 0.32 })
+  return bakeCreviceAO(geom, { groundY: 0, groundRange: peakHeight * 0.42, strength: 0.16, tint: 0x9b8e9a })
 }
 
 /** Builds one subtly asymmetric water-worn Shirakawa river pebble geometry for instancing. */
@@ -175,21 +217,25 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     ending.sync(step === 'wish')
   }
 
-  // Transparent over the island stage: tighter fixed hero framing (40° focal lens,
-  // intimate low portrait pitch, desktop distance kept at z = 4.4 for cue contract).
+  // Transparent over the island stage: telephoto 28° hero framing compresses 3D foreshortening
+  // into a crisp anime cel composition while preserving exact subject fill around cameraLookAt.
   const { renderer, scene } = createWarmStage(canvas)
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100)
-  const cameraHome = new THREE.Vector3(0.04, 1.54, 4.4)
-  camera.position.copy(cameraHome)
+  const camera = new THREE.PerspectiveCamera(TANZAKU_TELEPHOTO_FOV, 1, 0.1, 100)
   const cameraLookAt = new THREE.Vector3(0.04, 1.18, 0)
+  const cameraHome = new THREE.Vector3(
+    cameraLookAt.x,
+    cameraLookAt.y + 0.36 * TANZAKU_TELEPHOTO_SCALE,
+    4.4 * TANZAKU_TELEPHOTO_SCALE,
+  )
+  camera.position.copy(cameraHome)
   camera.lookAt(cameraLookAt)
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, {
     id: ctx.sceneId ?? 'tanzaku-tanabata', label: COPY.title,
   })
   styleRenderer.setStyle(CEL_STYLE)
 
-  // Minimal light rig: 1 key + 1 non-shadow golden rim via cozy-environment, zero extra shadow maps.
-  addCelLights(scene, { sky: 0xfff0dc, ground: 0xd9c2b0, key: 0xffd9ad, rim: 0xffdfae })
+  // Minimal light rig: 1 key + 1 non-shadow creamy rim via cozy-environment, zero extra shadow maps.
+  addCelLights(scene, { sky: 0xfff7ec, ground: 0xebe0d4, key: 0xfff0d6, rim: 0xffeef4 })
 
   const world = new THREE.Group()
   scene.add(world)
@@ -204,8 +250,8 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   const planterCenter: [number, number] = [-0.08, -0.14]
   const planterTopY = 0.132
 
-  // Artisanal stepped chestnut-wood oval garden planter grounded cleanly to garden-path (-0.032).
-  addSteppedPedestal(world, {
+  // Artisanal stepped butter-honey blonde wood oval garden planter grounded cleanly to garden-path (-0.032).
+  const planter = addSteppedPedestal(world, {
     name: 'tanzaku-bamboo-planter',
     shape: 'oval',
     radius: 0.68,
@@ -214,14 +260,19 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     groundY,
     surfaceY: planterTopY,
     kind: 'wood',
-    finish: 'chestnut',
+    finish: 'birch',
+    color: 0xdcb98a,
+    trimColor: 0xc9a374,
+    roughness: 0.72,
+    surfaceStrength: 0.30,
     tiers: 2,
   })
+  softenFurnitureContactShadow(planter.root, 0.11)
 
-  // Woven bamboo collar hoops (箍带) hugging the upper oval planter rim with a front tie clasp.
+  // Woven creamy biscuit-bamboo collar hoops (箍带) hugging the upper oval planter rim with a front tie clasp.
   const hoopMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xc29a5e, roughness: 0.72 }),
-    { kind: 'straw', pattern: 'woven', scale: 1.5, strength: 0.48 },
+    new THREE.MeshStandardMaterial({ color: 0xe4c78c, roughness: 0.72 }),
+    { kind: 'straw', pattern: 'woven', scale: 1.5, strength: 0.34 },
   )
   for (const [idx, y, rx, rz] of [
     [0, 0.068, 0.664, 0.410],
@@ -259,8 +310,8 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   hoopClasp.userData.toonSurface = { outline: false }
   world.add(hoopClasp)
 
-  // Recessed soil liner + gently domed velvet cushion moss mound (青苔微丘).
-  const soilMat = new THREE.MeshStandardMaterial({ color: 0x5c4a37, roughness: 0.96 })
+  // Recessed warm biscuit-earth soil liner + airy pistachio-moss mound (青苔微丘).
+  const soilMat = new THREE.MeshStandardMaterial({ color: 0xa88f7d, roughness: 0.94 })
   const soilBed = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.61, 0.014, 32), soilMat)
   soilBed.name = 'tanzaku-bamboo-soil'
   soilBed.scale.set(1, 1, 0.365 / 0.60)
@@ -272,10 +323,10 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   const mossMat = applyCraftSurface(
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.94,
+      roughness: 0.92,
       vertexColors: true,
     }),
-    { kind: 'fabric', scale: 1.5, strength: 0.22 },
+    { kind: 'fabric', scale: 1.5, strength: 0.16 },
   )
   const mossMound = new THREE.Mesh(createCushionMossGeometry(0.59, 0.355, 0.072), mossMat)
   mossMound.name = 'tanzaku-planter-moss'
@@ -308,8 +359,8 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     [0.33, 0.156, -0.13, 0.036, 0.029, 0.032, 1.6],
   ]
   const pebbleMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xddd7c9, roughness: 0.78 }),
-    { kind: 'stone', scale: 2.2, strength: 0.42 },
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 }),
+    { kind: 'stone', scale: 2.2, strength: 0.28 },
   )
   const pebbles = new THREE.InstancedMesh(createRiverPebbleGeometry(), pebbleMat, pebbleSpecs.length)
   pebbles.name = 'tanzaku-planter-pebbles'
@@ -317,10 +368,10 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   pebbles.receiveShadow = true
   pebbles.userData.toonSurface = { outline: false }
   const pebblePalette = [
-    new THREE.Color(0xe6e0d4),
-    new THREE.Color(0xd5cec0),
-    new THREE.Color(0xc9c5bc),
-    new THREE.Color(0xe0d6c5),
+    new THREE.Color(0xf6f1e7),
+    new THREE.Color(0xebe5da),
+    new THREE.Color(0xe3ece6),
+    new THREE.Color(0xf2e6e1),
   ]
   const dummy = new THREE.Object3D()
   pebbleSpecs.forEach(([px, py, pz, sx, sy, sz, ry], idx) => {
@@ -335,16 +386,16 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   if (pebbles.instanceColor) pebbles.instanceColor.needsUpdate = true
   world.add(pebbles)
 
-  // Subtle dark olive basal culm-sheath rings where each culm meets the moss mound.
+  // Soft pistachio-matcha basal culm-sheath rings where each culm meets the moss mound.
   const rootSheathMat = applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
-      color: 0x567f3d,
-      roughness: 0.62,
-      clearcoat: 0.18,
-      clearcoatRoughness: 0.42,
-      specularIntensity: 0.42,
+      color: 0x82be76,
+      roughness: 0.66,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.58,
+      specularIntensity: 0.22,
     }),
-    { kind: 'bamboo', strength: 0.40, scale: 0.95, axis: 'y' },
+    { kind: 'bamboo', strength: 0.30, scale: 0.95, axis: 'y' },
   )
 
   // Retain one basal CylinderGeometry(0.05, 0.056, 0.5) anchor directly under `bamboo`
@@ -358,12 +409,12 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   basalAnchor.position.set(-0.26, 0.22, -0.16)
   basalAnchor.castShadow = false
   basalAnchor.receiveShadow = false
-  basalAnchor.userData.toonSurface = { outline: false }
+  basalAnchor.userData.toonSurface = { outline: false, roughness: 0.66 }
   bamboo.add(basalAnchor)
 
   // Build the primary arching culm and two staggered companion culms via createOrganicBambooCulm.
   for (const spec of TANZAKU_BAMBOO_CULMS) {
-    const culmGeo = createOrganicBambooCulm({
+    const culmGeo = liftCulmVertexColors(createOrganicBambooCulm({
       waypoints: spec.waypoints.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
       baseRadius: spec.baseRadius,
       tipRadius: spec.tipRadius,
@@ -372,22 +423,23 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
       radialSegments: spec.radialSegments,
       tubularSegments: spec.tubularSegments,
       vertexColors: true,
-    })
+    }))
     const culmMat = applyCraftSurface(
       new THREE.MeshPhysicalMaterial({
         color: spec.color,
         roughness: spec.roughness,
-        clearcoat: 0.34,
-        clearcoatRoughness: 0.30,
-        specularIntensity: 0.56,
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.56,
+        specularIntensity: 0.24,
         vertexColors: true,
       }),
-      { kind: 'bamboo', strength: 0.48, scale: 0.95, axis: 'y' },
+      { kind: 'bamboo', strength: 0.34, scale: 0.95, axis: 'y' },
     )
     const culmMesh = new THREE.Mesh(culmGeo, culmMat)
     culmMesh.name = spec.name
     culmMesh.castShadow = true
     culmMesh.receiveShadow = true
+    culmMesh.userData.toonSurface = { roughness: spec.roughness }
     bamboo.add(culmMesh)
 
     const rootPt = spec.waypoints[0]!
@@ -398,7 +450,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     rootRing.name = `${spec.name}-collar`
     rootRing.rotation.x = Math.PI / 2
     rootRing.position.set(rootPt[0], planterTopY + 0.044, rootPt[2])
-    rootRing.userData.toonSurface = { outline: false }
+    rootRing.userData.toonSurface = { outline: false, roughness: 0.66 }
     bamboo.add(rootRing)
   }
 
@@ -448,9 +500,9 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     side: THREE.DoubleSide,
   })
 
-  const cordMat = new THREE.MeshStandardMaterial({ color: 0xebdcb9, roughness: 0.90 })
-  applyCraftSurface(cordMat, { kind: 'cord', scale: 1.8, strength: 0.34 })
-  const holeBoreMat = new THREE.MeshStandardMaterial({ color: 0x3b332d, roughness: 0.95 })
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0xf2e6cf, roughness: 0.88 })
+  applyCraftSurface(cordMat, { kind: 'cord', scale: 1.8, strength: 0.28 })
+  const holeBoreMat = new THREE.MeshStandardMaterial({ color: 0x6b5650, roughness: 0.94 })
   const holeBoreGeo = new THREE.CircleGeometry(0.0068, 12)
   const holeKnotGeo = new THREE.TorusGeometry(0.0076, 0.0024, 7, 14)
   const eyeletBeadGeo = new THREE.SphereGeometry(0.0052, 8, 6)
@@ -685,7 +737,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   })
   stripVisuals.forEach(syncHoleAnchor)
 
-  // Low grounded wooden tray beneath the unhung paper strip with a rear bamboo rest bar.
+  // Low grounded creamy blonde birch tray beneath the unhung paper strip with a rear bamboo rest bar.
   const stripTray = addObjectCradle(world, {
     name: 'tanzaku-strip-tray',
     width: 0.42,
@@ -696,12 +748,17 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     style: 'tray',
     kind: 'wood',
     finish: 'birch',
+    color: 0xe3c79e,
+    accentColor: 0xd1b083,
+    roughness: 0.72,
+    surfaceStrength: 0.28,
     lipHeight: 0.015,
     footed: true,
   })
+  softenFurnitureContactShadow(stripTray.root, 0.10)
   const restBarMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x997d58, roughness: 0.78 }),
-    { kind: 'wood', axis: 'x', scale: 0.85, strength: 0.38 },
+    new THREE.MeshStandardMaterial({ color: 0xd6b488, roughness: 0.74 }),
+    { kind: 'wood', axis: 'x', scale: 0.85, strength: 0.28 },
   )
   const restBar = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.072, 0.026, 2, 0.006), restBarMat)
   restBar.name = 'tanzaku-strip-tray-backrest'
@@ -752,7 +809,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     camera.aspect = w / Math.max(h, 1)
     // Narrow portrait screens: back the camera off gently so both bamboo arch and tray stay in frame.
     const portraitBoost = camera.aspect < 0.8 ? (0.8 - camera.aspect) * 3 : 0
-    cameraHome.z = 4.4 + portraitBoost
+    cameraHome.z = (4.4 + portraitBoost) * TANZAKU_TELEPHOTO_SCALE
     if (camera.aspect < 1) {
       // Fit the loose strip midpoint with 20px horizontal safety margin on narrow phones.
       const safeX = Math.max(0.5, 1 - 40 / Math.max(w, 1))
@@ -760,6 +817,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
       const fitZ = looseHome.z + paperX / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * safeX)
       cameraHome.z = Math.max(cameraHome.z, fitZ)
     }
+    cameraHome.y = cameraLookAt.y + 0.36 * TANZAKU_TELEPHOTO_SCALE
     camera.updateProjectionMatrix()
   }
 

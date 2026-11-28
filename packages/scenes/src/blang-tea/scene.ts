@@ -231,7 +231,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const { scene, renderer } = createWarmStage(canvas)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
-  const camera = new THREE.PerspectiveCamera(38, 1, .1, 40)
+  const camera = new THREE.PerspectiveCamera(28, 1, .1, 60)
 
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
     camera.updateMatrixWorld(true)
@@ -242,13 +242,15 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'blang-tea', label: COPY.title })
   style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, {
-    sky: 0xfff2d7,
-    ground: 0xb5bea4,
-    key: 0xffe2ba,
-    rim: 0xd0e0d4,
+    sky: 0xfff7ea,
+    ground: 0xd8dec4,
+    key: 0xffecd2,
+    rim: 0xe6f2e8,
     keyPosition: [-3.2, 4.6, 3.2],
-    keyIntensity: 1.35,
-    rimIntensity: .55,
+    keyIntensity: 1.32,
+    ambientIntensity: .38,
+    hemiIntensity: .82,
+    rimIntensity: .42,
   })
   lights.key.castShadow = true
   lights.key.shadow.mapSize.set(512, 512)
@@ -260,37 +262,37 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   world.name = 'tea-garden-table'
   scene.add(world)
 
-  // Three-value dramatic palette: Deep ebony/walnut tea boat -> Tea-nourished zisha pot -> Luminous sweet-white porcelain cup
+  // Creamy cel pastel palette preserving authentic craft hues: Butter-maple tea boat -> Apricot terracotta pot -> Milky sweet-white porcelain & pistachio celadon
   const material = (color: number, roughness = .84) => new THREE.MeshStandardMaterial({ color, roughness })
-  const ebonyBoat = applyCraftSurface(material(0x3a271b, .56), { kind: 'wood', axis: 'x', scale: .92, strength: .42 })
-  ebonyBoat.vertexColors = true
-  const ebonyDeck = applyCraftSurface(material(0x4a3323, .58), { kind: 'wood', axis: 'x', scale: .84, strength: .40 })
-  const drainageGroove = applyCraftSurface(material(0x281a12, .66), { kind: 'wood', axis: 'x', scale: 1.05, strength: .36 })
-  const bambooScoopMat = applyCraftSurface(material(0xb8894f, .44), { kind: 'bamboo', axis: 'x', scale: 1.45, strength: .56 })
-  const smokedBambooMat = applyCraftSurface(material(0x6d4b2d, .54), { kind: 'bamboo', axis: 'x', scale: 1.35, strength: .48 })
+  const trayOuterMat = applyCraftSurface(material(0xdcc09a, .64), { kind: 'wood', axis: 'x', scale: .92, strength: .34 })
+  trayOuterMat.vertexColors = true
+  const trayDeckMat = applyCraftSurface(material(0xe6cda8, .66), { kind: 'wood', axis: 'x', scale: .84, strength: .32 })
+  const trayGrooveMat = applyCraftSurface(material(0xc9ab84, .72), { kind: 'wood', axis: 'x', scale: 1.05, strength: .30 })
+  const bambooScoopMat = applyCraftSurface(material(0xe8cb92, .52), { kind: 'bamboo', axis: 'x', scale: 1.45, strength: .42 })
+  const bambooRestMat = applyCraftSurface(material(0xd4b278, .58), { kind: 'bamboo', axis: 'x', scale: 1.35, strength: .40 })
 
-  // Warm tea-nourished purple-chestnut zisha terracotta activating Stage 1's tea-oil patina sheen
-  const clay = applyCraftSurface(material(0x6e473b, .64), { kind: 'terracotta', scale: 1.25, strength: .54 })
-  const clayBody = applyCraftSurface(material(0x6e473b, .64), { kind: 'terracotta', scale: 1.25, strength: .56 })
-  clayBody.vertexColors = true
-  const inside = applyCraftSurface(material(0x4c3028, .74), { kind: 'terracotta', scale: 1.2, strength: .46 })
+  // Creamy apricot-terracotta clay teapot preserving authentic clay warmth without muddy darkness
+  const clay = createCraftMaterial({ color: 0xdca08a, roughness: .64 }, { kind: 'terracotta', scale: 1.25, strength: .42 })
+  const clayBody = createCraftMaterial({ color: 0xdca08a, roughness: .64, vertexColors: true }, { kind: 'terracotta', scale: 1.25, strength: .44 })
+  const clayAccent = createCraftMaterial({ color: 0xe6b09a, roughness: .64 }, { kind: 'terracotta', scale: 1.2, strength: .38 })
+  const inside = createCraftMaterial({ color: 0xc98d7b, roughness: .72 }, { kind: 'terracotta', scale: 1.2, strength: .38 })
 
-  // Sweet-white rim-break glazed porcelain cup + deep celadon glazed saucer & lid coaster
+  // Milky sweet-white porcelain cup + pistachio-celadon milk-green saucer & lid coaster
   const saucerMat = createCraftMaterial(
-    { color: 0x4f6d60, roughness: .26, clearcoat: .68, clearcoatRoughness: .12 },
-    { kind: 'ceramic', scale: 1.15, strength: .50 },
+    { color: 0xaad4bc, roughness: .32, clearcoat: .56, clearcoatRoughness: .22 },
+    { kind: 'ceramic', scale: 1.15, strength: .38 },
   )
   const cream = createCraftMaterial(
-    { color: 0xf4eee0, roughness: .26, clearcoat: .72, clearcoatRoughness: .10 },
-    { kind: 'ceramic', scale: 1.15, strength: .52 },
+    { color: 0xfbf6ee, roughness: .32, clearcoat: .56, clearcoatRoughness: .22 },
+    { kind: 'ceramic', scale: 1.15, strength: .36 },
   )
   const creamCup = createCraftMaterial(
-    { color: 0xf4eee0, roughness: .26, clearcoat: .74, clearcoatRoughness: .10, vertexColors: true },
-    { kind: 'ceramic', scale: 1.15, strength: .56 },
+    { color: 0xfbf6ee, roughness: .32, clearcoat: .58, clearcoatRoughness: .22, vertexColors: true },
+    { kind: 'ceramic', scale: 1.15, strength: .38 },
   )
 
-  const leafMat = applyBotanicalSurface(material(0x4e6c3f, .68), { kind: 'leaf', venation: 'pinnate', strength: .50, veinColor: 0x8ea86d, baseColor: 0x354d2d })
-  const wetLeafMat = applyBotanicalSurface(material(0x3e5832, .42), { kind: 'leaf', venation: 'pinnate', strength: .46, veinColor: 0x729055, baseColor: 0x2a4024 })
+  const leafMat = applyBotanicalSurface(material(0x78be72, .68), { kind: 'leaf', venation: 'pinnate', strength: .42, veinColor: 0xb6e29c, baseColor: 0x5ca458 })
+  const wetLeafMat = applyBotanicalSurface(material(0x62a860, .48), { kind: 'leaf', venation: 'pinnate', strength: .40, veinColor: 0xa4d68c, baseColor: 0x4c904c })
 
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const m = new THREE.Mesh(geo, mat)
@@ -305,10 +307,10 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const lathe = (profile: number[][], mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world, segs = 56) =>
     add(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), segs), mat, p, name, parent)
 
-  // Compact dark-walnut garden tea table (~26% tighter than legacy 3.18m layout) grounded to garden surface
-  addCraftTable(world, { name: 'tea-table', topName: 'tea-table-top', width: 2.34, depth: 1.46, surfaceY: .795, thickness: .125, center: [0, 0], support: 'arched', finish: 'walnut' })
+  // Compact butter-birch garden tea table (~26% tighter than legacy 3.18m layout) grounded to garden surface
+  addCraftTable(world, { name: 'tea-table', topName: 'tea-table-top', width: 2.34, depth: 1.46, surfaceY: .795, thickness: .125, center: [0, 0], support: 'arched', finish: 'birch' })
 
-  // Carved rabbeted mitered dark-ebony tea boat using Stage 2 joinery primitive + slatted drainage deck
+  // Carved rabbeted mitered warm butter-ash / honey-maple tea boat with gentle pastel crevice AO
   const trayBoatGeo = createCraftBoxWithJoinery({
     width: 2.08,
     depth: 1.24,
@@ -321,18 +323,27 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     footRecess: .022,
     hollow: true,
     part: 'base',
-    creviceAO: true,
+    creviceAO: false,
   })
-  add(trayBoatGeo, ebonyBoat, [0, .795, 0], 'tea-tray-base')
-  box(1.92, .026, 1.08, ebonyDeck, [0, .860, 0], 'tea-tray-surface')
+  bakeCreviceAO(trayBoatGeo, {
+    groundY: 0,
+    groundRange: Math.max(.014 * 1.45, .102 * .22),
+    cavityCenter: [0, 0],
+    cavityRadius: Math.hypot(2.08 * .5 - .066, 1.24 * .5 - .066) * 1.02,
+    cavityTopY: .102 - .016 * .25,
+    strength: .14,
+    tint: 0xb59688,
+  })
+  add(trayBoatGeo, trayOuterMat, [0, .795, 0], 'tea-tray-base')
+  box(1.92, .026, 1.08, trayDeckMat, [0, .860, 0], 'tea-tray-surface')
   for (const z of [-.44, -.33, -.22, -.11, 0, .11, .22, .33, .44]) {
-    box(1.82, .006, .014, drainageGroove, [0, .874, z])
+    box(1.82, .006, .014, trayGrooveMat, [0, .874, z])
   }
-  const shadow = add(new THREE.PlaneGeometry(3.0, 2.2), new THREE.ShadowMaterial({ opacity: .12 }), [0, .006, 0])
+  const shadow = add(new THREE.PlaneGeometry(3.0, 2.2), new THREE.ShadowMaterial({ opacity: .09 }), [0, .006, 0])
   shadow.rotation.x = -Math.PI / 2
   shadow.castShadow = false
 
-  // Artisanal hand-thrown pear / shipiao zisha teapot with genuine hollow interior
+  // Artisanal hand-thrown pear / shipiao apricot-terracotta teapot with genuine hollow interior
   const pot = new THREE.Group()
   pot.name = 'tea-pot-pivot'
   world.add(pot)
@@ -348,12 +359,12 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     pot,
     64,
   )
-  bakeCreviceAO(potBody.geometry, { groundY: 0, groundRange: .15, cavityCenter: [0, 0], cavityRadius: .355, cavityTopY: .654, strength: .36 })
-  const potFoot = lathe([[.205, 0], [.236, .018], [.236, .042], [.205, .048]], inside, [.48, -.222, 0], 'tea-pot-foot', pot, 44)
+  bakeCreviceAO(potBody.geometry, { groundY: 0, groundRange: .15, cavityCenter: [0, 0], cavityRadius: .355, cavityTopY: .654, strength: .16, tint: 0xb48682 })
+  const potFoot = lathe([[.205, 0], [.236, .018], [.236, .042], [.205, .048]], clayAccent, [.48, -.222, 0], 'tea-pot-foot', pot, 44)
   potFoot.userData.toonSurface = { outline: false }
   const mouth = add(new THREE.CylinderGeometry(.204, .204, .014, 36), inside, [.48, .392, 0], 'tea-pot-mouth', pot)
 
-  // Tapered three-bend upturned spout (三弯流) + crisp thin spout rim
+  // Tapered three-bend upturned spout (三弯流) + crisp apricot-cream spout rim
   const spoutMesh = add(
     createTaperedTubeGeometry(
       [[.77, -.01, 0], [.92, .045, 0], [1.03, .195, 0], [SPOUT_TIP.x, SPOUT_TIP.y, 0]],
@@ -367,7 +378,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     pot,
   )
   spoutMesh.userData.toonSurface = { outline: false }
-  const spoutTip = add(new THREE.TorusGeometry(.038, .0095, 10, 28), inside, [SPOUT_TIP.x, SPOUT_TIP.y, 0], 'tea-pot-spout-rim', pot)
+  const spoutTip = add(new THREE.TorusGeometry(.038, .0095, 10, 28), clayAccent, [SPOUT_TIP.x, SPOUT_TIP.y, 0], 'tea-pot-spout-rim', pot)
   spoutTip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(.46, .89, 0).normalize())
 
   // Ergonomic upper-full, lower-tapered ear-loop handle (上丰下敛耳把) + tactile grip swell
@@ -387,7 +398,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const handle = add(new THREE.CylinderGeometry(.062, .056, .20, 22), clay, [-.21, .20, .02], 'tea-pot-handle-grip', pot)
   handle.rotation.z = -.08
 
-  // Fitted domed gallery lid with bead finial resting on a deep celadon porcelain coaster
+  // Fitted domed gallery lid with bead finial resting on a pistachio-celadon milk-green coaster
   lathe(
     [[0, 0], [.185, 0], [.215, .010], [.232, .028], [.220, .032], [.188, .018], [0, .016]],
     saucerMat,
@@ -408,9 +419,9 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     48,
   )
   lid.userData.toonSurface = { outline: false }
-  add(new THREE.SphereGeometry(.038, 20, 14), inside, [LID_POS[0], LID_POS[1] + .126, LID_POS[2]], 'tea-lid-knob')
+  add(new THREE.SphereGeometry(.038, 20, 14), clayAccent, [LID_POS[0], LID_POS[1] + .126, LID_POS[2]], 'tea-lid-knob')
 
-  // Sweet-white rim-break flared porcelain cup on deep celadon lotus saucer
+  // Milky sweet-white flared porcelain cup on pistachio-celadon saucer
   const cup = new THREE.Group()
   cup.name = 'tea-cup'
   cup.position.copy(CUP_HOME)
@@ -426,7 +437,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     cup,
     64,
   )
-  bakeCreviceAO(cupBody.geometry, { groundY: 0, groundRange: .055, cavityCenter: [0, 0], cavityRadius: .218, cavityTopY: .228, strength: .34 })
+  bakeCreviceAO(cupBody.geometry, { groundY: 0, groundRange: .055, cavityCenter: [0, 0], cavityRadius: .218, cavityTopY: .228, strength: .14, tint: 0xd4c2c6 })
   const cupInterior = add(new THREE.CylinderGeometry(.196, .196, .012, 36), cream, [0, .148, 0], 'tea-cup-interior', cup)
   const cupLiquid = createVesselLiquid({
     preset: 'amber-tea',
@@ -434,13 +445,13 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     radialSegments: 14,
     angularSegments: 40,
     deformMode: 'gpu',
-    color: 0xcc7b22,
-    edgeColor: 0xf6cf7c,
-    deepColor: 0x6c300a,
-    foamColor: 0xf9e5c2,
-    foamStrength: .18,
+    color: 0xf4b668,
+    edgeColor: 0xfde2aa,
+    deepColor: 0xd98c44,
+    foamColor: 0xfff3dc,
+    foamStrength: .20,
     opacity: .84,
-    roughness: .12,
+    roughness: .16,
     meniscusHeight: .008,
     maxAmplitude: .018,
     heightRange: [.150, .194],
@@ -450,7 +461,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const liquid = cupLiquid.mesh
   cup.add(liquid)
   cupLiquid.trackContainer(cup)
-  const cupRipple = createSurfaceRipple({ radius: .20, maxRings: 3, color: 0xffecc8, opacity: .48, duration: 1.25 })
+  const cupRipple = createSurfaceRipple({ radius: .20, maxRings: 3, color: 0xfff5e0, opacity: .50, duration: 1.25 })
   cupRipple.root.position.set(0, .198, 0)
   cup.add(cupRipple.root)
   // Rounded clay thumb medallion integrated into the front cup wall, not a hidden hit proxy.
@@ -465,14 +476,14 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     52,
   )
 
-  // Curved carved bamboo cha-ze (茶则) tea scoop + smoked-bamboo rest + curled mountain tea leaves
+  // Curved carved honey-butter bamboo cha-ze (茶则) tea scoop + bamboo rest + fresh matcha-sprout leaves
   const scoop = new THREE.Group()
   scoop.name = 'tea-leaf-scoop'
   world.add(scoop)
   const scoopBowl = add(createBambooChaZeBowlGeometry(), bambooScoopMat, [.04, .001, 0], 'tea-scoop-bowl', scoop)
   scoopBowl.userData.toonSurface = { outline: false }
   const grip = add(createBambooScoopGripGeometry(), bambooScoopMat, [-.16, .009, 0], 'tea-scoop-grip', scoop)
-  box(.36, .016, .18, smokedBambooMat, [-.72, .881, .44], 'tea-scoop-rest')
+  box(.36, .016, .18, bambooRestMat, [-.72, .881, .44], 'tea-scoop-rest')
 
   const scoopLeaves = new THREE.Group()
   scoopLeaves.name = 'tea-leaves-on-scoop'
@@ -499,10 +510,12 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   cupSteam.root.position.set(CUP_HOME.x, 1.09, CUP_HOME.z)
   world.add(cupSteam.root)
 
-  const potShadow = addContactShadow(world, { prefix: 'tea-pot', width: .80, depth: .80, y: .878, center: [POT_HOME.x + .48, POT_HOME.z], shape: 'ellipse', opacity: .26 })
-  addContactShadow(world, { prefix: 'tea-cup-saucer', width: .62, depth: .62, y: .875, center: [CUP_HOME.x, CUP_HOME.z], shape: 'ellipse', opacity: .26 })
-  addContactShadow(world, { prefix: 'tea-lid-coaster', width: .52, depth: .52, y: .876, center: [LID_POS[0], LID_POS[2]], shape: 'ellipse', opacity: .24 })
-  addContactShadow(world, { prefix: 'tea-scoop-rest', width: .44, depth: .24, y: .875, center: [-.72, .44], shape: 'rounded-rect', opacity: .22 })
+  const CONTACT_AO_COLOR = 0x8d7276
+  const POT_SHADOW_OPACITY = .14
+  const potShadow = addContactShadow(world, { prefix: 'tea-pot', width: .80, depth: .80, y: .878, center: [POT_HOME.x + .48, POT_HOME.z], shape: 'ellipse', color: CONTACT_AO_COLOR, opacity: POT_SHADOW_OPACITY })
+  addContactShadow(world, { prefix: 'tea-cup-saucer', width: .62, depth: .62, y: .875, center: [CUP_HOME.x, CUP_HOME.z], shape: 'ellipse', color: CONTACT_AO_COLOR, opacity: .14 })
+  addContactShadow(world, { prefix: 'tea-lid-coaster', width: .52, depth: .52, y: .876, center: [LID_POS[0], LID_POS[2]], shape: 'ellipse', color: CONTACT_AO_COLOR, opacity: .13 })
+  addContactShadow(world, { prefix: 'tea-scoop-rest', width: .44, depth: .24, y: .875, center: [-.72, .44], shape: 'rounded-rect', color: CONTACT_AO_COLOR, opacity: .13 })
 
   const stream = new THREE.Group()
   stream.name = 'tea-stream'
@@ -517,9 +530,9 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     arcForward: .26,
     showSplashCrown: true,
     splashRadius: .044,
-    color: 0xc97b24,
-    opacity: .82,
-    roughness: .12,
+    color: 0xfad089,
+    opacity: .84,
+    roughness: .16,
     seed: 3023,
     name: 'tea-stream-mesh',
   })
@@ -537,7 +550,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   let pourRippleTimer = .12, pourRippleIndex = 0
   const syncPotShadow = () => {
     const lift = Math.hypot(pot.position.x - POT_HOME.x, pot.position.y - POT_HOME.y, pot.position.z - POT_HOME.z)
-    ;(potShadow.material as THREE.MeshBasicMaterial).opacity = .26 * THREE.MathUtils.clamp(1 - lift * 1.4, 0, 1)
+    ;(potShadow.material as THREE.MeshBasicMaterial).opacity = POT_SHADOW_OPACITY * THREE.MathUtils.clamp(1 - lift * 1.4, 0, 1)
   }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restorePose = (resetFluid = true) => {
@@ -659,14 +672,17 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const blur = () => { focused = false; pointer.cancel(); sync() }
   const focus = () => { focused = true; if (!disposed) sync() }
 
-  // Fixed tighter low-elevation (24 deg) hero camera framing via Stage 2 helper (no follow-cam).
+  // Fixed 28 deg anime telephoto low-elevation (24 deg) hero camera framing (no follow-cam).
+  const teleScale = Math.tan(THREE.MathUtils.degToRad(19)) / Math.tan(THREE.MathUtils.degToRad(14))
+  const cameraTarget = new THREE.Vector3(-.04, 1.03, .04)
+  const cameraPosition = new THREE.Vector3(.02, 2.75, 4.18).sub(cameraTarget).multiplyScalar(teleScale).add(cameraTarget)
   const framing = createCameraStageFraming({
     camera,
     canvas,
     renderer,
     style,
-    position: [.02, 2.75, 4.18],
-    target: [-.04, 1.03, .04],
+    position: cameraPosition,
+    target: cameraTarget,
     tightness: .22,
     elevationDeg: 24,
     portraitPullback: 1.55,
@@ -700,7 +716,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
           scoopLeaves.visible = t < .48; potLeaves.visible = t >= .48
           potSteam.setIntensity(t >= .48 ? .58 + .42 * smooth((t - .48) / .52) : .58)
         } else {
-          // Lift/tilt, hold the pour, then return the pot to its dark tea boat.
+          // Lift/tilt, hold the pour, then return the pot to its butter-maple tea boat.
           const amount = t < .22 ? smooth(t / .22) : t > .78 ? 1 - smooth((t - .78) / .22) : 1
           previewPour(amount)
           if (t < .22) pot.position.lerpVectors(transition.from, POT_HOME.clone().add(POUR_OFFSET), smooth(t / .22))

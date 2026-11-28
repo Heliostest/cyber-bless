@@ -49,7 +49,7 @@ function seededHash(x: number, y: number, seed: number): number {
   return n - Math.floor(n)
 }
 
-/** Deterministic procedural Venetian aventurine gold-sand / hammered foil textures. */
+/** Deterministic procedural Venetian creamy champagne-gold foil textures. */
 function createAventurineGoldTextures(): { colorMap: THREE.DataTexture; roughnessMap: THREE.DataTexture } {
   const size = 64
   const colorData = new Uint8Array(size * size * 4)
@@ -65,16 +65,16 @@ function createAventurineGoldTextures(): { colorMap: THREE.DataTexture; roughnes
       const glint = speck > 0.89 ? (speck - 0.89) / 0.11 : 0
       const copper = seededHash(x, y, 37)
 
-      const baseR = 212 + foilWave * 24 + hammer * 12 - copper * 18
-      const baseG = 148 + foilWave * 28 + hammer * 10 - copper * 22
-      const baseB = 56 + foilWave * 16 - copper * 14
+      const baseR = 244 + foilWave * 8 + hammer * 4 - copper * 6
+      const baseG = 230 + foilWave * 11 + hammer * 6 - copper * 8
+      const baseB = 186 + foilWave * 14 - copper * 10
 
-      colorData[idx] = Math.min(255, Math.round(baseR + glint * 43))
-      colorData[idx + 1] = Math.min(255, Math.round(baseG + glint * 84))
-      colorData[idx + 2] = Math.min(255, Math.round(baseB + glint * 116))
+      colorData[idx] = Math.min(255, Math.round(baseR + glint * 12))
+      colorData[idx + 1] = Math.min(255, Math.round(baseG + glint * 20))
+      colorData[idx + 2] = Math.min(255, Math.round(baseB + glint * 48))
       colorData[idx + 3] = 255
 
-      const rough = Math.round(THREE.MathUtils.clamp(0.32 - foilWave * 0.08 - glint * 0.24 + copper * 0.06, 0.04, 0.45) * 255)
+      const rough = Math.round(THREE.MathUtils.clamp(0.44 - foilWave * 0.06 - glint * 0.12 + copper * 0.05, 0.28, 0.52) * 255)
       roughData[idx] = roughData[idx + 1] = roughData[idx + 2] = rough
       roughData[idx + 3] = 255
     }
@@ -97,7 +97,7 @@ function createAventurineGoldTextures(): { colorMap: THREE.DataTexture; roughnes
   return { colorMap, roughnessMap }
 }
 
-/** Deterministic swirled lattimo cream, coral, and amber-gold lampwork cane stripe texture. */
+/** Deterministic swirled strawberry-cream, milky sugar-frosting, and butter-gold lampwork cane stripe texture. */
 function createLattimoCaneTexture(): THREE.DataTexture {
   const w = 64
   const h = 32
@@ -108,16 +108,16 @@ function createLattimoCaneTexture(): THREE.DataTexture {
       const u = x / w
       const idx = (y * w + x) * 4
       const phase = (v + u * 3.0) * Math.PI * 2
-      const creamBand = Math.pow(0.5 + 0.5 * Math.sin(phase), 3.0)
-      const coralBand = Math.pow(0.5 + 0.5 * Math.sin(phase + Math.PI * 0.72), 4.0)
-      // Base amber-gold fused with glossy milk-glass lattimo and warm coral filament
-      let r = 244, g = 180, b = 78
-      r = THREE.MathUtils.lerp(r, 255, creamBand * 0.78)
-      g = THREE.MathUtils.lerp(g, 244, creamBand * 0.78)
-      b = THREE.MathUtils.lerp(b, 218, creamBand * 0.78)
-      r = THREE.MathUtils.lerp(r, 234, coralBand * 0.52)
-      g = THREE.MathUtils.lerp(g, 114, coralBand * 0.52)
-      b = THREE.MathUtils.lerp(b, 74, coralBand * 0.52)
+      const frostingBand = Math.pow(0.5 + 0.5 * Math.sin(phase), 2.4)
+      const butterGoldBand = Math.pow(0.5 + 0.5 * Math.sin(phase + Math.PI * 0.72), 3.0)
+      // Strawberry-cream [246, 146, 160] fused with milky sugar-frosting [255, 251, 244] and butter-gold [250, 214, 132]
+      let r = 246, g = 146, b = 160
+      r = THREE.MathUtils.lerp(r, 255, frostingBand * 0.84)
+      g = THREE.MathUtils.lerp(g, 251, frostingBand * 0.84)
+      b = THREE.MathUtils.lerp(b, 244, frostingBand * 0.84)
+      r = THREE.MathUtils.lerp(r, 250, butterGoldBand * 0.68)
+      g = THREE.MathUtils.lerp(g, 214, butterGoldBand * 0.68)
+      b = THREE.MathUtils.lerp(b, 132, butterGoldBand * 0.68)
       data[idx] = Math.round(r)
       data[idx + 1] = Math.round(g)
       data[idx + 2] = Math.round(b)
@@ -253,7 +253,8 @@ function createScallopedPorcelainDishGeometry(groundY: number): THREE.BufferGeom
     cavityCenter: [0, 0],
     cavityRadius: .84,
     cavityTopY: groundY + .226,
-    strength: .26,
+    strength: .13,
+    tint: 0xd6c2c6,
   })
   geom.computeBoundingBox()
   geom.computeBoundingSphere()
@@ -279,12 +280,12 @@ function createTurnedGripGeometry(): THREE.BufferGeometry {
   return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 40).rotateZ(-Math.PI / 2)
 }
 
-/** Dual-tone zero-render-target transmitted glass caustic shader (peacock-cyan heart + warm amber-gold rim). */
+/** Dual-tone zero-render-target pastel cel glass caustic shader (soda-mint heart + strawberry-peach rim). */
 function createCausticPatchMaterial(): THREE.ShaderMaterial {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     toneMapped: false,
     uniforms: {
       uPhase: { value: 0 },
@@ -305,22 +306,30 @@ function createCausticPatchMaterial(): THREE.ShaderMaterial {
       varying vec2 vUv;
       void main() {
         vec2 p = (vUv - 0.5) * 2.0;
-        float discFade = 1.0 - smoothstep(0.68, 1.0, length(p));
+        float discFade = 1.0 - smoothstep(0.68, 0.98, length(p));
         vec2 q = (p - uShift) * vec2(1.08, 1.24);
         float r = length(q);
         float ang = atan(q.y, q.x);
-        float ripple = 0.5 + 0.5 * sin(ang * 3.0 + uPhase + r * 6.5) * cos(ang * 2.0 - uPhase * 0.7);
-        float ribbonArc = 0.5 + 0.5 * sin(ang * 5.0 - uPhase * 1.2 + r * 9.0);
-        // Luminous peacock-cyan refractive core crescent
-        float cyanCore = exp(-pow((r - 0.14) / (0.34 - 0.08 * uFocus), 2.0)) * (0.70 + 0.30 * ripple);
-        // Warm amber-gold dispersion ring from the inner gold foil & lattimo cane
-        float goldRing = exp(-pow((r - 0.42) / 0.17, 2.0)) * (0.58 + 0.42 * ribbonArc);
-        float hotCrescent = exp(-pow((r - 0.25) / 0.11, 2.0)) * smoothstep(-0.2, 0.85, cos(ang - 0.65 - uPhase * 0.25));
-        vec3 cyanCol = vec3(0.08, 0.74, 0.82);
-        vec3 goldCol = vec3(0.95, 0.62, 0.22);
-        vec3 col = cyanCol * (cyanCore * 0.34 + hotCrescent * 0.24) + goldCol * (goldRing * 0.26 + hotCrescent * 0.14);
-        float alpha = clamp((cyanCore * 0.38 + goldRing * 0.30 + hotCrescent * 0.28) * discFade * (0.76 + 0.28 * uFocus), 0.0, 0.62);
-        gl_FragColor = vec4(col * discFade * (0.85 + 0.25 * uFocus), alpha);
+        float ripple = 0.5 + 0.5 * sin(ang * 3.0 + uPhase + r * 6.0) * cos(ang * 2.0 - uPhase * 0.7);
+        float ribbonArc = 0.5 + 0.5 * sin(ang * 5.0 - uPhase * 1.2 + r * 8.5);
+        // Gentle soda-mint refractive heart and strawberry-peach pastel dispersion ring
+        float mintRaw = exp(-pow((r - 0.14) / (0.35 - 0.07 * uFocus), 2.0)) * (0.74 + 0.26 * ripple);
+        float peachRaw = exp(-pow((r - 0.41) / 0.17, 2.0)) * (0.62 + 0.38 * ribbonArc);
+        float crescentRaw = exp(-pow((r - 0.23) / 0.11, 2.0)) * smoothstep(-0.15, 0.85, cos(ang - 0.65 - uPhase * 0.25));
+        // Soft stepped anime cel caustic bands
+        float mintCel = smoothstep(0.24, 0.36, mintRaw) * 0.68 + smoothstep(0.56, 0.68, mintRaw) * 0.32;
+        float peachCel = smoothstep(0.28, 0.40, peachRaw) * 0.72 + smoothstep(0.58, 0.70, peachRaw) * 0.28;
+        float crescentCel = smoothstep(0.32, 0.46, crescentRaw);
+        vec3 sodaMint = vec3(0.50, 0.91, 0.90);
+        vec3 strawberryPeach = vec3(0.99, 0.68, 0.72);
+        vec3 creamGlint = vec3(1.00, 0.97, 0.92);
+        float mintW = mintCel * 0.65;
+        float peachW = peachCel * 0.52;
+        float glintW = crescentCel * 0.42;
+        float totalW = max(mintW + peachW + glintW, 1e-4);
+        vec3 col = (sodaMint * mintW + strawberryPeach * peachW + creamGlint * glintW) / totalW;
+        float alpha = clamp((mintCel * 0.34 + peachCel * 0.28 + crescentCel * 0.22) * discFade * (0.78 + 0.22 * uFocus), 0.0, 0.48);
+        gl_FragColor = vec4(col, alpha);
       }
     `,
   })
@@ -352,18 +361,20 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   const { scene, renderer } = createWarmStage(canvas)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
-  const camera = new THREE.PerspectiveCamera(36, 1, .1, 40)
+  const camera = new THREE.PerspectiveCamera(27, 1, .1, 60)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'venetian-glass-bead', label: COPY.title })
   style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, {
-    sky: 0xe8f4ed,
-    ground: 0x9d9279,
-    key: 0xffedc5,
-    rim: 0xd8fbff,
+    sky: 0xf4faf8,
+    ground: 0xd9d2c8,
+    key: 0xfff0d6,
+    rim: 0xe2f9ff,
     keyPosition: [-3.4, 4.6, 3.8],
-    keyIntensity: 2.2,
-    rimIntensity: 1.15,
+    keyIntensity: 1.48,
+    ambientIntensity: .38,
+    hemiIntensity: .82,
+    rimIntensity: .58,
   })
   lights.key.castShadow = true
   lights.key.shadow.mapSize.set(1024, 1024)
@@ -387,117 +398,117 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   spindle.position.set(0, MANDREL_Y, 0)
   subject.add(spindle)
 
-  // Craft & layered optical materials
+  // Creamy pastel craft & jelly-glass optical materials
   const dishPorcelain = createCraftMaterial(
-    { color: 0xf4ece0, roughness: .24, clearcoat: .74, clearcoatRoughness: .10, vertexColors: true },
-    { kind: 'ceramic', scale: 1.1, strength: .48 },
+    { color: 0xf9f2ec, roughness: .30, clearcoat: .56, clearcoatRoughness: .20, vertexColors: true },
+    { kind: 'ceramic', scale: 1.1, strength: .34 },
   )
   const balusterPorcelain = createCraftMaterial(
-    { color: 0xeae4d6, roughness: .24, clearcoat: .72, clearcoatRoughness: .10, vertexColors: true },
-    { kind: 'ceramic', scale: 1.25, strength: .46 },
+    { color: 0xf7f1e7, roughness: .32, clearcoat: .54, clearcoatRoughness: .22, vertexColors: true },
+    { kind: 'ceramic', scale: 1.25, strength: .34 },
   )
-  const walnutStandMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x4b3122, roughness: .52, vertexColors: true }),
-    { kind: 'wood', axis: 'y', scale: 1.45, strength: .42 },
+  const plinthPorcelain = createCraftMaterial(
+    { color: 0xf7f1e7, roughness: .34, clearcoat: .50, clearcoatRoughness: .24, vertexColors: true },
+    { kind: 'ceramic', scale: 1.2, strength: .32 },
   )
-  const gripWalnutMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x452b1e, roughness: .46 }),
-    { kind: 'wood', axis: 'x', scale: 1.9, strength: .44 },
+  const gripWoodMat = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0xe2c399, roughness: .62 }),
+    { kind: 'wood', axis: 'x', scale: 1.9, strength: .34 },
   )
   const brassMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xc99c4e, roughness: .26, metalness: .84, envMapIntensity: 1.22 }),
-    { kind: 'metal', axis: 'y', scale: 2.3, strength: .62 },
+    new THREE.MeshStandardMaterial({ color: 0xecd292, roughness: .44, metalness: .35, envMapIntensity: .52 }),
+    { kind: 'metal', axis: 'y', scale: 2.3, strength: .36 },
   )
   const mandrelSteelMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x9aa6ab, roughness: .24, metalness: .84, envMapIntensity: 1.18 }),
-    { kind: 'metal', axis: 'x', scale: 2.4, strength: .54 },
+    new THREE.MeshStandardMaterial({ color: 0xdce3ea, roughness: .44, metalness: .35, envMapIntensity: .52 }),
+    { kind: 'metal', axis: 'x', scale: 2.4, strength: .34 },
   )
   const cordMaterial = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: .86 }),
-    { kind: 'cord', scale: 2.2, strength: .56 },
+    new THREE.MeshStandardMaterial({ color: 0xf5ead8, roughness: .84 }),
+    { kind: 'cord', scale: 2.2, strength: .42 },
   )
   const cordKnotMat = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xc89a4d, roughness: .32, metalness: .76 }),
-    { kind: 'metal', axis: 'x', scale: 3.0, strength: .52 },
+    new THREE.MeshStandardMaterial({ color: 0xecd292, roughness: .44, metalness: .35, envMapIntensity: .52 }),
+    { kind: 'metal', axis: 'x', scale: 3.0, strength: .36 },
   )
   const foilCoreMat = applyCraftSurface(
     new THREE.MeshStandardMaterial({
-      color: 0xf4c254,
+      color: 0xfae09c,
       map: aventurineTex.colorMap,
       roughnessMap: aventurineTex.roughnessMap,
-      roughness: .20,
-      metalness: .90,
-      emissive: 0xa65a14,
-      emissiveIntensity: .32,
-      envMapIntensity: 1.24,
+      roughness: .42,
+      metalness: .34,
+      emissive: 0xe8b86a,
+      emissiveIntensity: .22,
+      envMapIntensity: .55,
     }),
-    { kind: 'metal', axis: 'x', scale: 4.8, strength: .78 },
+    { kind: 'metal', axis: 'x', scale: 4.8, strength: .44 },
   )
   const filigreeMat = applyCraftSurface(
     new THREE.MeshStandardMaterial({
-      color: 0xf8dea4,
-      roughness: .18,
-      metalness: .76,
-      emissive: 0x8f4e12,
-      emissiveIntensity: .22,
-      envMapIntensity: 1.22,
+      color: 0xfef0c8,
+      roughness: .38,
+      metalness: .30,
+      emissive: 0xebc284,
+      emissiveIntensity: .18,
+      envMapIntensity: .52,
     }),
-    { kind: 'metal', axis: 'x', scale: 3.4, strength: .55 },
+    { kind: 'metal', axis: 'x', scale: 3.4, strength: .38 },
   )
-  const glass = (color: number, attenuation: number, transmission = .62, thickness = .52) =>
+  const glass = (color: number, attenuation: number, transmission = .64, thickness = .48, attenuationDistance = .55) =>
     createRitualMaterial(
       {
         color,
-        roughness: .07,
+        roughness: .09,
         metalness: 0,
         transmission,
         thickness,
         ior: 1.52,
-        clearcoat: 1,
-        clearcoatRoughness: .04,
-        envMapIntensity: 1.28,
+        clearcoat: .92,
+        clearcoatRoughness: .08,
+        envMapIntensity: .48,
         attenuationColor: new THREE.Color(attenuation),
-        attenuationDistance: 1.85,
+        attenuationDistance,
         depthWrite: true,
       },
-      { kind: 'glass', thickness, strength: .32 },
+      { kind: 'glass', thickness, strength: .28 },
     )
-  const turquoise = glass(0x16a8b8, 0x0b6e7d, .62, .52)
-  const amber = glass(0xf2a73b, 0xa85510, .54, .34)
-  const coral = glass(0xe46854, 0x8e261f, .52, .32)
-  const citrine = glass(0xe8bd48, 0x9b6612, .54, .34)
+  const turquoise = glass(0x7ae2e4, 0x52c4cc, .64, .48, .55)
+  const honeyApricot = glass(0xf9c684, 0xe8a45c, .58, .34, .65)
+  const peachCoral = glass(0xf7a298, 0xe47b78, .56, .32, .65)
+  const lemonButter = glass(0xfae08a, 0xe6be54, .58, .34, .65)
 
   const ribbonMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xf6be68,
+    color: 0xfffaf6,
     map: lattimoTex,
-    roughness: .12,
-    clearcoat: 1,
-    clearcoatRoughness: .05,
-    envMapIntensity: 1.24,
-    emissive: 0xf06b2d,
+    roughness: .16,
+    clearcoat: .88,
+    clearcoatRoughness: .10,
+    envMapIntensity: .52,
+    emissive: 0xff8f84,
     emissiveIntensity: 0,
   })
   const companionSwirlMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf7e6c4,
+    color: 0xfffaf4,
     map: lattimoTex,
-    roughness: .14,
-    clearcoat: .95,
-    clearcoatRoughness: .06,
+    roughness: .18,
+    clearcoat: .84,
+    clearcoatRoughness: .12,
   })
   const caneRodMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe69c3c,
-    roughness: .10,
-    clearcoat: 1,
-    clearcoatRoughness: .05,
-    envMapIntensity: 1.22,
+    color: 0xf7b6aa,
+    roughness: .14,
+    clearcoat: .88,
+    clearcoatRoughness: .10,
+    envMapIntensity: .50,
   })
   const caneTipMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffa640,
-    roughness: .12,
-    clearcoat: 1,
-    clearcoatRoughness: .06,
-    emissive: 0xff621a,
-    emissiveIntensity: .88,
+    color: 0xffc69e,
+    roughness: .16,
+    clearcoat: .86,
+    clearcoatRoughness: .10,
+    emissive: 0xff9482,
+    emissiveIntensity: .62,
   })
   const causticMaterial = createCausticPatchMaterial()
 
@@ -559,9 +570,9 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   ribbon.receiveShadow = false
   ribbon.userData.toonSurface = { outline: false }
 
-  // Tapered steel mandrel + turned dark walnut handle + fine knurled brass ferrule rings
+  // Tapered silver-steel mandrel + turned butter-maple handle + champagne-brass ferrule rings
   const rod = add('glass-metal-mandrel', new THREE.CylinderGeometry(.038, .029, 1.66, 28).rotateZ(Math.PI / 2), mandrelSteelMat, [-.51, 0, 0], spindle)
-  const grip = add('glass-mandrel-grip', createTurnedGripGeometry(), gripWalnutMat, [-1.24, 0, 0], spindle)
+  const grip = add('glass-mandrel-grip', createTurnedGripGeometry(), gripWoodMat, [-1.24, 0, 0], spindle)
   for (const [i, xOff] of [-1.402, -1.378, -1.354, -1.126, -1.102, -1.078].entries()) {
     const ring = add(`glass-grip-ring-${i}`, new THREE.TorusGeometry(.0735, .0042, 8, 32).rotateY(Math.PI / 2), brassMat, [xOff, 0, 0], spindle)
     ring.userData.toonSurface = { outline: false }
@@ -569,7 +580,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   rod.userData.toonSurface = { outline: false }
   grip.userData.toonSurface = { outline: false }
 
-  // Artisanal turned waisted brass-and-porcelain mandrel stand grounded cleanly to veranda surfaceY
+  // Artisanal turned milky-cream porcelain & champagne-brass mandrel stand grounded cleanly to veranda surfaceY
   const restHeight = MANDREL_Y - GRIP_MAX_RADIUS - groundY
   const restGroup = new THREE.Group()
   restGroup.name = 'glass-ceramic-rod-rest'
@@ -582,8 +593,8 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     ].map(([r, y]) => new THREE.Vector2(r, y)),
     44,
   )
-  bakeCreviceAO(plinthGeo, { groundY: 0, groundRange: .035, strength: .34 })
-  add('glass-rest-plinth', plinthGeo, walnutStandMat, [0, 0, 0], restGroup)
+  bakeCreviceAO(plinthGeo, { groundY: 0, groundRange: .035, strength: .14, tint: 0xcab8bc })
+  add('glass-rest-plinth', plinthGeo, plinthPorcelain, [0, 0, 0], restGroup)
 
   const brassFootGeo = new THREE.LatheGeometry(
     [
@@ -601,7 +612,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     ].map(([r, y]) => new THREE.Vector2(r, y)),
     48,
   )
-  bakeCreviceAO(balusterGeo, { groundY: .140, groundRange: .08, strength: .30 })
+  bakeCreviceAO(balusterGeo, { groundY: .140, groundRange: .08, strength: .14, tint: 0xcab8bc })
   add('glass-rest-baluster', balusterGeo, balusterPorcelain, [0, 0, 0], restGroup)
 
   const cradleGeo = new THREE.LatheGeometry(
@@ -614,12 +625,12 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   const cradleMesh = add('glass-rest-brass-cradle', cradleGeo, brassMat, [0, 0, 0], restGroup)
   cradleMesh.userData.toonSurface = { outline: false }
 
-  // Fluted 12-petal lotus/scallop-rimmed porcelain dish grounded flush to veranda surfaceY
+  // Fluted 12-petal lotus/scallop-rimmed milky blush-cream porcelain dish grounded flush to veranda surfaceY
   const dish = add('glass-low-ceramic-dish', createScallopedPorcelainDishGeometry(groundY), dishPorcelain, [.38, 0, .09])
   dish.scale.set(1.08, 1, .85)
   dish.userData.toonSurface = { outline: false }
 
-  // Dual-tone transmitted caustic light patch on the porcelain dish inner basin
+  // Soft stepped pastel caustic light patch on the porcelain dish inner basin
   const causticPatch = new THREE.Mesh(new THREE.CircleGeometry(.48, 40).rotateX(-Math.PI / 2), causticMaterial)
   causticPatch.name = 'glass-caustic-patch'
   causticPatch.position.set(.48, groundY + .076, .08)
@@ -630,11 +641,11 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   causticPatch.userData.toonSurface = { outline: false }
   subject.add(causticPatch)
 
-  // Ground contact AO beneath the stand plinth and scalloped dish
-  addContactShadow(subject, { name: 'glass-stand-contact-ao', width: .66, depth: .66, y: groundY + .002, center: [-1.13, -.025], shape: 'ellipse', opacity: .24 })
-  addContactShadow(subject, { name: 'glass-dish-contact-ao', width: 1.72, depth: 1.38, y: groundY + .002, center: [.38, .09], shape: 'ellipse', opacity: .22 })
+  // Soft warm cocoa-mauve ground contact AO beneath the stand plinth and scalloped dish
+  addContactShadow(subject, { name: 'glass-stand-contact-ao', width: .66, depth: .66, y: groundY + .002, center: [-1.13, -.025], shape: 'ellipse', color: 0x90777e, opacity: .14 })
+  addContactShadow(subject, { name: 'glass-dish-contact-ao', width: 1.72, depth: 1.38, y: groundY + .002, center: [.38, .09], shape: 'ellipse', color: 0x90777e, opacity: .13 })
 
-  // Companion finished Murano beads in the porcelain dish with inner gold cores and lattimo swirl bands
+  // Companion finished pastel jelly Murano beads in the porcelain dish with champagne cores and swirl bands
   const companionSwirlPts: THREE.Vector3[] = []
   for (let i = 0; i <= 48; i++) {
     const t = i / 48
@@ -647,9 +658,9 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   scene.updateMatrixWorld(true)
   const dishRay = new THREE.Raycaster()
   const companionSpecs: readonly [XYZ, number, THREE.Material, XYZ][] = [
-    [[-.06, .18, .55], .40, amber, [.34, -.28, .22]],
-    [[.44, .18, .56], .36, coral, [.28, .42, .16]],
-    [[-.22, .18, .13], .41, citrine, [.38, .92, -.18]],
+    [[-.06, .18, .55], .40, honeyApricot, [.34, -.28, .22]],
+    [[.44, .18, .56], .36, peachCoral, [.28, .42, .16]],
+    [[-.22, .18, .13], .41, lemonButter, [.38, .92, -.18]],
   ]
   for (const [i, [pos, sc, mat, rot]] of companionSpecs.entries()) {
     dishRay.set(new THREE.Vector3(pos[0], 2.5, pos[2]), new THREE.Vector3(0, -1, 0))
@@ -795,8 +806,8 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     }
     ribbonGeometry.setDrawRange(0, Math.floor(winding * 200) * 8 * 6)
     ribbonMaterial.emissiveIntensity = warmth * .48
-    // Keep bench cane tip warm on first frame and softly dimmed once ribbon cools
-    caneTipMat.emissiveIntensity = at === 0 ? .88 - winding * .28 + warmth * .20 : .16
+    // Keep bench cane tip softly warm on first frame and gently dimmed once ribbon cools
+    caneTipMat.emissiveIntensity = at === 0 ? .62 - winding * .20 + warmth * .18 : .14
     // Shift and focus dual-tone caustic light patch smoothly with bead winding, transfer, and settling
     causticMaterial.uniforms.uPhase.value = winding * Math.PI * 2 + transfer * 1.8
     causticMaterial.uniforms.uFocus.value = .68 + .32 * lowering
@@ -921,7 +932,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }
   const focus = () => { focused = true; if (!disposed) sync() }
 
-  // Fixed tighter low-angle (~22 deg) studio macro framing covering all pose vertices cleanly.
+  // Fixed 27 deg anime telephoto low-angle (~22 deg) hero framing covering all pose vertices cleanly.
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     const viewTarget = new THREE.Vector3(-.02, .64, .11)
@@ -931,9 +942,10 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     camera.updateMatrixWorld(true)
     const inverse = camera.quaternion.clone().invert()
     const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    const teleScale = Math.tan(THREE.MathUtils.degToRad(18)) / Math.tan(THREE.MathUtils.degToRad(13.5))
     const p = new THREE.Vector3()
     const saved = [winding, transfer, lowering, warmth]
-    let distance = 2.6
+    let distance = 2.6 * teleScale
     // Fit every vertex of both ends of the transfer and intermediate winding within tight hero margins.
     for (const samplePose of [[0, 0, 0], [.25, 0, 0], [.5, 0, 0], [.75, 0, 0], [1, 0, 0], [1, .5, 0], [1, 1, 0], [1, 1, .5], [1, 1, 1]]) {
       ;[winding, transfer, lowering] = samplePose

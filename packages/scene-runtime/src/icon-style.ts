@@ -4,8 +4,21 @@ import palettes from './icon-style-palettes.generated.json';
 const anchors = palettes as Record<string, number[][]>;
 const hsl = { h: 0, s: 0, l: 0 };
 
-/** Product art reference only: keep hue/meaningful colors, gently nudge s/l. */
-export function calibrateIconPigment(target: THREE.Color, source: THREE.Color, sceneId: string) {
+/** Minimum sRGB HSL saturation treated as an intentional rich focal pigment. */
+export const FOCAL_PIGMENT_SATURATION_THRESHOLD = 0.46;
+
+export type CalibrateIconPigmentOptions = {
+  /** Keep vivid focal pigments luminous without greying toward muted anchors (default: true). */
+  preserveFocal?: boolean;
+};
+
+/** Product art reference only: keep hue/meaningful colors, gently nudge muted s/l without draining focal chroma. */
+export function calibrateIconPigment(
+  target: THREE.Color,
+  source: THREE.Color,
+  sceneId: string,
+  options?: CalibrateIconPigmentOptions,
+) {
   target.copy(source);
   const palette = anchors[sceneId]; if (!palette?.length) return;
   const { h, s, l } = source.getHSL(hsl, THREE.SRGBColorSpace);
@@ -18,6 +31,15 @@ export function calibrateIconPigment(target: THREE.Color, source: THREE.Color, s
     if (score < distance) { distance = score; best = candidate; }
   }
   if (!best) return;
+  if (options?.preserveFocal !== false && s >= FOCAL_PIGMENT_SATURATION_THRESHOLD) {
+    // Exempt rich focal pigments (vermilion lacquer, ruby velvet, peacock-teal glass,
+    // marigold gold, vibrant tanzaku, amber tea) from being drained toward muted anchors.
+    if (best[1] < s * 0.95) return;
+    const nextS = Math.max(s * 0.95, THREE.MathUtils.lerp(s, THREE.MathUtils.clamp(best[1], s, s + .12), .28));
+    const nextL = THREE.MathUtils.lerp(l, THREE.MathUtils.clamp(best[2], l - .04, l + .04), .28);
+    target.setHSL(h, nextS, nextL, THREE.SRGBColorSpace);
+    return;
+  }
   target.setHSL(h,
     THREE.MathUtils.lerp(s, THREE.MathUtils.clamp(best[1], s - .16, s + .16), .42),
     THREE.MathUtils.lerp(l, THREE.MathUtils.clamp(best[2], l - .075, l + .075), .42), THREE.SRGBColorSpace);

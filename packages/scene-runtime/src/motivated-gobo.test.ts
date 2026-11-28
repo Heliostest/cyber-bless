@@ -133,7 +133,7 @@ describe('analytical motivated gobo chiaroscuro stage', () => {
     expect(mat.userData.motivatedGobo).toBe(true);
     expect(mat.userData.komorebiSurface).toBe(true);
     expect(mat.envMapIntensity).toBeLessThanOrEqual(0.55);
-    expect(mat.customProgramCacheKey()).toContain('wbr-craft-v5:wood:z');
+    expect(mat.customProgramCacheKey()).toContain('wbr-craft-v6:wood:z');
     expect(mat.customProgramCacheKey()).toContain('wbr-motivated-gobo-v1');
 
     const shader = {

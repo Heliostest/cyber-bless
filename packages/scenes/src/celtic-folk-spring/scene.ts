@@ -126,9 +126,9 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   renderer.toneMappingExposure = 1.05
   renderer.outputColorSpace = THREE.SRGBColorSpace
   const scene = new THREE.Scene()
-  const bgColor = new THREE.Color(0x081420)
+  const bgColor = new THREE.Color(0xc8e4ee)
   scene.background = bgColor
-  scene.fog = new THREE.FogExp2(bgColor.getHex(), 0.09)
+  scene.fog = new THREE.FogExp2(bgColor.getHex(), 0.045)
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
   const cameraHome = new THREE.Vector3(0, 3.2, 5.7)
@@ -139,24 +139,24 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
     id: ctx.sceneId ?? 'celtic-folk-spring', label: '泉边一念',
   })
 
-  const ambient = new THREE.AmbientLight(0x4a6a8a, 0.4)
-  const hemi = new THREE.HemisphereLight(0x8fd0ff, 0x0a1420, 0.5)
-  const key = new THREE.DirectionalLight(0xdcefff, 0.95)
+  const ambient = new THREE.AmbientLight(0xf6f0e6, 0.56)
+  const hemi = new THREE.HemisphereLight(0xeef8ff, 0xa8c8a2, 0.85)
+  const key = new THREE.DirectionalLight(0xfff4de, 1.32)
   key.position.set(2, 4, 3)
-  const rim = new THREE.PointLight(0xffc98a, 0.9, 6, 2)
+  const rim = new THREE.PointLight(0xffe0b2, 0.72, 6, 2)
   rim.position.set(0, 1.1, 0)
   scene.add(ambient, hemi, key, rim)
 
   const waterEffect = createStylizedWater({
-    geometry: new THREE.CircleGeometry(1.35, 48),
+    geometry: new THREE.CircleGeometry(1.35, 64),
     radius: 1.35,
     depth: 0.20,
-    color: 0x5bc4bd,
-    shallowColor: 0x9ce7d9,
-    deepColor: 0x245d67,
-    bedColor: 0xa5b68a,
-    foamColor: 0xf6f2e2,
-    opacity: 0.50,
+    color: 0x7fdcd4,
+    shallowColor: 0xc2f5e9,
+    deepColor: 0x5aaeb5,
+    bedColor: 0xc6d6b0,
+    foamColor: 0xfffaf0,
+    opacity: 0.56,
     waveScale: 1.25,
     waveAmplitude: 0.008,
     causticScale: 4.0,
@@ -173,20 +173,21 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   let dragRippleClock = 0
 
   const bank = new THREE.Mesh(
-    new THREE.RingGeometry(1.35, 2.1, 48),
-    new THREE.MeshStandardMaterial({ color: 0x91a877, roughness: 0.95 }),
+    new THREE.RingGeometry(1.35, 2.1, 64),
+    new THREE.MeshStandardMaterial({ color: 0xaad092, roughness: 0.90 }),
   )
   bank.rotation.x = -Math.PI / 2
   scene.add(bank)
 
   const token = new THREE.Mesh(
-    new THREE.SphereGeometry(0.18, 24, 16),
+    new THREE.SphereGeometry(0.18, 32, 22),
     new THREE.MeshStandardMaterial({
-      color: 0xc9a46a,
-      emissive: 0x8a5a1e,
-      emissiveIntensity: 0.5,
-      metalness: 0.4,
-      roughness: 0.35,
+      color: 0xf4cf86,
+      emissive: 0xdca452,
+      emissiveIntensity: 0.32,
+      metalness: 0.30,
+      roughness: 0.48,
+      envMapIntensity: 0.42,
     }),
   )
   token.position.set(1.1, 0.2, 1.1)
@@ -204,10 +205,10 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   const moteGeometry = new THREE.BufferGeometry()
   moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3))
   const moteMaterial = new THREE.PointsMaterial({
-    color: 0x9fd8ff,
+    color: 0xe6f6ff,
     size: 0.028,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.50,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })

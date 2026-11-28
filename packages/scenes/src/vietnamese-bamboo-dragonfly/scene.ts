@@ -40,31 +40,31 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'vietnamese-bamboo-dragonfly', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf8efcf, ground: 0x6f8661, key: 0xffe5b0, rim: 0xe7f4df, keyPosition: [-3, 6, 5], keyIntensity: 2.1, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfaf3dc, ground: 0xa4b896, key: 0xfff0cc, rim: 0xeef8e8, keyPosition: [-3, 6, 5], keyIntensity: 1.95, rimIntensity: .68 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 15 })
   const world = new THREE.Group(); world.name = 'dragonfly-world'; scene.add(world)
   const subject = new THREE.Group(); subject.name = 'dragonfly-subject'; world.add(subject)
   const pivot = new THREE.Group(); pivot.name = 'dragonfly-balance-pivot'; subject.add(pivot)
-  const bambooSatin = (color: number, axis: 'x' | 'y' | 'z', roughness = .56, clearcoat = .24, strength = .46) => applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat, clearcoatRoughness: .36, specularIntensity: .58 }),
+  const bambooSatin = (color: number, axis: 'x' | 'y' | 'z', roughness = .58, clearcoat = .06, strength = .32) => applyCraftSurface(
+    new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat, clearcoatRoughness: .46, specularIntensity: .38 }),
     { kind: 'bamboo', strength, scale: .9, axis },
   )
-  const bamboo = bambooSatin(0xd9b36b, 'y', .56, .24, .46)
+  const bamboo = bambooSatin(0xe8c988, 'y', .58, .06, .32)
   const tailBamboo = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xdcb76f, roughness: .52, clearcoat: .26, clearcoatRoughness: .34, specularIntensity: .60, vertexColors: true }),
-    { kind: 'bamboo', strength: .46, scale: .9, axis: 'z' },
+    new THREE.MeshPhysicalMaterial({ color: 0xeacc8c, roughness: .56, clearcoat: .06, clearcoatRoughness: .44, specularIntensity: .38, vertexColors: true }),
+    { kind: 'bamboo', strength: .32, scale: .9, axis: 'z' },
   )
-  const beakBamboo = bambooSatin(0xf1d594, 'y', .64, .18, .38)
-  const glintMat = new THREE.MeshStandardMaterial({ color: 0xf4d99a, roughness: .55 })
-  const node = bambooSatin(0x997942, 'y', .60, .20, .40)
-  const teal = bambooSatin(0x427e75, 'z', .62, .20, .22)
-  const coral = bambooSatin(0xd96f50, 'z', .62, .20, .22)
-  const ink = new THREE.MeshPhysicalMaterial({ color: 0x344d44, roughness: .44, clearcoat: .30, clearcoatRoughness: .28, specularIntensity: .60 })
-  const stone = new THREE.MeshStandardMaterial({ color: 0xa9afa0, roughness: .97 })
+  const beakBamboo = bambooSatin(0xf7e1a8, 'y', .64, .05, .28)
+  const glintMat = new THREE.MeshStandardMaterial({ color: 0xfbf0cc, roughness: .52 })
+  const node = bambooSatin(0xbd9c66, 'y', .62, .05, .30)
+  const teal = bambooSatin(0x62a399, 'z', .64, .05, .18)
+  const coral = bambooSatin(0xeb8a6e, 'z', .64, .05, .18)
+  const ink = new THREE.MeshPhysicalMaterial({ color: 0x506860, roughness: .52, clearcoat: .08, clearcoatRoughness: .38, specularIntensity: .40 })
+  const stone = new THREE.MeshStandardMaterial({ color: 0xc4cabd, roughness: .94 })
   const wingPaint = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .66, clearcoat: .22, clearcoatRoughness: .36, specularIntensity: .58 }),
-    { kind: 'bamboo', strength: .30, scale: .9, axis: 'x' },
+    new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .66, clearcoat: .06, clearcoatRoughness: .44, specularIntensity: .38 }),
+    { kind: 'bamboo', strength: .26, scale: .9, axis: 'x' },
   )
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = pivot) => {
     const m = new THREE.Mesh(geometry, material); m.name = name; m.position.set(...p); m.castShadow = m.receiveShadow = true; parent.add(m); return m
@@ -75,13 +75,13 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     const m = add(name, new THREE.CylinderGeometry(top, bottom, direction.length(), 24), material, [0, 0, 0], parent)
     m.position.copy(start).lerp(end, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize()); return m
   }
-  const sphere = new THREE.SphereGeometry(1, 24, 16)
+  const sphere = new THREE.SphereGeometry(1, 32, 22)
   const foot = add('dragonfly-stone-foot', sphere, stone, [-.08, .10, .02], subject); foot.scale.set(.42, .14, .31); foot.rotation.y = -.28
   // A slightly bent bamboo upright is the sole support; its top ends in one point.
   rod('dragonfly-support-lower', [-.08, .19, .02], [-.045, .91, .065], .044, .034, bamboo, subject)
   rod('dragonfly-support-upper', [-.045, .91, .065], [0, 1.58, .10], .034, 0, bamboo, subject)
   for (const [i, y] of [.41, .91, 1.22].entries()) {
-    const t = (y - .19) / 1.39, ring = add(`dragonfly-support-node-${i}`, new THREE.TorusGeometry(.033 - .01 * t, .006, 6, 24), node, [-.08 * (1 - t), y, .02 + .08 * t], subject)
+    const t = (y - .19) / 1.39, ring = add(`dragonfly-support-node-${i}`, new THREE.TorusGeometry(.033 - .01 * t, .006, 12, 32), node, [-.08 * (1 - t), y, .02 + .08 * t], subject)
     ring.rotation.x = Math.PI / 2; ring.rotation.z = -.05
   }
   marker('dragonfly-support-tip', [0, 1.58, .10], subject)
@@ -93,7 +93,7 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     const glint = add(`dragonfly-eye-glint-${side}`, sphere, glintMat, [side * .11, .226, .052]); glint.scale.setScalar(.013); glint.userData.toonSurface = { outline: false }
   }
   const thorax = add('dragonfly-thorax', sphere, teal, [0, .155, -.34]); thorax.scale.set(.104, .066, .25)
-  const tailPositions: number[] = [], tailIndices: number[] = [], rings = 30, sides = 12
+  const tailPositions: number[] = [], tailIndices: number[] = [], rings = 30, sides = 18
   for (let i = 0; i <= rings; i++) {
     const t = i / rings, radius = .066 * (1 - t) + .006
     for (let j = 0; j < sides; j++) { const a = j / sides * Math.PI * 2; tailPositions.push(Math.cos(a) * radius, .158 + .035 * t + Math.sin(a) * radius * .57, -.39 - 1.19 * t) }
@@ -117,13 +117,13 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
   }
   add('dragonfly-tail', tailGeometry, tailBamboo, [0, 0, 0])
   for (let i = 0; i < 7; i++) {
-    const t = .1 + i * .11, radius = .066 * (1 - t) + .007, band = add(`dragonfly-tail-painted-band-${i}`, new THREE.TorusGeometry(radius, .005, 6, 24), i % 2 ? coral : teal, [0, .158 + .035 * t, -.39 - 1.19 * t]); band.scale.y = .57
+    const t = .1 + i * .11, radius = .066 * (1 - t) + .007, band = add(`dragonfly-tail-painted-band-${i}`, new THREE.TorusGeometry(radius, .005, 12, 32), i % 2 ? coral : teal, [0, .158 + .035 * t, -.39 - 1.19 * t]); band.scale.y = .57; band.userData.toonSurface = { outline: false }
   }
   // Four solid bent strips: their long tips sweep forward and below the beak pivot.
   // Paint is stored in the surface colours, so it cannot intercept the object's cue.
   const wing = (side: number, front: boolean) => {
     const positions: number[] = [], colors: number[] = [], indices: number[] = [], steps = 48, across = 8
-    const base = new THREE.Color(front ? 0x469b94 : 0xd87957), dark = new THREE.Color(front ? 0x346e70 : 0xb9563f), gold = new THREE.Color(0xf4ce76), raw = new THREE.Color(0xd4aa60), rawTip = new THREE.Color(0xe4c27c), rawShade = new THREE.Color()
+    const base = new THREE.Color(front ? 0x62b8b0 : 0xeb9274), dark = new THREE.Color(front ? 0x4d8c8f : 0xd4725c), gold = new THREE.Color(0xfae094), raw = new THREE.Color(0xe4c27c), rawTip = new THREE.Color(0xf0d698), rawShade = new THREE.Color()
     for (let layer = 0; layer < 2; layer++) for (let i = 0; i <= steps; i++) {
       const t = i / steps, x = .075 + (front ? 1.525 : 1.30) * t, z = (front ? -.31 : -.61) + (front ? 1.18 : .88) * t, y = .15 - (front ? .50 : .48) * t ** 1.5
       // The visible outer bamboo carries more material, like a carved balancing toy.

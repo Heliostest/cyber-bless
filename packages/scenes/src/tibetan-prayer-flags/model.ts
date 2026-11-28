@@ -12,7 +12,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const NX = 8, NY = 10, W = .38, H = .45, COUNT = (NX + 1) * (NY + 1), LENGTH = 2.5
 const SIM_NU = 6, SIM_NV = 8 // 48 particles per flag * 5 = 240 cloth particles
 const ROPE_PARTICLES = 25     // 25 particles on connecting cotton line (total 265)
-const RINGS = 65, SIDES = 8
+const RINGS = 65, SIDES = 12
 
 export interface PrayerFlagsModelOptions {
   isActive?: () => boolean
@@ -80,7 +80,7 @@ function print(lines: string[]) {
       padding: [36, 44],
       lineHeight: 1.28,
       supersample: 8,
-      inkColor: [34, 36, 40],
+      inkColor: [52, 50, 58],
       backgroundColor: [255, 255, 255],
       flipY: true,
       minFilter: THREE.LinearMipmapLinearFilter,
@@ -109,9 +109,9 @@ function print(lines: string[]) {
         if (inkWeight > 0.01) {
           const press = 0.90 + 0.10 * (0.5 + 0.5 * weave)
           const a = Math.min(1, inkWeight * press)
-          rgba[offset] = Math.round(255 + (34 - 255) * a)
-          rgba[offset + 1] = Math.round(255 + (36 - 255) * a)
-          rgba[offset + 2] = Math.round(255 + (40 - 255) * a)
+          rgba[offset] = Math.round(255 + (52 - 255) * a)
+          rgba[offset + 1] = Math.round(255 + (50 - 255) * a)
+          rgba[offset + 2] = Math.round(255 + (58 - 255) * a)
         } else {
           const clothTone = Math.round(253 + weave * 2)
           rgba[offset] = clothTone
@@ -165,16 +165,16 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
   const make = <M extends THREE.Material>(name: string, g: THREE.BufferGeometry, m: M) => {
     const o = new THREE.Mesh(g, m); o.name = 'prayer-flags-' + name; o.castShadow = o.receiveShadow = true; root.add(o); return o
   }
-  const postWood = matte(0xb48756), armWood = matte(0xb48756), pegWood = matte(0xa87c4d), stone = matte(0xd6c9ab), cotton = matte(0xf8efdd)
-  applyCraftSurface(postWood, { kind: 'wood', strength: .4, axis: 'y' })
-  applyCraftSurface(armWood, { kind: 'wood', strength: .4, axis: 'x' })
-  applyCraftSurface(pegWood, { kind: 'wood', strength: .38, axis: 'z' })
-  applyCraftSurface(cotton, { kind: 'cord', strength: .3 })
-  applyCraftSurface(stone, { kind: 'stone', strength: .4 })
+  const postWood = matte(0xd4aa7c), armWood = matte(0xd4aa7c), pegWood = matte(0xc99f72), stone = matte(0xe6dcc4), cotton = matte(0xfcf6e8)
+  applyCraftSurface(postWood, { kind: 'wood', strength: .28, axis: 'y' })
+  applyCraftSurface(armWood, { kind: 'wood', strength: .28, axis: 'x' })
+  applyCraftSurface(pegWood, { kind: 'wood', strength: .28, axis: 'z' })
+  applyCraftSurface(cotton, { kind: 'cord', strength: .26 })
+  applyCraftSurface(stone, { kind: 'stone', strength: .28 })
 
   const roundedBox = (name: string, size: [number, number, number], p: [number, number, number], m: THREE.Material, radius = .016) => {
     const r = Math.min(radius, size[0] / 3, size[1] / 3, size[2] / 3)
-    const o = make(name, new RoundedBoxGeometry(size[0], size[1], size[2], 2, r), m)
+    const o = make(name, new RoundedBoxGeometry(size[0], size[1], size[2], 3, r), m)
     o.position.set(...p); return o
   }
   for (const x of [-1.15, 1.15]) {
@@ -184,7 +184,7 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
     roundedBox('foot-collar-' + x, [.19, .038, .19], [x, .128, 0], stone, .012)
   }
   const arm = roundedBox('temporary-arm', [.60, .055, .06], [.90, 1.50, 0], armWood, .016)
-  const armTip = make('temporary-arm-tip', new THREE.CapsuleGeometry(.032, .022, 6, 14), armWood)
+  const armTip = make('temporary-arm-tip', new THREE.CapsuleGeometry(.032, .022, 10, 20), armWood)
   armTip.position.set(.65, 1.50, 0)
   const pegPositions = [[-1.15, 1.50], [-1.15, 1.85], [.65, 1.50], [1.15, 1.50], [1.15, 1.85]]
   const pegs = pegPositions.map(([x, y], i) => {
@@ -200,9 +200,9 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
     new THREE.Vector2(.048, .054),
     new THREE.Vector2(.036, .066),
     new THREE.Vector2(0, .066),
-  ], 24)
+  ], 36)
   const hinge = make('hinge', hingeGeo, pegWood); hinge.position.copy(temporarySupport.position)
-  const loops = [0, 1].map(i => make('loop-' + i, new THREE.TorusGeometry(.060, .012, 8, 64), cotton))
+  const loops = [0, 1].map(i => make('loop-' + i, new THREE.TorusGeometry(.060, .012, 14, 64), cotton))
 
   const ropeGeometry = new THREE.BufferGeometry(), ropeIndices: number[] = []
   ropeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((RINGS * SIDES + 2) * 3), 3))

@@ -17,16 +17,16 @@ const THICKNESS = 0.0088
 /** Original window and cloth: the lift, carry drape, sill landing and smoothing are product choreography. */
 export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
   const root = new THREE.Group(); root.name = 'brat-cloth-subject'
-  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .86 })
-  const stone = material(0xaaa6b1), woodY = material(0x80584d), woodX = material(0x80584d), glass = material(0x35435f), benchMat = material(0xb18061), benchSideMat = material(0x9b6e53)
-  applyCraftSurface(woodY, { kind: 'wood', strength: .4, axis: 'y' })
-  applyCraftSurface(woodX, { kind: 'wood', strength: .4, axis: 'x' })
-  applyCraftSurface(benchMat, { kind: 'wood', strength: .4, axis: 'x' })
-  applyCraftSurface(benchSideMat, { kind: 'wood', strength: .4, axis: 'z' })
-  applyCraftSurface(stone, { kind: 'stone', strength: .45 })
-  const box = (name: string, size: [number, number, number], at: [number, number, number], mat: THREE.Material, bevel = .016) => {
+  const material = (color: number, roughness = .84) => new THREE.MeshStandardMaterial({ color, roughness })
+  const stone = material(0xd2c9db, .86), woodY = material(0xbd937e, .80), woodX = material(0xbd937e, .80), glass = material(0x748ab6, .46), benchMat = material(0xdcb492, .78), benchSideMat = material(0xc99f7e, .80)
+  applyCraftSurface(woodY, { kind: 'wood', strength: .28, axis: 'y' })
+  applyCraftSurface(woodX, { kind: 'wood', strength: .28, axis: 'x' })
+  applyCraftSurface(benchMat, { kind: 'wood', strength: .28, axis: 'x' })
+  applyCraftSurface(benchSideMat, { kind: 'wood', strength: .28, axis: 'z' })
+  applyCraftSurface(stone, { kind: 'stone', strength: .28 })
+  const box = (name: string, size: [number, number, number], at: [number, number, number], mat: THREE.Material, bevel = .018) => {
     const r = Math.min(bevel, size[0] / 3, size[1] / 3, size[2] / 3)
-    const g = new RoundedBoxGeometry(size[0], size[1], size[2], 2, r).toNonIndexed(), mesh = new THREE.Mesh(g, mat)
+    const g = new RoundedBoxGeometry(size[0], size[1], size[2], 3, r), mesh = new THREE.Mesh(g, mat)
     mesh.name = name; mesh.position.set(...at); mesh.castShadow = mesh.receiveShadow = true; root.add(mesh); return mesh
   }
   // Compact chamfered stone wall footing grounded on the courtyard without a giant 3.6×3.35 m slab.
@@ -45,11 +45,11 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
   corbelShape.quadraticCurveTo(.42, .60, .20, .42)
   corbelShape.quadraticCurveTo(.10, .34, -.05, .34)
   corbelShape.closePath()
-  const corbelGeo = new THREE.ExtrudeGeometry(corbelShape, { depth: .18, steps: 1, curveSegments: 8, bevelEnabled: true, bevelThickness: .012, bevelSize: .010, bevelSegments: 2 })
+  const corbelGeo = new THREE.ExtrudeGeometry(corbelShape, { depth: .18, steps: 1, curveSegments: 14, bevelEnabled: true, bevelThickness: .014, bevelSize: .012, bevelSegments: 4 })
   corbelGeo.rotateY(-Math.PI / 2)
   corbelGeo.translate(.09, 0, 0)
   for (const [label, x] of [['left', -1.16], ['right', 1.16]] as const) {
-    const corbel = new THREE.Mesh(corbelGeo.toNonIndexed(), stone)
+    const corbel = new THREE.Mesh(corbelGeo.clone(), stone)
     corbel.name = `window-corbel-${label}`
     corbel.position.set(x, 0, 0)
     corbel.castShadow = corbel.receiveShadow = true
@@ -69,7 +69,7 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
   // Top and underside share the same curved 3D parameterization; all four sides remain sealed.
   // Non-uniform edge clustering gives a crisp woven selvage hem rather than a wide mat-like bevel.
   const nx = 36, nz = 18, points: number[][] = [], faces: number[] = [], colors: number[] = []
-  const top = new THREE.Color(0x477d84), hem = new THREE.Color(0xb6c7bd), seam = new THREE.Color(0x3f7178), bottom = new THREE.Color(0x385f69)
+  const top = new THREE.Color(0x70adb4), hem = new THREE.Color(0xebefe8), seam = new THREE.Color(0x619ca4), bottom = new THREE.Color(0x5b8f98)
   const rimEdgeColor = hem.clone().lerp(top, 0.22)
   const uCoords = new Float64Array(nx + 1)
   const vCoords = new Float64Array(nz + 1)
@@ -214,9 +214,9 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
         const avgY = 0.25 * (gy[kL]! + gy[kR]! + gy[kD]! + gy[kU]!)
         const lap = gy[k]! - avgY
         const slope = Math.sqrt(Math.max(0, 1 - nyv * nyv))
-        const crevice = THREE.MathUtils.clamp(-lap * 20.0, 0, 1) * 0.16 + THREE.MathUtils.clamp(slope - 0.10, 0, 0.72) * 0.13
-        const crest = THREE.MathUtils.clamp(lap * 15.0, 0, 1) * 0.11
-        shadeBuf[k] = THREE.MathUtils.clamp(1 + crest - crevice, 0.75, 1.13)
+        const crevice = THREE.MathUtils.clamp(-lap * 20.0, 0, 1) * 0.10 + THREE.MathUtils.clamp(slope - 0.10, 0, 0.72) * 0.08
+        const crest = THREE.MathUtils.clamp(lap * 15.0, 0, 1) * 0.10
+        shadeBuf[k] = THREE.MathUtils.clamp(1 + crest - crevice, 0.84, 1.10)
       }
     }
 

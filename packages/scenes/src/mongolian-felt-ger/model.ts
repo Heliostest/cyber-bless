@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 type XYZ = [number, number, number]
 
@@ -507,10 +508,10 @@ function buildFeltRollGeometry(): THREE.BufferGeometry {
 /** Original miniature geometry. Assembly is illustrative, not a structural simulation. */
 export function createGerModel() {
   const subject = new THREE.Group(); subject.name = 'ger-subject'
-  const wood = new THREE.MeshStandardMaterial({ color: 0xc77940, roughness: .79 })
-  const lightWood = new THREE.MeshStandardMaterial({ color: 0xe8b976, roughness: .82 })
-  const red = new THREE.MeshStandardMaterial({ color: 0xb9573e, roughness: .7 })
-  const blue = new THREE.MeshStandardMaterial({ color: 0x397d87, roughness: .83 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd99c68, roughness: .74 })
+  const lightWood = new THREE.MeshStandardMaterial({ color: 0xf2cfa0, roughness: .76 })
+  const red = new THREE.MeshStandardMaterial({ color: 0xd9735d, roughness: .66 })
+  const blue = new THREE.MeshStandardMaterial({ color: 0x5ca6b0, roughness: .74 })
 
   const ownedTextures: THREE.DataTexture[] = []
   const feltTex = createWoolFeltTextures(12, 3)
@@ -525,41 +526,41 @@ export function createGerModel() {
   )
 
   const felt = new THREE.MeshStandardMaterial({
-    color: 0xf4ecda,
+    color: 0xfaf4e6,
     map: feltTex.map,
     bumpMap: feltTex.bump,
     bumpScale: 0.0068,
-    roughness: 0.98,
+    roughness: 0.96,
     vertexColors: true,
   })
   const rollFelt = new THREE.MeshStandardMaterial({
-    color: 0xede2ca,
+    color: 0xf6eedc,
     map: rollFeltTex.map,
     bumpMap: rollFeltTex.bump,
     bumpScale: 0.0062,
-    roughness: 0.98,
+    roughness: 0.96,
   })
   const ropeMat = new THREE.MeshStandardMaterial({
-    color: 0x97734f,
+    color: 0xb89674,
     map: ropeTex.map,
     bumpMap: ropeTex.bump,
     bumpScale: 0.006,
-    roughness: 0.96,
+    roughness: 0.88,
   })
   const eaveMat = new THREE.MeshStandardMaterial({
-    color: 0x397d87,
+    color: 0x5ca6b0,
     map: eaveTex.map,
     bumpMap: eaveTex.bump,
     bumpScale: 0.005,
-    roughness: 0.86,
+    roughness: 0.76,
   })
-  const spiralShadowMat = new THREE.MeshStandardMaterial({ color: 0x8f7a62, roughness: 0.98 })
+  const spiralShadowMat = new THREE.MeshStandardMaterial({ color: 0xb39f89, roughness: 0.94 })
 
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ = [0, 0, 0], parent: THREE.Object3D = subject) => {
     const m = new THREE.Mesh(geometry, material); m.name = name; m.position.set(...p)
     m.castShadow = m.receiveShadow = true; parent.add(m); return m
   }
-  const rodGeometry = new THREE.CylinderGeometry(1, 1, 1, 8)
+  const rodGeometry = new THREE.CylinderGeometry(1, 1, 1, 16)
   const beam = (name: string, material: THREE.Material, parent = subject) => add(name, rodGeometry, material, [0, 0, 0], parent)
   const up = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), dir = new THREE.Vector3()
   const between = (mesh: THREE.Mesh, start: XYZ, end: XYZ, radius: number) => {
@@ -567,8 +568,7 @@ export function createGerModel() {
     mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.scale.set(radius, dir.length(), radius)
     mesh.quaternion.setFromUnitVectors(up, dir.normalize())
   }
-  const floor = add('ger-wood-floor', new THREE.CylinderGeometry(1.31, 1.31, .075, 80), lightWood, [0, .0075, 0])
-  floor.userData.toonSurface = { outline: false }
+  add('ger-wood-floor', new THREE.CylinderGeometry(1.31, 1.31, .075, 80), lightWood, [0, .0075, 0])
   // A shallow wooden floor contacts the environment at y=-.03.
   for (let i = -5; i <= 5; i++) {
     const x = i * .22, length = Math.sqrt(1.3 ** 2 - x ** 2) * 2
@@ -582,20 +582,20 @@ export function createGerModel() {
     const start = first + (last - first - .40) * i / 31
     slats.push({ mesh: beam(`ger-lattice-${i}-${reverse ? 'b' : 'a'}`, i % 3 ? wood : lightWood, lattice), start, end: start + .40, reverse })
   }
-  const latticeGrip = add('ger-lattice-grip', new THREE.CylinderGeometry(.047, .047, .35, 16), red, [.7, .67, .86])
+  const latticeGrip = add('ger-lattice-grip', new THREE.CylinderGeometry(.047, .047, .35, 28), red, [.7, .67, .86])
   const door = new THREE.Group(); door.name = 'ger-door-frame'; subject.add(door)
-  for (const side of [-1, 1]) add(`ger-door-post-${side}`, new THREE.BoxGeometry(.07, 1.14, .095), red, [side * .35, .61, 1.19], door)
-  add('ger-door-lintel', new THREE.BoxGeometry(.77, .095, .095), red, [0, 1.16, 1.19], door)
-  add('ger-door-threshold', new THREE.BoxGeometry(.77, .055, .17), wood, [0, .068, 1.19], door)
-  add('ger-door-leaf', new THREE.BoxGeometry(.62, 1.02, .035), blue, [0, .60, 1.19], door)
+  for (const side of [-1, 1]) add(`ger-door-post-${side}`, new RoundedBoxGeometry(.07, 1.14, .095, 3, .012), red, [side * .35, .61, 1.19], door)
+  add('ger-door-lintel', new RoundedBoxGeometry(.77, .095, .095, 3, .012), red, [0, 1.16, 1.19], door)
+  add('ger-door-threshold', new RoundedBoxGeometry(.77, .055, .17, 3, .012), wood, [0, .068, 1.19], door)
+  add('ger-door-leaf', new RoundedBoxGeometry(.62, 1.02, .035, 3, .008), blue, [0, .60, 1.19], door)
   for (const y of [.36, .84]) {
-    add(`ger-door-inset-${y}`, new THREE.BoxGeometry(.43, .31, .018), lightWood, [0, y, 1.219], door)
-    add(`ger-door-panel-${y}`, new THREE.BoxGeometry(.35, .23, .02), red, [0, y, 1.23], door)
-    const diamond = add(`ger-door-diamond-${y}`, new THREE.BoxGeometry(.09, .09, .015), lightWood, [0, y, 1.248], door); diamond.rotation.z = Math.PI / 4
+    add(`ger-door-inset-${y}`, new RoundedBoxGeometry(.43, .31, .018, 3, .005), lightWood, [0, y, 1.219], door)
+    add(`ger-door-panel-${y}`, new RoundedBoxGeometry(.35, .23, .02, 3, .006), red, [0, y, 1.23], door)
+    const diamond = add(`ger-door-diamond-${y}`, new RoundedBoxGeometry(.09, .09, .015, 3, .004), lightWood, [0, y, 1.248], door); diamond.rotation.z = Math.PI / 4
   }
-  add('ger-door-handle', new THREE.TorusGeometry(.035, .008, 8, 20), ropeMat, [.23, .60, 1.25], door)
+  add('ger-door-handle', new THREE.TorusGeometry(.035, .008, 12, 28), ropeMat, [.23, .60, 1.25], door)
   const roof = new THREE.Group(); roof.name = 'ger-roof-frame'; subject.add(roof)
-  const crown = add('ger-roof-crown', new THREE.TorusGeometry(.36, .052, 12, 64).rotateX(Math.PI / 2), red, [0, 1.22, 0], roof)
+  const crown = add('ger-roof-crown', new THREE.TorusGeometry(.36, .052, 16, 64).rotateX(Math.PI / 2), red, [0, 1.22, 0], roof)
   const crownBars = [-.12, .12].map((x, i) => ({ x, mesh: beam(`ger-crown-crossbar-${i}`, lightWood, roof) }))
   const rafters = Array.from({ length: 36 }, (_, i) => ({ angle: (i + .5) / 36 * Math.PI * 2, mesh: beam(`ger-rafter-${i}`, i % 3 === 0 ? lightWood : wood, roof) }))
   const columns = [-1, 1].map(side => ({ side, mesh: beam(`ger-support-column-${side}`, red, roof) }))
@@ -716,9 +716,9 @@ export function createGerModel() {
         const r = Math.min(maxR, Math.max(isRoof ? 0.394 : 1.258, baseR + dr))
         positions.push(st * r, y, ct * r)
         // Warm slight ivory tint in shadows (R > G > B slightly so creases stay cozy cream, not cold grey).
-        const sR = THREE.MathUtils.clamp(shade, 0.78, 1.02)
-        const sG = THREE.MathUtils.clamp(shade - (1 - shade) * 0.08, 0.76, 1.02)
-        const sB = THREE.MathUtils.clamp(shade - (1 - shade) * 0.18, 0.73, 1.01)
+        const sR = THREE.MathUtils.clamp(shade, 0.85, 1.02)
+        const sG = THREE.MathUtils.clamp(shade - (1 - shade) * 0.06, 0.83, 1.02)
+        const sB = THREE.MathUtils.clamp(shade - (1 - shade) * 0.14, 0.80, 1.01)
         colors.push(sR, sG, sB)
         uvs.push(u * uScale, v)
       }
@@ -730,7 +730,7 @@ export function createGerModel() {
         const baseR = THREE.MathUtils.lerp(lowerR - 0.018, upperR - 0.018, v)
         const r = Math.max(isRoof ? 0.388 : 1.244, baseR)
         positions.push(st * r, y, ct * r)
-        colors.push(0.84, 0.82, 0.79)
+        colors.push(0.88, 0.86, 0.83)
         uvs.push(u * uScale, v)
       }
 
@@ -752,7 +752,6 @@ export function createGerModel() {
     geometry.setIndex(indices)
     geometry.computeVertexNormals()
     const mesh = add(name, geometry, felt)
-    mesh.userData.toonSurface = { outline: isRoof }
     return mesh
   }
 
@@ -768,7 +767,7 @@ export function createGerModel() {
       spiralPts.push(new THREE.Vector3(side * .3975, Math.sin(angle) * r, Math.cos(angle) * r))
     }
     const spiral = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 96, .0042, 6, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 96, .0042, 10, false),
       spiralShadowMat,
     )
     spiral.name = `ger-felt-roll-end-${side}`
@@ -836,8 +835,7 @@ export function createGerModel() {
   }
 
   // Thickened beveled woven blue eave trim band sealing the roof-to-wall felt overlap.
-  const eave = add('ger-eave-band', buildEaveTrimGeometry(96), eaveMat, [0, 1.19, 0], ropes)
-  eave.userData.toonSurface = { outline: false }
+  add('ger-eave-band', buildEaveTrimGeometry(96), eaveMat, [0, 1.19, 0], ropes)
 
   // Braided wool collar cord cinching the top roof-felt border cleanly below the red toono rim.
   const crownRimPts: THREE.Vector3[] = []
@@ -895,8 +893,8 @@ export function createGerModel() {
   const dropZones = new THREE.Group(); dropZones.name = 'ger-drop-zones'; subject.add(dropZones)
   const guideMaterial = new THREE.MeshBasicMaterial({ color: 0xe9ae49, transparent: true, opacity: .24, depthWrite: false, side: THREE.DoubleSide })
   const outlineMaterial = new THREE.MeshBasicMaterial({ color: 0xf7c96c, transparent: true, opacity: .8, depthWrite: false })
-  const latticeDrop = add('ger-lattice-drop', new THREE.CylinderGeometry(.095, .095, .40, 16), guideMaterial, [.8, .66, .946], dropZones)
-  const crownDrop = add('ger-crown-drop', new THREE.TorusGeometry(.36, .016, 8, 64).rotateX(Math.PI / 2), outlineMaterial, [0, 1.94, 0], dropZones)
+  const latticeDrop = add('ger-lattice-drop', new THREE.CylinderGeometry(.095, .095, .40, 24), guideMaterial, [.8, .66, .946], dropZones)
+  const crownDrop = add('ger-crown-drop', new THREE.TorusGeometry(.36, .016, 12, 64).rotateX(Math.PI / 2), outlineMaterial, [0, 1.94, 0], dropZones)
   const feltDrop = new THREE.Group(); feltDrop.name = 'ger-felt-drop'; dropZones.add(feltDrop)
   for (const shellMesh of [roofCloth, wallCloth]) {
     const guide = add(`${shellMesh.name}-drop`, shellMesh.geometry.clone(), guideMaterial, [0, 0, 0], feltDrop)

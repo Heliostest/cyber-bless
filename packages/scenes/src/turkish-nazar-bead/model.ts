@@ -9,16 +9,16 @@ export function createTurkishNazarBeadModel() {
  const subject=new THREE.Group();subject.name='turkish-nazar-bead-subject';root.add(subject)
  const charm=new THREE.Group();charm.name='nazar-charm';subject.add(charm)
  const matte=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.88})
- const wood=matte(0x9d7852),woodPost=matte(0x95704c),ceramic=matte(0xe7d8b9)
- const metal=new THREE.MeshPhysicalMaterial({color:0xbda66d,metalness:.68,roughness:.25,clearcoat:.35})
- applyCraftSurface(wood, { kind: 'wood', strength: .4, axis: 'x' })
- applyCraftSurface(woodPost, { kind: 'wood', strength: .4, axis: 'y' })
- applyCraftSurface(ceramic, { kind: 'ceramic', strength: .45 })
- applyCraftSurface(metal, { kind: 'metal', strength: .45 })
+ const wood=matte(0xc69e74),woodPost=matte(0xbe956b),ceramic=matte(0xf4ead4)
+ const metal=new THREE.MeshPhysicalMaterial({color:0xe0c484,metalness:.34,roughness:.42,clearcoat:.08})
+ applyCraftSurface(wood, { kind: 'wood', strength: .28, axis: 'x' })
+ applyCraftSurface(woodPost, { kind: 'wood', strength: .28, axis: 'y' })
+ applyCraftSurface(ceramic, { kind: 'ceramic', strength: .28 })
+ applyCraftSurface(metal, { kind: 'metal', strength: .28 })
 
- const glass=[0x16488e,0xf2edda,0x6cbac9,0x152a42].map((color,index)=>index===0?createRitualMaterial({color,roughness:.16,clearcoat:1,clearcoatRoughness:.08,ior:1.5,envMapIntensity:.85,transmission:.1,attenuationColor:color,attenuationDistance:.2},{kind:'glass',thickness:.13,strength:.1}):new THREE.MeshPhysicalMaterial({color,roughness:.16,clearcoat:1,clearcoatRoughness:.08,ior:1.5,envMapIntensity:.85}))
+ const glass=[0x2e68b8,0xfaf5e6,0x82cde0,0x354d6e].map((color,index)=>index===0?createRitualMaterial({color,roughness:.22,clearcoat:.38,clearcoatRoughness:.18,ior:1.5,envMapIntensity:.48,transmission:.1,attenuationColor:color,attenuationDistance:.2},{kind:'glass',thickness:.13,strength:.1}):new THREE.MeshPhysicalMaterial({color,roughness:.22,clearcoat:.38,clearcoatRoughness:.18,ior:1.5,envMapIntensity:.48}))
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material|THREE.Material[],parent:THREE.Object3D=subject)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const box=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,bevel=.012,parent:THREE.Object3D=subject)=>{const b=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const o=mesh(name,new RoundedBoxGeometry(size[0],size[1],size[2],2,b),m,parent);o.position.set(...p);return o}
+ const box=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,bevel=.012,parent:THREE.Object3D=subject)=>{const b=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const o=mesh(name,new RoundedBoxGeometry(size[0],size[1],size[2],3,b),m,parent);o.position.set(...p);return o}
  // One indexed closed surface. Coloured regions meet along shared vertices;
  // no opaque glass behind an applied eye and no stacked disks or floating decals.
  const positions:number[]=[],groups:number[][]=[[],[],[],[]],cache=new Map<string,number>()
@@ -53,7 +53,7 @@ export function createTurkishNazarBeadModel() {
  const g=new THREE.BufferGeometry(),indices:number[]=[]
  for(const [material,part]of groups.entries()){g.addGroup(indices.length,part.length,material);indices.push(...part)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals()
- const bead=mesh('nazar-glass-eye',g,glass,charm);bead.userData.toonSurface={outline:false}
+ mesh('nazar-glass-eye',g,glass,charm)
  // A rigid bail is a product fixture. Its rounded lower bar passes through the
  // actual upper hole and contacts the bore's upper edge, supporting the glass.
  class Arc extends THREE.Curve<THREE.Vector3>{
@@ -69,7 +69,7 @@ export function createTurkishNazarBeadModel() {
  path.add(new THREE.LineCurve3(v(.70,-.105),v(.3355,-.105)))
  path.add(new Arc(.3355,-.085,.02,Math.PI,Math.PI*1.5))
  path.add(new THREE.LineCurve3(v(.3155,-.085),v(.3155,0)))
- const bail=mesh('nazar-hanger-loop',new THREE.TubeGeometry(path,128,.0095,12,true),metal,charm);bail.userData.toonSurface={outline:false}
+ const bail=mesh('nazar-hanger-loop',new THREE.TubeGeometry(path,128,.0095,16,true),metal,charm);bail.userData.toonSurface={outline:false}
  // Chamfered ceramic bead cradle and turned-foot wooden peg stand grounded directly on the courtyard.
  box('nazar-rest-plinth',[.50,.045,.38],[-.95,-.0775,.42],ceramic,.012)
  box('nazar-rest-base',[.46,.152,.34],[-.95,-.024,.42],ceramic,.016)
@@ -88,13 +88,13 @@ export function createTurkishNazarBeadModel() {
   new THREE.Vector2(.056,.106),
   new THREE.Vector2(0,.106),
  ]
- const foot=mesh('nazar-stand-base',new THREE.LatheGeometry(footProfile,44),wood);foot.position.set(.93,0,.42)
- const post=mesh('nazar-stand-post',new THREE.CylinderGeometry(.044,.050,1.87,28),woodPost);post.position.set(.93,1.005,.42)
+ const foot=mesh('nazar-stand-base',new THREE.LatheGeometry(footProfile,56),wood);foot.position.set(.93,0,.42)
+ const post=mesh('nazar-stand-post',new THREE.CylinderGeometry(.044,.050,1.87,36),woodPost);post.position.set(.93,1.005,.42)
  const finialProfile=[new THREE.Vector2(0,0),new THREE.Vector2(.045,0),new THREE.Vector2(.054,.012),new THREE.Vector2(.044,.030),new THREE.Vector2(.022,.042),new THREE.Vector2(0,.046)]
- const finial=mesh('nazar-stand-finial',new THREE.LatheGeometry(finialProfile,28),woodPost);finial.position.set(.93,1.936,.42)
+ const finial=mesh('nazar-stand-finial',new THREE.LatheGeometry(finialProfile,36),woodPost);finial.position.set(.93,1.936,.42)
  const peg=mesh('nazar-peg',new THREE.CylinderGeometry(.024,.024,.68,32).rotateZ(-Math.PI/2),wood);peg.position.set(.60,1.7915,.42)
  const capProfile=[new THREE.Vector2(0,-.016),new THREE.Vector2(.028,-.016),new THREE.Vector2(.036,-.008),new THREE.Vector2(.036,.008),new THREE.Vector2(.026,.016),new THREE.Vector2(0,.016)]
- const pegCap=mesh('nazar-peg-cap',new THREE.LatheGeometry(capProfile,32).rotateZ(-Math.PI/2),wood);pegCap.position.set(.26,1.7915,.42)
+ const pegCap=mesh('nazar-peg-cap',new THREE.LatheGeometry(capProfile,40).rotateZ(-Math.PI/2),wood);pegCap.position.set(.26,1.7915,.42)
  const states:[number,number,number][]=[[-.95,.46,.42],[-.95,1.16,.42],[.37,1.16,.42],[.37,1.02,.42]]
  const pose=(step:number,n:number)=>{const t=Number.isFinite(n)?THREE.MathUtils.clamp(n,0,1):0,i=THREE.MathUtils.clamp(Math.floor(step),0,3),a=states[i]!,b=states[Math.min(i+1,3)]!;charm.rotation.set(0,0,0)
   if(t===0||i===3)charm.position.set(...a);else if(t===1)charm.position.set(...b);else charm.position.set(THREE.MathUtils.lerp(a[0],b[0],t),THREE.MathUtils.lerp(a[1],b[1],t),THREE.MathUtils.lerp(a[2],b[2],t))

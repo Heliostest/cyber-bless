@@ -47,37 +47,37 @@ export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'croatian-licitar-heart', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf3e9d4, ground: 0xaba596, key: 0xffefdc, rim: 0xd4e7eb,
-    keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff5e4, ground: 0xc8c0b4, key: 0xfff4e4, rim: 0xdff2f7,
+    keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .44 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'licitar-courtyard-workbench'; scene.add(world)
   const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
-  const red = material(0xce293c, .62), cream = material(0xffedc9), green = material(0x6e9780), blue = material(0x85a7b3)
-  const oak = material(0xc29e6b), oakVertical = material(0xc29e6b), walnut = material(0x80613f), linen = material(0xc7d5cd), paleMirror = material(0xc5dae0, .40)
-  const ribbonMaterial = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .22 })
-  const pegCapWood = applyCraftSurface(cream.clone(), { kind: 'wood', axis: 'y', scale: .9, strength: .34 })
-  ;[oak, walnut].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: .4 }))
-  applyCraftSurface(oakVertical, { kind: 'wood', axis: 'y', strength: .4 })
-  applyCraftSurface(linen, { kind: 'fabric', strength: .25 })
+  const red = material(0xe85866, .62), cream = material(0xfff4db), green = material(0x88b89b), blue = material(0x9ac0ce)
+  const oak = material(0xdfc092), oakVertical = material(0xdfc092), walnut = material(0xb3906e), linen = material(0xdce8e1), paleMirror = material(0xdcf0f6, .42)
+  const ribbonMaterial = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .18 })
+  const pegCapWood = applyCraftSurface(cream.clone(), { kind: 'wood', axis: 'y', scale: .9, strength: .24 })
+  ;[oak, walnut].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: .28 }))
+  applyCraftSurface(oakVertical, { kind: 'wood', axis: 'y', strength: .28 })
+  applyCraftSurface(linen, { kind: 'fabric', strength: .20 })
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat: THREE.Material = oak, parent: THREE.Object3D = world) =>
     add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
-  const tube = (name: string, points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false) => {
-    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(24, points.length * 2), radius, 8, closed), mat, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false }; return mesh
+  const tube = (name: string, points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, outline = false) => {
+    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(24, points.length * 2), radius, 12, closed), mat, [0, 0, 0], parent)
+    if (!outline) mesh.userData.toonSurface = { outline: false }
+    return mesh
   }
   addCraftTable(world, { name: 'licitar-table', topName: 'licitar-table-top', width: 3.24, depth: 1.66, surfaceY: .76, thickness: .12, center: [0,.04], support: 'joined', finish: 'birch' })
-  const ground = add('licitar-contact-shadow', new THREE.PlaneGeometry(3.8, 2.1), new THREE.ShadowMaterial({ opacity: .13 }), [0, getEnvironmentSurfaceY('croatian-licitar-heart') + .001, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
+  const ground = add('licitar-contact-shadow', new THREE.PlaneGeometry(3.8, 2.1), new THREE.ShadowMaterial({ opacity: .10 }), [0, getEnvironmentSurfaceY('croatian-licitar-heart') + .001, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
   box('licitar-heart-rest', [1.26, .05, .42], [-.66, .785, .01], linen)
   box('licitar-heart-back-rest', [.32, .38, .065], [-.66, .98, -.19], walnut)
   box('licitar-cone-rest', [.91, .035, .37], [-.94, .7775, .58], linen)
-  const bowl = add('licitar-icing-bowl', new THREE.LatheGeometry([[0, 0], [.16, 0], [.19, .10], [.18, .13], [.155, .12], [.13, .05], [0, .05]].map(p => new THREE.Vector2(...p as [number, number])), 40), blue, [-1.17, .76, -.49])
-  bowl.userData.toonSurface = { outline: false }
-  add('licitar-icing-in-bowl', new THREE.CylinderGeometry(.144, .13, .025, 32), cream, [-1.17, .835, -.49])
+  add('licitar-icing-bowl', new THREE.LatheGeometry([[0, 0], [.155, 0], [.165, .008], [.19, .095], [.188, .122], [.176, .13], [.162, .128], [.152, .118], [.13, .052], [0, .05]].map(p => new THREE.Vector2(...p as [number, number])), 56), blue, [-1.17, .76, -.49])
+  add('licitar-icing-in-bowl', new THREE.CylinderGeometry(.144, .13, .025, 40), cream, [-1.17, .835, -.49])
 
   const stand = new THREE.Group(); stand.name = 'licitar-display-stand'; world.add(stand)
   box('licitar-stand-base', [.85, .10, .62], [.8, .81, -.15], walnut, stand)
@@ -86,7 +86,7 @@ export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
   // The inside ceiling of the .022-radius ribbon contacts this .036-radius shaft.
   const pegY = HUNG.y + 1.45 - .022 - .036
   const shaft = add('licitar-stand-peg-shaft', new THREE.CylinderGeometry(.036, .036, .37, 32), oak, [.8, pegY, -.065], stand); shaft.rotation.x = Math.PI / 2
-  const pegCapGeo = new THREE.LatheGeometry([[0, -.0225], [.067, -.0225], [.074, -.0155], [.074, .0155], [.067, .0225], [0, .0225]].map(p => new THREE.Vector2(...p as [number, number])), 40)
+  const pegCapGeo = new THREE.LatheGeometry([[0, -.0225], [.067, -.0225], [.074, -.0155], [.074, .0155], [.067, .0225], [0, .0225]].map(p => new THREE.Vector2(...p as [number, number])), 56)
   const peg = add('licitar-stand-peg-cap', pegCapGeo, pegCapWood, [.8, pegY, .1425], stand); peg.rotation.x = Math.PI / 2
 
   const heart = new THREE.Group(); heart.name = 'licitar-heart'; world.add(heart)
@@ -124,18 +124,18 @@ export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
       const leaf = add('licitar-icing-sprig-leaf', beadGeometry, green, [side * x, y, .166], motif); leaf.scale.set(.020, .041, .016); leaf.rotation.z = side * angle; leaf.userData.toonSurface = { outline: false }
     }
   }
-  const inset = add('licitar-small-mirror-inset', new THREE.CylinderGeometry(.092, .092, .012, 40), paleMirror, [0, .66, .163], motif); inset.rotation.x = Math.PI / 2; inset.scale.z = .84; inset.userData.toonSurface = { outline: false }
-  const frame = add('licitar-mirror-icing-frame', new THREE.TorusGeometry(.098, .011, 8, 48), cream, [0, .66, .165], motif); frame.scale.y = .84; frame.userData.toonSurface = { outline: false }
+  const inset = add('licitar-small-mirror-inset', new THREE.CylinderGeometry(.092, .092, .012, 48), paleMirror, [0, .66, .163], motif); inset.rotation.x = Math.PI / 2; inset.scale.z = .84; inset.userData.toonSurface = { outline: false }
+  const frame = add('licitar-mirror-icing-frame', new THREE.TorusGeometry(.098, .011, 12, 56), cream, [0, .66, .165], motif); frame.scale.y = .84; frame.userData.toonSurface = { outline: false }
 
   const ribbonPoints = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2; return new THREE.Vector3(.115 * Math.cos(a), 1.23 + .22 * Math.sin(a), .015) })
-  tube('licitar-ribbon-loop', ribbonPoints, .022, ribbonMaterial, heart, true)
-  for (const side of [-1, 1]) tube('licitar-ribbon-tie', [[side * .14, .86, -.085], [side * .12, 1.025, .015], [side * .112, 1.20, .015]].map(p => new THREE.Vector3(...p as [number, number, number])), .022, ribbonMaterial, heart)
+  tube('licitar-ribbon-loop', ribbonPoints, .022, ribbonMaterial, heart, true, true)
+  for (const side of [-1, 1]) tube('licitar-ribbon-tie', [[side * .14, .86, -.085], [side * .12, 1.025, .015], [side * .112, 1.20, .015]].map(p => new THREE.Vector3(...p as [number, number, number])), .022, ribbonMaterial, heart, false, true)
 
   const cone = new THREE.Group(); cone.name = 'licitar-icing-cone'; world.add(cone)
-  const grip = add('licitar-icing-grip', new THREE.CylinderGeometry(.057, .142, .43, 24, 5), cream, [0, 0, 0], cone); grip.rotation.z = -Math.PI / 2
-  const nozzle = add('licitar-icing-nozzle', new THREE.CylinderGeometry(.009, .055, .15, 16), paleMirror, [.29, 0, 0], cone); nozzle.rotation.z = -Math.PI / 2
-  const knot = add('licitar-icing-bag-twist', new THREE.SphereGeometry(.08, 16, 10), cream, [-.24, 0, 0], cone); knot.scale.set(.65, 1, .8)
-  const band = add('licitar-icing-bag-band', new THREE.TorusGeometry(.079, .012, 8, 24), red, [-.24, 0, 0], cone); band.rotation.y = Math.PI / 2
+  const grip = add('licitar-icing-grip', new THREE.CylinderGeometry(.057, .142, .43, 32, 5), cream, [0, 0, 0], cone); grip.rotation.z = -Math.PI / 2
+  const nozzle = add('licitar-icing-nozzle', new THREE.CylinderGeometry(.009, .055, .15, 24), paleMirror, [.29, 0, 0], cone); nozzle.rotation.z = -Math.PI / 2
+  const knot = add('licitar-icing-bag-twist', new THREE.SphereGeometry(.08, 20, 14), cream, [-.24, 0, 0], cone); knot.scale.set(.65, 1, .8)
+  const band = add('licitar-icing-bag-band', new THREE.TorusGeometry(.079, .012, 12, 36), red, [-.24, 0, 0], cone); band.rotation.y = Math.PI / 2
 
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = () => { heart.position.copy(at >= 2 ? HUNG : home); cone.position.copy(CONE_HOME); motif.visible = at >= 1; matrices() }

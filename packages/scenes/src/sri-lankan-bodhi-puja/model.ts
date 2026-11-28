@@ -21,23 +21,23 @@ export function createBodhiPujaModel() {
   root.add(actor)
 
   const { bark, barkLight } = createBodhiBarkMaterials()
-  const petioleMaterial = new THREE.MeshStandardMaterial({ color: 0xaab484, roughness: .88 })
-  const stone = new THREE.MeshStandardMaterial({ color: 0xc4baa1, roughness: .98 })
-  const stoneShade = new THREE.MeshStandardMaterial({ color: 0xa89e87, roughness: .98 })
+  const petioleMaterial = new THREE.MeshStandardMaterial({ color: 0xbfc99a, roughness: .84 })
+  const stone = new THREE.MeshStandardMaterial({ color: 0xd9d1bc, roughness: .94 })
+  const stoneShade = new THREE.MeshStandardMaterial({ color: 0xc2b9a5, roughness: .94 })
   const soil = createBodhiSoilMaterial()
   const wetSoil = new THREE.MeshPhysicalMaterial({
-    color: 0x4f3b27,
-    roughness: 0.42,
+    color: 0x7a6249,
+    roughness: 0.56,
     metalness: 0,
-    clearcoat: 0.36,
-    clearcoatRoughness: 0.28,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.44,
   })
-  const clay = new THREE.MeshStandardMaterial({ color: 0xb76e47, roughness: .68 })
-  const band = new THREE.MeshStandardMaterial({ color: 0xe1cfaa, roughness: .51 })
-  applyCraftSurface(clay, { kind: 'ceramic', strength: .45 })
-  applyCraftSurface(band, { kind: 'ceramic', strength: .45 })
-  applyCraftSurface(stone, { kind: 'stone', strength: .4 })
-  applyCraftSurface(stoneShade, { kind: 'stone', strength: .4 })
+  const clay = new THREE.MeshStandardMaterial({ color: 0xd68e68, roughness: .64 })
+  const band = new THREE.MeshStandardMaterial({ color: 0xf2e3c4, roughness: .54 })
+  applyCraftSurface(clay, { kind: 'ceramic', strength: .28 })
+  applyCraftSurface(band, { kind: 'ceramic', strength: .28 })
+  applyCraftSurface(stone, { kind: 'stone', strength: .28 })
+  applyCraftSurface(stoneShade, { kind: 'stone', strength: .28 })
 
   const leaves = createBodhiLeafMaterials()
 
@@ -66,7 +66,7 @@ export function createBodhiPujaModel() {
     geometry.computeVertexNormals()
     return geometry
   }
-  function tube(points: [number, number, number][], radii: number[], sides = 10, shadeKind?: 'trunk' | 'root' | 'branch') {
+  function tube(points: [number, number, number][], radii: number[], sides = 14, shadeKind?: 'trunk' | 'root' | 'branch') {
     const positions: number[] = [], uvs: number[] = [], indices: number[] = []
     const path = points.map(point => new THREE.Vector3(...point))
     const lengths: number[] = [0]
@@ -143,15 +143,15 @@ export function createBodhiPujaModel() {
     topName: 'bodhi-initial-perch-top',
     shape: 'rect',
     kind: 'stone',
-    color: 0xc4baa1,
-    trimColor: 0xa89e87,
+    color: 0xd9d1bc,
+    trimColor: 0xc2b9a5,
     center: [-1.12, .18],
     groundY: GROUND_Y,
     surfaceY: .12,
     tiers: [
-      { width: .65, depth: .66, height: .086, color: 0xa89e87 },
-      { width: .59, depth: .60, height: .114, color: 0xbeb399 },
-      { width: .62, depth: .63, height: .052, color: 0xc4baa1 },
+      { width: .65, depth: .66, height: .086, color: 0xc2b9a5 },
+      { width: .59, depth: .60, height: .114, color: 0xd3cab4 },
+      { width: .62, depth: .63, height: .052, color: 0xd9d1bc },
     ],
   })
   initialPerch.root.name = 'bodhi-initial-perch'
@@ -161,15 +161,15 @@ export function createBodhiPujaModel() {
     topName: 'bodhi-destination-perch-top',
     shape: 'rect',
     kind: 'stone',
-    color: 0xc4baa1,
-    trimColor: 0xa89e87,
+    color: 0xd9d1bc,
+    trimColor: 0xc2b9a5,
     center: [-.88, .87],
     groundY: GROUND_Y,
     surfaceY: .12,
     tiers: [
-      { width: .65, depth: .64, height: .086, color: 0xa89e87 },
-      { width: .59, depth: .58, height: .114, color: 0xbeb399 },
-      { width: .62, depth: .61, height: .052, color: 0xc4baa1 },
+      { width: .65, depth: .64, height: .086, color: 0xc2b9a5 },
+      { width: .59, depth: .58, height: .114, color: 0xd3cab4 },
+      { width: .62, depth: .61, height: .052, color: 0xd9d1bc },
     ],
   })
   destPerch.root.name = 'bodhi-destination-perch'
@@ -180,18 +180,19 @@ export function createBodhiPujaModel() {
     const angle = i * Math.PI / 4
     add(root, `bodhi-enclosure-stone-${i}`, brick(angle + .007, angle + Math.PI / 4 - .007), i % 2 ? stone : stoneShade)
   }
-  const damp = add(root, 'bodhi-damp-soil', new THREE.CylinderGeometry(.22, .22, .006, 32), wetSoil, .07, .173, .26)
+  const damp = add(root, 'bodhi-damp-soil', new THREE.CylinderGeometry(.22, .22, .006, 36), wetSoil, .07, .173, .26)
   damp.scale.z = .72
+  damp.userData.toonSurface = { outline: false }
 
-  add(root, 'bodhi-pale-forked-trunk', tube([[.28, .17, -.25], [.22, .83, -.24], [.22, 1.39, -.27], [.05, 1.84, -.28]], [.145, .105, .074, .031], 10, 'trunk'), bark)
-  add(root, 'bodhi-trunk-fork-right', tube([[.22, 1.05, -.25], [.40, 1.56, -.22], [.63, 1.98, -.25]], [.074, .056, .026], 10, 'trunk'), barkLight)
+  add(root, 'bodhi-pale-forked-trunk', tube([[.28, .17, -.25], [.22, .83, -.24], [.22, 1.39, -.27], [.05, 1.84, -.28]], [.145, .105, .074, .031], 14, 'trunk'), bark)
+  add(root, 'bodhi-trunk-fork-right', tube([[.22, 1.05, -.25], [.40, 1.56, -.22], [.63, 1.98, -.25]], [.074, .056, .026], 14, 'trunk'), barkLight)
   for (let i = 0; i < 7; i++) {
     const angle = i * Math.PI * 2 / 7 + .2
     const radius = .50 + .08 * Math.sin(i * 2)
     add(root, `bodhi-visible-root-${i}`, tube([
       [.28, .35, -.25], [.28 + Math.cos(angle) * .23, .205, -.25 + Math.sin(angle) * .23],
       [.28 + Math.cos(angle) * radius, .184, -.25 + Math.sin(angle) * radius],
-    ], [.067, .037, .012], 10, 'root'), i % 2 ? bark : barkLight)
+    ], [.067, .037, .012], 14, 'root'), i % 2 ? bark : barkLight)
   }
 
   // Gently arched, midrib-folded watertight cordate leaves with slender drip tips and textured veins.
@@ -203,7 +204,7 @@ export function createBodhiPujaModel() {
     root.add(mesh)
     return mesh
   })
-  const petioles = new THREE.InstancedMesh(new THREE.CylinderGeometry(.004, .004, 1, 6), petioleMaterial, 144)
+  const petioles = new THREE.InstancedMesh(new THREE.CylinderGeometry(.004, .004, 1, 10), petioleMaterial, 144)
   petioles.name = 'bodhi-attached-leaf-petioles'
   petioles.castShadow = petioles.receiveShadow = true
   root.add(petioles)
@@ -220,7 +221,7 @@ export function createBodhiPujaModel() {
     const y = 2.35 + .25 * Math.sin(branch * 1.7)
     const z = -.25 + Math.sin(angle) * .53
     const fork: [number, number, number] = branch % 2 ? [.38, 1.58, -.24] : [.06, 1.76, -.28]
-    add(root, `bodhi-canopy-branch-${branch}`, tube([fork, [.28 + Math.cos(angle) * .47, y - .22, -.25 + Math.sin(angle) * .33], [x, y, z]], [.032, .019, .008], 8, 'branch'), bark)
+    add(root, `bodhi-canopy-branch-${branch}`, tube([fork, [.28 + Math.cos(angle) * .47, y - .22, -.25 + Math.sin(angle) * .33], [x, y, z]], [.032, .019, .008], 12, 'branch'), bark)
     for (let leaf = 0; leaf < 12; leaf++) {
       const leafAngle = leaf * 2.39996323 + branch * .45
       const spread = .10 + .18 * Math.sqrt((leaf + .5) / 12)
@@ -277,10 +278,11 @@ export function createBodhiPujaModel() {
     return solid(positions, indices)
   }
   add(actor, 'bodhi-pitcher-closed-wall-and-interior', pitcherShell(), clay)
-  const handle = add(actor, 'bodhi-pitcher-closed-handle', new THREE.TorusGeometry(.158, .035, 8, 32), clay, -.292, .343, 0)
+  const handle = add(actor, 'bodhi-pitcher-closed-handle', new THREE.TorusGeometry(.158, .035, 14, 36), clay, -.292, .343, 0)
   handle.scale.set(1, 1.26, .88)
-  const glaze = add(actor, 'bodhi-pitcher-original-glaze-band', new THREE.TorusGeometry(.306, .009, 6, 48), band, 0, .29, 0)
+  const glaze = add(actor, 'bodhi-pitcher-original-glaze-band', new THREE.TorusGeometry(.306, .009, 12, 48), band, 0, .29, 0)
   glaze.rotation.x = Math.PI / 2
+  glaze.userData.toonSurface = { outline: false }
   const spout = new THREE.Object3D()
   spout.name = 'bodhi-pitcher-pour-lip-origin'
   spout.position.set(.255, .65, 0)
@@ -293,9 +295,9 @@ export function createBodhiPujaModel() {
     radialSegments: 10,
     angularSegments: 32,
     deformMode: 'gpu',
-    color: 0x8cc9cf,
-    edgeColor: 0xdcf7f5,
-    deepColor: 0x458e98,
+    color: 0x9cd4da,
+    edgeColor: 0xe6faf8,
+    deepColor: 0x62adb8,
     foamColor: 0xf7fbf8,
     foamStrength: .10,
     opacity: .80,
@@ -323,9 +325,9 @@ export function createBodhiPujaModel() {
     radialSegments: 12,
     angularSegments: 36,
     deformMode: 'gpu',
-    color: 0x76b7be,
-    edgeColor: 0xd9f2f0,
-    deepColor: 0x48695e,
+    color: 0x8cc6cd,
+    edgeColor: 0xe2f6f4,
+    deepColor: 0x69968c,
     foamColor: 0xf3f8f4,
     foamStrength: .14,
     opacity: .56,
@@ -406,8 +408,8 @@ export function createBodhiPujaModel() {
     liquid.userData.remainingFraction = 1 - .68 * drained
     damp.visible = drained > 0
     damp.scale.set(.25 + .75 * drained, 1, (.25 + .75 * drained) * .72)
-    wetSoil.roughness = THREE.MathUtils.lerp(.72, .34, drained)
-    wetSoil.clearcoat = THREE.MathUtils.lerp(.12, .44, drained)
+    wetSoil.roughness = THREE.MathUtils.lerp(.76, .48, drained)
+    wetSoil.clearcoat = THREE.MathUtils.lerp(.04, .12, drained)
     impactPuddle.mesh.visible = drained > 0
     const puddleScale = .24 + .76 * drained
     impactPuddle.mesh.scale.set(puddleScale, 1, puddleScale)

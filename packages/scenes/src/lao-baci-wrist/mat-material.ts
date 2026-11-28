@@ -62,12 +62,12 @@ function buildDataTexture(
 // Quiet warm hand-woven reed palette centered around original #c7ae79 so the
 // luminous white spun-cotton thread (#fff9e9) keeps crisp contrast above the mat.
 const REED = {
-  light: [222, 199, 147] as const,
-  mid: [201, 176, 124] as const,
-  warm: [213, 187, 132] as const,
-  toasted: [186, 158, 108] as const,
-  crease: [158, 132, 86] as const,
-  twine: [174, 146, 98] as const,
+  light: [224, 202, 150] as const,
+  mid: [206, 182, 130] as const,
+  warm: [217, 192, 138] as const,
+  toasted: [194, 168, 118] as const,
+  crease: [172, 146, 98] as const,
+  twine: [184, 158, 110] as const,
 }
 
 /**

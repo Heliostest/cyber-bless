@@ -122,7 +122,7 @@ export function createBasketHerbLeafMaterial(): THREE.MeshStandardMaterial {
 
 export function createBasketHerbStemMaterial(): THREE.MeshStandardMaterial {
   const mat = createRitualMaterial(
-    { color: 0x517043, roughness: 0.78, metalness: 0, envMapIntensity: 0.40 },
+    { color: 0x6b915a, roughness: 0.78, metalness: 0, envMapIntensity: 0.40 },
     { kind: 'leaf', strength: 0.10, fiber: false },
   )
   return attachHerbLeafFinish(mat, {
@@ -151,11 +151,11 @@ export function createBoxwoodLeafGeometry(tone: BoxwoodTone): THREE.BufferGeomet
 
   const length = tone === 'young' ? 0.128 : 0.146
   const maxHalfW = tone === 'young' ? 0.034 : 0.039
-  const cBase = new THREE.Color(tone === 'young' ? 0x5a8546 : 0x456d3c)
-  const cMid = new THREE.Color(tone === 'young' ? 0x77a455 : 0x5c8949)
-  const cTip = new THREE.Color(tone === 'young' ? 0x97bf68 : 0x79a459)
-  const cRib = new THREE.Color(tone === 'young' ? 0xb1d17c : 0x92b869)
-  const cUnder = new THREE.Color(tone === 'young' ? 0x517840 : 0x3d5e35)
+  const cBase = new THREE.Color(tone === 'young' ? 0x6e9d59 : 0x5c8950)
+  const cMid = new THREE.Color(tone === 'young' ? 0x8bb869 : 0x74a460)
+  const cTip = new THREE.Color(tone === 'young' ? 0xaad27d : 0x92bd72)
+  const cRib = new THREE.Color(tone === 'young' ? 0xc2e290 : 0xabd082)
+  const cUnder = new THREE.Color(tone === 'young' ? 0x659052 : 0x527a48)
 
   const centers: THREE.Vector3[] = Array.from({ length: layerVerts }, () => new THREE.Vector3())
   for (let iv = 0; iv <= segV; iv++) {
@@ -285,7 +285,7 @@ export function createHerbSprigStemGeometry(
   tipRadius = 0.0042,
 ): THREE.BufferGeometry {
   const segs = 16
-  const sides = 7
+  const sides = 10
   const ringStride = sides + 1
   const bodyVerts = (segs + 1) * ringStride
   const totalVerts = bodyVerts + 2

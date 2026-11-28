@@ -42,13 +42,13 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   const home = new THREE.Vector3(0, 1.55, 4.8), look = new THREE.Vector3(0, 1.05, 0)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'votive-candle-catholic', label: COPY.title })
   style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xe4e7ec, ground: 0xa8acaa, key: 0xffe4b3, rim: 0xd8e1ee })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xc2c8ec, ground: 0x767ca4, key: 0xffdfad, rim: 0xc6cff4, keyIntensity: 1.55, rimIntensity: .85 })
   const world = new THREE.Group(); scene.add(world)
   const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .92 })
-  const stone = material(0xc6b6a0), stoneFace = new THREE.MeshStandardMaterial({ color: 0xe0cdb2, roughness: .92, vertexColors: true }), wax = material(0xffe9b4), waxBody = new THREE.MeshStandardMaterial({ color: 0xffe9b4, roughness: .92, vertexColors: true }), steel = material(0x666f69)
-  applyCraftSurface(steel, { kind: 'metal', strength: .45 })
-  applyCraftSurface(stone, { kind: 'stone', strength: .4 })
-  applyCraftSurface(stoneFace, { kind: 'stone', strength: .4 })
+  const stone = material(0xd8c8b6), stoneFace = new THREE.MeshStandardMaterial({ color: 0xeadac4, roughness: .92, vertexColors: true }), wax = material(0xfff0c6), waxBody = new THREE.MeshStandardMaterial({ color: 0xfff0c6, roughness: .92, vertexColors: true }), steel = new THREE.MeshStandardMaterial({ color: 0x82899a, roughness: .52, metalness: .30 })
+  applyCraftSurface(steel, { kind: 'metal', strength: .28 })
+  applyCraftSurface(stone, { kind: 'stone', strength: .28 })
+  applyCraftSurface(stoneFace, { kind: 'stone', strength: .28 })
 
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, xyz: number[], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(xyz[0], xyz[1], xyz[2]); parent.add(mesh); return mesh
@@ -65,7 +65,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     y: baseY + 0.0018,
     center: [0, 0.1],
     shape: 'rounded-rect',
-    opacity: 0.28,
+    opacity: 0.16,
   })
   // An original stone arcade: no sacred image or replicated holy site.
   const arch = new THREE.Shape()
@@ -77,7 +77,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   arch.holes.push(opening)
   const archGeo = bakeCreviceAO(
     new THREE.ExtrudeGeometry(arch, { depth: .12, bevelEnabled: true, bevelSize: .035, bevelThickness: .035, bevelSegments: 3, steps: 1 }),
-    { groundY: 0.15, groundRange: 0.36, cavityCenter: [0, 0.06], cavityRadius: 0.80, cavityTopY: 2.15, strength: 0.38, tint: 0x4b3d35 },
+    { groundY: 0.15, groundRange: 0.36, cavityCenter: [0, 0.06], cavityRadius: 0.80, cavityTopY: 2.15, strength: 0.18, tint: 0x847e9e },
   )
   add(archGeo, stoneFace, [0, 0, -.73])
   for (const x of [-1.06, 1.06]) for (let i = 0; i < 6; i++) box(.32, .018, .23, stone, [x, .3 + i * .32, -.62])
@@ -90,32 +90,33 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     box(.06, .06, .46, steel, [x, .37, .14])
   }
   // Only the thin rim and shallow wax pool scatter; the candle body and drips stay matte.
-  const waxTop = createRitualMaterial({ color: 0xffe9b4, roughness: .92 }, { kind: 'wax', strength: .14, fiber: false })
-  const waxPool = createRitualMaterial({ color: 0xddc695, roughness: .92 }, { kind: 'wax', strength: .10, fiber: false })
+  const waxTop = createRitualMaterial({ color: 0xfff0c6, roughness: .92 }, { kind: 'wax', strength: .14, fiber: false })
+  const waxPool = createRitualMaterial({ color: 0xeed8ab, roughness: .92 }, { kind: 'wax', strength: .10, fiber: false })
   const halos: ReturnType<typeof createLampHalo>[] = []
   // HDR flame radiance tuned for AgX + Night Mipmap Bloom (threshold ~0.78).
   const fireMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.55, 0.82, 0.28), toneMapped: false, transparent: true, opacity: .94, depthWrite: false })
   const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.85, 1.15), toneMapped: false })
-  const candleBodyGeo = bakeCreviceAO(new THREE.CylinderGeometry(.091, .11, .94, 28), {
+  const candleBodyGeo = bakeCreviceAO(new THREE.CylinderGeometry(.091, .11, .94, 36), {
     groundY: -0.47,
     groundRange: 0.24,
-    strength: 0.34,
-    tint: 0x6b5239,
+    strength: 0.16,
+    tint: 0xb89674,
   })
-  const flameGeo = new THREE.LatheGeometry([new THREE.Vector2(0,0), new THREE.Vector2(.045,.045), new THREE.Vector2(.053,.115), new THREE.Vector2(.02,.22), new THREE.Vector2(0,.29)], 20)
+  const flameGeo = new THREE.LatheGeometry([new THREE.Vector2(0,0), new THREE.Vector2(.045,.045), new THREE.Vector2(.053,.115), new THREE.Vector2(.02,.22), new THREE.Vector2(0,.29)], 28)
   const haloBaseOpacity = ctx.stage === 'night' ? .16 : .11
   function candle(parent: THREE.Object3D, scale: number, lit: boolean) {
     const group = new THREE.Group(); group.scale.setScalar(scale); parent.add(group)
     add(candleBodyGeo, waxBody, [0, .47, 0], group)
-    add(new THREE.TorusGeometry(.074, .022, 8, 28), waxTop, [0, .941, 0], group).rotation.x = Math.PI / 2
-    add(new THREE.CylinderGeometry(.071, .071, .018, 24), waxPool, [0, .943, 0], group)
+    add(new THREE.TorusGeometry(.074, .022, 14, 36), waxTop, [0, .941, 0], group).rotation.x = Math.PI / 2
+    add(new THREE.CylinderGeometry(.071, .071, .018, 32), waxPool, [0, .943, 0], group)
     for (let i = 0; i < 7; i++) {
       const a = i * 2.4, y = .78 - (i % 3) * .11
-      const drip = add(new THREE.CapsuleGeometry(.014 + i % 2 * .003, .07 + i % 3 * .035, 3, 8), wax,
+      const drip = add(new THREE.CapsuleGeometry(.014 + i % 2 * .003, .07 + i % 3 * .035, 6, 14), wax,
         [Math.cos(a) * .094, y, Math.sin(a) * .094], group)
       drip.rotation.z = Math.sin(a) * .08
+      drip.userData.toonSurface = { outline: false }
     }
-    const wick = add(new THREE.CylinderGeometry(.012, .012, .063, 8), material(0x665746), [0, .973, 0], group)
+    const wick = add(new THREE.CylinderGeometry(.012, .012, .063, 16), material(0x7a695c), [0, .973, 0], group)
     const flame = new THREE.Group(); flame.position.y = .982; group.add(flame)
     const outerFlame = add(flameGeo, fireMat, [0, 0, 0], flame); outerFlame.userData.toonSurface = { outline: false }
     const core = add(flameGeo, coreMat, [0, .015, .005], flame); core.scale.set(.47, .65, .47); core.userData.toonSurface = { outline: false }
@@ -136,7 +137,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
       y: 0.4025 + 0.0016,
       center: [x, 0.34],
       shape: 'ellipse',
-      opacity: 0.28,
+      opacity: 0.16,
     })
   }
   const start = new THREE.Vector3(-.60, .15, .65), placed = new THREE.Vector3(0, .79, .01)
@@ -149,7 +150,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     y: (step ? placed.y : start.y) + 0.0016,
     center: [step ? placed.x : start.x, step ? placed.z : start.z],
     shape: 'ellipse',
-    opacity: 0.30,
+    opacity: 0.18,
   })
   const invisible = new THREE.MeshBasicMaterial({ visible: false })
   const heldTarget = add(new THREE.SphereGeometry(.21, 16, 10), invisible, [0,.5,0], main.group)
@@ -171,7 +172,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     kind: 'tap', label: '轻点蜡烛静看', priority: 2,
     enabled: () => active() && step === 2 && ctx.returning === true,
   })
-  const collar = add(new THREE.TorusGeometry(.14,.014,8,32), steel, [0,.792,.01]); collar.rotation.x = Math.PI/2
+  const collar = add(new THREE.TorusGeometry(.14,.014,14,40), steel, [0,.792,.01]); collar.rotation.x = Math.PI/2
   const glow = new THREE.PointLight(0xffc070, step >= 2 ? 1.8 : 0, 3.6, 1.9)
   glow.position.set(0, 1.91, .21); world.add(glow)
   // Soft warm candlelight bounce catching the carved stone alcove behind the candle rack.

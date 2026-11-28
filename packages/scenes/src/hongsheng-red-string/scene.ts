@@ -68,20 +68,20 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'hongsheng-red-string', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xffefdb, ground: 0xb5a49a, key: 0xffe4c8, rim: 0xe9ded4,
-    keyPosition: [-3, 5, 3], keyIntensity: 1.15, rimIntensity: .42 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff6e8, ground: 0xcdc0b8, key: 0xfff2e0, rim: 0xf3eae4,
+    keyPosition: [-3, 5, 3], keyIntensity: 1.20, rimIntensity: .46 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'red-string-handwork'; scene.add(world)
-  const mat = (color: number, roughness = .87) => new THREE.MeshStandardMaterial({ color, roughness })
-  const maple = applyCraftSurface(mat(0xcdb08a, .84), { kind: 'wood', scale: 1.25, strength: .30 })
-  const mapleLight = applyCraftSurface(mat(0xe4cba4, .82), { kind: 'wood', scale: 1.25, strength: .28 })
-  const padMat = applyCraftSurface(mat(0xd9c8ba, .94), { kind: 'fabric', scale: 2.1, strength: .25 })
-  const cream = mat(0xf2dfbb, .84)
-  const red = applyCraftSurface(mat(0xbd4845, .91), { kind: 'cord', scale: 2.1, strength: .30 })
-  const redTwist = applyCraftSurface(mat(0x9e3838, .92), { kind: 'cord', scale: 2.2, strength: .30 })
-  const brass = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xcbad75, roughness: .44, metalness: .42 }), { kind: 'metal', scale: 1.4, strength: .35 })
+  const mat = (color: number, roughness = .86) => new THREE.MeshStandardMaterial({ color, roughness })
+  const maple = applyCraftSurface(mat(0xdfb990, .82), { kind: 'wood', scale: 1.25, strength: .24 })
+  const mapleLight = applyCraftSurface(mat(0xf2dbba, .80), { kind: 'wood', scale: 1.25, strength: .22 })
+  const padMat = applyCraftSurface(mat(0xeae0d4, .92), { kind: 'fabric', scale: 2.1, strength: .20 })
+  const cream = mat(0xfcf0d6, .84)
+  const red = applyCraftSurface(mat(0xe05d5c, .88), { kind: 'cord', scale: 2.1, strength: .24 })
+  const redTwist = applyCraftSurface(mat(0xc84e4e, .90), { kind: 'cord', scale: 2.2, strength: .24 })
+  const brass = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xe8cc86, roughness: .46, metalness: .32, envMapIntensity: .42 }), { kind: 'metal', scale: 1.4, strength: .26 })
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], p: THREE.Vector3 | [number, number, number], parent: THREE.Object3D = world, name = '') => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name
     if (Array.isArray(p)) mesh.position.set(...p); else mesh.position.copy(p)
@@ -89,32 +89,31 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   }
   function tube(points: THREE.Vector3[], radius: number, material: THREE.Material, parent: THREE.Object3D, name: string, origin = new THREE.Vector3()) {
     const local = points.map(p => p.clone().sub(origin))
-    return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(local), Math.max(16, points.length * 2), radius, 8, false), material, origin, parent, name)
+    return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(local), Math.max(16, points.length * 2), radius, 12, false), material, origin, parent, name)
   }
 
-  const plinth = add(new RoundedBoxGeometry(2.85, .17, 1.32, 5, .08), mapleLight, [0, .085, 0], world, 'red-string-workboard')
+  add(new RoundedBoxGeometry(2.85, .17, 1.32, 5, .08), mapleLight, [0, .085, 0], world, 'red-string-workboard')
   for (const x of [-1.07, 1.07]) add(new RoundedBoxGeometry(.24, .075, .8, 3, .025), maple, [x, .013, 0])
-  const matPad = add(new RoundedBoxGeometry(.76, .025, .67, 4, .07), padMat, [-.96, .185, .08], world, 'red-string-spool-pad')
-  plinth.userData.toonSurface = matPad.userData.toonSurface = { outline: false }
+  add(new RoundedBoxGeometry(.76, .025, .67, 4, .07), padMat, [-.96, .185, .08], world, 'red-string-spool-pad')
 
   // Wooden spool with continuous cross-laid helical crimson cord windings that rotate on payout.
   const spool = new THREE.Group(); spool.name = 'red-string-spool'; spool.position.copy(SPOOL_POS); world.add(spool)
-  for (const y of [.036, .56]) add(new THREE.CylinderGeometry(.30, .30, .07, 40), mapleLight, [0, y, 0], spool)
-  add(new THREE.CylinderGeometry(.12, .12, .49, 24), maple, [0, .29, 0], spool)
+  for (const y of [.036, .56]) add(new THREE.CylinderGeometry(.30, .30, .07, 48), mapleLight, [0, y, 0], spool)
+  add(new THREE.CylinderGeometry(.12, .12, .49, 32), maple, [0, .29, 0], spool)
   const spoolWinding = new THREE.Group(); spoolWinding.name = 'red-string-spool-winding'; spool.add(spoolWinding)
-  add(new THREE.CylinderGeometry(.226, .226, .42, 36), redTwist, [0, .30, 0], spoolWinding)
+  add(new THREE.CylinderGeometry(.226, .226, .42, 40), redTwist, [0, .30, 0], spoolWinding)
   const windingLayer0 = add(createHelicalSpoolLayerGeometry(0, 15, 220, 7), red, [0, 0, 0], spoolWinding, 'red-string-spool-helix-0')
   const windingLayer1 = add(createHelicalSpoolLayerGeometry(1, 15, 220, 7), redTwist, [0, 0, 0], spoolWinding, 'red-string-spool-helix-1')
-  windingLayer0.userData.toonSurface = windingLayer1.userData.toonSurface = { outline: false, roughness: .92 }
-  const spoolHole = add(new THREE.CylinderGeometry(.061, .061, .005, 20), mat(0x9d805e), [0, .598, 0], spool)
+  windingLayer0.userData.toonSurface = windingLayer1.userData.toonSurface = { outline: false, roughness: .90 }
+  const spoolHole = add(new THREE.CylinderGeometry(.061, .061, .005, 24), mat(0xbc9e7c), [0, .598, 0], spool)
   spoolHole.userData.toonSurface = { outline: false }
 
   const holder = new THREE.Group(); holder.name = 'red-string-upright-holder'; holder.position.set(CENTER.x, CENTER.y, -.015); world.add(holder)
   add(new RoundedBoxGeometry(.83, .14, .71, 4, .06), maple, [0, -.91, 0], holder, 'red-string-holder-foot')
   add(new RoundedBoxGeometry(.19, .47, .20, 4, .06), maple, [0, -.66, -.09], holder)
-  add(new THREE.TorusGeometry(.63, .125, 14, 72), mapleLight, [0, 0, .11], holder, 'red-string-rounded-upright')
-  add(new THREE.TorusGeometry(.64, .055, 10, 72), maple, [0, 0, .255], holder, 'red-string-winding-groove')
-  for (const x of [-.25, .25]) add(new THREE.SphereGeometry(.035, 10, 8), brass, [x, -.85, .31], holder)
+  add(new THREE.TorusGeometry(.63, .125, 16, 72), mapleLight, [0, 0, .11], holder, 'red-string-rounded-upright')
+  add(new THREE.TorusGeometry(.64, .055, 14, 72), maple, [0, 0, .255], holder, 'red-string-winding-groove')
+  for (const x of [-.25, .25]) add(new THREE.SphereGeometry(.035, 16, 12), brass, [x, -.85, .31], holder)
 
   // Lazy Rapier soft-body controller for the feed cord (p0) and dangling clasp tail (p1).
   // Constructor never initializes WASM; active non-reduced start() triggers lazy loading.
@@ -127,7 +126,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
 
   const guides = new THREE.Group(); guides.name = 'red-string-winding-guides'; world.add(guides)
   tube(Array.from({ length: 97 }, (_, i) => arcPoint(i / 96)), .012, cream, guides, 'red-string-guide-track')
-  const beads = Array.from({ length: 12 }, (_, i) => add(new THREE.SphereGeometry(.057, 14, 10), cream.clone(), arcPoint((i + 1) / 12), guides, `red-string-guide-${i + 1}`))
+  const beads = Array.from({ length: 12 }, (_, i) => add(new THREE.SphereGeometry(.057, 20, 14), cream.clone(), arcPoint((i + 1) / 12), guides, `red-string-guide-${i + 1}`))
 
   // Seamless continuous 2-strand twisted crimson bracelet built across the 12 arc segments
   // with identical global-frame boundary vertices/normals and smooth per-segment reveal.
@@ -141,7 +140,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
       ring,
       i === 2 ? 'red-string-quiet-strand' : `red-string-strand-${i + 1}`,
     )
-    mesh.userData.toonSurface = { outline: false, roughness: .91 }
+    mesh.userData.toonSurface = { roughness: .88 }
     return mesh
   })
   const twistStrands = Array.from({ length: 12 }, (_, i) => {
@@ -153,7 +152,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
       ring,
       `red-string-twist-strand-${i + 1}`,
     )
-    mesh.userData.toonSurface = { outline: false, roughness: .92 }
+    mesh.userData.toonSurface = { roughness: .90 }
     return mesh
   })
 
@@ -162,30 +161,30 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   for (const side of [-1, 1]) {
     for (let k = 0; k < 3; k++) {
       const wrap = add(
-        new THREE.TorusGeometry(.038, .0095, 7, 20),
+        new THREE.TorusGeometry(.038, .0095, 12, 28),
         k === 1 ? redTwist : red,
         [SOCKET.x + side * (.112 + k * .018), SOCKET.y + .004, .312],
         claspWraps,
         `red-string-socket-wrap-${side > 0 ? 'r' : 'l'}-${k}`,
       )
       wrap.rotation.y = Math.PI / 2
-      wrap.userData.toonSurface = { outline: false, roughness: .92 }
+      wrap.userData.toonSurface = { outline: false, roughness: .90 }
     }
   }
 
   // Compact braided stopper-knot tip for dragging the cord end cleanly around the groove.
-  const tip = add(new THREE.SphereGeometry(.062, 20, 14), red, arcPoint(0), world, 'red-string-tip')
+  const tip = add(new THREE.SphereGeometry(.062, 24, 16), red, arcPoint(0), world, 'red-string-tip')
   for (const [rx, ry] of [[-.58, -.42], [.58, .42], [Math.PI * .5, .18]] as const) {
-    const band = add(new THREE.TorusGeometry(.051, .016, 8, 20), redTwist, [0, 0, 0], tip, 'red-string-tip-braid')
+    const band = add(new THREE.TorusGeometry(.051, .016, 12, 28), redTwist, [0, 0, 0], tip, 'red-string-tip-braid')
     band.rotation.set(rx, ry, 0)
-    band.userData.toonSurface = { outline: false, roughness: .92 }
+    band.userData.toonSurface = { outline: false, roughness: .90 }
   }
 
   const claspHead = add(new RoundedBoxGeometry(.17, .125, .09, 4, .035), brass, CLASP_HOME, world, 'red-string-clasp-head')
   // Whipped cord collar seated cleanly at the lower underside entry where the braided tail joins the brass clasp.
-  const headWrap = add(new THREE.TorusGeometry(.024, .0095, 7, 20), redTwist, [-.012, -.058, 0], claspHead, 'red-string-clasp-ferrule')
+  const headWrap = add(new THREE.TorusGeometry(.024, .0095, 12, 28), redTwist, [-.012, -.058, 0], claspHead, 'red-string-clasp-ferrule')
   headWrap.rotation.x = Math.PI / 2
-  headWrap.userData.toonSurface = { outline: false, roughness: .92 }
+  headWrap.userData.toonSurface = { outline: false, roughness: .90 }
 
   const claspSocket = add(new RoundedBoxGeometry(.20, .14, .1, 4, .035), brass, SOCKET, world, 'red-string-clasp-socket')
   const tail = cordSim.tailGroup
@@ -235,7 +234,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene)
   const windPath = createPathSweep(Array.from({ length: 13 }, (_, i) => { const p = arcPoint(i / 12); return [p.x, p.y] as const }), .075)
   const windReady = (x: number, y: number) => windPath.progress === 1 && touch.hit(x, y, beads[11]!, { ignore: tip })
-  const resetDrag = () => { dragging = false; windPath.reset(); nextBead = 1; maxTravel = 0; beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xf2dfbb)); if (!motion) { pose(); sync() } }
+  const resetDrag = () => { dragging = false; windPath.reset(); nextBead = 1; maxTravel = 0; beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xfcf0d6)); if (!motion) { pose(); sync() } }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) { matrices(); return !motion && checkpoint < 3 && touch.hit(x, y, checkpoint === 0 ? [tip] : checkpoint === 1 ? [claspHead] : [...strands, ...twistStrands]) },
@@ -255,7 +254,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
         windPath.sample([dragPoint.x, dragPoint.y]); nextBead = windPath.next
         winding(windPath.progress)
         cordSim.update(0, { checkpoint, claspPos: claspHead.position, windProgress: currentWind, windingActive: true, claspMoving: false })
-        beads.forEach((bead, i) => (bead.material as THREE.MeshStandardMaterial).color.setHex(i < nextBead - 1 ? 0x79ac82 : 0xf2dfbb))
+        beads.forEach((bead, i) => (bead.material as THREE.MeshStandardMaterial).color.setHex(i < nextBead - 1 ? 0x8ec498 : 0xfcf0d6))
         ui.hintEl.dataset.progress = 'true'
         setSafeText(ui.hintEl, windReady(x, y) ? '红绳已绕好，松手即可。' : windPath.progress === 1 ? '红绳已绕好，回到最后一处圆点附近松手。' : sceneTemplate("已绕好 {p0}%，沿浅色圆点继续。", { p0: Math.round(windPath.progress * 100) }), safe)
         tip.position.copy(dragPoint); matrices()

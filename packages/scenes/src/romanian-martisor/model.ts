@@ -303,7 +303,7 @@ function buildOvalWrapRing(
   tubeRadius: number,
   tiltZ: number,
   segs = 32,
-  sides = 8,
+  sides = 12,
 ): THREE.BufferGeometry {
   const ringStride = sides + 1
   const positions = new Float32Array((segs + 1) * ringStride * 3)
@@ -360,12 +360,12 @@ export function createMartisorModel() {
     bumpMap: yarnTex.bump,
     bumpScale: 0.0022,
   })
-  const red = yarnMat(0xc43c54), white = yarnMat(0xffedce)
+  const red = yarnMat(0xde5c72), white = yarnMat(0xfff5e0)
   // Subtle deeper-crimson & warm-cream collar shades preserve the red/white palette while defining the wrapped bindings.
-  const redCollar = yarnMat(0xa52d43, 0.90), whiteCollar = yarnMat(0xecd6b2, 0.90)
-  const bark = createLivingBarkMaterial(), cut = material(0xc9a77b)
+  const redCollar = yarnMat(0xc4485e, 0.88), whiteCollar = yarnMat(0xf5e5c8, 0.88)
+  const bark = createLivingBarkMaterial(), cut = material(0xdcc098)
   // Exposed cut end keeps sawn wood grain; living branch bark uses a quiet fruit-tree bark hint.
-  applyCraftSurface(cut,{kind:'wood',strength:.35,axis:'z'})
+  applyCraftSurface(cut,{kind:'wood',strength:.28,axis:'z'})
   const blossomMat = createSpringBlossomMaterial()
   const leafMat = createSpringLeafMaterial()
   let serial = 0
@@ -374,12 +374,12 @@ export function createMartisorModel() {
   }
   const rod = (a: number[], b: number[], radius: number, mat = bark, parent = subject, name?: string) => {
     const start = new THREE.Vector3(...a as [number,number,number]), end = new THREE.Vector3(...b as [number,number,number]), d = end.clone().sub(start)
-    const m = mesh(new THREE.CylinderGeometry(radius,radius,d.length(),12),mat,parent,name); m.position.copy(start).add(end).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m
+    const m = mesh(new THREE.CylinderGeometry(radius,radius,d.length(),24),mat,parent,name); m.position.copy(start).add(end).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m
   }
   // The contact branch is an actual capped cylinder: free tip z=.40, radius .055.
   buildMartisorTreeBranches(subject, bark, blossomMat, mesh)
   rod([.55,1.5,-.65],[.55,1.5,.40],.055,bark,subject,'martisor-support-branch')
-  const tip=mesh(new THREE.CircleGeometry(.055,12),cut,subject,'martisor-branch-tip'); tip.position.set(.55,1.5,.4001)
+  const tip=mesh(new THREE.CircleGeometry(.055,24),cut,subject,'martisor-branch-tip'); tip.position.set(.55,1.5,.4001)
   const largeBlushPetal = createSpringBlossomPetalGeometry(true, 'blush')
   const largeCreamPetal = createSpringBlossomPetalGeometry(true, 'cream')
   const smallBlushPetal = createSpringBlossomPetalGeometry(false, 'blush')
@@ -416,7 +416,7 @@ export function createMartisorModel() {
     new THREE.Vector2(.18, -.013),
     new THREE.Vector2(0, -.010),
   ]
-  const ground = mesh(new THREE.LatheGeometry(rootMoundProfile, 36), material(0x76654d, .95), root, 'martisor-ground')
+  const ground = mesh(new THREE.LatheGeometry(rootMoundProfile, 36), material(0x9c8972, .92), root, 'martisor-ground')
   ground.position.set(.55, 0, -.65)
   // Compact chamfered wooden prep rest seated at -0.0575 holds the initial mărțișor cord cleanly at y = 0.
   const prepRest = addObjectCradle(root, {
@@ -477,7 +477,7 @@ export function createMartisorModel() {
     [-.255, .029, .0020, white, 'martisor-knot-wrap-2'],
   ]
   for (const [wy, wrx, tilt, wmat, wname] of knotWrapSpecs) {
-    const wrapRing = mesh(buildOvalWrapRing(wrx, .0156, .0058, tilt, 32, 8), wmat, cord, wname)
+    const wrapRing = mesh(buildOvalWrapRing(wrx, .0156, .0058, tilt, 32, 12), wmat, cord, wname)
     wrapRing.position.set(0, wy, 0)
     wrapRing.userData.toonSurface = { outline: false }
   }
@@ -507,7 +507,7 @@ export function createMartisorModel() {
       new THREE.Vector3(dx * 0.50, dy * 0.45, 0),
       new THREE.Vector3(dx, dy + 0.036, 0),
     ])
-    mesh(buildTwistedCordTube(cordPath, 24, 10, 0.0102, 5.5, 0.14), mat, pivot, `${name}-cord`)
+    mesh(buildTwistedCordTube(cordPath, 24, 12, 0.0102, 5.5, 0.14), mat, pivot, `${name}-cord`)
 
     // Sculpted fiber-grooved rounded yarn crown (keeps exact raycastable head name & local origin [0,0,0]).
     const head = mesh(buildTasselCrownGeometry(), mat, pivot, name)
@@ -516,7 +516,7 @@ export function createMartisorModel() {
     // Multi-turn wrapped neck collar cinching the bundled yarn below the crown.
     for (let r = 0; r < 3; r++) {
       const collar = mesh(
-        buildOvalWrapRing(0.0272 - r * 0.0007, 0.0152, 0.0049, (r % 2 ? 1 : -1) * 0.0016, 28, 8),
+        buildOvalWrapRing(0.0272 - r * 0.0007, 0.0152, 0.0049, (r % 2 ? 1 : -1) * 0.0016, 28, 12),
         collarMat,
         pivot,
         `${name}-collar-${r}`,

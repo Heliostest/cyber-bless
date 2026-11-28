@@ -7,7 +7,7 @@ import { addObjectCradle } from '../cozy-furniture'
 // single closed tip. The digital solid does not reproduce hollow manufacture.
 function hornGeometry() {
  const curve=new THREE.CubicBezierCurve3(new THREE.Vector3(-.10,0,-.48),new THREE.Vector3(-.46,0,-.03),new THREE.Vector3(.30,0,.20),new THREE.Vector3(.16,0,.50))
- const rows=48,sides=16,vertices:number[]=[],indices:number[]=[]
+ const rows=48,sides=24,vertices:number[]=[],indices:number[]=[]
  for(let i=0;i<rows;i++){
   const u=i/rows,p=curve.getPoint(u),t=curve.getTangent(u),normal=new THREE.Vector3(t.z,0,-t.x).normalize(),radius=.14*Math.pow(1-u,.8)
   for(let j=0;j<=sides;j++){const a=Math.PI*j/sides;vertices.push(p.x+normal.x*radius*Math.cos(a),j===0||j===sides?0:2*radius*Math.sin(a),p.z+normal.z*radius*Math.cos(a))}
@@ -207,10 +207,10 @@ function createFoldedCardGeometry(): {
   if (k === 'outer-top') return topColor(p[0], p[2])
   if (k === 'outer-spine') return [0.94, 0.91, 0.86]
   if (k === 'outer-bot') return [0.88, 0.85, 0.80]
-  // Interior cavity faces of the folded card: warm deep shadow so the open wedge slit reads crisply.
+  // Interior cavity faces of the folded card: warm soft shadow so the open wedge slit reads crisply.
   const openU = THREE.MathUtils.clamp((p[0] - SPINE_CX) / (CARD_HALF_W - SPINE_CX), 0, 1)
-  const cavity = THREE.MathUtils.lerp(0.50, 0.72, openU)
-  return [cavity, cavity * 0.96, cavity * 0.89]
+  const cavity = THREE.MathUtils.lerp(0.68, 0.84, openU)
+  return [cavity, cavity * 0.96, cavity * 0.90]
  }
 
  for (let iz = 0; iz < NZ - 1; iz++) {
@@ -264,10 +264,10 @@ function createFoldedCardGeometry(): {
 export function createNeapolitanCornicelloModel(){
  const root=new THREE.Group();root.name='neapolitan-cornicello-root'
  const subject=new THREE.Group();subject.name='neapolitan-cornicello-subject';root.add(subject)
- const cream=new THREE.MeshStandardMaterial({color:0xe7cba1,roughness:.67}),green=new THREE.MeshStandardMaterial({color:0x55725b,roughness:.95}),red=new THREE.MeshStandardMaterial({color:0xb52f24,roughness:.32}),gold=new THREE.MeshStandardMaterial({color:0xc49145,metalness:.55,roughness:.34})
+ const cream=new THREE.MeshStandardMaterial({color:0xf4e2c2,roughness:.70}),green=new THREE.MeshStandardMaterial({color:0x7ca185,roughness:.88}),red=new THREE.MeshStandardMaterial({color:0xd9594c,roughness:.42}),gold=new THREE.MeshStandardMaterial({color:0xe6be78,metalness:.32,roughness:.44})
  const paper=createRitualMaterial({
-  color:0xf6e9ce,
-  roughness:.96,
+  color:0xfaf2df,
+  roughness:.92,
   vertexColors:true,
  },{
   kind:'paper',
@@ -283,11 +283,11 @@ export function createNeapolitanCornicelloModel(){
    highlightGuard:1.05,
   },
  })
- const add=(parent:THREE.Object3D,name:string,size:[number,number,number],position:[number,number,number],material:THREE.Material,bevel=.014)=>{const b=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const m=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,b),material);m.name=name;m.position.set(...position);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+ const add=(parent:THREE.Object3D,name:string,size:[number,number,number],position:[number,number,number],material:THREE.Material,bevel=.014)=>{const b=Math.min(bevel,size[0]/3,size[1]/3,size[2]/3);const m=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],3,b),material);m.name=name;m.position.set(...position);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Compact chamfered wooden presentation stands grounded on the courtyard replace the old giant stone slab.
- addObjectCradle(subject,{name:'cornicello-box-stand',topName:'cornicello-box-stand-top',style:'pad',footed:true,kind:'wood',color:0x946744,accentColor:0x714c31,width:1.66,depth:2.58,center:[0,.125],groundY:-.12,surfaceY:0,bevel:.016,axis:'z'})
- addObjectCradle(subject,{name:'cornicello-horn-stand',topName:'cornicello-horn-pad',style:'pad',footed:true,kind:'wood',color:0x946744,accentColor:0x714c31,width:1.06,depth:1.30,center:[-1.4,-.30],groundY:-.12,surfaceY:.10,bevel:.016,axis:'z'})
- addObjectCradle(subject,{name:'cornicello-card-stand',topName:'cornicello-card-pad',style:'pad',footed:true,kind:'wood',color:0x946744,accentColor:0x714c31,width:1.06,depth:1.30,center:[1.4,-.30],groundY:-.12,surfaceY:.10,bevel:.016,axis:'z'})
+ addObjectCradle(subject,{name:'cornicello-box-stand',topName:'cornicello-box-stand-top',style:'pad',footed:true,kind:'wood',color:0xc99c74,accentColor:0xa67c58,width:1.66,depth:2.58,center:[0,.125],groundY:-.12,surfaceY:0,bevel:.016,axis:'z'})
+ addObjectCradle(subject,{name:'cornicello-horn-stand',topName:'cornicello-horn-pad',style:'pad',footed:true,kind:'wood',color:0xc99c74,accentColor:0xa67c58,width:1.06,depth:1.30,center:[-1.4,-.30],groundY:-.12,surfaceY:.10,bevel:.016,axis:'z'})
+ addObjectCradle(subject,{name:'cornicello-card-stand',topName:'cornicello-card-pad',style:'pad',footed:true,kind:'wood',color:0xc99c74,accentColor:0xa67c58,width:1.06,depth:1.30,center:[1.4,-.30],groundY:-.12,surfaceY:.10,bevel:.016,axis:'z'})
  const giftBox=new THREE.Group();giftBox.name='cornicello-gift-box';subject.add(giftBox)
  add(giftBox,'cornicello-box-base',[1.6,.10,1.6],[0,.05,0],cream,.016)
  add(giftBox,'cornicello-box-left',[.08,.40,1.6],[-.76,.30,0],cream,.014)
@@ -302,8 +302,8 @@ export function createNeapolitanCornicelloModel(){
  const cardPaper=new THREE.Mesh(folded.geometry,paper);cardPaper.name='cornicello-card-paper';cardPaper.castShadow=cardPaper.receiveShadow=true;card.add(cardPaper)
  // A small raised heart is a product gift mark, without a traditional claim.
  const heart=new THREE.Shape();heart.moveTo(0,-.08);heart.bezierCurveTo(-.18,.02,-.08,.16,0,.07);heart.bezierCurveTo(.08,.16,.18,.02,0,-.08)
- const heartGeometry=new THREE.ExtrudeGeometry(heart,{depth:.004,bevelEnabled:false,curveSegments:12});heartGeometry.rotateX(-Math.PI/2)
- const mark=new THREE.Mesh(heartGeometry,gold);mark.name='cornicello-card-heart';mark.position.y=folded.centerTopY-.0003;mark.rotation.z=folded.centerSlopeZ;mark.castShadow=true;card.add(mark)
+ const heartGeometry=new THREE.ExtrudeGeometry(heart,{depth:.0024,bevelEnabled:true,bevelThickness:.0008,bevelSize:.001,bevelSegments:2,curveSegments:16});heartGeometry.translate(0,0,.0008);heartGeometry.rotateX(-Math.PI/2)
+ const mark=new THREE.Mesh(heartGeometry,gold);mark.name='cornicello-card-heart';mark.position.y=folded.centerTopY-.0003;mark.rotation.z=folded.centerSlopeZ;mark.castShadow=true;mark.userData.toonSurface={outline:false};card.add(mark)
  const initial=[new THREE.Vector3(-1.4,.10,0),new THREE.Vector3(1.4,.10,0)],goal=[new THREE.Vector3(-.28,.14,0),new THREE.Vector3(.40,.14,0)]
  const roots=[horn,card,giftBox],anchors:[number,number,number][]=[[-.20,.15,-.30],[0,.025,0],[0,.26,.80]]
  const pose=(step:number,n:number)=>{

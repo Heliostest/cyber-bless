@@ -17,41 +17,287 @@ type WoodCalibration = {
     earlywood: readonly [number, number, number];
     chromaRetention: number;
 };
+// Aged beeswax / honey-amber hardwood calibration (product art rendering, not a wood-species claim).
 const BODY_WOOD_CALIBRATION: WoodCalibration = {
-    base: [224 / 255, 164 / 255, 104 / 255],
-    latewood: [184 / 255, 120 / 255, 67 / 255],
-    earlywood: [239 / 255, 189 / 255, 130 / 255],
-    chromaRetention: 0.30,
-};
-const MALLET_WOOD_CALIBRATION: WoodCalibration = {
-    base: [227 / 255, 168 / 255, 108 / 255],
-    latewood: [188 / 255, 125 / 255, 72 / 255],
-    earlywood: [241 / 255, 193 / 255, 135 / 255],
+    base: [188 / 255, 118 / 255, 56 / 255],
+    latewood: [118 / 255, 62 / 255, 25 / 255],
+    earlywood: [224 / 255, 164 / 255, 96 / 255],
     chromaRetention: 0.28,
 };
-/** Recolor the GLB's baked wood grain into Cyber Bless's warm creamy-amber palette while keeping organic grain contours intact. */
-function calibrateBakedWoodMap(
-    source: THREE.Texture,
+const MALLET_WOOD_CALIBRATION: WoodCalibration = {
+    base: [198 / 255, 130 / 255, 66 / 255],
+    latewood: [132 / 255, 74 / 255, 32 / 255],
+    earlywood: [230 / 255, 174 / 255, 108 / 255],
+    chromaRetention: 0.26,
+};
+const MALLET_HEAD_CALIBRATION: WoodCalibration = {
+    base: [108 / 255, 50 / 255, 30 / 255],
+    latewood: [62 / 255, 25 / 255, 14 / 255],
+    earlywood: [142 / 255, 72 / 255, 42 / 255],
+    chromaRetention: 0.20,
+};
+const MASK_GRID_SIZE = 256;
+type SpatialMaskGrid = {
+    size: number;
+    data: Float32Array; // 3 channels per texel
+};
+function smoothstep01(edge0: number, edge1: number, x: number): number {
+    const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+}
+/**
+ * Rasterizes 3D geometry-space craft masks (crown strike-zone patina, hollow resonance
+ * cavity, lower belly tone; or mallet striker head, collar, grip) into the mesh's UV grid
+ * once at load time, with 3-pass border dilation so UV seams remain completely clean.
+ */
+function rasterizeWoodfishSpatialMasks(
+    geometry: THREE.BufferGeometry,
+    part: "body" | "mallet",
+    flipY: boolean,
+): SpatialMaskGrid | null {
+    const pos = geometry.getAttribute("position");
+    const norm = geometry.getAttribute("normal");
+    const uv = geometry.getAttribute("uv");
+    if (!pos || !norm || !uv)
+        return null;
+    const size = MASK_GRID_SIZE;
+    const nCells = size * size;
+    const sums = new Float32Array(nCells * 3);
+    const weights = new Float32Array(nCells);
+    const vCount = pos.count;
+    const vMask = new Float32Array(vCount * 3);
+    for (let i = 0; i < vCount; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const nx = norm.getX(i), ny = norm.getY(i), nz = norm.getZ(i);
+        if (part === "body") {
+            const rx = x + 0.10, ry = y - 0.02, rz = z;
+            const rLen = Math.hypot(rx, ry, rz) || 1;
+            const radDot = (rx * nx + ry * ny + rz * nz) / rLen;
+            // Upper crown strike dome: smooth burnished mirror-patina zone across top dome.
+            const crownEll = Math.hypot((x + 0.06) / 0.72, z / 0.68);
+            const crownDome = (1 - smoothstep01(0.32, 1.04, crownEll))
+                * smoothstep01(0.24, 0.78, y)
+                * smoothstep01(0.26, 0.78, ny)
+                * smoothstep01(0.10, 0.45, radDot);
+            // Hollow resonance cavity & carved slit / eye recesses: inward-facing walls + recessed undercut.
+            const inward = 1 - smoothstep01(-0.34, 0.10, radDot);
+            const slitZone = smoothstep01(-0.78, -0.45, y) * (1 - smoothstep01(0.28, 0.65, y))
+                * (1 - smoothstep01(0.15, 0.55, radDot)) * 0.42;
+            const cavity = THREE.MathUtils.clamp(Math.max(inward, slitZone), 0, 1);
+            // Subtle aged wood depth toward the lower belly & tail.
+            const belly = smoothstep01(0.35, -0.78, y);
+            vMask[i * 3] = crownDome;
+            vMask[i * 3 + 1] = cavity;
+            vMask[i * 3 + 2] = belly;
+        }
+        else {
+            const r = Math.hypot(x, y, z);
+            const head = 1 - smoothstep01(0.242, 0.278, r);
+            const collarDist = (r - 0.268) / 0.024;
+            const collar = Math.exp(-collarDist * collarDist);
+            const grip = smoothstep01(0.34, 0.54, r) * (1 - smoothstep01(0.88, 1.18, r));
+            vMask[i * 3] = head;
+            vMask[i * 3 + 1] = collar;
+            vMask[i * 3 + 2] = grip;
+        }
+    }
+    const index = geometry.getIndex();
+    const triCount = index ? Math.floor(index.count / 3) : Math.floor(vCount / 3);
+    const toPx = (u: number) => THREE.MathUtils.clamp(u, 0, 1) * (size - 1);
+    const toPy = (v: number) => (flipY ? 1 - THREE.MathUtils.clamp(v, 0, 1) : THREE.MathUtils.clamp(v, 0, 1)) * (size - 1);
+    for (let t = 0; t < triCount; t++) {
+        const i0 = index ? index.getX(t * 3) : t * 3;
+        const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+        const x0 = toPx(uv.getX(i0)), y0 = toPy(uv.getY(i0));
+        const x1 = toPx(uv.getX(i1)), y1 = toPy(uv.getY(i1));
+        const x2 = toPx(uv.getX(i2)), y2 = toPy(uv.getY(i2));
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(size - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(size - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
+        const m0a = vMask[i0 * 3], m0b = vMask[i0 * 3 + 1], m0c = vMask[i0 * 3 + 2];
+        const m1a = vMask[i1 * 3], m1b = vMask[i1 * 3 + 1], m1c = vMask[i1 * 3 + 2];
+        const m2a = vMask[i2 * 3], m2b = vMask[i2 * 3 + 1], m2c = vMask[i2 * 3 + 2];
+        if (Math.abs(denom) < 1e-6) {
+            const cx = Math.min(size - 1, Math.max(0, Math.round((x0 + x1 + x2) / 3)));
+            const cy = Math.min(size - 1, Math.max(0, Math.round((y0 + y1 + y2) / 3)));
+            const cell = cy * size + cx;
+            sums[cell * 3] += (m0a + m1a + m2a) / 3;
+            sums[cell * 3 + 1] += (m0b + m1b + m2b) / 3;
+            sums[cell * 3 + 2] += (m0c + m1c + m2c) / 3;
+            weights[cell] += 1;
+            continue;
+        }
+        const invDenom = 1 / denom;
+        for (let py = minY; py <= maxY; py++) {
+            for (let px = minX; px <= maxX; px++) {
+                const w0 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) * invDenom;
+                const w1 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) * invDenom;
+                const w2 = 1 - w0 - w1;
+                if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02)
+                    continue;
+                const a0 = Math.max(0, w0), a1 = Math.max(0, w1), a2 = Math.max(0, w2);
+                const s = a0 + a1 + a2 || 1;
+                const cell = py * size + px;
+                sums[cell * 3] += (a0 * m0a + a1 * m1a + a2 * m2a) / s;
+                sums[cell * 3 + 1] += (a0 * m0b + a1 * m1b + a2 * m2b) / s;
+                sums[cell * 3 + 2] += (a0 * m0c + a1 * m1c + a2 * m2c) / s;
+                weights[cell] += 1;
+            }
+        }
+    }
+    const data = new Float32Array(nCells * 3);
+    const filled = new Uint8Array(nCells);
+    for (let i = 0; i < nCells; i++) {
+        if (weights[i] > 0) {
+            const inv = 1 / weights[i];
+            data[i * 3] = sums[i * 3] * inv;
+            data[i * 3 + 1] = sums[i * 3 + 1] * inv;
+            data[i * 3 + 2] = sums[i * 3 + 2] * inv;
+            filled[i] = 1;
+        }
+    }
+    // Dilate UV island borders by 3 texels so bilinear sampling across seams never bleeds zeros.
+    const nextData = new Float32Array(data.length);
+    const nextFilled = new Uint8Array(nCells);
+    for (let pass = 0; pass < 3; pass++) {
+        nextData.set(data);
+        nextFilled.set(filled);
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                const idx = y * size + x;
+                if (filled[idx])
+                    continue;
+                let sa = 0, sb = 0, sc = 0, cnt = 0;
+                for (let dy = -1; dy <= 1; dy++) {
+                    const ny = y + dy;
+                    if (ny < 0 || ny >= size)
+                        continue;
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const nx = x + dx;
+                        if (nx < 0 || nx >= size)
+                            continue;
+                        const ni = ny * size + nx;
+                        if (!filled[ni])
+                            continue;
+                        sa += data[ni * 3];
+                        sb += data[ni * 3 + 1];
+                        sc += data[ni * 3 + 2];
+                        cnt++;
+                    }
+                }
+                if (cnt > 0) {
+                    nextData[idx * 3] = sa / cnt;
+                    nextData[idx * 3 + 1] = sb / cnt;
+                    nextData[idx * 3 + 2] = sc / cnt;
+                    nextFilled[idx] = 1;
+                }
+            }
+        }
+        data.set(nextData);
+        filled.set(nextFilled);
+    }
+    return { size, data };
+}
+function sampleMaskGrid(
+    grid: SpatialMaskGrid | null,
+    u: number,
+    v: number,
+    out: [number, number, number],
+): void {
+    if (!grid) {
+        out[0] = out[1] = out[2] = 0;
+        return;
+    }
+    const maxIdx = grid.size - 1;
+    const fx = THREE.MathUtils.clamp(u * maxIdx, 0, maxIdx);
+    const fy = THREE.MathUtils.clamp(v * maxIdx, 0, maxIdx);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const x1 = Math.min(maxIdx, x0 + 1), y1 = Math.min(maxIdx, y0 + 1);
+    const tx = fx - x0, ty = fy - y0;
+    const d = grid.data, s = grid.size;
+    const i00 = (y0 * s + x0) * 3, i10 = (y0 * s + x1) * 3;
+    const i01 = (y1 * s + x0) * 3, i11 = (y1 * s + x1) * 3;
+    for (let c = 0; c < 3; c++) {
+        const top = d[i00 + c] + (d[i10 + c] - d[i00 + c]) * tx;
+        const bot = d[i01 + c] + (d[i11 + c] - d[i01 + c]) * tx;
+        out[c] = top + (bot - top) * ty;
+    }
+}
+function mapWoodPalette(
+    grain: number,
+    palette: WoodCalibration,
+): [number, number, number] {
+    const [bR, bG, bB] = palette.base;
+    const [lR, lG, lB] = palette.latewood;
+    const [eR, eG, eB] = palette.earlywood;
+    if (grain < 0) {
+        const k = -grain;
+        return [bR + (lR - bR) * k, bG + (lG - bG) * k, bB + (lB - bB) * k];
+    }
+    return [bR + (eR - bR) * grain, bG + (eG - bG) * grain, bB + (eB - bB) * grain];
+}
+type CalibratedWoodMaps = {
+    colorMap: THREE.CanvasTexture;
+    ormMap: THREE.CanvasTexture;
+    clearcoatMap: THREE.CanvasTexture;
+};
+/**
+ * Recolors the GLB's baked wood grain into an aged beeswax/honey-amber hardwood palette while
+ * keeping organic grain contours crisp, and bakes spatially modulated roughness/AO + crown
+ * mirror-patina clearcoat maps so both toon-soft (with Studio PMREM) and raw PBR share the finish.
+ */
+function calibrateWoodfishMaps(
+    material: THREE.MeshStandardMaterial,
+    geometry: THREE.BufferGeometry,
+    part: "body" | "mallet",
     palette: WoodCalibration,
     maxAnisotropy: number,
-): THREE.CanvasTexture | null {
-    const image = source.image as (CanvasImageSource & { width?: number; height?: number }) | undefined;
+): CalibratedWoodMaps | null {
+    const source = material.map;
+    const image = source?.image as (CanvasImageSource & { width?: number; height?: number }) | undefined;
     const rawW = image?.width ?? 0;
     const rawH = image?.height ?? 0;
-    if (!image || rawW <= 0 || rawH <= 0 || typeof document === "undefined")
+    if (!source || !image || rawW <= 0 || rawH <= 0 || typeof document === "undefined")
         return null;
     const scale = Math.min(1, 1024 / Math.max(rawW, rawH));
     const width = Math.max(1, Math.round(rawW * scale));
     const height = Math.max(1, Math.round(rawH * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx)
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = width;
+    colorCanvas.height = height;
+    const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+    if (!colorCtx)
         return null;
-    ctx.drawImage(image, 0, 0, width, height);
-    const frame = ctx.getImageData(0, 0, width, height);
+    colorCtx.drawImage(image, 0, 0, width, height);
+    const frame = colorCtx.getImageData(0, 0, width, height);
     const data = frame.data;
+    // Read packed glTF occlusion/roughness map (R = AO, G = Roughness) if present.
+    const ormSource = material.roughnessMap ?? material.aoMap;
+    const ormImg = ormSource?.image as (CanvasImageSource & { width?: number; height?: number }) | undefined;
+    let rawOrm: Uint8ClampedArray | null = null;
+    const ormCanvas = document.createElement("canvas");
+    ormCanvas.width = width;
+    ormCanvas.height = height;
+    const ormCtx = ormCanvas.getContext("2d", { willReadFrequently: true });
+    if (!ormCtx)
+        return null;
+    if (ormImg && (ormImg.width ?? 0) > 0 && (ormImg.height ?? 0) > 0) {
+        ormCtx.drawImage(ormImg, 0, 0, width, height);
+        rawOrm = ormCtx.getImageData(0, 0, width, height).data;
+    }
+    const ormFrame = ormCtx.createImageData(width, height);
+    const ormData = ormFrame.data;
+    const coatCanvas = document.createElement("canvas");
+    coatCanvas.width = width;
+    coatCanvas.height = height;
+    const coatCtx = coatCanvas.getContext("2d");
+    if (!coatCtx)
+        return null;
+    const coatFrame = coatCtx.createImageData(width, height);
+    const coatData = coatFrame.data;
     let sumR = 0, sumG = 0, sumB = 0, sumL = 0, count = 0;
     for (let i = 0; i < data.length; i += 16) {
         const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
@@ -68,52 +314,120 @@ function calibrateBakedWoodMap(
         return null;
     const meanR = sumR / count, meanG = sumG / count, meanB = sumB / count, meanL = sumL / count;
     const meanCR = meanR - meanL, meanCG = meanG - meanL, meanCB = meanB - meanL;
-    const [bR, bG, bB] = palette.base;
-    const [lR, lG, lB] = palette.latewood;
-    const [eR, eG, eB] = palette.earlywood;
     const retain = palette.chromaRetention;
-    for (let i = 0; i < data.length; i += 4) {
-        const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
-        if (r + g + b < 0.04)
-            continue;
-        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        // Soft hyperbolic shoulder keeps macro carved grain crisp while taming harsh noisy spikes.
-        const grain = Math.tanh((luma - meanL) / 0.135) * 1.12;
-        let tR: number, tG: number, tB: number;
-        if (grain < 0) {
-            const k = -grain;
-            tR = bR + (lR - bR) * k;
-            tG = bG + (lG - bG) * k;
-            tB = bB + (lB - bB) * k;
+    const maskGrid = rasterizeWoodfishSpatialMasks(geometry, part, source.flipY);
+    const mask: [number, number, number] = [0, 0, 0];
+    for (let py = 0; py < height; py++) {
+        const vNorm = (py + 0.5) / height;
+        for (let px = 0; px < width; px++) {
+            const i = (py * width + px) * 4;
+            const uNorm = (px + 0.5) / width;
+            sampleMaskGrid(maskGrid, uNorm, vNorm, mask);
+            const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+            const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            const rawAO = rawOrm ? rawOrm[i] / 255 : 1.0;
+            const rawRough = rawOrm ? rawOrm[i + 1] / 255 : 0.56;
+            const grain = Math.tanh((luma - meanL) / 0.130) * 1.14;
+            let [tR, tG, tB] = mapWoodPalette(grain, palette);
+            let outAO = rawAO;
+            let outRough = rawRough;
+            let outCoat = 0.08;
+            if (part === "body") {
+                const crown = mask[0];
+                const geomCavity = mask[1];
+                const belly = mask[2];
+                // Combine 3D inward cavity walls with baked AO & recessed luma so mouth slit & eyes read deeply hollow.
+                const aoRecess = 1 - smoothstep01(0.14, 0.58, rawAO);
+                const lumaRecess = 1 - smoothstep01(0.10, 0.28, luma);
+                const cavity = THREE.MathUtils.clamp(
+                    Math.max(geomCavity, aoRecess * 0.92, lumaRecess * 0.62 * (1 - crown)),
+                    0,
+                    1,
+                );
+                // Aged beeswax honey warmth on the upper crown, deeper chestnut heartwood toward the belly.
+                const bellyShade = 1 - belly * 0.15;
+                tR *= bellyShade * (1 + crown * 0.09);
+                tG *= (1 - belly * 0.20) * (1 + crown * 0.04);
+                tB *= (1 - belly * 0.25) * (1 - crown * 0.06);
+                // Deepen carved horizontal acoustic slit and eye recesses toward rich warm umber-ebony.
+                const cavR = 0.105, cavG = 0.048, cavB = 0.022;
+                const cavBlend = Math.pow(cavity, 0.85) * 0.86;
+                tR = THREE.MathUtils.lerp(tR, cavR, cavBlend);
+                tG = THREE.MathUtils.lerp(tG, cavG, cavBlend);
+                tB = THREE.MathUtils.lerp(tB, cavB, cavBlend);
+                // Crown strike-zone mirror patina: smooth roughness drop to ~0.30-0.34, matte inside hollow cavity.
+                const grainRoughDelta = THREE.MathUtils.clamp((rawRough - 0.52) * 0.45, -0.07, 0.09);
+                const flankRough = THREE.MathUtils.clamp(0.58 + grainRoughDelta, 0.48, 0.68);
+                const crownRough = THREE.MathUtils.clamp(0.315 + grainRoughDelta * 0.35, 0.295, 0.345);
+                outRough = THREE.MathUtils.lerp(flankRough, crownRough, crown);
+                outRough = THREE.MathUtils.lerp(outRough, 0.92, cavity);
+                outAO = THREE.MathUtils.clamp(Math.min(rawAO, 1 - geomCavity * 0.82) * (1 - cavity * 0.30), 0.04, 1);
+                outCoat = THREE.MathUtils.clamp((0.08 + crown * 0.88) * (1 - cavity), 0, 1);
+            }
+            else {
+                const head = mask[0];
+                const collar = mask[1];
+                const grip = mask[2];
+                // Rich aged dark rosewood / walnut striker head contrasting against the warm honey-amber shaft.
+                const [hR, hG, hB] = mapWoodPalette(grain, MALLET_HEAD_CALIBRATION);
+                tR = THREE.MathUtils.lerp(tR, hR, head);
+                tG = THREE.MathUtils.lerp(tG, hG, head);
+                tB = THREE.MathUtils.lerp(tB, hB, head);
+                const collarShade = 1 - collar * 0.24;
+                tR *= collarShade;
+                tG *= collarShade;
+                tB *= collarShade;
+                const grainRoughDelta = THREE.MathUtils.clamp((rawRough - 0.52) * 0.4, -0.06, 0.08);
+                const shaftRough = THREE.MathUtils.lerp(0.54, 0.42, grip) + grainRoughDelta;
+                const headRough = 0.39 + grainRoughDelta * 0.5;
+                outRough = THREE.MathUtils.clamp(THREE.MathUtils.lerp(shaftRough, headRough, head), 0.32, 0.66);
+                outAO = THREE.MathUtils.clamp(rawAO * (1 - collar * 0.18), 0.15, 1);
+                outCoat = THREE.MathUtils.clamp(0.14 + head * 0.46 + grip * 0.22, 0, 1);
+            }
+            if (r + g + b >= 0.04) {
+                const dCR = (r - luma) - meanCR;
+                const dCG = (g - luma) - meanCG;
+                const dCB = (b - luma) - meanCB;
+                const edge = THREE.MathUtils.clamp((luma - 0.04) / 0.18, 0, 1);
+                const outR = THREE.MathUtils.lerp(r * 0.65, THREE.MathUtils.clamp(tR + dCR * retain, 0, 0.94), edge);
+                const outG = THREE.MathUtils.lerp(g * 0.52, THREE.MathUtils.clamp(tG + dCG * retain, 0, 0.84), edge);
+                const outB = THREE.MathUtils.lerp(b * 0.40, THREE.MathUtils.clamp(tB + dCB * retain, 0, 0.70), edge);
+                data[i] = Math.round(outR * 255);
+                data[i + 1] = Math.round(outG * 255);
+                data[i + 2] = Math.round(outB * 255);
+            }
+            ormData[i] = Math.round(outAO * 255);
+            ormData[i + 1] = Math.round(outRough * 255);
+            ormData[i + 2] = 0;
+            ormData[i + 3] = 255;
+            const coatByte = Math.round(outCoat * 255);
+            coatData[i] = coatByte;
+            coatData[i + 1] = coatByte;
+            coatData[i + 2] = coatByte;
+            coatData[i + 3] = 255;
         }
-        else {
-            tR = bR + (eR - bR) * grain;
-            tG = bG + (eG - bG) * grain;
-            tB = bB + (eB - bB) * grain;
-        }
-        const dCR = (r - luma) - meanCR;
-        const dCG = (g - luma) - meanCG;
-        const dCB = (b - luma) - meanCB;
-        const edge = THREE.MathUtils.clamp((luma - 0.05) / 0.2, 0, 1);
-        const outR = THREE.MathUtils.lerp(r, THREE.MathUtils.clamp(tR + dCR * retain, 0, 0.95), edge);
-        const outG = THREE.MathUtils.lerp(g, THREE.MathUtils.clamp(tG + dCG * retain, 0, 0.88), edge);
-        const outB = THREE.MathUtils.lerp(b, THREE.MathUtils.clamp(tB + dCB * retain, 0, 0.76), edge);
-        data[i] = Math.round(outR * 255);
-        data[i + 1] = Math.round(outG * 255);
-        data[i + 2] = Math.round(outB * 255);
     }
-    ctx.putImageData(frame, 0, 0);
-    const calibrated = new THREE.CanvasTexture(canvas);
-    calibrated.colorSpace = source.colorSpace;
-    calibrated.flipY = source.flipY;
-    calibrated.wrapS = source.wrapS;
-    calibrated.wrapT = source.wrapT;
-    calibrated.minFilter = source.minFilter;
-    calibrated.magFilter = source.magFilter;
-    calibrated.generateMipmaps = source.generateMipmaps;
-    calibrated.anisotropy = Math.min(maxAnisotropy, 4);
-    calibrated.needsUpdate = true;
-    return calibrated;
+    colorCtx.putImageData(frame, 0, 0);
+    ormCtx.putImageData(ormFrame, 0, 0);
+    coatCtx.putImageData(coatFrame, 0, 0);
+    const configure = (canvas: HTMLCanvasElement, colorSpace: THREE.Texture["colorSpace"]) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = colorSpace;
+        tex.flipY = source.flipY;
+        tex.wrapS = source.wrapS;
+        tex.wrapT = source.wrapT;
+        tex.minFilter = source.minFilter;
+        tex.magFilter = source.magFilter;
+        tex.generateMipmaps = source.generateMipmaps;
+        tex.anisotropy = Math.min(maxAnisotropy, 4);
+        tex.needsUpdate = true;
+        return tex;
+    };
+    return {
+        colorMap: configure(colorCanvas, source.colorSpace),
+        ormMap: configure(ormCanvas, THREE.NoColorSpace),
+        clearcoatMap: configure(coatCanvas, THREE.NoColorSpace),
+    };
 }
 export const woodfishEngine: SceneEngine<WoodfishContext, WoodfishController> = {
     create: (host, context, options) => createWoodfishScene(host, { ...context, ...options }),
@@ -143,16 +457,17 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     };
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-2.2, 2.2, 1.6, -1.6, 0.1, 40);
-    const target = new THREE.Vector3(0.08, 0.02, 0);
-    camera.position.set(0.9, 2.3, 6.5);
+    const camera = new THREE.OrthographicCamera(-1.94, 1.94, 1.38, -1.38, 0.1, 40);
+    const target = new THREE.Vector3(0.04, -0.04, 0);
+    camera.position.set(0.85, 2.15, 6.5);
     camera.lookAt(target);
     let selectedStyle: RenderStyleId = "toon-soft";
-    // Anime cel rig: dominant upper-left lamp sets one clean light/shade split;
-    // a lighter warm bounce keeps shade bands soft without flattening the cavity.
-    scene.add(new THREE.HemisphereLight(0xfff0dc, 0x8c5f47, 1.55));
-    const key = new THREE.DirectionalLight(0xffe2b6, 3.2);
-    key.position.set(-3.5, 6, 4);
+    // Golden-hour veranda rig: strictly 1 shadow-casting key light (mobile GPU budget);
+    // sculptural warm-amber back-rim (index 1 for cozy-environment) and soft cool shadow fill
+    // never allocate shadow maps.
+    scene.add(new THREE.HemisphereLight(0xfff1dc, 0x76503a, 1.38));
+    const key = new THREE.DirectionalLight(0xffe6bf, 3.2);
+    key.position.set(-5.2, 5.2, 3.8);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     Object.assign(key.shadow.camera, {
@@ -167,31 +482,16 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     key.shadow.normalBias = 0.008;
     key.shadow.radius = 2.2;
     scene.add(key);
-    // Faintly lilac fill: the cool shade tint of painted anime backgrounds.
-    const fill = new THREE.DirectionalLight(0xf0e6ff, 0.65);
-    fill.position.set(4, 2, 1);
-    scene.add(fill);
-    // A peach backlight draws a bright rim along the silhouette.
-    const rim = new THREE.DirectionalLight(0xffd0a0, 0.9);
-    rim.position.set(2, 3, -4);
+    // Sculptural warm-amber backlight harmonizing with Stage 1 veranda rim light (no shadow map).
+    const rim = new THREE.DirectionalLight(0xffd79e, 1.15);
+    rim.position.set(3.8, 3.6, -4.0);
+    rim.castShadow = false;
     scene.add(rim);
-    // Fill light must also be occluded by the carved shell; otherwise the
-    // chamber looks like a painted shallow dent. Smaller maps suffice here.
-    for (const light of [fill, rim]) {
-        light.castShadow = true;
-        light.shadow.mapSize.set(512, 512);
-        Object.assign(light.shadow.camera, {
-            left: -2,
-            right: 2,
-            top: 2,
-            bottom: -2,
-            near: 0.5,
-            far: 14,
-        });
-        light.shadow.bias = -0.0002;
-        light.shadow.normalBias = 0.01;
-        light.shadow.radius = 1.6;
-    }
+    // Soft cool-sky fill for standalone/object view only; never casts a shadow map.
+    const fill = new THREE.DirectionalLight(0xdce8f8, 0.52);
+    fill.position.set(4.0, 2.0, 1.5);
+    fill.castShadow = false;
+    scene.add(fill);
     const model = new THREE.Group();
     scene.add(model);
     const bodyGroup = new THREE.Group();
@@ -269,9 +569,10 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     contact.rotation.x = -Math.PI / 2;
     contact.position.set(-0.12, -0.944, 0);
     contact.castShadow = false;
-    // Sculpted quilted fabric ring cushion + low chamfered wooden coaster rim (product display staging,
-    // not a liturgical rule) resting flush on the veranda deck (-0.945) and cradling the woodfish belly (-0.91)
-    // without altering WoodfishBody world coordinates, strike raycasts, or swingPose.
+    // Sculpted crimson/persimmon-brocade quilted ring cushion + twin antique-gold piping cords +
+    // finely beveled dark rosewood-toned tray rim (product display staging, not a liturgical rule)
+    // resting flush on the veranda deck (-0.945) and cradling the woodfish belly (-0.91) without
+    // altering WoodfishBody world coordinates, strike raycasts, or swingPose.
     const baseCushion = new THREE.Group();
     baseCushion.name = "woodfish-base-cushion";
     baseCushion.position.set(-0.12, -0.945, 0);
@@ -279,38 +580,44 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     const cushionScaleZ = 0.78;
     const coasterProfile = [
         new THREE.Vector2(0, 0),
-        new THREE.Vector2(1.205, 0),
-        new THREE.Vector2(1.232, 0.012),
-        new THREE.Vector2(1.240, 0.030),
-        new THREE.Vector2(1.230, 0.049),
-        new THREE.Vector2(1.208, 0.058),
-        new THREE.Vector2(1.148, 0.058),
-        new THREE.Vector2(1.124, 0.044),
-        new THREE.Vector2(1.105, 0.020),
-        new THREE.Vector2(0, 0.020),
+        new THREE.Vector2(1.225, 0),
+        new THREE.Vector2(1.242, 0.009),
+        new THREE.Vector2(1.278, 0.016),
+        new THREE.Vector2(1.298, 0.032),
+        new THREE.Vector2(1.296, 0.048),
+        new THREE.Vector2(1.278, 0.060),
+        new THREE.Vector2(1.248, 0.066),
+        new THREE.Vector2(1.202, 0.065),
+        new THREE.Vector2(1.178, 0.048),
+        new THREE.Vector2(1.150, 0.022),
+        new THREE.Vector2(0, 0.022),
     ];
-    const coasterMaterial = new THREE.MeshStandardMaterial({
-        color: 0x8b603e,
-        roughness: 0.78,
+    const coasterMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0x4d261c,
+        roughness: 0.46,
         metalness: 0,
+        clearcoat: 0.28,
+        clearcoatRoughness: 0.30,
+        envMapIntensity: 0.85,
     });
-    applyCraftSurface(coasterMaterial, { kind: "wood", axis: "x", scale: 0.65, strength: 0.36 });
+    applyCraftSurface(coasterMaterial, { kind: "wood", axis: "x", scale: 0.85, strength: 0.40 });
     materials.push(coasterMaterial);
-    const coasterRim = mesh(new THREE.LatheGeometry(coasterProfile, 64), coasterMaterial, baseCushion);
+    const coasterRim = mesh(new THREE.LatheGeometry(coasterProfile, 72), coasterMaterial, baseCushion);
     coasterRim.name = "woodfish-coaster-rim";
     coasterRim.scale.set(1, 1, cushionScaleZ);
     const cushionProfile: readonly [number, number][] = [
-        [0, 0.020],
-        [1.105, 0.020],
-        [1.138, 0.042],
-        [1.155, 0.068],
-        [1.148, 0.102],
-        [1.115, 0.132],
-        [1.055, 0.144],
-        [0.975, 0.132],
+        [0, 0.022],
+        [1.148, 0.022],
+        [1.186, 0.046],
+        [1.214, 0.078],
+        [1.212, 0.116],
+        [1.176, 0.152],
+        [1.112, 0.166],
+        [1.042, 0.152],
+        [0.965, 0.130],
         [0.875, 0.118],
-        [0.775, 0.114],
-        [0.680, 0.102],
+        [0.775, 0.112],
+        [0.680, 0.100],
         [0.595, 0.082],
         [0.515, 0.060],
         [0.440, 0.044],
@@ -319,7 +626,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     ];
     const cushionGeo = new THREE.LatheGeometry(
         cushionProfile.map(([r, y]) => new THREE.Vector2(r, y)),
-        72,
+        96,
     );
     const cPos = cushionGeo.getAttribute("position") as THREE.BufferAttribute;
     const cColors = new Float32Array(cPos.count * 3);
@@ -330,56 +637,77 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         const z = cPos.getZ(i);
         const r = Math.hypot(x, z);
         const theta = Math.atan2(z, x);
-        // Sculpt soft 12-lobe quilted bolster pillows around the outer ring while keeping the belly seat flat at y=0.035.
-        const bolsterMask = THREE.MathUtils.smoothstep(r, 0.56, 0.88)
-            * (1 - THREE.MathUtils.smoothstep(r, 1.11, 1.16))
-            * THREE.MathUtils.smoothstep(y, 0.050, 0.095);
+        // Sculpt plumper 12-lobe pleated brocade bolster pillows around the outer collar
+        // while keeping the inner belly seat strictly flush at y=0.035 and clear of the lower hull.
+        const bolsterMask = THREE.MathUtils.smoothstep(r, 0.62, 0.96)
+            * (1 - THREE.MathUtils.smoothstep(r, 1.18, 1.23))
+            * THREE.MathUtils.smoothstep(y, 0.052, 0.105);
+        const outerPuffMask = THREE.MathUtils.smoothstep(r, 0.94, 1.10) * bolsterMask;
         const wave = Math.cos(quiltLobes * theta);
         const pillow = 0.5 + 0.5 * wave;
-        const puffY = bolsterMask * (0.011 * (pillow - 0.30));
-        const puffR = 1 + bolsterMask * 0.020 * (pillow - 0.30);
+        // Soft pinched pleat ridge with rounded crown.
+        const roundedPillow = Math.pow(pillow, 0.72);
+        const puffY = (bolsterMask * 0.010 + outerPuffMask * 0.008) * (roundedPillow - 0.28);
+        const puffR = 1 + bolsterMask * 0.026 * (roundedPillow - 0.28);
         cPos.setXYZ(i, x * puffR, y + puffY, z * puffR);
-        // Subtle warm seam shading in the quilted radial valleys and soft shadow inside the belly cradle.
-        const crease = Math.pow(1 - pillow, 1.6);
-        const creaseShade = 1 - bolsterMask * 0.15 * crease;
-        const wellShade = 1 - (1 - THREE.MathUtils.smoothstep(r, 0.38, 0.68)) * 0.10;
-        const s = creaseShade * wellShade;
-        cColors[i * 3] = s;
-        cColors[i * 3 + 1] = s * 0.985;
-        cColors[i * 3 + 2] = s * 0.97;
+        // Deep garnet radial pleat crevices, subtle woven brocade gold-persimmon sheen on crests,
+        // and warm grounded shadow inside the belly cradle.
+        const crease = Math.pow(1 - pillow, 1.85);
+        const creaseShade = 1 - bolsterMask * 0.26 * crease;
+        const crestLift = 1 + bolsterMask * 0.08 * roundedPillow;
+        const brocadePattern = 0.5 + 0.5 * Math.cos(quiltLobes * 2 * theta + r * 26.0) * Math.cos(r * 19.0);
+        const brocadeGold = bolsterMask * (1 - crease * 0.7) * brocadePattern * 0.11;
+        const wellShade = 1 - (1 - THREE.MathUtils.smoothstep(r, 0.38, 0.72)) * 0.16;
+        const s = creaseShade * crestLift * wellShade;
+        cColors[i * 3] = Math.min(1, s * (1 + brocadeGold * 1.15));
+        cColors[i * 3 + 1] = Math.min(1, s * (0.94 + brocadeGold * 1.45));
+        cColors[i * 3 + 2] = Math.min(1, s * (0.90 + brocadeGold * 0.55));
     }
     cushionGeo.setAttribute("color", new THREE.BufferAttribute(cColors, 3));
     cushionGeo.computeVertexNormals();
-    const cushionMaterial = new THREE.MeshStandardMaterial({
-        color: 0xb26049,
-        roughness: 0.92,
+    const cushionMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xa6342c,
+        roughness: 0.72,
         metalness: 0,
+        sheen: 0.68,
+        sheenRoughness: 0.52,
+        sheenColor: new THREE.Color(0xf2ba80),
+        envMapIntensity: 0.52,
         vertexColors: true,
     });
-    applyCraftSurface(cushionMaterial, { kind: "fabric", scale: 1.45, strength: 0.34 });
+    applyCraftSurface(cushionMaterial, { kind: "fabric", scale: 1.65, strength: 0.36 });
     materials.push(cushionMaterial);
     const cushionBody = mesh(cushionGeo, cushionMaterial, baseCushion);
     cushionBody.name = "woodfish-base-cushion-body";
     cushionBody.scale.set(1, 1, cushionScaleZ);
-    cushionBody.userData.toonSurface = { shading: "smooth", roughness: 0.92 };
+    cushionBody.userData.toonSurface = { shading: "smooth", roughness: 0.72 };
     const pipingMaterial = new THREE.MeshStandardMaterial({
-        color: 0xd6b37e,
-        roughness: 0.84,
-        metalness: 0,
+        color: 0xd9af5c,
+        roughness: 0.36,
+        metalness: 0.58,
+        envMapIntensity: 1.05,
     });
-    applyCraftSurface(pipingMaterial, { kind: "cord", scale: 1.8, strength: 0.26 });
+    applyCraftSurface(pipingMaterial, { kind: "cord", scale: 2.2, strength: 0.30 });
     materials.push(pipingMaterial);
-    const cushionPiping = mesh(new THREE.TorusGeometry(1.148, 0.013, 10, 72), pipingMaterial, baseCushion);
+    // Double antique-gold piping cords framing the quilted brocade bolster waist.
+    const cushionPiping = mesh(new THREE.TorusGeometry(1.214, 0.0125, 10, 80), pipingMaterial, baseCushion);
     cushionPiping.name = "woodfish-base-cushion-piping";
     cushionPiping.rotation.x = Math.PI / 2;
-    cushionPiping.position.y = 0.072;
+    cushionPiping.position.y = 0.094;
     cushionPiping.scale.set(1, cushionScaleZ, 1);
     cushionPiping.castShadow = false;
     cushionPiping.userData.toonSurface = { outline: false, shading: "smooth" };
-    const innerPiping = mesh(new THREE.TorusGeometry(0.555, 0.0075, 8, 48), pipingMaterial, baseCushion);
+    const cushionLowerPiping = mesh(new THREE.TorusGeometry(1.206, 0.0115, 10, 80), pipingMaterial, baseCushion);
+    cushionLowerPiping.name = "woodfish-base-cushion-lower-piping";
+    cushionLowerPiping.rotation.x = Math.PI / 2;
+    cushionLowerPiping.position.y = 0.072;
+    cushionLowerPiping.scale.set(1, cushionScaleZ, 1);
+    cushionLowerPiping.castShadow = false;
+    cushionLowerPiping.userData.toonSurface = { outline: false, shading: "smooth" };
+    const innerPiping = mesh(new THREE.TorusGeometry(0.562, 0.0085, 8, 56), pipingMaterial, baseCushion);
     innerPiping.name = "woodfish-base-cushion-inner-piping";
     innerPiping.rotation.x = Math.PI / 2;
-    innerPiping.position.y = 0.071;
+    innerPiping.position.y = 0.074;
     innerPiping.scale.set(1, cushionScaleZ, 1);
     innerPiping.castShadow = false;
     innerPiping.userData.toonSurface = { outline: false, shading: "smooth" };
@@ -389,9 +717,9 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         id: sceneId, label: tr("\u6728\u9C7C"), invalidate: () => requestRender(true),
     });
     type WoodSurfaceBinding = {
-        material: THREE.MeshStandardMaterial;
-        rawMap: THREE.Texture;
-        calibratedMap: THREE.Texture | null;
+        mesh: THREE.Mesh;
+        rawMaterial: THREE.Material | THREE.Material[];
+        craftedMaterial: THREE.Material | THREE.Material[];
     };
     let surfaceBindings: WoodSurfaceBinding[] = [];
     let activeBodyMesh: THREE.Mesh | null = null;
@@ -407,22 +735,21 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             return;
         const useRaw = style === "original";
         const simplifyCel = style === "toon-ink" || style === "toon-outline";
-        let mapChanged = false;
+        let materialChanged = false;
         for (const binding of surfaceBindings) {
-            const nextMap = useRaw ? binding.rawMap : (binding.calibratedMap ?? binding.rawMap);
-            if (binding.material.map !== nextMap) {
-                binding.material.map = nextMap;
-                binding.material.needsUpdate = true;
-                mapChanged = true;
+            const nextMaterial = useRaw || simplifyCel ? binding.rawMaterial : binding.craftedMaterial;
+            if (binding.mesh.material !== nextMaterial) {
+                binding.mesh.material = nextMaterial;
+                materialChanged = true;
             }
         }
         activeBodyMesh.userData.toonSurface = simplifyCel
-            ? { color: 0xe2aa6c, simplifyMap: true, aoIntensity: 0.72 }
-            : { simplifyMap: false, aoIntensity: 0.72 };
+            ? { color: 0xc98240, simplifyMap: true, aoIntensity: 0.88 }
+            : { simplifyMap: false, aoIntensity: 0.95 };
         activeMalletMesh.userData.toonSurface = simplifyCel
-            ? { color: 0xdfae73, simplifyMap: true, aoIntensity: 0.4 }
-            : { simplifyMap: false, aoIntensity: 0.4 };
-        if (mapChanged)
+            ? { color: 0xbf7e44, simplifyMap: true, aoIntensity: 0.52 }
+            : { simplifyMap: false, aoIntensity: 0.55 };
+        if (materialChanged)
             requestRender(true);
     }
     const unsubscribeStyles = debugStyles.subscribe(() => {
@@ -439,6 +766,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         const asset = await parseWoodfishModel(bytes, pack.bindings);
         const previousStyle = selectedStyle;
         const createdMaps: THREE.Texture[] = [];
+        const createdMaterials: THREE.Material[] = [];
         try {
             const decoded = soundBytes
                 ? await options.decodeSound(soundBytes)
@@ -448,28 +776,53 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             parameters = pack.parameters;
             renderer.toneMappingExposure = parameters.exposure;
             key.intensity = parameters.keyIntensity;
-            fill.intensity = parameters.fillIntensity;
-            rim.intensity = parameters.rimIntensity;
+            rim.intensity = Math.max(parameters.rimIntensity, 1.15);
+            fill.intensity = parameters.fillIntensity * 0.8;
+            fill.castShadow = false;
+            rim.castShadow = false;
             const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
             const bindings: WoodSurfaceBinding[] = [];
-            for (const [part, palette] of [
-                [asset.body, BODY_WOOD_CALIBRATION],
-                [asset.mallet, MALLET_WOOD_CALIBRATION],
+            for (const [partMesh, partKind, palette] of [
+                [asset.body, "body", BODY_WOOD_CALIBRATION],
+                [asset.mallet, "mallet", MALLET_WOOD_CALIBRATION],
             ] as const) {
-                for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
-                    if (material instanceof THREE.MeshStandardMaterial && material.map) {
-                        const calibratedMap = calibrateBakedWoodMap(material.map, palette, maxAnisotropy);
-                        if (calibratedMap)
-                            createdMaps.push(calibratedMap);
-                        bindings.push({ material, rawMap: material.map, calibratedMap });
-                    }
-                }
+                const rawMat = partMesh.material;
+                const buildCrafted = (mat: THREE.Material): THREE.Material => {
+                    if (!(mat instanceof THREE.MeshStandardMaterial) || !mat.map)
+                        return mat;
+                    const calibrated = calibrateWoodfishMaps(mat, partMesh.geometry, partKind, palette, maxAnisotropy);
+                    if (!calibrated)
+                        return mat;
+                    createdMaps.push(calibrated.colorMap, calibrated.ormMap, calibrated.clearcoatMap);
+                    const crafted = new THREE.MeshPhysicalMaterial({
+                        name: `${mat.name || partKind} / aged-patina`,
+                        color: 0xffffff,
+                        map: calibrated.colorMap,
+                        normalMap: mat.normalMap,
+                        normalScale: mat.normalScale.clone(),
+                        roughnessMap: calibrated.ormMap,
+                        aoMap: calibrated.ormMap,
+                        aoMapIntensity: partKind === "body" ? 0.95 : 0.55,
+                        roughness: 1.0,
+                        metalness: 0.0,
+                        clearcoat: partKind === "body" ? 0.50 : 0.30,
+                        clearcoatRoughness: partKind === "body" ? 0.22 : 0.28,
+                        clearcoatMap: calibrated.clearcoatMap,
+                        specularIntensity: partKind === "body" ? 0.92 : 0.78,
+                        specularColor: new THREE.Color(partKind === "body" ? 0xffe0b2 : 0xffe5c0),
+                        envMapIntensity: partKind === "body" ? 0.96 : 0.82,
+                    });
+                    createdMaterials.push(crafted);
+                    return crafted;
+                };
+                const craftedMat = Array.isArray(rawMat) ? rawMat.map(buildCrafted) : buildCrafted(rawMat);
+                bindings.push({ mesh: partMesh, rawMaterial: rawMat, craftedMaterial: craftedMat });
             }
             surfaceBindings = bindings;
             activeBodyMesh = asset.body;
             activeMalletMesh = asset.mallet;
             bodyGroup.add(asset.body);
-            // Keep calibrated GLB carved grain in toon-soft; cel/ink modes still simplify cleanly.
+            // Keep calibrated GLB carved grain & crown patina in toon-soft; cel/ink modes still simplify cleanly.
             syncWoodfishSurfaceStyle("toon-soft");
             bodyGroup.position.y = -0.91;
             asset.body.position.y = 0.91;
@@ -489,12 +842,16 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             if (shaderFailed)
                 throw Error("Scene shader failed");
             textures.push(...createdMaps);
+            materials.push(...createdMaterials);
             return { asset, decoded };
         }
         catch (error) {
+            for (const binding of surfaceBindings)
+                binding.mesh.material = binding.rawMaterial;
             surfaceBindings = [];
             activeBodyMesh = null;
             activeMalletMesh = null;
+            createdMaterials.forEach((m) => m.dispose());
             createdMaps.forEach((t) => t.dispose());
             bodyGroup.remove(asset.body);
             mallet.remove(asset.mallet);
@@ -532,9 +889,9 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.setSize(width, height, false);
         styleRenderer.resize(width, height);
-        // Preserve room for the body and mallet when the fullscreen stage is tall.
-        // A fixed vertical span crops both sides on narrow phone/preview canvases.
-        const halfHeight = Math.max(1.57, (2.2 * height) / width), halfWidth = (halfHeight * width) / height;
+        // Preserve room for the body, brocade cushion and mallet swing when the stage is narrow
+        // (320px/346px mobile viewports) while framing ~12% closer than the legacy wide margin.
+        const halfHeight = Math.max(1.38, (1.94 * height) / width), halfWidth = (halfHeight * width) / height;
         camera.left = -halfWidth;
         camera.right = halfWidth;
         camera.top = halfHeight;
@@ -803,9 +1160,9 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
                         : next === "right"
                             ? Math.PI / 2
                             : next === "front"
-                                ? 0.14
+                                ? 0.13
                                 : 0;
-            camera.position.set(Math.sin(angle) * 6.5, next === "top" ? 6.5 : next === "bottom" ? -6.5 : 2.3, next === "top" || next === "bottom" ? 0.01 : Math.cos(angle) * 6.5);
+            camera.position.set(Math.sin(angle) * 6.5, next === "top" ? 6.5 : next === "bottom" ? -6.5 : 2.15, next === "top" || next === "bottom" ? 0.01 : Math.cos(angle) * 6.5);
             camera.lookAt(target);
             mallet.visible = view === "front";
             floor.visible = contact.visible = baseCushion.visible = view !== "bottom";

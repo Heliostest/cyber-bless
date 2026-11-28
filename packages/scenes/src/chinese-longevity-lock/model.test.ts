@@ -121,10 +121,35 @@ describe('silver lock necklace and supported gift presentation',()=>{
   const lines=[...before.keys()].filter(mesh=>mesh.userData.longevityOutline);expect(lines.map(l=>l.name)).toEqual(expect.arrayContaining(['longevity-silver-lock-line','longevity-cotton-neck-cord-line','longevity-carrier-board-line','longevity-case-walls-line']))
   for(const line of lines){expect(line.castShadow).toBe(false);expect((line.material as THREE.Material).side).toBe(THREE.BackSide);const hits:THREE.Intersection[]=[];line.raycast(new THREE.Raycaster(new THREE.Vector3(0,5,0),new THREE.Vector3(0,-1,0)),hits);expect(hits).toEqual([]);expect((line.parent as THREE.Mesh).isMesh,line.name).toBe(true)
    const own=(line.parent as THREE.Mesh).geometry;own.computeBoundingBox();line.geometry.computeBoundingBox();expect(line.geometry.boundingBox!.min.distanceTo(own.boundingBox!.min)+line.geometry.boundingBox!.max.distanceTo(own.boundingBox!.max),line.name).toBeLessThan(1e-5)}
-  // Value hierarchy: the silver is the lightest layer; velvet and dark wood sit far below it.
+  // Value hierarchy: luminous pearl-silver is the lightest layer; crimson velvet and vermilion lacquer sit far below it.
   const C=LOCK_COLORS;for(const dark of[C.velvet.lit,C.wood.lit,C.stand.lit,C.cord.base])expect(luminance(C.silver.shade)).toBeGreaterThan(luminance(dark))
-  for(const dark of[C.velvet.lit,C.wood.lit])expect(luminance(dark)).toBeLessThan(.08)
+  expect(luminance(C.velvet.lit)).toBeLessThan(.08);expect(luminance(C.wood.lit)).toBeLessThan(.11)
   expect(luminance(C.silver.base)).toBeGreaterThan(luminance(C.cord.lit))})
+ it('builds watertight rabbeted case walls, silver dewdrop beads and silk whipping collars inside the velvet footprint',()=>{
+  const m=createLongevityLockModel(),L=LOCK_LAYOUT,half=[(L.board.width-.06)/2-.024,(L.board.depth-.06)/2-.024]
+  // Stepped rabbeted case walls form a closed 2-manifold solid.
+  const wp=m.walls.geometry.getAttribute('position'),edges=new Map<string,number>()
+  const vKey=(i:number)=>`${Math.round(wp.getX(i)*1e5)},${Math.round(wp.getY(i)*1e5)},${Math.round(wp.getZ(i)*1e5)}`
+  for(let i=0;i<wp.count;i+=3){
+   const ks=[vKey(i),vKey(i+1),vKey(i+2)]
+   for(let e=0;e<3;e++){const a=ks[e]!,b=ks[(e+1)%3]!,ek=a<b?`${a}|${b}`:`${b}|${a}`;edges.set(ek,(edges.get(ek)??0)+1)}
+  }
+  expect(edges.size).toBeGreaterThan(500)
+  for(const[ek,cnt]of edges)expect(cnt,`case-walls manifold edge ${ek}`).toBe(2)
+  // Dewdrop beads beneath each five-petal drop rest flush on the velvet board and stay inside its flat top.
+  const top=box(m.velvet).max.y
+  for(const i of[0,1,2]){
+   const bead=m.motion.getObjectByName(`longevity-drop-bead-${i}`) as THREE.Mesh
+   expect(bead?.isMesh).toBe(true)
+   expect(Math.min(...points(bead).map(p=>p.y))).toBeCloseTo(top,5)
+   for(const p of points(bead)){const q=m.actor.worldToLocal(p.clone());expect(Math.abs(q.x)).toBeLessThanOrEqual(half[0]);expect(Math.abs(q.z)).toBeLessThanOrEqual(half[1])}
+  }
+  for(const i of[0,1]){
+   const whip=m.motion.getObjectByName(`longevity-cord-whipping-${i}`) as THREE.Mesh
+   expect(whip?.isMesh).toBe(true)
+   expect(Math.min(...points(whip).map(p=>p.y))).toBeGreaterThanOrEqual(top-1e-4)
+  }
+ })
  it('simulates only the closed cotton neck cord with Rapier, keeps bail threading and outline match, and sleeps calmly',async()=>{
   const m=createLongevityLockModel(),L=LOCK_LAYOUT,cordPos=m.cord.geometry.getAttribute('position'),cordBuf=cordPos.array
   const lockBefore=Array.from(m.lock.geometry.getAttribute('position').array)

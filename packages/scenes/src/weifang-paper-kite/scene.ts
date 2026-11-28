@@ -32,8 +32,39 @@ const PREPARED_ROT = new THREE.Euler(.05, -.04, -.04)
 const KNOT: XYZ = [0, -.16, .36]
 const REST_TILT_X = -.20
 const FLIGHT_TILT_X = -.04
+const KITE_LEGACY_FOV = 42
+const KITE_TELEPHOTO_FOV = 28
+const KITE_TELEPHOTO_SCALE =
+  Math.tan(THREE.MathUtils.degToRad(KITE_LEGACY_FOV / 2))
+  / Math.tan(THREE.MathUtils.degToRad(KITE_TELEPHOTO_FOV / 2))
+const KITE_LOOK_AT = new THREE.Vector3(-0.04, 1.40, 0.05)
 const ease = (t: number) => t * t * (3 - 2 * t)
 const vectors = (points: XYZ[]) => points.map(p => new THREE.Vector3(...p))
+
+/** Lifts bamboo pole vertex colors out of olive node crevices into pale creamy biscuit-bamboo accents. */
+function liftBambooPoleVertexColors(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const attr = geometry.getAttribute('color') as THREE.BufferAttribute | undefined
+  if (!attr) return geometry
+  const creaseFloor = new THREE.Color(0xf0e1be)
+  const bloomLift = new THREE.Color(0xfcf6e6)
+  const c = new THREE.Color()
+  for (let i = 0; i < attr.count; i++) {
+    c.setRGB(attr.getX(i), attr.getY(i), attr.getZ(i))
+    const luma = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+    const trough = 1 - THREE.MathUtils.smoothstep(luma, 0.55, 0.94)
+    c.lerp(creaseFloor, trough * 0.65)
+    const crest = THREE.MathUtils.smoothstep(luma, 0.90, 1.0)
+    c.lerp(bloomLift, crest * 0.35)
+    attr.setXYZ(
+      i,
+      THREE.MathUtils.clamp(c.r, 0, 1),
+      THREE.MathUtils.clamp(c.g, 0, 1),
+      THREE.MathUtils.clamp(c.b, 0, 1),
+    )
+  }
+  attr.needsUpdate = true
+  return geometry
+}
 
 /** Carved lathe-turned wooden kite reel flange with stepped outer rim molding and inner hub boss. */
 function createTurnedFlangeGeometry(): THREE.LatheGeometry {
@@ -104,10 +135,10 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const { scene, renderer } = createWarmStage(canvas)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
-  const camera = new THREE.PerspectiveCamera(42, 1, .1, 40)
+  const camera = new THREE.PerspectiveCamera(KITE_TELEPHOTO_FOV, 1, .1, 60)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'weifang-paper-kite', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf3f4dc, ground: 0x819a5e, key: 0xffedc4, rim: 0xffdfae, keyPosition: [-3, 6, 5], keyIntensity: 2.2, rimIntensity: .62 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f8ee, ground: 0xc5dca8, key: 0xfff3da, rim: 0xffeef4, keyPosition: [-3, 6, 5], keyIntensity: 2.2, rimIntensity: .42 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 5, bottom: -2, near: .1, far: 15 })
 
@@ -116,44 +147,48 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const subject = new THREE.Group(); subject.name = 'kite-subject'; world.add(subject)
   const kite = new THREE.Group(); kite.name = 'kite-airframe'; subject.add(kite)
 
-  // Craft-surface materials for flexed bamboo frame, silk lashings, hemp cord, and carved turned wood.
+  // Craft-surface materials lifted into creamy cel pastels while preserving authentic wood/bamboo/silk identities.
   const bamboo = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xe2b664, roughness: .56, clearcoat: .26, clearcoatRoughness: .34, specularIntensity: .50 }),
-    { kind: 'bamboo', strength: .46, scale: 1.4, axis: 'x' },
+    new THREE.MeshPhysicalMaterial({ color: 0xead39c, roughness: .62, clearcoat: .08, clearcoatRoughness: .54, specularIntensity: .26 }),
+    { kind: 'bamboo', strength: .32, scale: 1.4, axis: 'x' },
   )
   const bambooEdge = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xa1723e, roughness: .64, clearcoat: .20, clearcoatRoughness: .38, specularIntensity: .42 }),
-    { kind: 'bamboo', strength: .42, scale: 1.5, axis: 'x' },
+    new THREE.MeshPhysicalMaterial({ color: 0xcfa96e, roughness: .66, clearcoat: .06, clearcoatRoughness: .56, specularIntensity: .24 }),
+    { kind: 'bamboo', strength: .30, scale: 1.5, axis: 'x' },
   )
   const backBamboo = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xc89a52, roughness: .62, clearcoat: .20, clearcoatRoughness: .38, specularIntensity: .42 }),
-    { kind: 'bamboo', strength: .40, scale: 1.5, axis: 'y' },
+    new THREE.MeshPhysicalMaterial({ color: 0xdfbe84, roughness: .64, clearcoat: .06, clearcoatRoughness: .56, specularIntensity: .24 }),
+    { kind: 'bamboo', strength: .30, scale: 1.5, axis: 'y' },
   )
   const standBambooMat = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xc99f5a, roughness: .54, clearcoat: .28, clearcoatRoughness: .34, specularIntensity: .48, vertexColors: true }),
-    { kind: 'bamboo', strength: .48, scale: .95, axis: 'y' },
+    new THREE.MeshPhysicalMaterial({ color: 0xe6cb94, roughness: .62, clearcoat: .08, clearcoatRoughness: .54, specularIntensity: .26, vertexColors: true }),
+    { kind: 'bamboo', strength: .34, scale: .95, axis: 'y' },
   )
   const cord = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xebddb9, roughness: .90 }),
-    { kind: 'cord', scale: 1.8, strength: .34 },
+    new THREE.MeshStandardMaterial({ color: 0xf2e6cf, roughness: .88 }),
+    { kind: 'cord', scale: 1.8, strength: .28 },
+  )
+  const spoolCord = applyCraftSurface(
+    new THREE.MeshStandardMaterial({ color: 0xead9bc, roughness: .88 }),
+    { kind: 'cord', scale: 1.8, strength: .28 },
   )
   const red = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xc93b2e, roughness: .58 }),
-    { kind: 'cord', scale: 2.4, strength: .32 },
+    new THREE.MeshStandardMaterial({ color: 0xe04f44, roughness: .60 }),
+    { kind: 'cord', scale: 2.4, strength: .26 },
   )
   const wood = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xa96f3d, roughness: .60 }),
-    { kind: 'wood', axis: 'x', scale: 1.1, strength: .44 },
+    new THREE.MeshPhysicalMaterial({ color: 0xdcb17a, roughness: .62, clearcoat: .08, clearcoatRoughness: .54, specularIntensity: .28 }),
+    { kind: 'wood', axis: 'x', scale: 1.1, strength: .30 },
   )
   const woodEnd = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xdfb36d, roughness: .54 }),
-    { kind: 'wood', axis: 'y', scale: 1.2, strength: .40 },
+    new THREE.MeshPhysicalMaterial({ color: 0xe8c78f, roughness: .62, clearcoat: .08, clearcoatRoughness: .54, specularIntensity: .28 }),
+    { kind: 'wood', axis: 'y', scale: 1.2, strength: .28 },
   )
   const standWood = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x7d5434, roughness: .66 }),
-    { kind: 'wood', axis: 'z', scale: .90, strength: .44 },
+    new THREE.MeshStandardMaterial({ color: 0xd8b07e, roughness: .68 }),
+    { kind: 'wood', axis: 'z', scale: .90, strength: .30 },
   )
-  const brassCap = new THREE.MeshStandardMaterial({ color: 0xc89b4d, metalness: .70, roughness: .32 })
+  const brassCap = new THREE.MeshStandardMaterial({ color: 0xe4c47a, metalness: .42, roughness: .42 })
 
   const wingTextures = createWingPaperTextures()
   const bodyTextures = createBodyPaperTextures()
@@ -176,7 +211,7 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
     nodes: number,
     parent: THREE.Object3D,
   ) => {
-    const geo = createOrganicBambooCulm({
+    const geo = liftBambooPoleVertexColors(createOrganicBambooCulm({
       waypoints: vectors(waypoints),
       baseRadius,
       tipRadius,
@@ -185,9 +220,9 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
       radialSegments: 14,
       tubularSegments: 28,
       vertexColors: true,
-    })
+    }))
     const mesh = add(name, geo, standBambooMat, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false }
+    mesh.userData.toonSurface = { outline: false, roughness: .62 }
     return mesh
   }
   const addCrossLashing = (name: string, center: XYZ, span: number, radius: number, parent: THREE.Object3D) => {
@@ -231,7 +266,7 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   for (const [idx, [px, py, pz]] of [[0.42, 0.415, 0.356], [0.74, 0.452, 0.356]].entries() as IterableIterator<[number, XYZ]>) {
     const peg = add(`kite-stand-wing-peg-${idx}`, new THREE.CylinderGeometry(0.010, 0.012, 0.072, 10), bamboo, [px, py + 0.028, pz], displayStand)
     peg.rotation.x = 0.22
-    peg.userData.toonSurface = { outline: false }
+    peg.userData.toonSurface = { outline: false, roughness: .62 }
   }
   addCrossLashing('kite-stand-wing-lashing', [0.28, 0.40, 0.068], 0.028, 0.0072, displayStand)
   addContactShadow(world, {
@@ -241,7 +276,8 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
     y: groundY + 0.002,
     center: [-0.16, -0.14],
     shape: 'rounded-rect',
-    opacity: 0.22,
+    color: 0x7c6a6b,
+    opacity: 0.12,
   })
 
   // Carved turned-wood reel cradle grounded cleanly beside the kite easel (open front for downward pull).
@@ -265,7 +301,8 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
     y: groundY + 0.002,
     center: [1.02, 0.42],
     shape: 'rounded-rect',
-    opacity: 0.22,
+    color: 0x7c6a6b,
+    opacity: 0.11,
   })
 
   // Swallow kite paper sheets & flexed split-bamboo airframe.
@@ -331,7 +368,7 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const spindle = add('kite-reel-spindle', new THREE.CylinderGeometry(.11, .11, .57, 24), wood, [0, .12, 0], reel); spindle.rotation.z = Math.PI / 2
   const winding: XYZ[] = []
   for (let i = 0; i <= 480; i++) { const a = i / 480 * Math.PI * 2 * 20; winding.push([-.245 + i / 480 * .49, .12 + Math.cos(a) * .132, Math.sin(a) * .132]) }
-  tube('kite-reel-winding', winding, .014, cord, reel, 480)
+  tube('kite-reel-winding', winding, .014, spoolCord, reel, 480)
   const exit = new THREE.Object3D(); exit.name = 'kite-line-exit'; exit.position.copy(new THREE.Vector3(...winding[winding.length - 1])); reel.add(exit)
   const line = tube('kite-flying-line', [[0, .2, 0], [0, 1, 0], KNOT], .009, cord, subject, 40)
   const lineCurve = line.geometry.parameters.path as THREE.CatmullRomCurve3
@@ -460,10 +497,13 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
-    // Fixed tighter hero framing fitting both resting easel (lift=0) and skyward flight (lift=1).
-    const distance = Math.max(4.65, 5.75 / aspect)
-    camera.position.set(-0.04, 1.40 + distance * .068, distance)
-    camera.lookAt(-0.04, 1.40, 0.05)
+    // Fixed telephoto 28° hero framing compresses 3D foreshortening while fitting
+    // both resting easel (lift=0) and skyward flight (lift=1).
+    const baseDistance = Math.max(4.65, 5.75 / aspect)
+    const offsetY = baseDistance * .068 * KITE_TELEPHOTO_SCALE
+    const offsetZ = (baseDistance - KITE_LOOK_AT.z) * KITE_TELEPHOTO_SCALE
+    camera.position.set(KITE_LOOK_AT.x, KITE_LOOK_AT.y + offsetY, KITE_LOOK_AT.z + offsetZ)
+    camera.lookAt(KITE_LOOK_AT)
     matrices()
   }
   restore(); sync()

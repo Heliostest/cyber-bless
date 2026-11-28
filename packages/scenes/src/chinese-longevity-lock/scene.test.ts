@@ -351,6 +351,25 @@ it('uses two fingers on the same object for inspection without implicit placemen
 
 
 describe('close inspection before placement', () => {
+  it.each([284, 350, 1280])('frames closeup inspection inside NDC < 0.97 with telephoto FOV 28 at width %i', width => {
+    const s = mount(0, { isReducedMotion: () => true }, width, false)
+    const cam = s.camera as THREE.PerspectiveCamera
+    expect(cam.fov).toBe(28)
+    s.button.click(); s.run(1); s.scene.updateMatrixWorld(true); cam.updateMatrixWorld(true)
+    const actor = s.scene.getObjectByName('longevity-carrier')!
+    let extent = 0
+    actor.traverse(o => {
+      const m = o as THREE.Mesh; if (!m.geometry) return
+      const pos = m.geometry.getAttribute('position'), p = new THREE.Vector3()
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).project(cam)
+        extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y))
+      }
+    })
+    expect(extent).toBeLessThan(.97)
+    s.instance.dispose()
+  })
+
   it('uses the first action to lift and view the complete object without completing placement', () => {
     const s = mount(0, {}, 390, false), actor = s.scene.getObjectByName('longevity-carrier')!
     const before = actor.position.clone(), rotation = actor.quaternion.clone()

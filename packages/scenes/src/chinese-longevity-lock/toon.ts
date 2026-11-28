@@ -7,8 +7,8 @@ import * as THREE from 'three'
 // outline shells survive every render style without touching the global look.
 // They still receive the scene key light's real shadow map.
 
-/** Fixed key direction, matching Stage 1 golden-hour courtyard sun (-7.8, 7.6, 5.4). */
-const KEY = new THREE.Vector3(-7.8, 7.6, 5.4).normalize()
+/** Fixed key direction, matching Stage 1 Komorebi daylight sun (-6.2, 10.2, 5.2). */
+const KEY = new THREE.Vector3(-6.2, 10.2, 5.2).normalize()
 
 export type LockTone = { lit: THREE.ColorRepresentation; base: THREE.ColorRepresentation; shade: THREE.ColorRepresentation }
 export type LockSurface = 'silver' | 'relief' | 'cord' | 'velvet' | 'wood'
@@ -47,6 +47,7 @@ uniform vec3 uKey;
 uniform vec2 uBands;
 #ifdef LOCK_METAL
 uniform vec3 uHorizon;
+uniform vec3 uGround;
 uniform vec3 uNiello;
 uniform float uNielloGain;
 uniform vec2 uChannelBand;
@@ -98,11 +99,13 @@ void main() {
   vec3 color = mix(uShade, uBase, smoothstep(uBands.x - 0.03, uBands.x + 0.03, light));
   color = mix(color, uLit, smoothstep(uBands.y - 0.025, uBands.y + 0.025, light));
 #ifdef LOCK_METAL
-  // Luminous warm pearl-silver with cool celadon-silver horizon bounce, warm niello
-  // patina nestled in concave channels/calligraphy roots, and silk-brushed sheen.
+  // Milky pearl-white cel silver with airy sky-pearl horizon bounce, creamy peach-apricot
+  // lower reflection, delicate warm mauve-cocoa relief depth, and soft silk-brushed luster.
   vec3 nv = normalize((viewMatrix * vec4(ns, 0.0)).xyz);
   float horizon = 1.0 - smoothstep(uStreakBand.z - 0.035, uStreakBand.z + 0.035, nv.y);
   color = mix(color, uHorizon, horizon * uHorizonGain);
+  float groundBounce = smoothstep(-0.12, -0.78, nv.y);
+  color = mix(color, uGround, groundBounce * 0.16);
   // Subtle anisotropic silk-brushed luster across the domed face (anti-aliased at phone size).
   if (uBrush > 0.001) {
     float brushPhase = (vLocal.x * 168.0 + vLocal.z * 26.0) + sin(vLocal.z * 14.0) * 1.4;
@@ -110,10 +113,10 @@ void main() {
     float grain = sin(brushPhase) * exp(-0.45 * bw * bw);
     vec3 halfV = normalize(uKey + v);
     float anisoRibbon = pow(max(1.0 - abs(dot(normalize(vec3(1.0, 0.0, 0.16)), halfV)), 0.0), 3.0) * smoothstep(0.35, 0.85, n.y);
-    color *= 1.0 + grain * 0.026 * uBrush;
-    color = mix(color, uLit * vec3(1.03, 1.01, 0.96), anisoRibbon * 0.24 * uBrush * mix(0.4, 1.0, shadow));
+    color *= 1.0 + grain * 0.018 * uBrush;
+    color = mix(color, uLit * vec3(1.02, 1.01, 0.99), anisoRibbon * 0.18 * uBrush * mix(0.45, 1.0, shadow));
   }
-  // Warm niello / oxidized silver pooled in the ruyi border channel & concave crevices.
+  // Delicate warm mauve-cocoa depth pooled in the ruyi border channel & concave crevices.
   if (uNielloGain > 0.001) {
     vec3 dpdx = dFdx(vWorld);
     vec3 dpdy = dFdy(vWorld);
@@ -129,58 +132,58 @@ void main() {
     float niello = clamp(max(crevice * 0.82, channel * 0.92), 0.0, 1.0) * uNielloGain;
     color = mix(color, uNiello, niello);
   }
-  // Thickness reads as an oxidized darker side wall under the lit face.
-  color = mix(color, mix(uShade, uNiello, 0.45), (1.0 - smoothstep(0.30, 0.64, n.y)) * uSide);
+  // Thickness reads as a clean mauve-silver side wall under the pearl face.
+  color = mix(color, mix(uShade, uNiello, 0.32), (1.0 - smoothstep(0.30, 0.64, n.y)) * uSide);
   float streak = smoothstep(uStreakBand.x - 0.012, uStreakBand.x + 0.012, nv.y)
     * (1.0 - smoothstep(uStreakBand.y - 0.012, uStreakBand.y + 0.012, nv.y))
     * (1.0 - smoothstep(0.44, 0.62, abs(nv.x)));
-  // Warm sunlit studio reflection band across the silver dome.
-  vec3 warmGlint = vec3(1.06, 1.02, 0.94);
-  color = mix(color, warmGlint, streak * uStreak * mix(0.38, 1.0, shadow));
+  // Crisp milky pearl-cream reflection band across the silver dome.
+  vec3 warmGlint = vec3(1.03, 1.01, 0.98);
+  color = mix(color, warmGlint, streak * uStreak * mix(0.42, 1.0, shadow));
   float spec = dot(ns, normalize(uKey + v));
-  color = mix(color, vec3(1.12, 1.07, 0.97), smoothstep(0.968, 0.978, spec) * uSpot * shadow);
-  // Subtle warm-amber golden-hour grazing rim along the silver bevel.
-  float rim = pow(1.0 - facing, 2.6) * smoothstep(-0.15, 0.65, dot(n, normalize(vec3(0.54, 0.50, -0.56))));
-  color += vec3(0.14, 0.11, 0.07) * rim;
+  color = mix(color, vec3(1.06, 1.04, 1.00), smoothstep(0.968, 0.978, spec) * uSpot * shadow);
+  // Subtle pastel sakura-cream grazing rim along the silver bevel.
+  float rim = pow(1.0 - facing, 2.8) * smoothstep(-0.15, 0.65, dot(n, normalize(vec3(0.54, 0.50, -0.56))));
+  color += vec3(0.11, 0.09, 0.10) * rim;
   // Optional faint light travelling across the lock frame (idle / settle).
   float coord = (vLocal.x * 0.86 - vLocal.z * 0.5) * 0.62 + 0.5;
   float sweep = exp(-pow((coord - uSweep) / 0.07, 2.0)) * uSweepGain * smoothstep(0.2, 0.6, facing);
-  color = mix(color, vec3(1.08, 1.04, 0.96), clamp(sweep, 0.0, 1.0));
+  color = mix(color, vec3(1.06, 1.04, 1.00), clamp(sweep, 0.0, 1.0));
 #endif
 #ifdef LOCK_CORD
   // A quiet two-ply twist that fades out before it can shimmer at phone size.
   float twist = vUv.x * uTwist + vUv.y * 2.0;
   float w = fwidth(twist);
   float ply = smoothstep(0.32, 0.5, abs(fract(twist) - 0.5));
-  color *= 1.0 - 0.15 * ply * (1.0 - smoothstep(0.18, 0.4, w));
-  color += vec3(0.08, 0.04, 0.02) * pow(1.0 - facing, 2.8);
+  color *= 1.0 - 0.10 * ply * (1.0 - smoothstep(0.18, 0.4, w));
+  color += vec3(0.10, 0.07, 0.06) * pow(1.0 - facing, 2.8);
 #endif
 #ifdef LOCK_VELVET
-  // Deep silk-velvet brightens along grazing contours with a lush warm rose-gold rim sheen.
-  float graze = pow(clamp(1.0 - facing, 0.0, 1.0), 2.15);
-  float keyBias = 0.62 + 0.38 * light;
-  color += uSheen * graze * 1.15 * keyBias;
-  color += vec3(0.18, 0.09, 0.07) * pow(graze, 1.7) * smoothstep(0.25, 0.85, light) * mix(0.45, 1.0, shadow);
+  // Soft rose-blush velvet brightens along grazing contours with a milky sakura-cream rim sheen.
+  float graze = pow(clamp(1.0 - facing, 0.0, 1.0), 2.35);
+  float keyBias = 0.55 + 0.45 * light;
+  color = mix(color, uSheen, clamp(graze * 0.42 * keyBias, 0.0, 0.48));
+  color += vec3(0.08, 0.05, 0.06) * pow(graze, 2.0) * smoothstep(0.28, 0.85, light) * mix(0.55, 1.0, shadow);
 #endif
 #ifdef LOCK_WOOD
   if (uWeave > 0.5) {
-    // Serene woven raw-linen / pale bamboo presentation mat texture (anti-aliased at phone scale).
+    // Milky oat-cream woven raw-linen presentation mat texture (anti-aliased at phone scale).
     float wx = vLocal.x * 38.0;
     float wz = vLocal.z * 38.0;
     float warp = sin(wx) * exp(-0.45 * fwidth(wx) * fwidth(wx));
     float weft = sin(wz) * exp(-0.45 * fwidth(wz) * fwidth(wz));
     float slub = sin(vLocal.x * 7.5 + sin(vLocal.z * 5.2) * 1.1) * 0.5 + 0.5;
-    color *= 1.0 + (warp * 0.024 + weft * 0.024 + warp * weft * 0.018) + (slub - 0.5) * 0.028;
+    color *= 1.0 + (warp * 0.016 + weft * 0.016 + warp * weft * 0.012) + (slub - 0.5) * 0.018;
   } else {
     float grain = sin(vLocal.z * 31.0 + sin(vLocal.x * 4.1 + vLocal.z * 1.7) * 2.3 + vLocal.y * 9.0);
     float gw = fwidth(vLocal.z * 31.0);
-    color *= 1.0 + 0.042 * grain * (1.0 - smoothstep(0.6, 1.4, gw));
+    color *= 1.0 + 0.024 * grain * (1.0 - smoothstep(0.6, 1.4, gw));
     if (uLacquer > 0.001) {
-      // Translucent warm urushi lacquer bevel sheen and grazing luster.
+      // Stepped milky-cream cel lacquer bevel glint and soft pastel rim (no oily glare).
       vec3 halfV = normalize(uKey + v);
-      float lacSpec = pow(max(dot(n, halfV), 0.0), 28.0) * shadow;
+      float lacSpec = smoothstep(0.92, 0.96, max(dot(n, halfV), 0.0)) * shadow;
       float lacRim = pow(clamp(1.0 - facing, 0.0, 1.0), 3.0) * (0.45 + 0.55 * light);
-      color += vec3(0.36, 0.22, 0.14) * lacSpec * uLacquer + vec3(0.16, 0.07, 0.05) * lacRim * uLacquer;
+      color += vec3(0.16, 0.12, 0.11) * lacSpec * uLacquer + vec3(0.10, 0.07, 0.07) * lacRim * uLacquer;
     }
   }
 #endif
@@ -200,6 +203,7 @@ export function createLockToonFactory() {
     spot?: number
     streakBand?: [number, number, number]
     horizon?: THREE.ColorRepresentation
+    ground?: THREE.ColorRepresentation
     niello?: THREE.ColorRepresentation
     nielloGain?: number
     channelBand?: [number, number]
@@ -220,7 +224,8 @@ export function createLockToonFactory() {
       defines.LOCK_METAL = ''
       Object.assign(uniforms, {
         uHorizon: { value: new THREE.Color(options.horizon ?? tone.base) },
-        uNiello: { value: new THREE.Color(options.niello ?? 0x463e3a) },
+        uGround: { value: new THREE.Color(options.ground ?? 0xf4decb) },
+        uNiello: { value: new THREE.Color(options.niello ?? 0x96838c) },
         uNielloGain: { value: options.nielloGain ?? 0 },
         uChannelBand: { value: new THREE.Vector2(...(options.channelBand ?? [0, 0])) },
         uBrush: { value: options.brush ?? 0 },
@@ -277,8 +282,8 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-/** Jewelry-grade CSS-pixel contour width for lock, carrier and case outlines. */
-export const LOCK_LINE_WIDTH = 1.05
+/** Delicate colored-trace CSS-pixel contour width for lock, carrier and case outlines. */
+export const LOCK_LINE_WIDTH = 0.80
 const size = new THREE.Vector2()
 
 /** An inverted-hull outline in the same hue family as its surface. It never

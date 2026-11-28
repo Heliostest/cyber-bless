@@ -35,13 +35,13 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '银锁寄安', stepsAria: '银锁寄安步骤', action: ACTIONS[0]! }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
-  const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
+  const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(28, 1, .08, 60)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-longevity-lock', label: '银锁寄安' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4ecd8, ground: 0x87745a, key: 0xffe2bc, rim: 0xffdfae, keyPosition: [-7.8, 7.6, 5.4], keyIntensity: 2.5, rimIntensity: .95 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff8f2, ground: 0xf0dce2, key: 0xfff2e0, rim: 0xffe4ef, keyPosition: [-6.2, 10.2, 5.2], keyIntensity: 1.18, hemiIntensity: 1.08, ambientIntensity: .34, rimIntensity: .62 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
-  Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
+  Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 24 })
   const model = createLongevityLockModel({ isActive: active, isReducedMotion: () => !!ctx.isReducedMotion?.() }); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, model, scene), spatialSteps = new Set([0,1,2])
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }

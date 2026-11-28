@@ -14,18 +14,19 @@ import { createLockToonFactory, createOutlineShell } from './toon'
 // bail tabs, raised Kai calligraphy "长命" metal relief (LXGW ZhenKai GB subset,
 // SIL OFL 1.1, product art choice rather than a museum inscription replica),
 // five-petal drops with silver dewdrop beads, silk whipping-knot collars, cord
-// layout, vermilion-lacquer carrier board & rabbeted gift case, waisted low stand
-// and woven linen presentation mat are product art.
+// layout, strawberry bean-paste lacquer carrier board & rabbeted gift case,
+// rose-blush velvet carrier & inner pad, butter-cookie low stand and milky
+// oat-cream linen presentation mat are product art.
 // Colours are art parameters, not material or craft claims.
 export const LOCK_COLORS = {
-  silver: { lit: 0xfffaf2, base: 0xdce4ec, shade: 0x96a5b6, horizon: 0xb2c6d4, niello: 0x463e3a, line: 0x474c56, smallLine: 0x575d68 },
-  relief: { lit: 0xa09790, base: 0x5c534e, shade: 0x322b28, horizon: 0x463e3a },
-  cord: { lit: 0xf29056, base: 0xd45f2c, shade: 0x8f3415, line: 0x591c0a },
-  whipping: { lit: 0xc24838, base: 0x962b22, shade: 0x5e1612, line: 0x3a0c0a },
-  velvet: { lit: 0x8f2232, base: 0x6b1523, shade: 0x3f0a14, sheen: 0x561c26, line: 0x24060c },
-  wood: { lit: 0x9e3428, base: 0x7a231b, shade: 0x4d130e, line: 0x2c0a08 },
-  stand: { lit: 0x733a2a, base: 0x59291d, shade: 0x381810, line: 0x220d08 },
-  mat: { lit: 0xe6dac4, base: 0xd1c1a7, shade: 0xa8967c, line: 0x6f5e49 },
+  silver: { lit: 0xfffdf9, base: 0xf7f5f2, shade: 0xd8d4e0, horizon: 0xe6eff6, ground: 0xf4decb, niello: 0x96838c, line: 0x685a68, smallLine: 0x766876 },
+  relief: { lit: 0xcfc0c6, base: 0xa5929c, shade: 0x7c6973, horizon: 0x96838c },
+  cord: { lit: 0xf47b6b, base: 0xe35d4f, shade: 0xc24942, line: 0x7a4242 },
+  whipping: { lit: 0xec6d62, base: 0xd94e45, shade: 0xb23a36, line: 0x7a383a },
+  velvet: { lit: 0xf7bac6, base: 0xe898a8, shade: 0xc97b8e, sheen: 0xffe6ee, line: 0x7d4c58 },
+  wood: { lit: 0xf2938e, base: 0xd96e6c, shade: 0xba5a5e, line: 0x6e4a50 },
+  stand: { lit: 0xefd0ab, base: 0xdfb98f, shade: 0xc49c76, line: 0x7d5d52 },
+  mat: { lit: 0xfcf6eb, base: 0xf7efe2, shade: 0xe2d4c2, line: 0x9c8676 },
 } as const
 
 /** Compacted artisanal layout in world units; the courtyard floor is y = 0. */
@@ -98,23 +99,25 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
   const toon = createLockToonFactory(), C = LOCK_COLORS
   const materials = {
     silver: toon.create('longevity-silver-toon', 'silver', C.silver, {
-      bend: 1.8, bands: [.64, .89], horizonGain: .48, side: .42, streak: 1, spot: 1,
-      streakBand: [.855, .905, .59], horizon: C.silver.horizon, niello: C.silver.niello,
-      nielloGain: .56, channelBand: [.054, .064], brush: 1, sweep: true,
+      bend: 1.8, bands: [.64, .89], horizonGain: .34, side: .24, streak: .72, spot: .85,
+      streakBand: [.855, .905, .59], horizon: C.silver.horizon, ground: C.silver.ground,
+      niello: C.silver.niello, nielloGain: .22, channelBand: [.054, .064], brush: .55, sweep: true,
     }),
     small: toon.create('longevity-silver-small-toon', 'silver', C.silver, {
-      bands: [.55, .85], horizonGain: .26, side: .34, spot: 1,
-      streakBand: [.86, .91, .52], horizon: C.silver.horizon, niello: C.silver.niello, nielloGain: .38,
+      bands: [.55, .85], horizonGain: .22, side: .22, spot: .82,
+      streakBand: [.86, .91, .52], horizon: C.silver.horizon, ground: C.silver.ground,
+      niello: C.silver.niello, nielloGain: .16,
     }),
     relief: toon.create('longevity-letter-toon', 'relief', C.relief, {
-      bands: [.44, .88], horizonGain: .34, side: .66, streak: .55, spot: .85,
-      streakBand: [.85, .90, .54], horizon: C.relief.horizon, niello: C.silver.niello, nielloGain: .45,
+      bands: [.44, .88], horizonGain: .28, side: .48, streak: .40, spot: .72,
+      streakBand: [.85, .90, .54], horizon: C.relief.horizon, ground: C.silver.ground,
+      niello: C.silver.niello, nielloGain: .24,
     }),
     cord: toon.create('longevity-cord-toon', 'cord', C.cord, { twist: 48, bands: [.42, .82] }),
     whipping: toon.create('longevity-whipping-toon', 'cord', C.whipping, { twist: 96, bands: [.40, .82] }),
     velvet: toon.create('longevity-velvet-toon', 'velvet', C.velvet, { sheen: C.velvet.sheen, bands: [.40, .84] }),
-    wood: toon.create('longevity-wood-toon', 'wood', C.wood, { bands: [.40, .85], lacquer: .62 }),
-    stand: toon.create('longevity-stand-toon', 'wood', C.stand, { bands: [.40, .86], lacquer: .36 }),
+    wood: toon.create('longevity-wood-toon', 'wood', C.wood, { bands: [.40, .85], lacquer: .32 }),
+    stand: toon.create('longevity-stand-toon', 'wood', C.stand, { bands: [.40, .86], lacquer: .18 }),
     mat: toon.create('longevity-mat-toon', 'wood', C.mat, { bands: [.42, .86], weave: true }),
   }
   const mesh = (parent: THREE.Object3D, name: string, geometry: THREE.BufferGeometry, material: THREE.Material, line?: number, x = 0, y = 0, z = 0, lineWidth?: number) => {
@@ -126,34 +129,34 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
   const small = (m: THREE.Mesh) => { m.receiveShadow = false; return m }
   const L = LOCK_LAYOUT
 
-  // Refined cinnabar-vermilion lacquer gift case with recessed base shadow groove,
-  // stepped rabbeted lip (子母止口台阶), and plump domed crimson silk-velvet cushion.
+  // Strawberry bean-paste vermilion-pink lacquer gift case with recessed base shadow groove,
+  // stepped rabbeted lip (子母止口台阶), and plump domed soft rose-blush silk-velvet cushion.
   const box = new THREE.Group(); box.name = 'longevity-gift-case'; box.position.set(L.case.x, 0, L.case.z); root.add(box)
   const caseBaseGeo = profiledSolid(roundedRect(L.case.width, L.case.depth, .075, 6), [
     // Recessed plinth shadow undercut grounded flush at y = 0, flaring to outer case wall footprint.
     { d: .028, y: 0 }, { d: .026, y: .014 }, { d: .014, y: .022 },
     { d: 0, y: .026 }, { d: 0, y: L.case.base }, { s: .72, y: L.case.base }, { s: .35, y: L.case.base },
   ])
-  mesh(box, 'longevity-case-base', caseBaseGeo, materials.wood, C.wood.line, 0, 0, 0, 1.1)
+  mesh(box, 'longevity-case-base', caseBaseGeo, materials.wood, C.wood.line, 0, 0, 0, .82)
   const inner = [L.case.width - L.case.wall * 2, L.case.depth - L.case.wall * 2] as const
   const caseWallsGeo = steppedCaseWalls(L.case.width, L.case.depth, inner[0], inner[1], L.case.base, L.case.top, {
     outerCorner: .075, innerCorner: .036, rabbetDepth: .034, rabbetInset: .030, perCorner: 6, creaseDegrees: 42,
   })
-  const caseWalls = mesh(box, 'longevity-case-walls', caseWallsGeo, materials.wood, C.wood.line, 0, 0, 0, 1.1)
+  const caseWalls = mesh(box, 'longevity-case-walls', caseWallsGeo, materials.wood, C.wood.line, 0, 0, 0, .82)
   const cushionHeight = L.case.cushion - L.case.base
   const pad = mesh(box, 'longevity-case-inner-pad', profiledSolid(roundedRect(inner[0] - .004, inner[1] - .004, .036, 6), [
     { d: .004, y: 0 }, { d: 0, y: .005 }, { d: 0, y: cushionHeight - .046 },
-    // Plump pillowed crimson satin cushion shoulders rising cleanly to the flat landing crest at y = cushionHeight.
+    // Plump pillowed rose-blush velvet cushion shoulders rising cleanly to the flat landing crest at y = cushionHeight.
     { d: .006, y: cushionHeight - .026 }, { d: .016, y: cushionHeight - .012 },
     { d: .028, y: cushionHeight - .003 }, { s: .96, y: cushionHeight },
     { s: .66, y: cushionHeight }, { s: .34, y: cushionHeight },
   ]),
-  materials.velvet, C.velvet.line, 0, L.case.base, 0, .95)
+  materials.velvet, C.velvet.line, 0, L.case.base, 0, .72)
 
-  // Compact woven raw-linen / pale bamboo presentation mat bridging the waisted stand and gift case cleanly.
-  const mat = mesh(root, 'longevity-presentation-mat', roundedSlab(3.46, 2.34, .026, .009, .085), materials.mat, C.mat.line, -.005, 0, .045, .95)
+  // Compact milky oat-cream woven linen presentation mat bridging the waisted stand and gift case cleanly.
+  const mat = mesh(root, 'longevity-presentation-mat', roundedSlab(3.46, 2.34, .026, .009, .085), materials.mat, C.mat.line, -.005, 0, .045, .72)
 
-  // Sculpted waisted / footed low lacquer display stand (grounded at y = 0, flat top at y = L.stand.top).
+  // Sculpted waisted / footed low butter-cookie blonde wood stand (grounded at y = 0, flat top at y = L.stand.top).
   const standGeo = profiledSolid(roundedRect(L.stand.width, L.stand.depth, .075, 6), [
     { d: .012, y: 0 }, { d: 0, y: .008 }, { d: 0, y: .026 }, { d: .012, y: .034 },
     // Graceful inward cove waist (束腰) creating crisp architectural shadow lines.
@@ -161,19 +164,19 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
     { d: .004, y: .094 }, { d: 0, y: .108 }, { d: .006, y: .119 }, { d: .016, y: L.stand.top },
     { s: .72, y: L.stand.top }, { s: .36, y: L.stand.top },
   ])
-  const stand = mesh(root, 'longevity-preparation-stand', standGeo, materials.stand, C.stand.line, L.stand.x, 0, L.stand.z, 1.05)
+  const stand = mesh(root, 'longevity-preparation-stand', standGeo, materials.stand, C.stand.line, L.stand.x, 0, L.stand.z, .78)
 
   // The carrier: pose-placement moves only `actor`; small product motions live on `motion`.
   const actor = new THREE.Group(); actor.name = 'longevity-carrier'; root.add(actor)
   const motion = new THREE.Group(); motion.name = 'longevity-carrier-motion'; actor.add(motion)
-  const board = mesh(motion, 'longevity-carrier-board', roundedSlab(L.board.width, L.board.depth, L.board.wood, .010, .065), materials.wood, C.wood.line, 0, 0, 0, 1.05)
+  const board = mesh(motion, 'longevity-carrier-board', roundedSlab(L.board.width, L.board.depth, L.board.wood, .010, .065), materials.wood, C.wood.line, 0, 0, 0, .78)
   const velvet = mesh(motion, 'longevity-carrier-velvet', profiledSolid(roundedRect(L.board.width - .06, L.board.depth - .06, .046),
     [{ d: .004, y: 0 }, { d: 0, y: .004 }, { d: 0, y: .012 }, { d: .006, y: .022 }, { d: .014, y: .028 }, { d: .024, y: L.board.velvet }, { s: .62, y: L.board.velvet }, { s: .34, y: L.board.velvet }]),
-  materials.velvet, C.velvet.line, 0, L.board.wood, 0, .95)
+  materials.velvet, C.velvet.line, 0, L.board.wood, 0, .72)
 
   // The original insert carries the complete necklace as one prepared rigid object.
   const outline = plateOutline()
-  const lock = mesh(motion, 'longevity-silver-lock', profiledSolid(outline, PLATE_RINGS), materials.silver, C.silver.line, 0, BOARD_TOP, PLATE_Z, 1.0)
+  const lock = mesh(motion, 'longevity-silver-lock', profiledSolid(outline, PLATE_RINGS), materials.silver, C.silver.line, 0, BOARD_TOP, PLATE_Z, .76)
   const faceRay = new THREE.Raycaster(), from = new THREE.Vector3(), to = new THREE.Vector3()
   /** Height of the plate's face under a point in carrier space. */
   const face = (x: number, z: number) => {
@@ -230,7 +233,7 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
     tab.translate(side * .096, 0, .034)
     bailParts.push(tab)
   }
-  const bail = small(mesh(motion, 'longevity-lock-bail', mergeSolids(bailParts), materials.small, C.silver.smallLine, 0, BOARD_TOP, bailZ, .92))
+  const bail = small(mesh(motion, 'longevity-lock-bail', mergeSolids(bailParts), materials.small, C.silver.smallLine, 0, BOARD_TOP, bailZ, .70))
 
   // A closed cotton neck cord: threaded through the raised bail channel, visibly dropping
   // downward onto the velvet board on exit and settling in a relaxed organic drape (not a
@@ -267,18 +270,18 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
     p.z = THREE.MathUtils.clamp(p.z, -velvetHalfZ, bailZ + .012)
     if (p.y < BOARD_TOP + CORD) p.y = BOARD_TOP + CORD
   }
-  const cord = small(mesh(motion, 'longevity-cotton-neck-cord', tubeSolid(new THREE.TubeGeometry(cordCurve, CORD_SEGMENTS, CORD, CORD_RADIAL, true)), materials.cord, C.cord.line, 0, 0, 0, 1.05))
+  const cord = small(mesh(motion, 'longevity-cotton-neck-cord', tubeSolid(new THREE.TubeGeometry(cordCurve, CORD_SEGMENTS, CORD, CORD_RADIAL, true)), materials.cord, C.cord.line, 0, 0, 0, .78))
   const cordOutline = cord.children.find((c) => c.name === 'longevity-cotton-neck-cord-line') as THREE.Mesh | undefined
   const cordWriter = createClosedTubeWriter(cord.geometry, CORD_SEGMENTS, CORD_RADIAL, CORD, cordOutline?.geometry, clampCordCenter)
 
-  // Neat crimson silk whipping-knot collars wrapping the braided cord just outside the bail mouths.
+  // Neat cinnabar-coral silk whipping-knot collars wrapping the braided cord just outside the bail mouths.
   const whipProfile = [
     [0, -.032], [.032, -.032], [.037, -.027], [.039, -.018], [.036, -.011],
     [.039, -.004], [.036, .004], [.039, .011], [.036, .018], [.038, .026], [.032, .032], [0, .032],
   ].map(([r, y]) => new THREE.Vector2(r, y))
   for (const [idx, side] of ([-1, 1] as const).entries()) {
     const collarGeo = creasedSolid(new THREE.LatheGeometry(whipProfile, 18).rotateZ(Math.PI / 2), 46)
-    const collar = small(mesh(motion, `longevity-cord-whipping-${idx}`, collarGeo, materials.whipping, C.whipping.line, side * .154, BOARD_TOP + .043, bailZ - .006, .85))
+    const collar = small(mesh(motion, `longevity-cord-whipping-${idx}`, collarGeo, materials.whipping, C.whipping.line, side * .154, BOARD_TOP + .043, bailZ - .006, .64))
     collar.rotation.y = side * .18
   }
 
@@ -473,13 +476,13 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
   for (const [i, x] of DROPS.entries()) {
     const edge = PLATE_Z - bottomEdge(outline, x), center = edge + LINK_GAP + FLOWER * NOTCH
     const flower = profiledSolid(petals, FLOWER_RINGS, { lift: (k, p, y) => k >= 3 && k < FLOWER_RINGS.length - 2 ? y * (1 - .07 * (1 - petal(angles[p]!))) : y })
-    drops.push(small(mesh(motion, `longevity-flower-drop-${i}`, flower, materials.small, C.silver.smallLine, x, BOARD_TOP, center, .90)))
+    drops.push(small(mesh(motion, `longevity-flower-drop-${i}`, flower, materials.small, C.silver.smallLine, x, BOARD_TOP, center, .68)))
     const link = capsuleBetween(new THREE.Vector3(x, BOARD_TOP + LINK, edge - .02), new THREE.Vector3(x, BOARD_TOP + LINK, center - FLOWER * NOTCH + .016), LINK, 10, 3)
-    links.push(small(mesh(motion, `longevity-drop-stem-${i}`, mergeSolids([link]), materials.small, C.silver.smallLine, 0, 0, 0, .92)))
+    links.push(small(mesh(motion, `longevity-drop-stem-${i}`, mergeSolids([link]), materials.small, C.silver.smallLine, 0, 0, 0, .70)))
     // Delicate silver dewdrop bead resting flush on the velvet beneath the lowest plum petal tip.
     const beadGeo = creasedSolid(new THREE.LatheGeometry(dewdropProfile, 18).rotateX(Math.PI / 2), 48)
     beadGeo.translate(0, .022, 0)
-    small(mesh(motion, `longevity-drop-bead-${i}`, beadGeo, materials.small, C.silver.smallLine, x, BOARD_TOP, center + FLOWER + .016, .82))
+    small(mesh(motion, `longevity-drop-bead-${i}`, beadGeo, materials.small, C.silver.smallLine, x, BOARD_TOP, center + FLOWER + .016, .62))
   }
 
   const S = L.stand, K = L.case

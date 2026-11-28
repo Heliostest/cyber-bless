@@ -100,45 +100,45 @@ interface RoadPalette {
 
 const ROAD_PALETTES: Record<CourtyardSkinId, RoadPalette> = {
   none: {
-    slabs: ['#c7baa2', '#c4b59a', '#bfb39e', '#bdab91', '#b7ab97', '#b2a692'].map(parseHex),
-    cobbles: ['#afa48f', '#a69a86', '#bbb09a', '#9c927f'].map(parseHex),
-    mortarCenter: parseHex('#7c7260'),
-    mortarEdge: parseHex('#6e7b52'),
-    mossRoot: parseHex('#496f37'),
-    mossTip: parseHex('#8eb256'),
+    slabs: ['#dfd4c2', '#dcd0bc', '#d8cec0', '#d5c7b2', '#d0c6b6', '#cbc1b0'].map(parseHex),
+    cobbles: ['#cac1b0', '#c2b8a8', '#d4cbb8', '#b9b0a0'].map(parseHex),
+    mortarCenter: parseHex('#a89e8e'),
+    mortarEdge: parseHex('#98ab82'),
+    mossRoot: parseHex('#6ea060'),
+    mossTip: parseHex('#a4cf84'),
     superellipseP: 3.1,
     outerRoughness: 1.05,
   },
   'japanese-karesansui': {
-    // Refined Kyoto weathered granite / warm silver-grey hand-split temple flagstones.
-    slabs: ['#bbb6ab', '#b3afa5', '#c3beb2', '#aba79e', '#b9b4a8', '#a4a097'].map(parseHex),
-    cobbles: ['#98948b', '#a8a499', '#8c8982', '#b0aca1'].map(parseHex),
-    mortarCenter: parseHex('#78756b'),
-    mortarEdge: parseHex('#61744d'),
-    mossRoot: parseHex('#466c34'),
-    mossTip: parseHex('#87ad51'),
+    // Refined Kyoto weathered granite / airy milk-silver temple flagstones.
+    slabs: ['#d4d0c8', '#cdc9c2', '#dcd8ce', '#c6c3bc', '#d2cec5', '#c0bdb6'].map(parseHex),
+    cobbles: ['#b6b2ac', '#c4c0b8', '#aba8a2', '#ccc8c0'].map(parseHex),
+    mortarCenter: parseHex('#a4a198'),
+    mortarEdge: parseHex('#8ea87e'),
+    mossRoot: parseHex('#6ca05e'),
+    mossTip: parseHex('#a2cc82'),
     superellipseP: 3.35,
     outerRoughness: 1.0,
   },
   'chinese-jiangnan': {
-    // Aged Suzhou bluestone flagstones (青石板) with mossy slate-earth joints and river edging cobbles.
-    slabs: ['#a6aeae', '#9da6a8', '#b0b5b2', '#959fa1', '#a2abac', '#8f989a'].map(parseHex),
-    cobbles: ['#848d91', '#929b9d', '#798286', '#9ea6a5'].map(parseHex),
-    mortarCenter: parseHex('#6d726f'),
-    mortarEdge: parseHex('#5d7152'),
-    mossRoot: parseHex('#4a6e39'),
-    mossTip: parseHex('#82a753'),
+    // Airy Suzhou bluestone flagstones with soft pastel mortar joints and edging cobbles.
+    slabs: ['#c4cccf', '#bcc5c9', '#ced3d2', '#b5bfc4', '#c0c9cc', '#afb9be'].map(parseHex),
+    cobbles: ['#a6b0b6', '#b3bcc0', '#9da7ae', '#bec6c8'].map(parseHex),
+    mortarCenter: parseHex('#9ba0a4'),
+    mortarEdge: parseHex('#88a484'),
+    mossRoot: parseHex('#6ea064'),
+    mossTip: parseHex('#9ec882'),
     superellipseP: 3.9,
     outerRoughness: 0.92,
   },
   'warm-terracotta-arch': {
-    // Sun-warmed Mediterranean sandstone-terracotta patio pavers with sandy lime seams & field cobbles.
-    slabs: ['#cca180', '#c49674', '#d1aa89', '#bd8e6c', '#c89e7c', '#b78968'].map(parseHex),
-    cobbles: ['#b58f70', '#c2a083', '#a68265', '#c8aa8d'].map(parseHex),
-    mortarCenter: parseHex('#8a7b66'),
-    mortarEdge: parseHex('#787d59'),
-    mossRoot: parseHex('#5a753e'),
-    mossTip: parseHex('#94aa5c'),
+    // Sun-kissed pastel apricot-sandstone patio pavers with creamy lime seams & field cobbles.
+    slabs: ['#e2be9f', '#dbb494', '#e8c7aa', '#d4ad8e', '#dfb99a', '#cfa788'].map(parseHex),
+    cobbles: ['#cfaea0', '#dabca4', '#c4a28a', '#e0c6b0'].map(parseHex),
+    mortarCenter: parseHex('#b4a694'),
+    mortarEdge: parseHex('#a2ac88'),
+    mossRoot: parseHex('#7ca668'),
+    mossTip: parseHex('#aed088'),
     superellipseP: 3.55,
     outerRoughness: 0.96,
   },
@@ -733,7 +733,7 @@ function pushVertex(
   return index;
 }
 
-const SUN_DIR = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
+const SUN_DIR = new THREE.Vector3(-6.2, 10.2, 5.2).normalize();
 
 function pushShoulderCobble(
   b: GeometryBuilder,
@@ -793,8 +793,8 @@ function pushShoulderCobble(
     const bnz = (dz / len) * 0.82;
 
     const sunDot = (dx / len) * SUN_DIR.x + (dz / len) * SUN_DIR.z;
-    const shoulderCol = scaleRgb(baseColor, 0.96 + sunDot * 0.08);
-    const baseCol = scaleRgb(baseColor, 0.74 + sunDot * 0.06);
+    const shoulderCol = scaleRgb(baseColor, 0.97 + sunDot * 0.06);
+    const baseCol = scaleRgb(baseColor, 0.84 + sunDot * 0.05);
 
     shoulderIndices.push(pushVertex(b, sp[0], sp[1], sp[2], snx, sny, snz, uv[0], uv[1], shoulderCol));
     baseIndices.push(pushVertex(b, bp[0], bp[1], bp[2], bnx, bny, bnz, uv[0], uv[1], baseCol));
@@ -1012,8 +1012,8 @@ function buildCourtyardRoadGeometry(floor: number, skin: CourtyardSkinId = 'none
       const unz = fnz / normLen;
 
       const sunDot = unx * SUN_DIR.x + uny * SUN_DIR.y + unz * SUN_DIR.z;
-      const topBevelFactor = THREE.MathUtils.lerp(0.87, 1.04, THREE.MathUtils.clamp((sunDot + 0.4) / 1.1, 0, 1));
-      const baseBevelFactor = THREE.MathUtils.lerp(0.69, 0.82, THREE.MathUtils.clamp((sunDot + 0.4) / 1.1, 0, 1));
+      const topBevelFactor = THREE.MathUtils.lerp(0.92, 1.04, THREE.MathUtils.clamp((sunDot + 0.4) / 1.1, 0, 1));
+      const baseBevelFactor = THREE.MathUtils.lerp(0.82, 0.90, THREE.MathUtils.clamp((sunDot + 0.4) / 1.1, 0, 1));
 
       const topCol = scaleRgb(slabColor, topBevelFactor);
       const baseCol = mixRgb(scaleRgb(slabColor, baseBevelFactor), palette.mortarCenter, 0.22);
@@ -1194,10 +1194,10 @@ export function createCourtyardStonePath({
   komorebiMaterial.userData.komorebiSurface = true;
   komorebiMaterial.userData.komorebiPigment = true;
 
-  // Standard PBR material for night courtyards (cool muted moonlit stone) and non-Komorebi tones.
+  // Standard PBR material for illustration-night courtyards (dreamy lilac-lavender stone) and non-Komorebi tones.
   const standardMap = makeAtlasTexture(atlasBytes, 256, THREE.SRGBColorSpace);
   const standardMaterial = new THREE.MeshStandardMaterial({
-    color: night ? 0x9ca0a4 : 0xd4cbbd,
+    color: night ? 0xb8b0cc : 0xe6dfd4,
     map: standardMap,
     vertexColors: true,
     roughness: 0.96,
@@ -1258,13 +1258,13 @@ export function createCourtyardStonePath({
     if (disposed) return;
     if (night) {
       mesh.material = standardMaterial;
-      standardMaterial.color.setHex(tone === 'tiny-delivery' ? 0xa9a8a4 : 0x9ca0a4);
+      standardMaterial.color.setHex(tone === 'tiny-delivery' ? 0xb4b0c2 : 0xb8b0cc);
       return;
     }
     const useKomorebi = tone === 'komorebi';
     mesh.material = useKomorebi ? komorebiMaterial : standardMaterial;
     if (!useKomorebi) {
-      standardMaterial.color.setHex(tone === 'tiny-delivery' ? 0xd9cdb8 : 0xd4cbbd);
+      standardMaterial.color.setHex(tone === 'tiny-delivery' ? 0xebe0ce : 0xe6dfd4);
     }
     if (mossMesh && mossKomorebiMaterial && mossStandardMaterial) {
       mossMesh.material = useKomorebi ? mossKomorebiMaterial : mossStandardMaterial;

@@ -50,7 +50,7 @@ function mixRgb(a: RGB, b: RGB, t: number): RGB {
 const BANK_NOISE = createNoise2D(createSeededRandom(0x52495642));
 const PEBBLE_NOISE = createNoise2D(createSeededRandom(0x5045424c));
 
-const SUN_DIR = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
+const SUN_DIR = new THREE.Vector3(-6.2, 10.2, 5.2).normalize();
 
 /**
  * Cross-section offsets (inward distance from grassy crest in meters, height offset from `floor` in meters).
@@ -272,12 +272,12 @@ function pushRiverStone(
 ) {
   const cosY = Math.cos(yaw);
   const sinY = Math.sin(yaw);
-  const mossColor: RGB = [0.76, 1.08, 0.68];
+  const mossColor: RGB = [0.84, 1.12, 0.78];
 
   const rings: readonly (readonly [number, number, number])[] = [
-    [0.54, 0.84, 0.96],
-    [0.90, 0.44, 0.86],
-    [1.00, 0.00, 0.72],
+    [0.54, 0.84, 0.98],
+    [0.90, 0.44, 0.90],
+    [1.00, 0.00, 0.82],
   ];
 
   const apexCol = scaleRgb(mixRgb(baseColor, mossColor, mossAmount * 0.92), 1.07);
@@ -355,11 +355,11 @@ function buildShorelinePebblesGeometry(floor: number): {
   const b: PebbleBuilder = { positions: [], normals: [], colors: [], indices: [] };
   // Display-calibrated multipliers around ~1.0 so Komorebi backdrop stone and night PBR stay balanced.
   const stoneTints: readonly RGB[] = [
-    [1.10, 1.06, 0.98], // warm quartz river pebble
-    [0.92, 0.96, 1.01], // cool wet river slate
-    [1.03, 0.98, 0.90], // river sandstone cobble
-    [0.86, 0.90, 0.94], // deep moist shingle stone
-    [1.08, 1.02, 0.93], // sunlit pale granite pebble
+    [1.12, 1.09, 1.04], // warm cream quartz river pebble
+    [0.98, 1.02, 1.08], // soft milk-slate river pebble
+    [1.08, 1.03, 0.98], // creamy sandstone cobble
+    [0.95, 0.98, 1.05], // soft lavender-blue shingle stone
+    [1.10, 1.06, 1.02], // sunlit pale granite pebble
   ];
 
   let stoneCount = 0;
@@ -524,8 +524,8 @@ export function createRiverBanks({
 
   const { geometry: pebblesGeometry, baseColors, stoneCount } = buildShorelinePebblesGeometry(floor);
   const pebbleMaterial = new THREE.MeshStandardMaterial({
-    color: night ? 0x7c8e9e : 0xbab8a4,
-    roughness: night ? 0.58 : 0.78,
+    color: night ? 0xa9a6c8 : 0xd0ccc8,
+    roughness: night ? 0.76 : 0.86,
     metalness: 0,
     vertexColors: true,
   });
@@ -555,11 +555,11 @@ export function createRiverBanks({
     }
     if (night) {
       pebbleMaterial.color.setHex(
-        tone === 'tiny-delivery' ? 0x7e8a8d : tone === 'komorebi' ? 0x768999 : 0x7c8e9e,
+        tone === 'tiny-delivery' ? 0x9aa4be : tone === 'komorebi' ? 0xa6a4ca : 0xa9a6c8,
       );
     } else {
       pebbleMaterial.color.setHex(
-        tone === 'tiny-delivery' ? DELIVERY_PALETTE.stone : tone === 'komorebi' ? 0xb4b1a4 : 0xbab8a4,
+        tone === 'tiny-delivery' ? DELIVERY_PALETTE.stone : tone === 'komorebi' ? 0xc8c5ce : 0xd0ccc8,
       );
     }
   }

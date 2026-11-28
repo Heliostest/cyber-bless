@@ -9,13 +9,13 @@ export const DELIVERY_PALETTE = {
   foliage: 0x63ab38, canopy: 0x63ab38, flower: 0xe9b8a4, horizon: 0x67caff, zenith: 0x248fe6,
 };
 export const KOMOREBI_PALETTE: typeof DELIVERY_PALETTE = {
-  grass: 0x74a951, sand: 0xcab68e, wood: 0xaa8968, trim: 0x877663,
-  hill: 0x548346, distantHill: 0x8aa980, stone: 0xa4a6b0,
+  grass: 0x8ec978, sand: 0xeadbc2, wood: 0xdcc09a, trim: 0xc4a886,
+  hill: 0x84b678, distantHill: 0xa6cca0, stone: 0xc2bfc8,
   // Non-tree greenery uses `foliage`; Simple Tree green canopies use `canopy` in daylight
-  // and a lifted moonlit green at night so crowns harmonize with the meadow and stay legible.
-  foliage: 0x246d4f, canopy: 0x588233, flower: 0xe4c5a5, horizon: 0xa3cadb, zenith: 0x6e9fcd,
+  // and a lifted pastel mint-lilac tint at night so crowns harmonize with the illustration night.
+  foliage: 0x6ca868, canopy: 0x80b86c, flower: 0xf4c2cf, horizon: 0xc4e2f2, zenith: 0x88bce6,
 };
-export const KOMOREBI_NIGHT_CANOPY = 0x56824b;
+export const KOMOREBI_NIGHT_CANOPY = 0x76949e;
 
 /** Only background-owned surfaces are visited. Source maps and geometry stay owned by their loaders. */
 export function createEnvironmentTone(root: THREE.Group, night = false) {
@@ -30,10 +30,10 @@ export function createEnvironmentTone(root: THREE.Group, night = false) {
     if ((role === 'foliage' || role === 'canopy') && !green) return color;
     const neutral = Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) < .12;
     if (options?.treeCanopy && night && tone === 'komorebi') {
-      target.setHex(KOMOREBI_NIGHT_CANOPY).multiplyScalar(.8);
+      target.setHex(KOMOREBI_NIGHT_CANOPY).multiplyScalar(.88);
     } else {
       target.setHex((tone === 'komorebi' ? KOMOREBI_PALETTE : DELIVERY_PALETTE)[role ?? (green ? 'foliage' : neutral ? 'stone' : 'wood')]);
-      if (night) target.multiplyScalar(options?.treeCanopy ? .72 : .62);
+      if (night) target.multiplyScalar(options?.treeCanopy ? .84 : .78);
     }
     // Preserve source variation so tree crowns and small stones retain their facets.
     const brightness = THREE.MathUtils.clamp(.8 + color.r * .15 + color.g * .3 + color.b * .05, .8, 1.3);
@@ -56,7 +56,7 @@ export function createEnvironmentTone(root: THREE.Group, night = false) {
           const daylight = tone === 'komorebi' && !night ? material.userData.komorebiDaylight as ToonCloudDaylight | undefined : undefined;
           if (material.uniforms.uShadeAmount) material.uniforms.uShadeAmount.value = daylight ? daylight.amount : 0;
           if (daylight) { color.copy(daylight.color); material.uniforms.uShade.value.copy(daylight.shade); }
-          else if (tone !== 'original') color.lerp(new THREE.Color(night ? 0x648093 : 0xfff4d9).multiplyScalar(night ? .7 : 2.4), night ? .3 : .18);
+          else if (tone !== 'original') color.lerp(new THREE.Color(night ? 0xb4aad8 : 0xfff4d9).multiplyScalar(night ? .92 : 2.4), night ? .35 : .18);
         }
         if (!(material instanceof THREE.MeshStandardMaterial)) continue;
         if (!colors.has(material)) colors.set(material, material.color.clone());

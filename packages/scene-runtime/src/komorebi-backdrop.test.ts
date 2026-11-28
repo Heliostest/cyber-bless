@@ -32,14 +32,17 @@ describe('Komorebi daylight backdrop calibration', () => {
     const roles: BackdropRole[] = ['sand', 'stone', 'foliage', 'flower', 'bloom', 'blossomHeart', 'hill', 'distantHill', 'farRidge'];
     const flowerRoles = new Set<BackdropRole>(['flower', 'bloom', 'blossomHeart']);
     const atmosphereRoles = new Set<BackdropRole>(['stone', 'foliage', 'hill', 'distantHill', 'farRidge']);
-    expect(KOMOREBI_BACKDROP_PIGMENTS.sand).toBe(0xc8b48c);
-    expect(KOMOREBI_BACKDROP_PIGMENTS.farRidge).toBe(0x9eb8bc);
-    // Outer foliage, stone, and near hill pigments stay deeper than sand to frame sunlit focal props.
+    expect(KOMOREBI_BACKDROP_PIGMENTS.sand).toBe(0xe6d7be);
+    expect(KOMOREBI_BACKDROP_PIGMENTS.farRidge).toBe(0xc2dde8);
+    // High-key macaron pigments lift foliage/hills out of dark moss while stepping airily toward sand & farRidge.
     const lumaHex = (hex: number) =>
       (0.2126 * ((hex >> 16) & 0xff) + 0.7152 * ((hex >> 8) & 0xff) + 0.0722 * (hex & 0xff)) / 255;
-    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.foliage)).toBeLessThan(0.42);
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.foliage)).toBeGreaterThan(0.55);
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.foliage)).toBeLessThan(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.sand));
     expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.stone)).toBeLessThan(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.sand));
-    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.hill)).toBeLessThan(0.50);
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.hill)).toBeGreaterThan(0.60);
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.hill)).toBeLessThan(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.distantHill));
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.distantHill)).toBeLessThan(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.farRidge));
     const detailMap = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     const tagged = roles.map(role => {
       const ridgeRole = role === 'hill' || role === 'distantHill' || role === 'farRidge';
@@ -98,13 +101,13 @@ describe('Komorebi daylight backdrop calibration', () => {
           'objectNormal = normalize(vec3(objectNormal.x * 0.55, abs(objectNormal.y) * 0.5 + 0.55, objectNormal.z * 0.55));',
         );
         expect(compiled.fragmentShader).toContain(
-          'vec3 outgoingLight=mix(vec3(.38,.44,.48),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+          'vec3 outgoingLight=mix(vec3(.74,.70,.78),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
         );
       } else if (atmosphereRoles.has(role)) {
         expect(surface.customProgramCacheKey()).toBe('komorebi-backdrop-atmosphere-v1');
         expect(compiled.vertexShader).toContain('vKmWorldPos');
         expect(compiled.vertexShader).not.toContain('abs(objectNormal.y)');
-        expect(compiled.fragmentShader).not.toContain('mix(vec3(.38,.44,.48)');
+        expect(compiled.fragmentShader).not.toContain('mix(vec3(.74,.70,.78)');
         expect(compiled.fragmentShader).toContain(
           'vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment',
         );
@@ -122,7 +125,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       } else {
         expect(surface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
         expect(compiled.vertexShader).not.toContain('abs(objectNormal.y)');
-        expect(compiled.fragmentShader).not.toContain('mix(vec3(.38,.44,.48)');
+        expect(compiled.fragmentShader).not.toContain('mix(vec3(.74,.70,.78)');
         expect(compiled.fragmentShader).not.toContain('uKmWarmMist');
         expect(compiled.fragmentShader).toContain(
           'vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment',
@@ -268,7 +271,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       expect(padSurface.name).toBe('Komorebi backdrop sand');
       expect(padSurface.userData.komorebiSurface).toBe(true);
       expect(padSurface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
-      const expectedSand = new THREE.Color().setHex(0xc8b48c, THREE.LinearSRGBColorSpace);
+      const expectedSand = new THREE.Color().setHex(0xe6d7be, THREE.LinearSRGBColorSpace);
       expect(padSurface.color.equals(expectedSand)).toBe(true);
 
       // Spring-ring rocks and planting stones use distance-gated aerial atmosphere without flower bounce lift.

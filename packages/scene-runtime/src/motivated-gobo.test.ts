@@ -31,7 +31,7 @@ describe('analytical motivated gobo chiaroscuro stage', () => {
     expect(isOpenSkyWindScene('woodfish')).toBe(false);
   });
 
-  it('delivers A-tier 32%-42% veranda/courtyard eave chiaroscuro with breathable shade and paper-safe focal center', () => {
+  it('delivers airy high-key 11%-14% veranda/courtyard pastel eave shade with paper-safe focal center', () => {
     const cases = [
       { id: 'woodfish', kind: 'veranda' as const, skin: 'chinese-jiangnan' as const },
       { id: 'venetian-glass-bead', kind: 'veranda' as const, skin: 'warm-terracotta-arch' as const },
@@ -39,40 +39,40 @@ describe('analytical motivated gobo chiaroscuro stage', () => {
     ];
     for (const c of cases) {
       const spec = resolveMotivatedGoboSpec({ ...c, night: false });
-      expect(spec.shadeDepth, c.id).toBeGreaterThanOrEqual(0.34);
-      expect(spec.shadeDepth, c.id).toBeLessThanOrEqual(0.42);
+      expect(spec.shadeDepth, c.id).toBeGreaterThanOrEqual(0.11);
+      expect(spec.shadeDepth, c.id).toBeLessThanOrEqual(0.14);
 
       const center = evaluateMotivatedGobo(0, 0.1, spec, 0);
-      expect(rec709Luma(center), `${c.id} center luma`).toBeGreaterThan(0.95);
-      expect(Math.max(...center), `${c.id} center peak`).toBeLessThanOrEqual(1.015);
+      expect(rec709Luma(center), `${c.id} center luma`).toBeGreaterThan(0.98);
+      expect(Math.max(...center), `${c.id} center peak`).toBeLessThanOrEqual(1.005);
 
-      // Rear and far-side deck/flagstones fall into A-tier 32%-42% shade (never murky black).
+      // Rear and far-side deck/flagstones hold a gentle high-key pastel veil (never darkroom brown/black).
       const rearShade = evaluateMotivatedGobo(0, -3.2, spec, 0);
       const sideShade = evaluateMotivatedGobo(-3.6, 0.2, spec, 0);
       for (const sample of [rearShade, sideShade]) {
         const luma = rec709Luma(sample);
-        expect(luma, c.id).toBeGreaterThanOrEqual(0.56);
-        expect(luma, c.id).toBeLessThanOrEqual(0.76);
-        expect(Math.min(...sample), `${c.id} breathable non-black`).toBeGreaterThan(0.48);
+        expect(luma, c.id).toBeGreaterThanOrEqual(0.84);
+        expect(luma, c.id).toBeLessThanOrEqual(0.94);
+        expect(Math.min(...sample), `${c.id} airy pastel floor`).toBeGreaterThan(0.80);
       }
-      expect(rec709Luma(center) - rec709Luma(rearShade), c.id).toBeGreaterThan(0.24);
+      expect(rec709Luma(center) - rec709Luma(rearShade), c.id).toBeGreaterThan(0.08);
     }
   });
 
-  it('gives garden canopy scenes cool sky-jade shade (32%-40%) and wind-driven breathing leaf-gap pools', () => {
+  it('gives garden canopy scenes airy milk-blue/lilac shade (12%-14%) and wind-driven breathing leaf-gap pools', () => {
     const spec = resolveMotivatedGoboSpec({ id: 'blang-tea', kind: 'garden', skin: 'none', night: false });
-    expect(spec.shadeDepth).toBeGreaterThanOrEqual(0.32);
-    expect(spec.shadeDepth).toBeLessThanOrEqual(0.40);
+    expect(spec.shadeDepth).toBeGreaterThanOrEqual(0.12);
+    expect(spec.shadeDepth).toBeLessThanOrEqual(0.14);
 
     const center0 = evaluateMotivatedGobo(0, 0.08, spec, 0);
-    expect(rec709Luma(center0)).toBeGreaterThan(0.90);
-    expect(Math.max(...center0)).toBeLessThanOrEqual(1.02);
+    expect(rec709Luma(center0)).toBeGreaterThan(0.96);
+    expect(Math.max(...center0)).toBeLessThanOrEqual(1.005);
 
-    // Outer canopy shade is cool sky-jade (B > R) and darker than the central clearing.
+    // Outer canopy shade is airy pastel milk-blue/lilac (B > R) and softly shaded below center.
     const outer0 = evaluateMotivatedGobo(4.5, -4.0, spec, 0);
-    const outer1 = evaluateMotivatedGobo(4.5, -4.0, spec, 4.2);
-    expect(rec709Luma(outer0)).toBeLessThan(0.76);
-    expect(Math.min(...outer0)).toBeGreaterThan(0.48);
+    expect(rec709Luma(outer0)).toBeGreaterThanOrEqual(0.84);
+    expect(rec709Luma(outer0)).toBeLessThan(0.96);
+    expect(Math.min(...outer0)).toBeGreaterThan(0.80);
     expect(outer0[2]).toBeGreaterThan(outer0[0]);
 
     // Deterministic at windTime = 0, and smoothly animates dappled leaf-gap pools as windTime advances.
@@ -90,23 +90,33 @@ describe('analytical motivated gobo chiaroscuro stage', () => {
         return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
       }),
     );
-    expect(maxShift).toBeGreaterThan(0.03);
+    expect(maxShift).toBeGreaterThan(0.02);
   });
 
-  it('keeps table center gentle and <= 1.0 for paper folding and frames night stages with 28%-36% velvet indigo', () => {
+  it('keeps table/open-sky/river gentle (8%-12%) with table <= 1.0 and frames illustration night with 14%-18% dreamy lilac-blue', () => {
     const tableSpec = resolveMotivatedGoboSpec({ id: 'crane', kind: 'table', skin: 'japanese-karesansui', night: false });
+    expect(tableSpec.shadeDepth).toBeGreaterThanOrEqual(0.08);
+    expect(tableSpec.shadeDepth).toBeLessThanOrEqual(0.12);
     const tableCenter = evaluateMotivatedGobo(0, 0.3, tableSpec, 0);
     expect(Math.max(...tableCenter)).toBeLessThanOrEqual(1.0001);
-    expect(rec709Luma(tableCenter)).toBeGreaterThan(0.97);
+    expect(rec709Luma(tableCenter)).toBeGreaterThan(0.98);
+
+    const openSpec = resolveMotivatedGoboSpec({ id: 'weifang-paper-kite', kind: 'garden', skin: 'none', night: false });
+    expect(openSpec.shadeDepth).toBeGreaterThanOrEqual(0.08);
+    expect(openSpec.shadeDepth).toBeLessThanOrEqual(0.12);
+
+    const riverSpec = resolveMotivatedGoboSpec({ id: 'slavic-wreath', kind: 'river', skin: 'none', night: false });
+    expect(riverSpec.shadeDepth).toBeGreaterThanOrEqual(0.08);
+    expect(riverSpec.shadeDepth).toBeLessThanOrEqual(0.12);
 
     const nightSpec = resolveMotivatedGoboSpec({ id: 'diya-oil-lamp', kind: 'courtyard', skin: 'warm-terracotta-arch', night: true });
-    expect(nightSpec.shadeDepth).toBeGreaterThanOrEqual(0.28);
-    expect(nightSpec.shadeDepth).toBeLessThanOrEqual(0.36);
+    expect(nightSpec.shadeDepth).toBeGreaterThanOrEqual(0.14);
+    expect(nightSpec.shadeDepth).toBeLessThanOrEqual(0.18);
     const nightCenter = evaluateMotivatedGobo(0, 0.05, nightSpec, 0);
     const nightOuter = evaluateMotivatedGobo(3.8, -3.5, nightSpec, 0);
     expect(nightCenter).toEqual([1, 1, 1]);
-    expect(rec709Luma(nightOuter)).toBeGreaterThanOrEqual(0.64);
-    expect(rec709Luma(nightOuter)).toBeLessThanOrEqual(0.72);
+    expect(rec709Luma(nightOuter)).toBeGreaterThanOrEqual(0.82);
+    expect(rec709Luma(nightOuter)).toBeLessThanOrEqual(0.86);
     expect(nightOuter[2]).toBeGreaterThan(nightOuter[0]);
   });
 

@@ -32,6 +32,7 @@ const ORBIT_Y = 0.84
 const ORBIT_START = Math.PI / 2
 const HELD = new THREE.Vector3(0, 0.72, ORBIT_RADIUS)
 const HOMES = [new THREE.Vector3(-0.44, 0.059, -0.29), new THREE.Vector3(0.44, 0.059, -0.29), new THREE.Vector3(0, 0.059, 0.36)]
+const TELEPHOTO_SCALE = Math.tan(THREE.MathUtils.degToRad(21.5)) / Math.tan(THREE.MathUtils.degToRad(14))
 const smooth = (t: number) => t * t * (3 - 2 * t)
 type Checkpoint = 0 | 1 | 2 | 3
 type Drag = { kind: 'light'; visited: Set<number> } | { kind: 'spin' } | { kind: 'place' }
@@ -208,13 +209,13 @@ function createDiyaOil(index: number) {
     radialSegments,
     angularSegments,
     deformMode: 'gpu',
-    color: 0xbd7d24,
-    edgeColor: 0xf7d67e,
-    deepColor: 0x6f3f0c,
-    foamColor: 0xfcf1c2,
+    color: 0xf6cc72,
+    edgeColor: 0xfff0be,
+    deepColor: 0xdca14c,
+    foamColor: 0xfff8de,
     foamStrength: 0.10,
     opacity: 0.88,
-    roughness: 0.09,
+    roughness: 0.18,
     meniscusHeight: 0.011,
     maxAmplitude: 0.016,
     seed: 10007 + index * 31,
@@ -238,7 +239,7 @@ function createDiyaOil(index: number) {
   pos.needsUpdate = true
   liquid.geometry.computeVertexNormals()
   liquid.geometry.computeBoundingSphere()
-  liquid.material.emissive.setHex(0xd97318)
+  liquid.material.emissive.setHex(0xffe29a)
   liquid.material.emissiveIntensity = 0
   return liquid
 }
@@ -255,30 +256,44 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.lightAction }, assertSafeCopy)
   const { hitLayer, hintEl, actionBtn } = ui
   const { renderer, scene } = createWarmStage(canvas)
-  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 60)
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60)
   const lookAt = new THREE.Vector3(-0.08, 0.34, 0.04)
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'diya-oil-lamp', label: COPY.title })
   styleRenderer.setStyle(CEL_STYLE)
-  addStageLights(scene, ctx.stage, {
-    sky: 0xffefde, ground: 0x76584b, key: 0xffe1be, rim: 0xe6beab,
-    keyIntensity: 0.95, keyPosition: [-2.5, 4, 3], ambientIntensity: 0.24,
+  const nightStage = ctx.stage !== 'day'
+  const lights = addStageLights(scene, nightStage ? 'night' : 'day', {
+    sky: 0xfff4ea, ground: 0xb695a8, key: 0xffebd6, rim: 0xffd8c2,
+    keyIntensity: 0.98, keyPosition: [-2.5, 4, 3], ambientIntensity: 0.36, hemiIntensity: 0.72, rimIntensity: 0.62,
   })
+  if (nightStage) {
+    lights.ambient.color.setHex(0xe4d4f4)
+    lights.ambient.intensity = 0.52
+    lights.hemi.color.setHex(0xdcd2ff)
+    lights.hemi.groundColor.setHex(0x9e7ea8)
+    lights.hemi.intensity = 0.68
+    lights.key.color.setHex(0xffe8f2)
+    lights.key.intensity = 0.82
+    lights.rim.color.setHex(0xffd2b8)
+    lights.rim.intensity = 0.62
+  }
   const world = new THREE.Group()
   world.name = 'diya-world'
   scene.add(world)
-  const clay = new THREE.MeshStandardMaterial({ color: 0xc45634, roughness: 0.82, side: THREE.DoubleSide, vertexColors: true })
-  const rimClay = new THREE.MeshStandardMaterial({ color: 0xd97c4e, roughness: 0.76 })
-  const cotton = new THREE.MeshStandardMaterial({ color: 0xf4e3c6, roughness: 1 })
-  const burnt = new THREE.MeshStandardMaterial({ color: 0x3b2820, roughness: 1 })
-  const plateMat = new THREE.MeshStandardMaterial({ color: 0xd99b43, roughness: 0.28, metalness: 0.84, envMapIntensity: 1.24 })
-  applyCraftSurface(plateMat, { kind: 'metal', scale: 1.45, strength: 0.48, axis: 'y' })
-  const plateReliefMat = new THREE.MeshStandardMaterial({ color: 0xe4aa4d, roughness: 0.24, metalness: 0.88, envMapIntensity: 1.28 })
-  applyCraftSurface(plateReliefMat, { kind: 'metal', scale: 1.65, strength: 0.46, axis: 'y' })
-  const marigoldPetalMat = new THREE.MeshStandardMaterial({ color: 0xf29f24, roughness: 0.68, metalness: 0.04, side: THREE.DoubleSide })
-  const crimsonPetalMat = new THREE.MeshStandardMaterial({ color: 0xc9352b, roughness: 0.70, metalness: 0.04, side: THREE.DoubleSide })
-  applyCraftSurface(clay, { kind: 'terracotta', scale: 1.45, strength: 0.54 })
-  applyCraftSurface(rimClay, { kind: 'terracotta', scale: 1.65, strength: 0.52 })
-  applyCraftSurface(cotton, { kind: 'cord', strength: .28 })
+  const clay = new THREE.MeshStandardMaterial({ color: 0xe48367, roughness: 0.84, side: THREE.DoubleSide, vertexColors: true })
+  const rimClay = new THREE.MeshStandardMaterial({ color: 0xf09f80, roughness: 0.78 })
+  const cotton = new THREE.MeshStandardMaterial({ color: 0xfaf0df, roughness: 0.96 })
+  const burnt = new THREE.MeshStandardMaterial({ color: 0x6b5050, roughness: 0.96 })
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0xf2cf84, roughness: 0.48, metalness: 0.34, envMapIntensity: 0.42 })
+  applyCraftSurface(plateMat, { kind: 'metal', scale: 1.45, strength: 0.28, axis: 'y' })
+  const plateReliefMat = new THREE.MeshStandardMaterial({ color: 0xf8de9c, roughness: 0.46, metalness: 0.34, envMapIntensity: 0.42 })
+  applyCraftSurface(plateReliefMat, { kind: 'metal', scale: 1.65, strength: 0.26, axis: 'y' })
+  const plateBeadMat = new THREE.MeshStandardMaterial({ color: 0xfae6ad, roughness: 0.45, metalness: 0.32, envMapIntensity: 0.44 })
+  applyCraftSurface(plateBeadMat, { kind: 'metal', scale: 1.80, strength: 0.24, axis: 'y' })
+  const marigoldPetalMat = new THREE.MeshStandardMaterial({ color: 0xffca70, roughness: 0.72, metalness: 0.02, side: THREE.DoubleSide })
+  const crimsonPetalMat = new THREE.MeshStandardMaterial({ color: 0xf48894, roughness: 0.72, metalness: 0.02, side: THREE.DoubleSide })
+  applyCraftSurface(clay, { kind: 'terracotta', scale: 1.45, strength: 0.32 })
+  applyCraftSurface(rimClay, { kind: 'terracotta', scale: 1.65, strength: 0.30 })
+  applyCraftSurface(cotton, { kind: 'cord', strength: .24 })
   const hidden = new THREE.MeshBasicMaterial({ visible: false })
   const plate = new THREE.Group()
   plate.name = 'diya-plate'
@@ -308,7 +323,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   plateRelief.name = 'diya-plate-relief'
   plateRelief.userData.toonSurface = { outline: false }
   plate.add(plateRelief)
-  const plateBeads = new THREE.Mesh(beadsGeometry, plateReliefMat)
+  const plateBeads = new THREE.Mesh(beadsGeometry, plateBeadMat)
   plateBeads.name = 'diya-plate-beads'
   plateBeads.userData.toonSurface = { outline: false }
   plate.add(plateBeads)
@@ -319,7 +334,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     depth: 2.18,
     y: floorY + 0.0018,
     shape: 'ellipse',
-    opacity: 0.30,
+    opacity: 0.20,
   })
   // Clone the shared contact AO texture so scene disposal frees its own GPU handle cleanly.
   const contactShadowMap = (plateShadow.material as THREE.MeshBasicMaterial).map!.clone()
@@ -333,7 +348,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
       y: 0.073 + 0.0016,
       center: [home.x, home.z + 0.04],
       shape: 'ellipse',
-      opacity: 0.24,
+      opacity: 0.16,
     })
     ;(shadow.material as THREE.MeshBasicMaterial).map = contactShadowMap
     return shadow
@@ -354,8 +369,8 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     cavityCenter: [0, 0.02],
     cavityRadius: 0.28,
     cavityTopY: 0.200,
-    strength: 0.50,
-    tint: 0x3e1e14,
+    strength: 0.18,
+    tint: 0xb27278,
   })
   const rimCurve = new THREE.CatmullRomCurve3(Array.from({ length: 64 }, (_, i) => {
     const a = i / 64 * Math.PI * 2
@@ -373,20 +388,20 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0, 0), new THREE.Vector2(0.029, 0.016), new THREE.Vector2(0.046, 0.058),
     new THREE.Vector2(0.035, 0.128), new THREE.Vector2(0.014, 0.194), new THREE.Vector2(0, 0.242),
   ], 20)
-  // HDR flame pigments calibrated for Night Mipmap Bloom (threshold ~0.78) + AgX golden-peach rolloff.
+  // HDR creamy-peach flame pigments calibrated for Night Mipmap Bloom (threshold ~0.78) + AgX warm rolloff.
   const flameOuterMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(1.55, 0.78, 0.22),
+    color: new THREE.Color(1.62, 0.96, 0.56),
     toneMapped: false,
     transparent: true,
     opacity: 0.92,
     depthWrite: false,
   })
   const flameCoreMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(2.3, 1.85, 1.05),
+    color: new THREE.Color(2.25, 1.98, 1.48),
     toneMapped: false,
   })
 
-  // Generic footed brass pilot oil holder beside the thali rim (product visual chiaroscuro at checkpoint 0).
+  // Generic footed brass pilot oil holder beside the thali rim (product visual lighting accent at checkpoint 0).
   const pilotGroup = new THREE.Group()
   pilotGroup.name = 'diya-pilot-lamp'
   pilotGroup.position.set(-1.18, floorY, 0.36)
@@ -408,11 +423,11 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   pilotDish.name = 'diya-pilot-dish'
   pilotGroup.add(pilotDish)
   const pilotOilMat = new THREE.MeshStandardMaterial({
-    color: 0xc27f24,
-    roughness: 0.10,
-    metalness: 0.05,
-    emissive: new THREE.Color(0xd97318),
-    emissiveIntensity: 0.46,
+    color: 0xf6cc72,
+    roughness: 0.18,
+    metalness: 0.04,
+    emissive: new THREE.Color(0xffe29a),
+    emissiveIntensity: nightStage ? 0.42 : 0.24,
   })
   const pilotOil = new THREE.Mesh(new THREE.CircleGeometry(0.102, 24), pilotOilMat)
   pilotOil.name = 'diya-pilot-oil'
@@ -442,12 +457,12 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   pilotCore.position.y = 0.013
   pilotCore.userData.toonSurface = { outline: false }
   pilotFlame.add(pilotCore)
-  const pilotHalo = createLampHalo(0xffa43b, 0.56)
+  const pilotHalo = createLampHalo(0xffcfa2, 0.60)
   pilotHalo.sprite.name = 'diya-pilot-halo'
   pilotHalo.sprite.position.set(0, 0.21, 0.125)
-  pilotHalo.material.opacity = ctx.stage === 'night' ? 0.30 : 0.12
+  pilotHalo.material.opacity = nightStage ? 0.30 : 0.12
   pilotGroup.add(pilotHalo.sprite)
-  const pilotLight = new THREE.PointLight(0xffa43b, ctx.stage === 'night' ? 0.94 : 0.42, 3.8, 1.8)
+  const pilotLight = new THREE.PointLight(0xffcfa2, nightStage ? 0.92 : 0.42, 4.0, 1.7)
   pilotLight.name = 'diya-pilot-light'
   pilotLight.castShadow = false
   pilotLight.position.set(0, 0.23, 0.14)
@@ -458,7 +473,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     depth: 0.34,
     y: 0.0018,
     shape: 'ellipse',
-    opacity: 0.26,
+    opacity: 0.18,
   })
   ;(pilotShadow.material as THREE.MeshBasicMaterial).map = contactShadowMap
   const lamps = HOMES.map((home, i) => {
@@ -498,12 +513,12 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     core.position.y = 0.013
     core.userData.toonSurface = { outline: false }
     flame.add(core)
-    const glow = new THREE.PointLight(0xffa942, 0, 2.4, 1.8)
+    const glow = new THREE.PointLight(0xffcfa2, 0, 2.6, 1.7)
     glow.castShadow = false
     glow.position.set(0, 0.28, 0.405)
     glow.name = `diya-light-${i}`
     group.add(glow)
-    const halo = createLampHalo(0xffa43f, 0.48)
+    const halo = createLampHalo(0xffcfa2, 0.52)
     halo.sprite.name = `diya-halo-${i}`
     halo.sprite.position.set(0, 0.32, 0.405)
     group.add(halo.sprite)
@@ -538,7 +553,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   const orbitGuide = new THREE.Group()
   orbitGuide.name = 'diya-orbit-guide'
   world.add(orbitGuide)
-  const guideMat = new THREE.MeshBasicMaterial({ color: 0xe7bd73, transparent: true, opacity: 0.48, depthWrite: false })
+  const guideMat = new THREE.MeshBasicMaterial({ color: 0xffdfa0, transparent: true, opacity: 0.56, depthWrite: false })
   const waypointGeometry = new THREE.SphereGeometry(0.017, 8, 6)
   const orbitPoints = Array.from({ length: 17 }, (_, i) => {
     const a = ORBIT_START + i / 16 * Math.PI * 2
@@ -550,7 +565,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     return point
   })
   const orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(orbitPoints).getPoints(96)),
-    new THREE.LineDashedMaterial({ color: 0xe7bd73, transparent: true, opacity: 0.40, dashSize: 0.05, gapSize: 0.048, depthWrite: false }))
+    new THREE.LineDashedMaterial({ color: 0xffdfa0, transparent: true, opacity: 0.46, dashSize: 0.05, gapSize: 0.048, depthWrite: false }))
   orbitLine.computeLineDistances()
   orbitGuide.add(orbitLine)
   const returnGuide = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.013, 8, 48), guideMat)
@@ -585,7 +600,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   }
   const restorePose = (resetFluid = true) => {
     orbitSweeps.forEach(path => path.reset())
-    orbitGuide.children.forEach(object => { if ((object as THREE.Mesh).isMesh) ((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xe7bd73) })
+    orbitGuide.children.forEach(object => { if ((object as THREE.Mesh).isMesh) ((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xffdfa0) })
     if (!motion) heldLamp.group.position.copy(checkpoint === 1 || checkpoint === 2 ? HELD : HOMES[2])
     heldLamp.group.rotation.y = 0
     prevHeldPos.copy(heldLamp.group.position)
@@ -671,7 +686,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
         orbitGuide.children.forEach((object, i) => {
           if (!(object as THREE.Mesh).isMesh) return
           const gate = direction === 0 ? i : 16 - i
-          ;((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(gate < path.next ? 0x79ac82 : 0xe7bd73)
+          ;((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(gate < path.next ? 0x9be2b0 : 0xffdfa0)
         })
         hintEl.dataset.progress = 'true'
         setSafeText(hintEl, path.complete() ? '圆弧已走完，松手即可。' : sceneTemplate("已沿圆弧行进 {p0}%，沿浅金圆弧继续。", { p0: Math.round(path.progress * 100) }), assertSafeCopy)
@@ -721,7 +736,11 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, styleRenderer, camera)
     const boost = portraitBoost(aspect, 3.2)
-    camera.position.set(-0.08, 2.22 + boost * 0.44, 3.08 + boost)
+    camera.position.set(
+      lookAt.x,
+      lookAt.y + (1.88 + boost * 0.44) * TELEPHOTO_SCALE,
+      lookAt.z + (3.04 + boost) * TELEPHOTO_SCALE,
+    )
     camera.lookAt(lookAt)
     updateMatrices()
   }
@@ -778,8 +797,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
       prevHeldPos.copy(heldLamp.group.position)
       // Fade the front lamp's resting tray contact AO as it lifts into orbit.
       const heldLift = THREE.MathUtils.clamp((heldLamp.group.position.y - HOMES[2].y) / 0.32, 0, 1)
-      ;(lampShadows[2]!.material as THREE.MeshBasicMaterial).opacity = 0.22 * (1 - heldLift)
-      const nightStage = ctx.stage === 'night'
+      ;(lampShadows[2]!.material as THREE.MeshBasicMaterial).opacity = 0.16 * (1 - heldLift)
       const pilotBreath = reduced
         ? 0
         : Math.sin(clock * 2.4 + 0.7) * 0.042 + Math.sin(clock * 5.7 + 1.1) * 0.020
@@ -795,9 +813,9 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
           Math.sin(clock * 2.9 + 0.8) * 0.028 + Math.sin(clock * 6.1) * 0.012,
         )
       }
-      pilotLight.intensity = (nightStage ? 0.94 : 0.42) * (1 + pilotBreath * 0.85)
+      pilotLight.intensity = (nightStage ? 0.92 : 0.42) * (1 + pilotBreath * 0.85)
       pilotHalo.material.opacity = (nightStage ? 0.30 : 0.12) * (1 + pilotBreath * 0.40)
-      pilotOilMat.emissiveIntensity = (nightStage ? 0.46 : 0.24) * (1 + pilotBreath * 1.4)
+      pilotOilMat.emissiveIntensity = (nightStage ? 0.42 : 0.24) * (1 + pilotBreath * 1.4)
       lamps.forEach((lamp, i) => {
         lamp.glowT = reduced ? Number(lamp.lit) : Math.min(Number(lamp.lit), lamp.glowT + elapsed / 0.45)
         const breath = reduced

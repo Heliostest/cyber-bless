@@ -186,10 +186,10 @@ export function createCalyxSeatGeometry(): THREE.BufferGeometry {
   const uvs = new Float32Array(totalVerts * 2)
   const indices: number[] = []
 
-  const cCenter = new THREE.Color(0xc9a95c)
-  const cMid = new THREE.Color(0x6da15a)
-  const cEdge = new THREE.Color(0x3b6c40)
-  const cTip = new THREE.Color(0x8fbd68)
+  const cCenter = new THREE.Color(0xf4de9a)
+  const cMid = new THREE.Color(0x90d484)
+  const cEdge = new THREE.Color(0x5ca866)
+  const cTip = new THREE.Color(0xbce696)
   const tmp = new THREE.Color()
 
   for (let ir = 0; ir < rows; ir++) {
@@ -233,9 +233,9 @@ export function createCalyxSeatGeometry(): THREE.BufferGeometry {
       positions[bot * 3 + 2] = z
       uvs[bot * 2] = u
       uvs[bot * 2 + 1] = frac
-      colors[bot * 3] = cEdge.r * 0.82
-      colors[bot * 3 + 1] = cEdge.g * 0.82
-      colors[bot * 3 + 2] = cEdge.b * 0.82
+      colors[bot * 3] = cEdge.r * 0.88
+      colors[bot * 3 + 1] = cEdge.g * 0.88
+      colors[bot * 3 + 2] = cEdge.b * 0.88
     }
   }
 
@@ -301,10 +301,10 @@ export function createBeeswaxCandleGeometry(): THREE.BufferGeometry {
   const pos = geo.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
 
-  const cBase = new THREE.Color(0xd9b677)
-  const cBody = new THREE.Color(0xf6dfae)
-  const cRim = new THREE.Color(0xfff1cc)
-  const cPool = new THREE.Color(0xe6a84c)
+  const cBase = new THREE.Color(0xf4dfb4)
+  const cBody = new THREE.Color(0xfff1cf)
+  const cRim = new THREE.Color(0xfff6de)
+  const cPool = new THREE.Color(0xffca8a)
   const tmp = new THREE.Color()
 
   // Deterministic organic melted-wax drip lobes trailing down from the rounded shoulder.
@@ -526,56 +526,56 @@ type BananaPalette = {
 
 const BANANA_PALETTES: Record<BananaLeafVariant, BananaPalette> = {
   'fold-0': {
-    baseHex: 0x3f7b46,
-    deepHex: 0x244e30,
-    ridgeHex: 0xa2cb6b,
-    tipHex: 0x7ab05d,
-    roughness: 0.49,
+    baseHex: 0x6ec274,
+    deepHex: 0x4f9662,
+    ridgeHex: 0xd8f0a2,
+    tipHex: 0xa4df94,
+    roughness: 0.54,
     mode: 'fold',
     seed: 1.1,
   },
   'fold-1': {
-    baseHex: 0x4e8e50,
-    deepHex: 0x2d5c37,
-    ridgeHex: 0xb4d678,
-    tipHex: 0x8cbe68,
-    roughness: 0.48,
+    baseHex: 0x79ca7b,
+    deepHex: 0x569d66,
+    ridgeHex: 0xdef3aa,
+    tipHex: 0xb0e59c,
+    roughness: 0.53,
     mode: 'fold',
     seed: 2.7,
   },
   'fold-2': {
-    baseHex: 0x5d9d58,
-    deepHex: 0x376a3e,
-    ridgeHex: 0xc1dd82,
-    tipHex: 0x99c871,
-    roughness: 0.50,
+    baseHex: 0x82cf80,
+    deepHex: 0x5ca36b,
+    ridgeHex: 0xe4f5b4,
+    tipHex: 0xbaeba4,
+    roughness: 0.55,
     mode: 'fold',
     seed: 4.3,
   },
   base: {
-    baseHex: 0x3d7344,
-    deepHex: 0x22482c,
-    ridgeHex: 0x82ae60,
-    tipHex: 0x5e9052,
-    roughness: 0.53,
+    baseHex: 0x68ba70,
+    deepHex: 0x4c8f5e,
+    ridgeHex: 0xc2e496,
+    tipHex: 0x90d088,
+    roughness: 0.56,
     mode: 'base',
     seed: 5.9,
   },
   liner: {
-    baseHex: 0x6ea05d,
-    deepHex: 0x477442,
-    ridgeHex: 0xb6d07d,
-    tipHex: 0x93be6f,
-    roughness: 0.52,
+    baseHex: 0x8fd488,
+    deepHex: 0x66aa70,
+    ridgeHex: 0xe2f3b0,
+    tipHex: 0xb6e49e,
+    roughness: 0.55,
     mode: 'liner',
     seed: 7.4,
   },
   binding: {
-    baseHex: 0x7eab66,
-    deepHex: 0x507d48,
-    ridgeHex: 0xc2d886,
-    tipHex: 0x9ec676,
-    roughness: 0.49,
+    baseHex: 0x9ad990,
+    deepHex: 0x6eb076,
+    ridgeHex: 0xe8f6ba,
+    tipHex: 0xc0eaac,
+    roughness: 0.54,
     mode: 'binding',
     seed: 8.8,
   },
@@ -703,14 +703,14 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
           float kPrimaryVein = kAaWave(kVeinCoord);
           float kFineVein = kAaWave(kVeinCoord * 2.15 + 1.1) * 0.34;
           kVeinShade = kPrimaryVein * 0.68 + kFineVein;
-          float kMottle = (kNoise(vec2(kLeafUv.x * 5.0 + kLeafSeed, kV * 6.0)) - 0.5) * 0.14;
-          float kBaseShade = (1.0 - smoothstep(0.0, 0.36, kV)) * 0.44 + smoothstep(0.68, 1.0, kAcross) * 0.32;
+          float kMottle = (kNoise(vec2(kLeafUv.x * 5.0 + kLeafSeed, kV * 6.0)) - 0.5) * 0.10;
+          float kBaseShade = (1.0 - smoothstep(0.0, 0.36, kV)) * 0.30 + smoothstep(0.68, 1.0, kAcross) * 0.22;
           kRidgeGlow = kMidrib * (0.48 + 0.52 * sin(kV * 3.14159));
 
           vec3 kCol = mix(diffuseColor.rgb, kLeafTipColor, smoothstep(0.45, 1.0, kV) * 0.55);
-          kCol = mix(kCol, kLeafDeepColor, clamp(kBaseShade, 0.0, 0.72));
+          kCol = mix(kCol, kLeafDeepColor, clamp(kBaseShade, 0.0, 0.52));
           kCol = mix(kCol, kLeafRidgeColor, clamp(kRidgeGlow * 0.56, 0.0, 0.62));
-          kCol *= 1.0 + kVeinShade * 0.115 + kMottle;
+          kCol *= 1.0 + kVeinShade * 0.09 + kMottle;
           diffuseColor.rgb = kCol;
         } else if (kLeafMode < 1.5) {
           // Wrapped banana-leaf cylinder base: crisp parallel leaf fibers + subtle vertical seam shade.
@@ -719,8 +719,8 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
                        + kAaWave(kAng * 32.0) * 0.24;
           kVeinShade = kVeins;
           float kBottom = 1.0 - smoothstep(-0.052, 0.03, kLeafPos.y);
-          vec3 kCol = mix(diffuseColor.rgb, kLeafDeepColor, kBottom * 0.42);
-          kCol *= 1.0 + kVeins * 0.075;
+          vec3 kCol = mix(diffuseColor.rgb, kLeafDeepColor, kBottom * 0.30);
+          kCol *= 1.0 + kVeins * 0.065;
           diffuseColor.rgb = kCol;
         } else if (kLeafMode < 2.5) {
           // Flat banana-leaf inner liner pad: parallel veins sweeping across the circular deck.
@@ -731,14 +731,14 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
           kVeinShade = kVeins;
           kRidgeGlow = kMid;
           vec3 kCol = mix(diffuseColor.rgb, kLeafRidgeColor, kMid * 0.38);
-          kCol = mix(kCol, kLeafDeepColor, kEdge * 0.36);
-          kCol *= 1.0 + kVeins * 0.085;
+          kCol = mix(kCol, kLeafDeepColor, kEdge * 0.26);
+          kCol *= 1.0 + kVeins * 0.07;
           diffuseColor.rgb = kCol;
         } else {
           // Front leaf binding strip.
           float kVeins = kAaWave(kLeafPos.y * 130.0 + kLeafPos.x * 18.0);
           kVeinShade = kVeins;
-          diffuseColor.rgb = mix(diffuseColor.rgb, kLeafRidgeColor, 0.24) * (1.0 + kVeins * 0.065);
+          diffuseColor.rgb = mix(diffuseColor.rgb, kLeafRidgeColor, 0.24) * (1.0 + kVeins * 0.055);
         }
         `,
       )
@@ -746,8 +746,8 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
         '#include <roughnessmap_fragment>',
         /* glsl */ `
         #include <roughnessmap_fragment>
-        // Fresh Bai Tong emerald waxy midrib sheen: sleeker along veins & folded midrib crest.
-        roughnessFactor = clamp(roughnessFactor - kVeinShade * 0.095 - kRidgeGlow * 0.14, 0.26, 0.74);
+        // Soft creamy-cel pistachio midrib sheen without oily mirror glare.
+        roughnessFactor = clamp(roughnessFactor - kVeinShade * 0.06 - kRidgeGlow * 0.09, 0.42, 0.78);
         `,
       )
       .replace(
@@ -761,7 +761,7 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
             : (kLeafPos.x * 96.0 + kLeafPos.z * 16.0);
         float kFw = fwidth(kRawPhase);
         float kVis = exp(-0.50 * kFw * kFw);
-        float kHeight = (sin(kRawPhase) * 0.74 + sin(kRawPhase * 2.15 + 1.1) * 0.24) * 0.00075;
+        float kHeight = (sin(kRawPhase) * 0.74 + sin(kRawPhase * 2.15 + 1.1) * 0.24) * 0.00042;
         normal = kReliefNormal(normal, -vViewPosition, kHeight, kVis);
         `,
       )
@@ -770,9 +770,9 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
         /* glsl */ `
         vec3 kLit = max(outgoingLight - totalEmissiveRadiance, vec3(0.0));
         float kPeak = max(kLit.r, max(kLit.g, kLit.b));
-        if (kPeak > 0.74) {
-          float kExcess = kPeak - 0.74;
-          float kTarget = 0.74 + 0.24 * (kExcess / (kExcess + 0.24));
+        if (kPeak > 0.78) {
+          float kExcess = kPeak - 0.78;
+          float kTarget = 0.78 + 0.22 * (kExcess / (kExcess + 0.22));
           outgoingLight = kLit * (kTarget / kPeak) + totalEmissiveRadiance;
         }
         #include <opaque_fragment>
@@ -800,10 +800,10 @@ export function createBananaLeafMaterial(variant: BananaLeafVariant): THREE.Mesh
       color: p.baseHex,
       roughness: p.roughness,
       metalness: 0,
-      envMapIntensity: 0.62,
+      envMapIntensity: 0.40,
       side: THREE.FrontSide,
     },
-    { kind: 'leaf', strength: 0.24 },
+    { kind: 'leaf', strength: 0.16 },
   )
   attachBananaLeafShader(mat, variant)
   return mat
@@ -815,12 +815,12 @@ export function createCalyxSeatMaterial(): THREE.MeshStandardMaterial {
     {
       color: 0xffffff,
       vertexColors: true,
-      roughness: 0.52,
+      roughness: 0.58,
       metalness: 0,
-      envMapIntensity: 0.52,
+      envMapIntensity: 0.38,
       side: THREE.FrontSide,
     },
-    { kind: 'leaf', strength: 0.18 },
+    { kind: 'leaf', strength: 0.14 },
   )
 }
 
@@ -829,10 +829,10 @@ export function createBeeswaxCandleMaterial(): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    roughness: 0.42,
+    roughness: 0.54,
     metalness: 0,
-    envMapIntensity: 0.78,
-    emissive: new THREE.Color(0xd97d22),
+    envMapIntensity: 0.38,
+    emissive: new THREE.Color(0xffb874),
     emissiveIntensity: 0,
     side: THREE.FrontSide,
   })
@@ -851,27 +851,27 @@ type FlowerPalette = {
 
 const FLOWER_PALETTES: Record<KrathongFlowerVariant, FlowerPalette> = {
   outer: {
-    baseHex: 0xfbe8e6,
-    throatHex: 0xecae4e,
-    bodyHex: 0xfcece8,
-    tipHex: 0xf29ab2,
-    scatterTint: [1.14, 0.94, 0.88],
-    roughness: 0.72,
+    baseHex: 0xffd6dc,
+    throatHex: 0xffcfa0,
+    bodyHex: 0xfff0ec,
+    tipHex: 0xffb3ba,
+    scatterTint: [1.16, 0.97, 0.94],
+    roughness: 0.74,
   },
   inner: {
-    baseHex: 0xfad7ce,
-    throatHex: 0xdf8d32,
-    bodyHex: 0xf9d8ce,
-    tipHex: 0xee84a2,
-    scatterTint: [1.16, 0.91, 0.84],
-    roughness: 0.70,
+    baseHex: 0xffcfa0,
+    throatHex: 0xffe39e,
+    bodyHex: 0xffe1cf,
+    tipHex: 0xffb3ba,
+    scatterTint: [1.18, 0.98, 0.90],
+    roughness: 0.72,
   },
   heart: {
-    baseHex: 0xe39a36,
-    throatHex: 0xb25f1c,
-    bodyHex: 0xe8a03a,
-    tipHex: 0xffe072,
-    scatterTint: [1.15, 0.96, 0.72],
+    baseHex: 0xffe39e,
+    throatHex: 0xf5bd6e,
+    bodyHex: 0xffe39e,
+    tipHex: 0xfff3be,
+    scatterTint: [1.16, 1.02, 0.84],
     roughness: 0.72,
   },
 }
@@ -988,9 +988,9 @@ function attachKrathongFlowerShader(material: THREE.MeshStandardMaterial, varian
         /* glsl */ `
         vec3 kpLit = max(outgoingLight - totalEmissiveRadiance, vec3(0.0));
         float kpPeak = max(kpLit.r, max(kpLit.g, kpLit.b));
-        if (kpPeak > 0.74) {
-          float kpExcess = kpPeak - 0.74;
-          float kpTarget = 0.74 + 0.24 * (kpExcess / (kpExcess + 0.24));
+        if (kpPeak > 0.80) {
+          float kpExcess = kpPeak - 0.80;
+          float kpTarget = 0.80 + 0.20 * (kpExcess / (kpExcess + 0.20));
           outgoingLight = kpLit * (kpTarget / kpPeak) + totalEmissiveRadiance;
         }
         #include <opaque_fragment>
@@ -1018,9 +1018,10 @@ export function createKrathongFlowerMaterial(variant: KrathongFlowerVariant): TH
       color: pal.baseHex,
       roughness: pal.roughness,
       metalness: 0,
+      envMapIntensity: 0.34,
       side: THREE.FrontSide,
     },
-    { kind: 'fruit', strength: 0.16 },
+    { kind: 'fruit', strength: 0.12 },
   )
   attachKrathongFlowerShader(mat, variant)
   return mat

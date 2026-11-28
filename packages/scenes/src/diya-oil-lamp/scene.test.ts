@@ -310,6 +310,35 @@ describe('diya shape and lifecycle', () => {
       expect(dishBox.min.y).toBeCloseTo(0.073, 2)
     }
   })
+  it('stages a grounded shadowless pilot oil lamp beside the hammered brass thali at checkpoint 0 while keeping all 3 diyas unlit', () => {
+    mount(0)
+    const floorY = getEnvironmentSurfaceY('diya-oil-lamp')
+    const pilotDish = object('diya-pilot-dish') as THREE.Mesh
+    expect(new THREE.Box3().setFromObject(pilotDish).min.y).toBeCloseTo(floorY, 3)
+
+    const pilotFlame = object('diya-pilot-flame') as THREE.Mesh
+    expect(pilotFlame.visible).toBe(true)
+    expect((pilotFlame.material as THREE.MeshBasicMaterial).toneMapped).toBe(false)
+    expect(pilotFlame.children.length).toBeGreaterThanOrEqual(1)
+    expect(((pilotFlame.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).toneMapped).toBe(false)
+
+    const pilotLight = object('diya-pilot-light') as THREE.PointLight
+    expect(pilotLight.castShadow).toBe(false)
+    expect(pilotLight.intensity).toBeGreaterThan(0.5)
+
+    for (let i = 0; i < 3; i++) {
+      expect(object(`diya-flame-${i}`).visible).toBe(false)
+    }
+
+    const plateBody = object('diya-plate-body') as THREE.Mesh
+    const plateMat = plateBody.material as THREE.MeshStandardMaterial
+    expect(plateMat.metalness).toBeGreaterThanOrEqual(0.8)
+    expect(plateMat.roughness).toBeLessThanOrEqual(0.32)
+    expect(object('diya-plate-relief')).toBeDefined()
+    expect(object('diya-plate-beads')).toBeDefined()
+    expect(object('diya-plate-petals-marigold')).toBeDefined()
+    expect(object('diya-plate-petals-crimson')).toBeDefined()
+  })
   it('releases every geometry, material, halo texture and light and detaches input', () => {
     const s = mount(), resources = new Set<{ dispose(): void }>()
     drawn.scene!.traverse((o) => {

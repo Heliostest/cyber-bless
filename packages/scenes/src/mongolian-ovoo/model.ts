@@ -10,9 +10,9 @@ import {
   createStylizedSkinMaterial,
   createStylizedSleeveCuffGeometry,
   createStylizedTorsoGeometry,
-  subdivideClosedCage,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** An illustrative stone ovoo and visitor. Three clockwise circuits are source-supported;
  * one stone per circuit, clothing, landscape and the precise path are product choices. */
@@ -20,19 +20,19 @@ export function createOvooModel() {
   const root=new THREE.Group();root.name='ovoo-root'
   const subject=new THREE.Group();subject.name='ovoo-subject';root.add(subject)
   const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.88})
-  const grey=[mat(0xa6afa9),mat(0x8c9b99),mat(0xb9b6a4),mat(0x758b8e)],sand=mat(0xd8c8a4),blue=mat(0x74a4ba),bark=mat(0x837158)
-  const coat=createStylizedGarmentMaterial({color:0xc8874f,roughness:.91,fabricStrength:.28,name:'ovoo-deel'})
-  const pants=createStylizedGarmentMaterial({color:0x496d75,roughness:.92,fabricStrength:.26,name:'ovoo-trousers'})
-  const skin=createStylizedSkinMaterial({color:0xe3b48c,roughness:.86,scatterStrength:.12,name:'ovoo-skin'})
-  const hair=new THREE.MeshStandardMaterial({color:0x504b40,roughness:.85,vertexColors:true})
-  const shoe=new THREE.MeshStandardMaterial({color:0x5d5b50,roughness:.88,vertexColors:true})
+  const grey=[mat(0xb8c0ba),mat(0xa0afad),mat(0xcac7b6),mat(0x8ca2a5)],sand=mat(0xe6d8b8),blue=mat(0x89bad0),bark=mat(0x9e8b72)
+  const coat=createStylizedGarmentMaterial({color:0xdb9c68,roughness:.91,fabricStrength:.28,name:'ovoo-deel'})
+  const pants=createStylizedGarmentMaterial({color:0x628992,roughness:.92,fabricStrength:.26,name:'ovoo-trousers'})
+  const skin=createStylizedSkinMaterial({color:0xf0c5a0,roughness:.86,scatterStrength:.12,name:'ovoo-skin'})
+  const hair=new THREE.MeshStandardMaterial({color:0x685f56,roughness:.85,vertexColors:true})
+  const shoe=new THREE.MeshStandardMaterial({color:0x767066,roughness:.88,vertexColors:true})
   grey.forEach(stone=>applyCraftSurface(stone,{kind:'stone',strength:.45}))
   applyCraftSurface(bark,{kind:'wood',strength:.35,axis:'y'})
   applyCraftSurface(blue,{kind:'fabric',strength:.25})
   const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-  const ball=(name:string,p:[number,number,number],s:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(name,new THREE.SphereGeometry(1,20,12),m,parent);o.position.set(...p);o.scale.set(...s);return o}
+  const ball=(name:string,p:[number,number,number],s:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(name,new THREE.SphereGeometry(1,24,16),m,parent);o.position.set(...p);o.scale.set(...s);return o}
   const rod=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material,parent:THREE.Object3D=subject)=>{
-    const o=mesh(name,new THREE.CylinderGeometry(r,r,1,12),m,parent)
+    const o=mesh(name,new THREE.CylinderGeometry(r,r,1,20),m,parent)
     const set=(a:THREE.Vector3,b:THREE.Vector3)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
     set(a,b);return {o,set}
   }
@@ -61,7 +61,7 @@ export function createOvooModel() {
   skirtGeo.computeVertexNormals()
   mesh('ovoo-cairn-skirt',skirtGeo,sand)
   // Overlapping stones form a supported cairn rooted down into the garden ground.
-  const cairn=mesh('ovoo-cairn-core',new THREE.CylinderGeometry(.20,.82,.93,16),grey[0]!);cairn.position.y=.375
+  const cairn=mesh('ovoo-cairn-core',new THREE.CylinderGeometry(.20,.82,.93,28),grey[0]!);cairn.position.y=.375
   for(let i=0;i<14;i++){
     const a=i/14*Math.PI*2+.18,rr=.82+.08*Math.sin(i*2.3)
     ball('ovoo-skirt-stone-'+i,[Math.sin(a)*rr,-.042,Math.cos(a)*rr],[.19,.088,.16],grey[i%4]!)
@@ -73,9 +73,9 @@ export function createOvooModel() {
   const cap=ball('ovoo-crown',[0,.845,0],[.26,.10,.25],grey[2]!)
   rod('ovoo-pole',v(0,.71,0),v(0,1.43,0),.022,bark)
   // An uninscribed blue sash is tied to the pole; no invented mantra or colour meaning.
-  const sash=mesh('ovoo-sash',new THREE.TorusGeometry(.038,.018,8,20),blue);sash.position.set(0,1.19,0);sash.rotation.x=Math.PI/2
+  const sash=mesh('ovoo-sash',new THREE.TorusGeometry(.038,.018,14,32),blue);sash.position.set(0,1.19,0);sash.rotation.x=Math.PI/2
   for(const [i,x]of[-.023,.023].entries()){
-    const tail=mesh('ovoo-sash-tail-'+i,new THREE.BoxGeometry(.05,.20,.015),blue);tail.position.set(x,1.08,-.04);tail.rotation.z=i?-.11:.1
+    const tail=mesh('ovoo-sash-tail-'+i,new RoundedBoxGeometry(.05,.20,.015,3,.005),blue);tail.position.set(x,1.08,-.04);tail.rotation.z=i?-.11:.1
   }
   const makeNormalizedLimb=(topRadius:number,bottomRadius:number,bend:number,foldDepth:number,radialSegments=8)=>{
     const g=createStylizedLimbGeometry({length:1,topRadius,bottomRadius,bend,foldDepth,radialSegments,iterations:1})
@@ -180,16 +180,12 @@ export function createOvooModel() {
   hairMesh.position.set(0,1.145,0)
   hairMesh.rotation.y=Math.PI
 
-  const noseCage=new THREE.IcosahedronGeometry(1,0)
-  const noseGeo=subdivideClosedCage(noseCage,{iterations:1})
-  noseCage.dispose()
+  const noseGeo=new THREE.SphereGeometry(1,18,12)
   noseGeo.scale(.022,.026,.024)
   const noseMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-nose',noseGeo,skin,body),'skin')
   noseMesh.position.set(0,1.125,-.126)
 
-  const packCage=new THREE.BoxGeometry(.25,.32,.13,2,2,2)
-  const packGeo=subdivideClosedCage(packCage,{iterations:1})
-  packCage.dispose()
+  const packGeo=new RoundedBoxGeometry(.25,.32,.13,3,.036)
   const packMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-pack',packGeo,pants,body),'garment')
   packMesh.position.set(0,.74,.152)
 
@@ -241,7 +237,7 @@ export function createOvooModel() {
     new THREE.Vector2(.36,0),
     new THREE.Vector2(0,0),
   ]
-  const stoneBed=mesh('ovoo-offering-bed',new THREE.LatheGeometry(bedProfile,28),grey[3]!)
+  const stoneBed=mesh('ovoo-offering-bed',new THREE.LatheGeometry(bedProfile,40),grey[3]!)
   stoneBed.position.copy(stoneBedCenter);stoneBed.rotation.y=angle0;stoneBed.scale.set(1.08,1,.68)
   const stones=Array.from({length:3},(_,i)=>{const p=v(-.8,.10,1.65).addScaledVector(right,.60).addScaledVector(forward,(i-1)*.25);return ball('ovoo-offering-'+i,p.toArray() as [number,number,number],[.085,.10,.075],grey[2]!)})
   const initial=stones.map(o=>o.position.clone())

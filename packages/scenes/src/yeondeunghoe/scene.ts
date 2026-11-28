@@ -39,7 +39,7 @@ const LOW_Y = 0.45
 const HIGH_Y = 2.3
 /** The lanterns' paper glow; on the night stage they glow warmly without washing out hanji veins. */
 const SHELL_GLOW = 0.42
-const SHELL_GLOW_NIGHT = 0.68
+const SHELL_GLOW_NIGHT = 0.74
 
 type Lantern = {
   group: THREE.Group
@@ -204,7 +204,7 @@ function buildLantern(
   const group = new THREE.Group()
   const shellMat = createRitualMaterial({
     color,
-    emissive: 0xff8e8a,
+    emissive: 0xff9a96,
     emissiveMap,
     emissiveIntensity: night ? SHELL_GLOW_NIGHT : SHELL_GLOW,
     roughness: 0.95,
@@ -225,8 +225,8 @@ function buildLantern(
     },
   })
   const tipMat = createRitualMaterial({
-    color: 0xfbe6d4,
-    emissive: 0xffb07e,
+    color: 0xffeee0,
+    emissive: 0xffbd8a,
     emissiveMap,
     emissiveIntensity: night ? SHELL_GLOW_NIGHT * 0.82 : SHELL_GLOW * 0.72,
     roughness: 0.95,
@@ -268,9 +268,9 @@ function buildLantern(
 
   // Opaque matte lotus calyx base cup & inner ring frame (tucked inside outer petal roots; avoids PointLight blowout).
   const baseCupMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(color).multiplyScalar(0.76),
-    emissive: 0xb8565a,
-    emissiveIntensity: night ? 0.34 : 0.12,
+    color: new THREE.Color(color).multiplyScalar(0.84),
+    emissive: 0xcc6b70,
+    emissiveIntensity: night ? 0.42 : 0.16,
     roughness: 0.96,
   })
   const baseCup = new THREE.Mesh(baseCupGeo, baseCupMat)
@@ -278,7 +278,7 @@ function buildLantern(
   baseCup.userData.toonSurface = { shading: 'smooth' }
   group.add(baseCup)
 
-  const ribMat = new THREE.MeshStandardMaterial({ color: 0x7b563c, roughness: 0.9 })
+  const ribMat = new THREE.MeshStandardMaterial({ color: 0x966e52, roughness: 0.9 })
   const ribRing = new THREE.Mesh(ribRingGeo, ribMat)
   ribRing.rotation.x = Math.PI / 2
   ribRing.position.y = 0.062
@@ -286,19 +286,19 @@ function buildLantern(
 
   // HDR-tuned warm amber candle heart driving Night Mipmap Bloom + AgX outward through hanji petals.
   const coreMat = new THREE.MeshStandardMaterial({
-    color: 0xfff3cf,
-    emissive: 0xffb858,
-    emissiveIntensity: night ? 1.80 : 1.12,
+    color: 0xfff5d8,
+    emissive: 0xffc066,
+    emissiveIntensity: night ? 1.88 : 1.12,
     roughness: 0.35,
   })
   const core = new THREE.Mesh(coreGeo, coreMat)
   core.position.y = 0.13
   core.userData.toonSurface = { outline: false }
   group.add(core)
-  const light = new THREE.PointLight(0xffae62, lightIntensity, 3.8, 1.9)
+  const light = new THREE.PointLight(0xffb66c, lightIntensity, 4.0, 1.85)
   light.position.y = 0.16
   group.add(light)
-  const halo = night ? createLampHalo(0xffa458, 1.18) : null
+  const halo = night ? createLampHalo(0xffb268, 1.24) : null
   if (halo) {
     halo.sprite.position.y = 0.14
     group.add(halo.sprite)
@@ -374,18 +374,18 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
   // By day, a dusk rig: amber key from the upper left, rose-lilac rim behind
   // the lanterns.
   addStageLights(scene, ctx.stage, {
-    sky: 0xffeadb,
-    ground: 0xd4b4a4,
-    key: 0xffcf9e,
-    rim: 0xf2c4e0,
-    keyIntensity: 1.15,
+    sky: 0xfff0e4,
+    ground: 0xdfc2b2,
+    key: 0xffd5a6,
+    rim: 0xf7ceea,
+    keyIntensity: 1.18,
     keyPosition: [-2, 4, 3],
   })
 
   const world = new THREE.Group()
   scene.add(world)
 
-  const plinthMat = new THREE.MeshStandardMaterial({ color: 0xcaa580, roughness: 0.94, vertexColors: true })
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0xdcb994, roughness: 0.94, vertexColors: true })
   const plinthBaseY = Math.min(getEnvironmentSurfaceY('yeondeunghoe'), -0.04)
   /** Subtle deterministic matte tonal shading on the turned display pedestal without asserting an unverified substrate. */
   const applyPedestalTone = (geom: THREE.BufferGeometry, minY: number, maxY: number) => {
@@ -445,7 +445,7 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.056, 0.422),
     new THREE.Vector2(0, 0.420),
   ]
-  const cradle = new THREE.Mesh(applyPedestalTone(new THREE.LatheGeometry(cradleProfile, 36), 0.304, 0.448), plinthMat)
+  const cradle = new THREE.Mesh(applyPedestalTone(new THREE.LatheGeometry(cradleProfile, 48), 0.304, 0.448), plinthMat)
   cradle.name = 'lantern-cradle'
   world.add(cradle)
   const cradleShadow = addContactShadow(world, {
@@ -460,13 +460,13 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
   const petalEmissiveMap = createHanjiEmissiveMap(128)
   const outerPetalGeo = createLotusPetalGeometry(0.165, 0.255, 0.036, 0.034, 0.95)
   const innerPetalGeo = createLotusPetalGeometry(0.135, 0.215, 0.030, 0.022, 0.55)
-  const coreGeo = new THREE.SphereGeometry(0.068, 16, 12)
-  const baseCupGeo = new THREE.CylinderGeometry(0.088, 0.056, 0.028, 20)
-  const ribRingGeo = new THREE.TorusGeometry(0.098, 0.0055, 6, 24)
+  const coreGeo = new THREE.SphereGeometry(0.068, 20, 16)
+  const baseCupGeo = new THREE.CylinderGeometry(0.088, 0.056, 0.028, 32)
+  const ribRingGeo = new THREE.TorusGeometry(0.098, 0.0055, 12, 36)
 
   const main = buildLantern(
     outerPetalGeo, innerPetalGeo, coreGeo, baseCupGeo, ribRingGeo,
-    petalEmissiveMap, 0xf5a4b8, 0.6 * glowScale, night,
+    petalEmissiveMap, 0xffb2c4, 0.6 * glowScale, night,
   )
   main.group.position.set(0, LOW_Y, 0)
   world.add(main.group)
@@ -482,7 +482,7 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
   companionSpots.forEach(([x, y, z], i) => {
     const l = buildLantern(
       outerPetalGeo, innerPetalGeo, coreGeo, baseCupGeo, ribRingGeo,
-      petalEmissiveMap, i % 2 ? 0xf8c795 : 0xf1adc6, night ? 0.5 : 0.25, night,
+      petalEmissiveMap, i % 2 ? 0xffd2a4 : 0xf8b9d2, night ? 0.54 : 0.25, night,
     )
     l.group.position.set(x, y, z)
     l.group.scale.setScalar(0.75)
@@ -688,7 +688,7 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
       const pulse = step === 'rest' || step === 'done' ? Math.sin(t * 2.2) * 0.28 : 0
       const breath = reduced ? 0 : Math.sin(t * 3.1) * 0.06
       main.light.intensity = (glowBase + pulse) * glowScale
-      main.coreMat.emissiveIntensity = (night ? 1.80 : 1.12) + eased * (night ? 0.55 : 0.24) + pulse * 0.22 + breath
+      main.coreMat.emissiveIntensity = (night ? 1.88 : 1.12) + eased * (night ? 0.55 : 0.24) + pulse * 0.22 + breath
       const shellEmissive = (night ? SHELL_GLOW_NIGHT : SHELL_GLOW) + eased * 0.20 + pulse * 0.08
       main.shellMat.emissiveIntensity = shellEmissive
       main.tipMat.emissiveIntensity = shellEmissive * 0.84

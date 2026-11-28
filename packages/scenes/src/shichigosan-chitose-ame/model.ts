@@ -12,9 +12,9 @@ import {
   createStylizedSkinMaterial,
   createStylizedSleeveCuffGeometry,
   createStylizedTorsoGeometry,
-  subdivideClosedCage,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addSteppedPedestal } from '../cozy-furniture'
 
 const BAG_BOTTOM_Y = 0.008
@@ -38,10 +38,10 @@ function hash2(ix: number, iy: number, seed: number): number {
  */
 function createBagFrontPrintMap(width = 256, height = 512): THREE.DataTexture {
   const data = new Uint8Array(width * height * 4)
-  // Base warm cream-ivory washi matching original celebratory palette, coral ink (0xd77b76), cream flower center.
-  const baseR = 248, baseG = 235, baseB = 194
-  const coralR = 215, coralG = 114, coralB = 108
-  const centerR = 253, centerG = 246, centerB = 222
+  // Base warm cream-ivory washi matching original celebratory palette, coral ink (0xe28a84), cream flower center.
+  const baseR = 252, baseG = 241, baseB = 208
+  const coralR = 226, coralG = 130, coralB = 124
+  const centerR = 254, centerG = 248, centerB = 228
 
   // Normalized coordinates matching bag front (width 0.376, height 0.660: y in [0.008, 0.668]).
   const bagW = 0.376, bagH = BAG_TOP_Y - BAG_BOTTOM_Y
@@ -258,7 +258,7 @@ export function createChitoseAmeModel(){
  frontPaperMat.addEventListener('dispose', releaseFrontPrint)
 
  const bagPaperMat = createRitualMaterial({
-  color: 0xf7e8bc,
+  color: 0xfbf0cc,
   roughness: 0.96,
   vertexColors: true,
  }, {
@@ -268,7 +268,7 @@ export function createChitoseAmeModel(){
   paper: { layout: 'sheet', aspect: 0.44, grainScale: 2.4, grain: 1.0, fibers: 0.16, edge: 0.44, highlightGuard: 0.90 },
  })
  const floorPaperMat = createRitualMaterial({
-  color: 0xe9d6a4,
+  color: 0xf0e0b6,
   roughness: 0.97,
  }, {
   kind: 'paper',
@@ -277,7 +277,7 @@ export function createChitoseAmeModel(){
   paper: { layout: 'sheet', aspect: 1.8, grainScale: 2.8, grain: 0.90, fibers: 0.12, edge: 0.34, highlightGuard: 0.90 },
  })
  const wrapperPaperMat = createRitualMaterial({
-  color: 0xfbf0d0,
+  color: 0xfdf5db,
   roughness: 0.94,
  }, {
   kind: 'paper',
@@ -285,22 +285,22 @@ export function createChitoseAmeModel(){
   fiber: 'paper',
   paper: { layout: 'sheet', aspect: 1.4, grainScale: 3.0, grain: 0.88, fibers: 0.12, edge: 0.30, highlightGuard: 0.90 },
  })
- const coral=mat(0xd77b76)
- const skin=createStylizedSkinMaterial({color:0xe8b992,roughness:.85,scatterStrength:.13,name:'chitose-skin'})
- const coat=createStylizedGarmentMaterial({color:0xd8ac57,roughness:.92,fabricStrength:.26,name:'chitose-coat'})
- const collarCloth=createStylizedGarmentMaterial({color:0xf7ecd2,roughness:.93,fabricStrength:.20,name:'chitose-collar'})
- const obiCloth=createStylizedGarmentMaterial({color:0xc9665f,roughness:.91,fabricStrength:.28,name:'chitose-obi'})
- const pants=createStylizedGarmentMaterial({color:0x5f7e78,roughness:.92,fabricStrength:.26,name:'chitose-pants'})
- const hair=new THREE.MeshStandardMaterial({color:0x66493c,roughness:.85,vertexColors:true})
- const dark=mat(0x3f332c,.65)
- const shoe=new THREE.MeshStandardMaterial({color:0x876657,roughness:.88,vertexColors:true})
- const cord=mat(0xc95855),redCandy=mat(0xe48b8b,.34),whiteCandy=mat(0xffefce,.34)
+ const coral=mat(0xe28a84)
+ const skin=createStylizedSkinMaterial({color:0xf0c49f,roughness:.85,scatterStrength:.13,name:'chitose-skin'})
+ const coat=createStylizedGarmentMaterial({color:0xe3ba6a,roughness:.92,fabricStrength:.26,name:'chitose-coat'})
+ const collarCloth=createStylizedGarmentMaterial({color:0xfbf2dd,roughness:.93,fabricStrength:.20,name:'chitose-collar'})
+ const obiCloth=createStylizedGarmentMaterial({color:0xd97870,roughness:.91,fabricStrength:.28,name:'chitose-obi'})
+ const pants=createStylizedGarmentMaterial({color:0x70928b,roughness:.92,fabricStrength:.26,name:'chitose-pants'})
+ const hair=new THREE.MeshStandardMaterial({color:0x7c5c4e,roughness:.85,vertexColors:true})
+ const dark=mat(0x5c4c44,.65)
+ const shoe=new THREE.MeshStandardMaterial({color:0x9c7b6b,roughness:.88,vertexColors:true})
+ const cord=mat(0xd96c68),redCandy=mat(0xee9c9c,.34),whiteCandy=mat(0xfff4da,.34)
  applyCraftSurface(cord, { kind: 'cord', strength: .3 })
 
  const mesh=(g:THREE.BufferGeometry,m:THREE.Material,p:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
- const box=(name:string,size:[number,number,number],pos:[number,number,number],m:THREE.Material,p:THREE.Object3D=subject)=>{const o=mesh(new THREE.BoxGeometry(...size),m,p,name);o.position.set(...pos);return o}
+ const box=(name:string,size:[number,number,number],pos:[number,number,number],m:THREE.Material,p:THREE.Object3D=subject)=>{const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,Math.min(.003,size[0]/3,size[1]/3,size[2]/3)),m,p,name);o.position.set(...pos);return o}
  const ball=(name:string,pos:[number,number,number],scale:[number,number,number],m:THREE.Material,p:THREE.Object3D=subject)=>{const o=mesh(new THREE.SphereGeometry(1,24,24),m,p,name);o.position.set(...pos);o.scale.set(...scale);return o}
- const rod=(name:string,radius:number,m:THREE.Material,p:THREE.Object3D=subject)=>mesh(new THREE.CylinderGeometry(radius,radius,1,24),m,p,name)
+ const rod=(name:string,radius:number,m:THREE.Material,p:THREE.Object3D=subject)=>mesh(new THREE.CylinderGeometry(radius,radius,1,32),m,p,name)
  const place=(o:THREE.Mesh,a:THREE.Vector3,b:THREE.Vector3)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
  const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
  const GROUND_Y=-.0475
@@ -311,15 +311,15 @@ export function createChitoseAmeModel(){
   topName:'chitose-gift-rest-top',
   shape:'rect',
   kind:'stone',
-  color:0xcac6ac,
-  trimColor:0xb5b096,
+  color:0xdad5be,
+  trimColor:0xc6c1a9,
   center:[-.56,.4],
   groundY:GROUND_Y,
   surfaceY:.18,
   tiers:[
-   {width:.56,depth:.40,height:.068,color:0xb5b096},
-   {width:.50,depth:.34,height:.115,color:0xc4bfa5},
-   {width:.53,depth:.37,height:.0445,color:0xcac6ac},
+   {width:.56,depth:.40,height:.068,color:0xc6c1a9},
+   {width:.50,depth:.34,height:.115,color:0xd3ceb6},
+   {width:.53,depth:.37,height:.0445,color:0xdad5be},
   ],
  })
  giftPedestal.root.name='chitose-gift-rest'
@@ -409,14 +409,17 @@ export function createChitoseAmeModel(){
   side.userData.toonSurface = { shading: 'smooth' }
  }
 
- const handle=mesh(new THREE.TorusGeometry(.13,.012,12,96),cord,bag,'chitose-handle');handle.position.set(0,.75,.102)
+ const handle=mesh(new THREE.TorusGeometry(.13,.012,16,96),cord,bag,'chitose-handle');handle.position.set(0,.75,.102)
  const grip=rod('chitose-grip',.018,cord,bag);place(grip,v(-.045,.88,.102),v(.045,.88,.102))
- const candies=[-1,1].map((sign,i)=>{const c=mesh(new THREE.CylinderGeometry(.026,.026,.74,24),i===0?redCandy:whiteCandy,bag,'chitose-wrapped-candy-'+i);c.position.set(sign*.065,.388,0);return c})
+ const candies=[-1,1].map((sign,i)=>{const c=mesh(new THREE.CylinderGeometry(.026,.026,.74,32),i===0?redCandy:whiteCandy,bag,'chitose-wrapped-candy-'+i);c.position.set(sign*.065,.388,0);return c})
  for(const [i,x]of [-.065,.065].entries()){
   // Flattened sealed wrapper ends and a neck band remain visible above the bag mouth.
   box('chitose-wrapper-seal-'+i,[.054,.038,.014],[x,.765,0],wrapperPaperMat,bag)
-  const collar=mesh(new THREE.TorusGeometry(.025,.003,12,24),wrapperPaperMat,bag,'chitose-wrapper-band-'+i);collar.rotation.x=Math.PI/2;collar.position.set(x,.735,0)
-  for(let j=0;j<3;j++)box('chitose-wrapper-crimp-'+i+'-'+j,[.003,.027,.002],[x+(j-1)*.012,.769,.008],coral,bag)
+  const collar=mesh(new THREE.TorusGeometry(.025,.003,14,32),wrapperPaperMat,bag,'chitose-wrapper-band-'+i);collar.rotation.x=Math.PI/2;collar.position.set(x,.735,0)
+  for(let j=0;j<3;j++){
+   const crimp=box('chitose-wrapper-crimp-'+i+'-'+j,[.003,.027,.002],[x+(j-1)*.012,.769,.008],coral,bag)
+   crimp.userData.toonSurface={outline:false}
+  }
  }
  const child=new THREE.Group();child.name='chitose-child';subject.add(child)
  const makeNormalizedLimb=(
@@ -545,18 +548,14 @@ export function createChitoseAmeModel(){
  hairMesh.position.set(.4,1.445,-.006)
  applyStylizedHumanSurfaceHint(hairMesh,'hair')
 
- const earCage=new THREE.IcosahedronGeometry(1,0)
- const earGeo=subdivideClosedCage(earCage,{iterations:1})
- earCage.dispose()
+ const earGeo=new THREE.SphereGeometry(1,18,14)
  earGeo.scale(.024,.044,.030)
  for(const [i,x]of [.236,.564].entries()){
   const ear=mesh(i===0?earGeo:earGeo.clone(),skin,child,'chitose-ear-'+i)
   ear.position.set(x,1.43,-.004)
   applyStylizedHumanSurfaceHint(ear,'skin')
  }
- const noseCage=new THREE.IcosahedronGeometry(1,0)
- const noseGeo=subdivideClosedCage(noseCage,{iterations:1})
- noseCage.dispose()
+ const noseGeo=new THREE.SphereGeometry(1,18,14)
  noseGeo.scale(.018,.020,.018)
  const noseMesh=mesh(noseGeo,skin,child,'chitose-nose')
  noseMesh.position.set(.4,1.416,.149)
@@ -565,14 +564,16 @@ export function createChitoseAmeModel(){
  for(const [i,x]of [.344,.456].entries()){
   const eye=ball('chitose-eye-'+i,[x,1.458,.143],[.010,.0135,.006],dark,child)
   applyStylizedHumanSurfaceHint(eye,'hair')
+  eye.userData.toonSurface={outline:false}
  }
  const smileCurve=new THREE.CatmullRomCurve3([
   v(.374,1.366,.138),
   v(.400,1.356,.143),
   v(.426,1.366,.138),
  ])
- const smile=mesh(new THREE.TubeGeometry(smileCurve,14,.0045,8,false),dark,child,'chitose-smile')
+ const smile=mesh(new THREE.TubeGeometry(smileCurve,18,.0045,12,false),dark,child,'chitose-smile')
  applyStylizedHumanSurfaceHint(smile,'hair')
+ smile.userData.toonSurface={outline:false}
 
  // Festive flared haori upper sleeves with recessed cuff mouths, slender stylized forearms, and softly cupped child hands.
  const elbows=[v(.14,1.20,.13),v(.66,1.20,.13)]
@@ -596,9 +597,7 @@ export function createChitoseAmeModel(){
   sleeve.quaternion.setFromUnitVectors(v(0,0,1),shoulders[i]!.clone().sub(elbows[i]!).normalize())
   applyStylizedHumanSurfaceHint(sleeve,'garment')
 
-  const elbowCage=new THREE.IcosahedronGeometry(1,0)
-  const elbowGeo=subdivideClosedCage(elbowCage,{iterations:1})
-  elbowCage.dispose()
+  const elbowGeo=new THREE.SphereGeometry(1,18,14)
   elbowGeo.scale(.034,.034,.034)
   const elbowMesh=mesh(elbowGeo,skin,child,'chitose-elbow-'+i)
   elbowMesh.position.copy(elbows[i]!)

@@ -13,7 +13,7 @@ const BUD_SPAN_Y = BUD_MAX_Y - BUD_MIN_Y
  * 5-lobed calyx base, plump rounded belly, and soft helical 3+5 folded petal crown.
  */
 export function createJasmineBudGeometry(): THREE.BufferGeometry {
-  const radialSegments = 14
+  const radialSegments = 18
   const profile: THREE.Vector2[] = [
     new THREE.Vector2(0, BUD_MIN_Y),
     new THREE.Vector2(0.0115, -0.0405),
@@ -88,22 +88,22 @@ type BudPalette = {
 
 const BUD_PALETTES: Record<MalaiBudVariant, BudPalette> = {
   jasmine: {
-    baseHex: 0xf8eed8,
-    calyxHex: 0x769955,
-    throatHex: 0xe4e9c2,
-    bodyHex: 0xf8eed9,
-    tipHex: 0xfff8ea,
+    baseHex: 0xfaf2df,
+    calyxHex: 0x82a662,
+    throatHex: 0xe8edd0,
+    bodyHex: 0xfaf1df,
+    tipHex: 0xfffaf0,
     scatterTint: [1.09, 1.00, 0.83],
     bounceTint: [1.08, 1.00, 0.85],
     roughness: 0.84,
     hueAmp: 0.044,
   },
   rose: {
-    baseHex: 0xd98396,
-    calyxHex: 0x739056,
-    throatHex: 0xb1556e,
-    bodyHex: 0xdc7f95,
-    tipHex: 0xf5c0ca,
+    baseHex: 0xe38fa3,
+    calyxHex: 0x7fa262,
+    throatHex: 0xc26981,
+    bodyHex: 0xe48ea3,
+    tipHex: 0xf9cbd5,
     scatterTint: [1.11, 0.88, 0.91],
     bounceTint: [1.08, 0.90, 0.91],
     roughness: 0.85,

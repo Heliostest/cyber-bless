@@ -34,8 +34,8 @@ export function createPucara(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'pucara-rooftop-bulls', label: '陶牛护家' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2ead5, ground: 0x837457, key: 0xffdfb9, rim: 0xaac8f3, keyPosition: [-3, 5, 4], keyIntensity: 2.4, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f0df, ground: 0xa19374, key: 0xffe4c2, rim: 0xc2daf8, keyPosition: [-3, 5, 4], keyIntensity: 2.4, rimIntensity: .8 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createPucaraModel(); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, model, scene)

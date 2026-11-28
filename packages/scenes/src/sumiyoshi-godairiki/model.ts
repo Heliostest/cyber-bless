@@ -336,20 +336,20 @@ function createDynamicClosedTube(
 export function createGodairikiModel() {
  const root=new THREE.Group();root.name='godairiki-root'
  const subject=new THREE.Group();subject.name='godairiki-subject';root.add(subject)
- const stoneMat=new THREE.MeshStandardMaterial({color:0xe6dfc6,roughness:.92})
- const ink=new THREE.MeshStandardMaterial({color:0x2b2d2f,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ const stoneMat=new THREE.MeshStandardMaterial({color:0xeee7d2,roughness:.92})
+ const ink=new THREE.MeshStandardMaterial({color:0x4c4a4e,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
  const clothTex = createPouchClothTextures()
  const cordTex = createDrawstringCordTextures()
  const cloth = createRitualMaterial(
-  { color: 0x64aaa3, map: clothTex.map, bumpMap: clothTex.bump, bumpScale: 0.0044, roughness: 0.94, vertexColors: true },
+  { color: 0x76bab3, map: clothTex.map, bumpMap: clothTex.bump, bumpScale: 0.0044, roughness: 0.94, vertexColors: true },
   { kind: 'cloth', strength: 0.12, fiber: false },
  )
  const rimMat = createRitualMaterial(
-  { color: 0x7cb7ab, map: clothTex.map, bumpMap: clothTex.bump, bumpScale: 0.0032, roughness: 0.93 },
+  { color: 0x8dc6bb, map: clothTex.map, bumpMap: clothTex.bump, bumpScale: 0.0032, roughness: 0.93 },
   { kind: 'cloth', strength: 0.10, fiber: false },
  )
  const cordMat = createRitualMaterial(
-  { color: 0xf1d9a8, map: cordTex.map, bumpMap: cordTex.bump, bumpScale: 0.0045, roughness: 0.88 },
+  { color: 0xf6e2b8, map: cordTex.map, bumpMap: cordTex.bump, bumpScale: 0.0045, roughness: 0.88 },
   { kind: 'cloth', strength: 0.08, fiber: false },
  )
  // Release scene-owned DataTextures exactly once when materials are disposed via disposeTree.
@@ -383,15 +383,15 @@ export function createGodairikiModel() {
   s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0)
   return s
  }
- const bedMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:0xd6cdb4,roughness:.96}),{kind:'stone',scale:1.5,strength:.42})
- const curbMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:0xbeb5a0,roughness:.92}),{kind:'stone',scale:1.0,strength:.40})
- const bedGeo=new THREE.ExtrudeGeometry(roundedRect(.21,1.62,.85,.42),{depth:.064,steps:1,curveSegments:12,bevelEnabled:false})
- bedGeo.rotateX(-Math.PI/2);bedGeo.translate(0,-.064,0);bedGeo.computeVertexNormals()
+ const bedMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:0xe2d9c3,roughness:.96}),{kind:'stone',scale:1.5,strength:.42})
+ const curbMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:0xcdc5b2,roughness:.92}),{kind:'stone',scale:1.0,strength:.40})
+ const bedGeo=new THREE.ExtrudeGeometry(roundedRect(.21,1.62,.85,.42),{depth:.056,steps:1,curveSegments:24,bevelEnabled:true,bevelSegments:2,bevelSize:.004,bevelThickness:.004})
+ bedGeo.rotateX(-Math.PI/2);bedGeo.translate(0,-.060,0);bedGeo.computeVertexNormals()
  make('godairiki-gravel-bed',bedGeo,bedMat)
  const curbShape=roundedRect(.21,1.70,.93,.48)
  const curbHole=roundedRect(.21,1.60,.83,.40)
  curbShape.holes.push(curbHole)
- const curbGeo=new THREE.ExtrudeGeometry(curbShape,{depth:.068,steps:1,curveSegments:12,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.012})
+ const curbGeo=new THREE.ExtrudeGeometry(curbShape,{depth:.068,steps:1,curveSegments:24,bevelEnabled:true,bevelSegments:3,bevelSize:.012,bevelThickness:.012})
  curbGeo.rotateX(-Math.PI/2);curbGeo.translate(0,-.052,0);curbGeo.computeVertexNormals()
  make('godairiki-bed-curb',curbGeo,curbMat)
 
@@ -468,7 +468,7 @@ export function createGodairikiModel() {
 
  // Two neat bound cloth casing-exit eyelets at ±X where the braided drawstring loops emerge
  // cleanly from the sewn fabric drawstring tunnel (zero Z-fighting exterior stripe).
- const slitGeo = new THREE.TorusGeometry(0.036, 0.011, 8, 18)
+ const slitGeo = new THREE.TorusGeometry(0.036, 0.011, 14, 28)
  const leftSlit = make('godairiki-casing-slit--1', slitGeo, rimMat)
  leftSlit.scale.set(0.62, 1.0, 0.72)
  const rightSlit = make('godairiki-casing-slit-1', slitGeo, rimMat)
@@ -708,9 +708,9 @@ export function createGodairikiModel() {
  }
 
  // Individually spaced ordinary pebbles provide context inside the compact curbed bed without a shrine replica.
- const cobbleMats=[0xbac0ba,0xc3baa6,0xeee6ce].map(color=>applyCraftSurface(new THREE.MeshStandardMaterial({color,roughness:.95}),{kind:'stone',scale:1.3,strength:.42}))
+ const cobbleMats=[0xc8ceca,0xd1c8b6,0xf3ecd8].map(color=>applyCraftSurface(new THREE.MeshStandardMaterial({color,roughness:.95}),{kind:'stone',scale:1.3,strength:.42}))
  for(const [i,x,z,r] of [[0,-1.28,-.36,.095],[1,-1.29,.32,.09],[2,-.52,-.68,.105],[3,-.48,.62,.10],[4,-.38,.02,.085],[5,-1.18,.72,.08],[6,-.66,.74,.075],[7,-.74,-.74,.085],[8,-1.32,-.04,.068]]){
-  const g=new THREE.SphereGeometry(r,16,10);g.scale(1,.52,.85);const m=make(`godairiki-gravel-${i}`,g,cobbleMats[i!%3]!);m.position.set(x!,r!*.52,z!)
+  const g=new THREE.SphereGeometry(r,20,14);g.scale(1,.52,.85);const m=make(`godairiki-gravel-${i}`,g,cobbleMats[i!%3]!);m.position.set(x!,r!*.52,z!)
  }
  const roots:THREE.Group[]=[],targets:THREE.Mesh[]=[]
  // Characters ("五", "大", "力") rendered with Yuji Syuku (SIL OFL 1.1) brush calligraphy

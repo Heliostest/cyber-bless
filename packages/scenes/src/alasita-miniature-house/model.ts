@@ -1,6 +1,7 @@
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addObjectCradle, addOfferingTable } from '../cozy-furniture'
 
 function makeUniqueNames(root: THREE.Object3D) {
@@ -15,25 +16,41 @@ function makeUniqueNames(root: THREE.Object3D) {
 /** Original painted miniature and market supports; no copied collection object or ceremonial pattern. */
 export function createAlasitaModel() {
   const root = new THREE.Group(); root.name = 'alasita-subject'
-  const material = (color: number, roughness = .82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const wall = material(0x74b1a9), roof = material(0xb96043), tile = material(0xd47c54), trim = material(0xf2e5c4)
-  const glass = material(0x355774, .38), door = material(0x286c73), foundation = material(0xddd2b7), brass = material(0xc9a65c, .45, .3)
-  const alternate = material(0xe4c78a)
-  applyCraftSurface(brass, { kind: 'metal', strength: .45 })
+  const material = (color: number, roughness = .82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .44 })
+  const wall = material(0x92cfc6), roof = material(0xde866a), tile = material(0xefa27e), trim = material(0xfbf1da)
+  const glass = material(0x7ea8cc, .48), door = material(0x64a8ae), foundation = material(0xeee5cf), brass = material(0xe6c882, .48, .28)
+  const alternate = material(0xf3da9e)
+  applyCraftSurface(brass, { kind: 'metal', strength: .32 })
   const clean = (source: THREE.BufferGeometry) => {
-    const raw = source.index ? source.toNonIndexed() : source, p = raw.getAttribute('position'), values: number[] = []
+    if (!source.getAttribute('normal')) source.computeVertexNormals()
+    const raw = source.index ? source.toNonIndexed() : source
+    const p = raw.getAttribute('position'), n = raw.getAttribute('normal')
+    const values: number[] = [], normals: number[] = []
     for (let i = 0; i < p.count; i += 3) {
       const a = new THREE.Vector3().fromBufferAttribute(p, i), b = new THREE.Vector3().fromBufferAttribute(p, i + 1), c = new THREE.Vector3().fromBufferAttribute(p, i + 2)
-      if (new THREE.Triangle(a, b, c).getArea() > 1e-12) values.push(...a.toArray(), ...b.toArray(), ...c.toArray())
+      if (new THREE.Triangle(a, b, c).getArea() > 1e-12) {
+        values.push(...a.toArray(), ...b.toArray(), ...c.toArray())
+        if (n) {
+          normals.push(
+            n.getX(i), n.getY(i), n.getZ(i),
+            n.getX(i + 1), n.getY(i + 1), n.getZ(i + 1),
+            n.getX(i + 2), n.getY(i + 2), n.getZ(i + 2),
+          )
+        }
+      }
     }
-    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(values, 3)); geometry.computeVertexNormals()
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(values, 3))
+    if (normals.length === values.length) geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+    else geometry.computeVertexNormals()
     if (raw !== source) raw.dispose(); source.dispose(); return geometry
   }
   const mesh = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D = root) => {
     const object = new THREE.Mesh(clean(geometry), mat); object.name = name; object.castShadow = object.receiveShadow = true; parent.add(object); return object
   }
   const box = (name: string, position: [number, number, number], size: [number, number, number], mat: THREE.Material, parent: THREE.Object3D = root) => {
-    const object = mesh(name, new THREE.BoxGeometry(...size), mat, parent); object.position.set(...position); return object
+    const r = Math.min(.022, Math.min(...size) * .22)
+    const object = mesh(name, new RoundedBoxGeometry(...size, 3, r), mat, parent); object.position.set(...position); return object
   }
   const makeHouse = (prefix: string, paint: THREE.Material) => {
     const house = new THREE.Group(); house.name = prefix; root.add(house)
@@ -41,17 +58,19 @@ export function createAlasitaModel() {
     box(prefix + '-body', [0, .43, 0], [1.20, .72, .90], paint, house)
     box(prefix + '-lower-band', [0, .115, 0], [1.22, .075, .92], trim, house)
     const shape = new THREE.Shape(); shape.moveTo(-.68, .77); shape.lineTo(.68, .77); shape.lineTo(0, 1.17); shape.closePath()
-    const roofMesh = mesh(prefix + '-roof', new THREE.ExtrudeGeometry(shape, { depth: 1.08, bevelEnabled: false, steps: 1 }), roof, house); roofMesh.position.z = -.54
+    const roofGeo = new THREE.ExtrudeGeometry(shape, { depth: 1.06, bevelEnabled: true, bevelThickness: .01, bevelSize: .007, bevelSegments: 2, steps: 1 })
+    roofGeo.translate(0, 0, .01)
+    const roofMesh = mesh(prefix + '-roof', roofGeo, roof, house); roofMesh.position.z = -.54
     for (let i = -6; i <= 6; i++) {
       const x = i * .10, y = .77 + .40 * (1 - Math.abs(x) / .68)
-      const ridge = mesh(prefix + '-tile-ridge-' + i, new THREE.CylinderGeometry(.017, .017, 1.10, 8), tile, house)
+      const ridge = mesh(prefix + '-tile-ridge-' + i, new THREE.CylinderGeometry(.017, .017, 1.10, 20), tile, house)
       ridge.rotation.x = Math.PI / 2; ridge.position.set(x, y + .007, 0)
     }
     box(prefix + '-front-eave', [0, .778, .548], [1.40, .055, .055], trim, house)
     box(prefix + '-back-eave', [0, .778, -.548], [1.40, .055, .055], trim, house)
     box(prefix + '-door-frame', [.28, .315, .468], [.30, .49, .052], trim, house)
     box(prefix + '-door', [.28, .305, .501], [.235, .455, .028], door, house)
-    const knob = mesh(prefix + '-door-knob', new THREE.SphereGeometry(.021, 12, 8), brass, house); knob.position.set(.35, .31, .533)
+    const knob = mesh(prefix + '-door-knob', new THREE.SphereGeometry(.021, 18, 12), brass, house); knob.position.set(.35, .31, .533)
     box(prefix + '-doorstep', [.28, .105, .625], [.38, .07, .23], foundation, house)
     const window = (name: string, position: [number, number, number], angle: number) => {
       const group = new THREE.Group(); group.name = name; group.position.set(...position); group.rotation.y = angle; house.add(group)
@@ -65,7 +84,7 @@ export function createAlasitaModel() {
     window(prefix + '-left-window', [-.60, .48, 0], -Math.PI / 2)
     window(prefix + '-right-window', [.60, .48, 0], Math.PI / 2)
     window(prefix + '-back-window', [0, .48, -.45], Math.PI)
-    const attic = mesh(prefix + '-attic-inset', new THREE.CylinderGeometry(.062, .062, .026, 16), glass, house); attic.rotation.x = Math.PI / 2; attic.position.set(0, .925, .548)
+    const attic = mesh(prefix + '-attic-inset', new THREE.CylinderGeometry(.062, .062, .026, 28), glass, house); attic.rotation.x = Math.PI / 2; attic.position.set(0, .925, .548)
     return { house, base }
   }
   const groundY = getEnvironmentSurfaceY('alasita-miniature-house')
@@ -78,16 +97,16 @@ export function createAlasitaModel() {
     thickness: .08,
     center: [0, -.90],
     groundY,
-    finish: 'chestnut',
-    color: 0x9f7956,
-    frameColor: 0x72533e,
+    finish: 'honey',
+    color: 0xdcb88e,
+    frameColor: 0xc49c72,
     planks: 3,
     breadboardEnds: true,
     legThickness: .12,
     legInset: .14,
     apron: true,
     stretchers: true,
-    bevel: .016,
+    bevel: .022,
   })
   makeUniqueNames(stall.root)
   const benchTop = stall.top
@@ -102,13 +121,13 @@ export function createAlasitaModel() {
     groundY,
     style: 'pad',
     kind: 'fabric',
-    color: 0xd7ba72,
-    accentColor: 0xc8aa62,
-    insetColor: 0xe4c78a,
+    color: 0xe8d094,
+    accentColor: 0xdabe7e,
+    insetColor: 0xf4e2b0,
     insetKind: 'fabric',
-    bevel: .012,
+    bevel: .018,
     roughness: .90,
-    surfaceStrength: .25,
+    surfaceStrength: .22,
   })
   makeUniqueNames(padBuild.root)
   const pad = padBuild.top

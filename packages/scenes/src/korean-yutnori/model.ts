@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyYutStickVertexColors, createYutCraftMaterials } from './yut-materials'
 
 export type YutPoseOptions = { mask?: number; fromMask?: number; position?: number; steps?: number; repeat?: boolean }
@@ -8,20 +9,23 @@ export function createYutnoriModel() {
   const subject=new THREE.Group();subject.name='yut-subject'
   const material=(color:number,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness})
   const { reed, weave, stickWoods, mark } = createYutCraftMaterials()
-  const cloth=material(0xd6e5dc,1),ink=material(0x287680),ivory=material(0xf7e2b4),blue=material(0x379cb2,.42)
+  const cloth=material(0xe3efe8,1),ink=material(0x3b8c96),ivory=material(0xfbeac4),blue=material(0x52b2c6,.48)
   const add=(parent:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,mat:THREE.Material)=>{
     const m=new THREE.Mesh(geometry,mat);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m
   }
-  const box=(parent:THREE.Object3D,name:string,w:number,h:number,d:number,mat:THREE.Material,x:number,y:number,z:number)=>{
-    const m=add(parent,name,new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return m
+  const box=(parent:THREE.Object3D,name:string,w:number,h:number,d:number,mat:THREE.Material,x:number,y:number,z:number,outline=true)=>{
+    const r=Math.min(.008,w/3,h/3,d/3)
+    const m=add(parent,name,new RoundedBoxGeometry(w,h,d,2,r),mat);m.position.set(x,y,z)
+    if(!outline)m.userData.toonSurface={outline:false}
+    return m
   }
   box(subject,'yut-mat',3.15,.035,4.15,reed,0,-.0175,.32)
   // Low woven edges are the playing surface, not display furniture.
-  for(let i=0;i<51;i++)for(const x of [-1.52,1.52])box(subject,`yut-weave-${i}-${x}`, .075,.004,.032,weave,x,-.001,-1.70+i*.080)
-  for(let i=0;i<35;i++)box(subject,`yut-near-weave-${i}`, .028,.004,.08,weave,-1.49+i*.087,-.001,2.35)
+  for(let i=0;i<51;i++)for(const x of [-1.52,1.52])box(subject,`yut-weave-${i}-${x}`, .075,.004,.032,weave,x,-.001,-1.70+i*.080,false)
+  for(let i=0;i<35;i++)box(subject,`yut-near-weave-${i}`, .028,.004,.08,weave,-1.49+i*.087,-.001,2.35,false)
   box(subject,'yut-board',2.83,.018,2.83,cloth,0,.009,-.2)
   const line=(name:string,a:[number,number],b:[number,number])=>{
-    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),m=box(subject,name,length,.003,.018,ink,(a[0]+b[0])/2,.020,(a[1]+b[1])/2)
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),m=box(subject,name,length,.003,.018,ink,(a[0]+b[0])/2,.020,(a[1]+b[1])/2,false)
     m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.castShadow=false
   }
   const corners:[number,number][]=[[1.2,1],[1.2,-1.4],[-1.2,-1.4],[-1.2,1]]
@@ -37,22 +41,22 @@ export function createYutnoriModel() {
   }
   stations.forEach(([x,z],i)=>{
     const corner=i<20&&i%5===0,r=corner?.11:.068
-    const station=add(subject,`yut-station-${i}`,new THREE.CylinderGeometry(r,r,.004,24),ink);station.position.set(x,.024,z);station.castShadow=false
-    const core=add(subject,`yut-station-center-${i}`,new THREE.CylinderGeometry(r*.63,r*.63,.002,24),ivory);core.position.set(x,.027,z);core.castShadow=false
+    const station=add(subject,`yut-station-${i}`,new THREE.CylinderGeometry(r,r,.004,32),ink);station.position.set(x,.024,z);station.castShadow=false;station.userData.toonSurface={outline:false}
+    const core=add(subject,`yut-station-center-${i}`,new THREE.CylinderGeometry(r*.63,r*.63,.002,32),ivory);core.position.set(x,.027,z);core.castShadow=false;core.userData.toonSurface={outline:false}
   })
-  const token=add(subject,'yut-token',new THREE.CylinderGeometry(.15,.165,.12,40),blue)
-  const rim=add(token,'yut-token-rim',new THREE.TorusGeometry(.124,.007,6,40),ivory);rim.rotation.x=Math.PI/2;rim.position.y=.055
+  const token=add(subject,'yut-token',new THREE.CylinderGeometry(.15,.165,.12,48),blue)
+  const rim=add(token,'yut-token-rim',new THREE.TorusGeometry(.124,.007,14,48),ivory);rim.rotation.x=Math.PI/2;rim.position.y=.055;rim.userData.toonSurface={outline:false}
   const sticksGroup=new THREE.Group();sticksGroup.name='yut-sticks';subject.add(sticksGroup)
   const sticks:THREE.Group[]=[],shells:THREE.Mesh[]=[]
   const shape=new THREE.Shape();shape.moveTo(-.12,0);shape.absarc(0,0,.12,Math.PI,0,true);shape.closePath()
   for(let i=0;i<4;i++){
     const stick=new THREE.Group();stick.name=`yut-stick-${i}`;sticksGroup.add(stick);sticks.push(stick)
-    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.94,steps:1,curveSegments:18,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2})
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.94,steps:1,curveSegments:24,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:3})
     geometry.translate(0,-.06,-.47)
     applyYutStickVertexColors(geometry, i)
     const shell=add(stick,`yut-stick-${i}-shell`,geometry,stickWoods[i]!);shells.push(shell)
     // Original simple end marks distinguish flat faces without copying a regional set.
-    for(const z of [-.28,.28])box(stick,`yut-stick-${i}-flat-mark-${z}`,.15,.002,.018,mark,0,-.067,z)
+    for(const z of [-.28,.28])box(stick,`yut-stick-${i}-flat-mark-${z}`,.15,.002,.018,mark,0,-.067,z,false)
   }
   const bounds=new THREE.Box3()
   const pose=(at:number,n:number,options:YutPoseOptions={})=>{

@@ -13,7 +13,6 @@ import {
   createStylizedSleeveCuffGeometry,
   createStylizedThumbGeometry,
   createStylizedTorsoGeometry,
-  subdivideClosedCage,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -38,49 +37,49 @@ export function createSurvakaneModel() {
   const root=new THREE.Group();root.name='surva-root'
   const subject=new THREE.Group();subject.name='surva-subject';root.add(subject)
   const GROUND_Y=getEnvironmentSurfaceY('bulgarian-survakane')
-  const mat=(color:number,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness})
-  const bark=mat(0x936038),wood=mat(0xba8652),legWood=mat(0x9e6d40),sideWood=mat(0xa87647),standWood=mat(0xb27e4c)
-  const coat=createStylizedGarmentMaterial({color:0x4e8791,roughness:.92,fabricStrength:.30,name:'surva-coat'})
-  const vestTrim=createStylizedGarmentMaterial({color:0xa95149,roughness:.92,fabricStrength:.32,name:'surva-vest-trim'})
-  const cloth=createStylizedGarmentMaterial({color:0x385b6a,roughness:.93,fabricStrength:.28,name:'surva-trousers'})
-  const skin=createStylizedSkinMaterial({color:0xe2b38a,roughness:.86,scatterStrength:.12,name:'surva-skin'})
-  const hair=new THREE.MeshStandardMaterial({color:0xe3dcc8,roughness:.85,vertexColors:true})
-  const shoe=new THREE.MeshStandardMaterial({color:0x625344,roughness:.88,vertexColors:true})
-  const red=mat(0xc65e55),gold=mat(0xe7ba64),cream=mat(0xf2e5bc),green=mat(0x648b62),thread=mat(0xbfa97b)
-  applyCraftSurface(wood,{kind:'wood',strength:.4,axis:'x'})
-  applyCraftSurface(legWood,{kind:'wood',strength:.42,axis:'y'})
-  applyCraftSurface(sideWood,{kind:'wood',strength:.40,axis:'z'})
-  applyCraftSurface(standWood,{kind:'wood',strength:.40,axis:'x'})
-  ;[red,gold,green,thread].forEach(material=>applyCraftSurface(material,{kind:'cord',strength:.3}))
+  const mat=(color:number,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:.44})
+  const bark=mat(0xb88660),wood=mat(0xdcb282),legWood=mat(0xc89a6c),sideWood=mat(0xd0a476),standWood=mat(0xd8ae80)
+  const coat=createStylizedGarmentMaterial({color:0x74b0ba,roughness:.92,fabricStrength:.28,name:'surva-coat'})
+  const vestTrim=createStylizedGarmentMaterial({color:0xd8766e,roughness:.92,fabricStrength:.28,name:'surva-vest-trim'})
+  const cloth=createStylizedGarmentMaterial({color:0x668a9c,roughness:.93,fabricStrength:.26,name:'surva-trousers'})
+  const skin=createStylizedSkinMaterial({color:0xf0c7a4,roughness:.86,scatterStrength:.12,name:'surva-skin'})
+  const hair=new THREE.MeshStandardMaterial({color:0xefeade,roughness:.85,vertexColors:true,envMapIntensity:.44})
+  const shoe=new THREE.MeshStandardMaterial({color:0x968070,roughness:.88,vertexColors:true,envMapIntensity:.44})
+  const red=mat(0xe4746a),gold=mat(0xf5d07c),cream=mat(0xfcf2d6),green=mat(0x8ab888),thread=mat(0xdecba2)
+  applyCraftSurface(wood,{kind:'wood',strength:.28,axis:'x'})
+  applyCraftSurface(legWood,{kind:'wood',strength:.30,axis:'y'})
+  applyCraftSurface(sideWood,{kind:'wood',strength:.28,axis:'z'})
+  applyCraftSurface(standWood,{kind:'wood',strength:.28,axis:'x'})
+  ;[red,gold,green,thread].forEach(material=>applyCraftSurface(material,{kind:'cord',strength:.26}))
   const mesh=(g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-  const roundedBox=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,bevel=.012)=>{
+  const roundedBox=(name:string,size:[number,number,number],p:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject,bevel=.016)=>{
     const r=Math.max(.002,Math.min(bevel,size[0]/3,size[1]/3,size[2]/3))
-    const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,r),m,parent,name)
+    const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],3,r),m,parent,name)
     o.position.set(...p)
     return o
   }
   const ball=(name:string,p:[number,number,number],scale:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(new THREE.SphereGeometry(1,24,16),m,parent,name);o.position.set(...p);o.scale.set(...scale);return o}
   const rod=(name:string,a:[number,number,number],b:[number,number,number],radius:number,m:THREE.Material,parent:THREE.Object3D=subject)=>{
-    const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=end.clone().sub(start),o=mesh(new THREE.CylinderGeometry(radius,radius,d.length(),12),m,parent,name)
+    const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=end.clone().sub(start),o=mesh(new THREE.CylinderGeometry(radius,radius,d.length(),24),m,parent,name)
     o.position.copy(start).add(end).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o
   }
   // Chamfered 4-legged wooden stool grounded directly at courtyard surface (-0.0475) with vertical-grain legs.
   const seatProfile=[
     [0,-.05],[.368,-.05],[.386,-.036],[.400,0],[.396,.038],[.380,.05],[0,.05],
   ].map(([r,y])=>new THREE.Vector2(r!,y!))
-  const seatGeo=new THREE.LatheGeometry(seatProfile,40);seatGeo.computeVertexNormals()
+  const seatGeo=new THREE.LatheGeometry(seatProfile,56);seatGeo.computeVertexNormals()
   const seat=mesh(seatGeo,wood,subject,'surva-stool-seat');seat.position.set(.50,.60,-.10)
   const legH=.55-GROUND_Y,legY=GROUND_Y+legH/2
   for(const [i,x,z] of [[0,.24,-.35],[1,.76,-.35],[2,.24,.15],[3,.76,.15]]){
-    roundedBox('surva-stool-leg-'+i,[.082,legH,.082],[x!,legY,z!],legWood,subject,.014)
+    roundedBox('surva-stool-leg-'+i,[.082,legH,.082],[x!,legY,z!],legWood,subject,.016)
   }
-  roundedBox('surva-stool-apron-front',[.48,.062,.042],[.50,.512,.15],wood,subject,.009)
-  roundedBox('surva-stool-apron-back',[.48,.062,.042],[.50,.512,-.35],wood,subject,.009)
-  roundedBox('surva-stool-apron-left',[.042,.062,.46],[.24,.512,-.10],sideWood,subject,.009)
-  roundedBox('surva-stool-apron-right',[.042,.062,.46],[.76,.512,-.10],sideWood,subject,.009)
-  roundedBox('surva-stool-stretcher-left',[.044,.044,.48],[.24,.14,-.10],sideWood,subject,.009)
-  roundedBox('surva-stool-stretcher-right',[.044,.044,.48],[.76,.14,-.10],sideWood,subject,.009)
-  roundedBox('surva-stool-stretcher-cross',[.50,.042,.044],[.50,.14,-.10],wood,subject,.009)
+  roundedBox('surva-stool-apron-front',[.48,.062,.042],[.50,.512,.15],wood,subject,.011)
+  roundedBox('surva-stool-apron-back',[.48,.062,.042],[.50,.512,-.35],wood,subject,.011)
+  roundedBox('surva-stool-apron-left',[.042,.062,.46],[.24,.512,-.10],sideWood,subject,.011)
+  roundedBox('surva-stool-apron-right',[.042,.062,.46],[.76,.512,-.10],sideWood,subject,.011)
+  roundedBox('surva-stool-stretcher-left',[.044,.044,.48],[.24,.14,-.10],sideWood,subject,.011)
+  roundedBox('surva-stool-stretcher-right',[.044,.044,.48],[.76,.14,-.10],sideWood,subject,.011)
+  roundedBox('surva-stool-stretcher-cross',[.50,.042,.044],[.50,.14,-.10],wood,subject,.011)
 
   // Compact chamfered wooden side stand / leaning cradle grounded at -0.0475 supporting the branch at rest (steps 0 and 3).
   const standBuild=addSteppedPedestal(subject,{
@@ -88,9 +87,9 @@ export function createSurvakaneModel() {
     topName:'surva-branch-stand-top',
     shape:'rect',
     kind:'wood',
-    finish:'chestnut',
-    color:0xb4804e,
-    trimColor:0x8f623a,
+    finish:'honey',
+    color:0xd8ae80,
+    trimColor:0xc29568,
     center:[-.67,.54],
     groundY:GROUND_Y,
     surfaceY:.16,
@@ -104,7 +103,7 @@ export function createSurvakaneModel() {
   const socketProfile=[
     [.024,0],[.064,0],[.070,.005],[.068,.015],[.058,.018],[.028,.018],[.024,.014],[.024,0],
   ].map(([r,y])=>new THREE.Vector2(r!,y!))
-  const socketGeo=new THREE.LatheGeometry(socketProfile,32);socketGeo.computeVertexNormals()
+  const socketGeo=new THREE.LatheGeometry(socketProfile,48);socketGeo.computeVertexNormals()
   const socket=mesh(socketGeo,standWood,stand,'surva-branch-socket')
   socket.position.set(0,.16-GROUND_Y,0)
   // Rear vertical-grain upright post with an open-front U-cradle holding the bare stem between grip and lower loop.
@@ -265,18 +264,14 @@ export function createSurvakaneModel() {
   applyStylizedHumanSurfaceHint(hairMesh,'hair')
 
   // Soft sculpted ears & subtle nose bridge accent keeping all original node names.
-  const earCage=new THREE.IcosahedronGeometry(1,0)
-  const earGeo=subdivideClosedCage(earCage,{iterations:1})
-  earCage.dispose()
+  const earGeo=new THREE.SphereGeometry(1,18,12)
   earGeo.scale(.030,.052,.034)
   for(const [i,x] of [.322,.678].entries()){
     const ear=mesh(i===0?earGeo:earGeo.clone(),skin,subject,'surva-ear-'+i)
     ear.position.set(x,1.72,-.045)
     applyStylizedHumanSurfaceHint(ear,'skin')
   }
-  const noseCage=new THREE.IcosahedronGeometry(1,0)
-  const noseGeo=subdivideClosedCage(noseCage,{iterations:1})
-  noseCage.dispose()
+  const noseGeo=new THREE.SphereGeometry(1,18,12)
   noseGeo.scale(.026,.034,.032)
   const nose=mesh(noseGeo,skin,subject,'surva-nose')
   nose.position.set(.50,1.715,-.224)
@@ -363,8 +358,8 @@ export function createSurvakaneModel() {
   // Each loop is a continuous curved twig connected at both ends to the main stem.
   for(const [index,cy,rx,ry] of [[0,.66,.29,.30],[1,1.12,.18,.20]]){
     const points=Array.from({length:49},(_,i)=>{const a=i/48*Math.PI*2;return new THREE.Vector3(rx!*Math.sin(a),cy!-ry!*Math.cos(a),0)})
-    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),80,.014,8,true),bark,branch,'surva-loop-'+index)
-    const yarn=new THREE.TorusGeometry(rx!*.72,.014,8,48)
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),80,.014,12,true),bark,branch,'surva-loop-'+index)
+    const yarn=new THREE.TorusGeometry(rx!*.72,.014,14,56)
     const band=mesh(yarn,index===0?red:green,branch,'surva-wool-loop-'+index);band.position.set(0,cy!,0);band.scale.y=ry!/rx!
     rod('surva-loop-tie-'+index,[-.04,cy!-ry!,.012],[.04,cy!-ry!,.012],.025,gold,branch)
     // Popcorn is threaded, not free-floating decoration.
@@ -375,7 +370,7 @@ export function createSurvakaneModel() {
   }
   for(const [i,x,y] of [[0,-.28,.63],[1,.28,.63],[2,-.17,1.11],[3,.17,1.11]]){
     rod('surva-tassel-tie-'+i,[x!,y!,0],[x!,y!-.07,0],.009,thread,branch)
-    const tassel=mesh(new THREE.ConeGeometry(.032,.13,12),i!%2?gold:red,branch,'surva-tassel-'+i);tassel.position.set(x!,y!-.13,0);tassel.rotation.z=Math.PI
+    const tassel=mesh(new THREE.ConeGeometry(.032,.13,24),i!%2?gold:red,branch,'surva-tassel-'+i);tassel.position.set(x!,y!-.13,0);tassel.rotation.z=Math.PI
   }
   const start=new THREE.Vector3(-.67,.16,.54),raised=new THREE.Vector3(-.67,.66,.54),ready=new THREE.Vector3(.50,.72,.53)
   const touchZ=.238 // stem front at .220, tangent to the back's outermost surface z=.220.

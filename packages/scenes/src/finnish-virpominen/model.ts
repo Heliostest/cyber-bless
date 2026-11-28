@@ -31,29 +31,29 @@ import {
 export function createVirpominenModel(){
  const root=new THREE.Group();root.name='virpominen-subject'
  const material=(color:number,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
- const blue=material(0x699b9a),stone=material(0xc8c9b5),inside=material(0xe3dcc1),paper=material(0xf1e8bf),foil=material(0xd75e79,.5,.15)
- const skin=createStylizedSkinMaterial({color:0xe9b18a,tone:'warm-apricot',roughness:.85,scatterStrength:.12,name:'virpominen-hand-skin'})
+ const blue=material(0x7cb0ae),stone=material(0xd9d8c8),inside=material(0xeee8d2),paper=material(0xf7efd0),foil=material(0xe67c96,.54,.12)
+ const skin=createStylizedSkinMaterial({color:0xf2bfa0,tone:'warm-apricot',roughness:.85,scatterStrength:.12,name:'virpominen-hand-skin'})
  // Woven willow basket & pussy-willow twigs use stylized DataTexture craft materials; catkins use silky smooth bud-scale + fuzz material; paper flowers stay paper craft.
  const willowCraft=createVirpominenWillowMaterials()
  const catkinMat=createPussyWillowCatkinMaterial()
  const paperFlowers=createPaperFlowerMaterials()
- const doorWood=applyCraftSurface(material(0xb3a27b),{kind:'wood',strength:.4,axis:'y'})
- const doorFloorWood=applyCraftSurface(material(0xb3a27b),{kind:'wood',strength:.4,axis:'x'})
+ const doorWood=applyCraftSurface(material(0xc9b892),{kind:'wood',strength:.4,axis:'y'})
+ const doorFloorWood=applyCraftSurface(material(0xc9b892),{kind:'wood',strength:.4,axis:'x'})
  const jambBlue=applyCraftSurface(blue.clone(),{kind:'wood',strength:.22,axis:'y'})
  const lintelBlue=applyCraftSurface(blue.clone(),{kind:'wood',strength:.22,axis:'x'})
- const yellowCuff=createStylizedGarmentMaterial({color:0xf2ce78,roughness:.91,fabricStrength:.26,axis:'z',name:'virpominen-yellow-cuff'})
- const blueCuff=createStylizedGarmentMaterial({color:0x699b9a,roughness:.91,fabricStrength:.26,axis:'z',name:'virpominen-blue-cuff'})
+ const yellowCuff=createStylizedGarmentMaterial({color:0xf6d88c,roughness:.91,fabricStrength:.26,axis:'z',name:'virpominen-yellow-cuff'})
+ const blueCuff=createStylizedGarmentMaterial({color:0x7cb0ae,roughness:.91,fabricStrength:.26,axis:'z',name:'virpominen-blue-cuff'})
  applyCraftSurface(foil,{kind:'metal',strength:.4})
  applyCraftSurface(stone,{kind:'stone',strength:.45})
- const clean=(source:THREE.BufferGeometry)=>{const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),uvAttr=raw.getAttribute('uv'),v:number[]=[],uvs:number[]=[];for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()>1e-12){v.push(...a.toArray(),...b.toArray(),...c.toArray());if(uvAttr)uvs.push(uvAttr.getX(i),uvAttr.getY(i),uvAttr.getX(i+1),uvAttr.getY(i+1),uvAttr.getX(i+2),uvAttr.getY(i+2))}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(uvAttr)g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.computeVertexNormals();if(raw!==source)raw.dispose();source.dispose();return g}
+ const clean=(source:THREE.BufferGeometry)=>{if(!source.getAttribute('normal'))source.computeVertexNormals();const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),nAttr=raw.getAttribute('normal'),uvAttr=raw.getAttribute('uv'),v:number[]=[],n:number[]=[],uvs:number[]=[];for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()>1e-12){v.push(...a.toArray(),...b.toArray(),...c.toArray());if(nAttr){for(let k=0;k<3;k++)n.push(nAttr.getX(i+k),nAttr.getY(i+k),nAttr.getZ(i+k))}if(uvAttr)uvs.push(uvAttr.getX(i),uvAttr.getY(i),uvAttr.getX(i+1),uvAttr.getY(i+1),uvAttr.getX(i+2),uvAttr.getY(i+2))}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(nAttr&&n.length===v.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));else g.computeVertexNormals();if(uvAttr)g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));if(raw!==source)raw.dispose();source.dispose();return g}
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material|THREE.Material[],parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(clean(g),m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const ball=(name:string,p:number[],s:number[],mat:THREE.Material,parent:THREE.Object3D=root)=>{const o=mesh(name,new THREE.SphereGeometry(1,20,12),mat,parent);o.position.set(...p as [number,number,number]);o.scale.set(...s as [number,number,number]);return o}
- const roundedBox=(name:string,p:number[],s:number[],mat:THREE.Material,radius=.016)=>{const r=Math.min(radius,s[0]!/3,s[1]!/3,s[2]!/3);const o=mesh(name,new RoundedBoxGeometry(s[0]!,s[1]!,s[2]!,2,r),mat);o.position.set(...p as [number,number,number]);return o}
+ const ball=(name:string,p:number[],s:number[],mat:THREE.Material,parent:THREE.Object3D=root)=>{const o=mesh(name,new THREE.SphereGeometry(1,28,18),mat,parent);o.position.set(...p as [number,number,number]);o.scale.set(...s as [number,number,number]);return o}
+ const roundedBox=(name:string,p:number[],s:number[],mat:THREE.Material,radius=.016)=>{const r=Math.min(radius,s[0]!/3,s[1]!/3,s[2]!/3);const o=mesh(name,new RoundedBoxGeometry(s[0]!,s[1]!,s[2]!,3,r),mat);o.position.set(...p as [number,number,number]);return o}
  const tube=(name:string,curve:THREE.Curve<THREE.Vector3>,radius:number,mat:THREE.Material,parent:THREE.Object3D=root,segments=24)=>{
-  const radial=10,source=new THREE.TubeGeometry(curve,segments,radius,radial,false),positions=source.getAttribute('position'),raw=source.toNonIndexed(),values=Array.from(raw.getAttribute('position').array),uvs=Array.from(raw.getAttribute('uv').array)
-  const face=(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,ua:number,va:number,ub:number,vb:number,uc:number,vc:number)=>{values.push(...a.toArray(),...b.toArray(),...c.toArray());uvs.push(ua,va,ub,vb,uc,vc)}
+  const radial=12,source=new THREE.TubeGeometry(curve,segments,radius,radial,false),positions=source.getAttribute('position'),raw=source.toNonIndexed(),values=Array.from(raw.getAttribute('position').array),normals=Array.from(raw.getAttribute('normal').array),uvs=Array.from(raw.getAttribute('uv').array)
+  const face=(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,ua:number,va:number,ub:number,vb:number,uc:number,vc:number)=>{const fn=b.clone().sub(a).cross(c.clone().sub(a));if(fn.lengthSq()>1e-18)fn.normalize();else fn.set(0,1,0);values.push(...a.toArray(),...b.toArray(),...c.toArray());normals.push(...fn.toArray(),...fn.toArray(),...fn.toArray());uvs.push(ua,va,ub,vb,uc,vc)}
   for(let j=0;j<radial;j++){face(curve.getPoint(0),new THREE.Vector3().fromBufferAttribute(positions,j),new THREE.Vector3().fromBufferAttribute(positions,j+1),0,.5,0,j/radial,0,(j+1)/radial);face(curve.getPoint(1),new THREE.Vector3().fromBufferAttribute(positions,segments*(radial+1)+j+1),new THREE.Vector3().fromBufferAttribute(positions,segments*(radial+1)+j),1,.5,1,(j+1)/radial,1,j/radial)}
-  source.dispose();raw.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(values,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));return mesh(name,g,mat,parent)
+  source.dispose();raw.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(values,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));return mesh(name,g,mat,parent)
  }
  // Chamfered stone doorstep seated cleanly onto the courtyard surface (+0.0175) and chamfered timber doorway frame.
  roundedBox('stone-doorstep-base',[.40,.036,-.30],[2.16,.052,1.16],stone,.014)
@@ -69,7 +69,7 @@ export function createVirpominenModel(){
  for(const x of[-.33,1.13])roundedBox('door-inset-shadow-'+x,[x,1.12,-.75],[.045,1.9,.10],doorWood,.010)
 
  const branch=new THREE.Group();branch.name='decorated-willow';root.add(branch)
- const stem=mesh('willow-stem',new THREE.CylinderGeometry(.012,.018,1.10,12),willowCraft.barkStem,branch);stem.position.y=.30;applyWillowTwigShading(stem.geometry,'stem')
+ const stem=mesh('willow-stem',new THREE.CylinderGeometry(.012,.018,1.10,20),willowCraft.barkStem,branch);stem.position.y=.30;applyWillowTwigShading(stem.geometry,'stem')
  const smoothMesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  for(const [i,side,height]of[[0,-1,.40],[1,1,.49],[2,-1,.64]]){
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,height,0),new THREE.Vector3(side*.11,height+.12,.01),new THREE.Vector3(side*.21,height+.30,.02)])
@@ -172,11 +172,11 @@ export function createVirpominenModel(){
  const basket=new THREE.Group();basket.name='visitor-basket';basket.position.set(-.65,-.02,.82);root.add(basket)
  const base=mesh('basket-solid-base',new THREE.CylinderGeometry(1,1,.08,40),[willowCraft.baseSide,willowCraft.baseFloor],basket);base.position.y=.06;base.scale.set(.40,1,.30);applyBasketBaseGroupsAndShading(base.geometry)
  const uprightOrder=[0,1,2,1,0,2] as const
- for(let i=0;i<32;i++){const a=i/32*Math.PI*2,o=mesh('basket-upright-'+i,new THREE.CylinderGeometry(.012,.013,.20,8),willowCraft.uprights[uprightOrder[i%uprightOrder.length]!]!,basket);o.position.set(.41*Math.cos(a),.20,.31*Math.sin(a));applyBasketUprightShading(o.geometry,i)}
- for(let i=0;i<4;i++){const rim=mesh('basket-woven-ring-'+i,new THREE.TorusGeometry(.41,.014,8,48),willowCraft.rings[i]!,basket);rim.rotation.x=Math.PI/2;rim.scale.y=.31/.41;rim.position.y=.13+i*.055;applyBasketRingShading(rim.geometry,i)}
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2,o=mesh('basket-upright-'+i,new THREE.CylinderGeometry(.012,.013,.20,16),willowCraft.uprights[uprightOrder[i%uprightOrder.length]!]!,basket);o.position.set(.41*Math.cos(a),.20,.31*Math.sin(a));applyBasketUprightShading(o.geometry,i)}
+ for(let i=0;i<4;i++){const rim=mesh('basket-woven-ring-'+i,new THREE.TorusGeometry(.41,.014,14,56),willowCraft.rings[i]!,basket);rim.rotation.x=Math.PI/2;rim.scale.y=.31/.41;rim.position.y=.13+i*.055;applyBasketRingShading(rim.geometry,i)}
  const egg=new THREE.Group();egg.name='wrapped-chocolate-egg';root.add(egg)
  const eggBody=ball('foil-egg-body',[0,0,0],[.09,.13,.09],foil,egg)
- const seam=mesh('foil-egg-seam',new THREE.TorusGeometry(.0903,.003,6,40),paper,egg);seam.rotation.x=Math.PI/2
+ const seam=mesh('foil-egg-seam',new THREE.TorusGeometry(.0903,.003,12,48),paper,egg);seam.rotation.x=Math.PI/2;seam.userData.toonSurface={outline:false}
  const floorY=.08,eggEnd=new THREE.Vector3(basket.position.x,floorY+.13,basket.position.z)
  const lerp=(a:THREE.Vector3,b:THREE.Vector3,n:number)=>a.clone().lerp(b,THREE.MathUtils.clamp(n,0,1))
  const pose=(step:number,amount:number)=>{

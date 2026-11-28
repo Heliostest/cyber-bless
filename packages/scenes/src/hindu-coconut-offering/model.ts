@@ -89,13 +89,13 @@ export function createCoconutOfferingModel() {
   const root = new THREE.Group(); root.name = 'coconut-subject'
   const actor = new THREE.Group(); actor.name = 'coconut-carrier'; root.add(actor)
   const whole = new THREE.Group(); whole.name = 'coconut-whole'; actor.add(whole)
-  const brown = new THREE.MeshStandardMaterial({ color: '#775039', roughness: .92 })
-  const fiber = new THREE.MeshStandardMaterial({ color: '#9a714a', roughness: 1 })
-  const flesh = new THREE.MeshStandardMaterial({ color: '#f0e9d2', roughness: .65 })
-  const eye = new THREE.MeshStandardMaterial({ color: '#3d2a21', roughness: 1 })
-  const stone = new THREE.MeshStandardMaterial({ color: '#71858b', roughness: .97 })
+  const brown = new THREE.MeshStandardMaterial({ color: '#92694f', roughness: .92 })
+  const fiber = new THREE.MeshStandardMaterial({ color: '#b58b64', roughness: 1 })
+  const flesh = new THREE.MeshStandardMaterial({ color: '#f7f1de', roughness: .68 })
+  const eye = new THREE.MeshStandardMaterial({ color: '#5d463c', roughness: 1 })
+  const stone = new THREE.MeshStandardMaterial({ color: '#8ea3aa', roughness: .97 })
   applyCraftSurface(stone, { kind: 'stone', strength: .45 })
-  const ringMaterial = new THREE.MeshStandardMaterial({ color: '#8a8578', roughness: .95 })
+  const ringMaterial = new THREE.MeshStandardMaterial({ color: '#a7a194', roughness: .95 })
   applyCraftSurface(ringMaterial, { kind: 'stone', scale: 1.15, strength: .34 })
   const add = (parent: THREE.Object3D, name: string, geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[]) => {
     const mesh = new THREE.Mesh(geometry, material)
@@ -119,8 +119,8 @@ export function createCoconutOfferingModel() {
     }
     const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, .0019, 4, false)
     const side = Math.cos(phi) < 0 ? 0 : 1
-    add(whole, `coconut-fiber-${i}`, geometry, fiber).castShadow = false
-    add(halves[side]!, `coconut-fiber-${i}-${side === 0 ? 'left' : 'right'}`, geometry, fiber).castShadow = false
+    const wholeFiber = add(whole, `coconut-fiber-${i}`, geometry, fiber); wholeFiber.castShadow = false; wholeFiber.userData.toonSurface = { outline: false }
+    const halfFiber = add(halves[side]!, `coconut-fiber-${i}-${side === 0 ? 'left' : 'right'}`, geometry, fiber); halfFiber.castShadow = false; halfFiber.userData.toonSurface = { outline: false }
   }
   // Three seed pores cluster near one end; shallow inset lenses avoid a painted face.
   const pores = [new THREE.Vector3(.15, .86, .48), new THREE.Vector3(.45, .83, .33), new THREE.Vector3(.30, .94, .12)]
@@ -131,8 +131,8 @@ export function createCoconutOfferingModel() {
     const center = point.clone().addScaledVector(normal, -.003)
     const geometry = new THREE.SphereGeometry(1, 20, 12).scale(.036, .029, .012)
       .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)).translate(center.x, center.y, center.z)
-    add(whole, `coconut-eye-${i}`, geometry, eye)
-    add(halves[1]!, `coconut-eye-${i}-right`, geometry, eye)
+    add(whole, `coconut-eye-${i}`, geometry, eye).userData.toonSurface = { outline: false }
+    add(halves[1]!, `coconut-eye-${i}-right`, geometry, eye).userData.toonSurface = { outline: false }
   })
 
   const ringInner = RX * Math.sin(Math.PI / 8)

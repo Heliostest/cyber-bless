@@ -42,16 +42,29 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-shadow-puppet', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xe6d8c5, ground: 0x685343, key: 0xffe1b3, rim: 0xcbd4d4, keyPosition: [1, 4, 5], keyIntensity: 1.3, rimIntensity: .3 })
+  const nightStage = ctx.stage !== 'day'
+  const lights = addStageLights(scene, nightStage ? 'night' : 'day', { sky: 0xece4f8, ground: 0x9888ac, key: 0xffebd0, rim: 0xfadce8, keyPosition: [1, 4, 5], keyIntensity: 1.3, rimIntensity: .48 })
+  if (nightStage) {
+    lights.ambient.color.setHex(0xe4d4f4)
+    lights.ambient.intensity = 0.52
+    lights.hemi.color.setHex(0xdcd2ff)
+    lights.hemi.groundColor.setHex(0x9c80ac)
+    lights.hemi.intensity = 0.66
+    lights.key.color.setHex(0xffe8f2)
+    lights.key.position.set(1, 4, 5)
+    lights.key.intensity = 0.88
+    lights.rim.color.setHex(0xffd6c2)
+    lights.rim.intensity = 0.58
+  }
   const world = new THREE.Group(); world.name = 'shadow-theatre'; scene.add(world)
   const rig = new THREE.Group(); rig.name = 'shadow-puppet-rig'; world.add(rig)
-  const mat = (color: number, roughness = .84, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide })
+  const mat = (color: number, roughness = .84, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .44, side: THREE.DoubleSide })
   const paperTextures = createPaperCraftTextures(256)
-  const timber = mat(0x614336), edges = mat(0x9c6540), gold = mat(0xe0a43d), bambooRod = mat(0xc7954a, .74, 0), brass = mat(0xbd8f48, .44, .38)
+  const timber = mat(0x9e7a64), edges = mat(0xca966e), gold = mat(0xf2ca72), bambooRod = mat(0xe2ba7e, .76, 0), brass = mat(0xe2bc7a, .50, .30)
   // Thin dyed pierced-paper materials using shared ritual-optics sheet paper shading + subtle night backlighting.
-  const tealPaper = createPiercedPaperMaterial(paperTextures, 0x248682, 0x317d6f, .14, .48)
-  const redPaper = createPiercedPaperMaterial(paperTextures, 0xc74b39, 0xbe482e, .17, .52)
-  const amberPaper = createPiercedPaperMaterial(paperTextures, 0xe3a845, 0xd48a30, .18, .54)
+  const tealPaper = createPiercedPaperMaterial(paperTextures, 0x48b2aa, 0x52a89c, .16, .48)
+  const redPaper = createPiercedPaperMaterial(paperTextures, 0xe86e5c, 0xe06852, .19, .52)
+  const amberPaper = createPiercedPaperMaterial(paperTextures, 0xf5c46a, 0xe8a84a, .20, .54)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -67,43 +80,46 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
   box('shadow-bottom-beam', [3.24, .14, .20], [0, .64, -.18], timber)
   // An unlit woven textile gradient avoids the host's cel band swallowing the shadow.
   const clothGeometry = new THREE.PlaneGeometry(3.10, 2.36, 28, 24), clothColors: number[] = []
-  const clothPositions = clothGeometry.getAttribute('position'), centerColor = new THREE.Color(0xffedb9), edgeColor = new THREE.Color(0xc59f72)
+  const clothPositions = clothGeometry.getAttribute('position'), centerColor = new THREE.Color(0xfff2c8), edgeColor = new THREE.Color(0xdcb892)
   for (let i = 0; i < clothPositions.count; i++) {
     const cx = clothPositions.getX(i), cy = clothPositions.getY(i)
     const beamDist = Math.min(1, Math.hypot((cx + .14) / 1.72, (cy + .02) / 1.48))
     const frameEdge = Math.max(Math.abs(cx) / 1.55, Math.abs(cy) / 1.18)
-    const hemShade = THREE.MathUtils.smoothstep(frameEdge, .82, 1.0) * .18
+    const hemShade = THREE.MathUtils.smoothstep(frameEdge, .82, 1.0) * .16
     const weave = .003 * Math.sin(cx * 37) * Math.sin(cy * 41)
-    const color = centerColor.clone().lerp(edgeColor, THREE.MathUtils.clamp(beamDist * .36 + hemShade + Math.sin(i * 13.2) * .01 + weave, 0, .92))
+    const color = centerColor.clone().lerp(edgeColor, THREE.MathUtils.clamp(beamDist * .34 + hemShade + Math.sin(i * 13.2) * .01 + weave, 0, .90))
     clothColors.push(color.r, color.g, color.b)
   }
   clothGeometry.setAttribute('color', new THREE.Float32BufferAttribute(clothColors, 3))
   const cloth = add('shadow-cloth', clothGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, map: paperTextures.clothWeaveMap, side: THREE.DoubleSide }), [0, 1.89, SCREEN_Z - .012]); cloth.userData.toonSurface = { outline: false }; cloth.castShadow = false
-  const stitchMat = new THREE.MeshBasicMaterial({ color: 0xbda27d })
-  for (let i = 0; i < 27; i++) for (const y of [.76, 3.02]) box(`shadow-stitch-${i}-${y}`, [.035, .006, .004], [-1.44 + i * .11, y, SCREEN_Z - .006], stitchMat)
+  const stitchMat = new THREE.MeshBasicMaterial({ color: 0xd2b898 })
+  for (let i = 0; i < 27; i++) for (const y of [.76, 3.02]) {
+    const stitch = box(`shadow-stitch-${i}-${y}`, [.035, .006, .004], [-1.44 + i * .11, y, SCREEN_Z - .006], stitchMat)
+    stitch.userData.toonSurface = { outline: false }
+  }
   // The visible luminous aperture is the mathematical projection origin.
   const lightPosition = new THREE.Vector3(-.75, 1.80, 3.10)
   box('shadow-lamp-base', [.52, .12, .43], [-.75, .08, 3.10], timber)
-  const lampStem = add('shadow-lamp-stem', new THREE.CylinderGeometry(.034, .045, 1.48, 10), brass, [-.75, .86, 3.10]); lampStem.userData.toonSurface = { outline: false }
+  add('shadow-lamp-stem', new THREE.CylinderGeometry(.034, .045, 1.48, 24), brass, [-.75, .86, 3.10])
   const lamp = new THREE.Group(); lamp.name = 'shadow-lamp'; lamp.position.copy(lightPosition); world.add(lamp)
-  const shade = add('shadow-lamp-shade', new THREE.CylinderGeometry(.22, .13, .30, 24, 1, true), brass, [0, 0, .11], lamp); shade.rotation.x = Math.PI / 2
-  const source = add('shadow-light-source', new THREE.SphereGeometry(.085, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe6a0 }), [0, 0, 0], lamp); source.castShadow = false
+  const shade = add('shadow-lamp-shade', new THREE.CylinderGeometry(.22, .13, .30, 32, 1, true), brass, [0, 0, .11], lamp); shade.rotation.x = Math.PI / 2
+  const source = add('shadow-light-source', new THREE.SphereGeometry(.085, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffecb4 }), [0, 0, 0], lamp); source.castShadow = false
   // Warm backstage lamp reaches the pierced paper bird and rim-lights its thin cut edges without washing out the night courtyard.
-  const lampLight = new THREE.PointLight(0xffd493, 2.2, 6.2, 1.7); lampLight.position.copy(lightPosition); world.add(lampLight)
+  const lampLight = new THREE.PointLight(0xffdfa8, 2.3, 6.4, 1.65); lampLight.position.copy(lightPosition); world.add(lampLight)
   // Soft local screen-bounce backlight behind the puppet drives ritual-optics thin-paper diffuse transmission.
-  const screenGlowLight = new THREE.PointLight(0xffd89c, 1.35, 2.6, 2.0); screenGlowLight.position.set(-.18, 1.82, .05); world.add(screenGlowLight)
+  const screenGlowLight = new THREE.PointLight(0xffe2b4, 1.45, 2.8, 1.9); screenGlowLight.position.set(-.18, 1.82, .05); world.add(screenGlowLight)
   const bird = new THREE.Group(); bird.name = 'shadow-bird'; rig.add(bird)
   const shape = (points: [number, number][]) => { const s = new THREE.Shape(); points.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return s }
   const hole = (s: THREE.Shape, x: number, y: number, rx: number, ry = rx, angle = 0) => { const h = new THREE.Path(); h.absellipse(x, y, rx, ry, 0, Math.PI * 2, true, angle); s.holes.push(h) }
   type ShadowTone = { layer: number; core: THREE.Color; edge: THREE.Color }
   const shadowTones = new Map<THREE.Mesh, ShadowTone>()
   const PAPER_MAIN_T = .0044, PAPER_LAYER_T = .0034
-  // Cohesive warm-lamp shadow family: thin colored paper passes a faint warm undertone, while solid rods/grips cast deeper opaque umber.
+  // Cohesive warm-lamp shadow family: thin colored paper passes a warm pastel undertone, while solid rods/grips cast soft plum-cocoa shadows.
   const paperShadow = {
-    teal: { core: new THREE.Color(0x4b483b), edge: new THREE.Color(0x3e3b30) },
-    red: { core: new THREE.Color(0x6d3e2d), edge: new THREE.Color(0x573224) },
-    amber: { core: new THREE.Color(0x7d5a34), edge: new THREE.Color(0x634627) },
-    opaque: { core: new THREE.Color(0x3d2c20), edge: new THREE.Color(0x302218) },
+    teal: { core: new THREE.Color(0x5e6a68), edge: new THREE.Color(0x505c5e) },
+    red: { core: new THREE.Color(0x885650), edge: new THREE.Color(0x724848) },
+    amber: { core: new THREE.Color(0x9a7652), edge: new THREE.Color(0x806246) },
+    opaque: { core: new THREE.Color(0x5e4a4c), edge: new THREE.Color(0x4f3e44) },
   }
   const tagShadow = (mesh: THREE.Mesh, layer: number, kind: keyof typeof paperShadow) => {
     shadowTones.set(mesh, { layer, ...paperShadow[kind] }); return mesh
@@ -191,14 +207,14 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     pinShadows: [[0, 0, .095, .17], [-.43, -.23, .08, .13]],
     curl: (x, y) => .0065 * Math.pow(THREE.MathUtils.clamp((-.08 - x - y * .25) / .72, 0, 1), 1.85),
   }), 6, 'red')
-  const hinge = tagShadow(add('shadow-wing-hinge', new THREE.CylinderGeometry(.024, .024, .024, 16), brass, [0, 0, -.003], wing), 8, 'opaque'); hinge.rotation.x = Math.PI / 2; hinge.userData.toonSurface = { outline: false }
-  const mainJoint = tagShadow(add('shadow-main-joint', new THREE.SphereGeometry(.021, 12, 8), brass, [.12, -.13, .016], bird), 8, 'opaque')
-  const wingJoint = tagShadow(add('shadow-wing-joint', new THREE.SphereGeometry(.020, 12, 8), brass, [-.43, -.23, .014], wing), 8, 'opaque')
-  const mainGrip = tagShadow(add('shadow-main-grip', new THREE.CapsuleGeometry(.075, .17, 6, 12), edges, [0, 0, 0], rig), 7, 'opaque')
-  const wingGrip = tagShadow(add('shadow-wing-grip', new THREE.CapsuleGeometry(.075, .17, 6, 12), edges, [0, 0, 0], rig), 7, 'opaque')
-  const rodGeometry = new THREE.CylinderGeometry(.013, .015, 1, 8)
+  const hinge = tagShadow(add('shadow-wing-hinge', new THREE.CylinderGeometry(.024, .024, .024, 24), brass, [0, 0, -.003], wing), 8, 'opaque'); hinge.rotation.x = Math.PI / 2; hinge.userData.toonSurface = { outline: false }
+  const mainJoint = tagShadow(add('shadow-main-joint', new THREE.SphereGeometry(.021, 16, 12), brass, [.12, -.13, .016], bird), 8, 'opaque')
+  const wingJoint = tagShadow(add('shadow-wing-joint', new THREE.SphereGeometry(.020, 16, 12), brass, [-.43, -.23, .014], wing), 8, 'opaque')
+  const mainGrip = tagShadow(add('shadow-main-grip', new THREE.CapsuleGeometry(.075, .17, 10, 20), edges, [0, 0, 0], rig), 7, 'opaque')
+  const wingGrip = tagShadow(add('shadow-wing-grip', new THREE.CapsuleGeometry(.075, .17, 10, 20), edges, [0, 0, 0], rig), 7, 'opaque')
+  const rodGeometry = new THREE.CylinderGeometry(.013, .015, 1, 20)
   const mainRod = tagShadow(add('shadow-main-rod', rodGeometry, bambooRod, [0, 0, 0], rig), 7, 'opaque'), wingRod = tagShadow(add('shadow-wing-rod', rodGeometry, bambooRod, [0, 0, 0], rig), 7, 'opaque')
-  for (const mesh of [mainJoint, wingJoint, mainGrip, wingGrip, mainRod, wingRod]) mesh.userData.toonSurface = { outline: false, shading: 'smooth' }
+  for (const mesh of [mainJoint, wingJoint]) mesh.userData.toonSurface = { outline: false, shading: 'smooth' }
   const sources: THREE.Mesh[] = []; rig.traverse(o => { if ((o as THREE.Mesh).isMesh) sources.push(o as THREE.Mesh) })
   // Project actual triangles through the lamp, preserving cutouts and articulation.
   // Clip at the cloth hems; a single opaque material with micro-Z layering avoids doubled opacity and Z-fighting.

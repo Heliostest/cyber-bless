@@ -4,6 +4,7 @@ import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { createLivingPourStream, createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addContactShadow, addOfferingTable } from '../cozy-furniture'
 
 /** Closed original vessels and serving motion; not a traditional utensil specification. */
@@ -11,7 +12,7 @@ export function createNanakusaModel() {
  const root=new THREE.Group();root.name='nanakusa-subject'
  const material=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.78})
  const makeFloatingLeaf=(key:string)=>{
-  const mat=new THREE.MeshStandardMaterial({color:0x547d48,roughness:.78})
+  const mat=new THREE.MeshStandardMaterial({color:0x68965a,roughness:.78})
   const uniforms={uLeafTime:{value:0},uLeafAmp:{value:0}}
   mat.customProgramCacheKey=()=>`nanakusa-floating-leaf-v1:${key}`
   mat.onBeforeCompile=shader=>{
@@ -27,81 +28,82 @@ export function createNanakusaModel() {
   return{mat,uniforms}
  }
  const potLeaf=makeFloatingLeaf('pot'),loadedLeaf=makeFloatingLeaf('loaded'),servedLeaf=makeFloatingLeaf('served')
- const porridge=createRitualMaterial({color:0xf2ead0,roughness:.42,clearcoat:.38,clearcoatRoughness:.24},{kind:'wet',strength:.35})
- const ceramic=material(0x48695e),potCeramic=material(0x48695e),cream=material(0xf2ead0),wood=material(0xb47c46),ladleHeadWood=material(0xb47c46),bowlMat=material(0x679c98),light=material(0xd7e0cc)
+ const porridge=createRitualMaterial({color:0xf7f0da,roughness:.44,clearcoat:.24,clearcoatRoughness:.32},{kind:'wet',strength:.35})
+ const ceramic=material(0x5d8276),potCeramic=material(0x5d8276),cream=material(0xf7f0da),wood=material(0xc8925c),ladleHeadWood=material(0xc8925c),bowlMat=material(0x7cb0ac),light=material(0xe4ecdc)
  potCeramic.vertexColors=true;bowlMat.vertexColors=true;ladleHeadWood.vertexColors=true
  for(const timber of[wood,ladleHeadWood])applyCraftSurface(timber,{kind:'wood',strength:.35,axis:'y'})
  for(const vessel of[ceramic,potCeramic,bowlMat])applyCraftSurface(vessel,{kind:'ceramic',strength:.45})
  const closed=(source:THREE.BufferGeometry)=>{
-  const g=source.index?source.toNonIndexed():source,p=g.getAttribute('position'),values:number[]=[];let volume=0
-  for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()<=1e-12)continue;values.push(...a.toArray(),...b.toArray(),...c.toArray());volume+=a.dot(b.clone().cross(c))/6}
-  if(volume<0)for(let i=0;i<values.length;i+=9)for(let k=0;k<3;k++)[values[i+3+k],values[i+6+k]]=[values[i+6+k]!,values[i+3+k]!]
-  const result=new THREE.BufferGeometry();result.setAttribute('position',new THREE.Float32BufferAttribute(values,3));result.computeVertexNormals();if(g!==source)g.dispose();source.dispose();return result
+  if(!source.getAttribute('normal'))source.computeVertexNormals()
+  const g=source.index?source.toNonIndexed():source,p=g.getAttribute('position'),nAttr=g.getAttribute('normal'),values:number[]=[],normals:number[]=[];let volume=0
+  for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()<=1e-12)continue;values.push(...a.toArray(),...b.toArray(),...c.toArray());if(nAttr){for(let k=0;k<3;k++)normals.push(nAttr.getX(i+k),nAttr.getY(i+k),nAttr.getZ(i+k))}volume+=a.dot(b.clone().cross(c))/6}
+  if(volume<0){for(let i=0;i<values.length;i+=9)for(let k=0;k<3;k++){[values[i+3+k],values[i+6+k]]=[values[i+6+k]!,values[i+3+k]!];if(normals.length===values.length){const n0=normals[i+k]!,n1=normals[i+3+k]!,n2=normals[i+6+k]!;normals[i+k]=-n0;normals[i+3+k]=-n2;normals[i+6+k]=-n1}}}
+  const result=new THREE.BufferGeometry();result.setAttribute('position',new THREE.Float32BufferAttribute(values,3));if(nAttr&&normals.length===values.length)result.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else result.computeVertexNormals();if(g!==source)g.dispose();source.dispose();return result
  }
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(closed(g),m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const box=(name:string,size:[number,number,number],at:[number,number,number],m:THREE.Material,parent:THREE.Object3D=root)=>{const o=mesh(name,new THREE.BoxGeometry(...size),m,parent);o.position.set(...at);return o}
- const lathe=(name:string,points:number[][],m:THREE.Material,parent:THREE.Object3D=root)=>mesh(name,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0]!,p[1]!)),32),m,parent)
- const tube=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material,parent:THREE.Object3D)=>{const o=mesh(name,new THREE.CylinderGeometry(r,r,a.distanceTo(b),10),m,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return o}
+ const box=(name:string,size:[number,number,number],at:[number,number,number],m:THREE.Material,parent:THREE.Object3D=root)=>{const r=Math.min(.022,size[0]/3,size[1]/3,size[2]/3);const o=mesh(name,new RoundedBoxGeometry(size[0],size[1],size[2],3,r),m,parent);o.position.set(...at);return o}
+ const lathe=(name:string,points:number[][],m:THREE.Material,parent:THREE.Object3D=root)=>mesh(name,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0]!,p[1]!)),48),m,parent)
+ const tube=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material,parent:THREE.Object3D)=>{const o=mesh(name,new THREE.CylinderGeometry(r,r,a.distanceTo(b),20),m,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return o}
  const groundY=getEnvironmentSurfaceY('nanakusa-gayu')
  const tableBuild=addOfferingTable(root,{
   name:'serving-board',topName:'serving-board',width:2.84,depth:2.18,surfaceY:.07,thickness:.028,
-  center:[.20,.01],groundY,finish:'birch',color:0xd2b58a,frameColor:0xb47c46,
+  center:[.20,.01],groundY,finish:'birch',color:0xdfc49c,frameColor:0xc8925c,
   planks:3,breadboardEnds:true,legThickness:.085,legInset:.12,apron:false,stretchers:false,bevel:.010,
  })
  const seenBoardNames=new Map<string,number>()
  tableBuild.root.traverse(o=>{const n=seenBoardNames.get(o.name)??0;seenBoardNames.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
  const board=tableBuild.top
  const pot=lathe('porridge-pot',[[0,0],[.50,0],[.68,.10],[.74,.52],[.72,.70],[.65,.70],[.67,.51],[.61,.13],[0,.13]],potCeramic);pot.position.set(-.55,.07,-.36)
- bakeCreviceAO(pot.geometry,{groundY:0,groundRange:.16,cavityCenter:[0,0],cavityRadius:.67,cavityTopY:.70,strength:.36})
+ bakeCreviceAO(pot.geometry,{groundY:0,groundRange:.16,cavityCenter:[0,0],cavityRadius:.67,cavityTopY:.70,strength:.14,tint:0xb59aa4})
  for(const sign of[-1,1])box(`pot-handle-${sign}`,[.25,.11,.24],[-.55+sign*.82,.55,-.36],ceramic)
- const potBand=mesh('pot-rim-band',new THREE.TorusGeometry(.69,.012,6,48),light);potBand.rotation.x=Math.PI/2;potBand.position.set(-.55,.771,-.36)
+ const potBand=mesh('pot-rim-band',new THREE.TorusGeometry(.69,.012,14,56),light);potBand.rotation.x=Math.PI/2;potBand.position.set(-.55,.771,-.36);potBand.userData.toonSurface={outline:false}
  const bowl=lathe('receiving-bowl',[[0,0],[.25,0],[.40,.06],[.48,.25],[.50,.37],[.46,.37],[.43,.25],[.34,.10],[0,.10]],bowlMat);bowl.position.set(.70,.07,.62)
- bakeCreviceAO(bowl.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.46,cavityTopY:.37,strength:.36})
- const bowlBand=mesh('bowl-rim-band',new THREE.TorusGeometry(.48,.012,6,40),light);bowlBand.rotation.x=Math.PI/2;bowlBand.position.set(.70,.441,.62)
- const stock=mesh('pot-porridge',new THREE.CylinderGeometry(.61,.61,1,32),porridge);stock.position.set(-.55,.39,-.36)
+ bakeCreviceAO(bowl.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.46,cavityTopY:.37,strength:.14,tint:0xb59aa4})
+ const bowlBand=mesh('bowl-rim-band',new THREE.TorusGeometry(.48,.012,14,56),light);bowlBand.rotation.x=Math.PI/2;bowlBand.position.set(.70,.441,.62);bowlBand.userData.toonSurface={outline:false}
+ const stock=mesh('pot-porridge',new THREE.CylinderGeometry(.61,.61,1,40),porridge);stock.position.set(-.55,.39,-.36)
  const potLiquid=createVesselLiquid({
   preset:'herbal-porridge',radius:.608,radialSegments:14,angularSegments:44,deformMode:'gpu',
-  color:0xece3c8,edgeColor:0xf7f1df,deepColor:0xcab993,foamColor:0xfbf7ea,foamStrength:.30,
+  color:0xf2ead2,edgeColor:0xfbf7e8,deepColor:0xd6c7a5,foamColor:0xfdfaf0,foamStrength:.30,
   opacity:1,roughness:.32,meniscusHeight:.022,maxAmplitude:.032,seed:1013,name:'pot-porridge-surface',
  })
  potLiquid.mesh.position.set(-.55,.58,-.36);root.add(potLiquid.mesh)
  const potGarnish=new THREE.Group();potGarnish.name='pot-rice-and-greens';root.add(potGarnish);potGarnish.position.set(-.55,.58,-.36)
  function garnish(parent:THREE.Object3D,prefix:string,radius:number,riceCount:number,greenCount:number,leafMat:THREE.Material,height=0){
-  for(let i=0;i<riceCount+greenCount;i++){const a=i*2.3999632297,r=radius*Math.sqrt((i+.5)/(riceCount+greenCount)),green=i>=riceCount,o=mesh(`${prefix}-${green?'green':'rice'}-${i}`,new THREE.SphereGeometry(1,6,4),green?leafMat:cream,parent);o.position.set(Math.cos(a)*r,height+(green?.004:.008),Math.sin(a)*r);o.scale.set(green?.038:.017,green?.006:.009,green?.019:.035);o.rotation.y=a}
+  for(let i=0;i<riceCount+greenCount;i++){const a=i*2.3999632297,r=radius*Math.sqrt((i+.5)/(riceCount+greenCount)),green=i>=riceCount,o=mesh(`${prefix}-${green?'green':'rice'}-${i}`,new THREE.SphereGeometry(1,10,6),green?leafMat:cream,parent);o.position.set(Math.cos(a)*r,height+(green?.004:.008),Math.sin(a)*r);o.scale.set(green?.038:.017,green?.006:.009,green?.019:.035);o.rotation.y=a;o.userData.toonSurface={outline:false}}
  }
  garnish(potGarnish,'pot',.565,44,23,potLeaf.mat)
  const ladle=new THREE.Group();ladle.name='serving-ladle';root.add(ladle)
  const head=lathe('ladle-head',[[0,-.09],[.10,-.09],[.17,-.05],[.21,.025],[.22,.08],[.185,.08],[.17,.025],[.12,-.04],[0,-.055]],ladleHeadWood,ladle)
- bakeCreviceAO(head.geometry,{groundY:-.09,groundRange:.045,cavityCenter:[0,0],cavityRadius:.185,cavityTopY:.08,strength:.34})
+ bakeCreviceAO(head.geometry,{groundY:-.09,groundRange:.045,cavityCenter:[0,0],cavityRadius:.185,cavityTopY:.08,strength:.13,tint:0xb59aa4})
  const handle=tube('ladle-handle',new THREE.Vector3(0,.02,.16),new THREE.Vector3(0,.60,.98),.035,wood,ladle)
- const grip=mesh('ladle-grip',new THREE.SphereGeometry(1,8,6),wood,ladle);grip.position.set(0,.60,.98);grip.scale.set(.050,.045,.075);grip.quaternion.copy(handle.quaternion)
+ const grip=mesh('ladle-grip',new THREE.SphereGeometry(1,18,12),wood,ladle);grip.position.set(0,.60,.98);grip.scale.set(.050,.045,.075);grip.quaternion.copy(handle.quaternion)
  const payload=new THREE.Group();payload.name='ladle-porridge';ladle.add(payload)
  lathe('ladle-loaded-porridge',[[0,-.052],[.09,-.034],[.145,0],[.158,.024],[0,.024]],porridge,payload)
  const ladleLiquid=createVesselLiquid({
   preset:'herbal-porridge',radius:.157,radialSegments:10,angularSegments:32,deformMode:'gpu',
-  color:0xece3c8,edgeColor:0xf7f1df,deepColor:0xcab993,foamColor:0xfbf7ea,foamStrength:.26,
+  color:0xf2ead2,edgeColor:0xfbf7e8,deepColor:0xd6c7a5,foamColor:0xfdfaf0,foamStrength:.26,
   opacity:1,roughness:.32,meniscusHeight:.005,maxAmplitude:.012,seed:1021,name:'ladle-porridge-surface',
  })
  ladleLiquid.mesh.position.set(0,.0255,0);payload.add(ladleLiquid.mesh);ladleLiquid.trackContainer(ladle)
  garnish(payload,'loaded',.105,9,6,loadedLeaf.mat,.022)
  const spout=new THREE.Vector3(.23,.115,0),bend=new THREE.Vector3(.18,.115,0)
  const bridge=new THREE.Group();bridge.name='porridge-over-lip';ladle.add(bridge)
- const throat=mesh('porridge-throat',new THREE.CylinderGeometry(.025,.025,1,10),porridge,bridge)
+ const throat=mesh('porridge-throat',new THREE.CylinderGeometry(.025,.025,1,18),porridge,bridge)
  const outlet=tube('porridge-outlet',bend,spout,.025,porridge,bridge)
- const bendFood=mesh('porridge-bend',new THREE.SphereGeometry(.025,8,6),porridge,bridge);bendFood.position.copy(bend)
+ const bendFood=mesh('porridge-bend',new THREE.SphereGeometry(.025,16,10),porridge,bridge);bendFood.position.copy(bend)
  const served=new THREE.Group();served.name='served-porridge';served.position.set(.70,.17,.62);root.add(served)
- const bowlSoup=mesh('bowl-porridge',new THREE.CylinderGeometry(.35,.31,1,32),porridge,served)
+ const bowlSoup=mesh('bowl-porridge',new THREE.CylinderGeometry(.35,.31,1,40),porridge,served)
  const bowlLiquid=createVesselLiquid({
   preset:'herbal-porridge',radius:.350,radialSegments:14,angularSegments:40,deformMode:'gpu',
-  color:0xece3c8,edgeColor:0xf7f1df,deepColor:0xcab993,foamColor:0xfbf7ea,foamStrength:.30,
+  color:0xf2ead2,edgeColor:0xfbf7e8,deepColor:0xd6c7a5,foamColor:0xfdfaf0,foamStrength:.30,
   opacity:1,roughness:.32,meniscusHeight:.014,maxAmplitude:.022,seed:1031,name:'bowl-porridge-surface',
  })
  served.add(bowlLiquid.mesh)
  const bowlGarnish=new THREE.Group();bowlGarnish.name='served-rice-and-greens';served.add(bowlGarnish);garnish(bowlGarnish,'served',.31,16,11,servedLeaf.mat)
- const stream=mesh('pouring-porridge',new THREE.CylinderGeometry(.014,.019,1,10),porridge)
+ const stream=mesh('pouring-porridge',new THREE.CylinderGeometry(.014,.019,1,18),porridge)
  const pourStream=createLivingPourStream({
   preset:'herbal-porridge',topRadius:.027,bottomRadius:.018,segments:16,radialSegments:10,
-  arcForward:.14,showSplashCrown:true,splashRadius:.066,color:0xede4c9,opacity:.96,roughness:.26,
+  arcForward:.14,showSplashCrown:true,splashRadius:.066,color:0xf3ebd4,opacity:.96,roughness:.26,
   seed:1039,name:'pouring-porridge-stream',
  })
  root.add(pourStream.root)

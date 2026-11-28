@@ -1,50 +1,51 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addJumpingJackTree } from './tree-canopy'
 
 export function createJumpingJackModel() {
   const subject=new THREE.Group(),fixed=new THREE.Group();subject.name='jack-subject';fixed.name='jack-fixed';subject.add(fixed)
-  const wood=new THREE.MeshStandardMaterial({color:'#ecc999',roughness:.84,vertexColors:true})
-  const coat=new THREE.MeshStandardMaterial({color:'#55a7a0',roughness:.83,vertexColors:true}),trousers=new THREE.MeshStandardMaterial({color:'#537b97',roughness:.86,vertexColors:true}),hatPaint=new THREE.MeshStandardMaterial({color:'#d77d42',roughness:.85,vertexColors:true})
-  const linen=new THREE.MeshStandardMaterial({color:'#e0c99f',roughness:.96}),brass=new THREE.MeshStandardMaterial({color:'#c1a06c',roughness:.42,metalness:.48}),dark=new THREE.MeshStandardMaterial({color:'#4d4a40',roughness:.82})
+  const wood=new THREE.MeshStandardMaterial({color:'#f2d6ae',roughness:.84,vertexColors:true})
+  const coat=new THREE.MeshStandardMaterial({color:'#6ebbb4',roughness:.83,vertexColors:true}),trousers=new THREE.MeshStandardMaterial({color:'#6f96b2',roughness:.86,vertexColors:true}),hatPaint=new THREE.MeshStandardMaterial({color:'#e5945e',roughness:.85,vertexColors:true})
+  const linen=new THREE.MeshStandardMaterial({color:'#ead8b6',roughness:.96}),brass=new THREE.MeshStandardMaterial({color:'#d8b982',roughness:.46,metalness:.30}),dark=new THREE.MeshStandardMaterial({color:'#635852',roughness:.82})
   const mesh=(name:string,g:THREE.BufferGeometry,material:THREE.MeshStandardMaterial,parent:THREE.Object3D,x=0,y=0,z=0)=>{
     if(material.vertexColors){const p=g.getAttribute('position'),colors=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const shade=.94+.04*Math.sin(p.getX(i)*17+p.getY(i)*3+p.getZ(i)*11);colors.set([shade,shade,shade],i*3)}g.setAttribute('color',new THREE.BufferAttribute(colors,3))}
     const item=new THREE.Mesh(g,material);item.name=name;item.position.set(x,y,z);item.castShadow=item.receiveShadow=true;parent.add(item);return item
   }
   const between=(item:THREE.Mesh,a:THREE.Vector3,b:THREE.Vector3)=>{item.position.copy(a).add(b).multiplyScalar(.5);item.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
-  const segment=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.MeshStandardMaterial,parent:THREE.Object3D)=>{const item=mesh(name,new THREE.CylinderGeometry(r,r,a.distanceTo(b),16),material,parent);between(item,a,b);return item}
-  const prism=(points:[number,number][],depth=.1)=>{const s=new THREE.Shape();s.moveTo(...points[0]!);for(const p of points.slice(1))s.lineTo(...p);s.closePath();return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1,steps:1})}
+  const segment=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.MeshStandardMaterial,parent:THREE.Object3D)=>{const item=mesh(name,new THREE.CylinderGeometry(r,r,a.distanceTo(b),20),material,parent);between(item,a,b);return item}
+  const prism=(points:[number,number][],depth=.1)=>{const s=new THREE.Shape();s.moveTo(...points[0]!);for(const p of points.slice(1))s.lineTo(...p);s.closePath();return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,steps:1})}
   const plate=(length:number,lever:number,isLeg:boolean)=>{
     const w=.085,bottom=-length,s=new THREE.Shape();s.moveTo(-w,bottom+w)
     if(isLeg){s.lineTo(-w,.02);s.lineTo(-.032,.196);s.absarc(0,.196,.032,Math.PI,0,true);s.lineTo(w,.02)}
     else{const top=lever+.045;s.lineTo(-w,top-w);s.quadraticCurveTo(-w,top,0,top);s.quadraticCurveTo(w,top,w,top-w)}
     s.lineTo(w,bottom+w);s.quadraticCurveTo(w,bottom,0,bottom);s.quadraticCurveTo(-w,bottom,-w,bottom+w);s.closePath()
-    return new THREE.ExtrudeGeometry(s,{depth:.07,bevelEnabled:false,curveSegments:8}).translate(0,0,-.035)
+    return new THREE.ExtrudeGeometry(s,{depth:.062,bevelEnabled:true,bevelThickness:.004,bevelSize:.003,bevelSegments:2,curveSegments:16}).translate(0,0,-.031)
   }
   // The branch is the toy's suspension point; there is no added table or display panel.
   addJumpingJackTree(fixed)
   mesh('jack-coat',prism([[-.30,2.41],[.30,2.41],[.26,1.70],[-.26,1.70]]),coat,fixed,0,0,.03)
-  mesh('jack-neck',new THREE.BoxGeometry(.14,.22,.10),wood,fixed,0,2.47,.05)
-  const head=mesh('jack-head',new THREE.SphereGeometry(.31,24,16),wood,fixed,0,2.8,.08);head.scale.set(1,1.08,.25)
+  mesh('jack-neck',new RoundedBoxGeometry(.14,.22,.10,3,.022),wood,fixed,0,2.47,.05)
+  const head=mesh('jack-head',new THREE.SphereGeometry(.31,32,20),wood,fixed,0,2.8,.08);head.scale.set(1,1.08,.25)
   mesh('jack-hat',prism([[-.23,3.07],[.23,3.07],[.14,3.35],[-.14,3.35]],.09),hatPaint,fixed,0,0,.08)
-  mesh('jack-hat-brim',new THREE.BoxGeometry(.65,.055,.16),hatPaint,fixed,0,3.075,.13)
-  for(const [i,x]of[-.10,.10].entries())mesh('jack-eye-'+i,new THREE.SphereGeometry(.021,12,8),dark,fixed,x,2.85,.159)
-  const nose=mesh('jack-nose',new THREE.SphereGeometry(.03,12,8),wood,fixed,0,2.77,.17);nose.scale.set(.65,1,.85)
-  const mouth=mesh('jack-mouth',new THREE.SphereGeometry(.055,12,8),dark,fixed,0,2.67,.15);mouth.scale.set(1,.15,.18)
-  for(const [i,y]of[2.18,1.99].entries())mesh('jack-button-'+i,new THREE.SphereGeometry(.033,12,8),brass,fixed,0,y,.147)
+  mesh('jack-hat-brim',new RoundedBoxGeometry(.65,.055,.16,3,.016),hatPaint,fixed,0,3.075,.13)
+  for(const [i,x]of[-.10,.10].entries()){const eye=mesh('jack-eye-'+i,new THREE.SphereGeometry(.021,18,12),dark,fixed,x,2.85,.159);eye.userData.toonSurface={outline:false}}
+  const nose=mesh('jack-nose',new THREE.SphereGeometry(.03,18,12),wood,fixed,0,2.77,.17);nose.scale.set(.65,1,.85)
+  const mouth=mesh('jack-mouth',new THREE.SphereGeometry(.055,18,12),dark,fixed,0,2.67,.15);mouth.scale.set(1,.15,.18);mouth.userData.toonSurface={outline:false}
+  for(const [i,y]of[2.18,1.99].entries())mesh('jack-button-'+i,new THREE.SphereGeometry(.033,18,12),brass,fixed,0,y,.147)
   const pivots:THREE.Group[]=[],limbs:THREE.Mesh[]=[],attachments:THREE.Mesh[]=[]
   for(const [i,[x,y,lever,length]]of[[-.32,2.30,.16,.65],[.32,2.30,.16,.65],[-.23,1.72,.21,.67],[.23,1.72,.21,.67]].entries()){
     const p=new THREE.Group();p.name=i<2?'jack-arm-pivot-'+i:'jack-leg-pivot-'+(i-2);p.position.set(x!,y!,i<2?-.04:-.12);subject.add(p);pivots.push(p)
     limbs.push(mesh('jack-limb-'+i,plate(length!,lever!,i>=2),i<2?coat:trousers,p))
-    const pin=mesh('jack-pivot-pin-'+i,new THREE.CylinderGeometry(.047,.047,.30,16),brass,fixed,x,y,.025);pin.rotation.x=Math.PI/2
-    const tie=mesh('jack-tie-'+i,new THREE.CylinderGeometry(i<2?.028:.016,i<2?.028:.016,i<2?.18:.14,16),linen,p,0,lever,i<2?-.11:-.03);tie.rotation.x=Math.PI/2;attachments.push(tie)
+    const pin=mesh('jack-pivot-pin-'+i,new THREE.CylinderGeometry(.047,.047,.30,24),brass,fixed,x,y,.025);pin.rotation.x=Math.PI/2
+    const tie=mesh('jack-tie-'+i,new THREE.CylinderGeometry(i<2?.028:.016,i<2?.028:.016,i<2?.18:.14,20),linen,p,0,lever,i<2?-.11:-.03);tie.rotation.x=Math.PI/2;attachments.push(tie)
   }
   segment('jack-suspension',new THREE.Vector3(0,3.52,-.1),new THREE.Vector3(0,3.35,.1),.014,linen,fixed)
   const junction=(x:number,y:number,a:number,L:number,theta:number)=>y+a*Math.cos(theta)-Math.sqrt(L*L-(x-a*Math.sin(theta))**2)
   const armBase=.12,legBase=.08,armRest=junction(.32,2.30,.16,.40,armBase),legRest=junction(.23,1.72,.21,.35,legBase)
-  const handle=mesh('jack-handle',new THREE.SphereGeometry(.12,20,12),wood,subject,0,.55,-.2)
-  const knots=[armRest,legRest].map((y,i)=>mesh('jack-junction-'+i,new THREE.SphereGeometry(.031,12,8),linen,subject,0,y,-.2))
+  const handle=mesh('jack-handle',new THREE.SphereGeometry(.12,28,18),wood,subject,0,.55,-.2)
+  const knots=[armRest,legRest].map((y,i)=>mesh('jack-junction-'+i,new THREE.SphereGeometry(.031,18,12),linen,subject,0,y,-.2))
   const cordLengths=[.40,.40,.35,.35,armRest-.55],cordEndpoints:[THREE.Vector3,THREE.Vector3][]=cordLengths.map(()=>[new THREE.Vector3(),new THREE.Vector3()])
-  const ropes=cordLengths.map((L,i)=>mesh('jack-cord-'+i,new THREE.CylinderGeometry(.012,.012,L,16),linen,subject))
+  const ropes=cordLengths.map((L,i)=>mesh('jack-cord-'+i,new THREE.CylinderGeometry(.012,.012,L,20),linen,subject))
   const pose=(at:number,n:number)=>{
     const step=Number.isFinite(at)?THREE.MathUtils.clamp(Math.floor(at),0,3):0,amount=Number.isFinite(n)?THREE.MathUtils.clamp(n,0,1):0
     const phase=amount===0||amount===1||step===3?0:amount<=.6?amount/.6:((1-amount)/.4)**2

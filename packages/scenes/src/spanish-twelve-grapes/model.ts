@@ -12,7 +12,7 @@ const clockPixels=(()=>{
   let ink=r>.88&&r<.92
   for(let j=0;j<12;j++){const a=j*Math.PI/6;ink ||= distance(px,py,Math.sin(a)*.72,Math.cos(a)*.72,Math.sin(a)*.83,Math.cos(a)*.83)<.018}
   ink ||= distance(px,py,0,0,-.32,.554)<.022 || distance(px,py,0,0,-.019,.43)<.032 || r<.055
-  const i=(y*size+x)*4;data.set(ink?[74,85,63,255]:[245,231,191,255],i)
+  const i=(y*size+x)*4;data.set(ink?[96,102,78,255]:[252,242,212,255],i)
  }
  return data
 })()
@@ -20,17 +20,16 @@ const clockPixels=(()=>{
 export function createSpanishTwelveGrapesModel(){
  const root=new THREE.Group();root.name='spanish-twelve-grapes-root'
  const subject=new THREE.Group();subject.name='spanish-twelve-grapes-subject';root.add(subject)
- const wood=new THREE.MeshStandardMaterial({color:0x936542,roughness:.85}),ceramic=new THREE.MeshStandardMaterial({color:0xffe9bf,roughness:.42}),green=new THREE.MeshStandardMaterial({color:0x9cab49,roughness:.4})
+ const wood=new THREE.MeshStandardMaterial({color:0xac7d56,roughness:.85}),ceramic=new THREE.MeshStandardMaterial({color:0xfff0ce,roughness:.42}),green=new THREE.MeshStandardMaterial({color:0xaec058,roughness:.4})
  applyCraftSurface(wood, { kind: 'wood', strength: .4 })
  applyCraftSurface(ceramic, { kind: 'ceramic', strength: .45 })
 
  const dedupe=(tree:THREE.Object3D)=>{const seen=new Map<string,number>();tree.traverse(o=>{if(!o.name)return;const n=seen.get(o.name)??0;seen.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})}
- const add=(parent:THREE.Object3D,name:string,size:[number,number,number],position:[number,number,number],material:THREE.Material|THREE.Material[])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.name=name;m.position.set(...position);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Footed wooden serving table, preparation stands, and stepped clock plinth grounded directly on the courtyard.
  const serving=addOfferingTable(subject,{
   name:'grapes-serving-stand',topName:'grapes-serving-platform',
   width:2.75,depth:.96,center:[.45,.65],groundY:-.12,surfaceY:.14,
-  thickness:.072,finish:'chestnut',color:0xbba180,frameColor:0x8a6544,
+  thickness:.072,finish:'chestnut',color:0xcbb394,frameColor:0xa27b58,
   planks:2,breadboardEnds:true,legThickness:.085,apron:true,stretchers:false,bevel:.014,
  })
  dedupe(serving.root)
@@ -38,26 +37,30 @@ export function createSpanishTwelveGrapesModel(){
  for(let i=0;i<3;i++){
   addObjectCradle(subject,{
    name:'grapes-prep-stand-'+i,topName:'grapes-preparation-pad-'+i,
-   style:'pad',footed:true,kind:'wood',color:0x9c6e49,accentColor:0x764f33,
+   style:'pad',footed:true,kind:'wood',color:0xb4865e,accentColor:0x8e6646,
    width:.85,depth:.74,center:[-1.45,initial[i]!.z],groundY:-.12,surfaceY:.10,bevel:.015,axis:'x',
   })
  }
  addSteppedPedestal(subject,{
   name:'grapes-clock-plinth',topName:'grapes-clock-foot',shape:'rect',kind:'wood',
-  finish:'walnut',color:0x936542,trimColor:0x714b30,center:[.65,-.85],groundY:-.12,surfaceY:.20,
+  finish:'walnut',color:0xac7d56,trimColor:0x8b6242,center:[.65,-.85],groundY:-.12,surfaceY:.20,
   tiers:[
-   {width:1.24,depth:.46,height:.10,bevel:.016,color:0x714b30},
-   {width:1.15,depth:.40,height:.22,bevel:.016,color:0x936542},
+   {width:1.24,depth:.46,height:.10,bevel:.016,color:0x8b6242},
+   {width:1.15,depth:.40,height:.22,bevel:.016,color:0xac7d56},
   ],
  })
  const dial=new THREE.DataTexture(clockPixels.slice(),128,128);dial.colorSpace=THREE.SRGBColorSpace;dial.needsUpdate=true
  const face=new THREE.MeshStandardMaterial({map:dial,roughness:.85})
- add(subject,'grapes-clock',[1,1,.08],[.65,.70,-.85],[wood,wood,wood,wood,face,wood])
- const grapeGeometry=new THREE.SphereGeometry(.14,20,12),position=grapeGeometry.getAttribute('position')
+ const clock=new THREE.Mesh(new RoundedBoxGeometry(1,1,.08,3,.022),wood)
+ clock.name='grapes-clock';clock.position.set(.65,.70,-.85);clock.castShadow=clock.receiveShadow=true;subject.add(clock)
+ const clockFace=new THREE.Mesh(new THREE.PlaneGeometry(.88,.88),face)
+ clockFace.name='grapes-clock-face';clockFace.position.set(0,0,.0406);clockFace.receiveShadow=true
+ clockFace.userData.toonSurface={outline:false};clock.add(clockFace)
+ const grapeGeometry=new THREE.SphereGeometry(.14,24,16),position=grapeGeometry.getAttribute('position')
  // A broad closed flat foot is a digital support simplification.
  for(let i=0;i<position.count;i++)position.setY(i,Math.max(position.getY(i),-.115)+.115)
  grapeGeometry.computeVertexNormals()
- const plateGeometry=new RoundedBoxGeometry(.74,.06,.70,2,.014)
+ const plateGeometry=new RoundedBoxGeometry(.74,.06,.70,3,.016)
  const portions:THREE.Group[]=[],grapes:THREE.Mesh[]=[]
  for(let i=0;i<3;i++){
   const portion=new THREE.Group();portion.name='grapes-portion-'+i;subject.add(portion);portions.push(portion)

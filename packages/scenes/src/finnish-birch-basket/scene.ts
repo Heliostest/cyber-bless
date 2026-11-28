@@ -36,35 +36,35 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'finnish-birch-basket', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf6f0df, ground: 0x9ca99a, key: 0xffe0ae, rim: 0xd7e5d4, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
   lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .018
   const world = new THREE.Group(); world.name = 'birch-veranda-workbench'; scene.add(world)
-  const material = (color: number, roughness = .91) => new THREE.MeshStandardMaterial({ color, roughness })
+  const material = (color: number, roughness = .91) => new THREE.MeshStandardMaterial({ color, roughness, envMapIntensity: .44 })
   const { barkStrip, barkSolid, rimBark, footBark, scoopWood } = createBirchBasketMaterials()
-  const linen = material(0x81988b), stitch = material(0xc2cbb4), grainMat = material(0xe2c280), darkGrain = material(0xba9459)
+  const linen = material(0x9eb8aa), stitch = material(0xd8e0cc), grainMat = material(0xf0d69c), darkGrain = material(0xd4b27c)
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.045, h / 3, d / 3)), mat, xyz, name, parent)
-  const tube = (points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, name = '') => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), points.length * 3, radius, 6, closed), mat, [0, 0, 0], name, parent)
+  const tube = (points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, name = '') => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), points.length * 3, radius, 12, closed), mat, [0, 0, 0], name, parent)
 
   // A broad, braced working bench belongs to the veranda; every loose piece rests on it.
   addCraftTable(world, { name: 'birch-bench', topName: 'birch-bench-top', width: 3.5, depth: 2.24, surfaceY: .72, thickness: .14, center: [0,0], support: 'arched', finish: 'birch' })
-  const shadow = add(new THREE.PlaneGeometry(4, 3), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add(new THREE.PlaneGeometry(4, 3), new THREE.ShadowMaterial({ opacity: .10 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   // A small rear rail locates the work outdoors without crowding the craft silhouette.
   for (const x of [-1.68, 1.68]) box(.09, .75, .09, linen, [x, 1.095, -1.015])
   box(3.4, .09, .09, linen, [0, 1.38, -1.015])
   const displayMat = box(1.38, .035, 1.00, linen, [.76, .7375, -.24], 'birch-display-mat')
-  for (const x of [.12, 1.4]) for (let i = 0; i < 13; i++) box(.03, .003, .018, stitch, [x, .7565, -.65 + i * .065])
-  for (let i = 0; i < 17; i++) for (const z of [-.702, .222]) box(.034, .003, .012, stitch, [.18 + i * .072, .7565, z])
+  for (const x of [.12, 1.4]) for (let i = 0; i < 13; i++) { const st = box(.03, .003, .018, stitch, [x, .7565, -.65 + i * .065]); st.userData.toonSurface = { outline: false } }
+  for (let i = 0; i < 17; i++) for (const z of [-.702, .222]) { const st = box(.034, .003, .012, stitch, [.18 + i * .072, .7565, z]); st.userData.toonSurface = { outline: false } }
 
   const basket = new THREE.Group(); basket.name = 'birch-basket'; world.add(basket)
   const bottom = new THREE.Shape(), bx = .53, bz = .315, br = .11
   bottom.moveTo(-bx + br, -bz); bottom.lineTo(bx - br, -bz); bottom.quadraticCurveTo(bx, -bz, bx, -bz + br)
   bottom.lineTo(bx, bz - br); bottom.quadraticCurveTo(bx, bz, bx - br, bz); bottom.lineTo(-bx + br, bz)
   bottom.quadraticCurveTo(-bx, bz, -bx, bz - br); bottom.lineTo(-bx, -bz + br); bottom.quadraticCurveTo(-bx, -bz, -bx + br, -bz)
-  const bottomGeometry = new THREE.ExtrudeGeometry(bottom, { depth: .042, bevelEnabled: false, curveSegments: 8 }); bottomGeometry.rotateX(-Math.PI / 2)
+  const bottomGeometry = new THREE.ExtrudeGeometry(bottom, { depth: .036, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2, curveSegments: 16 }); bottomGeometry.translate(0, 0, .003); bottomGeometry.rotateX(-Math.PI / 2)
   add(bottomGeometry, barkSolid[1], [0, 0, 0], 'birch-basket-base', basket)
   // A rounded rectangular perimeter, stretched gently outwards towards the rim.
   const segments = [1.0, Math.PI * .13 / 2, .48, Math.PI * .13 / 2, 1.0, Math.PI * .13 / 2, .48, Math.PI * .13 / 2]
@@ -126,20 +126,20 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   for (const x of [-.4, -.2, .2, .4]) box(.027, .06, .050, barkSolid[1], [x, .454, .373], '', rim)
   for (let i = 0; i < 24; i++) {
     const x = -.37 + (i % 6) * .136, z = -.17 + Math.floor(i / 6) * .11
-    const grain = add(new THREE.SphereGeometry(1, 10, 6), i % 4 ? grainMat : darkGrain, [x, .063, z], `birch-grain-${i}`, basket)
-    grain.scale.set(.039, .021, .019); grain.rotation.y = (i * 1.7) % Math.PI
+    const grain = add(new THREE.SphereGeometry(1, 14, 10), i % 4 ? grainMat : darkGrain, [x, .063, z], `birch-grain-${i}`, basket)
+    grain.scale.set(.039, .021, .019); grain.rotation.y = (i * 1.7) % Math.PI; grain.userData.toonSurface = { outline: false }
   }
   // Three solid swept pieces form a flat birch handle; its crest is a separate grip.
   const handle = new THREE.Group(); handle.name = 'birch-handle'; world.add(handle)
   const arch = (a: number, b: number, name: string) => {
-    const shape = new THREE.Shape(), steps = 24
+    const shape = new THREE.Shape(), steps = 28
     for (let i = 0; i <= steps; i++) {
       const t = a + (b - a) * i / steps, x = .651 * Math.sin(t), y = .57 * Math.cos(t)
       if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y)
     }
     for (let i = steps; i >= 0; i--) { const t = a + (b - a) * i / steps; shape.lineTo(.609 * Math.sin(t), .528 * Math.cos(t)) }
     shape.closePath()
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth: .03, bevelEnabled: false, curveSegments: 8 }); geometry.translate(0, 0, -.015)
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: .024, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2, curveSegments: 16 }); geometry.translate(0, 0, -.012)
     const originY = name === 'birch-handle-grip' ? .549 : 0
     geometry.translate(0, -originY, 0)
     applyBirchHandleArchUvs(geometry, originY)
@@ -150,11 +150,11 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
 
   // A hollow wooden scoop and a few offcuts make this a working still life.
   const scoop = new THREE.Group(); scoop.name = 'birch-grain-scoop'; scoop.position.set(.76, .72, .69); scoop.rotation.y = -.18; world.add(scoop)
-  const profile = [[0, 0], [.10, 0], [.18, .038], [.22, .11], [.22, .14], [.195, .14], [.16, .055], [.08, .028], [0, .028]].map(([x, y]) => new THREE.Vector2(x, y))
-  add(new THREE.LatheGeometry(profile, 24), scoopWood, [0, 0, 0], 'birch-scoop-bowl', scoop)
+  const profile = [[0, 0], [.095, 0], [.12, .006], [.18, .038], [.215, .095], [.22, .125], [.212, .14], [.20, .14], [.192, .128], [.16, .055], [.08, .028], [0, .028]].map(([x, y]) => new THREE.Vector2(x, y))
+  add(new THREE.LatheGeometry(profile, 48), scoopWood, [0, 0, 0], 'birch-scoop-bowl', scoop)
   box(.37, .055, .085, scoopWood, [.32, .1125, 0], 'birch-scoop-stem', scoop)
   for (let i = 0; i < 8; i++) {
-    const seed = add(new THREE.SphereGeometry(1, 8, 6), grainMat, [-.07 + i % 3 * .065, .05, -.06 + Math.floor(i / 3) * .053], '', scoop); seed.scale.set(.027, .015, .015)
+    const seed = add(new THREE.SphereGeometry(1, 12, 8), grainMat, [-.07 + i % 3 * .065, .05, -.06 + Math.floor(i / 3) * .053], '', scoop); seed.scale.set(.027, .015, .015); seed.userData.toonSurface = { outline: false }
   }
   for (let i = 0; i < 3; i++) { const offcut = box(.47, .012, .055, barkSolid[i]!, [.02, .727 + i * .012, -.85]); offcut.rotation.y = -.12 + i * .09 }
 

@@ -216,7 +216,7 @@ export function writeCottonCordTube(
 }
 
 /** Builds a single 360° helical cotton turn (`turnIndex` in 0..5) around the spindle. */
-export function createHelicalCoilGeometry(turnIndex: number, tubularSegments = 52, radialSegments = 10): THREE.TubeGeometry {
+export function createHelicalCoilGeometry(turnIndex: number, tubularSegments = 52, radialSegments = 12): THREE.TubeGeometry {
   const pts: THREE.Vector3[] = []
   const y0 = COIL_BASE_Y + turnIndex * COIL_PITCH
   // Place the turn join on the rear side of the spindle (away from camera) with a tiny overlap
@@ -394,7 +394,7 @@ export function createTopCordSim(
   }
 
   // Tied cotton collar where the cord anchors into the wooden pull bead.
-  const beadKnot = new THREE.Mesh(new THREE.TorusGeometry(.024, .011, 8, 20), cottonMaterial)
+  const beadKnot = new THREE.Mesh(new THREE.TorusGeometry(.024, .011, 14, 28), cottonMaterial)
   beadKnot.name = 'top-bead-knot'
   beadKnot.rotation.y = Math.PI / 2
   beadKnot.position.set(-.124, -.008, 0)

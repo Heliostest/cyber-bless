@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 type XYZ = [number, number, number]
 
@@ -212,9 +213,9 @@ function createDriveBeltTextures(repeatX: number, repeatY: number) {
         const fiber = (valueNoisePeriodic(u, v, 24) - 0.5) * 10
         const shade = ply * 16 + micro * 5 + fiber
         const idx = (y * size + x) * 4
-        color[idx] = THREE.MathUtils.clamp(Math.round(145 + shade), 96, 186)
-        color[idx + 1] = THREE.MathUtils.clamp(Math.round(119 + shade * 0.84), 76, 156)
-        color[idx + 2] = THREE.MathUtils.clamp(Math.round(86 + shade * 0.68), 52, 118)
+        color[idx] = THREE.MathUtils.clamp(Math.round(174 + shade), 124, 212)
+        color[idx + 1] = THREE.MathUtils.clamp(Math.round(146 + shade * 0.84), 102, 182)
+        color[idx + 2] = THREE.MathUtils.clamp(Math.round(110 + shade * 0.68), 76, 144)
         color[idx + 3] = 255
 
         const h = THREE.MathUtils.clamp(Math.round(128 + ply * 56 + micro * 18 + fiber * 2.2), 18, 244)
@@ -446,7 +447,7 @@ function createWhippedSpliceGeometry(): THREE.BufferGeometry {
     const r = i === 0 || i === steps ? 0.008 : 0.0138 + 0.0046 * Math.pow(belly, 0.72) + whip
     profile.push(new THREE.Vector2(r, y))
   }
-  const geo = new THREE.LatheGeometry(profile, 20)
+  const geo = new THREE.LatheGeometry(profile, 28)
   geo.computeVertexNormals()
   geo.computeBoundingBox()
   geo.computeBoundingSphere()
@@ -563,11 +564,11 @@ function writeBishopCappedTube(
 /** Original open-frame charkha illustration. Fiber paths and winding are deliberately slowed. */
 export function createCharkhaModel() {
   const subject = new THREE.Group(); subject.name = 'charkha-subject'
-  const wood = new THREE.MeshStandardMaterial({ color: 0xc48c50, roughness: .82 })
-  const darkWood = new THREE.MeshStandardMaterial({ color: 0x89552f, roughness: .85 })
-  const iron = new THREE.MeshStandardMaterial({ color: 0x727d80, roughness: .36, metalness: .65 })
-  const clothMat = new THREE.MeshStandardMaterial({ color: 0xa7bbaf, roughness: .97 })
-  const hemMat = new THREE.MeshStandardMaterial({ color: 0xe4d6b4, roughness: .95 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd8a368, roughness: .82 })
+  const darkWood = new THREE.MeshStandardMaterial({ color: 0xa67048, roughness: .85 })
+  const iron = new THREE.MeshStandardMaterial({ color: 0x8a979c, roughness: .44, metalness: .36 })
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0xb9ccc0, roughness: .97 })
+  const hemMat = new THREE.MeshStandardMaterial({ color: 0xefe3c8, roughness: .95 })
 
   const cottonTex = createCottonSliverTextures(2, 2)
   const cottonMat = bindMaterialTextures(
@@ -637,29 +638,30 @@ export function createCharkhaModel() {
     const m = new THREE.Mesh(geometry, material); m.name = name; m.position.set(...p); m.castShadow = m.receiveShadow = true; parent.add(m); return m
   }
 
-  // Wooden open frame, 8-spoke wheel, crank, and iron spindle hardware (strictly unchanged).
-  add('charkha-base', new THREE.BoxGeometry(2.62, .17, .56), wood, [0, .055, 0])
-  for (const side of [-1, 1]) add('charkha-foot-' + side, new THREE.BoxGeometry(.19, .17, 1.10), wood, [side * 1.12, .055, .23])
+  // Wooden open frame, 8-spoke wheel, crank, and iron spindle hardware (exact outer bounds preserved).
+  add('charkha-base', new RoundedBoxGeometry(2.62, .17, .56, 3, .016), wood, [0, .055, 0])
+  for (const side of [-1, 1]) add('charkha-foot-' + side, new RoundedBoxGeometry(.19, .17, 1.10, 3, .016), wood, [side * 1.12, .055, .23])
   for (const side of [-1, 1]) {
-    add('charkha-wheel-post-' + side, new THREE.BoxGeometry(.13, 1.05, .12), darkWood, [.60, .665, side * .20])
-    add('charkha-spindle-post-' + side, new THREE.BoxGeometry(.15, .55, .12), wood, [-.90, .415, side * .19])
+    add('charkha-wheel-post-' + side, new RoundedBoxGeometry(.13, 1.05, .12, 3, .014), darkWood, [.60, .665, side * .20])
+    add('charkha-spindle-post-' + side, new RoundedBoxGeometry(.15, .55, .12, 3, .014), wood, [-.90, .415, side * .19])
   }
-  const axle = add('charkha-wheel-axle', new THREE.CylinderGeometry(.035, .035, .70, 16), iron, [.60, 1.12, 0]); axle.rotation.x = Math.PI / 2
+  const axle = add('charkha-wheel-axle', new THREE.CylinderGeometry(.035, .035, .70, 24), iron, [.60, 1.12, 0]); axle.rotation.x = Math.PI / 2
   const wheel = new THREE.Group(); wheel.name = 'charkha-wheel'; wheel.position.set(.60, 1.12, 0); subject.add(wheel)
-  const hub = add('charkha-hub', new THREE.CylinderGeometry(.12, .12, .27, 24), darkWood, [0, 0, 0], wheel); hub.rotation.x = Math.PI / 2
-  for (const side of [-1, 1]) add('charkha-rim-' + side, new THREE.TorusGeometry(.72, .045, 10, 64), wood, [0, 0, side * .065], wheel)
-  add('charkha-rim-core', new THREE.TorusGeometry(.72, .033, 10, 64), darkWood, [0, 0, 0], wheel)
+  const hub = add('charkha-hub', new THREE.CylinderGeometry(.12, .12, .27, 32), darkWood, [0, 0, 0], wheel); hub.rotation.x = Math.PI / 2
+  for (const side of [-1, 1]) add('charkha-rim-' + side, new THREE.TorusGeometry(.72, .045, 14, 64), wood, [0, 0, side * .065], wheel)
+  add('charkha-rim-core', new THREE.TorusGeometry(.72, .033, 14, 64), darkWood, [0, 0, 0], wheel)
   for (let i = 0; i < 8; i++) {
-    const angle = i * Math.PI / 4, spoke = add('charkha-spoke-' + i, new THREE.BoxGeometry(.65, .052, .11), wood, [Math.cos(angle) * .385, Math.sin(angle) * .385, 0], wheel); spoke.rotation.z = angle
+    const angle = i * Math.PI / 4, spoke = add('charkha-spoke-' + i, new RoundedBoxGeometry(.65, .052, .11, 3, .010), wood, [Math.cos(angle) * .385, Math.sin(angle) * .385, 0], wheel); spoke.rotation.z = angle
   }
-  add('charkha-crank-arm', new THREE.BoxGeometry(.50, .07, .07), iron, [.25, 0, .30], wheel)
-  const crank = add('charkha-crank', new THREE.CylinderGeometry(.078, .09, .28, 24).rotateX(Math.PI / 2), darkWood, [.46, 0, .465], wheel)
+  add('charkha-crank-arm', new RoundedBoxGeometry(.50, .07, .07, 3, .012), iron, [.25, 0, .30], wheel)
+  const crank = add('charkha-crank', new THREE.CylinderGeometry(.078, .09, .28, 32).rotateX(Math.PI / 2), darkWood, [.46, 0, .465], wheel)
 
   const spindle = new THREE.Group(); spindle.name = 'charkha-spindle'; spindle.position.set(-.90, .65, 0); subject.add(spindle)
-  add('charkha-shaft', new THREE.CylinderGeometry(.013, .028, 1.34, 20).rotateX(Math.PI / 2), iron, [0, 0, .39], spindle)
-  add('charkha-whorl', new THREE.CylinderGeometry(.12, .12, .065, 32).rotateX(Math.PI / 2), darkWood, [0, 0, 0], spindle)
-  add('charkha-whorl-inlay', new THREE.BoxGeometry(.028, .14, .006), wood, [.055, 0, .036], spindle)
-  add('charkha-cop-stop', new THREE.CylinderGeometry(.16, .16, .018, 32).rotateX(Math.PI / 2), iron, [0, 0, .29], spindle)
+  add('charkha-shaft', new THREE.CylinderGeometry(.013, .028, 1.34, 28).rotateX(Math.PI / 2), iron, [0, 0, .39], spindle)
+  add('charkha-whorl', new THREE.CylinderGeometry(.12, .12, .065, 40).rotateX(Math.PI / 2), darkWood, [0, 0, 0], spindle)
+  const whorlInlay = add('charkha-whorl-inlay', new RoundedBoxGeometry(.028, .14, .006, 2, .0015), wood, [.055, 0, .036], spindle)
+  whorlInlay.userData.toonSurface = { outline: false }
+  add('charkha-cop-stop', new THREE.CylinderGeometry(.16, .16, .018, 40).rotateX(Math.PI / 2), iron, [0, 0, .29], spindle)
 
   // Baseline outer cop envelope preserved strictly; subdivided with subtle inward wound-course ribbing.
   const copProfile: [number, number][] = [[0, .30], [.14, .30], [.14, .38], [.10, .59], [.035, .81], [0, .83]]
@@ -706,9 +708,12 @@ export function createCharkhaModel() {
   const splice = add('charkha-belt-splice', createWhippedSpliceGeometry(), spliceMat, [0, 0, 0])
   splice.userData.toonSurface = { outline: false }
 
-  // Cloth rest pad strictly untouched (per "No display mats").
-  add('charkha-cloth', new THREE.BoxGeometry(.78, .035, .62), clothMat, [-1.50, -.0125, .78])
-  for (let i = 0; i < 3; i++) add('charkha-cloth-hem-' + i, new THREE.BoxGeometry(.012, .002, .55), hemMat, [-1.80 + i * .025, .006, .78])
+  // Cloth rest pad with softly beveled edges preserving exact bounds.
+  add('charkha-cloth', new RoundedBoxGeometry(.78, .035, .62, 3, .009), clothMat, [-1.50, -.0125, .78])
+  for (let i = 0; i < 3; i++) {
+    const hem = add('charkha-cloth-hem-' + i, new RoundedBoxGeometry(.012, .002, .55, 2, .0006), hemMat, [-1.80 + i * .025, .006, .78])
+    hem.userData.toonSurface = { outline: false }
+  }
 
   // Carded cotton sliver (puni) with exact baseline outer AABB and combed fiber texture.
   const cotton = add('charkha-cotton', createCardedCottonSliverGeometry(), cottonMat, [-1.50, .125, .78])

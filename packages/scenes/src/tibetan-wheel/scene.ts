@@ -150,10 +150,10 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   styleRenderer.setStyle(CEL_STYLE)
 
   addCelLights(scene, {
-    sky: 0xfff2e0,
-    ground: 0xd6b894,
-    key: 0xffdcaa,
-    rim: 0xd6e6ff,
+    sky: 0xfff5e6,
+    ground: 0xdfc4a4,
+    key: 0xffe2b6,
+    rim: 0xdeecff,
     keyIntensity: 1.3,
     keyPosition: [2.5, 4.5, 3],
   })
@@ -161,15 +161,15 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   const world = new THREE.Group()
   scene.add(world)
 
-  const beamMat = new THREE.MeshStandardMaterial({ color: 0xa3442f, roughness: 0.72 })
-  const postMat = new THREE.MeshStandardMaterial({ color: 0xa3442f, roughness: 0.74 })
-  const eaveMat = new THREE.MeshStandardMaterial({ color: 0x5b3526, roughness: 0.74 })
-  const footMat = new THREE.MeshStandardMaterial({ color: 0x5b3526, roughness: 0.78 })
-  const axleMat = new THREE.MeshStandardMaterial({ color: 0x6d5a45, metalness: 0.3, roughness: 0.6 })
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xe0ac4c, metalness: 0.35, roughness: 0.45 })
-  const copperMat = new THREE.MeshStandardMaterial({ color: 0xc97a45, metalness: 0.3, roughness: 0.5 })
-  const lacquerMat = new THREE.MeshStandardMaterial({ color: 0xb2402f, roughness: 0.62 })
-  const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9f6f3a, metalness: 0.3, roughness: 0.55 })
+  const beamMat = new THREE.MeshStandardMaterial({ color: 0xbc5740, roughness: 0.72 })
+  const postMat = new THREE.MeshStandardMaterial({ color: 0xbc5740, roughness: 0.74 })
+  const eaveMat = new THREE.MeshStandardMaterial({ color: 0x7c5340, roughness: 0.74 })
+  const footMat = new THREE.MeshStandardMaterial({ color: 0x7c5340, roughness: 0.78 })
+  const axleMat = new THREE.MeshStandardMaterial({ color: 0x8a755e, metalness: 0.3, roughness: 0.6 })
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xecbc62, metalness: 0.35, roughness: 0.45 })
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xd88d5a, metalness: 0.3, roughness: 0.5 })
+  const lacquerMat = new THREE.MeshStandardMaterial({ color: 0xc85544, roughness: 0.62 })
+  const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb58650, metalness: 0.3, roughness: 0.55 })
   applyCraftSurface(beamMat, { kind: 'wood', axis: 'x', scale: 1.05, strength: 0.36 })
   applyCraftSurface(postMat, { kind: 'wood', axis: 'y', scale: 1.05, strength: 0.36 })
   applyCraftSurface(eaveMat, { kind: 'wood', axis: 'x', scale: 1.25, strength: 0.54 })
@@ -191,24 +191,24 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   const axleH = axleTop - axleBottom
   const axleCenterY = (axleBottom + axleTop) / 2
 
-  const beamGeo = new RoundedBoxGeometry(1.1, 0.12, 0.3, 2, 0.03)
-  const sillGeo = new RoundedBoxGeometry(1.12, sillH, 0.28, 2, 0.022)
-  const footGeo = new RoundedBoxGeometry(0.2, footH, 0.44, 2, 0.022)
-  const postGeo = new RoundedBoxGeometry(0.1, postH, 0.1, 2, 0.02)
-  const eaveGeo = new RoundedBoxGeometry(1.35, 0.07, 0.6, 2, 0.02)
-  const axleGeo = new THREE.CylinderGeometry(0.025, 0.025, axleH, 10)
-  const socketGeo = new THREE.CylinderGeometry(0.052, 0.068, 0.075, 16)
+  const beamGeo = new RoundedBoxGeometry(1.1, 0.12, 0.3, 3, 0.03)
+  const sillGeo = new RoundedBoxGeometry(1.12, sillH, 0.28, 3, 0.022)
+  const footGeo = new RoundedBoxGeometry(0.2, footH, 0.44, 3, 0.022)
+  const postGeo = new RoundedBoxGeometry(0.1, postH, 0.1, 3, 0.02)
+  const eaveGeo = new RoundedBoxGeometry(1.35, 0.07, 0.6, 3, 0.02)
+  const axleGeo = new THREE.CylinderGeometry(0.025, 0.025, axleH, 20)
+  const socketGeo = new THREE.CylinderGeometry(0.052, 0.068, 0.075, 24)
   const bandH = 0.14
   const panelH = DRUM_H - bandH * 2
   const panelCount = 16
   const panelGeos = Array.from({ length: panelCount }, (_, i) =>
-    new THREE.CylinderGeometry(DRUM_R, DRUM_R, panelH, 3, 1, true, (i / panelCount) * Math.PI * 2, (Math.PI * 2) / panelCount),
+    new THREE.CylinderGeometry(DRUM_R, DRUM_R, panelH, 6, 1, true, (i / panelCount) * Math.PI * 2, (Math.PI * 2) / panelCount),
   )
-  const bandGeo = new THREE.CylinderGeometry(DRUM_R + 0.006, DRUM_R + 0.006, bandH, 40)
-  const ringGeo = new THREE.TorusGeometry(DRUM_R + 0.012, 0.014, 8, 48)
-  const capGeo = new THREE.CylinderGeometry(DRUM_R * 0.55, DRUM_R + 0.01, 0.1, 40)
-  const hubGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.08, 16)
-  const studGeo = new THREE.SphereGeometry(0.02, 8, 6)
+  const bandGeo = new THREE.CylinderGeometry(DRUM_R + 0.006, DRUM_R + 0.006, bandH, 48)
+  const ringGeo = new THREE.TorusGeometry(DRUM_R + 0.012, 0.014, 14, 56)
+  const capGeo = new THREE.CylinderGeometry(DRUM_R * 0.55, DRUM_R + 0.01, 0.1, 48)
+  const hubGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.08, 24)
+  const studGeo = new THREE.SphereGeometry(0.02, 16, 12)
 
   /**
    * Fixed corridor wheel: frame + axle stay put, only `drum` turns. Decoration
@@ -285,6 +285,7 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
           side * (panelH / 2 + bandH / 2),
           Math.sin(a) * (DRUM_R + 0.01),
         )
+        stud.userData.toonSurface = { outline: false }
         drum.add(stud)
       }
     }

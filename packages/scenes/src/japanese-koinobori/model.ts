@@ -45,11 +45,11 @@ function sampleRingSpline(values: Float32Array, u: number): number {
 /** Original single-carp appreciation rig. Cloth tube and halyard rope are driven by lazy Rapier soft bodies when active. */
 export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
   const subject = new THREE.Group(); subject.name = 'koinobori-subject'
-  const wood = new THREE.MeshStandardMaterial({ color: 0xc89a63, roughness: .82 })
-  const cleatWoodX = new THREE.MeshStandardMaterial({ color: 0xc89a63, roughness: .82 })
-  const cleatWoodZ = new THREE.MeshStandardMaterial({ color: 0xbf915c, roughness: .84 })
-  const metal = new THREE.MeshStandardMaterial({ color: 0xb1a175, metalness: .25, roughness: .55 })
-  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x796d50, roughness: .96 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd9ad78, roughness: .82 })
+  const cleatWoodX = new THREE.MeshStandardMaterial({ color: 0xd9ad78, roughness: .82 })
+  const cleatWoodZ = new THREE.MeshStandardMaterial({ color: 0xd0a26e, roughness: .84 })
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc4b48a, metalness: .25, roughness: .55 })
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x978a6c, roughness: .96 })
   applyCraftSurface(wood, { kind: 'wood', strength: .4, axis: 'y' })
   applyCraftSurface(cleatWoodX, { kind: 'wood', strength: .4, axis: 'x' })
   applyCraftSurface(cleatWoodZ, { kind: 'wood', strength: .4, axis: 'z' })
@@ -58,10 +58,10 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
   const print = createKoinoboriPrint()
   const cloth = createRitualMaterial({ map: print, roughness: .94, side: THREE.DoubleSide }, { kind: 'cloth', strength: .22, fiber: 'linen' })
   cloth.addEventListener('dispose', () => print.dispose())
-  const cream = new THREE.MeshStandardMaterial({ color: 0xf4e1ad, roughness: .92 })
-  const dark = new THREE.MeshStandardMaterial({ color: 0x294a50, roughness: .85 })
-  const vermilion = new THREE.MeshStandardMaterial({ color: 0xcd6b4d, roughness: .91 })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd6af60, roughness: .92, side: THREE.DoubleSide })
+  const cream = new THREE.MeshStandardMaterial({ color: 0xf9ebd0, roughness: .92 })
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3b646c, roughness: .85 })
+  const vermilion = new THREE.MeshStandardMaterial({ color: 0xe08064, roughness: .91 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe8c476, roughness: .92, side: THREE.DoubleSide })
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = subject) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -75,22 +75,22 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
     new THREE.Vector2(.266, .06),
     new THREE.Vector2(0, .06),
   ]
-  add('koinobori-foot', new THREE.LatheGeometry(footProfile, 36), wood, [-1.05, .02, -.2])
-  add('koinobori-pole', new THREE.CylinderGeometry(.048, .068, 3.05, 24), wood, [-1.05, 1.585, -.2])
-  add('koinobori-finial', new THREE.SphereGeometry(.08, 20, 12), metal, [-1.05, 3.14, -.2])
-  const axle = add('koinobori-pulley-axle', new THREE.CylinderGeometry(.03, .03, .26, 16), metal, [-1.05, 3, -.10]); axle.rotation.x = Math.PI / 2
-  const wheel = add('koinobori-pulley', new THREE.CylinderGeometry(.160, .160, .04, 32), wood, [-1.05, 3, 0]); wheel.rotation.x = Math.PI / 2
-  for (const z of [-.026, .026]) add('koinobori-pulley-rim-' + z, new THREE.TorusGeometry(.167, .009, 6, 40), metal, [-1.05, 3, z])
-  add('koinobori-cleat-support', new RoundedBoxGeometry(.08, .18, .40, 2, .016), cleatWoodZ, [-1.05, .42, -.025])
-  add('koinobori-cleat', new RoundedBoxGeometry(.30, .08, .30, 2, .016), cleatWoodX, [-1.05, .42, .13])
-  for (const x of [-.10, .10]) add('koinobori-cleat-prong-' + x, new THREE.CylinderGeometry(.022, .025, .14, 12), wood, [-1.05 + x, .53, .25])
-  const toggle = add('koinobori-toggle', new THREE.CylinderGeometry(.065, .075, .20, 24), wood, [-1.30, 1.75, .12])
+  add('koinobori-foot', new THREE.LatheGeometry(footProfile, 48), wood, [-1.05, .02, -.2])
+  add('koinobori-pole', new THREE.CylinderGeometry(.048, .068, 3.05, 28), wood, [-1.05, 1.585, -.2])
+  add('koinobori-finial', new THREE.SphereGeometry(.08, 28, 18), metal, [-1.05, 3.14, -.2])
+  const axle = add('koinobori-pulley-axle', new THREE.CylinderGeometry(.03, .03, .26, 24), metal, [-1.05, 3, -.10]); axle.rotation.x = Math.PI / 2
+  const wheel = add('koinobori-pulley', new THREE.CylinderGeometry(.160, .160, .04, 40), wood, [-1.05, 3, 0]); wheel.rotation.x = Math.PI / 2
+  for (const z of [-.026, .026]) add('koinobori-pulley-rim-' + z, new THREE.TorusGeometry(.167, .009, 12, 48), metal, [-1.05, 3, z])
+  add('koinobori-cleat-support', new RoundedBoxGeometry(.08, .18, .40, 3, .018), cleatWoodZ, [-1.05, .42, -.025])
+  add('koinobori-cleat', new RoundedBoxGeometry(.30, .08, .30, 3, .018), cleatWoodX, [-1.05, .42, .13])
+  for (const x of [-.10, .10]) add('koinobori-cleat-prong-' + x, new THREE.CylinderGeometry(.022, .025, .14, 20), wood, [-1.05 + x, .53, .25])
+  const toggle = add('koinobori-toggle', new THREE.CylinderGeometry(.065, .075, .20, 28), wood, [-1.30, 1.75, .12])
   const fish = new THREE.Group(); fish.name = 'koinobori-fish'; subject.add(fish)
-  const mouth = add('koinobori-mouth', new THREE.TorusGeometry(.32, .024, 8, 48), vermilion, [0, 0, 0], fish); mouth.rotation.y = Math.PI / 2
-  add('koinobori-bridle-knot', new THREE.SphereGeometry(.03, 12, 8), ropeMat, [-.38, 0, 0], fish)
+  const mouth = add('koinobori-mouth', new THREE.TorusGeometry(.32, .024, 14, 56), vermilion, [0, 0, 0], fish); mouth.rotation.y = Math.PI / 2
+  add('koinobori-bridle-knot', new THREE.SphereGeometry(.03, 18, 12), ropeMat, [-.38, 0, 0], fish)
   for (let i = 0; i < 3; i++) {
     const a = i * Math.PI * 2 / 3, end = new THREE.Vector3(0, .32 * Math.cos(a), .32 * Math.sin(a))
-    const bridle = add('koinobori-bridle-' + i, new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-.38, 0, 0), end), 1, .009, 6, false), ropeMat, [0, 0, 0], fish)
+    const bridle = add('koinobori-bridle-' + i, new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(-.38, 0, 0), end), 1, .009, 10, false), ropeMat, [0, 0, 0], fish)
     bridle.userData.toonSurface = { outline: false }
   }
   const rows = 48, columns = 48, positions = new Float32Array((rows + 1) * (columns + 1) * 3), uvs = new Float32Array((rows + 1) * (columns + 1) * 2), indices: number[] = []

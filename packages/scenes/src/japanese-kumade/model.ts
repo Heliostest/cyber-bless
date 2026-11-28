@@ -6,13 +6,13 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 export function createJapaneseKumadeModel(){
  const root=new THREE.Group();root.name='japanese-kumade-root'
  const subject=new THREE.Group();subject.name='japanese-kumade-subject';root.add(subject)
- const bambooFace=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.48,clearcoat:.28,clearcoatRoughness:.32,specularIntensity:.62,vertexColors:true})
- const bambooSide=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.68,clearcoat:.16,clearcoatRoughness:.44,specularIntensity:.48,vertexColors:true})
- const woodHoriz=new THREE.MeshPhysicalMaterial({color:0xa47148,roughness:.68,clearcoat:.12,clearcoatRoughness:.46,specularIntensity:.48})
- const woodVert=new THREE.MeshPhysicalMaterial({color:0x94633e,roughness:.68,clearcoat:.12,clearcoatRoughness:.46,specularIntensity:.48})
- const woodShelf=new THREE.MeshPhysicalMaterial({color:0xb58357,roughness:.70,clearcoat:.10,clearcoatRoughness:.48,specularIntensity:.46})
- const red=new THREE.MeshPhysicalMaterial({color:0xaa4f3d,roughness:.54,clearcoat:.26,clearcoatRoughness:.32,specularIntensity:.56})
- const gold=new THREE.MeshStandardMaterial({color:0xe8ba50,roughness:.38,metalness:.35}),edge=new THREE.MeshStandardMaterial({color:0xa7782d,roughness:.58,metalness:.2})
+ const bambooFace=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.70,clearcoat:.05,clearcoatRoughness:.58,specularIntensity:.35,vertexColors:true})
+ const bambooSide=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.76,clearcoat:.04,clearcoatRoughness:.62,specularIntensity:.30,vertexColors:true})
+ const woodHoriz=new THREE.MeshPhysicalMaterial({color:0xc29268,roughness:.74,clearcoat:.04,clearcoatRoughness:.60,specularIntensity:.32})
+ const woodVert=new THREE.MeshPhysicalMaterial({color:0xb3825c,roughness:.74,clearcoat:.04,clearcoatRoughness:.60,specularIntensity:.32})
+ const woodShelf=new THREE.MeshPhysicalMaterial({color:0xd0a174,roughness:.74,clearcoat:.04,clearcoatRoughness:.60,specularIntensity:.32})
+ const red=new THREE.MeshPhysicalMaterial({color:0xc86a58,roughness:.68,clearcoat:.05,clearcoatRoughness:.56,specularIntensity:.36})
+ const gold=new THREE.MeshStandardMaterial({color:0xf4cc6e,roughness:.46,metalness:.28}),edge=new THREE.MeshStandardMaterial({color:0xc99c52,roughness:.60,metalness:.18})
  applyCraftSurface(bambooFace,{kind:'bamboo',strength:.56,scale:.80,axis:'y'})
  applyCraftSurface(bambooSide,{kind:'bamboo',strength:.48,scale:.80,axis:'y'})
  applyCraftSurface(woodHoriz,{kind:'wood',strength:.62,scale:.68,axis:'x'})
@@ -20,7 +20,7 @@ export function createJapaneseKumadeModel(){
  applyCraftSurface(woodShelf,{kind:'wood',strength:.58,scale:.72,axis:'x'})
  applyCraftSurface(red,{kind:'wood',strength:.28,scale:.75,axis:'x'})
  const mesh=(parent:THREE.Object3D,name:string,g:THREE.BufferGeometry,mat:THREE.Material|THREE.Material[],x=0,y=0,z=0)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
- const box=(name:string,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material=woodHoriz,bevel=.014)=>mesh(subject,name,new RoundedBoxGeometry(w,h,d,2,Math.min(bevel,w/3,h/3,d/3)),mat,x,y,z)
+ const box=(name:string,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material=woodHoriz,bevel=.016)=>mesh(subject,name,new RoundedBoxGeometry(w,h,d,3,Math.min(bevel,w/3,h/3,d/3)),mat,x,y,z)
  // Chamfered timber holder and preparation stand grounded directly on the courtyard.
  box('kumade-holder-plinth',1.34,.06,.84,.65,-.07,.03,woodHoriz,.014)
  box('kumade-holder-base',1.25,.22,.75,.65,.01,.03,woodShelf,.016)
@@ -34,13 +34,13 @@ export function createJapaneseKumadeModel(){
  box('kumade-preparation-shelf',1.45,.04,.20,-1.20,.21,.09,woodShelf,.008)
  box('kumade-preparation-trim',1.45,.06,.08,-1.20,.78,0,red,.012)
  // Seven separated prongs join a broad central hub and long handle in one closed outline.
- const rake=new THREE.Shape();rake.moveTo(-.06,.12);rake.lineTo(-.06,.82);rake.lineTo(-.33,.96);rake.lineTo(-.33,1.05)
- for(let i=-3;i<=3;i++){const x=i*.30,y=2.40-Math.abs(i)*.08;rake.lineTo(x-.03,y);rake.quadraticCurveTo(x-.03,y+.04,x,y+.04);rake.quadraticCurveTo(x+.03,y+.04,x+.03,y);rake.lineTo(i*.10+.03,1.05);if(i<3)rake.lineTo((i+1)*.10-.03,1.05)}
- rake.lineTo(.33,.96);rake.lineTo(.06,.82);rake.lineTo(.06,.12);rake.closePath()
- const rakeGeo=new THREE.ExtrudeGeometry(rake,{depth:.06,bevelEnabled:false,steps:1,curveSegments:10})
+ const rake=new THREE.Shape();rake.moveTo(-.057,.123);rake.lineTo(-.057,.82);rake.lineTo(-.327,.96);rake.lineTo(-.327,1.05)
+ for(let i=-3;i<=3;i++){const x=i*.30,y=2.40-Math.abs(i)*.08;rake.lineTo(x-.027,y);rake.quadraticCurveTo(x-.027,y+.037,x,y+.037);rake.quadraticCurveTo(x+.027,y+.037,x+.027,y);rake.lineTo(i*.10+.027,1.05);if(i<3)rake.lineTo((i+1)*.10-.027,1.05)}
+ rake.lineTo(.327,.96);rake.lineTo(.057,.82);rake.lineTo(.057,.123);rake.closePath()
+ const rakeGeo=new THREE.ExtrudeGeometry(rake,{depth:.054,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2,steps:1,curveSegments:14}).translate(0,0,.003)
  {
   const pos=rakeGeo.getAttribute('position'),norm=rakeGeo.getAttribute('normal'),colors=new Float32Array(pos.count*3)
-  const handleTone=new THREE.Color(0xc49a51),hubTone=new THREE.Color(0xb68943),tineBase=new THREE.Color(0xd7b165),tineTip=new THREE.Color(0xead08a),sideTint=new THREE.Color(0xb18847),c=new THREE.Color()
+  const handleTone=new THREE.Color(0xd8b26a),hubTone=new THREE.Color(0xcca15c),tineBase=new THREE.Color(0xe6c67e),tineTip=new THREE.Color(0xf5df9e),sideTint=new THREE.Color(0xc7a060),c=new THREE.Color()
   for(let i=0;i<pos.count;i++){
    const px=pos.getX(i),py=pos.getY(i),nz=Math.abs(norm.getZ(i))
    if(nz<.5){
@@ -60,8 +60,8 @@ export function createJapaneseKumadeModel(){
  }
  mesh(subject,'kumade-bamboo-body',rakeGeo,[bambooFace,bambooSide],.65)
  // Flat bottom supports the prepared paper badge on its shelf; front/back are actual surfaces.
- const oval=new THREE.Shape();oval.moveTo(-.055,-.20);oval.bezierCurveTo(-.18,-.18,-.18,.17,-.07,.21);oval.bezierCurveTo(-.03,.235,.03,.235,.07,.21);oval.bezierCurveTo(.18,.17,.18,-.18,.055,-.20);oval.closePath()
- const geometry=new THREE.ExtrudeGeometry(oval,{depth:.035,bevelEnabled:false,steps:1,curveSegments:16})
+ const oval=new THREE.Shape();oval.moveTo(-.055,-.197);oval.bezierCurveTo(-.177,-.177,-.177,.167,-.07,.207);oval.bezierCurveTo(-.03,.232,.03,.232,.07,.207);oval.bezierCurveTo(.177,.167,.177,-.177,.055,-.197);oval.closePath()
+ const geometry=new THREE.ExtrudeGeometry(oval,{depth:.029,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2,steps:1,curveSegments:22}).translate(0,0,.003)
  const tags=[0,1,2].map(i=>{const tag=new THREE.Group();tag.name='kumade-tag-'+i;mesh(tag,'kumade-tag-surface-'+i,geometry,[gold,edge]);subject.add(tag);return tag})
  const initial=[[-1.65,.43,.04],[-1.20,.43,.04],[-.75,.43,.04]]as const,goals=[[.24,1.68,.06],[1.06,1.68,.06],[.65,1,.06]]as const
  function pose(step:number,n:number){const s=THREE.MathUtils.clamp(Math.floor(step),0,3),t=THREE.MathUtils.clamp(n,0,1);tags.forEach((tag,i)=>{const a=initial[i]!,b=goals[i]!;if(i<s||i===s&&t===1)tag.position.set(b[0],b[1],b[2]);else if(i!==s||t===0)tag.position.set(a[0],a[1],a[2]);else{const points=[a,[a[0],2.75,.55],[b[0],2.75,.55],b],k=t<.25?0:t<.75?1:2,u=k===0?t*4:k===1?(t-.25)*2:(t-.75)*4,p=points[k]!,q=points[k+1]!;tag.position.set(p[0]!+(q[0]!-p[0]!)*u,p[1]!+(q[1]!-p[1]!)*u,p[2]!+(q[2]!-p[2]!)*u)}});root.updateMatrixWorld(true)}

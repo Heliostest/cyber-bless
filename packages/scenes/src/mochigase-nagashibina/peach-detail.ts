@@ -167,11 +167,11 @@ export function createNotchedPeachPetalGeometry(): THREE.BufferGeometry {
   const layerVerts = cols * rows
   const totalVerts = layerVerts * 2
 
-  const cThroat = new THREE.Color(0xb84664)
-  const cMid = new THREE.Color(0xe6889d)
-  const cOuter = new THREE.Color(0xf4bec8)
-  const cRim = new THREE.Color(0xfae0e4)
-  const cUnder = new THREE.Color(0xd27289)
+  const cThroat = new THREE.Color(0xcc5c7a)
+  const cMid = new THREE.Color(0xf09cb0)
+  const cOuter = new THREE.Color(0xf8cbd4)
+  const cRim = new THREE.Color(0xfde8ec)
+  const cUnder = new THREE.Color(0xe0869c)
 
   const length = 0.050
   const maxHalfW = 0.0255
@@ -328,10 +328,10 @@ export function createYoungPeachLeafGeometry(): THREE.BufferGeometry {
   const layerVerts = cols * rows
   const totalVerts = layerVerts * 2
 
-  const cBase = new THREE.Color(0x527d43)
-  const cMid = new THREE.Color(0x74a254)
-  const cTip = new THREE.Color(0x96be69)
-  const cUnder = new THREE.Color(0x476f3b)
+  const cBase = new THREE.Color(0x6a965a)
+  const cMid = new THREE.Color(0x8cb86e)
+  const cTip = new THREE.Color(0xb0d486)
+  const cUnder = new THREE.Color(0x5c864e)
 
   const length = 0.056
   const maxHalfW = 0.0145

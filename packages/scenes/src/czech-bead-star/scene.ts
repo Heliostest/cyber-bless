@@ -43,21 +43,21 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 4], keyIntensity: 2.6, rimIntensity: 1.1, ambientIntensity: .45, hemiIntensity: .95 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3.5, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'bead-workbench'; scene.add(world)
   const star = new THREE.Group(); star.name = 'bead-star-body'; world.add(star)
   const loose = new THREE.Group(); loose.name = 'bead-loose-strand'; world.add(loose)
-  const silver = new THREE.MeshPhysicalMaterial({ color: 0xdce8e8, roughness: .20, metalness: .64, clearcoat: .75, clearcoatRoughness: .12 })
-  const blue = new THREE.MeshPhysicalMaterial({ color: 0x739daf, roughness: .24, metalness: .46, clearcoat: .8, clearcoatRoughness: .13 })
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc8b779, roughness: .29, metalness: .63 })
-  const wireMaterial = new THREE.MeshStandardMaterial({ color: 0x858c86, roughness: .37, metalness: .74 })
-  const wood = new THREE.MeshStandardMaterial({ color: 0xbfa587, roughness: .78 })
-  const woodEdge = new THREE.MeshStandardMaterial({ color: 0xa98d6e, roughness: .83 })
+  const silver = new THREE.MeshPhysicalMaterial({ color: 0xeaf2f4, roughness: .30, metalness: .46, clearcoat: .06, clearcoatRoughness: .28 })
+  const blue = new THREE.MeshPhysicalMaterial({ color: 0x8bc0d8, roughness: .32, metalness: .42, clearcoat: .06, clearcoatRoughness: .28 })
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe6cf8c, roughness: .44, metalness: .36 })
+  const wireMaterial = new THREE.MeshStandardMaterial({ color: 0xaab4b2, roughness: .46, metalness: .38 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xdcc39e, roughness: .82 })
+  const woodEdge = new THREE.MeshStandardMaterial({ color: 0xc9ab86, roughness: .85 })
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: THREE.Vector3, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.copy(p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], material = wood) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.032, ...size.map(v => v / 3))), material, new THREE.Vector3(...p))
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.032, ...size.map(v => v * .24))), material, new THREE.Vector3(...p))
   box('bead-wood-base', [2.30, .22, .92], [0, .22, .02])
   box('bead-wood-foot', [2.13, .06, .80], [0, .08, .02], woodEdge)
   box('bead-wood-post', [.09, 2.88, .09], [-1.02, 1.77, -.27])
@@ -65,22 +65,22 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   // A low groove gives the loose strand a tangible resting place on the wood.
   box('bead-strand-rest', [.93, .015, .16], [.68, .3375, .40], woodEdge)
   const wire = (name: string, from: THREE.Vector3, to: THREE.Vector3, parent: THREE.Object3D, radius = .007, material: THREE.Material = wireMaterial) => {
-    const mesh = add(name, new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 8), material, from.clone().lerp(to, .5), parent)
+    const mesh = add(name, new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 12), material, from.clone().lerp(to, .5), parent)
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize())
-    mesh.userData.threadWire = true; mesh.userData.toonSurface = { outline: false, roughness: .37, metalness: .74 }; return mesh
+    mesh.userData.threadWire = true; mesh.userData.toonSurface = { outline: false, roughness: .46, metalness: .38 }; return mesh
   }
   // A closed thin shell around an open axial passage. The return profile runs
   // inside the outer wall, keeping both cut rims connected without end caps.
   const profile: THREE.Vector2[] = []
-  for (let i = 0; i <= 16; i++) { const t = i / 16 * Math.PI; profile.push(new THREE.Vector2(.025 + .054 * Math.sin(t), -.072 * Math.cos(t))) }
-  for (let i = 16; i >= 0; i--) { const t = i / 16 * Math.PI; profile.push(new THREE.Vector2(.020 + .049 * Math.sin(t), -.072 * Math.cos(t))) }
+  for (let i = 0; i <= 20; i++) { const t = i / 20 * Math.PI; profile.push(new THREE.Vector2(.025 + .054 * Math.sin(t), -.072 * Math.cos(t))) }
+  for (let i = 20; i >= 0; i--) { const t = i / 20 * Math.PI; profile.push(new THREE.Vector2(.020 + .049 * Math.sin(t), -.072 * Math.cos(t))) }
   profile.push(profile[0]!.clone())
-  const beadGeometry = new THREE.LatheGeometry(profile, 20)
+  const beadGeometry = new THREE.LatheGeometry(profile, 36)
   const bead = (name: string, p: THREE.Vector3, axis: THREE.Vector3, material: THREE.Material, parent: THREE.Object3D, scale = 1) => {
     const mesh = add(name, beadGeometry, material, p, parent); mesh.scale.setScalar(scale)
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize())
     mesh.userData.beadShell = true
-    mesh.userData.toonSurface = { outline: false, roughness: material === blue ? .24 : .20, metalness: material === blue ? .46 : .64 }
+    mesh.userData.toonSurface = { roughness: material === blue ? .32 : .30, metalness: material === blue ? .42 : .46 }
     return mesh
   }
   const xAxis = new THREE.Vector3(1, 0, 0)
@@ -112,8 +112,8 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     if (i === 0) grip = b
   }
   // Top beadwork is joined by a slender wire loop to the support hook.
-  const topLoop = add('bead-hanging-loop', new THREE.TorusGeometry(.083, .008, 8, 32), gold, new THREE.Vector3(0, 1.22, 0), star)
-  topLoop.userData.toonSurface = { outline: false, roughness: .29, metalness: .63 }
+  const topLoop = add('bead-hanging-loop', new THREE.TorusGeometry(.083, .008, 14, 48), gold, new THREE.Vector3(0, 1.22, 0), star)
+  topLoop.userData.toonSurface = { roughness: .44, metalness: .36 }
   wire('bead-hanging-yoke-left', new THREE.Vector3(-.29 / 2, .29 * Math.sin(Math.PI / 3), 0), new THREE.Vector3(0, 1.14, 0), star, .005)
   wire('bead-hanging-yoke-right', new THREE.Vector3(.29 / 2, .29 * Math.sin(Math.PI / 3), 0), new THREE.Vector3(0, 1.14, 0), star, .005)
   wire('bead-support-hook', new THREE.Vector3(0, 3.255, -.27), new THREE.Vector3(0, 3.10, .05), world, .013, gold)

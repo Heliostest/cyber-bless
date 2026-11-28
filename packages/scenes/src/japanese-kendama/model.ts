@@ -1,15 +1,16 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 type XYZ = [number, number, number]
 /** Original handheld toy; assisted tosses and string curves are deliberately slowed illustrations. */
 export function createKendamaModel() {
   const subject=new THREE.Group();subject.name='kendama-subject'
-  const wood=new THREE.MeshStandardMaterial({color:0xd9ad72,roughness:.8})
-  const endWood=new THREE.MeshStandardMaterial({color:0xb9864f,roughness:.86})
-  const red=new THREE.MeshStandardMaterial({color:0xd45343,roughness:.38})
-  const cream=new THREE.MeshStandardMaterial({color:0xf0dcb2,roughness:.5})
-  const cordMat=new THREE.MeshStandardMaterial({color:0x706b52,roughness:.95})
-  const clothMat=new THREE.MeshStandardMaterial({color:0x8faeaa,roughness:.98})
+  const wood=new THREE.MeshStandardMaterial({color:0xebc896,roughness:.74})
+  const endWood=new THREE.MeshStandardMaterial({color:0xd2a270,roughness:.80})
+  const red=new THREE.MeshStandardMaterial({color:0xec6d60,roughness:.48})
+  const cream=new THREE.MeshStandardMaterial({color:0xfaf0d8,roughness:.56})
+  const cordMat=new THREE.MeshStandardMaterial({color:0x989078,roughness:.88})
+  const clothMat=new THREE.MeshStandardMaterial({color:0xaac8c4,roughness:.90})
   const add=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material|THREE.Material[],p:XYZ,parent:THREE.Object3D=subject)=>{
     const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(...p);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh
   }
@@ -23,14 +24,14 @@ export function createKendamaModel() {
   const ken=new THREE.Group();ken.name='kendama-ken';subject.add(ken)
   const handle=add('kendama-handle',lathe([[0,.12],[.16,.12],[.16,.20],[.14,.34],[.125,.55],[.105,.88],[.115,1.14],[.12,1.32],[0,1.34]]),wood,[0,0,0],ken)
   const baseCup=add('kendama-base-cup',cup(.19),wood,[0,R-Math.sqrt(R*R-.19*.19),0],ken);baseCup.rotation.z=Math.PI
-  const cross=add('kendama-crosspiece',new THREE.CylinderGeometry(.115,.115,1.0,32),wood,[0,1.20,0],ken);cross.rotation.z=Math.PI/2
+  const cross=add('kendama-crosspiece',new THREE.CylinderGeometry(.115,.115,1.0,40),wood,[0,1.20,0],ken);cross.rotation.z=Math.PI/2
   const big=add('kendama-big-cup',cup(.265),wood,[.50,1.20,0],ken);big.rotation.z=-Math.PI/2
   const small=add('kendama-small-cup',cup(.215),wood,[-.50,1.20,0],ken);small.rotation.z=Math.PI/2
-  add('kendama-spike',new THREE.ConeGeometry(.10,.46,32),wood,[0,1.67,0],ken)
-  add('kendama-spike-neck',new THREE.CylinderGeometry(.10,.11,.14,32),wood,[0,1.38,0],ken)
-  add('kendama-string-knot',new THREE.SphereGeometry(.029,12,8),cordMat,[0,1.16,.12],ken)
+  add('kendama-spike',new THREE.ConeGeometry(.10,.46,40),wood,[0,1.67,0],ken)
+  add('kendama-spike-neck',new THREE.CylinderGeometry(.10,.11,.14,40),wood,[0,1.38,0],ken)
+  add('kendama-string-knot',new THREE.SphereGeometry(.029,20,14),cordMat,[0,1.16,.12],ken)
   for(const [y,r] of [[.27,.15],[.38,.137],[.80,.112]]){
-    const ring=add('kendama-grain-'+y,new THREE.TorusGeometry(r,.004,6,48),endWood,[0,y,0],ken);ring.rotation.x=Math.PI/2
+    const ring=add('kendama-grain-'+y,new THREE.TorusGeometry(r,.004,10,48),endWood,[0,y,0],ken);ring.rotation.x=Math.PI/2;ring.userData.toonSurface={outline:false}
   }
   // The ball has a genuine open socket with an internal stop, rather than a dark painted disk.
   const socket=.11,thetaMax=Math.acos(-Math.sqrt(R*R-socket*socket)/R)
@@ -44,8 +45,8 @@ export function createKendamaModel() {
   ballGeometry.setIndex(buckets.flat());let offset=0
   buckets.forEach((bucket,material)=>{ballGeometry.addGroup(offset,bucket.length,material);offset+=bucket.length})
   const ball=add('kendama-ball',ballGeometry,[red,endWood,cream],[0,0,0])
-  add('kendama-cloth',new THREE.BoxGeometry(2.55,.02,1.05),clothMat,[0,-.03,.10])
-  for(const x of [-1.18,1.18])add('kendama-cloth-hem-'+x,new THREE.BoxGeometry(.012,.002,.95),cream,[x,-.019,.10])
+  add('kendama-cloth',new RoundedBoxGeometry(2.55,.02,1.05,2,.009),clothMat,[0,-.03,.10])
+  for(const x of [-1.18,1.18]){const hem=add('kendama-cloth-hem-'+x,new RoundedBoxGeometry(.012,.002,.95,1,.0008),cream,[x,-.019,.10]);hem.userData.toonSurface={outline:false}}
   const stringGeometry=new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(),new THREE.Vector3(0,1,0)),64,.014,6,false)
   const string=add('kendama-string',stringGeometry,cordMat,[0,0,0]);string.userData.toonSurface={outline:false}
   const roots=[new THREE.Vector3(.25,-.02,0),new THREE.Vector3(.85,.95,0),new THREE.Vector3(-.7,.95,0),new THREE.Vector3(.05,-.02,0)]

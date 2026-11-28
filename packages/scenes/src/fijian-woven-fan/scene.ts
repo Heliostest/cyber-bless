@@ -45,10 +45,10 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .48 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .018
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .018; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'fan-workbench'; scene.add(world)
   const material = (color: number, roughness = .83) => new THREE.MeshStandardMaterial({ color, roughness })
-  const sage = material(0x788b63)
+  const sage = material(0x95b688)
   const {
     warpStrip, weftStrip, reedStrip, bladeCore, reedFrame, reedCollar, edgeTie,
     bindingLeaf, siennaLeaf, handleWood, walnutHorizontal, walnutVertical,
@@ -58,13 +58,13 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: XYZ, p: XYZ, mat: THREE.Material, parent: THREE.Object3D = world) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.02, ...size.map(v => v / 3))), mat, p, parent)
-  const tube = (name: string, points: XYZ[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, segments = 64) => {
-    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), closed, 'centripetal'), segments, radius, 6, closed), mat, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false }; return mesh
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.024, ...size.map(v => v * .24))), mat, p, parent)
+  const tube = (name: string, points: XYZ[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, segments = 64, outlined = false) => {
+    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), closed, 'centripetal'), segments, radius, outlined ? 12 : 10, closed), mat, [0, 0, 0], parent)
+    if (!outlined) mesh.userData.toonSurface = { outline: false }; return mesh
   }
   addCraftTable(world, { name: 'fan-table', topName: 'fan-table', width: 3.58, depth: 1.64, surfaceY: .76, thickness: .12, center: [0,.03], support: 'trestle', finish: 'honey' })
-  const shadow = add('fan-contact-shadow', new THREE.PlaneGeometry(4, 2.2), new THREE.ShadowMaterial({ opacity: .12 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add('fan-contact-shadow', new THREE.PlaneGeometry(4, 2.2), new THREE.ShadowMaterial({ opacity: .11 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box('fan-home-seat', [.67, .04, .45], [-.64, .78, 0], sage)
   box('fan-home-back-rest', [.17, .57, .09], [-.64, 1.085, -.088], walnutVertical)
   box('fan-binding-pad', [.40, .04, .35], [-.90, .78, .64], sage)
@@ -83,9 +83,11 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
   const outline: [number, number][] = [[0, .92], [-.23, 1.04], [-.50, 1.29], [-.68, 1.61], [-.67, 1.87], [-.48, 2.09], [-.20, 2.28], [0, 2.43], [.20, 2.28], [.48, 2.09], [.67, 1.87], [.68, 1.61], [.50, 1.29], [.23, 1.04]]
   const outlineCurve = new THREE.CatmullRomCurve3(outline.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'centripetal')
   const boundary = outlineCurve.getPoints(168).map(p => new THREE.Vector2(p.x, p.y))
-  const blade = add('fan-woven-core', new THREE.ExtrudeGeometry(new THREE.Shape(boundary), { depth: .038, bevelEnabled: false, steps: 1 }), bladeCore, [0, 0, -.014], fan)
+  const bladeGeo = new THREE.ExtrudeGeometry(new THREE.Shape(boundary), { depth: .030, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, steps: 1 })
+  bladeGeo.translate(0, 0, .004)
+  const blade = add('fan-woven-core', bladeGeo, bladeCore, [0, 0, -.014], fan)
   blade.userData.toonSurface = { outline: false }
-  tube('fan-bound-edge', outline.map(([x, y]) => [x, y, .018]), .035, reedFrame, fan, true, 120)
+  tube('fan-bound-edge', outline.map(([x, y]) => [x, y, .018]), .035, reedFrame, fan, true, 120, true)
   const intersections = (level: number, direction: number) => {
     const points: THREE.Vector2[] = []
     for (let i = 0; i < boundary.length - 1; i++) {
@@ -130,7 +132,7 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     const strip = add('fan-woven-strip', geometry, row % 5 === 0 ? reedStrip : direction > 0 ? warpStrip : weftStrip, [0, 0, 0], fan)
     strip.userData.toonSurface = { outline: false }
   }
-  for (const x of [-.48, 0, .48]) tube('fan-reed-rib', [[0, .96, -.022], [x * .7, 1.54, -.031], [x, x === 0 ? 2.40 : 2.09, -.014]], .018, reedFrame, fan)
+  for (const x of [-.48, 0, .48]) tube('fan-reed-rib', [[0, .96, -.022], [x * .7, 1.54, -.031], [x, x === 0 ? 2.40 : 2.09, -.014]], .018, reedFrame, fan, false, 48, true)
   for (let i = 0; i < 50; i++) {
     const p = outlineCurve.getPointAt(i / 50), tangent = outlineCurve.getTangentAt(i / 50), nx = -tangent.y, ny = tangent.x
     tube('fan-edge-tie', [[p.x - nx * .031, p.y - ny * .031, -.012], [p.x, p.y, -.019], [p.x + nx * .033, p.y + ny * .033, .018], [p.x, p.y, .055], [p.x - nx * .031, p.y - ny * .031, .039]], .006, edgeTie, fan, false, 12)

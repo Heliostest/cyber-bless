@@ -91,39 +91,39 @@ export function createKadomatsuModel(){
   const key=`${color}:${surface?.kind??''}:${surface?.axis??''}:${surface?.scale??''}:${surface?.strength??''}:${finish}`
   if(!materials.has(key)){
    const m=finish==='wood-satin'
-    ?new THREE.MeshPhysicalMaterial({color,roughness:.70,clearcoat:.10,clearcoatRoughness:.46,specularIntensity:.48})
+    ?new THREE.MeshPhysicalMaterial({color,roughness:.74,clearcoat:.04,clearcoatRoughness:.54,specularIntensity:.38})
     :finish==='bamboo-node'
-     ?new THREE.MeshPhysicalMaterial({color,roughness:.54,clearcoat:.24,clearcoatRoughness:.36,specularIntensity:.58})
-     :new THREE.MeshStandardMaterial({color,roughness:.9})
+     ?new THREE.MeshPhysicalMaterial({color,roughness:.60,clearcoat:.08,clearcoatRoughness:.48,specularIntensity:.42})
+     :new THREE.MeshStandardMaterial({color,roughness:.88})
    if(surface)applyCraftSurface(m,surface);materials.set(key,m)
   }
   return materials.get(key)!
  }
- const bambooSkinMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.48,clearcoat:.30,clearcoatRoughness:.32,specularIntensity:.66,vertexColors:true}),{kind:'bamboo',strength:.48,scale:.85,axis:'y'})
- const bambooCutMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}),{kind:'bamboo',strength:.30,scale:.9,axis:'y'})
- const doorPanelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.72,clearcoat:.10,clearcoatRoughness:.46,specularIntensity:.46,vertexColors:true}),{kind:'wood',strength:.60,scale:.68,axis:'y'})
+ const bambooSkinMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.58,clearcoat:.10,clearcoatRoughness:.46,specularIntensity:.44,vertexColors:true}),{kind:'bamboo',strength:.34,scale:.85,axis:'y'})
+ const bambooCutMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.84,vertexColors:true}),{kind:'bamboo',strength:.24,scale:.9,axis:'y'})
+ const doorPanelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.74,clearcoat:.04,clearcoatRoughness:.54,specularIntensity:.36,vertexColors:true}),{kind:'wood',strength:.40,scale:.68,axis:'y'})
  const pineNeedlesMat=createKadomatsuPineMaterial()
  // Cache by authored part family as well as colour: bamboo, straw and cord stay distinct.
  const surfaceFor=(name:string):CraftSurfaceOptions|undefined=>{
-  if(name==='kadomatsu-paving')return{kind:'stone',strength:.4}
-  if(/^kadomatsu-(left|right)-bamboo-/.test(name))return{kind:'bamboo',strength:.42,scale:.9,axis:'y'}
-  if(/^kadomatsu-(left|right)-straw-/.test(name))return{kind:'straw',strength:.3,axis:'y'}
-  if(/^kadomatsu-(left|right)-cord-/.test(name))return{kind:'cord',strength:.3}
-  if(/^kadomatsu-(left|right)-pine-branch-/.test(name))return{kind:'wood',strength:.4,axis:'y'}
-  if(/^kadomatsu-(jamb-|door-slat-|tray-foot-)/.test(name))return{kind:'wood',strength:.58,scale:.68,axis:'y'}
-  if(/^kadomatsu-tray-rail-(left|right)$/.test(name))return{kind:'wood',strength:.58,scale:.68,axis:'z'}
-  if(['kadomatsu-lintel','kadomatsu-threshold','kadomatsu-preparation-tray','kadomatsu-tray-rail-front','kadomatsu-tray-rail-back'].includes(name))return{kind:'wood',strength:.58,scale:.68,axis:'x'}
+  if(name==='kadomatsu-paving')return{kind:'stone',strength:.32}
+  if(/^kadomatsu-(left|right)-bamboo-/.test(name))return{kind:'bamboo',strength:.32,scale:.9,axis:'y'}
+  if(/^kadomatsu-(left|right)-straw-/.test(name))return{kind:'straw',strength:.26,axis:'y'}
+  if(/^kadomatsu-(left|right)-cord-/.test(name))return{kind:'cord',strength:.26}
+  if(/^kadomatsu-(left|right)-pine-branch-/.test(name))return{kind:'wood',strength:.30,axis:'y'}
+  if(/^kadomatsu-(jamb-|door-slat-|tray-foot-)/.test(name))return{kind:'wood',strength:.38,scale:.68,axis:'y'}
+  if(/^kadomatsu-tray-rail-(left|right)$/.test(name))return{kind:'wood',strength:.38,scale:.68,axis:'z'}
+  if(['kadomatsu-lintel','kadomatsu-threshold','kadomatsu-preparation-tray','kadomatsu-tray-rail-front','kadomatsu-tray-rail-back'].includes(name))return{kind:'wood',strength:.38,scale:.68,axis:'x'}
  }
  const finishFor=(name:string):'matte'|'wood-satin'|'bamboo-node'=>/^kadomatsu-(left|right)-bamboo-.*-node-/.test(name)?'bamboo-node':/^kadomatsu-(jamb-|door-slat-|lintel|threshold|preparation-tray|tray-)/.test(name)?'wood-satin':'matte'
  const mesh=(parent:THREE.Object3D,name:string,source:THREE.BufferGeometry,color:string,p:[number,number,number],smooth=false)=>{const m=new THREE.Mesh(solid(source,smooth),material(color,surfaceFor(name),finishFor(name)));m.name=name;m.position.set(...p);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Hand-dressed entrance threshold step grounded on the courtyard (world y strictly in [0, 0.08]).
- const paving=mesh(root,'kadomatsu-paving',buildKadomatsuPavingGeometry(),'#c8bca3',[0,.04,-.24],true)
+ const paving=mesh(root,'kadomatsu-paving',buildKadomatsuPavingGeometry(),'#dcd2be',[0,.04,-.24],true)
  const door=new THREE.Group();door.name='kadomatsu-door';root.add(door)
- mesh(door,'kadomatsu-wall',new RoundedBoxGeometry(2.3,2.25,.12,2,.016),'#d6c7a6',[0,1.205,-.80],true)
+ mesh(door,'kadomatsu-wall',new RoundedBoxGeometry(2.3,2.25,.12,3,.018),'#eae0c8',[0,1.205,-.80],true)
  // Warm stylized plank-toned cedar door panel behind the vertical battens.
  {
   const doorGeo=solid(new THREE.BoxGeometry(1.60,1.98,.06,14,4,1))
-  const pos=doorGeo.getAttribute('position'),colors:number[]=[],plankBase=new THREE.Color('#866348'),plankWarm=new THREE.Color('#926d4f'),plankDeep=new THREE.Color('#7a5940'),c=new THREE.Color()
+  const pos=doorGeo.getAttribute('position'),colors:number[]=[],plankBase=new THREE.Color('#ac8566'),plankWarm=new THREE.Color('#ba9272'),plankDeep=new THREE.Color('#9c7658'),c=new THREE.Color()
   for(let i=0;i<pos.count;i++){
    const px=pos.getX(i),py=pos.getY(i),plank=Math.floor((px+.80)/.23)
    c.copy(plank%3===0?plankWarm:plank%3===1?plankBase:plankDeep)
@@ -134,25 +134,25 @@ export function createKadomatsuModel(){
   doorGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   const doorMesh=new THREE.Mesh(doorGeo,doorPanelMat);doorMesh.name='kadomatsu-wood-door';doorMesh.position.set(0,1.19,-.70);doorMesh.castShadow=doorMesh.receiveShadow=true;door.add(doorMesh)
  }
- for(const side of[-1,1])mesh(door,`kadomatsu-jamb-${side}`,new RoundedBoxGeometry(.14,2.16,.16,2,.016),'#aa8357',[side*.89,1.16,-.68],true)
- mesh(door,'kadomatsu-lintel',new RoundedBoxGeometry(1.92,.14,.20,2,.016),'#a57e52',[0,2.31,-.68],true)
- mesh(door,'kadomatsu-threshold',new RoundedBoxGeometry(1.92,.12,.24,2,.016),'#a57e52',[0,.14,-.68],true)
- for(let i=0;i<7;i++)mesh(door,`kadomatsu-door-slat-${i}`,new RoundedBoxGeometry(.025,1.88,.025,1,.004),i%2===0?'#9f7a52':'#96724c',[-.70+i*.23,1.19,-.659],true)
- mesh(door,'kadomatsu-door-handle',new RoundedBoxGeometry(.055,.21,.045,2,.008),'#554b3a',[.52,1.10,-.62],true)
+ for(const side of[-1,1])mesh(door,`kadomatsu-jamb-${side}`,new RoundedBoxGeometry(.14,2.16,.16,3,.018),'#c8a278',[side*.89,1.16,-.68],true)
+ mesh(door,'kadomatsu-lintel',new RoundedBoxGeometry(1.92,.14,.20,3,.018),'#c49d72',[0,2.31,-.68],true)
+ mesh(door,'kadomatsu-threshold',new RoundedBoxGeometry(1.92,.12,.24,3,.018),'#c49d72',[0,.14,-.68],true)
+ for(let i=0;i<7;i++)mesh(door,`kadomatsu-door-slat-${i}`,new RoundedBoxGeometry(.025,1.88,.025,2,.005),i%2===0?'#be986e':'#b58e66',[-.70+i*.23,1.19,-.659],true)
+ mesh(door,'kadomatsu-door-handle',new RoundedBoxGeometry(.055,.21,.045,3,.010),'#766a58',[.52,1.10,-.62],true)
  // Chamfered bordered wooden preparation tray grounded directly on the courtyard.
- const tray=mesh(root,'kadomatsu-preparation-tray',new RoundedBoxGeometry(.76,.14,.76,2,.016),'#b89266',[-.55,.13,1.2],true)
- for(const sx of[-1,1])for(const sz of[-1,1])mesh(root,`kadomatsu-tray-foot-${sx}-${sz}`,new RoundedBoxGeometry(.08,.07,.08,2,.012),'#98724b',[-.55+sx*.30,.035,1.2+sz*.30],true)
- mesh(root,'kadomatsu-tray-rail-front',new RoundedBoxGeometry(.80,.034,.034,2,.008),'#a47e54',[-.55,.208,1.2+.378],true)
- mesh(root,'kadomatsu-tray-rail-back',new RoundedBoxGeometry(.80,.034,.034,2,.008),'#a47e54',[-.55,.208,1.2-.378],true)
- mesh(root,'kadomatsu-tray-rail-left',new RoundedBoxGeometry(.034,.034,.724,2,.008),'#a47e54',[-.55-.378,.208,1.2],true)
- mesh(root,'kadomatsu-tray-rail-right',new RoundedBoxGeometry(.034,.034,.724,2,.008),'#a47e54',[-.55+.378,.208,1.2],true)
+ const tray=mesh(root,'kadomatsu-preparation-tray',new RoundedBoxGeometry(.76,.14,.76,3,.018),'#d4b084',[-.55,.13,1.2],true)
+ for(const sx of[-1,1])for(const sz of[-1,1])mesh(root,`kadomatsu-tray-foot-${sx}-${sz}`,new RoundedBoxGeometry(.08,.07,.08,3,.014),'#b68e66',[-.55+sx*.30,.035,1.2+sz*.30],true)
+ mesh(root,'kadomatsu-tray-rail-front',new RoundedBoxGeometry(.80,.034,.034,3,.009),'#c29a70',[-.55,.208,1.2+.378],true)
+ mesh(root,'kadomatsu-tray-rail-back',new RoundedBoxGeometry(.80,.034,.034,3,.009),'#c29a70',[-.55,.208,1.2-.378],true)
+ mesh(root,'kadomatsu-tray-rail-left',new RoundedBoxGeometry(.034,.034,.724,3,.009),'#c29a70',[-.55-.378,.208,1.2],true)
+ mesh(root,'kadomatsu-tray-rail-right',new RoundedBoxGeometry(.034,.034,.724,3,.009),'#c29a70',[-.55+.378,.208,1.2],true)
  const rimNormal=new THREE.Vector3(0,1,.75).normalize()
- const stalkTints=['#629548','#699c4d','#5d8f44']
+ const stalkTints=['#7db462','#86bc6a','#76ac5c']
  function bundle(name:string){
   const group=new THREE.Group();group.name=name;root.add(group)
-  const base=mesh(group,`${name}-straw-base`,new THREE.CylinderGeometry(.29,.30,.42,24),'#c4a76d',[0,.21,0],true)
-  for(let i=0;i<28;i++){const a=i*Math.PI*2/28,m=mesh(group,`${name}-straw-${i}`,new THREE.BoxGeometry(.045,.40,.024),i%3===0?'#ddc58c':'#ccb278',[Math.cos(a)*.291,.21,Math.sin(a)*.291]);m.rotation.y=-a+Math.PI/2}
-  for(const[y,i]of[.11,.22,.34].map((y,i)=>[y,i])){const ring=mesh(group,`${name}-cord-${i}`,new THREE.TorusGeometry(.307,.012,6,36),'#775338',[0,y!,0],true);ring.rotation.x=Math.PI/2}
+  const base=mesh(group,`${name}-straw-base`,new THREE.CylinderGeometry(.29,.30,.42,36),'#dcc28c',[0,.21,0],true)
+  for(let i=0;i<28;i++){const a=i*Math.PI*2/28,m=mesh(group,`${name}-straw-${i}`,new RoundedBoxGeometry(.045,.40,.024,1,.007),i%3===0?'#eee0b2':'#e2cb98',[Math.cos(a)*.291,.21,Math.sin(a)*.291],true);m.rotation.y=-a+Math.PI/2}
+  for(const[y,i]of[.11,.22,.34].map((y,i)=>[y,i])){const ring=mesh(group,`${name}-cord-${i}`,new THREE.TorusGeometry(.307,.012,12,48),'#9c7458',[0,y!,0],true);ring.rotation.x=Math.PI/2}
   const stalks=[[-.15,.07,1.12],[0,-.12,1.52],[.15,.07,1.30]].map(([x,z,height],i)=>{
    const nodeYs:number[]=[];for(let ny=.50;ny<height!-.15;ny+=.33)nodeYs.push(ny)
    const ys=new Set<number>([.22,.34])
@@ -161,12 +161,12 @@ export function createKadomatsuModel(){
    const outerYs=[...ys].sort((u,v)=>u-v)
    const innerYs=[height!-.20,.58,.255].filter((v,idx,arr)=>v>.255&&v<height!-.11&&(idx===0||arr[idx-1]!-v>.08))
    const profile:THREE.Vector2[]=[new THREE.Vector2(0,.22),...outerYs.map(y=>new THREE.Vector2(.095,y)),new THREE.Vector2(.095,height!),new THREE.Vector2(.071,height!),...innerYs.map(y=>new THREE.Vector2(.071,y)),new THREE.Vector2(.071,.255),new THREE.Vector2(0,.255)]
-   const g=new THREE.LatheGeometry(profile,28),p=g.getAttribute('position')
+   const g=new THREE.LatheGeometry(profile,36),p=g.getAttribute('position')
    for(let j=0;j<p.count;j++)if(Math.abs(p.getY(j)-height!)<1e-5)p.setY(j,height!-.75*p.getZ(j))
    const raw=solid(g),rp=raw.getAttribute('position')
    const skinPos:number[]=[],skinNorm:number[]=[],skinCol:number[]=[],cutPos:number[]=[],cutNorm:number[]=[],cutCol:number[]=[]
-   const skinBase=new THREE.Color(stalkTints[i%stalkTints.length]!),skinSun=new THREE.Color('#80b259'),skinShade=new THREE.Color('#4f7b3b'),skinBloom=new THREE.Color('#bfd698')
-   const rimColor=new THREE.Color('#f0e3b2'),rimOuter=new THREE.Color('#e1d39a'),inTop=new THREE.Color('#788d5c'),inDeep=new THREE.Color('#47623c'),tmp=new THREE.Color()
+   const skinBase=new THREE.Color(stalkTints[i%stalkTints.length]!),skinSun=new THREE.Color('#9cd076'),skinShade=new THREE.Color('#64924e'),skinBloom=new THREE.Color('#d4e6b4')
+   const rimColor=new THREE.Color('#f7edd0'),rimOuter=new THREE.Color('#ebe0b2'),inTop=new THREE.Color('#96ac78'),inDeep=new THREE.Color('#648256'),tmp=new THREE.Color()
    for(let j=0;j<rp.count;j+=3){
     const vs=[0,1,2].map(k=>new THREE.Vector3(rp.getX(j+k),rp.getY(j+k),rp.getZ(j+k)))
     const rim=vs.every(v=>Math.abs(v.y+.75*v.z-height!)<1e-4)
@@ -214,12 +214,12 @@ export function createKadomatsuModel(){
    stalkGeo.addGroup(skinPos.length/3,cutPos.length/3,1)
    const stalk=new THREE.Mesh(stalkGeo,[bambooSkinMat,bambooCutMat])
    stalk.name=`${name}-bamboo-${i}`;stalk.position.set(x!,0,z!);stalk.castShadow=stalk.receiveShadow=true;group.add(stalk)
-   for(const y of nodeYs){const ring=mesh(group,`${name}-bamboo-${i}-node-${y.toFixed(2)}`,new THREE.TorusGeometry(.0955,.0065,8,28),'#8db264',[x!,y,z!],true);ring.rotation.x=Math.PI/2}
+   for(const y of nodeYs){const ring=mesh(group,`${name}-bamboo-${i}-node-${y.toFixed(2)}`,new THREE.TorusGeometry(.0955,.0065,12,36),'#a4c87c',[x!,y,z!],true);ring.rotation.x=Math.PI/2}
    return stalk
   })
   // Merge closed arched slender 5-sided pine needles with basal fascicle sheaths into one draw call.
   for(let i=0;i<7;i++){
-   const a=i*Math.PI*2/7,from=new THREE.Vector3(Math.cos(a)*.10,.30,Math.sin(a)*.10),end=new THREE.Vector3(Math.cos(a)*.33,.55+(i%3)*.13,Math.sin(a)*.33),branch=mesh(group,`${name}-pine-branch-${i}`,new THREE.CylinderGeometry(.0095,.0145,from.distanceTo(end),8),'#7b5b42',from.clone().add(end).multiplyScalar(.5).toArray() as[number,number,number],true);branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(from).normalize())
+   const a=i*Math.PI*2/7,from=new THREE.Vector3(Math.cos(a)*.10,.30,Math.sin(a)*.10),end=new THREE.Vector3(Math.cos(a)*.33,.55+(i%3)*.13,Math.sin(a)*.33),branch=mesh(group,`${name}-pine-branch-${i}`,new THREE.CylinderGeometry(.0095,.0145,from.distanceTo(end),14),'#9a785c',from.clone().add(end).multiplyScalar(.5).toArray() as[number,number,number],true);branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(from).normalize())
   }
   const needlesMesh=new THREE.Mesh(buildKadomatsuPineNeedlesGeometry(),pineNeedlesMat)
   needlesMesh.name=`${name}-pine-needles`;needlesMesh.castShadow=needlesMesh.receiveShadow=true;group.add(needlesMesh)

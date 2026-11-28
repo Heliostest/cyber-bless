@@ -16,10 +16,10 @@ export function createPetanqueModel() {
   earth.magFilter = THREE.LinearFilter; earth.needsUpdate = true
   const courtGeometry = new THREE.CircleGeometry(1, 96)
   courtGeometry.rotateX(-Math.PI / 2); courtGeometry.scale(2.05, 1, 2.10)
-  const court = new THREE.Mesh(courtGeometry, new THREE.MeshStandardMaterial({ color: '#d8c6a3', roughness: .96, map: earth }))
+  const court = new THREE.Mesh(courtGeometry, new THREE.MeshStandardMaterial({ color: '#eadcc0', roughness: .94, map: earth }))
   court.name = 'petanque-earth'; court.position.y = groundHeight; court.receiveShadow = true; subject.add(court)
-  const circle = new THREE.Mesh(new THREE.RingGeometry(.79, .808, 96), new THREE.MeshStandardMaterial({color: '#eee3bf', roughness: 1}))
-  circle.geometry.rotateX(-Math.PI / 2); circle.name = 'petanque-chalk-circle'; circle.position.set(0, groundHeight + .001, 1.12); subject.add(circle)
+  const circle = new THREE.Mesh(new THREE.RingGeometry(.79, .808, 96), new THREE.MeshStandardMaterial({color: '#fbf4dc', roughness: 1}))
+  circle.geometry.rotateX(-Math.PI / 2); circle.name = 'petanque-chalk-circle'; circle.position.set(0, groundHeight + .001, 1.12); circle.userData.toonSurface = { outline: false }; subject.add(circle)
   const starts = [new THREE.Vector2(0, 1.10), new THREE.Vector2(-.70, 1.20), new THREE.Vector2(.70, 1.20)]
   const ends = [new THREE.Vector2(0, -1.05), new THREE.Vector2(-.45, -.65), new THREE.Vector2(.43, -.83)]
   const bodies = [.13, .32, .32].map((radius, i) => {
@@ -30,12 +30,12 @@ export function createPetanqueModel() {
       const groove = i === 0 ? 0 : Math.max(...[-.375, 0, .375].map(band => Math.exp(-Math.pow((latitude - band) / .045, 2))))
       const scale = 1 - .009 * groove / radius
       p.setXYZ(j, x * scale, y * scale, z * scale)
-      if (i === 0) color.setRGB(1, .88 + .06 * Math.sin(30 * x + 7 * z), .67 + .06 * Math.sin(30 * x + 7 * z))
-      else color.setScalar(1 - .25 * groove)
+      if (i === 0) color.setRGB(1, .90 + .05 * Math.sin(30 * x + 7 * z), .72 + .05 * Math.sin(30 * x + 7 * z))
+      else color.setScalar(1 - .14 * groove)
       color.toArray(colors, j * 3)
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3)); geometry.computeVertexNormals()
-    const material = new THREE.MeshStandardMaterial({color: i === 0 ? '#d59b48' : '#9daba8', roughness: i === 0 ? .78 : .34, metalness: i === 0 ? 0 : .48, vertexColors: true})
+    const material = new THREE.MeshStandardMaterial({color: i === 0 ? '#eab668' : '#c8d4d4', roughness: i === 0 ? .76 : .42, metalness: i === 0 ? 0 : .36, vertexColors: true})
     const mesh = new THREE.Mesh(geometry, material), root = new THREE.Group()
     mesh.name = i === 0 ? 'petanque-jack' : `petanque-boule-${i - 1}`; root.name = mesh.name + '-joint'
     mesh.castShadow = mesh.receiveShadow = true; root.add(mesh); subject.add(root)

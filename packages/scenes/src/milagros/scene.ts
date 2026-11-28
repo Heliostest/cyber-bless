@@ -143,12 +143,12 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   camera.position.copy(home); camera.lookAt(look)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'milagros', label: COPY.title })
   style.setStyle(CEL_STYLE)
-  addStageLights(scene, ctx.stage, { sky: 0xfff5e9, ground: 0xc7bca2, key: 0xffe7c1, rim: 0xd7ecdf })
+  addStageLights(scene, ctx.stage, { sky: 0xfff8ee, ground: 0xd6cbb4, key: 0xffedd0, rim: 0xdff2e8 })
   const world = new THREE.Group(); scene.add(world)
-  const material = (color: number, metalness = 0, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, metalness, roughness })
-  const wood = material(0xbe9169), paper = material(0xf8e8c9), darkWood = material(0x987355)
-  applyCraftSurface(wood, { kind: 'wood', strength: .4 })
-  applyCraftSurface(darkWood, { kind: 'wood', axis: 'y', strength: .4 })
+  const material = (color: number, metalness = 0, roughness = 0.86) => new THREE.MeshStandardMaterial({ color, metalness, roughness })
+  const wood = material(0xd8ae86), paper = material(0xfcf2dc), darkWood = material(0xb69070)
+  applyCraftSurface(wood, { kind: 'wood', strength: .28 })
+  applyCraftSurface(darkWood, { kind: 'wood', axis: 'y', strength: .28 })
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(x, y, z); parent.add(mesh); return mesh
   }
@@ -159,30 +159,30 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   const trayH = trayTop - groundY
   const linerTopY = 0.24 + 0.027 / 2
   add(new RoundedBoxGeometry(2.08, 1.65, 0.17, 3, 0.085), wood, 0, 1.32, -0.1)
-  const panel = add(new RoundedBoxGeometry(1.87, 1.43, 0.05, 2, 0.055), paper, 0, 1.32, 0.01)
+  const panel = add(new RoundedBoxGeometry(1.87, 1.43, 0.05, 3, 0.055), paper, 0, 1.32, 0.01)
   panel.userData.toonSurface = { outline: false }
   for (const x of [-0.71, 0.71]) {
-    add(new RoundedBoxGeometry(0.16, footH, 0.28, 2, 0.03), darkWood, x, (groundY + footTop) / 2, -0.04).name = 'milagros-board-foot'
+    add(new RoundedBoxGeometry(0.16, footH, 0.28, 3, 0.03), darkWood, x, (groundY + footTop) / 2, -0.04).name = 'milagros-board-foot'
   }
   add(new RoundedBoxGeometry(2.35, trayH, 0.86, 3, 0.045), wood, 0, (groundY + trayTop) / 2, 0.43).name = 'milagros-tray-base'
-  const liner = add(new RoundedBoxGeometry(2.17, 0.027, 0.71, 2, 0.02), paper, 0, 0.24, 0.45)
+  const liner = add(new RoundedBoxGeometry(2.17, 0.027, 0.71, 3, 0.02), paper, 0, 0.24, 0.45)
   liner.name = 'milagros-tray-liner'
   liner.userData.toonSurface = { outline: false }
-  const pinMat = applyCraftSurface(material(0xc49b50, 0.45, 0.42),{kind:'metal',strength:.45})
-  const pinCollar = add(new THREE.CylinderGeometry(0.042, 0.048, 0.018, 16), pinMat, 0, 1.69, 0.038)
+  const pinMat = applyCraftSurface(material(0xe2bc72, 0.34, 0.40),{kind:'metal',strength:.28})
+  const pinCollar = add(new THREE.CylinderGeometry(0.042, 0.048, 0.018, 28), pinMat, 0, 1.69, 0.038)
   pinCollar.rotation.x = Math.PI / 2; pinCollar.name = 'milagros-pin-collar'
-  const pinShaft = add(new THREE.CylinderGeometry(0.020, 0.022, 0.135, 14), pinMat, 0, 1.69, 0.0975)
+  const pinShaft = add(new THREE.CylinderGeometry(0.020, 0.022, 0.135, 24), pinMat, 0, 1.69, 0.0975)
   pinShaft.rotation.x = Math.PI / 2; pinShaft.name = 'milagros-pin-shaft'
-  const pin = add(new THREE.SphereGeometry(0.048, 12, 8), pinMat, 0, 1.69, 0.16)
+  const pin = add(new THREE.SphereGeometry(0.048, 24, 16), pinMat, 0, 1.69, 0.16)
   pin.name = 'milagros-pin'
   const pinTarget = add(new THREE.SphereGeometry(0.24, 16, 8), new THREE.MeshBasicMaterial({ visible: false }), 0, 1.65, 0.20)
   pinTarget.name = 'milagros-pin-target'
-  const guide = add(new THREE.TorusGeometry(0.15, 0.008, 6, 32),
-    new THREE.MeshBasicMaterial({ color: 0xebce82, transparent: true, opacity: 0.65, depthWrite: false }), 0, 1.65, 0.14)
+  const guide = add(new THREE.TorusGeometry(0.15, 0.008, 12, 48),
+    new THREE.MeshBasicMaterial({ color: 0xf4dc96, transparent: true, opacity: 0.65, depthWrite: false }), 0, 1.65, 0.14)
   const suspensions: THREE.Group[] = []
   const charmGroups: THREE.Group[] = [], charmMeshes: THREE.Mesh[] = []
   const starts: THREE.Vector3[] = [], charmMaterials: THREE.MeshStandardMaterial[] = []
-  const colors = [0xe8bd75, 0xb7c5c3, 0xdab48a, 0xedcf87]
+  const colors = [0xf2cb86, 0xcad8d8, 0xe8c49e, 0xf6dc96]
   for (let i = 0; i < 4; i++) {
     const group = new THREE.Group(); group.name = `milagros-charm-${i}`
     const isHand = i === 1
@@ -194,7 +194,7 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
       // Hand interdigital webs stay crisp and non-overlapping with a forged 0.007 bevel.
       bevelSize: isHand ? 0.007 : 0.015,
       bevelThickness: isHand ? 0.012 : 0.014,
-      curveSegments: 24,
+      curveSegments: 32,
     })
     if (isHand) applyHandRepousseRelief(charmGeometry)
     charmGeometry.computeBoundingBox()
@@ -203,27 +203,31 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     group.position.copy(start); group.scale.setScalar(0.73)
     const suspension = new THREE.Group(); suspension.name = `milagros-suspension-${i}`; world.add(suspension)
     suspension.add(group); suspensions.push(suspension); charmGroups.push(group); starts.push(start)
-    const mat = applyCraftSurface(material(colors[i], 0.55, 0.35), { kind: 'metal', strength: .45 }); charmMaterials.push(mat)
+    const mat = applyCraftSurface(material(colors[i], 0.38, 0.38), { kind: 'metal', strength: .28 }); charmMaterials.push(mat)
     const mesh = add(charmGeometry, mat, 0, 0, 0, group)
     mesh.name = `milagros-symbol-${i}`; mesh.userData.choice = i
-    mesh.userData.toonSurface = { metalness: 0.55, roughness: 0.35 }
+    mesh.userData.toonSurface = { metalness: 0.38, roughness: 0.38 }
     charmMeshes.push(mesh)
-    const ring = add(new THREE.TorusGeometry(0.047, 0.010, 8, 24), mat, 0, 0.37, 0.025, group)
-    ring.userData.toonSurface = { metalness: 0.55, roughness: 0.35 }
+    const ring = add(new THREE.TorusGeometry(0.047, 0.010, 16, 36), mat, 0, 0.37, 0.025, group)
+    ring.userData.toonSurface = { metalness: 0.38, roughness: 0.38 }
     if (isHand) {
       // Subtle forged wrist cuff band & center palm repoussé dimple catch warm metallic highlights.
-      const cuffBar = add(new RoundedBoxGeometry(0.185, 0.024, 0.014, 2, 0.006), mat, 0, -0.212, 0.036, group)
-      cuffBar.userData.toonSurface = { metalness: 0.55, roughness: 0.35 }
-      const palmBoss = add(new THREE.SphereGeometry(0.024, 12, 8), mat, -0.005, -0.035, 0.046, group)
+      const cuffBar = add(new RoundedBoxGeometry(0.185, 0.024, 0.014, 3, 0.006), mat, 0, -0.212, 0.036, group)
+      cuffBar.userData.toonSurface = { metalness: 0.38, roughness: 0.38 }
+      const palmBoss = add(new THREE.SphereGeometry(0.024, 20, 14), mat, -0.005, -0.035, 0.046, group)
       palmBoss.scale.set(1.1, 1.0, 0.28)
-      palmBoss.userData.toonSurface = { metalness: 0.55, roughness: 0.35 }
+      palmBoss.userData.toonSurface = { metalness: 0.38, roughness: 0.38 }
     } else {
       // Two tiny pressed marks catch light and give the metal a handmade face.
-      for (const x of [-0.07, 0.07]) add(new THREE.SphereGeometry(0.017, 8, 6), mat, x, 0.02, 0.055, group).scale.z = 0.25
+      for (const x of [-0.07, 0.07]) {
+        const mark = add(new THREE.SphereGeometry(0.017, 16, 12), mat, x, 0.02, 0.055, group)
+        mark.scale.z = 0.25
+        mark.userData.toonSurface = { outline: false }
+      }
     }
   }
   // Small original ornaments suggest accumulated thanks without copying a sacred site.
-  const decorativeCharmMaterial=applyCraftSurface(material(0xcbb48f,0.35,0.6),{kind:'metal',strength:.45})
+  const decorativeCharmMaterial=applyCraftSurface(material(0xdec8a4,0.30,0.48),{kind:'metal',strength:.28})
   for (let i = 0; i < 3; i++) {
     const isHand = i === 1
     const decoGeo = new THREE.ExtrudeGeometry(charmShape(i), {
@@ -232,7 +236,7 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
       bevelSize: isHand ? 0.006 : 0.012,
       bevelThickness: 0.01,
       bevelSegments: isHand ? 3 : 2,
-      curveSegments: 20,
+      curveSegments: 28,
     })
     if (isHand) applyHandRepousseRelief(decoGeo)
     const mesh = add(decoGeo, decorativeCharmMaterial, i === 1 ? 0.65 : -0.64, i === 2 ? 0.89 : 1.42, 0.065)

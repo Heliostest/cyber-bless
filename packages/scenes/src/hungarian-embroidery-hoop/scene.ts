@@ -42,11 +42,11 @@ function createLinenWeaveTexture(): THREE.DataTexture {
       const checker = ((x + y) & 1) ? 1 : -1
       const weave = (warpPhase + weftPhase) * 3.4 + checker * 2.2 + (warpSlub + weftSlub) * 1.8
       const r = Math.hypot(nx, ny)
-      const edgeShade = THREE.MathUtils.smoothstep(r, .78, 1.0) * 14
+      const edgeShade = THREE.MathUtils.smoothstep(r, .78, 1.0) * 10
       const i = (y * size + x) * 4
-      data[i] = THREE.MathUtils.clamp(Math.round(240 + weave - edgeShade), 185, 252)
-      data[i + 1] = THREE.MathUtils.clamp(Math.round(229 + weave * .94 - edgeShade * 1.05), 172, 245)
-      data[i + 2] = THREE.MathUtils.clamp(Math.round(207 + weave * .88 - edgeShade * 1.12), 152, 228)
+      data[i] = THREE.MathUtils.clamp(Math.round(246 + weave - edgeShade), 205, 254)
+      data[i + 1] = THREE.MathUtils.clamp(Math.round(238 + weave * .94 - edgeShade * 1.04), 196, 250)
+      data[i + 2] = THREE.MathUtils.clamp(Math.round(220 + weave * .88 - edgeShade * 1.08), 180, 238)
       data[i + 3] = 255
     }
   }
@@ -108,26 +108,26 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
     return g.unproject(camera)
   }
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'hungarian-embroidery-hoop', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf3e9d4, ground: 0xaba596, key: 0xffefdc, rim: 0xd4e7eb,
-    keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f1e4, ground: 0xc2b8a8, key: 0xfff2df, rim: 0xdcedf2,
+    keyPosition: [-3, 5, 4], keyIntensity: 1.35, rimIntensity: .48 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'embroidery-workbench'; scene.add(world)
-  const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
-  const oak = material(0xc4a57b), walnut = material(0x87674f), wood = material(0xba854e, .6)
+  const material = (color: number, roughness = .80) => new THREE.MeshStandardMaterial({ color, roughness })
+  const oak = material(0xdcc098), walnut = material(0xa6836a), wood = material(0xd4a06c, .62)
   const linenMap = createLinenWeaveTexture()
   const linen = createRitualMaterial({ color: 0xffffff, map: linenMap, roughness: .84 }, { kind: 'cloth', strength: .14, fiber: 'linen' })
-  const weaveTrim = material(0xd7c8ad, .92)
-  const pad = applyCraftSurface(material(0xadbdb1, .9), { kind: 'fabric', scale: 1.8, strength: .28 })
-  const rose = applyCraftSurface(material(0xbc4562, .58), { kind: 'cord', scale: 2.8, strength: .36 })
-  const roseDeep = applyCraftSurface(material(0xaa3b58, .61), { kind: 'cord', scale: 2.8, strength: .36 })
-  const pink = applyCraftSurface(material(0xde8090, .60), { kind: 'cord', scale: 2.8, strength: .34 })
-  const pinkDeep = applyCraftSurface(material(0xd27084, .63), { kind: 'cord', scale: 2.8, strength: .34 })
-  const teal = applyCraftSurface(material(0x428a83, .62), { kind: 'cord', scale: 2.8, strength: .36 })
-  const tealDeep = applyCraftSurface(material(0x326f69, .66), { kind: 'cord', scale: 2.8, strength: .36 })
-  const gold = applyCraftSurface(material(0xd1a655, .52), { kind: 'cord', scale: 3.0, strength: .34 })
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc4a16b, roughness: .45, metalness: .48 })
+  const weaveTrim = material(0xe6dac4, .90)
+  const pad = applyCraftSurface(material(0xbfd4c6, .88), { kind: 'fabric', scale: 1.8, strength: .22 })
+  const rose = applyCraftSurface(material(0xdc627e, .58), { kind: 'cord', scale: 2.8, strength: .30 })
+  const roseDeep = applyCraftSurface(material(0xc85270, .61), { kind: 'cord', scale: 2.8, strength: .30 })
+  const pink = applyCraftSurface(material(0xf29cad, .60), { kind: 'cord', scale: 2.8, strength: .28 })
+  const pinkDeep = applyCraftSurface(material(0xe6889c, .63), { kind: 'cord', scale: 2.8, strength: .28 })
+  const teal = applyCraftSurface(material(0x5ca8a0, .62), { kind: 'cord', scale: 2.8, strength: .30 })
+  const tealDeep = applyCraftSurface(material(0x488e87, .66), { kind: 'cord', scale: 2.8, strength: .30 })
+  const gold = applyCraftSurface(material(0xe8c070, .52), { kind: 'cord', scale: 3.0, strength: .28 })
+  const brass = new THREE.MeshStandardMaterial({ color: 0xdfbe84, roughness: .42, metalness: .34 })
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -154,7 +154,7 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
     return mesh as THREE.Mesh<THREE.TubeGeometry>
   }
   addCraftTable(world, { name: 'hoop-table', topName: 'hoop-table-top', width: 3.48, depth: 1.70, surfaceY: .76, thickness: .12, center: [0,.04], support: 'joined', finish: 'birch' })
-  const ground = add('hoop-contact-shadow', new THREE.PlaneGeometry(3.9, 2.1), new THREE.ShadowMaterial({ opacity: .13 }), [0, .002, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
+  const ground = add('hoop-contact-shadow', new THREE.PlaneGeometry(3.9, 2.1), new THREE.ShadowMaterial({ opacity: .10 }), [0, .002, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
   box('hoop-home-pad', [1.06, .04, .43], [-.72, .78, .015], pad)
   box('hoop-home-back-rest', [.22, .50, .08], [-.72, 1.05, -.08], walnut)
   const cradle = new THREE.Group(); cradle.name = 'hoop-display-cradle'; world.add(cradle)
@@ -162,18 +162,18 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
   const seat = box('hoop-cradle-seat', [.98, .04, .44], [.82, .86, .015], pad, cradle)
   box('hoop-cradle-back-rest', [.22, .50, .08], [.82, 1.09, -.08], walnut, cradle)
   const hoop = new THREE.Group(); hoop.name = 'hoop-body'; world.add(hoop)
-  add('hoop-wooden-ring', new THREE.TorusGeometry(.68, .055, 12, 96), wood, [0, 0, 0], hoop)
-  add('hoop-front-bead', new THREE.TorusGeometry(.681, .014, 8, 96), oak, [0, 0, .048], hoop)
+  add('hoop-wooden-ring', new THREE.TorusGeometry(.68, .055, 20, 96), wood, [0, 0, 0], hoop)
+  add('hoop-front-bead', new THREE.TorusGeometry(.681, .014, 16, 96), oak, [0, 0, .048], hoop)
   const cloth = add('hoop-linen', new THREE.CylinderGeometry(.668, .668, .034, 96), linen, [0, 0, 0], hoop); cloth.rotation.x = Math.PI / 2
   cloth.userData.toonSurface = { outline: false }
   // Inner tension crease where the stretched linen tucks cleanly inside the wooden hoop rim.
   const clothWeave = new THREE.Group(); clothWeave.name = 'hoop-linen-weave'; hoop.add(clothWeave)
-  const tensionCrease = add('hoop-linen-rim-crease', new THREE.TorusGeometry(.623, .004, 6, 72), weaveTrim, [0, 0, .017], clothWeave)
+  const tensionCrease = add('hoop-linen-rim-crease', new THREE.TorusGeometry(.623, .004, 12, 72), weaveTrim, [0, 0, .017], clothWeave)
   tensionCrease.userData.toonSurface = { outline: false }
   box('hoop-clamp-left', [.08, .16, .10], [-.095, .70, .005], wood, hoop)
   box('hoop-clamp-right', [.08, .16, .10], [.095, .70, .005], wood, hoop)
-  const grip = add('hoop-clamp-bridge', new THREE.CylinderGeometry(.025, .025, .25, 16), brass, [0, .748, .026], hoop); grip.rotation.z = Math.PI / 2
-  add('hoop-clamp-knob', new THREE.SphereGeometry(.044, 16, 12), brass, [.157, .748, .026], hoop)
+  const grip = add('hoop-clamp-bridge', new THREE.CylinderGeometry(.025, .025, .25, 24), brass, [0, .748, .026], hoop); grip.rotation.z = Math.PI / 2
+  add('hoop-clamp-knob', new THREE.SphereGeometry(.044, 24, 16), brass, [.157, .748, .026], hoop)
   const stitches = new THREE.Group(); stitches.name = 'hoop-floral-stitches'; hoop.add(stitches)
 
   // Dense satin-stitched five-petal flowers: 11 closely-packed transverse embroidery floss arches
@@ -224,7 +224,7 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
         }
       }
     }
-    const knotRingGeo = (r: number, tube: number) => new THREE.TorusGeometry(r, tube, 8, 16)
+    const knotRingGeo = (r: number, tube: number) => new THREE.TorusGeometry(r, tube, 10, 20)
     for (let i = 0; i < 7; i++) {
       const a = i * Math.PI * 2 / 7, r = size * .14
       const kx = x + r * Math.cos(a), ky = y + r * Math.sin(a)
@@ -296,9 +296,13 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
   flower(flourish, .25, -.22, .14, rose, roseDeep, flourishReveal)
 
   const spool = new THREE.Group(); spool.name = 'hoop-thread-spool'; world.add(spool)
-  add('hoop-spool-bottom', new THREE.CylinderGeometry(.18, .18, .04, 32), wood, [0, -.21, 0], spool)
-  add('hoop-spool-core', new THREE.CylinderGeometry(.09, .09, .40, 24), wood, [0, 0, 0], spool)
-  add('hoop-wound-thread', new THREE.CylinderGeometry(.138, .138, .35, 40), roseDeep, [0, 0, 0], spool)
+  const spoolFlangeGeo = () => new THREE.LatheGeometry(
+    [[0, -.02], [.166, -.02], [.177, -.013], [.18, -.005], [.18, .005], [.177, .013], [.166, .02], [0, .02]].map(([r, y]) => new THREE.Vector2(r, y)),
+    40,
+  )
+  add('hoop-spool-bottom', spoolFlangeGeo(), wood, [0, -.21, 0], spool)
+  add('hoop-spool-core', new THREE.CylinderGeometry(.09, .09, .40, 32), wood, [0, 0, 0], spool)
+  add('hoop-wound-thread', new THREE.CylinderGeometry(.138, .138, .35, 48), roseDeep, [0, 0, 0], spool)
   // Continuous non-overlapping double-helix wound embroidery thread replacing disconnected torus rings.
   // Matched pitch (10.5 turns across 0.336 -> pitch 0.032, half-pitch 0.016) with π phase shift keeps
   // the rose and soft-pink accent strands cleanly nested side-by-side with zero crossing z-fighting.
@@ -315,7 +319,7 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
   const sheenCoil = add('hoop-thread-coil-sheen', sheenHelixGeo, pink, [0, 0, 0], spool)
   sheenCoil.userData.toonSurface = { outline: false }
 
-  const spoolGrip = add('hoop-spool-cap', new THREE.CylinderGeometry(.18, .18, .04, 32), wood, [0, .21, 0], spool)
+  const spoolGrip = add('hoop-spool-cap', spoolFlangeGeo(), wood, [0, .21, 0], spool)
   const tailGeo = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3([new THREE.Vector3(.136, -.088, .054), new THREE.Vector3(.26, -.22, .10), new THREE.Vector3(.43, -.22, .12)]),
     36,

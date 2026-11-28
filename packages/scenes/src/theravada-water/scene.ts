@@ -6,7 +6,7 @@ import { createStylizedWater } from '@wbr/scene-runtime/stylized-water'
 import { createLivingPourStream } from '@wbr/scene-runtime/vessel-liquid'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
-import { claimObjectTouches } from '../procedural-kit'
+import { CEL_STYLE, claimObjectTouches } from '../procedural-kit'
 
 type Step = 'tilt' | 'drag' | 'anjali' | 'done'
 
@@ -121,9 +121,9 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   renderer.toneMappingExposure = 1.05
   renderer.outputColorSpace = THREE.SRGBColorSpace
   const scene = new THREE.Scene()
-  const bgColor = new THREE.Color(0x150f1c)
+  const bgColor = new THREE.Color(0xf4efe4)
   scene.background = bgColor
-  scene.fog = new THREE.FogExp2(bgColor.getHex(), 0.085)
+  scene.fog = new THREE.FogExp2(bgColor.getHex(), 0.045)
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
   const cameraBase = new THREE.Vector3(0, 2.4, 4.1)
@@ -134,37 +134,48 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, {
     id: ctx.sceneId ?? 'theravada-water', label: '花水位一倾',
   })
+  styleRenderer.setStyle(CEL_STYLE)
 
-  const ambient = new THREE.AmbientLight(0x6a5468, 0.4)
-  const hemi = new THREE.HemisphereLight(0xd8b8ff, 0x120a18, 0.45)
-  const key = new THREE.DirectionalLight(0xfff0e0, 0.95)
+  const ambient = new THREE.AmbientLight(0xf6ecd8, 0.45)
+  const hemi = new THREE.HemisphereLight(0xfff4e0, 0xcabca4, 0.65)
+  const key = new THREE.DirectionalLight(0xfff2dc, 1.15)
   key.position.set(2.2, 4.2, 2.5)
-  const fill = new THREE.PointLight(0x8ac8e0, 0.6, 6, 2)
+  const fill = new THREE.PointLight(0xbbe0ec, 0.55, 6, 2)
   fill.position.set(-1.6, 1.4, 0.6)
   scene.add(ambient, hemi, key, fill)
 
-  // Basin / water surface
+  // Solid turned basin with a softly rounded rim enclosing the water surface
+  const basinGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0, -0.175),
+    new THREE.Vector2(1.33, -0.175),
+    new THREE.Vector2(1.35, -0.155),
+    new THREE.Vector2(1.22, 0.155),
+    new THREE.Vector2(1.19, 0.175),
+    new THREE.Vector2(1.12, 0.175),
+    new THREE.Vector2(1.10, 0.155),
+    new THREE.Vector2(1.10, -0.12),
+    new THREE.Vector2(0, -0.12),
+  ], 64)
   const basin = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.2, 1.35, 0.35, 48, 1, true),
+    basinGeo,
     new THREE.MeshStandardMaterial({
-      color: 0xc4a882,
-      metalness: 0.35,
-      roughness: 0.45,
-      side: THREE.DoubleSide,
+      color: 0xdec49e,
+      metalness: 0.20,
+      roughness: 0.52,
     }),
   )
   basin.position.y = 0.1
   scene.add(basin)
 
   const waterEffect = createStylizedWater({
-    geometry: new THREE.CircleGeometry(1.1, 48),
+    geometry: new THREE.CircleGeometry(1.1, 64),
     radius: 1.1,
     depth: 0.16,
-    color: 0x72cac6,
-    shallowColor: 0xa6e5dd,
-    deepColor: 0x326f78,
-    bedColor: 0xb9b18b,
-    foamColor: 0xfff0d4,
+    color: 0x7cd4d0,
+    shallowColor: 0xb4ede5,
+    deepColor: 0x488c96,
+    bedColor: 0xcfc7a4,
+    foamColor: 0xfff5de,
     opacity: 0.44,
     waveScale: 1.15,
     waveAmplitude: 0.007,
@@ -179,7 +190,7 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   water.position.y = 0.22
   scene.add(water)
 
-  const anjaliGlow = new THREE.PointLight(0xffd9a0, 0, 5, 2)
+  const anjaliGlow = new THREE.PointLight(0xffe2b4, 0, 5, 2)
   anjaliGlow.position.set(0, 0.9, 0)
   scene.add(anjaliGlow)
 
@@ -188,20 +199,33 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   pitcherGroup.position.set(-1.55, 1.1, 0.4)
   scene.add(pitcherGroup)
 
+  const pitcherGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0, -0.35),
+    new THREE.Vector2(0.255, -0.35),
+    new THREE.Vector2(0.28, -0.31),
+    new THREE.Vector2(0.285, -0.08),
+    new THREE.Vector2(0.25, 0.18),
+    new THREE.Vector2(0.215, 0.30),
+    new THREE.Vector2(0.23, 0.34),
+    new THREE.Vector2(0.215, 0.35),
+    new THREE.Vector2(0.195, 0.34),
+    new THREE.Vector2(0.195, 0.24),
+    new THREE.Vector2(0, 0.24),
+  ], 56)
   const pitcher = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.22, 0.28, 0.7, 24),
+    pitcherGeo,
     new THREE.MeshStandardMaterial({
-      color: 0xb8c4d0,
-      metalness: 0.5,
-      roughness: 0.35,
+      color: 0xd2dce6,
+      metalness: 0.34,
+      roughness: 0.40,
     }),
   )
   pitcher.position.y = 0
   pitcherGroup.add(pitcher)
 
   const spout = new THREE.Mesh(
-    new THREE.ConeGeometry(0.08, 0.28, 12),
-    new THREE.MeshStandardMaterial({ color: 0xa0aeb8, metalness: 0.45, roughness: 0.4 }),
+    new THREE.ConeGeometry(0.08, 0.28, 28),
+    new THREE.MeshStandardMaterial({ color: 0xc2ced8, metalness: 0.32, roughness: 0.42 }),
   )
   spout.rotation.z = Math.PI / 2
   spout.position.set(0.35, 0.15, 0)
@@ -213,13 +237,13 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
     topRadius: 0.022,
     bottomRadius: 0.011,
     segments: 18,
-    radialSegments: 10,
+    radialSegments: 12,
     arcForward: 0.38,
     showSplashCrown: true,
     splashRadius: 0.068,
-    color: 0x8ad0e8,
+    color: 0x98dcf0,
     opacity: 0.68,
-    roughness: 0.14,
+    roughness: 0.16,
     name: 'theravada-pour-stream',
   })
   scene.add(pourStream.root)
@@ -232,13 +256,13 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
 
   // Petal token to drag
   const petal = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 16, 12),
+    new THREE.SphereGeometry(0.16, 24, 16),
     new THREE.MeshStandardMaterial({
-      color: 0xe8a0b8,
-      emissive: 0x6a2a40,
-      emissiveIntensity: 0.35,
-      metalness: 0.15,
-      roughness: 0.55,
+      color: 0xf4b4ca,
+      emissive: 0x9c4c68,
+      emissiveIntensity: 0.28,
+      metalness: 0.06,
+      roughness: 0.54,
     }),
   )
   petal.scale.set(1.2, 0.35, 0.9)
@@ -258,10 +282,10 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   const moteGeometry = new THREE.BufferGeometry()
   moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3))
   const moteMaterial = new THREE.PointsMaterial({
-    color: 0xe0b8ff,
+    color: 0xffe6c8,
     size: 0.028,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.42,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   })

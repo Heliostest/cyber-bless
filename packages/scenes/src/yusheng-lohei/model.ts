@@ -11,6 +11,7 @@ import {
   createStylizedThumbGeometry,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addRoundLowTable } from '../cozy-furniture'
 
 // Authored geometry is deterministic; cache only measured placement heights, never live objects.
@@ -21,25 +22,26 @@ export function createYushengModel() {
   const root = new THREE.Group(); root.name = 'yusheng-root'
   const subject = new THREE.Group(); subject.name = 'yusheng-subject'; root.add(subject)
   const material = (color:string, roughness=.72) => new THREE.MeshStandardMaterial({color,roughness,metalness:0})
-  const porcelain=material('#fff1d8',.38), celadon=material('#4f9990',.45), bamboo=material('#804936'), gold=material('#e8b74e',.4)
-  const cuffCloth=createStylizedGarmentMaterial({ color: '#fff1d8', roughness: .90, fabricStrength: .26, axis: 'y', name: 'yusheng-cuff-cloth' })
+  const porcelain=material('#fff5e2',.44), celadon=material('#68b2a8',.48), bamboo=material('#a46b54'), gold=material('#f2c868',.42)
+  const cuffCloth=createStylizedGarmentMaterial({ color: '#fff5e2', roughness: .90, fabricStrength: .26, axis: 'y', name: 'yusheng-cuff-cloth' })
   applyCraftSurface(porcelain, { kind: 'ceramic', strength: .45 })
   applyCraftSurface(celadon, { kind: 'ceramic', strength: .45 })
   applyCraftSurface(bamboo, { kind: 'bamboo', strength: .38, axis: 'y' })
 
-  const ingredients=[material('#ef9e3d'),material('#f5edc9'),material('#a4bf66'),material('#d6717b'),material('#deba78')]
-  const salmon=material('#ee907b',.48), fishFat=material('#fbe4bc',.48), green=material('#528b56'), sesame=material('#e5c185')
-  // Cylinder/lathe poles contain mathematical zero-area triangles; retain all real faces.
+  const ingredients=[material('#f8b258'),material('#fbf4d8'),material('#b8d27c'),material('#e68992'),material('#ebd090')]
+  const salmon=material('#f6a28e',.50), fishFat=material('#fdedcc',.50), green=material('#6aa66e'), sesame=material('#f0d29c')
+  // Cylinder/lathe poles contain mathematical zero-area triangles; retain all real faces and smooth normals.
   const finish=(source:THREE.BufferGeometry)=>{
-    const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),faces:number[]=[]
-    for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()>1e-12)faces.push(...a.toArray(),...b.toArray(),...c.toArray())}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
+    if(!source.getAttribute('normal'))source.computeVertexNormals()
+    const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),nAttr=raw.getAttribute('normal'),faces:number[]=[],normals:number[]=[]
+    for(let i=0;i<p.count;i+=3){const a=new THREE.Vector3().fromBufferAttribute(p,i),b=new THREE.Vector3().fromBufferAttribute(p,i+1),c=new THREE.Vector3().fromBufferAttribute(p,i+2);if(new THREE.Triangle(a,b,c).getArea()>1e-12){faces.push(...a.toArray(),...b.toArray(),...c.toArray());if(nAttr)for(let k=0;k<3;k++)normals.push(nAttr.getX(i+k),nAttr.getY(i+k),nAttr.getZ(i+k))}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));if(normals.length===faces.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
   }
   const mesh=(name:string,geometry:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D)=>{const m=new THREE.Mesh(finish(geometry),mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-  const lathe=(p:number[][])=>new THREE.LatheGeometry(p.map(v=>new THREE.Vector2(v[0]!,v[1]!)),64)
+  const lathe=(p:number[][])=>new THREE.LatheGeometry(p.map(v=>new THREE.Vector2(v[0]!,v[1]!)),72)
   const tableBuild=addRoundLowTable(root,{
     name:'round-dining-table',topName:'round-dining-table',radius:1.80,surfaceY:.16,thickness:.068,center:[0,0],
-    groundY:getEnvironmentSurfaceY('yusheng-lohei'),finish:'chestnut',color:'#b47d4e',frameColor:'#91613f',
+    groundY:getEnvironmentSurfaceY('yusheng-lohei'),finish:'chestnut',color:'#ca9568',frameColor:'#aa7a56',
     legCount:6,legRadius:.068,apron:true,stretchers:false,segments:64,
   })
   const seenTableNames=new Map<string,number>()
@@ -70,17 +72,22 @@ export function createYushengModel() {
     const outline=[...center.map(([x,z])=>new THREE.Vector2(x!,z!+width)),...center.slice().reverse().map(([x,z])=>new THREE.Vector2(x!,z!-width))]
     const strip=new THREE.Shape(outline);strip.closePath()
     // Capped extrusions remain solid when the tossed strips turn toward the camera.
-    piece('vegetable-strip-'+i,new THREE.ExtrudeGeometry(strip,{depth:.018,bevelEnabled:false}).rotateX(-Math.PI/2).scale(1+(i%4)*.12,1,1),ingredients[i%5]!,i,i%5)
+    const stripGeo=new THREE.ExtrudeGeometry(strip,{depth:.014,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2}).translate(0,0,.002).rotateX(-Math.PI/2).scale(1+(i%4)*.12,1,1)
+    piece('vegetable-strip-'+i,stripGeo,ingredients[i%5]!,i,i%5)
   }
   const fishShape=new THREE.Shape([new THREE.Vector2(-.16,-.07),new THREE.Vector2(.11,-.085),new THREE.Vector2(.17,.04),new THREE.Vector2(-.11,.075)]);fishShape.closePath()
   for(let i=0;i<8;i++){
-    const g=piece('fish-slice-'+i,new THREE.ExtrudeGeometry(fishShape,{depth:.024,bevelEnabled:false}).rotateX(-Math.PI/2),salmon,168+i,i%5)
-    for(let j=0;j<3;j++){const stripe=mesh('fish-fat-'+i+'-'+j,new THREE.BoxGeometry(.012,.003,.12),fishFat,g);stripe.position.set(-.085+j*.065,.025,0);stripe.rotation.y=.22}
+    const fishGeo=new THREE.ExtrudeGeometry(fishShape,{depth:.018,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2}).translate(0,0,.003).rotateX(-Math.PI/2)
+    const g=piece('fish-slice-'+i,fishGeo,salmon,168+i,i%5)
+    for(let j=0;j<3;j++){const stripe=mesh('fish-fat-'+i+'-'+j,new RoundedBoxGeometry(.012,.003,.12,2,.001),fishFat,g);stripe.position.set(-.085+j*.065,.025,0);stripe.rotation.y=.22;stripe.userData.toonSurface={outline:false}}
   }
-  for(let i=0;i<14;i++)piece('flour-crisp-'+i,new THREE.BoxGeometry(.105,.032,.095),ingredients[4]!,176+i,i%5)
+  for(let i=0;i<14;i++)piece('flour-crisp-'+i,new RoundedBoxGeometry(.105,.032,.095,2,.006),ingredients[4]!,176+i,i%5)
   const leafShape=new THREE.Shape([new THREE.Vector2(-.07,0),new THREE.Vector2(-.11,.045),new THREE.Vector2(-.025,.065),new THREE.Vector2(0,.12),new THREE.Vector2(.035,.07),new THREE.Vector2(.10,.035),new THREE.Vector2(.065,0)]);leafShape.closePath()
-  for(let i=0;i<10;i++)piece('coriander-leaf-'+i,new THREE.ExtrudeGeometry(leafShape,{depth:.008,bevelEnabled:false}).rotateX(-Math.PI/2),green,190+i,i%5)
-  for(let i=0;i<16;i++)piece('sesame-'+i,new THREE.SphereGeometry(.017,8,6).scale(.6,.35,1),sesame,200+i,i%5)
+  for(let i=0;i<10;i++){
+    const leafGeo=new THREE.ExtrudeGeometry(leafShape,{depth:.006,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2}).translate(0,0,.001).rotateX(-Math.PI/2)
+    piece('coriander-leaf-'+i,leafGeo,green,190+i,i%5)
+  }
+  for(let i=0;i<16;i++){const sGroup=piece('sesame-'+i,new THREE.SphereGeometry(.017,12,8).scale(.6,.35,1),sesame,200+i,i%5);sGroup.children[0]!.userData.toonSurface={outline:false}}
   const downRay=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0)),sample=new THREE.Vector3()
   function stack(layout:THREE.Vector3[],yawOffset:number,key:string) {
     const cached=layoutCache.get(key),placed:THREE.Object3D[]=[plate]
@@ -112,21 +119,21 @@ export function createYushengModel() {
     createStylizedSkinMaterial({ color: '#e1ba99', tone: 'warm-peach', roughness: .85, scatterStrength: .12, name: 'yusheng-skin-2' }),
   ]
   const sleeves=[
-    createStylizedGarmentMaterial({ color: '#dc7767', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-0' }),
-    createStylizedGarmentMaterial({ color: '#72aaa0', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-1' }),
-    createStylizedGarmentMaterial({ color: '#82a7bf', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-2' }),
+    createStylizedGarmentMaterial({ color: '#e88d7e', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-0' }),
+    createStylizedGarmentMaterial({ color: '#88beb4', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-1' }),
+    createStylizedGarmentMaterial({ color: '#96b8ce', roughness: .92, fabricStrength: .28, axis: 'y', name: 'yusheng-sleeve-2' }),
   ]
   const addHumanMesh=(name:string,geometry:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D,role:'skin'|'garment')=>{
     const m=new THREE.Mesh(geometry,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;applyStylizedHumanSurfaceHint(m,role);parent.add(m);return m
   }
   const rod=(name:string,a:THREE.Vector3,b:THREE.Vector3,parent:THREE.Object3D,mat:THREE.Material,tip=.026,end=.045)=>{
-    const delta=b.clone().sub(a),m=mesh(name,new THREE.CylinderGeometry(end,tip,delta.length(),10),mat,parent);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m
+    const delta=b.clone().sub(a),m=mesh(name,new THREE.CylinderGeometry(end,tip,delta.length(),20),mat,parent);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m
   }
   for(let i=0;i<3;i++){
     const group=new THREE.Group();group.name=i===0?'diner-chopsticks':'companion-chopsticks-'+i;subject.add(group);diners.push(group)
     for(const side of[-1,1]){
       rod('chopstick-'+i+'-'+side,new THREE.Vector3(side*.045,0,0),new THREE.Vector3(side*.12,1.50,0),group,bamboo)
-      const band=mesh('chopstick-gold-band-'+i+'-'+side,new THREE.CylinderGeometry(.046,.046,.055,10),gold,group);band.position.set(side*.111,1.32,0);band.rotation.z=-side*.05
+      const band=mesh('chopstick-gold-band-'+i+'-'+side,new THREE.CylinderGeometry(.046,.046,.055,20),gold,group);band.position.set(side*.111,1.32,0);band.rotation.z=-side*.05
     }
     // Sculpted chopstick-holding palm cradling the back (-Z) of the paired bamboo shafts,
     // with four curved fingers & opposing thumb softly gripping the upper chopstick waist.

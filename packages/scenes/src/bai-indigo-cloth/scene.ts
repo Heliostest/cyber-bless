@@ -152,7 +152,7 @@ function clothGeometry() {
   const layer = (nx + 1) * (ny + 1)
   const positions = new Float32Array(layer * 2 * 3)
   const colors: number[] = [], indices: number[] = []
-  const indigo = new THREE.Color(0x174d82), pale = new THREE.Color(0xf6f2dc), bloom = new THREE.Color(0x6791b2)
+  const indigo = new THREE.Color(0x326aa0), pale = new THREE.Color(0xfcf8e8), bloom = new THREE.Color(0x7aa8cc)
   for (let side = 0; side < 2; side++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     const u = i / nx, v = j / ny
     // Invented offset oval reserves and narrow bands; no copied workshop or sacred motif.
@@ -226,26 +226,25 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'indigo-veranda-workshop'; scene.add(world)
   const material = (color: number, roughness = .85) => new THREE.MeshStandardMaterial({ color, roughness })
-  const oak = material(0xbd9965), walnut = material(0x796447), ceramic = material(0x9baaa8), blue = material(0x214e7c), linen = material(0xebdfbd)
+  const oak = material(0xdcc090), walnut = material(0xa88a68), ceramic = material(0xc2d4d2), blue = material(0x3a6fa3), linen = material(0xf8eed4)
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat = oak, parent: THREE.Object3D = world) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.026, ...size.map(v => v * .24))), mat, p, parent)
   const rod = (name: string, radius: number, length: number, p: [number, number, number], mat = oak) => {
-    const mesh = add(name, new THREE.CylinderGeometry(radius, radius, length, 40), mat, p); mesh.rotation.z = Math.PI / 2; return mesh
+    const mesh = add(name, new THREE.CylinderGeometry(radius, radius, length, 44), mat, p); mesh.rotation.z = Math.PI / 2; return mesh
   }
-  const shadow = add('indigo-contact-shadow', new THREE.PlaneGeometry(3.8, 2.35), new THREE.ShadowMaterial({ opacity: .12 }), [0, .002, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add('indigo-contact-shadow', new THREE.PlaneGeometry(3.8, 2.35), new THREE.ShadowMaterial({ opacity: .11 }), [0, .002, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box('indigo-bundle-stool-top', [.66, .06, .54], [-1.03, .19, .89])
   for (const x of [-1.27, -.79]) for (const z of [.73, 1.05]) box('indigo-stool-leg', [.07, .16, .07], [x, .08, z], walnut)
-  const profile = [[0, -.04], [.30, -.04], [.30, 0], [.47, .49], [.46, .53], [.41, .52], [.26, .08], [0, .08]]
-  const basin = add('indigo-rinse-basin', new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p[0], p[1])), 64), ceramic, [-.78, .04, -.10])
-  basin.userData.toonSurface = { outline: false }
-  const rinseClearTint = new THREE.Color(0x5b91a2)
-  const rinseIndigoTint = new THREE.Color(0x315f82)
+  const profile = [[0, -.04], [.30, -.04], [.30, 0], [.47, .49], [.467, .515], [.46, .53], [.435, .53], [.41, .52], [.26, .08], [0, .08]]
+  const basin = add('indigo-rinse-basin', new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p[0], p[1])), 72), ceramic, [-.78, .04, -.10])
+  const rinseClearTint = new THREE.Color(0x78b8c8)
+  const rinseIndigoTint = new THREE.Color(0x4c82ad)
   const rinseWater = createVesselLiquid({
     preset: 'pigment-dye',
     radius: .378,
@@ -253,12 +252,12 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     angularSegments: 48,
     deformMode: 'cpu',
     color: rinseClearTint,
-    edgeColor: 0xb2dce6,
-    deepColor: 0x1b405f,
-    foamColor: 0x8ec0d6,
+    edgeColor: 0xd2f0f6,
+    deepColor: 0x437298,
+    foamColor: 0xc8e8f4,
     foamStrength: .34,
     opacity: .80,
-    roughness: .14,
+    roughness: .16,
     meniscusHeight: .015,
     maxAmplitude: .028,
     seed: 2107,
@@ -294,7 +293,7 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   bundleGeometry.computeVertexNormals()
   const tiedBody = add('indigo-bundle-body', bundleGeometry, blue, [0, 0, 0], bundle)
   for (const angle of [-.34, .40]) {
-    const tie = add('indigo-bundle-tie', new THREE.TorusGeometry(.15, .013, 8, 56), linen, [0, 0, 0], bundle)
+    const tie = add('indigo-bundle-tie', new THREE.TorusGeometry(.15, .013, 14, 64), linen, [0, 0, 0], bundle)
     tie.scale.set(1.70, 1, 1); tie.rotation.y = angle; tie.rotation.x = .12
   }
   const knot = add('indigo-bundle-knot', new THREE.SphereGeometry(.045, 20, 14), linen, [.02, .142, .075], bundle); knot.scale.set(1.3, .65, 1)

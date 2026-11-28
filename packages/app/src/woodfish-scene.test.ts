@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { createWoodfishScene } from "./woodfish-scene";
+import {
+  BODY_WOOD_CALIBRATION,
+  createWoodfishScene,
+  MALLET_HEAD_CALIBRATION,
+  MALLET_WOOD_CALIBRATION,
+} from "./woodfish-scene";
 
 const captured = vi.hoisted(() => ({
   scene: null as THREE.Scene | null,
@@ -111,7 +116,7 @@ describe("woodfish scene stagecraft & mobile budget", () => {
     controller.dispose();
   });
 
-  it("builds the pleated brocade ring cushion with twin gold piping & rosewood rim, hidden in bottom view", () => {
+  it("builds the coral-peach brocade ring cushion with champagne-gold piping & butter-birch rim, hidden in bottom view", () => {
     const { controller, scene } = mountScene();
     const cushion = scene.getObjectByName("woodfish-base-cushion")!;
     expect(cushion).toBeDefined();
@@ -125,11 +130,62 @@ describe("woodfish scene stagecraft & mobile budget", () => {
     ]) {
       expect(cushion.getObjectByName(part), part).toBeDefined();
     }
+    const coaster = cushion.getObjectByName("woodfish-coaster-rim") as THREE.Mesh;
+    const coasterMat = coaster.material as THREE.MeshPhysicalMaterial;
+    expect(coasterMat.color.getHex()).toBe(0xdcb98e);
+    expect(coasterMat.roughness).toBeGreaterThanOrEqual(0.6);
+    expect(coasterMat.clearcoat).toBeLessThanOrEqual(0.1);
+
+    const body = cushion.getObjectByName("woodfish-base-cushion-body") as THREE.Mesh;
+    const bodyMat = body.material as THREE.MeshPhysicalMaterial;
+    expect(bodyMat.color.getHex()).toBe(0xee8f88);
+    expect(bodyMat.roughness).toBeGreaterThanOrEqual(0.7);
+    expect(bodyMat.sheen).toBeGreaterThan(0.4);
+    const colors = body.geometry.getAttribute("color") as THREE.BufferAttribute;
+    let minChannel = Infinity;
+    for (let i = 0; i < colors.count * 3; i++) {
+      minChannel = Math.min(minChannel, colors.array[i]!);
+    }
+    expect(minChannel).toBeGreaterThanOrEqual(0.8 - 1e-5);
+
+    const piping = cushion.getObjectByName("woodfish-base-cushion-piping") as THREE.Mesh;
+    const pipingMat = piping.material as THREE.MeshPhysicalMaterial;
+    expect(pipingMat.color.getHex()).toBe(0xf4da98);
+    expect(pipingMat.metalness).toBeLessThanOrEqual(0.25);
+    expect(pipingMat.sheen).toBeGreaterThan(0.3);
+
     expect(cushion.visible).toBe(true);
     controller.inspect("bottom");
     expect(cushion.visible).toBe(false);
     controller.inspect("front");
     expect(cushion.visible).toBe(true);
+    controller.dispose();
+  });
+
+  it("calibrates creamy honey-apricot matte wood grain and pastel cel lighting", () => {
+    expect(BODY_WOOD_CALIBRATION.base).toEqual([0.84, 0.64, 0.45]);
+    expect(BODY_WOOD_CALIBRATION.grainContrast).toBeLessThanOrEqual(0.6);
+    expect(MALLET_WOOD_CALIBRATION.base).toEqual([0.86, 0.68, 0.50]);
+    expect(MALLET_WOOD_CALIBRATION.grainContrast).toBeLessThanOrEqual(0.5);
+    expect(MALLET_HEAD_CALIBRATION.base).toEqual([0.64, 0.44, 0.32]);
+    expect(MALLET_HEAD_CALIBRATION.grainContrast).toBeLessThanOrEqual(0.4);
+
+    const { controller, scene } = mountScene();
+    const hemis: THREE.HemisphereLight[] = [];
+    const dirs: THREE.DirectionalLight[] = [];
+    scene.traverse((obj) => {
+      if (obj instanceof THREE.HemisphereLight) hemis.push(obj);
+      if (obj instanceof THREE.DirectionalLight) dirs.push(obj);
+    });
+    expect(hemis).toHaveLength(1);
+    expect(hemis[0]!.color.getHex()).toBe(0xfff6ee);
+    expect(hemis[0]!.groundColor.getHex()).toBe(0xf0d9df);
+    expect(hemis[0]!.intensity).toBeCloseTo(0.98, 2);
+    expect(dirs[0]!.intensity).toBeCloseTo(1.45, 2);
+    expect(dirs[1]!.color.getHex()).toBe(0xffe3ee);
+    expect(dirs[1]!.intensity).toBeCloseTo(0.62, 2);
+    expect(dirs[2]!.color.getHex()).toBe(0xe8eeff);
+    expect(dirs[2]!.intensity).toBeCloseTo(0.58, 2);
     controller.dispose();
   });
 

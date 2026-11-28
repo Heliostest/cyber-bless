@@ -121,10 +121,12 @@ describe('silver lock necklace and supported gift presentation',()=>{
   const lines=[...before.keys()].filter(mesh=>mesh.userData.longevityOutline);expect(lines.map(l=>l.name)).toEqual(expect.arrayContaining(['longevity-silver-lock-line','longevity-cotton-neck-cord-line','longevity-carrier-board-line','longevity-case-walls-line']))
   for(const line of lines){expect(line.castShadow).toBe(false);expect((line.material as THREE.Material).side).toBe(THREE.BackSide);const hits:THREE.Intersection[]=[];line.raycast(new THREE.Raycaster(new THREE.Vector3(0,5,0),new THREE.Vector3(0,-1,0)),hits);expect(hits).toEqual([]);expect((line.parent as THREE.Mesh).isMesh,line.name).toBe(true)
    const own=(line.parent as THREE.Mesh).geometry;own.computeBoundingBox();line.geometry.computeBoundingBox();expect(line.geometry.boundingBox!.min.distanceTo(own.boundingBox!.min)+line.geometry.boundingBox!.max.distanceTo(own.boundingBox!.max),line.name).toBeLessThan(1e-5)}
-  // Value hierarchy: luminous pearl-silver is the lightest layer; crimson velvet and vermilion lacquer sit far below it.
-  const C=LOCK_COLORS;for(const dark of[C.velvet.lit,C.wood.lit,C.stand.lit,C.cord.base])expect(luminance(C.silver.shade)).toBeGreaterThan(luminance(dark))
-  expect(luminance(C.velvet.lit)).toBeLessThan(.08);expect(luminance(C.wood.lit)).toBeLessThan(.11)
-  expect(luminance(C.silver.base)).toBeGreaterThan(luminance(C.cord.lit))})
+  // Value hierarchy: milky pearl-silver remains the lightest layer above rose-blush velvet,
+  // strawberry bean-paste lacquer, butter-cookie stand and cinnabar-coral neck cord.
+  const C=LOCK_COLORS;for(const lower of[C.velvet.lit,C.wood.lit,C.stand.lit,C.cord.base])expect(luminance(C.silver.shade)).toBeGreaterThan(luminance(lower))
+  expect(luminance(C.velvet.lit)).toBeGreaterThan(.40);expect(luminance(C.wood.lit)).toBeGreaterThan(.30)
+  expect(luminance(C.silver.base)).toBeGreaterThan(luminance(C.cord.lit))
+  expect((m.materials.silver.uniforms.uNielloGain!.value as number)).toBeLessThanOrEqual(.25)})
  it('builds watertight rabbeted case walls, silver dewdrop beads and silk whipping collars inside the velvet footprint',()=>{
   const m=createLongevityLockModel(),L=LOCK_LAYOUT,half=[(L.board.width-.06)/2-.024,(L.board.depth-.06)/2-.024]
   // Stepped rabbeted case walls form a closed 2-manifold solid.

@@ -255,6 +255,43 @@ describe('Loy Krathong leaf float', () => {
     expect(box.max.x).toBeGreaterThan(0.06)
     expect(s.progress).toEqual([])
   })
+  it('renders a velvet night river, double-tier leaf crown, calyx seat, beeswax candle and shadowless dock mooring lantern at step 0', () => {
+    const s = mount(0, { stage: 'night' })
+    const water = object('stylized-water-surface') as THREE.Mesh
+    const waterMat = water.material as THREE.MeshPhysicalMaterial
+    expect(waterMat.color.getHex()).toBe(0x1b465e)
+    expect(waterMat.opacity).toBeCloseTo(0.78, 2)
+
+    // Restrained first-frame pilot light on dock piling: active from frame 0, shadowless, while central candle remains unlit.
+    const dockLantern = object('krathong-dock-lantern')
+    expect(dockLantern.visible).toBe(true)
+    const dockLight = object('krathong-dock-lantern-light') as THREE.PointLight
+    expect(dockLight.castShadow).toBe(false)
+    expect(dockLight.intensity).toBeGreaterThan(0.5)
+    expect(object('krathong-flame').visible).toBe(false)
+
+    // Double-tier staggered Bai Tong lotus crown (14 outer + 14 inner).
+    const boat = object('krathong-boat')
+    let outerCount = 0
+    let innerCount = 0
+    boat.traverse(o => {
+      if (!(o instanceof THREE.Mesh)) return
+      if (o.name.startsWith('krathong-folded-leaf-')) outerCount++
+      if (o.name.startsWith('krathong-inner-leaf-')) innerCount++
+    })
+    expect(outerCount).toBe(14)
+    expect(innerCount).toBe(14)
+
+    // Sculpted calyx receptacle seat & beeswax candle with concave melt pool.
+    const seat = object('krathong-flower-seat') as THREE.Mesh
+    expect(seat.geometry.getAttribute('color')).toBeDefined()
+    const seatBox = new THREE.Box3().setFromBufferAttribute(seat.geometry.getAttribute('position') as THREE.BufferAttribute)
+    expect(seatBox.max.x).toBeLessThanOrEqual(0.13)
+    const candle = object('krathong-candle') as THREE.Mesh
+    expect(candle.geometry).not.toBeInstanceOf(THREE.CylinderGeometry)
+    expect(candle.geometry.getAttribute('color')).toBeDefined()
+    expect(s.progress).toEqual([])
+  })
 })
 
 // Cancellation happens before arrival; a completed placement already owns its result.

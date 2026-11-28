@@ -33,7 +33,7 @@ export function createPuertoRicanGuiro(ctx: SceneContext): SceneInstance {
   const finishButton = document.createElement('button'); finishButton.type = 'button'; finishButton.className = 'scene-guiro-finish scene-bow-tap scene-continuous-finish'
   setSafeText(finishButton, '结束仪式', safe); overlay.append(finishButton)
   const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'puerto-rican-guiro', label: '瓜棱轻奏' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, { sky: 0xeaf4ed, ground: 0xa39c74, key: 0xffedca, rim: 0xd6f3ff, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .8 })

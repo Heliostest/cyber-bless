@@ -59,7 +59,7 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'omikuji', label: COPY.title })
   style.setStyle(CEL_STYLE)

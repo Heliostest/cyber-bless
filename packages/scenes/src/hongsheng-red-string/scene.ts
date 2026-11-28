@@ -65,7 +65,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   overlay.append(layers)
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'hongsheng-red-string', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xffefdb, ground: 0xb5a49a, key: 0xffe4c8, rim: 0xe9ded4,

@@ -93,7 +93,7 @@ float wbrPchWave(float phase) {
             * ((pchWrap + pchBack) * wbrPchWrap + pchRim * wbrPchRim) * pchHead * 0.31830988618;
         #endif
         #if defined( RE_IndirectDiffuse )
-          float pchAmb = min(1.0, length(irradiance) * 0.35);
+          float pchAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
           reflectedLight.indirectDiffuse = max(
             reflectedLight.indirectDiffuse,
             diffuseColor.rgb * wbrPchTint * (0.16 * pchAmb)

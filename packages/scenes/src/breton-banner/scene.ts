@@ -82,7 +82,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '展开布旗' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'breton-banner', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf1eee0, ground: 0x829b8f, key: 0xffe5b5, rim: 0xc5dfdd, keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .45 })

@@ -32,7 +32,7 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '装好提柄' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'finnish-birch-basket', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf6f0df, ground: 0x9ca99a, key: 0xffe0ae, rim: 0xd7e5d4, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })

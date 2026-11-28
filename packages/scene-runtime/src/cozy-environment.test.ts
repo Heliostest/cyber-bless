@@ -254,7 +254,7 @@ describe("a scene's surrounding world", () => {
     world.prepare(renderer, "gouache");
     expect(sun.intensity).toBeLessThan(original.sun);
     expect(sky.intensity).toBeGreaterThan(original.sky);
-    expect(renderer.shadowMap.type).toBe(THREE.PCFSoftShadowMap);
+    expect(renderer.shadowMap.type).toBe(THREE.PCFShadowMap);
     expect(lamp.intensity).toBe(.7);
     world.prepare(renderer, "toon-soft");
     expect({ sun: sun.intensity, ambient: ambient.intensity, sky: sky.intensity }).toEqual(original);
@@ -476,7 +476,7 @@ describe("a scene's surrounding world", () => {
     sun.position.set(3, 2, -4);
     scene.add(ambient, sky, sun, fill);
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
     expect(sun.intensity).toBeCloseTo(1.12*Math.PI);
     expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);expect(fill.intensity).toBe(0);
@@ -500,7 +500,7 @@ describe("a scene's surrounding world", () => {
     key.position.set(2, 4, -3);
     scene.add(key, lamp);
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
     expect(key.position.toArray()).toEqual([2, 4, -3]);
     expect(key.intensity).toBeLessThan(1.5);
@@ -1144,7 +1144,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     lamp.position.set(0.45, 0.55, -0.25);
     nightScene.add(lamp);
     const nightWorld = createCozyEnvironment(nightScene, { id: 'diya-oil-lamp', loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     try {
       await nightWorld.ready;
       const pool = nightScene.getObjectByName('night-lamp-pool') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;

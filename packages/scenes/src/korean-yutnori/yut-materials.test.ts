@@ -36,7 +36,7 @@ describe('korean-yutnori carved wood sticks & calm reed mat materials', () => {
   it('produces calm, deterministic, clip-safe rice-straw weave textures for the mat', () => {
     const a = createYutMatTextures('mat', [3, 4])
     const b = createYutMatTextures('mat', [3, 4])
-    expect(Buffer.from(a.map.image.data)).toEqual(Buffer.from(b.map.image.data))
+    expect(Buffer.from(a.map.image.data!)).toEqual(Buffer.from(b.map.image.data!))
     const rgb = a.map.image.data as Uint8Array
     let minLuma = 255, maxLuma = 0, maxR = 0
     for (let i = 0; i < rgb.length; i += 4) {

@@ -26,7 +26,7 @@
     "@wbr/shared": "*",
     "animejs": "^4.5.0",
     "react-intl": "12.1.5",
-    "three": "^0.170.0",
+    "three": "^0.187.0",
     "@wbr/i18n": "*"
   },
   "peerDependencies": {

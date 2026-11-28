@@ -162,6 +162,7 @@ export function roundedSlab(width: number, depth: number, height: number, round:
 export function capsuleBetween(a: THREE.Vector3, b: THREE.Vector3, r: number, radial = 10, cap = 3) {
   const length = a.distanceTo(b)
   const g = new THREE.CapsuleGeometry(r, Math.max(length, 1e-4), cap, radial)
+  g.rotateY(Math.PI / 2)
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()))
   g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
   return g

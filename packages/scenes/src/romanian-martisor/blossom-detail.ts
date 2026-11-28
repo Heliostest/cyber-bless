@@ -67,7 +67,7 @@ function attachMartisorBotanicalFinish(
     ? `
       #include <lights_fragment_end>
       #if defined( RE_IndirectDiffuse )
-        float mbAmb = min(1.0, length(irradiance) * 0.35);
+        float mbAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
         reflectedLight.indirectDiffuse = max(
           reflectedLight.indirectDiffuse,
           diffuseColor.rgb * vec3(1.04, 0.98, 0.90) * (0.09 * mbAmb)
@@ -89,7 +89,7 @@ function attachMartisorBotanicalFinish(
           * ((mbWrap + mbBack) * wbrMbWrap + mbRim * wbrMbRim) * mbHead * 0.31830988618;
       #endif
       #if defined( RE_IndirectDiffuse )
-        float mbAmb = min(1.0, length(irradiance) * 0.35);
+        float mbAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
         reflectedLight.indirectDiffuse = max(
           reflectedLight.indirectDiffuse,
           diffuseColor.rgb * wbrMbTint * (0.15 * mbAmb)

@@ -44,7 +44,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 45)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'floating-lantern-loy-krathong', label: TITLE })
   style.setStyle(CEL_STYLE)

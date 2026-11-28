@@ -26,7 +26,7 @@ const vertex = /* glsl */ `
     vec3 objectNormal = normal;
     vec3 transformedNormal = objectNormal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
     transformedNormal = normalize(normalMatrix * im * transformedNormal);
-    bladeNormal = normalize(inverseTransformDirection(transformedNormal, viewMatrix));
+    bladeNormal = normalize(transformDirectionByInverseViewMatrix(transformedNormal, viewMatrix));
     bladeColor = instanceColor;
     bladeHeight = uv.y;
     #include <project_vertex>

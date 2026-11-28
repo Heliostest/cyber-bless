@@ -142,7 +142,7 @@ describe('hand engraved gourd with surface cutting and polishing', () => {
   })
   it('draws continuous fine hills with graded edge coverage instead of binary alternating pixels', () => {
     const s = mount(2), texture = ((s.scene.getObjectByName('gourd-shell') as THREE.Mesh).material as THREE.MeshStandardMaterial).map as THREE.DataTexture
-    const { width, height, data } = texture.image
+    const { width, height } = texture.image, data = texture.image.data!
     let softPixels = 0
     for (let y = Math.floor(height * .32); y <= Math.ceil(height * .42); y++) for (let x = Math.floor(width * .30); x < width * .70; x++) {
       const red = data[(y * width + x) * 4]!
@@ -171,8 +171,8 @@ describe('hand engraved gourd with surface cutting and polishing', () => {
       s.run(); expect(s.progress).toEqual(at ? [1, 2] : [1]); expect(tool.visible).toBe(false)
       expect(shell.geometry).toBe(geometry)
     }
-    const pixels = (shell.material.map as THREE.DataTexture).image.data
-    expect(Array.from(pixels)).not.toEqual(Array.from((start.map as THREE.DataTexture).image.data))
+    const pixels = (shell.material.map as THREE.DataTexture).image.data!
+    expect(Array.from(pixels)).not.toEqual(Array.from((start.map as THREE.DataTexture).image.data!))
   })
   it('keeps stage map identities immutable through the real toon cache and frees every generated texture and material once', () => {
     const s = mount(), shell = s.scene.getObjectByName('gourd-shell') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
@@ -202,7 +202,7 @@ describe('hand engraved gourd with surface cutting and polishing', () => {
     expect(restored.overlay.querySelector('form')).toBeNull()
     expect(cues(restored).map(x => x.cue.kind)).toEqual(checkpoint < 2 ? ['drag'] : checkpoint === 2 ? ['tap'] : [])
     for (let at = 0; at < checkpoint; at++) { step(normal, at); step(reduced, at) }
-    const pixels = (s: typeof restored) => Array.from((((s.scene.getObjectByName('gourd-shell') as THREE.Mesh).material as THREE.MeshStandardMaterial).map as THREE.DataTexture).image.data)
+    const pixels = (s: typeof restored) => Array.from((((s.scene.getObjectByName('gourd-shell') as THREE.Mesh).material as THREE.MeshStandardMaterial).map as THREE.DataTexture).image.data!)
     expect(pixels(normal)).toEqual(pixels(restored)); expect(pixels(reduced)).toEqual(pixels(restored))
   })
   it.each([284, 350, 1280])('fits the complete subject and exposes each cue on its first opaque hit at width %i', width => {

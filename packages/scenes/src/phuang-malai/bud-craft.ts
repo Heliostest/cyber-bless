@@ -172,7 +172,7 @@ function attachMalaiBudShader(material: THREE.MeshStandardMaterial, variant: Mal
     // never fall into cold dirty grey shadows on back sides.
     const physicalLights = THREE.ShaderChunk.lights_physical_pars_fragment
       .replace(
-        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
         /* glsl */ `
         float mBudT = clamp((malaiLocalPos.y - (${BUD_MIN_Y.toFixed(4)})) / ${BUD_SPAN_Y.toFixed(4)}, 0.0, 1.0);
         float mRawNL = dot(geometryNormal, directLight.direction);
@@ -182,16 +182,24 @@ function attachMalaiBudShader(material: THREE.MeshStandardMaterial, variant: Mal
         vec3 mThrough = normalize(directLight.direction + geometryNormal * 0.24);
         float mForward = pow(max(0.0, dot(geometryViewDir, -mThrough)), 2.5);
         float mPetalTrans = mBack * (0.58 + 0.42 * mForward) * (0.14 + 0.14 * smoothstep(0.32, 1.0, mBudT));
-        reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor)
-          + (mWrapExtra * 0.58 + mPetalTrans) * directLight.color * BRDF_Lambert(material.diffuseColor * malaiScatterTint);
+        reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F )
+          + (mWrapExtra * 0.58 + mPetalTrans) * directLight.color * BRDF_Lambert(material.diffuseContribution * malaiScatterTint) * ( 1.0 - F );
         `,
       )
       .replace(
-        'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );',
         /* glsl */ `
         float mIrrLuma = dot(irradiance, vec3(0.299, 0.587, 0.114));
         vec3 mWarmIrr = mix(irradiance, vec3(mIrrLuma) * malaiBounceTint, 0.52) * 1.16;
-        reflectedLight.indirectDiffuse += mWarmIrr * BRDF_Lambert(material.diffuseColor);
+        vec3 diffuse = mWarmIrr * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );
+        `,
+      )
+      .replace(
+        'vec3 indirectDiffuse = diffuse * cosineWeightedIrradiance;',
+        /* glsl */ `
+        float mIblLuma = dot(cosineWeightedIrradiance, vec3(0.299, 0.587, 0.114));
+        vec3 mWarmIbl = mix(cosineWeightedIrradiance, vec3(mIblLuma) * malaiBounceTint, 0.52) * 1.16;
+        vec3 indirectDiffuse = diffuse * mWarmIbl;
         `,
       )
 

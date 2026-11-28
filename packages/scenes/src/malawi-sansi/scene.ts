@@ -28,7 +28,7 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
   })
   overlay.append(keyboard)
   const {scene,renderer}=createWarmStage(canvas),camera=new THREE.PerspectiveCamera(40,1,.1,40)
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
   const style=createDebugRenderStyle(renderer,scene,camera,{id:ctx.sceneId??'malawi-sansi',label:'铁舌轻鸣'});style.setStyle(CEL_STYLE)
   const cueLayer=canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights=addStageLights(scene,ctx.stage,{sky:0xeaf4ed,ground:0xa39c74,key:0xffedca,rim:0xd6f3ff,keyPosition:[-3,5,4],keyIntensity:2,rimIntensity:.8})

@@ -40,9 +40,9 @@
     "animejs": "^4.5.0",
     "earcut": "^3.2.4",
     "opentype.js": "^2.0.0",
-    "postprocessing": "^6.39.5",
+    "postprocessing": "^6.39.6",
     "simplex-noise": "^4.0.3",
-    "three": "^0.170.0",
+    "three": "^0.187.0",
     "three-subdivide": "^1.1.5"
   },
   "scripts": {

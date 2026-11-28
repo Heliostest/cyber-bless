@@ -40,7 +40,7 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   setSafeText(context, COPY.context, safe); overlay.append(context)
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'minangkabau-spinning-top', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xffedda, ground: 0xb4a193, key: 0xffe6c7, rim: 0xe5ddd3, keyPosition: [-3, 5, 3], keyIntensity: 1.15, rimIntensity: .4 })

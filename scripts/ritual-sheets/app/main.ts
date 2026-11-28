@@ -20,8 +20,8 @@ const win = window as unknown as {
 win.__threeRevision = THREE.REVISION;
 
 async function mountOfficialStage(): Promise<void> {
-  if (THREE.REVISION !== '170') {
-    throw new Error(`Expected THREE.REVISION 170, got ${THREE.REVISION}`);
+  if (THREE.REVISION !== '187') {
+    throw new Error(`Expected THREE.REVISION 187, got ${THREE.REVISION}`);
   }
 
   const params = new URLSearchParams(location.search);

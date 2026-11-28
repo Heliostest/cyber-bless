@@ -169,7 +169,7 @@ export function createBokjori(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.stepsAria, action: COPY.scoopAction }, assertSafeCopy)
   const { hitLayer, actionBtn, hintEl } = ui
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'bokjori', label: COPY.title })
   styleRenderer.setStyle(CEL_STYLE)

@@ -319,8 +319,9 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
       } finally {
         camera.layers.mask = previous.mask; scene.background = previous.background; scene.overrideMaterial = previous.override
         renderer.autoClear = previous.autoClear; renderer.shadowMap.enabled = previous.shadows
-        renderer.setRenderTarget(previous.target, previous.face, previous.level)
+        if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null)
         renderer.setViewport(previous.viewport); renderer.setScissor(previous.scissor); renderer.setScissorTest(previous.scissorTest)
+        renderer.setRenderTarget(previous.target, previous.face, previous.level)
       }
     },
     dispose() {

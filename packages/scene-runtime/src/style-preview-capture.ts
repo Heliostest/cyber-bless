@@ -23,8 +23,9 @@ export function createStylePreviewCapture(
         autoUpdate: renderer.shadowMap.autoUpdate, needsUpdate: renderer.shadowMap.needsUpdate },
     };
     const restore = () => {
-      renderer.setRenderTarget(previous.target, previous.face, previous.level);
+      if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null);
       renderer.setViewport(previous.viewport); renderer.setScissor(previous.scissor); renderer.setScissorTest(previous.scissorTest);
+      renderer.setRenderTarget(previous.target, previous.face, previous.level);
       renderer.autoClear = previous.autoClear; renderer.toneMapping = previous.toneMapping;
       renderer.toneMappingExposure = previous.exposure; renderer.outputColorSpace = previous.colorSpace;
       renderer.setClearColor(previous.clearColor, previous.clearAlpha);

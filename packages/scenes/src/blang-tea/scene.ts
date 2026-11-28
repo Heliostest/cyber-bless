@@ -42,7 +42,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '添入茶叶' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
 
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
@@ -153,7 +153,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     seed: 3023, name: 'tea-stream-mesh',
   })
   pourStream.mesh.geometry.userData.curvedStream = true
-  pourStream.root.matrixAutoUpdate = false; pourStream.root.matrix.identity()
+  pourStream.root.matrixAutoUpdate = false; pourStream.root.matrix.identity(); pourStream.root.matrixWorldNeedsUpdate = true
   stream.add(pourStream.root)
   const streamStart=new THREE.Vector3(),streamEnd=new THREE.Vector3(.99,1.081,.20),liveStreamEnd=new THREE.Vector3(.99,1.081,.20),direction=new THREE.Vector3(),up=new THREE.Vector3(0,1,0)
   let pourRippleTimer = .12, pourRippleIndex = 0
@@ -170,7 +170,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     liquid.visible=filled
     cupRipple.root.position.y=liquid.position.y+.005
     if(resetFluid)cupLiquid.reset()
-    stream.visible=false;stream.position.set(0,0,0);stream.quaternion.identity();stream.scale.set(1,1,1);stream.updateMatrix();pourStream.root.matrix.identity();pourStream.reset()
+    stream.visible=false;stream.position.set(0,0,0);stream.quaternion.identity();stream.scale.set(1,1,1);stream.updateMatrix();pourStream.root.matrix.identity();pourStream.root.matrixWorldNeedsUpdate=true;pourStream.reset()
     pourSoundPlayed=false;pourRippleTimer=.12;cupRipple.setContinuous(false)
     potSteam.setIntensity(checkpoint>=1?1:0);cupSteam.setIntensity(checkpoint>=2?1:0)
     syncPotShadow();matrices()
@@ -276,7 +276,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
           streamStart.set(1.24,.37,0).applyMatrix4(pot.matrixWorld);direction.copy(streamStart).sub(streamEnd)
           const streamLen=Math.max(direction.length(),1e-4)
           stream.position.copy(streamStart).add(streamEnd).multiplyScalar(.5);stream.scale.set(1,streamLen,1);stream.quaternion.setFromUnitVectors(up,direction.normalize());stream.updateMatrix()
-          pourStream.root.matrix.copy(stream.matrix).invert()
+          pourStream.root.matrix.copy(stream.matrix).invert(); pourStream.root.matrixWorldNeedsUpdate = true
           if(pouring){
             const streamFlow=Math.min(1,Math.sin(Math.PI*pourU)*2.4+.15)
             liveStreamEnd.set(.99,.89+liquid.position.y+.003,.20)

@@ -186,7 +186,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   const { hitLayer, actionBtn, hintEl } = ui
   const { renderer, scene } = createWarmStage(canvas)
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
   const lookAt = new THREE.Vector3(0.12, 1.15, 0.05)
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'clootie-well-rag', label: COPY.title })

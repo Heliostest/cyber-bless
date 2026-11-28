@@ -77,7 +77,7 @@ float wbrHerbWave(float phase) {
             * ((herbWrap + herbBack) * wbrHerbWrap + herbRim * wbrHerbRim) * 0.31830988618;
         #endif
         #if defined( RE_IndirectDiffuse )
-          float herbAmb = min(1.0, length(irradiance) * 0.35);
+          float herbAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
           reflectedLight.indirectDiffuse = max(
             reflectedLight.indirectDiffuse,
             diffuseColor.rgb * vec3(1.04, 1.08, 0.78) * (0.14 * herbAmb)

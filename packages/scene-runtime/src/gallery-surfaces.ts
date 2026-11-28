@@ -6,6 +6,7 @@ import { copyCraftSurface } from './craft-surfaces';
 export type GallerySurfaceStyle = 'gallery-toon' | 'pencil-hatch' | 'height-palette' | 'normal-palette' | 'band-rim';
 
 type Lit = THREE.MeshStandardMaterial | THREE.MeshPhongMaterial | THREE.MeshLambertMaterial | THREE.MeshToonMaterial;
+type MaterialWithDefines = THREE.Material & { defines?: Record<string, unknown> };
 type Entry = {
   original: THREE.Material | THREE.Material[];
   sources: Lit[];
@@ -78,7 +79,7 @@ const POSITION = `
 `;
 
 // Two display-space bands from the Lā Jī lighting curve. Authored pigment stays.
-// The fixed green key and purple ambient replace smooth scene shading. r170 lit
+// The fixed green key and purple ambient replace smooth scene shading. Lit
 // materials fold shadows into the light loop, so this pass does not call getShadowMask.
 const BAND_RIM = `
   vec3 galleryLightDirection = normalize(vec3(-0.1, -0.5, -1.0));
@@ -93,7 +94,7 @@ const BAND_RIM = `
 `;
 
 function treatment(style: GallerySurfaceStyle): string {
-  const normal = `vec3 galleryNormal = inverseTransformDirection(normal, viewMatrix);\n`;
+  const normal = `vec3 galleryNormal = transformDirectionByInverseViewMatrix(normal, viewMatrix);\n`;
   if (style === 'band-rim') return normal + BAND_RIM;
   const common = `
     ${normal}
@@ -232,7 +233,8 @@ export function createGallerySurfaces(style: GallerySurfaceStyle) {
           entry.sources.forEach((source, index) => {
             const target = entry!.clones[index];
             target.copy(source);
-            target.defines = source.defines ? { ...source.defines } : undefined;
+            const sourceDefines = (source as MaterialWithDefines).defines;
+            (target as MaterialWithDefines).defines = sourceDefines ? { ...sourceDefines } : undefined;
             target.name = `${source.name || 'surface'} / ${style}`;
             if (entry!.versions[index] !== source.version) { target.needsUpdate = true; entry!.versions[index] = source.version; }
           });

@@ -563,7 +563,7 @@ function attachWreathBotanicalShader(
 
     const physicalLights = THREE.ShaderChunk.lights_physical_pars_fragment
       .replace(
-        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
         /* glsl */ `
         float swRawNL = dot(geometryNormal, directLight.direction);
         float swWrap = clamp((swRawNL + swWrapAmt) / (1.0 + swWrapAmt), 0.0, 1.0);
@@ -572,16 +572,24 @@ function attachWreathBotanicalShader(
         vec3 swThrough = normalize(directLight.direction + geometryNormal * 0.22);
         float swForward = pow(max(0.0, dot(geometryViewDir, -swThrough)), 2.5);
         float swTrans = swBack * (0.58 + 0.42 * swForward) * swBackStr;
-        reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor)
-          + (swWrapExtra * swWrapStr + swTrans) * directLight.color * BRDF_Lambert(material.diffuseColor * swScatterTint);
+        reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F )
+          + (swWrapExtra * swWrapStr + swTrans) * directLight.color * BRDF_Lambert(material.diffuseContribution * swScatterTint) * ( 1.0 - F );
         `,
       )
       .replace(
-        'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );',
         /* glsl */ `
         float swIrrL = dot(irradiance, vec3(0.299, 0.587, 0.114));
         vec3 swWarmIrr = mix(irradiance, vec3(swIrrL) * swBounceTint, 0.44) * 1.10;
-        reflectedLight.indirectDiffuse += swWarmIrr * BRDF_Lambert(material.diffuseColor);
+        vec3 diffuse = swWarmIrr * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );
+        `,
+      )
+      .replace(
+        'vec3 indirectDiffuse = diffuse * cosineWeightedIrradiance;',
+        /* glsl */ `
+        float swIblL = dot(cosineWeightedIrradiance, vec3(0.299, 0.587, 0.114));
+        vec3 swWarmIbl = mix(cosineWeightedIrradiance, vec3(swIblL) * swBounceTint, 0.44) * 1.10;
+        vec3 indirectDiffuse = diffuse * swWarmIbl;
         `,
       )
 

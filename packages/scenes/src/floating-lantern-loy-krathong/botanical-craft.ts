@@ -437,7 +437,7 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
     // plus soft Komorebi wrap so shaded inner folds stay lush fresh green instead of muddy grey.
     const physicalLights = THREE.ShaderChunk.lights_physical_pars_fragment
       .replace(
-        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
         /* glsl */ `
         float kFoldCenter = kLeafMode < 0.5 ? exp(-pow((kLeafUv.x - 0.5) / 0.24, 2.0)) : 0.25;
         float kTipThin = kLeafMode < 0.5 ? smoothstep(0.35, 1.0, kLeafUv.y) : 0.15;
@@ -450,16 +450,24 @@ function attachBananaLeafShader(material: THREE.MeshStandardMaterial, variant: B
         float kForward = pow(max(0.0, dot(geometryViewDir, -kThrough)), 2.8);
         float kSubsurf = (kWrapExtra * 0.36 + kBack * (0.55 + 0.45 * kForward) * 0.32) * kTransZone;
         vec3 kWarmGreen = vec3(1.16, 1.24, 0.56);
-        reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor)
-          + kSubsurf * directLight.color * BRDF_Lambert(material.diffuseColor * kWarmGreen);
+        reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F )
+          + kSubsurf * directLight.color * BRDF_Lambert(material.diffuseContribution * kWarmGreen) * ( 1.0 - F );
         `,
       )
       .replace(
-        'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );',
         /* glsl */ `
         float kIrrL = dot(irradiance, vec3(0.299, 0.587, 0.114));
         vec3 kWarmBounce = mix(irradiance, vec3(kIrrL) * vec3(0.98, 1.06, 0.80), 0.34) * 1.06;
-        reflectedLight.indirectDiffuse += kWarmBounce * BRDF_Lambert(material.diffuseColor);
+        vec3 diffuse = kWarmBounce * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );
+        `,
+      )
+      .replace(
+        'vec3 indirectDiffuse = diffuse * cosineWeightedIrradiance;',
+        /* glsl */ `
+        float kIblL = dot(cosineWeightedIrradiance, vec3(0.299, 0.587, 0.114));
+        vec3 kWarmIbl = mix(cosineWeightedIrradiance, vec3(kIblL) * vec3(0.98, 1.06, 0.80), 0.34) * 1.06;
+        vec3 indirectDiffuse = diffuse * kWarmIbl;
         `,
       )
 
@@ -671,7 +679,7 @@ function attachKrathongFlowerShader(material: THREE.MeshStandardMaterial, varian
 
     const physicalLights = THREE.ShaderChunk.lights_physical_pars_fragment
       .replace(
-        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
         /* glsl */ `
         float kpRawNL = dot(geometryNormal, directLight.direction);
         float kpWrap = clamp((kpRawNL + 0.56) / 1.56, 0.0, 1.0);
@@ -680,16 +688,24 @@ function attachKrathongFlowerShader(material: THREE.MeshStandardMaterial, varian
         vec3 kpThrough = normalize(directLight.direction + geometryNormal * 0.22);
         float kpForward = pow(max(0.0, dot(geometryViewDir, -kpThrough)), 2.5);
         float kpTrans = kpBack * (0.60 + 0.40 * kpForward) * (kPetalIsHeart > 0.5 ? 0.14 : 0.26);
-        reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor)
-          + (kpWrapExtra * 0.52 + kpTrans) * directLight.color * BRDF_Lambert(material.diffuseColor * kPetalScatter);
+        reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F )
+          + (kpWrapExtra * 0.52 + kpTrans) * directLight.color * BRDF_Lambert(material.diffuseContribution * kPetalScatter) * ( 1.0 - F );
         `,
       )
       .replace(
-        'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );',
         /* glsl */ `
         float kpIrrL = dot(irradiance, vec3(0.299, 0.587, 0.114));
         vec3 kpWarmIrr = mix(irradiance, vec3(kpIrrL) * vec3(1.06, 0.99, 0.85), 0.46) * 1.12;
-        reflectedLight.indirectDiffuse += kpWarmIrr * BRDF_Lambert(material.diffuseColor);
+        vec3 diffuse = kpWarmIrr * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );
+        `,
+      )
+      .replace(
+        'vec3 indirectDiffuse = diffuse * cosineWeightedIrradiance;',
+        /* glsl */ `
+        float kpIblL = dot(cosineWeightedIrradiance, vec3(0.299, 0.587, 0.114));
+        vec3 kpWarmIbl = mix(cosineWeightedIrradiance, vec3(kpIblL) * vec3(1.06, 0.99, 0.85), 0.46) * 1.12;
+        vec3 indirectDiffuse = diffuse * kpWarmIbl;
         `,
       )
 

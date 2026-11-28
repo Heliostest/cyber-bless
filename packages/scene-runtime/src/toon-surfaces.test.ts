@@ -30,8 +30,10 @@ describe("official toon material adaptation", () => {
     const scene = new THREE.Scene(), mesh = new THREE.Mesh(new THREE.SphereGeometry(), source); scene.add(mesh); const surfaces = createToonSurfaces('toon-soft');
     let frame = surfaces.apply(scene); expect(mesh.material).not.toBe(source); expect((mesh.material as THREE.Material).customProgramCacheKey()).toContain('icon-glass-rim'); expect(frame.outlined).not.toContain(mesh); frame.restore();
     source.transmission=.85; source.clearcoat=.6; source.attenuationDistance=1.7;
+    source.iridescence=.35; source.iridescenceThicknessMinimum=140; source.iridescenceThicknessMaximum=480;
     frame=surfaces.apply(scene); const styled=mesh.material as THREE.MeshPhysicalMaterial;
     expect(styled.transmission).toBe(.85); expect(styled.clearcoat).toBe(.6); expect(styled.attenuationDistance).toBe(1.7); expect(styled.transparent).toBe(true); expect(styled.depthWrite).toBe(false);
+    expect(styled.iridescence).toBe(.35); expect(styled.iridescenceThicknessMinimum).toBe(140); expect(styled.iridescenceThicknessMaximum).toBe(480);
     frame.restore(); surfaces.dispose(); expect(source.transmission).toBe(.85);
   });
   it('detects in-place material-array changes and releases partially built replacements on failure', () => {

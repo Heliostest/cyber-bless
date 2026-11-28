@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { RenderStyleId } from "@wbr/content";
 import { isSceneVisibleInApp } from "@wbr/core/daily-scenes";
-import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import nature from "./nature-kit.data.json";
 import { gardenLayout } from "./garden-layout";
 import { createStylizedMeadow } from "./stylized-meadow";
@@ -155,7 +155,7 @@ function createSkyBackdrop(clear = false, night = false, delivery = false, komor
 
       for (let x = 0; x < SKY_WIDTH; x++) {
         const u = (x + 0.5) / SKY_WIDTH;
-        // Three.js r170 samples equirectangular cubemaps via R_y(-backgroundRotation.y) * worldDir.
+        // Three.js samples equirectangular backgrounds/cubemaps via R_y(backgroundRotation.y)^T * worldDir.
         const phiTex = (u - 0.5) * Math.PI * 2;
         const phiWorld = phiTex - BACKGROUND_ROTATION_Y;
         const wx = cosTheta * Math.cos(phiWorld);
@@ -634,7 +634,7 @@ function snapFocusToShadowTexels(
 /** Small, source-derived Kenney props and local sky lighting; each mount owns its GPU resources. */
 export function createCozyEnvironment(
   scene: THREE.Scene,
-  { id, loadSky = (url: string) => new RGBELoader().loadAsync(url), invalidate = () => {}, loadTree, onTrees, camera }: {
+  { id, loadSky = (url: string) => new HDRLoader().loadAsync(url), invalidate = () => {}, loadTree, onTrees, camera }: {
     id: string;
     loadSky?: (url: string) => Promise<THREE.DataTexture>;
     invalidate?: () => void;
@@ -1277,7 +1277,7 @@ export function createCozyEnvironment(
       let lampWeightedG = 0;
       let lampWeightedB = 0;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = !softTrees && (night || paintedDay || delivery) ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       scene.traverse(object => {
         if (object instanceof THREE.Mesh) {
           const surfaces = Array.isArray(object.material) ? object.material : [object.material];

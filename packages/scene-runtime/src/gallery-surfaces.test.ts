@@ -89,15 +89,15 @@ describe('optional gallery surface adapters', () => {
   });
 
   it('retains shader defines required by an authored compile hook', () => {
-    const source = new THREE.MeshStandardMaterial();
+    const source = new THREE.MeshStandardMaterial() as THREE.MeshStandardMaterial & { defines?: Record<string, unknown> };
     source.defines = { ...source.defines, AUTHORED_PATTERN: 1 };
     const scene = new THREE.Scene(), mesh = new THREE.Mesh(new THREE.BoxGeometry(), source); scene.add(mesh);
     const adapter = createGallerySurfaces('gallery-toon'); let frame = adapter.apply(scene);
-    const styled = mesh.material as THREE.MeshStandardMaterial;
-    expect(styled.defines.AUTHORED_PATTERN).toBe(1);
+    const styled = mesh.material as THREE.MeshStandardMaterial & { defines?: Record<string, unknown> };
+    expect(styled.defines?.AUTHORED_PATTERN).toBe(1);
     frame.restore(); source.defines.AUTHORED_PATTERN = 2; source.needsUpdate = true;
     frame = adapter.apply(scene);
-    expect(mesh.material).toBe(styled); expect(styled.defines.AUTHORED_PATTERN).toBe(2);
+    expect(mesh.material).toBe(styled); expect(styled.defines?.AUTHORED_PATTERN).toBe(2);
     frame.restore(); adapter.dispose(); source.dispose(); mesh.geometry.dispose();
   });
 

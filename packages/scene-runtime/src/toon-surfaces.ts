@@ -222,7 +222,8 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
                   for (const key of ['transmissionMap','thicknessMap','clearcoatMap','clearcoatRoughnessMap','clearcoatNormalMap','sheenColorMap','sheenRoughnessMap','iridescenceMap','iridescenceThicknessMap','specularIntensityMap','specularColorMap','anisotropyMap'] as const) toon[key] = source[key] ?? null;
                   for (const key of ['sheen','sheenRoughness','iridescence','iridescenceIOR','anisotropy','anisotropyRotation','specularIntensity','reflectivity','dispersion'] as const) { const value = source[key]; if (value !== undefined) toon[key] = value; }
                   toon.clearcoatNormalScale.copy(source.clearcoatNormalScale); toon.sheenColor.copy(source.sheenColor); toon.specularColor.copy(source.specularColor);
-                  toon.iridescenceThicknessRange = [...source.iridescenceThicknessRange];
+                  toon.iridescenceThicknessMinimum = source.iridescenceThicknessMinimum;
+                  toon.iridescenceThicknessMaximum = source.iridescenceThicknessMaximum;
                 }
               }
             }

@@ -76,7 +76,7 @@ describe("real scene shader thumbnail capture", () => {
     temporary.render.mockImplementation(() => {
       ui.renderer.autoClear = false; ui.renderer.toneMapping = THREE.NoToneMapping;
       ui.renderer.toneMappingExposure = 9; ui.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-      ui.renderer.shadowMap.enabled = false; ui.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      ui.renderer.shadowMap.enabled = false; ui.renderer.shadowMap.type = THREE.BasicShadowMap;
       ui.renderer.shadowMap.autoUpdate = false; ui.renderer.shadowMap.needsUpdate = true;
       ui.state.viewport.set(0, 0, 1, 1); ui.state.scissor.set(0, 0, 1, 1);
       if (failure === "render failure") throw new Error("GPU unavailable");

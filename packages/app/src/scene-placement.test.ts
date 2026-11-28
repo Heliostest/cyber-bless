@@ -381,7 +381,7 @@ describe("scene placement", () => {
   });
 
   it("shows the light scenes on the night stage, every other scene by day", () => {
-    expect([...NIGHT_STAGE_SCENE_IDS]).toEqual(["lantern", "yeondeunghoe", "diya-oil-lamp", "votive-candle-catholic", "chinese-shadow-puppet", "brat-bride-cloth"]);
+    expect([...NIGHT_STAGE_SCENE_IDS]).toEqual(["lantern", "yeondeunghoe", "diya-oil-lamp", "votive-candle-catholic", "chinese-shadow-puppet", "brat-bride-cloth", "floating-lantern-loy-krathong"]);
     for (const id of NIGHT_STAGE_SCENE_IDS) expect(sceneStage(id)).toBe("night");
     for (const id of [
       ...BLESSING_SCENE_IDS.filter(id => sceneStage(id) !== 'night'),

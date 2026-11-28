@@ -3,6 +3,10 @@ import { createNoise2D, type NoiseFunction2D } from 'simplex-noise';
 import type { CourtyardSkinId } from './courtyard-skins';
 import type { EnvironmentTone } from './debug-environment-tone';
 import { createKomorebiSurface } from './komorebi-surface';
+import {
+  applyMotivatedGoboToStandardMaterial,
+  type MotivatedGoboUniforms,
+} from './motivated-gobo';
 
 export const COURTYARD_PATH_START_Z = 4;
 export const COURTYARD_PATH_LENGTH = 36;
@@ -729,7 +733,7 @@ function pushVertex(
   return index;
 }
 
-const SUN_DIR = new THREE.Vector3(-6, 12, 6).normalize();
+const SUN_DIR = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
 
 function pushShoulderCobble(
   b: GeometryBuilder,
@@ -1167,10 +1171,12 @@ export function createCourtyardStonePath({
   floor,
   night,
   skin = 'none',
+  gobo,
 }: {
   floor: number;
   night: boolean;
   skin?: CourtyardSkinId;
+  gobo?: MotivatedGoboUniforms;
 }) {
   const palette = ROAD_PALETTES[skin];
   const { roadGeometry, mossClusters } = buildCourtyardRoadGeometry(floor, skin);
@@ -1178,7 +1184,7 @@ export function createCourtyardStonePath({
 
   // Komorebi daylight surface: matte stone (shininess <= 8), clamped lighting before pigment.
   const komorebiMap = makeAtlasTexture(atlasBytes, 256, THREE.NoColorSpace);
-  const komorebiMaterial = createKomorebiSurface();
+  const komorebiMaterial = createKomorebiSurface(undefined, gobo);
   komorebiMaterial.color.setRGB(1, 1, 1);
   komorebiMaterial.map = komorebiMap;
   komorebiMaterial.vertexColors = true;
@@ -1199,6 +1205,7 @@ export function createCourtyardStonePath({
   });
   standardMaterial.name = night ? 'Courtyard stylized stone path (night)' : 'Courtyard stylized stone path';
   standardMaterial.userData.komorebiPigment = true;
+  if (gobo && night) applyMotivatedGoboToStandardMaterial(standardMaterial, gobo);
 
   const mesh = new THREE.Mesh(roadGeometry, night ? standardMaterial : komorebiMaterial);
   mesh.name = 'courtyard-stone-path';
@@ -1216,7 +1223,7 @@ export function createCourtyardStonePath({
   if (!night) {
     mossGeometry = buildEdgeMossGeometry(mossClusters, floor, palette);
     if (mossGeometry) {
-      mossKomorebiMaterial = createKomorebiSurface();
+      mossKomorebiMaterial = createKomorebiSurface(undefined, gobo);
       mossKomorebiMaterial.color.setRGB(1, 1, 1);
       mossKomorebiMaterial.vertexColors = true;
       mossKomorebiMaterial.shininess = 6;

@@ -144,7 +144,7 @@ export const environmentProfiles: Readonly<Record<string, EnvironmentProfile>> =
   omikuji: { kind: 'courtyard', floor: -0.04 },
   'polish-blessing-basket': { kind: 'veranda', floor: -0.04 },
   'navruz-sumalak': { kind: 'courtyard', floor: -0.04 },
-  'floating-lantern-loy-krathong': { kind: 'river', floor: -0.04 },
+  'floating-lantern-loy-krathong': { kind: 'river', floor: -0.04, night: true, warmLight: true },
   'omamori-cycle': { kind: 'veranda', floor: -0.04 },
   'shrine-suzu-bell': { kind: 'courtyard', floor: -0.04 },
   'st-brigids-cross': { kind: 'veranda', floor: -0.04 },

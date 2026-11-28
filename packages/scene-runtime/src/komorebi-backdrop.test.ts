@@ -34,6 +34,12 @@ describe('Komorebi daylight backdrop calibration', () => {
     const atmosphereRoles = new Set<BackdropRole>(['stone', 'foliage', 'hill', 'distantHill', 'farRidge']);
     expect(KOMOREBI_BACKDROP_PIGMENTS.sand).toBe(0xc8b48c);
     expect(KOMOREBI_BACKDROP_PIGMENTS.farRidge).toBe(0x9eb8bc);
+    // Outer foliage, stone, and near hill pigments stay deeper than sand to frame sunlit focal props.
+    const lumaHex = (hex: number) =>
+      (0.2126 * ((hex >> 16) & 0xff) + 0.7152 * ((hex >> 8) & 0xff) + 0.0722 * (hex & 0xff)) / 255;
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.foliage)).toBeLessThan(0.42);
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.stone)).toBeLessThan(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.sand));
+    expect(lumaHex(KOMOREBI_BACKDROP_PIGMENTS.hill)).toBeLessThan(0.50);
     const detailMap = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     const tagged = roles.map(role => {
       const ridgeRole = role === 'hill' || role === 'distantHill' || role === 'farRidge';

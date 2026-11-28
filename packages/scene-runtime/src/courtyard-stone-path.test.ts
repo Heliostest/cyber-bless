@@ -10,6 +10,7 @@ import {
   isInsideCourtyardStonePath,
 } from './courtyard-stone-path';
 import { gardenLayout } from './garden-layout';
+import { createMotivatedGobo } from './motivated-gobo';
 import { canMeadowGrow } from './stylized-meadow';
 
 const createCozyEnvironment: typeof createEnvironment = (scene, options) =>
@@ -275,5 +276,41 @@ describe('stylized courtyard stone-slab road', () => {
     const probeOffset = (rightDeltas[maxRightIdx]! + rightDeltas[minRightIdx]!) * 0.5;
     expect(isInsideCourtyardStonePath(courtyardPathCenterX(tProtrude) + courtyardPathHalfWidth(tProtrude) + probeOffset, zProtrude, 0.05)).toBe(true);
     expect(isInsideCourtyardStonePath(courtyardPathCenterX(tBay) + courtyardPathHalfWidth(tBay) + rightDeltas[maxRightIdx]! + 0.14, zBay, 0.05)).toBe(false);
+  });
+
+  it('binds motivated gobo uniforms cleanly onto daylight Komorebi and night courtyard stone paths', () => {
+    const dayGobo = createMotivatedGobo({ id: 'chinese-longevity-lock', kind: 'courtyard', skin: 'chinese-jiangnan', night: false });
+    const nightGobo = createMotivatedGobo({ id: 'diya-oil-lamp', kind: 'courtyard', skin: 'warm-terracotta-arch', night: true });
+    const dayRoad = createCourtyardStonePath({ floor: 0, night: false, skin: 'chinese-jiangnan', gobo: dayGobo.uniforms });
+    const nightRoad = createCourtyardStonePath({ floor: -0.04, night: true, skin: 'warm-terracotta-arch', gobo: nightGobo.uniforms });
+    try {
+      const dayMat = dayRoad.mesh.material as THREE.MeshPhongMaterial;
+      const nightMat = nightRoad.mesh.material as THREE.MeshStandardMaterial;
+      expect(dayMat.userData.motivatedGobo).toBe(true);
+      expect(dayMat.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
+      expect(nightMat.userData.motivatedGobo).toBe(true);
+      expect(nightMat.customProgramCacheKey()).toContain('wbr-motivated-gobo-v1');
+
+      const dayShader = {
+        uniforms: {} as Record<string, THREE.IUniform>,
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <color_fragment>\n#include <normal_fragment_begin>\n#include <lights_phong_fragment>\n#include <lights_fragment_end>\nvec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;\n#include <opaque_fragment>',
+      };
+      dayMat.onBeforeCompile(dayShader as never, {} as never);
+      expect(dayShader.uniforms.uGoboMode).toBe(dayGobo.uniforms.uGoboMode);
+      expect(dayShader.fragmentShader).toContain('wbrEvalMotivatedGobo');
+
+      const nightShader = {
+        uniforms: {} as Record<string, THREE.IUniform>,
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <opaque_fragment>',
+      };
+      nightMat.onBeforeCompile(nightShader as never, {} as never);
+      expect(nightShader.uniforms.uGoboMode).toBe(nightGobo.uniforms.uGoboMode);
+      expect(nightShader.fragmentShader).toContain('wbrEvalMotivatedGobo');
+    } finally {
+      dayRoad.dispose();
+      nightRoad.dispose();
+    }
   });
 });

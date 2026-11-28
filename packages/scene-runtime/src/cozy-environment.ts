@@ -25,6 +25,12 @@ import { createRegionalCourtyard } from './regional-courtyard';
 import { createKomorebiBackdrop, type BackdropRole } from './komorebi-backdrop';
 import { applyCraftSurface } from './craft-surfaces';
 import { createEnvironmentWind, type EnvironmentWindController } from './environment-wind';
+import {
+  applyMotivatedGoboToStandardMaterial,
+  createMotivatedGobo,
+  isOpenSkyWindScene,
+} from './motivated-gobo';
+import { createSunbeamVeil } from './sunbeam-veil';
 
 import { assetUrl } from './asset-urls';
 import { getEnvironmentProfile, getEnvironmentSurfaceY } from './environment-profiles';
@@ -80,7 +86,12 @@ const SHADOW_NEAR = 0.5;
 const SHADOW_FAR = 28;
 const KOMOREBI_SHADOW_RADIUS = 2.4;
 
-const DAY_SUN_DIR = new THREE.Vector3(-6, 12, 6).normalize();
+const GOLDEN_SUN_OFFSET = new THREE.Vector3(-7.8, 7.6, 5.4);
+const OPEN_SKY_SUN_OFFSET = new THREE.Vector3(-8.4, 7.2, 4.4);
+const DAY_SUN_DIR = GOLDEN_SUN_OFFSET.clone().normalize();
+const DAY_RIM_OFFSET = new THREE.Vector3(5.4, 5.0, -5.6);
+const TABLE_RIM_OFFSET = new THREE.Vector3(5.4, 4.2, -5.6);
+const NIGHT_RIM_OFFSET = new THREE.Vector3(-4.8, 4.4, -5.0);
 const NIGHT_MOON_DIR = new THREE.Vector3(2.5, 4, 2).normalize();
 const SKY_PIXEL_CACHE = new Map<string, Uint8Array<ArrayBuffer>>();
 
@@ -563,7 +574,7 @@ function createKomorebiLightMotes({ id, groundY, night }: { id: string; groundY:
 }
 
 let cachedLampPool64: Uint8Array<ArrayBuffer> | undefined;
-function createNightLampPool(surfaceY: number) {
+function createNightLampPool(surfaceY: number, warmLight = false) {
   if (!cachedLampPool64) {
     cachedLampPool64 = buildRadialBytes(64, 2.6);
   }
@@ -576,7 +587,7 @@ function createNightLampPool(surfaceY: number) {
 
   const geometry = new THREE.PlaneGeometry(1, 1);
   const material = new THREE.MeshBasicMaterial({
-    color: 0xffb866,
+    color: warmLight ? 0xffad4e : 0xffb866,
     map: texture,
     transparent: true,
     opacity: 0,
@@ -663,13 +674,15 @@ export function createCozyEnvironment(
   const courtyardSkin = getCourtyardSkin(id);
   root.userData.courtyardSkin = courtyardSkin;
   scene.add(root);
+  const openSkyWind = isOpenSkyWindScene(id);
+  const motivatedGobo = createMotivatedGobo({ id, kind, skin: courtyardSkin, night, coastal });
   const environmentWind = createEnvironmentWind({ strength: night ? 0.28 : coastal ? 0.58 : 0.52 });
   scene.userData.environmentNight = night;
   scene.userData.environmentId = id;
   scene.userData.environmentSurfaceY = surfaceY;
   scene.userData.environmentWind = environmentWind;
   const toneSurfaces = createEnvironmentTone(root, night);
-  const calibrated = createKomorebiBackdrop(root);
+  const calibrated = createKomorebiBackdrop(root, motivatedGobo.uniforms);
   let tone: EnvironmentTone = 'original', toneDirty = false;
   let deliveryBackdrop: THREE.DataTexture | undefined;
   let komorebiBackdrop: THREE.DataTexture | undefined;
@@ -705,7 +718,7 @@ export function createCozyEnvironment(
   scene.fog = new THREE.Fog(horizon, night ? 7 : clearDay ? 24 : 18, night ? 24 : clearDay ? 80 : 55);
   scene.backgroundIntensity = night && !backdrop ? 0.065 : 1;
   scene.backgroundBlurriness = night && !backdrop ? 0.015 : 0;
-  scene.environmentIntensity = warmLight ? 0.25 : night ? 0.16 : 0.22;
+  scene.environmentIntensity = night ? 0.16 : warmLight ? 0.25 : 0.22;
   scene.backgroundRotation.set(0, BACKGROUND_ROTATION_Y, 0);
   scene.environmentRotation.copy(scene.backgroundRotation);
 
@@ -716,6 +729,7 @@ export function createCozyEnvironment(
     return material;
   };
   const grass = makeMaterial(night ? 0x718e82 : 0x90c65b, 'grass');
+  if (night) applyMotivatedGoboToStandardMaterial(grass, motivatedGobo.uniforms);
   let komorebiGround: THREE.MeshPhongMaterial | undefined;
   const addMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) => {
     geometries.add(geometry);
@@ -743,6 +757,7 @@ export function createCozyEnvironment(
     });
     material.userData.environmentRole = role;
     applyCraftSurface(material, { kind: 'wood', axis, scale, strength });
+    applyMotivatedGoboToStandardMaterial(material, motivatedGobo.uniforms);
     materials.add(material);
     return material;
   };
@@ -931,9 +946,12 @@ export function createCozyEnvironment(
     root.add(lightMotes.mesh);
   }
 
+  const sunbeamVeil = createSunbeamVeil({ id, kind, surfaceY, night, coastal });
+  if (sunbeamVeil) root.add(sunbeamVeil.mesh);
+
   let nightLampPool: ReturnType<typeof createNightLampPool> | undefined;
   if (night) {
-    nightLampPool = createNightLampPool(surfaceY);
+    nightLampPool = createNightLampPool(surfaceY, warmLight);
     geometries.add(nightLampPool.geometry);
     materials.add(nightLampPool.material);
     textures.add(nightLampPool.texture);
@@ -941,7 +959,7 @@ export function createCozyEnvironment(
   }
 
   if (kind === "courtyard") {
-    stonePath = createCourtyardStonePath({ floor, night, skin: courtyardSkin });
+    stonePath = createCourtyardStonePath({ floor, night, skin: courtyardSkin, gobo: motivatedGobo.uniforms });
     root.add(stonePath.mesh);
     if (stonePath.mossMesh) root.add(stonePath.mossMesh);
   } else if (kind === "veranda") {
@@ -955,6 +973,7 @@ export function createCozyEnvironment(
     const seamBacking = makeMaterial(night ? 0x8c846e : 0xbfa07a, 'trim');
     seamBacking.color.copy(tintWoodColor(night ? 0x8c846e : 0xbfa07a, -0.005, 0.015, -0.14));
     seamBacking.roughness = 0.96;
+    applyMotivatedGoboToStandardMaterial(seamBacking, motivatedGobo.uniforms);
     // Continuous recessed sub-deck strictly above meadow-ground (y = floor) and below
     // deck top (floor + 0.005) prevents green ground bleed while keeping a warm seam valley.
     const backing = box(11.97, 0.098, 5.27, seamBacking, 0, floor - 0.0462, 0.2);
@@ -991,6 +1010,7 @@ export function createCozyEnvironment(
     const seamBacking = makeMaterial(night ? 0x8c846e : 0xbfa07a, 'trim');
     seamBacking.color.copy(tintWoodColor(night ? 0x8c846e : 0xbfa07a, -0.005, 0.015, -0.14));
     seamBacking.roughness = 0.96;
+    applyMotivatedGoboToStandardMaterial(seamBacking, motivatedGobo.uniforms);
     const backing = box(5.77, 0.104, 3.37, seamBacking, 0, floor - 0.073, 0.35);
     backing.name = 'table-deck-backing';
     backing.userData.toonSurface = { outline: false, shading: "smooth", roughness: 0.96 };
@@ -1010,10 +1030,13 @@ export function createCozyEnvironment(
     ground.material = makeMaterial(coastal ? 0x9ab8ad : 0xb3c39b);
     for (const x of coastal ? [] : [-5, 5]) box(5, 0.10, 46, grass, x, floor + 0.025, -13);
   } else {
-    gardenPad = createGardenCourtyardPad({ floor, night, skin: courtyardSkin, spring });
+    gardenPad = createGardenCourtyardPad({ floor, night, skin: courtyardSkin, spring, gobo: motivatedGobo.uniforms });
     root.add(gardenPad.mesh);
     if (gardenPad.borderMesh) root.add(gardenPad.borderMesh);
     if (gardenPad.mossMesh) root.add(gardenPad.mossMesh);
+  }
+  if (night && ground.material instanceof THREE.MeshStandardMaterial && ground.material !== grass) {
+    applyMotivatedGoboToStandardMaterial(ground.material, motivatedGobo.uniforms);
   }
 
   if (!coastal && kind !== "river" && courtyardSkin !== "none") {
@@ -1152,6 +1175,7 @@ export function createCozyEnvironment(
   const lights = new WeakSet<THREE.Light>();
   const hemiDirections = new Map<THREE.HemisphereLight,THREE.Vector3>();
   const targetPositions = new Map<THREE.DirectionalLight, THREE.Vector3>();
+  const rimPositions = new Map<THREE.DirectionalLight, THREE.Vector3>();
   const meshes = new WeakSet<THREE.Mesh>();
   const shadowPlanes = new Map<THREE.Mesh, boolean>();
   const previewShadows = new Map<THREE.DirectionalLight, { intensity: number; radius: number }>();
@@ -1160,7 +1184,7 @@ export function createCozyEnvironment(
   const snappedFocus = new THREE.Vector3();
   const lightWorldPos = new THREE.Vector3();
   const lampPoolColor = new THREE.Color();
-  const warmAmberTint = new THREE.Color(0xffb45c);
+  const warmAmberTint = new THREE.Color(warmLight ? 0xffad4e : 0xffb45c);
   function restorePreviewShadows() {
     previewShadows.forEach((original, light) => { light.shadow.intensity = original.intensity; light.shadow.radius = original.radius; });
     previewShadows.clear();
@@ -1168,6 +1192,8 @@ export function createCozyEnvironment(
   function setTone(next: EnvironmentTone) {
     if (disposed || next === tone) return;
     tone = next;
+    motivatedGobo.setStrength(next === 'komorebi' || night ? 1 : 0);
+    sunbeamVeil?.setVisible(next === 'komorebi');
     stonePath?.setTone(next);
     gardenPad?.setTone(next);
     regionalCourtyard?.setTone(next);
@@ -1191,7 +1217,7 @@ export function createCozyEnvironment(
       scene.backgroundIntensity = night && !backdrop ? .065 : 1;
       scene.backgroundBlurriness = night && !backdrop ? .015 : 0;
       scene.fog?.color.setHex(horizon);
-      scene.environmentIntensity = warmLight ? .25 : night ? .16 : .22;
+      scene.environmentIntensity = night ? .16 : warmLight ? .25 : .22;
     }
     invalidate();
   }
@@ -1199,13 +1225,13 @@ export function createCozyEnvironment(
   function setGrassMethod(next: GrassRenderMethod) {
     if (disposed || !meadow || next === grassMethod) return;
     if (next === 'komorebi' && !komorebiMeadow) {
-      komorebiMeadow = createKomorebiMeadow({ kind, floor: groundY, id }); root.add(komorebiMeadow.root); komorebiMeadow.setTone(tone);
+      komorebiMeadow = createKomorebiMeadow({ kind, floor: groundY, id, gobo: motivatedGobo.uniforms }); root.add(komorebiMeadow.root); komorebiMeadow.setTone(tone);
     }
     grassMethod = next; meadow.mesh.visible = next === 'original';
     if (komorebiMeadow) komorebiMeadow.root.visible = next === 'komorebi';
     grass.map = next === 'komorebi' ? komorebiMeadow!.groundMap : meadow.groundMap;
     if (next === 'komorebi' && !komorebiGround) {
-      komorebiGround = decorateMeadowGround(createKomorebiSurface(), komorebiMeadow!.groundStrokes);
+      komorebiGround = decorateMeadowGround(createKomorebiSurface(undefined, motivatedGobo.uniforms), komorebiMeadow!.groundStrokes);
       komorebiGround.name = 'Komorebi meadow ground';
       materials.add(komorebiGround);
     }
@@ -1261,13 +1287,15 @@ export function createCozyEnvironment(
         }
         lastFrame = now;
         environmentWind.update(windTime, dt, motion.reducedMotion);
+        motivatedGobo.update(windTime, motion.reducedMotion);
+        sunbeamVeil?.update(windTime, motion.reducedMotion);
         meadow?.update(windTime);
         if (grassMethod === 'komorebi') komorebiMeadow?.update(windTime);
         treeRendering.update(windTime, motion.reducedMotion);
         clouds?.update(windTime);
         lightMotes?.update(windTime, motion.reducedMotion, environmentWind);
       }
-      let keySeen = false;
+      let directionalIndex = 0;
       let lampWeightSum = 0;
       let lampPeakIntensity = 0;
       let lampWeightedX = 0;
@@ -1317,31 +1345,68 @@ export function createCozyEnvironment(
           return;
         }
         if (object instanceof THREE.AmbientLight) {
-          object.color.set(warmLight ? 0xffe0b9 : night ? 0xa8bddb : delivery ? 0xffedcf : 0xfff8ee);
-          object.intensity = warmLight ? 0.35 : night ? 0.24 : paintedDay ? .26 : delivery ? .2 : .18;
-          if (komorebi && !night && !warmLight) object.intensity=0;
-        } else if (object instanceof THREE.HemisphereLight) {
-          object.color.set(night ? 0xaec9e1 : komorebi ? 0x79a8e3 : delivery ? 0xc8e6e6 : 0xd8eeff);
-          object.groundColor.set(warmLight ? 0x988568 : night ? 0x536971 : komorebi ? 0x253e57 : delivery ? 0x9fa77c : 0xb9ad8b);
-          // Babylon's Color3.FromHexString feeds these lighting floats directly.
-          if (komorebi && !night) {
-            object.color.setRGB(121 / 255, 168 / 255, 227 / 255);
-            if (!warmLight) object.groundColor.setRGB(37 / 255, 62 / 255, 87 / 255);
+          if (night) {
+            // Preserve crisp velvet-indigo moonlight even when warmLight enhances the local lamp pool.
+            object.color.set(0x6b88b8);
+            object.intensity = 0.14;
+          } else {
+            object.color.set(warmLight ? 0xffe0b9 : delivery ? 0xffedcf : 0xfff8ee);
+            object.intensity = warmLight ? 0.35 : paintedDay ? .26 : delivery ? .2 : .18;
+            if (komorebi && !warmLight) object.intensity = 0;
           }
-          object.intensity = warmLight ? 0.6 : night ? 0.48 : paintedDay ? 1 : delivery ? .65 : .6;
-          if (komorebi && !night) {
-            if (!hemiDirections.has(object)) hemiDirections.set(object,object.position.clone());
-            object.intensity=.64*Math.PI; object.position.set(.2,1,.3);
-          } else if (hemiDirections.has(object)) {
-            object.position.copy(hemiDirections.get(object)!); hemiDirections.delete(object);
+        } else if (object instanceof THREE.HemisphereLight) {
+          if (night) {
+            object.color.set(0x7ea4d8);
+            object.groundColor.set(0x1c2233);
+            object.intensity = 0.42;
+            if (hemiDirections.has(object)) {
+              object.position.copy(hemiDirections.get(object)!); hemiDirections.delete(object);
+            }
+          } else {
+            object.color.set(komorebi ? 0x79a8e3 : delivery ? 0xc8e6e6 : 0xd8eeff);
+            object.groundColor.set(warmLight ? 0x988568 : komorebi ? 0x253e57 : delivery ? 0x9fa77c : 0xb9ad8b);
+            // Babylon's Color3.FromHexString feeds these lighting floats directly.
+            if (komorebi) {
+              object.color.setRGB(121 / 255, 168 / 255, 227 / 255);
+              if (!warmLight) object.groundColor.setRGB(37 / 255, 62 / 255, 87 / 255);
+            }
+            object.intensity = warmLight ? 0.6 : paintedDay ? 1 : delivery ? .65 : .6;
+            if (komorebi) {
+              if (!hemiDirections.has(object)) hemiDirections.set(object,object.position.clone());
+              object.intensity=.64*Math.PI; object.position.set(.2,1,.3);
+            } else if (hemiDirections.has(object)) {
+              object.position.copy(hemiDirections.get(object)!); hemiDirections.delete(object);
+            }
           }
         } else if (object instanceof THREE.DirectionalLight) {
-          const key = !keySeen;
-          keySeen = true;
-          object.color.set(warmLight && key ? 0xffd19a : night ? 0xd6e5fb : key ? (komorebi ? 0xfff1dc : delivery ? 0xfff0d5 : 0xfff4e5) : 0xecf4ff);
-          if (komorebi && key && !night && !warmLight) object.color.setRGB(1, 241 / 255, 220 / 255);
-          object.intensity = warmLight && key ? 1.15 : night ? (key ? 0.65 : 0.2) : (key ? (komorebi ? 3.1 : paintedDay ? 2.9 : delivery ? 3.25 : 3.8) : 0.1);
-          if (komorebi && !night && !warmLight) object.intensity=key?1.12*Math.PI:0;
+          const index = directionalIndex++;
+          const key = index === 0;
+          const rim = index === 1;
+          if (night) {
+            if (key) {
+              object.color.set(0xbad2ff);
+              object.intensity = 0.52;
+            } else if (rim) {
+              object.color.set(0x9cc2ff);
+              object.intensity = 0.28;
+            } else {
+              object.color.set(0x9cc2ff);
+              object.intensity = 0;
+            }
+          } else if (key) {
+            object.color.set(warmLight ? 0xffd19a : komorebi ? 0xfff1dc : delivery ? 0xfff0d5 : 0xfff4e5);
+            if (komorebi && !warmLight) object.color.setRGB(1, 241 / 255, 220 / 255);
+            object.intensity = warmLight ? 1.15 : komorebi ? 1.12 * Math.PI : paintedDay ? 2.9 : delivery ? 3.25 : 3.8;
+          } else if (rim) {
+            // Restore non-shadow sculptural back-rim light to separate hero silhouettes from foliage.
+            object.color.set(0xffdfae);
+            object.intensity = komorebi
+              ? (kind === 'table' ? 0.44 * Math.PI : 0.56 * Math.PI)
+              : paintedDay ? 0.35 : 0.55;
+          } else {
+            object.color.set(0xffdfae);
+            object.intensity = 0;
+          }
           object.castShadow = key;
           if (key && first) {
             object.shadow.mapSize.set(night ? 1024 : 2048, night ? 1024 : 2048);
@@ -1358,14 +1423,15 @@ export function createCozyEnvironment(
             object.shadow.radius = KOMOREBI_SHADOW_RADIUS;
             object.shadow.camera.updateProjectionMatrix();
           }
-          // A common high side sun makes shapes and contact shadows legible,
-          // snapped to light-space shadow texels to prevent edge shimmer.
-          // Keep authored night light positions and animated point lights intact.
+          // Golden-hour raking sun casts graceful elongated contact shadows, snapped to
+          // light-space shadow texels to prevent edge shimmer. Keep authored night key
+          // positions intact while anchoring the opposite back-rim light around stageFocus.
           if (key) {
             if (!targetPositions.has(object)) targetPositions.set(object, object.target.position.clone());
             const mapSize = object.shadow.mapSize.x || (night ? 1024 : 2048);
             if (!night) {
-              sunOffset.set(-6, komorebi ? 12 : 9, komorebi ? 6 : 5);
+              if (komorebi) sunOffset.copy(openSkyWind ? OPEN_SKY_SUN_OFFSET : GOLDEN_SUN_OFFSET);
+              else sunOffset.set(-6, 9, 5);
               snapFocusToShadowTexels(stageFocus, sunOffset, SHADOW_HALF_EXTENT, mapSize, snappedFocus);
               object.target.position.copy(snappedFocus);
               object.position.copy(snappedFocus).add(sunOffset);
@@ -1376,6 +1442,14 @@ export function createCozyEnvironment(
               object.target.position.copy(snappedFocus);
               object.target.updateMatrixWorld(true);
             }
+          } else if (rim) {
+            if (!rimPositions.has(object)) rimPositions.set(object, object.position.clone());
+            if (!targetPositions.has(object)) targetPositions.set(object, object.target.position.clone());
+            object.position.copy(stageFocus).add(
+              night ? NIGHT_RIM_OFFSET : kind === 'table' ? TABLE_RIM_OFFSET : DAY_RIM_OFFSET,
+            );
+            object.target.position.copy(stageFocus);
+            object.target.updateMatrixWorld(true);
           }
           if (key && !softTrees) object.shadow.radius = KOMOREBI_SHADOW_RADIUS;
           if (softTrees && key) {
@@ -1391,17 +1465,17 @@ export function createCozyEnvironment(
           const poolZ = lampWeightedZ / lampWeightSum;
           const avgHeight = lampWeightedHeight / lampWeightSum;
           const diameter = THREE.MathUtils.clamp(
-            1.45 + avgHeight * 0.85 + Math.sqrt(lampWeightSum) * 0.38,
+            (warmLight ? 1.55 : 1.45) + avgHeight * 0.85 + Math.sqrt(lampWeightSum) * (warmLight ? 0.42 : 0.38),
             1.5,
-            3.8,
+            warmLight ? 4.0 : 3.8,
           );
           lampPoolColor
             .setRGB(lampWeightedR / lampWeightSum, lampWeightedG / lampWeightSum, lampWeightedB / lampWeightSum)
-            .lerp(warmAmberTint, 0.25);
+            .lerp(warmAmberTint, warmLight ? 0.42 : 0.25);
           const opacity = THREE.MathUtils.clamp(
-            lampPeakIntensity * 0.30 + Math.max(0, lampWeightSum - lampPeakIntensity) * 0.08,
+            lampPeakIntensity * (warmLight ? 0.36 : 0.30) + Math.max(0, lampWeightSum - lampPeakIntensity) * (warmLight ? 0.11 : 0.08),
             0,
-            0.44,
+            warmLight ? 0.50 : 0.44,
           );
           nightLampPool.mesh.visible = true;
           nightLampPool.mesh.position.set(poolX, surfaceY + 0.003, poolZ);
@@ -1421,6 +1495,8 @@ export function createCozyEnvironment(
       shadowPlanes.forEach((visible, mesh) => { mesh.visible = visible; });
       shadowPlanes.clear();
       hemiDirections.forEach((position,light)=>light.position.copy(position)); hemiDirections.clear();
+      rimPositions.forEach((position, light) => { light.position.copy(position); });
+      rimPositions.clear();
       targetPositions.forEach((position, light) => {
         light.target.position.copy(position);
         light.target.updateMatrixWorld(true);
@@ -1433,6 +1509,7 @@ export function createCozyEnvironment(
       stonePath?.dispose();
       gardenPad?.dispose();
       regionalCourtyard?.dispose();
+      sunbeamVeil?.dispose();
       treeRendering.dispose();
       clouds?.dispose();
       instances.forEach(mesh => mesh.dispose());

@@ -18,6 +18,8 @@ export function createKomorebiSurface(source?: THREE.MeshStandardMaterial) {
       .replace('#include <color_fragment>', '')
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       .replace('#include <lights_phong_fragment>', THREE.ShaderChunk.lights_phong_fragment.replace('material.diffuseColor = diffuseColor.rgb;', 'material.diffuseColor = vec3( 1.0 );'))
+      // r187 enables scene.environment PMREM irradiance on MeshPhongMaterial; keep Komorebi surfaces strictly sun + hemisphere lit.
+      .replace('#include <lights_fragment_end>', 'iblIrradiance = vec3( 0.0 );\n#include <lights_fragment_end>')
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;', /* glsl */ `
         vec3 kmPigment=diffuseColor.rgb;
         #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
@@ -31,7 +33,7 @@ export function createKomorebiSurface(source?: THREE.MeshStandardMaterial) {
       // Treating that result as linear directly lifts dark greens into cyan/pastel.
       .replace('#include <opaque_fragment>', 'outgoingLight=pow(max(outgoingLight,vec3(0.0)),vec3(2.2));\n#include <opaque_fragment>');
   };
-  material.customProgramCacheKey = () => 'komorebi-source-diffuse-v1';
+  material.customProgramCacheKey = () => 'komorebi-source-diffuse-v2';
   return material;
 }
 

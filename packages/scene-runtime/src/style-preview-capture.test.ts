@@ -100,4 +100,24 @@ describe("real scene shader thumbnail capture", () => {
     expect(ui.capture("original", { ...DEFAULT_STYLE_PARAMETERS })).toBeNull();
     expect(ui.originalError).not.toHaveBeenCalled(); expect(ui.main.render).toHaveBeenCalledOnce();
   });
+
+  it("restores logical viewport on null target before rebinding an active render target under r187 DPR rules", () => {
+    const ui = setup();
+    let activeTarget: THREE.WebGLRenderTarget | null = ui.state.target;
+    const rtViewport = ui.state.target.viewport.clone();
+    ui.renderer.getRenderTarget = () => activeTarget;
+    (ui.renderer.setRenderTarget as ReturnType<typeof vi.fn>).mockImplementation((next: THREE.WebGLRenderTarget | null) => {
+      activeTarget = next;
+    });
+    const prevSetViewport = ui.renderer.setViewport;
+    ui.renderer.setViewport = ((value: THREE.Vector4) => {
+      // Simulate Three.js r187 WebGLRenderer: setViewport while a RenderTarget is bound mutates target.viewport unscaled!
+      expect(activeTarget).toBeNull();
+      return prevSetViewport(value);
+    }) as typeof ui.renderer.setViewport;
+
+    expect(ui.capture("gouache", { ...DEFAULT_STYLE_PARAMETERS })).toBe("data:image/webp;base64,real-scene");
+    expect(activeTarget).toBe(ui.state.target);
+    expect(ui.state.target.viewport).toEqual(rtViewport);
+  });
 });

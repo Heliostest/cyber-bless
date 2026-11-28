@@ -1355,7 +1355,7 @@ export function createCozyEnvironment(
             });
             object.shadow.bias = -0.00025;
             object.shadow.normalBias = night ? 0.022 : 0.012;
-            object.shadow.radius = night ? 4 : KOMOREBI_SHADOW_RADIUS;
+            object.shadow.radius = KOMOREBI_SHADOW_RADIUS;
             object.shadow.camera.updateProjectionMatrix();
           }
           // A common high side sun makes shapes and contact shadows legible,
@@ -1377,7 +1377,7 @@ export function createCozyEnvironment(
               object.target.updateMatrixWorld(true);
             }
           }
-          if (key && !softTrees) object.shadow.radius = delivery ? 4 : night ? 4 : KOMOREBI_SHADOW_RADIUS;
+          if (key && !softTrees) object.shadow.radius = KOMOREBI_SHADOW_RADIUS;
           if (softTrees && key) {
             if (!previewShadows.has(object)) previewShadows.set(object, { intensity: object.shadow.intensity, radius: object.shadow.radius });
             object.shadow.intensity = previewShadows.get(object)!.intensity * .52;

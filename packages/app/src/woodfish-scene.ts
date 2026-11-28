@@ -164,8 +164,8 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         far: 14,
     });
     key.shadow.bias = -0.0002;
-    key.shadow.normalBias = 0.005;
-    key.shadow.radius = 4;
+    key.shadow.normalBias = 0.008;
+    key.shadow.radius = 2.2;
     scene.add(key);
     // Faintly lilac fill: the cool shade tint of painted anime backgrounds.
     const fill = new THREE.DirectionalLight(0xf0e6ff, 0.65);
@@ -189,8 +189,8 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             far: 14,
         });
         light.shadow.bias = -0.0002;
-        light.shadow.normalBias = 0.005;
-        light.shadow.radius = 3;
+        light.shadow.normalBias = 0.01;
+        light.shadow.radius = 1.6;
     }
     const model = new THREE.Group();
     scene.add(model);

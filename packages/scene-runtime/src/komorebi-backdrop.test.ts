@@ -21,7 +21,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: '#include <beginnormal_vertex>\n#include <begin_vertex>',
       fragmentShader:
-        '#include <color_fragment>\n#include <normal_fragment_begin>\n#include <lights_phong_fragment>\nvec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;\n#include <opaque_fragment>',
+        '#include <color_fragment>\n#include <normal_fragment_begin>\n#include <lights_phong_fragment>\n#include <lights_fragment_end>\nvec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;\n#include <opaque_fragment>',
     };
     material.onBeforeCompile(shader as never, {} as never);
     return shader;
@@ -85,6 +85,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       if (role === 'sand') expect(surface.map).toBe(detailMap);
 
       const compiled = compilePhongShader(surface);
+      expect(compiled.fragmentShader).toContain('iblIrradiance = vec3( 0.0 );\n#include <lights_fragment_end>');
       if (flowerRoles.has(role)) {
         expect(surface.customProgramCacheKey()).toBe('komorebi-backdrop-flower-v1');
         expect(compiled.vertexShader).toContain(
@@ -113,7 +114,7 @@ describe('Komorebi daylight backdrop calibration', () => {
         expect(strength).toBeGreaterThan(0);
         atmosphereStrengths.set(role, strength);
       } else {
-        expect(surface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v1');
+        expect(surface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
         expect(compiled.vertexShader).not.toContain('abs(objectNormal.y)');
         expect(compiled.fragmentShader).not.toContain('mix(vec3(.38,.44,.48)');
         expect(compiled.fragmentShader).not.toContain('uKmWarmMist');
@@ -167,7 +168,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       expect(road!.castShadow).toBe(false);
       expect((road!.material as THREE.Material).name).toBe('Courtyard stylized stone path (Komorebi)');
       expect((road!.material as THREE.Material).userData.backdropRole).toBeUndefined();
-      expect((road!.material as THREE.MeshPhongMaterial).customProgramCacheKey()).toBe('komorebi-source-diffuse-v1');
+      expect((road!.material as THREE.MeshPhongMaterial).customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
 
       // Daylight clouds use display-referred Komorebi daylight shade.
       const cloud = scene.getObjectByName('toon-cloud-layer-0') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -260,7 +261,7 @@ describe('Komorebi daylight backdrop calibration', () => {
       const padSurface = pad.material as THREE.MeshPhongMaterial;
       expect(padSurface.name).toBe('Komorebi backdrop sand');
       expect(padSurface.userData.komorebiSurface).toBe(true);
-      expect(padSurface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v1');
+      expect(padSurface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
       const expectedSand = new THREE.Color().setHex(0xc8b48c, THREE.LinearSRGBColorSpace);
       expect(padSurface.color.equals(expectedSand)).toBe(true);
 

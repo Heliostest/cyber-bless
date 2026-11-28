@@ -321,7 +321,7 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         renderer.autoClear = previous.autoClear; renderer.shadowMap.enabled = previous.shadows
         if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null)
         renderer.setViewport(previous.viewport); renderer.setScissor(previous.scissor); renderer.setScissorTest(previous.scissorTest)
-        renderer.setRenderTarget(previous.target, previous.face, previous.level)
+        if (previous.target !== null) renderer.setRenderTarget(previous.target, previous.face, previous.level)
       }
     },
     dispose() {

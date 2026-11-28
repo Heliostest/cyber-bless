@@ -17,6 +17,13 @@ it('offers Komorebi trees through the existing bundled model resolver', () => {
 it.each(['toon-ink','toon-outline','moebius'] as const)('preserves the source pigment and wind material in %s', style=>{
   const scene=new THREE.Scene(),geometry=new THREE.PlaneGeometry(),material=createKomorebiSurface();
   material.vertexColors=true; material.userData.komorebiGrass=true;
+  const phongShader = {
+    uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.phong.uniforms),
+    vertexShader: THREE.ShaderLib.phong.vertexShader,
+    fragmentShader: THREE.ShaderLib.phong.fragmentShader,
+  };
+  material.onBeforeCompile(phongShader as never, {} as never);
+  expect(phongShader.fragmentShader).toContain('iblIrradiance = vec3( 0.0 );\n#include <lights_fragment_end>');
   const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
   const surfaces=createToonSurfaces(style),frame=surfaces.apply(scene);
   expect(mesh.material).toBe(material);

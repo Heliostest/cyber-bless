@@ -15,6 +15,9 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@dimforge/rapier3d-simd'],
   },
+  resolve: {
+    dedupe: ['three'],
+  },
   build: {
     rollupOptions: { input: {
       main: path.resolve(import.meta.dirname, 'index.html'),

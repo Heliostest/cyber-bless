@@ -47,7 +47,7 @@ export class PixelArtPass extends Pass {
   }
 
   render(renderer: THREE.WebGLRenderer, _input: THREE.WebGLRenderTarget | null, output: THREE.WebGLRenderTarget | null) {
-    const autoClear = renderer.autoClear, target = renderer.getRenderTarget();
+    const autoClear = renderer.autoClear, target = renderer.getRenderTarget(), face = renderer.getActiveCubeFace?.(), level = renderer.getActiveMipmapLevel?.();
     try {
       const size = this.pixelSize*renderer.getPixelRatio();
       if (this.pixels.pixelSize !== size) { this.pixels.pixelSize = size; this.setSize(this.width,this.height); }
@@ -71,7 +71,11 @@ export class PixelArtPass extends Pass {
       uniforms.depthEdgeStrength.value = this.pixels.depthEdgeStrength;
       renderer.setRenderTarget(output);
       this.pixels._fsQuad.render(renderer);
-    } finally { renderer.autoClear = autoClear; renderer.setRenderTarget(target); }
+    } finally {
+      renderer.autoClear = autoClear;
+      if (face !== undefined) renderer.setRenderTarget(target, face, level);
+      else renderer.setRenderTarget(target);
+    }
   }
 
   dispose() { this.normals.dispose(); this.pixels.dispose(); }

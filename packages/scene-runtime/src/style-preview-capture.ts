@@ -25,7 +25,7 @@ export function createStylePreviewCapture(
     const restore = () => {
       if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null);
       renderer.setViewport(previous.viewport); renderer.setScissor(previous.scissor); renderer.setScissorTest(previous.scissorTest);
-      renderer.setRenderTarget(previous.target, previous.face, previous.level);
+      if (previous.target !== null) renderer.setRenderTarget(previous.target, previous.face, previous.level);
       renderer.autoClear = previous.autoClear; renderer.toneMapping = previous.toneMapping;
       renderer.toneMappingExposure = previous.exposure; renderer.outputColorSpace = previous.colorSpace;
       renderer.setClearColor(previous.clearColor, previous.clearAlpha);

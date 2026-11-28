@@ -269,6 +269,8 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     }
     const previous = {
       target: renderer.getRenderTarget(),
+      face: renderer.getActiveCubeFace?.(),
+      level: renderer.getActiveMipmapLevel?.(),
       autoClear: renderer.autoClear,
       toneMapping: renderer.toneMapping,
       exposure: renderer.toneMappingExposure,
@@ -333,7 +335,8 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       scene.overrideMaterial = previous.override;
       camera.layers.mask = previous.cameraMask;
       objects.forEach(([object, visible, mask]) => { object.visible = visible; object.layers.mask = mask; });
-      renderer.setRenderTarget(previous.target);
+      if (previous.face !== undefined) renderer.setRenderTarget(previous.target, previous.face, previous.level);
+      else renderer.setRenderTarget(previous.target);
       renderer.autoClear = previous.autoClear;
       renderer.toneMapping = previous.toneMapping;
       renderer.toneMappingExposure = previous.exposure;

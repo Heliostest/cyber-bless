@@ -192,19 +192,20 @@ function createScallopedPorcelainDishGeometry(groundY: number): THREE.BufferGeom
     [.68, groundY],
     [.73, groundY + .020],
     [.86, groundY + .064],
-    [.96, groundY + .132],
-    [1.02, groundY + .186],
-    [1.035, groundY + .210],
-    [1.005, groundY + .226],
-    [.962, groundY + .222],
-    [.905, groundY + .186],
+    [.955, groundY + .128],
+    [1.012, groundY + .180],
+    [1.032, groundY + .206],
+    [1.024, groundY + .221],
+    [.998, groundY + .227],
+    [.964, groundY + .221],
+    [.908, groundY + .186],
     [.78, groundY + .112],
     [.66, groundY + .078],
     [.44, groundY + .064],
     [.18, groundY + .058],
     [0, groundY + .056],
   ]
-  const radialSegs = 96
+  const radialSegs = 120
   const geom = new THREE.LatheGeometry(
     baseProfile.map(([r, y]) => new THREE.Vector2(r, y)),
     radialSegs,
@@ -216,17 +217,17 @@ function createScallopedPorcelainDishGeometry(groundY: number): THREE.BufferGeom
     const vz = pos.getZ(i)
     const r = Math.hypot(vx, vz)
     if (r < 1e-4) continue
-    // Modulate only the outer fluted lotus lip; keep the inner resting basin smooth.
-    const radialMask = THREE.MathUtils.smoothstep(r, .74, .96)
-    const heightMask = THREE.MathUtils.smoothstep(vy, groundY + .065, groundY + .175)
+    // Modulate only the outer fluted lotus lip with gentle plump scallops; keep the inner resting basin smooth.
+    const radialMask = THREE.MathUtils.smoothstep(r, .76, .97)
+    const heightMask = THREE.MathUtils.smoothstep(vy, groundY + .072, groundY + .178)
     const flute = radialMask * heightMask
     if (flute <= 1e-4) continue
     const theta = Math.atan2(vz, vx)
     const petal = Math.cos(theta * 12)
     const subPetal = Math.cos(theta * 24)
-    const nextR = r + flute * (.030 * petal + .006 * subPetal)
+    const nextR = r + flute * (.022 * petal + .003 * subPetal)
     const scale = nextR / r
-    pos.setXYZ(i, vx * scale, vy + flute * .014 * petal, vz * scale)
+    pos.setXYZ(i, vx * scale, vy + flute * .010 * petal, vz * scale)
   }
   pos.needsUpdate = true
   geom.computeVertexNormals()
@@ -261,23 +262,27 @@ function createScallopedPorcelainDishGeometry(groundY: number): THREE.BufferGeom
   return geom
 }
 
-/** Turned wooden mandrel handle with flat central barrel (exact max radius = 0.075) and tapered end bolsters. */
+/** Turned wooden mandrel handle with flat central barrel (exact max radius = 0.075) and plump rounded end bolsters. */
 function createTurnedGripGeometry(): THREE.BufferGeometry {
   const r = GRIP_MAX_RADIUS
   const profile: [number, number][] = [
     [0, -.19],
-    [.044, -.19],
-    [.058, -.182],
-    [.068, -.165],
-    [r, -.142],
+    [.036, -.19],
+    [.050, -.186],
+    [.061, -.177],
+    [.069, -.162],
+    [.0735, -.146],
+    [r, -.132],
     [r, 0],
-    [r, .142],
-    [.068, .165],
-    [.056, .182],
-    [.042, .19],
+    [r, .132],
+    [.0735, .146],
+    [.069, .162],
+    [.060, .177],
+    [.048, .186],
+    [.034, .19],
     [0, .19],
   ]
-  return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 40).rotateZ(-Math.PI / 2)
+  return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 52).rotateZ(-Math.PI / 2)
 }
 
 /** Dual-tone zero-render-target pastel cel glass caustic shader (soda-mint heart + strawberry-peach rim). */
@@ -380,6 +385,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   lights.key.shadow.mapSize.set(1024, 1024)
   lights.key.shadow.bias = -.0005
   lights.key.shadow.normalBias = .012
+  lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2, near: .1, far: 15 })
 
   const ownedTextures: THREE.Texture[] = []
@@ -571,14 +577,18 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   ribbon.userData.toonSurface = { outline: false }
 
   // Tapered silver-steel mandrel + turned butter-maple handle + champagne-brass ferrule rings
-  const rod = add('glass-metal-mandrel', new THREE.CylinderGeometry(.038, .029, 1.66, 28).rotateZ(Math.PI / 2), mandrelSteelMat, [-.51, 0, 0], spindle)
+  const mandrelGeo = new THREE.LatheGeometry(
+    [
+      [0, -.83], [.022, -.83], [.029, -.822], [.0335, 0], [.038, .822], [.030, .83], [0, .83],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    32,
+  ).rotateZ(Math.PI / 2)
+  add('glass-metal-mandrel', mandrelGeo, mandrelSteelMat, [-.51, 0, 0], spindle)
   const grip = add('glass-mandrel-grip', createTurnedGripGeometry(), gripWoodMat, [-1.24, 0, 0], spindle)
   for (const [i, xOff] of [-1.402, -1.378, -1.354, -1.126, -1.102, -1.078].entries()) {
     const ring = add(`glass-grip-ring-${i}`, new THREE.TorusGeometry(.0735, .0042, 8, 32).rotateY(Math.PI / 2), brassMat, [xOff, 0, 0], spindle)
     ring.userData.toonSurface = { outline: false }
   }
-  rod.userData.toonSurface = { outline: false }
-  grip.userData.toonSurface = { outline: false }
 
   // Artisanal turned milky-cream porcelain & champagne-brass mandrel stand grounded cleanly to veranda surfaceY
   const restHeight = MANDREL_Y - GRIP_MAX_RADIUS - groundY
@@ -589,30 +599,29 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
 
   const plinthGeo = new THREE.LatheGeometry(
     [
-      [0, 0], [.255, 0], [.265, .014], [.258, .042], [.236, .064], [.212, .086], [.192, .098], [0, .098],
+      [0, 0], [.255, 0], [.266, .016], [.260, .042], [.238, .064], [.212, .086], [.192, .098], [0, .098],
     ].map(([r, y]) => new THREE.Vector2(r, y)),
-    44,
+    56,
   )
-  bakeCreviceAO(plinthGeo, { groundY: 0, groundRange: .035, strength: .14, tint: 0xcab8bc })
+  bakeCreviceAO(plinthGeo, { groundY: 0, groundRange: .035, strength: .12, tint: 0xcab8bc })
   add('glass-rest-plinth', plinthGeo, plinthPorcelain, [0, 0, 0], restGroup)
 
   const brassFootGeo = new THREE.LatheGeometry(
     [
       [.188, .092], [.204, .100], [.206, .114], [.190, .128], [.166, .140], [.148, .144],
     ].map(([r, y]) => new THREE.Vector2(r, y)),
-    44,
+    56,
   )
-  const brassFoot = add('glass-rest-brass-foot', brassFootGeo, brassMat, [0, 0, 0], restGroup)
-  brassFoot.userData.toonSurface = { outline: false }
+  add('glass-rest-brass-foot', brassFootGeo, brassMat, [0, 0, 0], restGroup)
 
   const balusterGeo = new THREE.LatheGeometry(
     [
       [0, .140], [.158, .140], [.186, .205], [.196, .285], [.176, .375], [.126, .465],
       [.092, .545], [.088, .605], [.104, .660], [.128, .710], [.118, .748], [.102, .795], [.116, .845], [0, .845],
     ].map(([r, y]) => new THREE.Vector2(r, y)),
-    48,
+    56,
   )
-  bakeCreviceAO(balusterGeo, { groundY: .140, groundRange: .08, strength: .14, tint: 0xcab8bc })
+  bakeCreviceAO(balusterGeo, { groundY: .140, groundRange: .08, strength: .12, tint: 0xcab8bc })
   add('glass-rest-baluster', balusterGeo, balusterPorcelain, [0, 0, 0], restGroup)
 
   const cradleGeo = new THREE.LatheGeometry(
@@ -620,15 +629,13 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
       [.100, .840], [.124, .852], [.126, .872], [.106, .886], [.098, .918],
       [.124, .954], [.134, .978], [.128, restHeight], [.084, restHeight], [0, restHeight - .004],
     ].map(([r, y]) => new THREE.Vector2(r, y)),
-    44,
+    56,
   )
-  const cradleMesh = add('glass-rest-brass-cradle', cradleGeo, brassMat, [0, 0, 0], restGroup)
-  cradleMesh.userData.toonSurface = { outline: false }
+  add('glass-rest-brass-cradle', cradleGeo, brassMat, [0, 0, 0], restGroup)
 
   // Fluted 12-petal lotus/scallop-rimmed milky blush-cream porcelain dish grounded flush to veranda surfaceY
   const dish = add('glass-low-ceramic-dish', createScallopedPorcelainDishGeometry(groundY), dishPorcelain, [.38, 0, .09])
   dish.scale.set(1.08, 1, .85)
-  dish.userData.toonSurface = { outline: false }
 
   // Soft stepped pastel caustic light patch on the porcelain dish inner basin
   const causticPatch = new THREE.Mesh(new THREE.CircleGeometry(.48, 40).rotateX(-Math.PI / 2), causticMaterial)
@@ -687,32 +694,33 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   caneGroup.position.set(-.64, groundY, .66)
   caneGroup.rotation.y = -.36
   subject.add(caneGroup)
-  const caneRest = add('glass-cane-rest', new THREE.LatheGeometry([[0, 0], [.055, 0], [.048, .024], [.032, .036], [0, .036]].map(([r, y]) => new THREE.Vector2(r, y)), 20), brassMat, [.14, 0, 0], caneGroup)
-  caneRest.userData.toonSurface = { outline: false }
-  const caneRod = add('glass-cane-rod', new THREE.CylinderGeometry(.014, .016, .66, 16).rotateZ(-Math.PI / 2), caneRodMat, [-.02, .034, 0], caneGroup)
+  add('glass-cane-rest', new THREE.LatheGeometry([[0, 0], [.055, 0], [.052, .014], [.046, .026], [.032, .036], [0, .036]].map(([r, y]) => new THREE.Vector2(r, y)), 28), brassMat, [.14, 0, 0], caneGroup)
+  const caneRod = add('glass-cane-rod', new THREE.CylinderGeometry(.014, .016, .66, 20).rotateZ(-Math.PI / 2), caneRodMat, [-.02, .034, 0], caneGroup)
   caneRod.rotation.z = .052
-  caneRod.userData.toonSurface = { outline: false }
-  const caneTip = add('glass-cane-tip', new THREE.SphereGeometry(.020, 18, 12), caneTipMat, [.318, .052, 0], caneGroup)
+  const caneTip = add('glass-cane-tip', new THREE.SphereGeometry(.020, 20, 14), caneTipMat, [.318, .052, 0], caneGroup)
   caneTip.scale.set(1.45, .95, .95)
   caneTip.userData.toonSurface = { outline: false }
 
-  // Threading silk/leather cord + natural gravity-draped left & right runs + whipped brass end collars
-  const cord = add('glass-threading-cord', new THREE.CylinderGeometry(CORD_RADIUS, CORD_RADIUS, .72, 12, 12).rotateZ(Math.PI / 2), cordMaterial, [.97, MANDREL_Y, 0])
-  cord.userData.toonSurface = { outline: false }
+  // Threading silk/leather cord + smooth tangent-aligned gravity-draped left & right runs + rounded brass end collars
+  const cord = add('glass-threading-cord', new THREE.CylinderGeometry(CORD_RADIUS, CORD_RADIUS, .72, 16, 12).rotateZ(Math.PI / 2), cordMaterial, [.97, MANDREL_Y, 0])
   const cordCentre = new THREE.Object3D()
   cordCentre.name = 'glass-cord-threading-centre'
   cordCentre.position.set(.97, MANDREL_Y, 0)
   subject.add(cordCentre)
 
+  const DRAPE_TUBULAR = 80
+  const DRAPE_RADIAL = 14
+
   const buildLeftCurve = (height: number, low: number) =>
     sampleNaturalDrapedCurve({
       points: [
         [THREE.MathUtils.lerp(.35, .24, low), THREE.MathUtils.lerp(MANDREL_Y, groundY + .095, low), .11 * low],
-        [THREE.MathUtils.lerp(.47, .42, low), THREE.MathUtils.lerp(MANDREL_Y, height - .06, low), .04 * low],
+        [THREE.MathUtils.lerp(.48, .42, low), THREE.MathUtils.lerp(MANDREL_Y - .006, height - .038, low), .045 * low],
+        [.56, THREE.MathUtils.lerp(MANDREL_Y - .002, height - .008, low), .012 * low],
         [.61, height, 0],
       ],
       radius: CORD_RADIUS,
-      sag: .018 * (1 - low * .4),
+      sag: .008 * (1 - low * .4),
       floorY: groundY + .065,
     })
 
@@ -720,41 +728,48 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     sampleNaturalDrapedCurve({
       points: [
         [1.33, height, 0],
-        [1.41, THREE.MathUtils.lerp(height - .08, height - .03, low), .02],
-        [1.38, THREE.MathUtils.lerp(.46, .27, low), .16],
-        [1.12, THREE.MathUtils.lerp(.21, .185, low), .38],
-        [.76, groundY + .092, .60],
+        [1.385, height - THREE.MathUtils.lerp(.016, .008, low), .015],
+        [1.415, THREE.MathUtils.lerp(height - .15, height - .055, low), .058],
+        [1.355, THREE.MathUtils.lerp(.58, .34, low), .18],
+        [1.175, THREE.MathUtils.lerp(.28, .19, low), .36],
+        [.895, THREE.MathUtils.lerp(groundY + .135, groundY + .112, low), .54],
+        [.62, groundY + .096, .66],
         [.46, groundY + .098, .72],
       ],
       radius: CORD_RADIUS,
-      sag: .028,
+      sag: .006,
       floorY: groundY + .065,
     })
 
-  const leftDrape = add('glass-cord-left-drape', new THREE.TubeGeometry(buildLeftCurve(MANDREL_Y, 0), 64, CORD_RADIUS, 10, false), cordMaterial)
-  const rightDrape = add('glass-cord-right-drape', new THREE.TubeGeometry(buildRightCurve(MANDREL_Y, 0), 64, CORD_RADIUS, 10, false), cordMaterial)
-  leftDrape.userData.toonSurface = rightDrape.userData.toonSurface = { outline: false }
+  const leftDrape = add('glass-cord-left-drape', new THREE.TubeGeometry(buildLeftCurve(MANDREL_Y, 0), DRAPE_TUBULAR, CORD_RADIUS, DRAPE_RADIAL, false), cordMaterial)
+  const rightDrape = add('glass-cord-right-drape', new THREE.TubeGeometry(buildRightCurve(MANDREL_Y, 0), DRAPE_TUBULAR, CORD_RADIUS, DRAPE_RADIAL, false), cordMaterial)
 
-  const knotGeo = new THREE.CylinderGeometry(CORD_RADIUS * 1.24, CORD_RADIUS * 1.18, .052, 14)
+  const knotGeo = new THREE.LatheGeometry(
+    [
+      [0, -.026], [CORD_RADIUS * .85, -.026], [CORD_RADIUS * 1.18, -.020],
+      [CORD_RADIUS * 1.26, 0], [CORD_RADIUS * 1.22, .020], [CORD_RADIUS * .88, .026], [0, .026],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    20,
+  )
   const leftKnot = add('glass-cord-left-knot', knotGeo, cordKnotMat)
   const rightKnot = add('glass-cord-right-knot', knotGeo, cordKnotMat)
-  leftKnot.userData.toonSurface = rightKnot.userData.toonSurface = { outline: false }
 
   const cordUp = new THREE.Vector3(0, 1, 0)
   // Reuse the same buffers throughout the drape, including cancellation/restore.
   const deformCord = (mesh: THREE.Mesh, curve: THREE.Curve<THREE.Vector3>, endKnot: THREE.Mesh, knotAtStart: boolean) => {
     curve.updateArcLengths()
-    const frames = curve.computeFrenetFrames(64, false)
+    const frames = curve.computeFrenetFrames(DRAPE_TUBULAR, false)
     const positions = mesh.geometry.getAttribute('position')
     const normals = mesh.geometry.getAttribute('normal')
-    for (let i = 0; i <= 64; i++) {
-      const t = i / 64
+    const ringStride = DRAPE_RADIAL + 1
+    for (let i = 0; i <= DRAPE_TUBULAR; i++) {
+      const t = i / DRAPE_TUBULAR
       const centre = curve.getPointAt(t)
-      for (let j = 0; j <= 10; j++) {
-        const a = (j / 10) * Math.PI * 2
-        const ply = 1 + .055 * Math.cos(3 * a + t * 28)
+      for (let j = 0; j <= DRAPE_RADIAL; j++) {
+        const a = (j / DRAPE_RADIAL) * Math.PI * 2
+        const ply = 1 + .045 * Math.cos(3 * a + t * 28)
         const n = frames.normals[i]!.clone().multiplyScalar(-Math.cos(a)).addScaledVector(frames.binormals[i]!, Math.sin(a))
-        const index = i * 11 + j
+        const index = i * ringStride + j
         positions.setXYZ(index, centre.x + n.x * CORD_RADIUS * ply, centre.y + n.y * CORD_RADIUS * ply, centre.z + n.z * CORD_RADIUS * ply)
         normals.setXYZ(index, n.x, n.y, n.z)
       }

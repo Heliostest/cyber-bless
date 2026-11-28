@@ -193,7 +193,7 @@ function createBambooChaZeBowlGeometry(): THREE.BufferGeometry {
 
 /** Arched carved bamboo tea-scoop handle with raised culm node ridge resting flush on the scoop rest. */
 function createBambooScoopGripGeometry(): THREE.BufferGeometry {
-  const geom = new RoundedBoxGeometry(.34, .026, .092, 4, .009)
+  const geom = new RoundedBoxGeometry(.34, .028, .094, 5, .012)
   const pos = geom.getAttribute('position')
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i)
@@ -257,6 +257,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   Object.assign(lights.key.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -1, near: .1, far: 12 })
   lights.key.shadow.bias = -.0007
   lights.key.shadow.normalBias = .02
+  lights.key.shadow.radius = 4.8
 
   const world = new THREE.Group()
   world.name = 'tea-garden-table'
@@ -303,8 +304,8 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     return m
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world) =>
-    add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.04, h / 3)), mat, p, name, parent)
-  const lathe = (profile: number[][], mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world, segs = 56) =>
+    add(new RoundedBoxGeometry(w, h, d, 4, Math.min(.046, h / 2.5, w / 3, d / 3)), mat, p, name, parent)
+  const lathe = (profile: number[][], mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world, segs = 68) =>
     add(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), segs), mat, p, name, parent)
 
   // Compact butter-birch garden tea table (~26% tighter than legacy 3.18m layout) grounded to garden surface
@@ -316,7 +317,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     depth: 1.24,
     height: .102,
     wallThickness: .066,
-    bevelRadius: .015,
+    bevelRadius: .024,
     rabbetHeight: .016,
     rabbetInset: .024,
     footHeight: .014,
@@ -349,77 +350,80 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   world.add(pot)
   const potBody = lathe(
     [
-      [0, 0], [.225, 0], [.285, .028], [.365, .105], [.406, .225], [.398, .355],
-      [.344, .475], [.275, .568], [.242, .622], [.250, .646], [.234, .654], [.212, .648],
+      [0, 0], [.225, 0], [.262, .016], [.298, .038], [.348, .084], [.388, .156], [.408, .232], [.404, .308], [.388, .378],
+      [.352, .458], [.306, .528], [.266, .582], [.244, .618], [.251, .640], [.244, .652], [.228, .655], [.212, .648],
       [.206, .598], [.256, .528], [.326, .405], [.352, .255], [.280, .095], [0, .090],
     ],
     clayBody,
     [.48, -.218, 0],
     'tea-pot-body',
     pot,
-    64,
+    80,
   )
-  bakeCreviceAO(potBody.geometry, { groundY: 0, groundRange: .15, cavityCenter: [0, 0], cavityRadius: .355, cavityTopY: .654, strength: .16, tint: 0xb48682 })
-  const potFoot = lathe([[.205, 0], [.236, .018], [.236, .042], [.205, .048]], clayAccent, [.48, -.222, 0], 'tea-pot-foot', pot, 44)
-  potFoot.userData.toonSurface = { outline: false }
-  const mouth = add(new THREE.CylinderGeometry(.204, .204, .014, 36), inside, [.48, .392, 0], 'tea-pot-mouth', pot)
+  bakeCreviceAO(potBody.geometry, { groundY: 0, groundRange: .15, cavityCenter: [0, 0], cavityRadius: .355, cavityTopY: .655, strength: .14, tint: 0xb48682 })
+  lathe([[.205, 0], [.228, .009], [.238, .022], [.236, .038], [.222, .046], [.205, .048]], clayAccent, [.48, -.222, 0], 'tea-pot-foot', pot, 56)
+  const mouth = add(new THREE.CylinderGeometry(.204, .204, .014, 44), inside, [.48, .392, 0], 'tea-pot-mouth', pot)
 
   // Tapered three-bend upturned spout (三弯流) + crisp apricot-cream spout rim
-  const spoutMesh = add(
+  add(
     createTaperedTubeGeometry(
       [[.77, -.01, 0], [.92, .045, 0], [1.03, .195, 0], [SPOUT_TIP.x, SPOUT_TIP.y, 0]],
       t => THREE.MathUtils.lerp(.086, .042, Math.pow(t, .85)),
-      34,
-      14,
+      42,
+      18,
     ),
     clay,
     [0, 0, 0],
     'tea-pot-curved-spout',
     pot,
   )
-  spoutMesh.userData.toonSurface = { outline: false }
-  const spoutTip = add(new THREE.TorusGeometry(.038, .0095, 10, 28), clayAccent, [SPOUT_TIP.x, SPOUT_TIP.y, 0], 'tea-pot-spout-rim', pot)
+  const spoutTip = add(new THREE.TorusGeometry(.038, .0105, 14, 32), clayAccent, [SPOUT_TIP.x, SPOUT_TIP.y, 0], 'tea-pot-spout-rim', pot)
   spoutTip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(.46, .89, 0).normalize())
 
-  // Ergonomic upper-full, lower-tapered ear-loop handle (上丰下敛耳把) + tactile grip swell
-  const loopHandle = add(
+  // Ergonomic upper-full, lower-tapered ear-loop handle (上丰下敛耳把) + plump rounded bolster grip swell
+  add(
     createTaperedTubeGeometry(
       [[.18, .025, 0], [-.08, -.028, 0], [-.20, .095, 0], [-.21, .275, 0], [-.06, .412, 0], [.23, .332, 0]],
-      t => .034 + .022 * Math.sin(t * Math.PI * .88 + .15),
-      40,
-      12,
+      t => .035 + .023 * Math.sin(t * Math.PI * .88 + .15),
+      48,
+      18,
     ),
     clay,
     [0, 0, 0],
     'tea-pot-loop-handle',
     pot,
   )
-  loopHandle.userData.toonSurface = { outline: false }
-  const handle = add(new THREE.CylinderGeometry(.062, .056, .20, 22), clay, [-.21, .20, .02], 'tea-pot-handle-grip', pot)
+  const handleGripGeo = new THREE.LatheGeometry(
+    [
+      [0, -.10], [.032, -.10], [.048, -.090], [.056, -.068], [.059, -.025],
+      [.062, .028], [.060, .068], [.050, .090], [.034, .10], [0, .10],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    32,
+  )
+  const handle = add(handleGripGeo, clay, [-.21, .20, .02], 'tea-pot-handle-grip', pot)
   handle.rotation.z = -.08
 
   // Fitted domed gallery lid with bead finial resting on a pistachio-celadon milk-green coaster
   lathe(
-    [[0, 0], [.185, 0], [.215, .010], [.232, .028], [.220, .032], [.188, .018], [0, .016]],
+    [[0, 0], [.185, 0], [.208, .006], [.224, .016], [.234, .026], [.228, .033], [.212, .031], [.188, .018], [0, .016]],
     saucerMat,
     LID_POS,
     'tea-lid-coaster',
     world,
-    44,
+    56,
   )
-  const lid = lathe(
+  lathe(
     [
-      [0, 0], [.192, 0], [.196, .016], [.226, .022], [.234, .036],
-      [.208, .062], [.142, .084], [.062, .094], [0, .096],
+      [0, 0], [.192, 0], [.196, .015], [.220, .020], [.234, .030], [.232, .042],
+      [.210, .062], [.168, .078], [.112, .090], [.054, .095], [0, .096],
     ],
     clay,
     [LID_POS[0], LID_POS[1] + .017, LID_POS[2]],
     'tea-pot-lid',
     world,
-    48,
+    64,
   )
-  lid.userData.toonSurface = { outline: false }
-  add(new THREE.SphereGeometry(.038, 20, 14), clayAccent, [LID_POS[0], LID_POS[1] + .126, LID_POS[2]], 'tea-lid-knob')
+  add(new THREE.SphereGeometry(.040, 24, 18), clayAccent, [LID_POS[0], LID_POS[1] + .126, LID_POS[2]], 'tea-lid-knob')
 
   // Milky sweet-white flared porcelain cup on pistachio-celadon saucer
   const cup = new THREE.Group()
@@ -428,14 +432,14 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   world.add(cup)
   const cupBody = lathe(
     [
-      [0, 0], [.118, 0], [.132, .012], [.176, .046], [.212, .122], [.230, .185],
-      [.244, .222], [.234, .228], [.218, .222], [.206, .185], [.186, .122], [.148, .064], [0, .060],
+      [0, 0], [.118, 0], [.132, .012], [.176, .046], [.200, .088], [.218, .138], [.232, .188],
+      [.244, .218], [.242, .227], [.232, .229], [.220, .222], [.206, .185], [.186, .122], [.148, .064], [0, .060],
     ],
     creamCup,
     [0, 0, 0],
     'tea-cup-body',
     cup,
-    64,
+    72,
   )
   bakeCreviceAO(cupBody.geometry, { groundY: 0, groundRange: .055, cavityCenter: [0, 0], cavityRadius: .218, cavityTopY: .228, strength: .14, tint: 0xd4c2c6 })
   const cupInterior = add(new THREE.CylinderGeometry(.196, .196, .012, 36), cream, [0, .148, 0], 'tea-cup-interior', cup)
@@ -468,20 +472,19 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const touch = add(new THREE.SphereGeometry(1, 24, 16), clay, [0, .122, .224], 'tea-cup-touch', cup)
   touch.scale.set(.098, .062, .026)
   lathe(
-    [[0, 0], [.21, 0], [.25, .010], [.288, .032], [.276, .038], [.224, .020], [.145, .016], [0, .015]],
+    [[0, 0], [.21, 0], [.242, .007], [.272, .020], [.288, .032], [.284, .038], [.268, .038], [.224, .020], [.145, .016], [0, .015]],
     saucerMat,
     [CUP_HOME.x, .876, CUP_HOME.z],
     'tea-cup-saucer',
     world,
-    52,
+    64,
   )
 
   // Curved carved honey-butter bamboo cha-ze (茶则) tea scoop + bamboo rest + fresh matcha-sprout leaves
   const scoop = new THREE.Group()
   scoop.name = 'tea-leaf-scoop'
   world.add(scoop)
-  const scoopBowl = add(createBambooChaZeBowlGeometry(), bambooScoopMat, [.04, .001, 0], 'tea-scoop-bowl', scoop)
-  scoopBowl.userData.toonSurface = { outline: false }
+  add(createBambooChaZeBowlGeometry(), bambooScoopMat, [.04, .001, 0], 'tea-scoop-bowl', scoop)
   const grip = add(createBambooScoopGripGeometry(), bambooScoopMat, [-.16, .009, 0], 'tea-scoop-grip', scoop)
   box(.36, .016, .18, bambooRestMat, [-.72, .881, .44], 'tea-scoop-rest')
 

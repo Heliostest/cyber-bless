@@ -98,15 +98,21 @@ function dishGeometry() {
     [0.05, 0.014, 0],
     [0.46, 0.014, 0],
     [0.54, 0.022, 0],
-    [0.78, 0.072, 0.15],
-    [0.97, 0.148, 0.55],
+    [0.66, 0.044, 0.05],
+    [0.78, 0.074, 0.16],
+    [0.89, 0.112, 0.36],
+    [0.97, 0.152, 0.60],
+    [0.996, 0.182, 0.86],
     [1.00, 0.200, 1.00],
+    [0.955, 0.203, 1.00],
     [0.91, 0.200, 1.00],
+    [0.84, 0.158, 0.62],
     [0.75, 0.108, 0.25],
+    [0.54, 0.068, 0.08],
     [0.32, 0.045, 0],
     [0.05, 0.042, 0],
   ]
-  const segments = 64, positions: number[] = [], indices: number[] = []
+  const segments = 80, positions: number[] = [], indices: number[] = []
   rings.forEach(([scale, y, dipW]) => {
     for (let i = 0; i <= segments; i++) {
       const a = i / segments * Math.PI * 2
@@ -145,12 +151,12 @@ function buildThaliBrassRelief() {
   for (let i = 0; i < 20; i++) {
     const a = (i / 20) * Math.PI * 2
     const g = new THREE.ExtrudeGeometry(petalShape, {
-      depth: 0.0045,
+      depth: 0.0048,
       bevelEnabled: true,
-      bevelThickness: 0.0038,
-      bevelSize: 0.0048,
-      bevelSegments: 2,
-      curveSegments: 8,
+      bevelThickness: 0.0042,
+      bevelSize: 0.0052,
+      bevelSegments: 3,
+      curveSegments: 12,
     })
     g.rotateX(-Math.PI / 2)
     g.rotateY(a)
@@ -160,7 +166,7 @@ function buildThaliBrassRelief() {
   const beadParts: THREE.BufferGeometry[] = []
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * Math.PI * 2
-    const bead = new THREE.SphereGeometry(0.0125, 8, 6)
+    const bead = new THREE.SphereGeometry(0.013, 12, 10)
     bead.scale(1.12, 0.72, 1.12)
     bead.translate(Math.sin(a) * 1.032, 0.1095, Math.cos(a) * 1.032)
     beadParts.push(bead)
@@ -299,23 +305,26 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   plate.name = 'diya-plate'
   world.add(plate)
   const floorY = getEnvironmentSurfaceY('diya-oil-lamp')
-  // Hammered red-gold brass thali tray with stepped foot ring, flat inner lamp well at y = 0.073, fluted channel, and rolled beaded rim.
+  // Hammered red-gold brass thali tray with stepped foot ring, flat inner lamp well at y = 0.073, fluted channel, and plump rolled rim.
   const thaliProfile = [
     new THREE.Vector2(0, floorY),
     new THREE.Vector2(0.895, floorY),
     new THREE.Vector2(0.928, floorY + 0.012),
     new THREE.Vector2(0.966, 0.022),
-    new THREE.Vector2(1.016, 0.052),
-    new THREE.Vector2(1.048, 0.082),
-    new THREE.Vector2(1.055, 0.099),
-    new THREE.Vector2(1.040, 0.110),
-    new THREE.Vector2(1.018, 0.105),
-    new THREE.Vector2(0.990, 0.082),
+    new THREE.Vector2(1.002, 0.042),
+    new THREE.Vector2(1.032, 0.066),
+    new THREE.Vector2(1.050, 0.086),
+    new THREE.Vector2(1.056, 0.098),
+    new THREE.Vector2(1.051, 0.107),
+    new THREE.Vector2(1.038, 0.111),
+    new THREE.Vector2(1.022, 0.107),
+    new THREE.Vector2(1.004, 0.094),
+    new THREE.Vector2(0.986, 0.080),
     new THREE.Vector2(0.966, 0.074),
     new THREE.Vector2(0.835, 0.073),
     new THREE.Vector2(0, 0.073),
   ]
-  const plateBody = new THREE.Mesh(new THREE.LatheGeometry(thaliProfile, 72), plateMat)
+  const plateBody = new THREE.Mesh(new THREE.LatheGeometry(thaliProfile, 96), plateMat)
   plateBody.name = 'diya-plate-body'
   plate.add(plateBody)
   const { reliefGeometry, beadsGeometry } = buildThaliBrassRelief()
@@ -356,11 +365,9 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   // Product floral accent petals along the outer thali border (no named sacred motif).
   const marigoldPetals = new THREE.Mesh(buildAccentPetals(0), marigoldPetalMat)
   marigoldPetals.name = 'diya-plate-petals-marigold'
-  marigoldPetals.userData.toonSurface = { outline: false }
   plate.add(marigoldPetals)
   const crimsonPetals = new THREE.Mesh(buildAccentPetals(1), crimsonPetalMat)
   crimsonPetals.name = 'diya-plate-petals-crimson'
-  crimsonPetals.userData.toonSurface = { outline: false }
   plate.add(crimsonPetals)
 
   const bowlGeometry = bakeCreviceAO(dishGeometry(), {
@@ -369,25 +376,28 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     cavityCenter: [0, 0.02],
     cavityRadius: 0.28,
     cavityTopY: 0.200,
-    strength: 0.18,
+    strength: 0.15,
     tint: 0xb27278,
   })
-  const rimCurve = new THREE.CatmullRomCurve3(Array.from({ length: 64 }, (_, i) => {
-    const a = i / 64 * Math.PI * 2
+  const rimCurve = new THREE.CatmullRomCurve3(Array.from({ length: 72 }, (_, i) => {
+    const a = i / 72 * Math.PI * 2
     const p = outline(a)
     p.y = spoutRimY(a)
     return p
   }), true)
-  const rimGeometry = new THREE.TubeGeometry(rimCurve, 96, 0.021, 10, true)
+  const rimGeometry = new THREE.TubeGeometry(rimCurve, 108, 0.023, 14, true)
   const wickCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.04, 0.115, 0.04), new THREE.Vector3(-0.068, 0.122, 0.18),
-    new THREE.Vector3(-0.022, 0.156, 0.305), new THREE.Vector3(0, 0.206, 0.405),
-  ])
-  const wickGeometry = new THREE.TubeGeometry(wickCurve, 28, 0.019, 8, false)
+    new THREE.Vector3(-0.036, 0.116, 0.035),
+    new THREE.Vector3(-0.048, 0.120, 0.125),
+    new THREE.Vector3(-0.034, 0.136, 0.225),
+    new THREE.Vector3(-0.012, 0.168, 0.320),
+    new THREE.Vector3(0, 0.206, 0.405),
+  ], false, 'centripetal')
+  const wickGeometry = new THREE.TubeGeometry(wickCurve, 36, 0.020, 12, false)
   const flameGeometry = new THREE.LatheGeometry([
     new THREE.Vector2(0, 0), new THREE.Vector2(0.029, 0.016), new THREE.Vector2(0.046, 0.058),
     new THREE.Vector2(0.035, 0.128), new THREE.Vector2(0.014, 0.194), new THREE.Vector2(0, 0.242),
-  ], 20)
+  ], 24)
   // HDR creamy-peach flame pigments calibrated for Night Mipmap Bloom (threshold ~0.78) + AgX warm rolloff.
   const flameOuterMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(1.62, 0.96, 0.56),
@@ -419,7 +429,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.052, 0.046),
     new THREE.Vector2(0, 0.044),
   ]
-  const pilotDish = new THREE.Mesh(new THREE.LatheGeometry(pilotProfile, 36), plateMat)
+  const pilotDish = new THREE.Mesh(new THREE.LatheGeometry(pilotProfile, 48), plateMat)
   pilotDish.name = 'diya-pilot-dish'
   pilotGroup.add(pilotDish)
   const pilotOilMat = new THREE.MeshStandardMaterial({
@@ -429,7 +439,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     emissive: new THREE.Color(0xffe29a),
     emissiveIntensity: nightStage ? 0.42 : 0.24,
   })
-  const pilotOil = new THREE.Mesh(new THREE.CircleGeometry(0.102, 24), pilotOilMat)
+  const pilotOil = new THREE.Mesh(new THREE.CircleGeometry(0.102, 32), pilotOilMat)
   pilotOil.name = 'diya-pilot-oil'
   pilotOil.rotation.x = -Math.PI / 2
   pilotOil.position.y = 0.074
@@ -437,13 +447,14 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   pilotGroup.add(pilotOil)
   const pilotWickCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.072, -0.01),
-    new THREE.Vector3(0, 0.088, 0.06),
+    new THREE.Vector3(0, 0.080, 0.032),
+    new THREE.Vector3(0, 0.095, 0.078),
     new THREE.Vector3(0, 0.118, 0.125),
-  ])
-  const pilotWick = new THREE.Mesh(new THREE.TubeGeometry(pilotWickCurve, 16, 0.011, 8, false), cotton)
+  ], false, 'centripetal')
+  const pilotWick = new THREE.Mesh(new THREE.TubeGeometry(pilotWickCurve, 24, 0.0115, 10, false), cotton)
   pilotWick.name = 'diya-pilot-wick'
   pilotGroup.add(pilotWick)
-  const pilotTip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), burnt)
+  const pilotTip = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 12, 10), burnt)
   pilotTip.position.set(0, 0.118, 0.125)
   pilotGroup.add(pilotTip)
   const pilotFlame = new THREE.Mesh(flameGeometry, flameOuterMat)

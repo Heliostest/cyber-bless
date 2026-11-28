@@ -95,9 +95,9 @@ void main() {
   float light = dot(ns, uKey) * 0.5 + 0.5;
   float shadow = getShadowMask();
   light = min(light, mix(uBands.x - 0.08, 1.0, shadow));
-  // Three stylized tones with crisp short joins rather than flat grey falloff.
-  vec3 color = mix(uShade, uBase, smoothstep(uBands.x - 0.03, uBands.x + 0.03, light));
-  color = mix(color, uLit, smoothstep(uBands.y - 0.025, uBands.y + 0.025, light));
+  // Three stylized tones with cushioned joins so domes and bevels wrap roundly without faceted steps.
+  vec3 color = mix(uShade, uBase, smoothstep(uBands.x - 0.052, uBands.x + 0.052, light));
+  color = mix(color, uLit, smoothstep(uBands.y - 0.046, uBands.y + 0.046, light));
 #ifdef LOCK_METAL
   // Milky pearl-white cel silver with airy sky-pearl horizon bounce, creamy peach-apricot
   // lower reflection, delicate warm mauve-cocoa relief depth, and soft silk-brushed luster.
@@ -282,8 +282,8 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-/** Delicate colored-trace CSS-pixel contour width for lock, carrier and case outlines. */
-export const LOCK_LINE_WIDTH = 0.80
+/** Colored-trace CSS-pixel contour width for lock, carrier and case outlines. */
+export const LOCK_LINE_WIDTH = 1.65
 const size = new THREE.Vector2()
 
 /** An inverted-hull outline in the same hue family as its surface. It never

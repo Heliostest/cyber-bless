@@ -25,8 +25,8 @@ function isTransmissiveGlass(source: THREE.Material): source is THREE.MeshPhysic
 }
 
 function buildCreamyCelChunk(inSoftBackdrop: boolean) {
-  const fwScale = inSoftBackdrop ? '1.55' : '1.15';
-  const fwMin = inSoftBackdrop ? '0.024' : '0.014';
+  const fwScale = inSoftBackdrop ? '2.15' : '1.75';
+  const fwMin = inSoftBackdrop ? '0.046' : '0.034';
   const dayFloor = inSoftBackdrop ? '0.78' : '0.72';
   const nightFloor = inSoftBackdrop ? '0.62' : '0.58';
   const dayMid = inSoftBackdrop ? '0.92' : '0.89';
@@ -46,11 +46,11 @@ function buildCreamyCelChunk(inSoftBackdrop: boolean) {
   float celDielectric = max(1.0 - metalnessFactor, 0.08);
   vec3 celEffDiff = metalnessFactor > 0.95 ? max(celSpec * 0.85, diffuseColor.rgb * 0.15) : celDiff / celDielectric;
   float celRawLight = dot(celEffDiff, celLumaW) / celPigmentLuma;
-  // Soft Half-Lambert remapping + fwidth-antialiased 2.5-band creamy cel step (shadow / narrow midtone / lit).
+  // Soft Half-Lambert remapping + cushioned 2.5-band creamy cel step (plump rounded band joins without crawling facets).
   float celHalf = clamp(celRawLight * mix(0.58, 1.15, uCelNight) + mix(0.14, 0.12, uCelNight), 0.0, 1.0);
-  float celFw = clamp(fwidth(celHalf) * ${fwScale}, ${fwMin}, 0.10);
-  float celMid = smoothstep(0.44 - celFw * 1.25, 0.44 + celFw * 1.25, celHalf);
-  float celLit = smoothstep(0.62 - celFw * 0.95, 0.62 + celFw * 0.95, celHalf);
+  float celFw = clamp(fwidth(celHalf) * ${fwScale}, ${fwMin}, 0.14);
+  float celMid = smoothstep(0.43 - celFw * 1.45, 0.43 + celFw * 1.45, celHalf);
+  float celLit = smoothstep(0.62 - celFw * 1.25, 0.62 + celFw * 1.25, celHalf);
   float celShadowMask = 1.0 - celMid;
   float celFloor = mix(${dayFloor}, ${nightFloor}, uCelNight);
   float celMidVal = mix(${dayMid}, ${nightMid}, uCelNight);
@@ -68,9 +68,9 @@ function buildCreamyCelChunk(inSoftBackdrop: boolean) {
   vec3 celShadowTarget = mix(celDayShadowTint, celNightShadowTint, uCelNight) * celPigmentLuma;
   float celTintStrength = mix(${dayTintMix}, ${nightTintMix}, uCelNight);
   vec3 celShaded = mix(celBaseBody, celShadowTarget, celShadowMask * celTintStrength) * celBand;
-  // Replace oily continuous GGX specular with crisp fwidth-stepped milky icing catchlights + fine pastel Fresnel rim.
+  // Replace oily continuous GGX specular with rounded milky icing catchlights + fine pastel Fresnel rim.
   float celSpecLuma = dot(celSpec, celLumaW);
-  float celSpecFw = clamp(fwidth(celSpecLuma) * 1.15, 0.012, 0.08);
+  float celSpecFw = clamp(fwidth(celSpecLuma) * 1.45, 0.024, 0.10);
   float celSpecSoft = smoothstep(0.11 - celSpecFw, 0.11 + celSpecFw, celSpecLuma);
   float celSpecCore = smoothstep(0.32 - celSpecFw, 0.32 + celSpecFw, celSpecLuma);
   float celGlossGate = 1.0 - smoothstep(0.62, 0.88, roughnessFactor);
@@ -255,23 +255,27 @@ export function createToonSurfaces(style: Exclude<RenderStyleId, "original">, sc
         shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
 /* WBR_JELLY_GLASS_V1 */
 {
-  // Translucent anime soda-jelly glass rim + stepped milky catchlight dot & diagonal reflection bar.
+  // Translucent anime soda-jelly glass rim + grazing colored-trace contour + plump milky catchlight dot.
   vec3 celGlassN = normalize(normal);
   vec3 celGlassV = normalize(vViewPosition);
   float celGlassNdotV = clamp(abs(dot(celGlassN, celGlassV)), 0.0, 1.0);
   float celGlassRim = pow(1.0 - celGlassNdotV, 2.2);
   vec3 celJellyEdge = mix(diffuseColor.rgb, vec3(0.96, 0.99, 1.02), 0.42);
-  outgoingLight = mix(outgoingLight, max(outgoingLight * 0.92 + celJellyEdge * 0.16, outgoingLight), celGlassRim * 0.58);
+  outgoingLight = mix(outgoingLight, max(outgoingLight * 0.92 + celJellyEdge * 0.16, outgoingLight), celGlassRim * 0.56);
   vec3 celGlassKey = normalize(vec3(-0.46, 0.68, 0.57));
+  float celGlassSunThin = mix(1.0, 0.50, smoothstep(0.20, 0.82, dot(celGlassN, celGlassKey)));
+  float celGlassTrace = (1.0 - smoothstep(0.08, 0.28, celGlassNdotV)) * celGlassSunThin;
+  vec3 celGlassInk = mix(diffuseColor.rgb * 0.22, vec3(0.112, 0.056, 0.054), 0.52);
+  outgoingLight = mix(outgoingLight, celGlassInk, celGlassTrace * 0.68);
   vec3 celGlassH = normalize(celGlassKey + celGlassV);
   float celGlassNdotH = max(dot(celGlassN, celGlassH), 0.0);
-  float celGlassFw = clamp(fwidth(celGlassNdotH) * 1.15, 0.004, 0.04);
-  float celGlassDot = smoothstep(0.955 - celGlassFw, 0.955 + celGlassFw, celGlassNdotH);
+  float celGlassFw = clamp(fwidth(celGlassNdotH) * 1.45, 0.010, 0.055);
+  float celGlassDot = smoothstep(0.952 - celGlassFw, 0.952 + celGlassFw, celGlassNdotH);
   float celGlassDiag = abs(celGlassN.x * 0.66 - celGlassN.y * 0.75 + 0.16);
-  float celGlassStrip = (1.0 - smoothstep(0.055, 0.095, celGlassDiag)) * smoothstep(0.35, 0.62, celGlassN.z) * smoothstep(0.28, 0.60, celGlassN.y + 0.35);
+  float celGlassStrip = (1.0 - smoothstep(0.060, 0.115, celGlassDiag)) * smoothstep(0.34, 0.62, celGlassN.z) * smoothstep(0.28, 0.60, celGlassN.y + 0.35);
   vec3 celGlassSpec = max(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.0));
   float celGlassSpecLuma = dot(celGlassSpec, vec3(0.2126, 0.7152, 0.0722));
-  float celGlassSpecStep = smoothstep(0.18, 0.28, celGlassSpecLuma);
+  float celGlassSpecStep = smoothstep(0.17, 0.30, celGlassSpecLuma);
   float celGlassCatch = clamp(max(celGlassDot * 0.92, max(celGlassStrip * 0.52, celGlassSpecStep * 0.58)), 0.0, 1.0);
   vec3 celMilkyGlint = mix(vec3(1.02, 0.99, 0.95), vec3(1.04, 0.96, 0.92), uCelNight);
   outgoingLight = mix(outgoingLight, max(outgoingLight, celMilkyGlint), celGlassCatch * 0.78);

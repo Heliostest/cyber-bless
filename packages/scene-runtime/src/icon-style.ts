@@ -60,8 +60,8 @@ export function softenObjectLighting(scene: THREE.Scene, sceneId = '') {
     restore.push(() => { object.intensity = intensity; object.shadow.radius = radius; object.shadow.intensity = strength; });
     const daylight = intensity > 1.2;
     object.intensity *= daylight ? .74 : .94;
-    object.shadow.radius = Math.max(radius, daylight ? 2.6 : 2.2);
-    object.shadow.intensity *= sceneId === 'woodfish' ? .95 : daylight ? .68 : .88;
+    object.shadow.radius = Math.max(radius, daylight ? 4.8 : 3.8);
+    object.shadow.intensity *= sceneId === 'woodfish' ? .82 : daylight ? .62 : .85;
   });
   return { restore() { for (const reset of restore) reset(); } };
 }

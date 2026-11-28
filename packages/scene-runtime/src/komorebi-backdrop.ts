@@ -63,7 +63,7 @@ function calibrateFlowerSurface(surface: THREE.MeshPhongMaterial) {
       '#include <beginnormal_vertex>\nobjectNormal = normalize(vec3(objectNormal.x * 0.55, abs(objectNormal.y) * 0.5 + 0.55, objectNormal.z * 0.55));',
     );
     shader.fragmentShader = shader.fragmentShader.replace(
-      'vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment',
+      'vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
       'vec3 outgoingLight=mix(vec3(.74,.70,.78),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
     );
   };

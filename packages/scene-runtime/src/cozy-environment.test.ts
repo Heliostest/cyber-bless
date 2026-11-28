@@ -1107,7 +1107,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     }
   });
 
-  it('tightens foreground shadow frustum to [-2.85, 2.85], snaps target to texels, uses radius 2.4, and restores target on dispose', async () => {
+  it('tightens foreground shadow frustum to [-2.85, 2.85], snaps target to texels, uses radius 5.4, and restores target on dispose', async () => {
     const scene = new THREE.Scene();
     const sun = new THREE.DirectionalLight();
     sun.target.position.set(0.5, 0.25, -0.75);
@@ -1124,7 +1124,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
       expect(sun.shadow.camera.bottom).toBeCloseTo(-2.85, 5);
       expect(sun.shadow.camera.near).toBeCloseTo(0.5, 5);
       expect(sun.shadow.camera.far).toBeCloseTo(28, 5);
-      expect(sun.shadow.radius).toBeCloseTo(2.4, 5);
+      expect(sun.shadow.radius).toBeCloseTo(5.4, 5);
       expect(sun.shadow.normalBias).toBeCloseTo(0.012, 5);
       expect(sun.shadow.bias).toBeCloseTo(-0.00025, 6);
 

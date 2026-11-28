@@ -72,7 +72,8 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -2, near: .1, far: 12 })
   lights.key.shadow.normalBias = .02
-  lights.key.shadow.intensity = night ? 0.42 : 0.48
+  lights.key.shadow.radius = 4.8
+  lights.key.shadow.intensity = night ? 0.38 : 0.44
   const world = new THREE.Group(); world.name = 'krathong-waterfront'; scene.add(world)
   const riverGeometry = new THREE.PlaneGeometry(5.4, 46, 20, 48)
   riverGeometry.rotateX(-Math.PI / 2)
@@ -116,8 +117,8 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   // A short, supported landing joins the river environment bank cleanly; pilings reach into the riverbed.
-  for (let i = 0; i < 6; i++) add('krathong-dock-board', new RoundedBoxGeometry(3.16, .12, .205, 3, .025), i % 2 ? wood : endgrain, new THREE.Vector3(-1.075, .29, .28 + i * .213))
-  for (const x of [-2.35, -1.21, .30]) for (const z of [.36, 1.23]) add('krathong-dock-post', new THREE.CylinderGeometry(.066, .084, .72, 12), postWood, new THREE.Vector3(x, -.02, z))
+  for (let i = 0; i < 6; i++) add('krathong-dock-board', new RoundedBoxGeometry(3.16, .12, .205, 4, .038), i % 2 ? wood : endgrain, new THREE.Vector3(-1.075, .29, .28 + i * .213))
+  for (const x of [-2.35, -1.21, .30]) for (const z of [.36, 1.23]) add('krathong-dock-post', new THREE.CylinderGeometry(.066, .084, .72, 20), postWood, new THREE.Vector3(x, -.02, z))
   // Sculpted 2-layer tear-drop candle flame calibrated for Night Mipmap Bloom + AgX river reflection.
   const flameGeo = new THREE.LatheGeometry([
     new THREE.Vector2(0, 0),
@@ -126,22 +127,31 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     new THREE.Vector2(0.028, 0.095),
     new THREE.Vector2(0.011, 0.145),
     new THREE.Vector2(0, 0.178),
-  ], 20)
+  ], 24)
   // Warm dockside mooring lantern atop a rear piling (product lighting presentation for dreamy twilight balance).
   const dockLantern = new THREE.Group(); dockLantern.name = 'krathong-dock-lantern'
   dockLantern.position.set(-1.32, 0, .19); world.add(dockLantern)
   const lanternWood = new THREE.MeshStandardMaterial({ color: night ? 0x8e748c : 0x9b7e68, roughness: .78 })
   applyCraftSurface(lanternWood, { kind: 'wood', strength: .28, axis: 'y' })
-  add('krathong-dock-lantern-post', new THREE.CylinderGeometry(.056, .072, 1.06, 12), postWood, new THREE.Vector3(0, .15, 0), dockLantern)
-  add('krathong-dock-lantern-collar', new THREE.CylinderGeometry(.088, .074, .036, 8), lanternWood, new THREE.Vector3(0, .695, 0), dockLantern)
-  add('krathong-dock-lantern-base', new RoundedBoxGeometry(.184, .032, .184, 2, .008), lanternWood, new THREE.Vector3(0, .726, 0), dockLantern)
-  const mullionGeo = new THREE.BoxGeometry(.018, .185, .018)
+  add('krathong-dock-lantern-post', new THREE.CylinderGeometry(.056, .072, 1.06, 20), postWood, new THREE.Vector3(0, .15, 0), dockLantern)
+  add('krathong-dock-lantern-collar', new THREE.CylinderGeometry(.088, .074, .038, 20), lanternWood, new THREE.Vector3(0, .695, 0), dockLantern)
+  add('krathong-dock-lantern-base', new RoundedBoxGeometry(.186, .036, .186, 4, .014), lanternWood, new THREE.Vector3(0, .726, 0), dockLantern)
+  const mullionGeo = new RoundedBoxGeometry(.020, .185, .020, 3, .007)
   for (const mx of [-.068, .068]) for (const mz of [-.068, .068]) {
     add('krathong-dock-lantern-mullion', mullionGeo, lanternWood, new THREE.Vector3(mx, .832, mz), dockLantern)
   }
-  const lanternRoof = add('krathong-dock-lantern-roof', new THREE.CylinderGeometry(.022, .158, .074, 4), lanternWood, new THREE.Vector3(0, .958, 0), dockLantern)
-  lanternRoof.rotation.y = Math.PI / 4
-  add('krathong-dock-lantern-finial', new THREE.SphereGeometry(.019, 10, 8), lanternWood, new THREE.Vector3(0, .998, 0), dockLantern)
+  const lanternRoofGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0, -.035),
+    new THREE.Vector2(.142, -.035),
+    new THREE.Vector2(.154, -.026),
+    new THREE.Vector2(.148, -.010),
+    new THREE.Vector2(.112, .012),
+    new THREE.Vector2(.062, .030),
+    new THREE.Vector2(.024, .038),
+    new THREE.Vector2(0, .040),
+  ], 28)
+  add('krathong-dock-lantern-roof', lanternRoofGeo, lanternWood, new THREE.Vector3(0, .958, 0), dockLantern)
+  add('krathong-dock-lantern-finial', new THREE.SphereGeometry(.022, 16, 12), lanternWood, new THREE.Vector3(0, 1.000, 0), dockLantern)
   const lanternGlassMat = new THREE.MeshStandardMaterial({
     color: 0xffe4c4,
     emissive: new THREE.Color(0xffcfa2),
@@ -150,7 +160,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     transparent: true,
     opacity: .90,
   })
-  const lanternGlass = add('krathong-dock-lantern-glass', new RoundedBoxGeometry(.122, .168, .122, 2, .012), lanternGlassMat, new THREE.Vector3(0, .832, 0), dockLantern)
+  const lanternGlass = add('krathong-dock-lantern-glass', new RoundedBoxGeometry(.124, .168, .124, 4, .020), lanternGlassMat, new THREE.Vector3(0, .832, 0), dockLantern)
   lanternGlass.castShadow = lanternGlass.receiveShadow = false
   lanternGlass.userData.toonSurface = { outline: false }
   const lanternCoreMat = new THREE.MeshBasicMaterial({
@@ -173,7 +183,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   dockLantern.add(dockLanternLight)
 
   const boat = new THREE.Group(); boat.name = 'krathong-boat'; world.add(boat)
-  add('krathong-banana-base', new THREE.CylinderGeometry(.40, .36, .105, 48), leafBaseMat, new THREE.Vector3(0, .055, 0), boat)
+  add('krathong-banana-base', new THREE.CylinderGeometry(.40, .36, .105, 56), leafBaseMat, new THREE.Vector3(0, .055, 0), boat)
   // Lush double-tier staggered Bai Tong lotus crown: gently splayed outer leaves + taller inward-cupping inner tier.
   const outerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.318, widthScale: 1.0, baseZ: 0.136, tipZ: 0.114, archZ: 0.022 })
   const innerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.356, widthScale: 0.78, baseZ: 0.102, tipZ: 0.016, archZ: 0.018 })
@@ -242,7 +252,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   halo.sprite.name = 'krathong-flame-halo'; halo.sprite.position.set(.10,.70,-.07); boat.add(halo.sprite)
   const glow = new THREE.PointLight(0xffcfa2, 0, 3.4, 1.7); glow.castShadow = false; glow.position.set(.10,.72,-.07); boat.add(glow)
   // A visible leaf binding offers a stable contact on the near folded face.
-  const boatSource = add('krathong-boat-source', new RoundedBoxGeometry(.115,.049,.025,3,.012), leafBindingMat, new THREE.Vector3(0,.20,.52), boat)
+  const boatSource = add('krathong-boat-source', new RoundedBoxGeometry(.118,.052,.028,4,.014), leafBindingMat, new THREE.Vector3(0,.20,.52), boat)
   const waterTarget = add('krathong-water-target', new THREE.SphereGeometry(.30,40,12), new THREE.MeshBasicMaterial({color:night ? 0xcce2ff : 0xd2f2e8,transparent:true,opacity:night ? .18 : .26,depthWrite:false}), WATER.clone().add(new THREE.Vector3(0,.006,0)), world)
   // A shallow lens has a continuous raycast surface at the center of the ripple.
   waterTarget.scale.y = .007; waterTarget.castShadow = false

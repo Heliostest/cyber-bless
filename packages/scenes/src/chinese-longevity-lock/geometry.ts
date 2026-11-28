@@ -142,7 +142,7 @@ export function shellGeometry(source: THREE.BufferGeometry) {
 }
 
 /** A rounded rectangle outline (counter-clockwise), for slabs, the board and the case. */
-export function roundedRect(width: number, depth: number, radius: number, perCorner = 8): Vec2[] {
+export function roundedRect(width: number, depth: number, radius: number, perCorner = 12): Vec2[] {
   const w = width / 2 - radius, h = depth / 2 - radius, out: Vec2[] = []
   for (const [cx, cy, start] of [[w, -h, -Math.PI / 2], [w, h, 0], [-w, h, Math.PI / 2], [-w, -h, Math.PI]] as const)
     for (let i = 0; i <= perCorner; i++) { const a = start + i / perCorner * Math.PI / 2; out.push(new THREE.Vector2(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius)) }
@@ -151,8 +151,8 @@ export function roundedRect(width: number, depth: number, radius: number, perCor
 
 /** A slab with softly rounded top edges and a small foot chamfer. */
 export function roundedSlab(width: number, depth: number, height: number, round: number, corner = Math.min(width, depth) * .08) {
-  const outline = roundedRect(width, depth, corner)
-  const r = round, steps = 5, rings: ProfileRing[] = [{ d: .006, y: 0 }, { d: 0, y: .006 }]
+  const outline = roundedRect(width, depth, corner, 12)
+  const r = round, steps = 6, rings: ProfileRing[] = [{ d: .006, y: 0 }, { d: 0, y: .006 }]
   for (let i = 0; i <= steps; i++) { const a = i / steps * Math.PI / 2; rings.push({ d: r * (1 - Math.cos(a)), y: height - r + Math.sin(a) * r }) }
   rings.push({ s: .7, y: height }, { s: .35, y: height })
   return profiledSolid(outline, rings)
@@ -178,15 +178,15 @@ export function steppedCaseWalls(
     creaseDegrees?: number
   } = {},
 ) {
-  const perCorner = options.perCorner ?? 6
-  const outerCorner = options.outerCorner ?? 0.075
-  const innerCorner = options.innerCorner ?? 0.036
+  const perCorner = options.perCorner ?? 10
+  const outerCorner = options.outerCorner ?? 0.105
+  const innerCorner = options.innerCorner ?? 0.050
   const wallX = (outerWidth - innerWidth) * 0.5
   const wallZ = (outerDepth - innerDepth) * 0.5
   const minWall = Math.min(wallX, wallZ)
   const rabbetDepth = Math.min(options.rabbetDepth ?? 0.034, (topY - baseY) * 0.35)
   const rabbetInset = Math.min(options.rabbetInset ?? minWall * 0.44, minWall * 0.58)
-  const bevel = Math.min(0.008, rabbetInset * 0.35, rabbetDepth * 0.3)
+  const bevel = Math.min(0.011, rabbetInset * 0.42, rabbetDepth * 0.36)
   const lipY = topY - rabbetDepth
   const ringLoop = (inset: number, y: number): THREE.Vector3[] => {
     const w = outerWidth - inset * 2

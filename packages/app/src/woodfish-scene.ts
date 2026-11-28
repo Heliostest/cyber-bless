@@ -489,7 +489,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     });
     key.shadow.bias = -0.0003;
     key.shadow.normalBias = 0.012;
-    key.shadow.radius = 2.8;
+    key.shadow.radius = 5.2;
     scene.add(key);
     // Soft sakura-cream backlight harmonizing with Stage 1 pastel rim light (no shadow map).
     const rim = new THREE.DirectionalLight(0xffe3ee, 0.62);
@@ -571,7 +571,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     const contactMaterial = new THREE.MeshBasicMaterial({
         map: shadowTexture,
         transparent: true,
-        opacity: 0.68,
+        opacity: 0.58,
         depthWrite: false,
     });
     materials.push(contactMaterial);
@@ -590,14 +590,15 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     const cushionScaleZ = 0.78;
     const coasterProfile = [
         new THREE.Vector2(0, 0),
-        new THREE.Vector2(1.225, 0),
-        new THREE.Vector2(1.242, 0.009),
+        new THREE.Vector2(1.220, 0),
+        new THREE.Vector2(1.246, 0.007),
         new THREE.Vector2(1.278, 0.016),
-        new THREE.Vector2(1.298, 0.032),
-        new THREE.Vector2(1.296, 0.048),
-        new THREE.Vector2(1.278, 0.060),
-        new THREE.Vector2(1.248, 0.066),
-        new THREE.Vector2(1.202, 0.065),
+        new THREE.Vector2(1.296, 0.029),
+        new THREE.Vector2(1.300, 0.041),
+        new THREE.Vector2(1.293, 0.053),
+        new THREE.Vector2(1.276, 0.062),
+        new THREE.Vector2(1.248, 0.067),
+        new THREE.Vector2(1.206, 0.064),
         new THREE.Vector2(1.178, 0.048),
         new THREE.Vector2(1.150, 0.022),
         new THREE.Vector2(0, 0.022),
@@ -615,17 +616,19 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     });
     applyCraftSurface(coasterMaterial, { kind: "wood", axis: "x", scale: 0.85, strength: 0.20 });
     materials.push(coasterMaterial);
-    const coasterRim = mesh(new THREE.LatheGeometry(coasterProfile, 72), coasterMaterial, baseCushion);
+    const coasterRim = mesh(new THREE.LatheGeometry(coasterProfile, 108), coasterMaterial, baseCushion);
     coasterRim.name = "woodfish-coaster-rim";
     coasterRim.scale.set(1, 1, cushionScaleZ);
     const cushionProfile: readonly [number, number][] = [
         [0, 0.022],
         [1.148, 0.022],
         [1.186, 0.046],
-        [1.214, 0.078],
-        [1.212, 0.116],
-        [1.176, 0.152],
-        [1.112, 0.166],
+        [1.210, 0.074],
+        [1.216, 0.098],
+        [1.210, 0.122],
+        [1.184, 0.148],
+        [1.144, 0.163],
+        [1.098, 0.166],
         [1.042, 0.152],
         [0.965, 0.130],
         [0.875, 0.118],
@@ -639,7 +642,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     ];
     const cushionGeo = new THREE.LatheGeometry(
         cushionProfile.map(([r, y]) => new THREE.Vector2(r, y)),
-        96,
+        128,
     );
     const cPos = cushionGeo.getAttribute("position") as THREE.BufferAttribute;
     const cColors = new Float32Array(cPos.count * 3);
@@ -658,10 +661,10 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
         const outerPuffMask = THREE.MathUtils.smoothstep(r, 0.94, 1.10) * bolsterMask;
         const wave = Math.cos(quiltLobes * theta);
         const pillow = 0.5 + 0.5 * wave;
-        // Soft pinched pleat ridge with rounded crown.
-        const roundedPillow = Math.pow(pillow, 0.72);
-        const puffY = (bolsterMask * 0.010 + outerPuffMask * 0.008) * (roundedPillow - 0.28);
-        const puffR = 1 + bolsterMask * 0.026 * (roundedPillow - 0.28);
+        // Soft pillowy pleat ridge with plump rounded crown.
+        const roundedPillow = Math.pow(pillow, 0.82);
+        const puffY = (bolsterMask * 0.009 + outerPuffMask * 0.007) * (roundedPillow - 0.28);
+        const puffR = 1 + bolsterMask * 0.019 * (roundedPillow - 0.28);
         cPos.setXYZ(i, x * puffR, y + puffY, z * puffR);
         // Bright pillowy coral-peach pleats (>= 0.80 shade floor) tinted gently toward warm rose,
         // with delicate champagne-cream brocade crests and soft cradle depth.
@@ -707,21 +710,21 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     applyCraftSurface(pipingMaterial, { kind: "cord", scale: 2.2, strength: 0.18 });
     materials.push(pipingMaterial);
     // Double creamy champagne-gold piping cords framing the quilted brocade bolster waist.
-    const cushionPiping = mesh(new THREE.TorusGeometry(1.214, 0.0125, 10, 80), pipingMaterial, baseCushion);
+    const cushionPiping = mesh(new THREE.TorusGeometry(1.214, 0.013, 12, 112), pipingMaterial, baseCushion);
     cushionPiping.name = "woodfish-base-cushion-piping";
     cushionPiping.rotation.x = Math.PI / 2;
     cushionPiping.position.y = 0.094;
     cushionPiping.scale.set(1, cushionScaleZ, 1);
     cushionPiping.castShadow = false;
     cushionPiping.userData.toonSurface = { outline: false, shading: "smooth" };
-    const cushionLowerPiping = mesh(new THREE.TorusGeometry(1.206, 0.0115, 10, 80), pipingMaterial, baseCushion);
+    const cushionLowerPiping = mesh(new THREE.TorusGeometry(1.206, 0.012, 12, 112), pipingMaterial, baseCushion);
     cushionLowerPiping.name = "woodfish-base-cushion-lower-piping";
     cushionLowerPiping.rotation.x = Math.PI / 2;
     cushionLowerPiping.position.y = 0.072;
     cushionLowerPiping.scale.set(1, cushionScaleZ, 1);
     cushionLowerPiping.castShadow = false;
     cushionLowerPiping.userData.toonSurface = { outline: false, shading: "smooth" };
-    const innerPiping = mesh(new THREE.TorusGeometry(0.562, 0.0085, 8, 56), pipingMaterial, baseCushion);
+    const innerPiping = mesh(new THREE.TorusGeometry(0.562, 0.009, 10, 72), pipingMaterial, baseCushion);
     innerPiping.name = "woodfish-base-cushion-inner-piping";
     innerPiping.rotation.x = Math.PI / 2;
     innerPiping.position.y = 0.074;

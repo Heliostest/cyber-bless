@@ -155,12 +155,12 @@ function composeMat(
 
 // Reusable unit primitive pool (never mutated, disposed nowhere — tiny static primitives).
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
-const UNIT_CYL_8 = new THREE.CylinderGeometry(1, 1, 1, 8, 1);
-const UNIT_CYL_10 = new THREE.CylinderGeometry(1, 1, 1, 10, 1);
-const UNIT_CYL_6 = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
-const UNIT_SPHERE_LOW = new THREE.IcosahedronGeometry(1, 1);
-const UNIT_CONE_6 = new THREE.ConeGeometry(1, 1, 6, 1);
-const UNIT_OCTA = new THREE.OctahedronGeometry(1, 1);
+const UNIT_CYL_8 = new THREE.CylinderGeometry(1, 1, 1, 12, 1);
+const UNIT_CYL_10 = new THREE.CylinderGeometry(1, 1, 1, 16, 1);
+const UNIT_CYL_6 = new THREE.CylinderGeometry(1, 1, 1, 8, 1);
+const UNIT_SPHERE_LOW = new THREE.SphereGeometry(1, 14, 10);
+const UNIT_CONE_6 = new THREE.ConeGeometry(1, 1, 12, 1);
+const UNIT_OCTA = new THREE.SphereGeometry(1, 12, 9);
 
 function addBox(
   b: MeshBuilder,

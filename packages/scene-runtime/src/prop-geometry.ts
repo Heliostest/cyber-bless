@@ -123,7 +123,7 @@ export function bakeCreviceAO(
   const hasCavityRadius = Number.isFinite(options.cavityRadius) && options.cavityRadius! > 0;
   const cavityRadius = hasCavityRadius ? options.cavityRadius! : 0;
   const cavityTopY = Number.isFinite(options.cavityTopY) ? options.cavityTopY! : box.max.y;
-  const strength = Number.isFinite(options.strength) ? clamp(options.strength!, 0, 1) : 0.17;
+  const strength = Number.isFinite(options.strength) ? clamp(options.strength!, 0, 1) : 0.14;
 
   const tintColor = new THREE.Color(options.tint ?? 0xb59aa4);
   const existingColor = geometry.getAttribute('color');
@@ -1219,11 +1219,11 @@ export function createCraftBoxWithJoinery(
     minHalf * 0.45,
   );
   const bevel = clamp(
-    Number.isFinite(options.bevelRadius) ? options.bevelRadius! : 0.018,
+    Number.isFinite(options.bevelRadius) ? options.bevelRadius! : 0.024,
     0.001,
-    Math.min(minHalf * 0.32, height * 0.24),
+    Math.min(minHalf * 0.34, height * 0.28),
   );
-  const outerCornerR = clamp(bevel * 1.4, 0.002, minHalf * 0.44);
+  const outerCornerR = clamp(bevel * 1.65, 0.002, minHalf * 0.46);
 
   const defaultFootH = Math.min(height * 0.14, 0.022);
   const footHeight =
@@ -1431,7 +1431,7 @@ export function createCraftBoxWithJoinery(
       }
     }
 
-    const upSteps = 3;
+    const upSteps = 4;
     for (let s = 1; s <= upSteps; s++) {
       const phi = (s / upSteps) * (Math.PI * 0.5);
       const inset = topBevel * (1 - Math.cos(phi));
@@ -1497,7 +1497,7 @@ export function createCraftBoxWithJoinery(
   }
 
   // Arc-length parameterization along vertical profile and perimeter loop
-  const cornerSegs = 5;
+  const cornerSegs = 7;
   const refLoop = sampleRoundedRectLoop(hw, hd, outerCornerR, cornerSegs);
   const segCount = refLoop.length;
   const uCoords = new Float32Array(segCount + 1);

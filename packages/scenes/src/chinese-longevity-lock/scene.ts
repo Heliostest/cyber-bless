@@ -40,7 +40,7 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'chinese-longevity-lock', label: '银锁寄安' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, { sky: 0xfff8f2, ground: 0xf0dce2, key: 0xfff2e0, rim: 0xffe4ef, keyPosition: [-6.2, 10.2, 5.2], keyIntensity: 1.18, hemiIntensity: 1.08, ambientIntensity: .34, rimIntensity: .62 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 5.2
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 24 })
   const model = createLongevityLockModel({ isActive: active, isReducedMotion: () => !!ctx.isReducedMotion?.() }); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, model, scene), spatialSteps = new Set([0,1,2])

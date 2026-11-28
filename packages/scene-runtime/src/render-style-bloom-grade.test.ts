@@ -157,11 +157,13 @@ describe("KomorebiGrade & CelOutlineEffect GLSL and single-EffectPass compilatio
     const celOutline = createCelOutlineEffect(normals.target.texture, normals.target.depthTexture!, 2);
     expect(celOutline.name).toBe("CelOutlineEffect");
     expect(celOutline.getAttributes()).toBe(EffectAttribute.DEPTH);
-    expect(celOutline.uniforms.get("lineWidth")?.value).toBeCloseTo(1.05, 5);
+    expect(celOutline.uniforms.get("lineWidth")?.value).toBeCloseTo(1.95, 5);
+    expect(celOutline.uniforms.get("strength")?.value).toBeCloseTo(0.86, 5);
     const outlineShader = celOutline.getFragmentShader();
     expect(hasInvalidPreprocessorLine(outlineShader)).toBe(false);
-    expect(outlineShader).toContain("0.7071");
-    expect(outlineShader).toContain("0.85");
+    expect(outlineShader).toContain("0.8660254");
+    expect(outlineShader).toContain("secondCrease");
+    expect(outlineShader).toContain("pairLap");
     expect(outlineShader).toContain("vec3(0.3686, 0.2627, 0.2588)");
     expect(outlineShader).toContain("sunThin");
 

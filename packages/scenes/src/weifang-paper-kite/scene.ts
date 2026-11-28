@@ -66,36 +66,39 @@ function liftBambooPoleVertexColors(geometry: THREE.BufferGeometry): THREE.Buffe
   return geometry
 }
 
-/** Carved lathe-turned wooden kite reel flange with stepped outer rim molding and inner hub boss. */
+/** Carved lathe-turned wooden kite reel flange with plump rounded outer rim molding and inner hub boss. */
 function createTurnedFlangeGeometry(): THREE.LatheGeometry {
   const profile = [
     new THREE.Vector2(0.001, -0.036),
-    new THREE.Vector2(0.115, -0.036),
-    new THREE.Vector2(0.125, -0.028),
-    new THREE.Vector2(0.205, -0.025),
-    new THREE.Vector2(0.222, -0.036),
-    new THREE.Vector2(0.248, -0.035),
-    new THREE.Vector2(0.256, -0.018),
-    new THREE.Vector2(0.256, 0.018),
-    new THREE.Vector2(0.248, 0.035),
-    new THREE.Vector2(0.222, 0.036),
-    new THREE.Vector2(0.205, 0.025),
-    new THREE.Vector2(0.125, 0.028),
-    new THREE.Vector2(0.115, 0.036),
+    new THREE.Vector2(0.112, -0.036),
+    new THREE.Vector2(0.126, -0.028),
+    new THREE.Vector2(0.202, -0.025),
+    new THREE.Vector2(0.220, -0.034),
+    new THREE.Vector2(0.242, -0.036),
+    new THREE.Vector2(0.253, -0.026),
+    new THREE.Vector2(0.257, -0.012),
+    new THREE.Vector2(0.257, 0.012),
+    new THREE.Vector2(0.253, 0.026),
+    new THREE.Vector2(0.242, 0.036),
+    new THREE.Vector2(0.220, 0.034),
+    new THREE.Vector2(0.202, 0.025),
+    new THREE.Vector2(0.126, 0.028),
+    new THREE.Vector2(0.112, 0.036),
     new THREE.Vector2(0.001, 0.036),
   ]
-  const geo = new THREE.LatheGeometry(profile, 28)
+  const geo = new THREE.LatheGeometry(profile, 52)
   geo.computeVertexNormals()
   return geo
 }
 
-/** Sculpted wooden side cheek for the reel cradle with a forward-opening axle saddle notch. */
+/** Sculpted wooden side cheek for the reel cradle with a forward-opening axle saddle notch and rounded edges. */
 function createReelCradleCheekGeometry(): THREE.ExtrudeGeometry {
   // Profile in (Z, Y) extruded along X: front is +Z (right), rear is -Z (left).
   const shape = new THREE.Shape()
-  shape.moveTo(-0.11, 0.0)
-  shape.lineTo(0.11, 0.0)
-  shape.quadraticCurveTo(0.105, 0.14, 0.088, 0.34)
+  shape.moveTo(-0.095, 0.0)
+  shape.lineTo(0.095, 0.0)
+  shape.quadraticCurveTo(0.112, 0.0, 0.108, 0.032)
+  shape.quadraticCurveTo(0.102, 0.16, 0.088, 0.34)
   // Front lip of the open U-notch cradling the axle at (z=+0.06, y=0.58)
   shape.lineTo(0.092, 0.55)
   shape.quadraticCurveTo(0.088, 0.585, 0.068, 0.582)
@@ -103,18 +106,19 @@ function createReelCradleCheekGeometry(): THREE.ExtrudeGeometry {
   shape.quadraticCurveTo(-0.008, 0.546, -0.016, 0.61)
   shape.quadraticCurveTo(-0.028, 0.64, -0.058, 0.635)
   shape.quadraticCurveTo(-0.092, 0.62, -0.098, 0.54)
-  shape.quadraticCurveTo(-0.118, 0.28, -0.11, 0.0)
+  shape.quadraticCurveTo(-0.118, 0.28, -0.108, 0.032)
+  shape.quadraticCurveTo(-0.112, 0.0, -0.095, 0.0)
   shape.closePath()
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.044,
+    depth: 0.042,
     steps: 1,
-    curveSegments: 10,
+    curveSegments: 16,
     bevelEnabled: true,
-    bevelThickness: 0.009,
-    bevelSize: 0.008,
-    bevelSegments: 2,
+    bevelThickness: 0.011,
+    bevelSize: 0.010,
+    bevelSegments: 4,
   })
-  geo.translate(0, 0, -0.022)
+  geo.translate(0, 0, -0.021)
   // Map shape X -> world +Z and extrude Z -> world X so the cheek stands in the YZ plane.
   geo.rotateY(-Math.PI / 2)
   geo.computeVertexNormals()
@@ -139,7 +143,7 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'weifang-paper-kite', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f8ee, ground: 0xc5dca8, key: 0xfff3da, rim: 0xffeef4, keyPosition: [-3, 6, 5], keyIntensity: 2.2, rimIntensity: .42 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 5, bottom: -2, near: .1, far: 15 })
 
   const groundY = getEnvironmentSurfaceY('weifang-paper-kite')
@@ -199,9 +203,9 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = subject) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
-  const tube = (name: string, points: XYZ[], radius: number, material: THREE.Material, parent: THREE.Object3D, segments = 36) => {
-    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vectors(points)), segments, radius, 7, false), material, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false, roughness: .9 }; return mesh as THREE.Mesh<THREE.TubeGeometry>
+  const tube = (name: string, points: XYZ[], radius: number, material: THREE.Material, parent: THREE.Object3D, segments = 36, outline = false) => {
+    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vectors(points)), segments, radius, 10, false), material, [0, 0, 0], parent)
+    mesh.userData.toonSurface = outline ? { roughness: .9 } : { outline: false, roughness: .9 }; return mesh as THREE.Mesh<THREE.TubeGeometry>
   }
   const addBambooPole = (
     name: string,
@@ -217,12 +221,12 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
       tipRadius,
       nodes,
       nodeRidgeGain: 1.15,
-      radialSegments: 14,
-      tubularSegments: 28,
+      radialSegments: 16,
+      tubularSegments: 32,
       vertexColors: true,
     }))
     const mesh = add(name, geo, standBambooMat, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false, roughness: .62 }
+    mesh.userData.toonSurface = { roughness: .62 }
     return mesh
   }
   const addCrossLashing = (name: string, center: XYZ, span: number, radius: number, parent: THREE.Object3D) => {
@@ -242,15 +246,13 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   const sledHeight = 0.056
   const sledCenterY = groundY + sledHeight * 0.5
   for (const [side, x] of [['left', -0.58], ['right', 0.26]] as const) {
-    const sled = add(`kite-stand-sled-${side}`, new RoundedBoxGeometry(0.086, sledHeight, 0.74, 2, 0.014), standWood, [x, sledCenterY, -0.16], displayStand)
-    sled.userData.toonSurface = { outline: false }
+    add(`kite-stand-sled-${side}`, new RoundedBoxGeometry(0.088, sledHeight, 0.74, 4, 0.020), standWood, [x, sledCenterY, -0.16], displayStand)
     // Front bamboo upright leaning backward at -11.5° just behind the resting kite's back plane.
     addBambooPole(`kite-stand-upright-${side}`, [[x, groundY + 0.044, 0.132], [x, 0.78, -0.022], [x, 1.54, -0.178]], 0.025, 0.018, 4, displayStand)
     // Rear bamboo A-frame brace anchored into the rear of the wooden sled foot.
     addBambooPole(`kite-stand-strut-${side}`, [[x, groundY + 0.044, -0.45], [x, 0.68, -0.30], [x, 1.32, -0.145]], 0.021, 0.017, 3, displayStand)
     // Front wooden stop block holding the swallowtail rest rail.
-    const block = add(`kite-stand-tail-block-${side}`, new RoundedBoxGeometry(0.052, 0.048, 0.056, 2, 0.008), standWood, [x, groundY + 0.068, 0.178], displayStand)
-    block.userData.toonSurface = { outline: false }
+    add(`kite-stand-tail-block-${side}`, new RoundedBoxGeometry(0.054, 0.048, 0.058, 3, 0.012), standWood, [x, groundY + 0.068, 0.178], displayStand)
     // Crimson silk cross-lashings at upper & lower crossbar joinery.
     addCrossLashing(`kite-stand-lashing-top-${side}`, [x, 1.32, -0.140], 0.036, 0.0082, displayStand)
     addCrossLashing(`kite-stand-lashing-low-${side}`, [x, 0.36, 0.056], 0.036, 0.0082, displayStand)
@@ -285,15 +287,12 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   reelCradle.name = 'kite-reel-cradle'
   reelCradle.position.set(1.02, groundY, 0.42)
   subject.add(reelCradle)
-  const cradlePlinth = add('kite-reel-cradle-base', new RoundedBoxGeometry(0.80, 0.056, 0.28, 3, 0.014), standWood, [0, 0.028, 0], reelCradle)
-  cradlePlinth.userData.toonSurface = { outline: false }
+  add('kite-reel-cradle-base', new RoundedBoxGeometry(0.80, 0.056, 0.28, 4, 0.020), standWood, [0, 0.028, 0], reelCradle)
   const cheekGeo = createReelCradleCheekGeometry()
   for (const [side, x] of [['left', -0.345], ['right', 0.345]] as const) {
-    const cheek = add(`kite-reel-cradle-${side}`, cheekGeo, standWood, [x, 0.044, 0], reelCradle)
-    cheek.userData.toonSurface = { outline: false }
+    add(`kite-reel-cradle-${side}`, cheekGeo, standWood, [x, 0.044, 0], reelCradle)
   }
-  const cradleStretcher = add('kite-reel-cradle-stretcher', new RoundedBoxGeometry(0.68, 0.052, 0.046, 2, 0.010), standWood, [0, 0.14, -0.075], reelCradle)
-  cradleStretcher.userData.toonSurface = { outline: false }
+  add('kite-reel-cradle-stretcher', new RoundedBoxGeometry(0.68, 0.052, 0.048, 4, 0.015), standWood, [0, 0.14, -0.075], reelCradle)
   addContactShadow(world, {
     prefix: 'kite-reel-cradle',
     width: 0.88,
@@ -316,19 +315,19 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   for (const sign of [-1, 1] as const) {
     const side = sign < 0 ? 'left' : 'right'
     // Bamboo stays on the airframe while the prepared skin slides into place.
-    tube(`kite-bamboo-${side}`, wingLeadPoints(sign), .0185, bamboo, kite)
-    tube(`kite-bamboo-diagonal-${side}`, wingDiagPoints(sign), .0155, bamboo, kite)
-    tube(`kite-bamboo-lower-${side}`, wingLowerPoints(sign), .0125, bambooEdge, kite, 48)
+    tube(`kite-bamboo-${side}`, wingLeadPoints(sign), .0185, bamboo, kite, 44, true)
+    tube(`kite-bamboo-diagonal-${side}`, wingDiagPoints(sign), .0155, bamboo, kite, 36, true)
+    tube(`kite-bamboo-lower-${side}`, wingLowerPoints(sign), .0125, bambooEdge, kite, 48, true)
     wingBackRibPoints(sign).forEach((pts, idx) => {
       tube(`kite-bamboo-rib-${side}-${idx}`, pts, .0055, backBamboo, kite, 18)
     })
-    tube(`kite-bamboo-tail-${sign}`, tailPoints(sign), .0145, bamboo, kite)
+    tube(`kite-bamboo-tail-${sign}`, tailPoints(sign), .0145, bamboo, kite, 36, true)
     // Plump crimson silk cross-lashings at shoulder, lower root, and wing tip joints.
     addCrossLashing(`kite-wing-lashing-top-${side}`, [sign * .13, .46, WING_LEAD_Z + .002], .026, .0076, kite)
     addCrossLashing(`kite-wing-lashing-low-${side}`, [sign * .14, -.13, WING_LOWER_Z + .004], .024, .0072, kite)
     addCrossLashing(`kite-wing-lashing-tip-${side}`, [sign * 1.74, .635, WING_LEAD_Z + .002], .022, .0068, kite)
   }
-  tube('kite-bamboo-spine', spinePoints(), .0175, bamboo, kite)
+  tube('kite-bamboo-spine', spinePoints(), .0175, bamboo, kite, 40, true)
   bodyBackRibPoints().forEach((pts, idx) => {
     tube(`kite-bamboo-body-rib-${idx}`, pts, .0052, backBamboo, kite, 12)
   })
@@ -356,16 +355,16 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
 
   // Carved turned-wood kite reel with lathe-turned flanges, ergonomic handle, and wound hemp cord.
   const reel = new THREE.Group(); reel.name = 'kite-reel'; subject.add(reel)
-  const grip = add('kite-reel-grip', new RoundedBoxGeometry(.55, .16, .15, 3, .040), wood, [0, -.19, .05], reel)
+  const grip = add('kite-reel-grip', new RoundedBoxGeometry(.55, .16, .15, 4, .046), wood, [0, -.19, .05], reel)
   const flangeGeo = createTurnedFlangeGeometry()
   for (const [side, x] of [['left', -.29], ['right', .29]] as [string, number][]) {
     const flange = add(`kite-reel-flange-${side}`, flangeGeo, woodEnd, [x, .12, 0], reel); flange.rotation.z = Math.PI / 2
-    const arm = add(`kite-reel-support-${side}`, new RoundedBoxGeometry(.07, .37, .075, 3, .018), wood, [x, -.055, .035], reel); arm.rotation.x = -.1
-    const peg = add(`kite-reel-peg-${side}`, new THREE.CylinderGeometry(.040, .044, .125, 16), wood, [x + Math.sign(x) * .058, .12, 0], reel); peg.rotation.z = Math.PI / 2
-    const cap = add(`kite-reel-cap-${side}`, new THREE.CylinderGeometry(.044, .044, .016, 16), brassCap, [x + Math.sign(x) * .118, .12, 0], reel); cap.rotation.z = Math.PI / 2
+    const arm = add(`kite-reel-support-${side}`, new RoundedBoxGeometry(.072, .37, .076, 4, .022), wood, [x, -.055, .035], reel); arm.rotation.x = -.1
+    const peg = add(`kite-reel-peg-${side}`, new THREE.CylinderGeometry(.040, .044, .125, 22), wood, [x + Math.sign(x) * .058, .12, 0], reel); peg.rotation.z = Math.PI / 2
+    const cap = add(`kite-reel-cap-${side}`, new THREE.CylinderGeometry(.044, .044, .016, 22), brassCap, [x + Math.sign(x) * .118, .12, 0], reel); cap.rotation.z = Math.PI / 2
     cap.userData.toonSurface = { outline: false }
   }
-  const spindle = add('kite-reel-spindle', new THREE.CylinderGeometry(.11, .11, .57, 24), wood, [0, .12, 0], reel); spindle.rotation.z = Math.PI / 2
+  const spindle = add('kite-reel-spindle', new THREE.CylinderGeometry(.11, .11, .57, 32), wood, [0, .12, 0], reel); spindle.rotation.z = Math.PI / 2
   const winding: XYZ[] = []
   for (let i = 0; i <= 480; i++) { const a = i / 480 * Math.PI * 2 * 20; winding.push([-.245 + i / 480 * .49, .12 + Math.cos(a) * .132, Math.sin(a) * .132]) }
   tube('kite-reel-winding', winding, .014, spoolCord, reel, 480)

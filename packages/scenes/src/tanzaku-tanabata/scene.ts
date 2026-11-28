@@ -99,19 +99,19 @@ function softenFurnitureContactShadow(root: THREE.Object3D, opacity: number, col
 }
 
 /** Builds a smooth closed oval bamboo-weave hoop geometry around the garden planter waist. */
-function createOvalHoopGeometry(rx: number, rz: number, tubeRadius: number, segments = 48): THREE.TubeGeometry {
+function createOvalHoopGeometry(rx: number, rz: number, tubeRadius: number, segments = 72): THREE.TubeGeometry {
   const pts: THREE.Vector3[] = []
   for (let i = 0; i < segments; i++) {
     const a = (i / segments) * Math.PI * 2
     pts.push(new THREE.Vector3(Math.cos(a) * rx, 0, Math.sin(a) * rz))
   }
   const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.5)
-  return new THREE.TubeGeometry(curve, segments, tubeRadius, 8, true)
+  return new THREE.TubeGeometry(curve, segments, tubeRadius, 12, true)
 }
 
 /** Builds a gently undulating domed cushion-moss pillow with airy pistachio-moss vertex tinting. */
 function createCushionMossGeometry(rx: number, rz: number, peakHeight: number): THREE.BufferGeometry {
-  const geom = new THREE.SphereGeometry(1, 32, 14, 0, Math.PI * 2, 0, Math.PI * 0.5)
+  const geom = new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI * 0.5)
   const pos = geom.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
   const shadowMoss = new THREE.Color(0x6cb368)
@@ -283,7 +283,6 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     hoop.position.set(planterCenter[0], y, planterCenter[1])
     hoop.castShadow = true
     hoop.receiveShadow = true
-    hoop.userData.toonSurface = { outline: false }
     world.add(hoop)
   }
   const claspAngle = Math.PI * 0.66
@@ -296,10 +295,10 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
         [claspX, 0.086, claspZ + 0.014],
         [claspX + 0.022, 0.114, claspZ + 0.008],
       ],
-      radius: 0.009,
+      radius: 0.0095,
       sag: 0,
-      tubularSegments: 12,
-      radialSegments: 7,
+      tubularSegments: 16,
+      radialSegments: 10,
       plyTwist: 14,
       whippingEnds: false,
     }),
@@ -307,7 +306,6 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   )
   hoopClasp.name = 'tanzaku-planter-hoop-clasp'
   hoopClasp.castShadow = true
-  hoopClasp.userData.toonSurface = { outline: false }
   world.add(hoopClasp)
 
   // Recessed warm biscuit-earth soil liner + airy pistachio-moss mound (青苔微丘).
@@ -760,7 +758,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     new THREE.MeshStandardMaterial({ color: 0xd6b488, roughness: 0.74 }),
     { kind: 'wood', axis: 'x', scale: 0.85, strength: 0.28 },
   )
-  const restBar = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.072, 0.026, 2, 0.006), restBarMat)
+  const restBar = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.072, 0.028, 4, 0.010), restBarMat)
   restBar.name = 'tanzaku-strip-tray-backrest'
   restBar.position.set(-0.07, 0.058 - groundY + 0.034, -0.056)
   restBar.castShadow = restBar.receiveShadow = true
@@ -768,14 +766,13 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
 
   // Slender angled bamboo easel peg behind the leaning strip (never blocks front raycast).
   const restPost = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.011, 0.013, 0.26, 10),
+    new THREE.CylinderGeometry(0.011, 0.013, 0.26, 16),
     hoopMat,
   )
   restPost.name = 'tanzaku-strip-tray-prop'
   restPost.position.set(-0.09, 0.058 - groundY + 0.14, -0.068)
   restPost.rotation.z = -0.16
   restPost.castShadow = restPost.receiveShadow = true
-  restPost.userData.toonSurface = { outline: false }
   stripTray.root.add(restPost)
 
   // Generous pick target around the loose strip.

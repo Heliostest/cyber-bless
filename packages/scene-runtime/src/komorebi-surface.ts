@@ -48,7 +48,7 @@ export function createKomorebiSurface(
         #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
           kmPigment*=vColor.rgb;
         #endif
-        vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment
+        vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment
           +reflectedLight.directSpecular+totalEmissiveRadiance;
         outgoingLight*=wbrEvalMotivatedGobo(vWbrGoboWorldXZ);
       `)

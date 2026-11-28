@@ -85,7 +85,7 @@ const SKY_HEIGHT = 64;
 const SHADOW_HALF_EXTENT = 2.85;
 const SHADOW_NEAR = 0.5;
 const SHADOW_FAR = 28;
-const KOMOREBI_SHADOW_RADIUS = 2.4;
+const KOMOREBI_SHADOW_RADIUS = 5.4;
 
 const GOLDEN_SUN_OFFSET = new THREE.Vector3(-6.2, 10.2, 5.2);
 const OPEN_SKY_SUN_OFFSET = new THREE.Vector3(-6.8, 9.8, 4.6);
@@ -772,10 +772,10 @@ export function createCozyEnvironment(
     x: number,
     y: number,
     z: number,
-    radius = 0.015,
+    radius = 0.022,
     { flip = 'none', offset }: { flip?: WoodFlip; offset?: readonly [number, number, number] } = {},
   ) => {
-    const geometry = new RoundedBoxGeometry(w, h, d, 2, Math.min(radius, w / 3, h / 3, d / 3));
+    const geometry = new RoundedBoxGeometry(w, h, d, 3, Math.min(radius, w / 3, h / 3, d / 3));
     orientWoodGeometry(geometry, flip);
     let px = x, py = y, pz = z;
     if (offset) {
@@ -981,9 +981,9 @@ export function createCozyEnvironment(
     const backing = box(11.97, 0.098, 5.27, seamBacking, 0, floor - 0.0462, 0.2);
     backing.name = 'veranda-deck-backing';
     backing.userData.toonSurface = { outline: false, shading: "smooth", roughness: 0.96 };
-    buildPlankDeck('veranda-deck', VERANDA_PLANK_WIDTHS, 12, deckHeight, plankDepth, deckY, plankZ, seamGap, 0.012);
+    buildPlankDeck('veranda-deck', VERANDA_PLANK_WIDTHS, 12, deckHeight, plankDepth, deckY, plankZ, seamGap, 0.018);
     const edgeMat = makeWoodMaterial('wood', 'x', { dh: -0.004, ds: 0.014, dl: -0.022, scale: 0.54, strength: 0.15, roughness: 0.90 });
-    woodBox('veranda-deck-edge', 12, deckHeight, edgeDepth, edgeMat, 0, deckY, edgeZ, 0.012, { offset: [0.42, -0.15, 0.23] });
+    woodBox('veranda-deck-edge', 12, deckHeight, edgeDepth, edgeMat, 0, deckY, edgeZ, 0.018, { offset: [0.42, -0.15, 0.23] });
     // A low rail anchors the eye without surrounding the subject with a box.
     const postMats = [
       makeWoodMaterial('wood', 'y', { dh: -0.004, ds: 0.016, dl: -0.026, scale: 0.72, strength: 0.21, roughness: 0.88 }),
@@ -1016,7 +1016,7 @@ export function createCozyEnvironment(
     const backing = box(5.77, 0.104, 3.37, seamBacking, 0, floor - 0.073, 0.35);
     backing.name = 'table-deck-backing';
     backing.userData.toonSurface = { outline: false, shading: "smooth", roughness: 0.96 };
-    buildPlankDeck('table-deck', TABLE_PLANK_WIDTHS, 5.8, 0.13, 3.4, floor - 0.08, 0.35, 0.010, 0.013);
+    buildPlankDeck('table-deck', TABLE_PLANK_WIDTHS, 5.8, 0.13, 3.4, floor - 0.08, 0.35, 0.010, 0.019);
     // The paper's existing folding/lifting motion stays unobstructed.
     const legMats = [
       makeWoodMaterial('wood', 'y', { dh: -0.004, ds: 0.015, dl: -0.024, scale: 0.70, strength: 0.20, roughness: 0.88 }),

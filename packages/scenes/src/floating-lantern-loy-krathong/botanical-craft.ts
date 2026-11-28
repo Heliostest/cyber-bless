@@ -141,31 +141,32 @@ export function createFoldedBananaLeafGeometry(options: FoldedBananaLeafOptions 
   const baseZ = options.baseZ ?? 0.14
   const tipZ = options.tipZ ?? 0.112
   const archZ = options.archZ ?? 0.020
-  return buildWatertightShell(6, 5, (u, v, out) => {
+  return buildWatertightShell(10, 8, (u, v, out) => {
     const s = u * 2 - 1 // -1 (left) .. 0 (midrib fold ridge) .. +1 (right)
     const absS = Math.abs(s)
 
     // Base contour hugs the cylindrical banana-stem base without dipping below it.
-    const x0 = s * 0.148 * widthScale
-    const y0 = THREE.MathUtils.lerp(0.088, 0.016, absS) + 0.008 * Math.sin(absS * Math.PI)
-    const z0 = THREE.MathUtils.lerp(baseZ, -0.102, absS) + 0.014 * Math.sin(absS * Math.PI)
+    const x0 = s * 0.152 * widthScale
+    const y0 = THREE.MathUtils.lerp(0.088, 0.016, absS) + 0.009 * Math.sin(absS * Math.PI)
+    const z0 = THREE.MathUtils.lerp(baseZ, -0.102, absS) + 0.016 * Math.sin(absS * Math.PI)
 
-    // Crisp pointed lotus-leaf apex with finite width for watertight manifold closure.
-    const x1 = s * 0.0052 * widthScale
-    const y1 = height
-    const z1 = tipZ - absS * 0.005
+    // Softly rounded lotus-leaf ogive apex (plump cel silhouette rather than a spiky needle).
+    const x1 = s * 0.014 * widthScale
+    const y1 = height - 0.005 * absS * absS
+    const z1 = tipZ - absS * 0.006
 
-    const widthTaper = Math.pow(v, 0.90)
-    const x = THREE.MathUtils.lerp(x0, x1, widthTaper)
+    const widthTaper = Math.pow(v, 0.80)
+    const shoulderBow = s * 0.018 * widthScale * Math.sin(v * Math.PI)
+    const x = THREE.MathUtils.lerp(x0, x1, widthTaper) + shoulderBow
     const y = THREE.MathUtils.lerp(y0, y1, v)
-    const bellyArch = archZ * Math.sin(v * Math.PI) * (1 - absS * 0.55)
-    const midribRidge = 0.0085 * Math.sin(v * Math.PI) * Math.exp(-s * s * 6.5)
-    const flankCup = -0.0052 * Math.sin(absS * Math.PI) * Math.sin(v * Math.PI)
+    const bellyArch = archZ * Math.sin(v * Math.PI) * (1 - absS * 0.50)
+    const midribRidge = 0.0105 * Math.sin(v * Math.PI) * Math.exp(-s * s * 5.2)
+    const flankCup = -0.0046 * Math.sin(absS * Math.PI) * Math.sin(v * Math.PI)
     const z = THREE.MathUtils.lerp(z0, z1, v) + bellyArch + midribRidge + flankCup
 
     out.set(x, y, z)
-    // Folded banana leaf is slightly thicker near the tucked base and crisp near the tip.
-    return 0.0112 * (1 - 0.60 * v) * (0.68 + 0.32 * (1 - absS))
+    // Plump folded banana leaf corner with soft rounded rim thickness.
+    return 0.0128 * (1 - 0.52 * v) * (0.72 + 0.28 * (1 - absS))
   })
 }
 

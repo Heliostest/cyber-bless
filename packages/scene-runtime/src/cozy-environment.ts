@@ -22,6 +22,7 @@ import { createCourtyardStonePath } from './courtyard-stone-path';
 import { getCourtyardSkin } from './courtyard-skins';
 import { createGardenCourtyardPad } from './garden-courtyard-paving';
 import { createRegionalCourtyard } from './regional-courtyard';
+import { createRiverBanks } from './river-bank';
 import { createKomorebiBackdrop, type BackdropRole } from './komorebi-backdrop';
 import { applyCraftSurface } from './craft-surfaces';
 import { createEnvironmentWind, type EnvironmentWindController } from './environment-wind';
@@ -705,6 +706,7 @@ export function createCozyEnvironment(
   let stonePath: ReturnType<typeof createCourtyardStonePath> | undefined;
   let gardenPad: ReturnType<typeof createGardenCourtyardPad> | undefined;
   let regionalCourtyard: ReturnType<typeof createRegionalCourtyard> | undefined;
+  let riverBanks: ReturnType<typeof createRiverBanks> | undefined;
   let grassMethod: GrassRenderMethod = 'original';
   let treePlacements: readonly TreePlacement[] = [];
   const clouds = !coastal && isSceneVisibleInApp({ id }) ? createToonCloudBackdrop(night ? "night" : "day") : undefined;
@@ -1028,7 +1030,10 @@ export function createCozyEnvironment(
     });
   } else if (kind === "river") {
     ground.material = makeMaterial(coastal ? 0x9ab8ad : 0xb3c39b);
-    for (const x of coastal ? [] : [-5, 5]) box(5, 0.10, 46, grass, x, floor + 0.025, -13);
+    if (!coastal) {
+      riverBanks = createRiverBanks({ floor, grassMaterial: grass, night, gobo: motivatedGobo.uniforms });
+      root.add(riverBanks.leftBank, riverBanks.rightBank, riverBanks.pebbles);
+    }
   } else {
     gardenPad = createGardenCourtyardPad({ floor, night, skin: courtyardSkin, spring, gobo: motivatedGobo.uniforms });
     root.add(gardenPad.mesh);
@@ -1156,7 +1161,7 @@ export function createCozyEnvironment(
   const treeRendering = createEnvironmentTrees(treePlacements, groundY, { load: loadTree,
     onChange: report => {
       toneDirty = true;
-      if (report.status === 'ready') { toneSurfaces.refresh(); syncRidgePalette(); toneDirty = false; }
+      if (report.status === 'ready') { toneSurfaces.refresh(); syncRidgePalette(); riverBanks?.setTone(tone); toneDirty = false; }
       onTrees?.(report);
     }, invalidate, recommendation: treeRecommendation, camera });
   root.add(treeRendering.root);
@@ -1199,7 +1204,7 @@ export function createCozyEnvironment(
     regionalCourtyard?.setTone(next);
     // Restore PBR sources first, so the shared palette remap also visits them.
     calibrated.setEnabled(false);
-    toneSurfaces.setTone(next); syncRidgePalette(); meadow?.setTone(next); komorebiMeadow?.setTone(next);
+    toneSurfaces.setTone(next); syncRidgePalette(); riverBanks?.setTone(next); meadow?.setTone(next); komorebiMeadow?.setTone(next);
     calibrated.setEnabled(next === 'komorebi' && !night);
     if (next === 'tiny-delivery') {
       deliveryBackdrop ??= createSkyBackdrop(clearDay, night, true);
@@ -1270,7 +1275,7 @@ export function createCozyEnvironment(
     setTreeMethod(method: TreeRenderMethod) { return treeRendering.select(method); },
     prepare(renderer: THREE.WebGLRenderer, style: RenderStyleId = "toon-soft", { advanceMotion = true } = {}) {
       treeRendering.reframe();
-      if (toneDirty) { toneSurfaces.refresh(); syncRidgePalette(); toneDirty = false; }
+      if (toneDirty) { toneSurfaces.refresh(); syncRidgePalette(); riverBanks?.setTone(tone); toneDirty = false; }
       const delivery = tone === 'tiny-delivery';
       const komorebi = tone === 'komorebi';
       const paintedDay = style === "gouache" && !night;
@@ -1320,7 +1325,7 @@ export function createCozyEnvironment(
           if (!meshes.has(object)) {
             meshes.add(object);
             if (surfaces.some(material => material instanceof THREE.MeshStandardMaterial && !material.transparent)) {
-              object.castShadow = !object.userData.komorebiGrass && !object.userData.stonePath && !object.userData.courtyardSkin && !object.userData.distantRidge;
+              object.castShadow = !object.userData.komorebiGrass && !object.userData.stonePath && !object.userData.courtyardSkin && !object.userData.distantRidge && !object.userData.riverBank;
               object.receiveShadow = !object.userData.importedTreeFoliage && !object.userData.distantRidge && !object.userData.courtyardGlow;
             }
           }
@@ -1509,6 +1514,7 @@ export function createCozyEnvironment(
       stonePath?.dispose();
       gardenPad?.dispose();
       regionalCourtyard?.dispose();
+      riverBanks?.dispose();
       sunbeamVeil?.dispose();
       treeRendering.dispose();
       clouds?.dispose();

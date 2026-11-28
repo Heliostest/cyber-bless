@@ -156,8 +156,8 @@ export const NIGHT_CEL_LIGHTS: CelLightOpts = {
   rim: 0xffd6ea,
   keyIntensity: 0.68,
   keyPosition: [2.5, 4, 2],
-  ambientIntensity: 0.29,
-  hemiIntensity: 0.43,
+  ambientIntensity: 0.35,
+  hemiIntensity: 0.37,
   rimIntensity: 0.48,
 }
 

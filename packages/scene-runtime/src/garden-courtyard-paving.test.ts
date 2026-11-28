@@ -6,6 +6,7 @@ import {
   gardenPavingEdgeScale,
   isInsideGardenPaving,
 } from './garden-courtyard-paving';
+import { createMotivatedGobo } from './motivated-gobo';
 
 describe('organic garden courtyard paving', () => {
   const skins: readonly CourtyardSkinId[] = [
@@ -126,5 +127,41 @@ describe('organic garden courtyard paving', () => {
     expect(isInsideGardenPaving(2.85, 0)).toBe(true);
     expect(isInsideGardenPaving(4.2, 0)).toBe(false);
     expect(isInsideGardenPaving(0, -3.5)).toBe(false);
+  });
+
+  it('binds motivated gobo uniforms cleanly to both daylight Komorebi and night garden paving', () => {
+    const dayGobo = createMotivatedGobo({ id: 'blang-tea', kind: 'garden', skin: 'none', night: false });
+    const nightGobo = createMotivatedGobo({ id: 'yeondeunghoe', kind: 'garden', skin: 'none', night: true });
+    const dayPad = createGardenCourtyardPad({ floor: -0.04, night: false, skin: 'japanese-karesansui', spring: false, gobo: dayGobo.uniforms });
+    const nightPad = createGardenCourtyardPad({ floor: -0.04, night: true, skin: 'none', spring: false, gobo: nightGobo.uniforms });
+    try {
+      const dayMat = dayPad.mesh.material as THREE.MeshPhongMaterial;
+      const nightMat = nightPad.mesh.material as THREE.MeshStandardMaterial;
+      expect(dayMat.userData.motivatedGobo).toBe(true);
+      expect(dayMat.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
+      expect(nightMat.userData.motivatedGobo).toBe(true);
+      expect(nightMat.customProgramCacheKey()).toContain('wbr-motivated-gobo-v1');
+
+      const dayShader = {
+        uniforms: {} as Record<string, THREE.IUniform>,
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <color_fragment>\n#include <normal_fragment_begin>\n#include <lights_phong_fragment>\n#include <lights_fragment_end>\nvec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance;\n#include <opaque_fragment>',
+      };
+      dayMat.onBeforeCompile(dayShader as never, {} as never);
+      expect(dayShader.uniforms.uGoboMode).toBe(dayGobo.uniforms.uGoboMode);
+      expect(dayShader.fragmentShader).toContain('wbrEvalMotivatedGobo');
+
+      const nightShader = {
+        uniforms: {} as Record<string, THREE.IUniform>,
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <opaque_fragment>',
+      };
+      nightMat.onBeforeCompile(nightShader as never, {} as never);
+      expect(nightShader.uniforms.uGoboMode).toBe(nightGobo.uniforms.uGoboMode);
+      expect(nightShader.fragmentShader).toContain('wbrEvalMotivatedGobo');
+    } finally {
+      dayPad.dispose();
+      nightPad.dispose();
+    }
   });
 });

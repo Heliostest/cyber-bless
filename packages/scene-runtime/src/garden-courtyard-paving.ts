@@ -3,6 +3,10 @@ import { createNoise2D, type NoiseFunction2D } from 'simplex-noise';
 import type { CourtyardSkinId } from './courtyard-skins';
 import type { EnvironmentTone } from './debug-environment-tone';
 import { createKomorebiSurface } from './komorebi-surface';
+import {
+  applyMotivatedGoboToStandardMaterial,
+  type MotivatedGoboUniforms,
+} from './motivated-gobo';
 
 type RGB = [number, number, number];
 
@@ -264,7 +268,7 @@ function makeTexture(
   return texture;
 }
 
-const SUN_DIR = new THREE.Vector3(-6, 12, 6).normalize();
+const SUN_DIR = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
 
 /**
  * Push an irregular hand-dressed polygonal stone block (N perimeter vertices, top plateau fan +
@@ -869,10 +873,10 @@ function buildJapaneseKaresansuiPad(): THREE.BufferGeometry {
   const rings = 34;
   const segs = 56;
 
-  const gravelTrough = parseHex('#a29b8d');
-  const gravelMid = parseHex('#cec8ba');
-  const gravelCrest = parseHex('#e7e2d6');
-  const gravelRimShadow = parseHex('#948e81');
+  const gravelTrough = parseHex('#9f998c');
+  const gravelMid = parseHex('#beb8aa');
+  const gravelCrest = parseHex('#d2ccc0');
+  const gravelRimShadow = parseHex('#8b867a');
 
   const sampleRakedField = (x: number, z: number, radialFrac: number): { y: number; wave01: number } => {
     const r = Math.hypot(x * 0.88, z * 1.12);
@@ -1397,11 +1401,13 @@ export function createGardenCourtyardPad({
   night,
   skin,
   spring,
+  gobo,
 }: {
   floor: number;
   night: boolean;
   skin: CourtyardSkinId;
   spring: boolean;
+  gobo?: MotivatedGoboUniforms;
 }): GardenCourtyardPadHandle {
   const atlasBytes = getPavingAtlasBytes(256);
   const ownedGeometries: THREE.BufferGeometry[] = [];
@@ -1457,7 +1463,7 @@ export function createGardenCourtyardPad({
     const borderStdMap = makeTexture(atlasBytes, 256, THREE.SRGBColorSpace, 'garden-paving-atlas-standard');
     ownedTextures.push(borderKomorebiMap, borderStdMap);
 
-    komorebiBorderMaterial = createKomorebiSurface();
+    komorebiBorderMaterial = createKomorebiSurface(undefined, gobo);
     komorebiBorderMaterial.color.setRGB(1, 1, 1);
     komorebiBorderMaterial.map = borderKomorebiMap;
     komorebiBorderMaterial.vertexColors = true;
@@ -1476,6 +1482,7 @@ export function createGardenCourtyardPad({
     });
     standardBorderMaterial.name = 'Garden courtyard curb';
     standardBorderMaterial.userData.komorebiPigment = true;
+    if (gobo && night) applyMotivatedGoboToStandardMaterial(standardBorderMaterial, gobo);
     ownedMaterials.push(komorebiBorderMaterial, standardBorderMaterial);
 
     borderMesh = new THREE.Mesh(borderGeometry, night ? standardBorderMaterial : komorebiBorderMaterial);
@@ -1500,7 +1507,7 @@ export function createGardenCourtyardPad({
     const standardMap = makeTexture(atlasBytes, 256, THREE.SRGBColorSpace, 'garden-paving-atlas-standard');
     ownedTextures.push(komorebiMap, standardMap);
 
-    komorebiPadMaterial = createKomorebiSurface();
+    komorebiPadMaterial = createKomorebiSurface(undefined, gobo);
     komorebiPadMaterial.color.setRGB(1, 1, 1);
     komorebiPadMaterial.map = komorebiMap;
     komorebiPadMaterial.vertexColors = true;
@@ -1527,6 +1534,7 @@ export function createGardenCourtyardPad({
     });
     standardPadMaterial.name = `Garden courtyard paving (${skin}${night ? ', night' : ''})`;
     standardPadMaterial.userData.komorebiPigment = true;
+    if (gobo && night) applyMotivatedGoboToStandardMaterial(standardPadMaterial, gobo);
     ownedMaterials.push(komorebiPadMaterial, standardPadMaterial);
 
     mesh = new THREE.Mesh(padGeometry, night ? standardPadMaterial : komorebiPadMaterial);
@@ -1543,7 +1551,7 @@ export function createGardenCourtyardPad({
     const mossGeometry = buildOuterMossGeometry(2.86, 2.20, skin, skin.length * 19 + (spring ? 7 : 0), edgeSeed);
     ownedGeometries.push(mossGeometry);
 
-    mossKomorebiMaterial = createKomorebiSurface();
+    mossKomorebiMaterial = createKomorebiSurface(undefined, gobo);
     mossKomorebiMaterial.color.setRGB(1, 1, 1);
     mossKomorebiMaterial.vertexColors = true;
     mossKomorebiMaterial.shininess = 6;

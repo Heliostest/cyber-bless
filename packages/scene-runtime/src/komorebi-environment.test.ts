@@ -192,9 +192,50 @@ it('keeps Komorebi grass static under reduced motion while advancing wind normal
     clock.mockReturnValue(1060);
     world.prepare(renderer);
     expect(shader.uniforms.kmGrassTime?.value).toBe(0);
+    expect(shader.uniforms.uGoboWindTime?.value).toBe(0);
   } finally {
     world.dispose();
     motion.mockRestore();
     clock.mockRestore();
+  }
+});
+
+it('calms Komorebi meadow framing pigments while preserving delivery brightness and standalone cache keys', () => {
+  const standalone = createKomorebiSurface();
+  expect(standalone.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
+  standalone.dispose();
+
+  const meadow = createKomorebiMeadow({ kind: 'garden', floor: 0, id: 'blang-tea' });
+  try {
+    const img = meadow.groundMap.image as { data: Uint8Array; width: number; height: number };
+    const sampleColor = new THREE.Color();
+    const meanDecodedGroundLuma = () => {
+      let sum = 0;
+      for (let i = 0; i < img.data.length; i += 4) {
+        sampleColor.setRGB(img.data[i]! / 255, img.data[i + 1]! / 255, img.data[i + 2]! / 255, THREE.SRGBColorSpace);
+        sum += 0.2126 * sampleColor.r + 0.7152 * sampleColor.g + 0.0722 * sampleColor.b;
+      }
+      return sum / (img.width * img.height);
+    };
+    const grass = meadow.root.getObjectByName('komorebi-grass-0') as THREE.InstancedMesh;
+    const meanInstanceLuma = () => {
+      let sum = 0;
+      for (let i = 0; i < grass.count; i++) {
+        grass.getColorAt(i, sampleColor);
+        sum += 0.2126 * sampleColor.r + 0.7152 * sampleColor.g + 0.0722 * sampleColor.b;
+      }
+      return sum / grass.count;
+    };
+    meadow.setTone('komorebi');
+    const komorebiGroundLuma = meanDecodedGroundLuma();
+    const komorebiBladeLuma = meanInstanceLuma();
+    meadow.setTone('tiny-delivery');
+    const deliveryBladeLuma = meanInstanceLuma();
+    // Komorebi ground & grass blades calm ~10-13% into lush bamboo-jade while delivery blades stay bright.
+    expect(komorebiGroundLuma).toBeGreaterThan(0.36);
+    expect(komorebiGroundLuma).toBeLessThan(0.46);
+    expect(komorebiBladeLuma).toBeLessThan(deliveryBladeLuma * 0.92);
+  } finally {
+    meadow.dispose();
   }
 });

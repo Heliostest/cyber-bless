@@ -469,29 +469,42 @@ describe("a scene's surrounding world", () => {
     world!.dispose();
   });
 
-  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s a dominant, consistent sun instead of evenly filling its shadows", async id => {
+  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s a dominant, consistent golden-hour sun and sculptural non-shadow rim light", async id => {
     const scene = new THREE.Scene();
     const ambient = new THREE.AmbientLight(), sky = new THREE.HemisphereLight();
-    const sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight();
+    const sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), extra = new THREE.DirectionalLight();
     sun.position.set(3, 2, -4);
-    scene.add(ambient, sky, sun, fill);
+    fill.position.set(-2, 3, 4);
+    fill.target.position.set(0.4, 0.2, -0.3);
+    scene.add(ambient, sky, sun, fill, extra);
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
     const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
     expect(sun.intensity).toBeCloseTo(1.12*Math.PI);
-    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);expect(fill.intensity).toBe(0);
+    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);
+    expect(fill.intensity).toBeCloseTo(0.56*Math.PI);
+    expect(fill.intensity).toBeGreaterThan(1.5);
+    expect(fill.color.getHex()).toBe(0xffdfae);
+    expect(extra.intensity).toBe(0);
     expect(sun.position.x).toBeLessThan(-2);
     expect(sun.position.y).toBeGreaterThan(sun.position.z);
     expect(sun.position.z).toBeGreaterThan(0);
-    expect(sun.castShadow).toBe(true); expect(fill.castShadow).toBe(false);
+    expect(fill.position.x).toBeGreaterThan(2);
+    expect(fill.position.z).toBeLessThan(-2);
+    expect(sun.castShadow).toBe(true); expect(fill.castShadow).toBe(false); expect(extra.castShadow).toBe(false);
     expect(renderer.shadowMap.enabled).toBe(true);
     const direction = sun.position.clone().normalize();
     sun.position.set(-1, 1, -8); sun.intensity = .1;
+    fill.position.set(0, 1, 0); fill.intensity = 0;
     world.prepare(renderer);
     expect(sun.position.clone().normalize().distanceTo(direction)).toBeLessThan(.0001);
     expect(sun.intensity).toBeCloseTo(1.12*Math.PI);
-    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);expect(fill.intensity).toBe(0);
+    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);
+    expect(fill.intensity).toBeCloseTo(0.56*Math.PI);
+    expect(fill.position.x).toBeGreaterThan(2);
     await world.ready; world.dispose();
+    expect(fill.position.toArray()).toEqual([-2, 3, 4]);
+    expect(fill.target.position.toArray()).toEqual([0.4, 0.2, -0.3]);
   });
 
   it.each(["diya-oil-lamp", "votive-candle-catholic", "lantern", "yeondeunghoe", "chinese-shadow-puppet"])("preserves the night rig and animated flame in %s", async id => {
@@ -1111,11 +1124,11 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
       expect(sun.shadow.normalBias).toBeCloseTo(0.012, 5);
       expect(sun.shadow.bias).toBeCloseTo(-0.00025, 6);
 
-      // Sun offset relative to snapped target preserves exact (-6, 12, 6) direction.
+      // Sun offset relative to snapped target preserves exact golden-hour (-7.8, 7.6, 5.4) direction.
       const offset = sun.position.clone().sub(sun.target.position);
-      expect(offset.x).toBeCloseTo(-6, 4);
-      expect(offset.y).toBeCloseTo(12, 4);
-      expect(offset.z).toBeCloseTo(6, 4);
+      expect(offset.x).toBeCloseTo(-7.8, 4);
+      expect(offset.y).toBeCloseTo(7.6, 4);
+      expect(offset.z).toBeCloseTo(5.4, 4);
 
       // Target is snapped to integer light-space shadow texel increments.
       const dir = offset.clone().normalize();
@@ -1196,5 +1209,136 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     } finally {
       nightWorld.dispose();
     }
+  });
+
+  it('keeps deep velvet indigo moonlight for night+warmLight scenes, enriches local lamp pools, and preserves daylight warmLight', async () => {
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
+
+    for (const id of ['diya-oil-lamp', 'floating-lantern-loy-krathong'] as const) {
+      const scene = new THREE.Scene();
+      const ambient = new THREE.AmbientLight();
+      const hemi = new THREE.HemisphereLight();
+      const key = new THREE.DirectionalLight();
+      const rim = new THREE.DirectionalLight();
+      const lamp = new THREE.PointLight(0xffb454, 1.5);
+      key.position.set(2, 4, 2);
+      rim.position.set(1, 2, 3);
+      lamp.position.set(0, 0.4, 0);
+      scene.add(ambient, hemi, key, rim, lamp);
+
+      const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
+      try {
+        await world.ready;
+        expect(scene.userData.environmentNight, id).toBe(true);
+        world.prepare(renderer, 'toon-soft', { advanceMotion: false });
+
+        expect(ambient.color.getHex(), id).toBe(0x6b88b8);
+        expect(ambient.intensity, id).toBeCloseTo(0.14, 5);
+        expect(hemi.color.getHex(), id).toBe(0x7ea4d8);
+        expect(hemi.groundColor.getHex(), id).toBe(0x1c2233);
+        expect(hemi.intensity, id).toBeCloseTo(0.42, 5);
+        expect(key.color.getHex(), id).toBe(0xbad2ff);
+        expect(key.intensity, id).toBeCloseTo(0.52, 5);
+        expect(key.castShadow, id).toBe(true);
+        expect(rim.color.getHex(), id).toBe(0x9cc2ff);
+        expect(rim.intensity, id).toBeCloseTo(0.28, 5);
+        expect(rim.castShadow, id).toBe(false);
+
+        const pool = scene.getObjectByName('night-lamp-pool') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+        expect(pool.visible, id).toBe(true);
+        expect(pool.material.opacity, id).toBeGreaterThan(0.44);
+        expect(pool.material.opacity, id).toBeLessThanOrEqual(0.50);
+
+        world.dispose();
+        expect(rim.position.toArray(), id).toEqual([1, 2, 3]);
+      } finally {
+        world.dispose();
+      }
+    }
+
+    // Daylight warmLight (ukrainian-didukh) stays warm daylight without triggering night moonlight.
+    const dayWarmScene = new THREE.Scene();
+    const dayAmb = new THREE.AmbientLight();
+    const dayKey = new THREE.DirectionalLight();
+    dayWarmScene.add(dayAmb, dayKey);
+    const dayWarmWorld = createCozyEnvironment(dayWarmScene, { id: 'ukrainian-didukh', loadSky: async () => new THREE.DataTexture() })!;
+    try {
+      await dayWarmWorld.ready;
+      dayWarmWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+      expect(dayWarmScene.userData.environmentNight).toBe(false);
+      expect(dayAmb.color.getHex()).toBe(0xffe0b9);
+      expect(dayAmb.intensity).toBeCloseTo(0.35, 5);
+      expect(dayKey.color.getHex()).toBe(0xffd19a);
+      expect(dayKey.intensity).toBeCloseTo(1.15, 5);
+    } finally {
+      dayWarmWorld.dispose();
+    }
+  });
+
+  it('mounts sunbeam whisper veil only on eligible daylight stages, freezes under reduced motion / stills, and disposes cleanly', async () => {
+    const motion = vi.spyOn(sceneMotion, 'readSceneMotion').mockReturnValue({ active: true, reducedMotion: false });
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
+
+    // Mounted on daylight veranda, garden, courtyard.
+    for (const id of ['woodfish', 'blang-tea', 'chinese-longevity-lock'] as const) {
+      const scene = new THREE.Scene();
+      const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
+      try {
+        await world.ready;
+        const veil = scene.getObjectByName('sunbeam-veil') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined;
+        expect(veil, id).toBeInstanceOf(THREE.Mesh);
+        expect(veil!.material).toBeInstanceOf(THREE.ShaderMaterial);
+        expect(veil!.castShadow).toBe(false);
+        expect(veil!.receiveShadow).toBe(false);
+        expect(veil!.material.depthWrite).toBe(false);
+
+        if (id === 'woodfish') {
+          world.prepare(renderer);
+          clock.mockReturnValue(1040);
+          world.prepare(renderer);
+          expect(veil!.material.uniforms.uTime.value).toBeCloseTo(0.04, 5);
+
+          clock.mockReturnValue(1090);
+          world.prepare(renderer, 'toon-soft', { advanceMotion: false });
+          expect(veil!.material.uniforms.uTime.value).toBeCloseTo(0.04, 5);
+
+          motion.mockReturnValue({ active: true, reducedMotion: true });
+          clock.mockReturnValue(1120);
+          world.prepare(renderer);
+          expect(veil!.material.uniforms.uTime.value).toBe(0);
+          motion.mockReturnValue({ active: true, reducedMotion: false });
+
+          world.setTone('original');
+          expect(veil!.visible).toBe(false);
+          world.setTone('komorebi');
+          expect(veil!.visible).toBe(true);
+
+          const geoSpy = vi.spyOn(veil!.geometry, 'dispose');
+          const matSpy = vi.spyOn(veil!.material, 'dispose');
+          world.dispose();
+          world.dispose();
+          expect(geoSpy).toHaveBeenCalledOnce();
+          expect(matSpy).toHaveBeenCalledOnce();
+        }
+      } finally {
+        world.dispose();
+      }
+    }
+
+    // Skipped on table (paper folding), night, river, coastal, and open-sky kite scenes.
+    for (const id of ['crane', 'diya-oil-lamp', 'floating-lantern-loy-krathong', 'slavic-wreath', 'udo-undama', 'weifang-paper-kite'] as const) {
+      const scene = new THREE.Scene();
+      const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
+      try {
+        await world.ready;
+        expect(scene.getObjectByName('sunbeam-veil'), id).toBeUndefined();
+      } finally {
+        world.dispose();
+      }
+    }
+
+    motion.mockRestore();
+    clock.mockRestore();
   });
 });

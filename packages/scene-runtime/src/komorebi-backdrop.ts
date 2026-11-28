@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createKomorebiSurface } from './komorebi-surface';
+import type { MotivatedGoboUniforms } from './motivated-gobo';
 
 /**
  * Display-referred Komorebi daylight pigments for shared backdrop surfaces that were
@@ -12,17 +13,17 @@ import { createKomorebiSurface } from './komorebi-surface';
 export const KOMOREBI_BACKDROP_PIGMENTS = {
   /** Garden sand pads stay near the palette sand (L*≈75). */
   sand: 0xc8b48c,
-  /** Warm grey Kenney rocks (L*≈68), instead of the cool lavender grey. */
-  stone: 0xaca595,
-  /** Bushes, leaves and bed grasses join the meadow's yellow-green family. */
-  foliage: 0x5a7b33,
+  /** Calm mossy warm-grey Kenney rocks framing the sunlit focal stage. */
+  stone: 0x979388,
+  /** Bushes, leaves and bed grasses deepen into rich mossy bamboo-jade framing. */
+  foliage: 0x4a6c31,
   /** Kenney flower petals and centres keep their hues without glowing. */
   flower: 0xe2c3a2,
   bloom: 0xc4b3d2,
   blossomHeart: 0xe6d6ab,
   /** Layered rolling horizon ridges stay progressively airier for atmospheric depth. */
-  hill: 0x6f9149,
-  distantHill: 0x97b17e,
+  hill: 0x5e8145,
+  distantHill: 0x88a376,
   farRidge: 0x9eb8bc,
 } as const;
 export type BackdropRole = keyof typeof KOMOREBI_BACKDROP_PIGMENTS;
@@ -42,8 +43,8 @@ const ATMOSPHERE_PROFILES: Partial<Record<BackdropRole, AtmosphereProfile>> = {
   farRidge: { near: 16, far: 52, strength: 0.58 },
 };
 
-// Matches Komorebi's upper-left key sun direction (-6, 12, 6).
-const KOMOREBI_SUN_DIRECTION = new THREE.Vector3(-6, 12, 6).normalize();
+// Matches Komorebi's golden-hour upper-left key sun direction (-7.8, 7.6, 5.4).
+const KOMOREBI_SUN_DIRECTION = new THREE.Vector3(-7.8, 7.6, 5.4).normalize();
 // Display-referred mist endpoints: serene sky-horizon blue-celadon vs creamy warm sunlit haze.
 const KOMOREBI_COOL_MIST = new THREE.Vector3(0.64, 0.79, 0.86);
 const KOMOREBI_WARM_MIST = new THREE.Vector3(0.96, 0.91, 0.80);
@@ -145,14 +146,14 @@ function calibratePropSurface(surface: THREE.MeshPhongMaterial, role: BackdropRo
  * meadow's clamped diffuse response. Their PBR sources are kept and restored for other
  * tones and night, so the comparison console and teardown see the original materials.
  */
-export function createKomorebiBackdrop(root: THREE.Object3D) {
+export function createKomorebiBackdrop(root: THREE.Object3D, gobo?: MotivatedGoboUniforms) {
   const surfaces = new Map<THREE.MeshStandardMaterial, THREE.MeshPhongMaterial>();
   const swapped = new Map<THREE.Mesh, THREE.Material>();
   let enabled = false, disposed = false;
   function surfaceFor(source: THREE.MeshStandardMaterial, role: BackdropRole) {
     let surface = surfaces.get(source);
     if (!surface) {
-      surface = createKomorebiSurface(source);
+      surface = createKomorebiSurface(source, role === 'sand' ? gobo : undefined);
       // Preserve vertex color modulation (e.g. sunlit ridge crests vs misty bases).
       surface.vertexColors = source.vertexColors;
       // Like the meadow, Komorebi pigments are display values carried in the linear slots.

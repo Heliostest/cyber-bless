@@ -1,11 +1,14 @@
 import * as THREE from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BlendFunction, BloomEffect, EffectPass, OutlineEffect } from "postprocessing";
+import { BlendFunction, BloomEffect, EffectAttribute, EffectPass } from "postprocessing";
 import curves from "./komorebi/color-curves.json";
+import { createCelOutlineEffect } from "./cel-outline-effect";
+import { MoebiusNormals } from "./moebius-normals";
 import {
   createKomorebiGrade,
   evaluateKomorebiDaylight,
   evaluateKomorebiNight,
+  KOMOREBI_DAYLIGHT_CREAM,
   KOMOREBI_DAYLIGHT_SHOULDER,
   KOMOREBI_NIGHT_AGX,
 } from "./komorebi-grade";
@@ -130,8 +133,8 @@ beforeEach(() => {
   hooks.render.mockReset();
 });
 
-describe("KomorebiGrade GLSL & EffectPass compilation", () => {
-  it("compiles daylight KomorebiGrade cleanly with C1 highlight shoulder at 0.90 and zero invalid preprocessor lines", () => {
+describe("KomorebiGrade & CelOutlineEffect GLSL and single-EffectPass compilation", () => {
+  it("compiles daylight KomorebiGrade + CelOutlineEffect cleanly into one merged EffectPass with zero extra passes or invalid directives", () => {
     const grade = createKomorebiGrade(false);
     const shader = grade.getFragmentShader();
     expect(grade.name).toBe("KomorebiGrade");
@@ -142,27 +145,53 @@ describe("KomorebiGrade GLSL & EffectPass compilation", () => {
     expect(shader).toContain("0.90");
     expect(shader).toContain("0.13");
     expect(shader).toContain("smoothstep(1.15, 2.40, peak)");
+    expect(shader).toContain("0.05");
+    expect(shader).toContain("smoothstep(0.58, 0.85, exposedLuma)");
     expect(grade.uniforms.get("kmStrength")?.value).toBe(1);
 
-    // Also verify real postprocessing EffectPass merging with BloomEffect + OutlineEffect compiles cleanly.
+    // Verify CelOutlineEffect declares DEPTH only (never CONVOLUTION) and merges cleanly with Bloom + KomorebiGrade.
     const RealEffectPass = hooks.realEffectPass!;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera();
+    const normals = new MoebiusNormals(scene, camera);
+    const celOutline = createCelOutlineEffect(normals.target.texture, normals.target.depthTexture!, 2);
+    expect(celOutline.name).toBe("CelOutlineEffect");
+    expect(celOutline.getAttributes()).toBe(EffectAttribute.DEPTH);
+    expect(celOutline.uniforms.get("lineWidth")?.value).toBeCloseTo(1.05, 5);
+    const outlineShader = celOutline.getFragmentShader();
+    expect(hasInvalidPreprocessorLine(outlineShader)).toBe(false);
+    expect(outlineShader).toContain("0.7071");
+    expect(outlineShader).toContain("0.85");
+    expect(outlineShader).toContain("vec3(0.3686, 0.2627, 0.2588)");
+    expect(outlineShader).toContain("sunThin");
+
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, mipmapBlur: true, luminanceThreshold: 1.01, luminanceSmoothing: 0.2, intensity: 0.16, levels: 4, radius: 0.62 });
-    const outline = new OutlineEffect(scene, camera, { blendFunction: BlendFunction.ALPHA });
-    const pass = new RealEffectPass(camera, bloom, grade, outline);
+    const merged = [bloom, grade, celOutline];
+    const pass = new RealEffectPass(camera, ...merged);
+    (pass as unknown as { effects: unknown[] }).effects.splice(0, merged.length, ...merged);
     pass.recompile();
     const compiled = pass.fullscreenMaterial.fragmentShader;
+    expect(pass.needsDepthTexture).toBe(true);
     expect(hasInvalidPreprocessorLine(compiled)).toBe(false);
     expect(compiled).not.toContain("undefined");
     expect(compiled).not.toContain("NaN");
     expect(compiled).toContain("e0MainImage");
     expect(compiled).toContain("e1MainImage");
     expect(compiled).toContain("e2MainImage");
+    // Verify execution order inside the merged pass: Bloom (e0) -> KomorebiGrade (e1) -> CelOutlineEffect (e2).
+    const e0Pos = compiled.indexOf("e0MainImage(");
+    const e1Pos = compiled.indexOf("e1MainImage(");
+    const e2Pos = compiled.indexOf("e2MainImage(");
+    expect(e0Pos).toBeGreaterThan(-1);
+    expect(e1Pos).toBeGreaterThan(e0Pos);
+    expect(e2Pos).toBeGreaterThan(e1Pos);
+    expect(compiled.slice(e1Pos, e2Pos)).toContain("e1KmDaylightShoulder");
+    expect(compiled.slice(e2Pos)).toContain("e2CelOutlineSubjectVisible");
     pass.dispose();
+    normals.dispose();
   });
 
-  it("compiles night KomorebiGrade cleanly with Troy Sobotka AgX matrices, 6th-order polynomial, FP16-safe log floor, and subtle corner vignette", () => {
+  it("compiles night KomorebiGrade + CelOutlineEffect cleanly with AgX matrices, softened S-curve, whisper vignette, and merged EffectPass", () => {
     const grade = createKomorebiGrade(true);
     const shader = grade.getFragmentShader();
     expect(grade.name).toBe("KomorebiGrade");
@@ -174,40 +203,67 @@ describe("KomorebiGrade GLSL & EffectPass compilation", () => {
     expect(shader).toContain("1.19687900512017");
     expect(shader).toContain("15.5 * x4 * x2 - 40.14 * x4 * v + 31.96 * x4");
     expect(shader).toContain("0.00012");
-    expect(shader).toContain("0.04 * smoothstep(0.18, 0.50");
+    expect(shader).toContain("0.06");
+    expect(shader).toContain("0.015 * smoothstep(0.18, 0.50");
     expect(grade.uniforms.get("kmStrength")?.value).toBeCloseTo(KOMOREBI_NIGHT_AGX.kmStrength, 6);
 
     const RealEffectPass = hooks.realEffectPass!;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera();
+    const normals = new MoebiusNormals(scene, camera);
+    const celOutline = createCelOutlineEffect(normals.target.texture, normals.target.depthTexture!, 2);
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, mipmapBlur: true, luminanceThreshold: 0.78, luminanceSmoothing: 0.26, intensity: 0.44, levels: 4, radius: 0.68 });
-    const outline = new OutlineEffect(scene, camera, { blendFunction: BlendFunction.ALPHA });
-    const pass = new RealEffectPass(camera, bloom, grade, outline);
+    const pass = new RealEffectPass(camera, bloom, grade, celOutline);
     pass.recompile();
     const compiled = pass.fullscreenMaterial.fragmentShader;
     expect(hasInvalidPreprocessorLine(compiled)).toBe(false);
     expect(compiled).not.toContain("undefined");
     expect(compiled).not.toContain("NaN");
+    expect(compiled).toContain("e0MainImage");
+    expect(compiled).toContain("e1MainImage");
+    expect(compiled).toContain("e2MainImage");
     pass.dispose();
+    normals.dispose();
   });
 });
 
-describe("Komorebi daylight C1 highlight shoulder & night AgX color math", () => {
-  it("preserves calibrated daylight values in [0, 0.90] identically within 1e-6", () => {
-    const samples: [number, number, number][] = [
-      [0, 0, 0],
-      [0.12, 0.44, 0.16], // Komorebi meadow grass
-      [0.48, 0.45, 0.41], // Komorebi stone path
-      [0.35, 0.56, 0.82], // Komorebi daylight sky
-      [0.82, 0.79, 0.73], // Sunlit ritual-optics sheet paper midtone
-      [0.9, 0.87, 0.82],  // Exact knee boundary
+describe("Komorebi creamy daylight grade & night AgX color math", () => {
+  it("applies gentle milky toe/midtone lift while keeping bright paper (0.80..0.90) crisp, monotonic, and strictly <= 0.90", () => {
+    expect(KOMOREBI_DAYLIGHT_CREAM.sCurve).toBeCloseTo(0.05, 6);
+
+    // Dark shadows get lifted gently into a milky pastel toe instead of crushing to black.
+    const blackOut = evaluateKomorebiDaylight([0, 0, 0]);
+    const darkLegacy = legacyKomorebiDaylight([0.06, 0.06, 0.07]);
+    const darkCream = evaluateKomorebiDaylight([0.06, 0.06, 0.07]);
+    expect(blackOut[0]).toBeGreaterThan(0.001);
+    expect(blackOut[0]).toBeLessThan(0.01);
+    expect(darkCream[0]).toBeGreaterThan(darkLegacy[0]);
+    expect(darkCream[1]).toBeGreaterThan(darkLegacy[1]);
+
+    // Sunlit paper sheets in [0.80, 0.90] sit above the 0.85 exposed taper: clean, never washed out, strictly <= 0.90.
+    const paperSamples: [number, number, number][] = [
+      [0.80, 0.78, 0.74],
+      [0.82, 0.79, 0.73],
+      [0.88, 0.85, 0.80],
+      [0.90, 0.87, 0.82],
+      [0.90, 0.90, 0.90],
     ];
-    for (const sample of samples) {
-      const expected = legacyKomorebiDaylight(sample);
+    for (const sample of paperSamples) {
       const actual = evaluateKomorebiDaylight(sample);
-      for (let ch = 0; ch < 3; ch++) {
-        expect(Math.abs(actual[ch] - expected[ch])).toBeLessThan(1e-6);
-      }
+      const legacy = legacyKomorebiDaylight(sample);
+      const peak = Math.max(actual[0], actual[1], actual[2]);
+      expect(peak).toBeLessThanOrEqual(0.90);
+      // Gentler 0.05 S-curve keeps bright paper slightly calmer than legacy 0.17 S-curve (zero over-brightening).
+      expect(actual[0]).toBeLessThanOrEqual(legacy[0] + 1e-4);
+    }
+
+    // Monotonic neutral ramp across [0, 1].
+    let prev = -1;
+    for (let i = 0; i <= 40; i++) {
+      const x = i / 40;
+      const out = evaluateKomorebiDaylight([x, x, x]);
+      expect(out[0]).toBeGreaterThan(prev);
+      prev = out[0];
     }
   });
 
@@ -271,31 +327,38 @@ describe("Komorebi daylight C1 highlight shoulder & night AgX color math", () =>
     expect(gray18[0]).toBeLessThan(0.23);
     expect(Math.abs(gray18[0] - gray18[1])).toBeLessThan(0.01);
 
-    // Subtle ~4% natural corner vignette depth: center untouched, extreme corners 0.96x
+    // Whisper-light ~1.5% corner vignette depth: center untouched, extreme corners 0.985x
     const center = evaluateKomorebiNight([0.5, 0.4, 0.3], [0.5, 0.5]);
     const corner = evaluateKomorebiNight([0.5, 0.4, 0.3], [0.0, 0.0]);
-    expect(corner[0] / center[0]).toBeCloseTo(0.96, 4);
-    expect(corner[1] / center[1]).toBeCloseTo(0.96, 4);
-    expect(corner[2] / center[2]).toBeCloseTo(0.96, 4);
+    expect(corner[0] / center[0]).toBeCloseTo(0.985, 4);
+    expect(corner[1] / center[1]).toBeCloseTo(0.985, 4);
+    expect(corner[2] / center[2]).toBeCloseTo(0.985, 4);
   });
 });
 
-describe("createRenderStyle selective HDR Bloom, day/night rebuild & adaptive governor", () => {
-  it("attaches BloomEffect with paper-safe daylight threshold (> 1.0) and warm night threshold (< 0.85) before tone/grade and outlines", () => {
-    const { style, scene } = setup();
+describe("createRenderStyle selective HDR Bloom, CelOutlineEffect, day/night rebuild & adaptive governor", () => {
+  it("attaches MoebiusNormals + merged BloomEffect/KomorebiGrade/CelOutlineEffect in toon-soft day & night", () => {
+    const { style, scene, mesh } = setup();
     style.setStyle("toon-soft");
     style.setEnvironmentTone("komorebi");
     scene.userData.environmentNight = false;
     style.render();
 
-    const dayEffects = hooks.passes.flatMap(pass => pass.effects ?? []);
-    const dayBloomIndex = dayEffects.findIndex(e => e.name === "BloomEffect");
-    const dayGradeIndex = dayEffects.findIndex(e => e.name === "KomorebiGrade");
-    const dayOutlineIndex = dayEffects.findIndex(e => e.name === "OutlineEffect");
+    expect(hooks.passes.some(pass => pass.name === "MoebiusNormals")).toBe(true);
+    const dayNormals = hooks.passes.find(pass => pass.name === "MoebiusNormals");
+    expect(dayNormals.selection.has(mesh)).toBe(true);
+    const dayEffectPasses = hooks.passes.filter(pass => Array.isArray(pass.effects));
+    expect(dayEffectPasses).toHaveLength(1);
+    const dayEffects = dayEffectPasses[0].effects;
+    const dayBloomIndex = dayEffects.findIndex((e: any) => e.name === "BloomEffect");
+    const dayGradeIndex = dayEffects.findIndex((e: any) => e.name === "KomorebiGrade");
+    const dayOutlineIndex = dayEffects.findIndex((e: any) => e.name === "CelOutlineEffect");
     expect(dayBloomIndex).toBeGreaterThanOrEqual(0);
     expect(dayGradeIndex).toBeGreaterThan(dayBloomIndex);
     expect(dayOutlineIndex).toBeGreaterThan(dayGradeIndex);
-    expect(dayEffects.some(e => e.name === "ToneMappingEffect")).toBe(false);
+    expect(dayEffects.some((e: any) => e.name === "OutlineEffect")).toBe(false);
+    expect(dayEffects.some((e: any) => e.name === "ToneMappingEffect")).toBe(false);
+    expect(dayEffects[dayOutlineIndex].uniforms.get("pixelRatio").value).toBe(2);
 
     const dayBloom = dayEffects[dayBloomIndex] as BloomEffect;
     expect(dayBloom.mipmapBlurPass.enabled).toBe(true);
@@ -308,7 +371,7 @@ describe("createRenderStyle selective HDR Bloom, day/night rebuild & adaptive go
     expect(dayBloom.mipmapBlurPass.levels).toBe(4);
     expect(dayBloom.mipmapBlurPass.radius).toBeCloseTo(0.62, 4);
 
-    // Flip scene to night: must release old composer/bloom and rebuild cleanly with night AgX + night Bloom.
+    // Flip scene to night: must release old composer/bloom and rebuild cleanly with night AgX + night Bloom + CelOutlineEffect.
     const dayBloomDispose = vi.spyOn(dayBloom, "dispose");
     scene.userData.environmentNight = true;
     style.render();
@@ -317,15 +380,18 @@ describe("createRenderStyle selective HDR Bloom, day/night rebuild & adaptive go
     expect(hooks.dispose).toHaveBeenCalledTimes(1);
     expect(dayBloomDispose).toHaveBeenCalled();
 
-    const nightEffects = hooks.passes.flatMap(pass => pass.effects ?? []);
-    const nightBloomIndex = nightEffects.findIndex(e => e.name === "BloomEffect");
-    const nightGradeIndex = nightEffects.findIndex(e => e.name === "KomorebiGrade");
-    const nightOutlineIndex = nightEffects.findIndex(e => e.name === "OutlineEffect");
+    const nightEffectPasses = hooks.passes.filter(pass => Array.isArray(pass.effects));
+    expect(nightEffectPasses).toHaveLength(1);
+    const nightEffects = nightEffectPasses[0].effects;
+    const nightBloomIndex = nightEffects.findIndex((e: any) => e.name === "BloomEffect");
+    const nightGradeIndex = nightEffects.findIndex((e: any) => e.name === "KomorebiGrade");
+    const nightOutlineIndex = nightEffects.findIndex((e: any) => e.name === "CelOutlineEffect");
     expect(nightBloomIndex).toBeGreaterThanOrEqual(0);
     expect(nightGradeIndex).toBeGreaterThan(nightBloomIndex);
     expect(nightOutlineIndex).toBeGreaterThan(nightGradeIndex);
+    expect(nightEffects.some((e: any) => e.name === "OutlineEffect")).toBe(false);
     // Komorebi night uses AgX inside KomorebiGrade instead of ACES ToneMappingEffect.
-    expect(nightEffects.some(e => e.name === "ToneMappingEffect")).toBe(false);
+    expect(nightEffects.some((e: any) => e.name === "ToneMappingEffect")).toBe(false);
     expect(nightEffects[nightGradeIndex].getFragmentShader()).toContain("kmAgx");
 
     const nightBloom = nightEffects[nightBloomIndex] as BloomEffect;
@@ -368,6 +434,11 @@ describe("createRenderStyle selective HDR Bloom, day/night rebuild & adaptive go
         expect(hooks.passes.length).toBeGreaterThanOrEqual(3);
         const brushPass = hooks.passes.find(p => (p.effects ?? []).some((e: any) => e.name === "Gouache"));
         expect(brushPass.effects.map((e: any) => e.name)).toEqual(["Gouache", "OutlineEffect"]);
+      } else if (styleId === "toon-outline" || styleId === "toon-ink") {
+        expect(effects.some(e => e.name === "OutlineEffect")).toBe(true);
+      } else if (styleId === "toon-soft") {
+        expect(effects.some(e => e.name === "CelOutlineEffect")).toBe(true);
+        expect(effects.some(e => e.name === "OutlineEffect")).toBe(false);
       }
     }
 
@@ -378,14 +449,14 @@ describe("createRenderStyle selective HDR Bloom, day/night rebuild & adaptive go
       expect(effects.some(e => e.name === "BloomEffect"), `${styleId} should not attach BloomEffect`).toBe(false);
     }
 
-    // Non-komorebi comparison mode keeps ToneMappingEffect (ACES) after Bloom and before Outline.
+    // Non-komorebi comparison mode keeps ToneMappingEffect (ACES) after Bloom and before CelOutlineEffect.
     style.setEnvironmentTone("tiny-delivery");
     style.setStyle("toon-soft");
     style.render();
     const deliveryEffects = hooks.passes.flatMap(p => p.effects ?? []);
     const bIdx = deliveryEffects.findIndex(e => e.name === "BloomEffect");
     const tIdx = deliveryEffects.findIndex(e => e.name === "ToneMappingEffect");
-    const oIdx = deliveryEffects.findIndex(e => e.name === "OutlineEffect");
+    const oIdx = deliveryEffects.findIndex(e => e.name === "CelOutlineEffect");
     expect(bIdx).toBeGreaterThanOrEqual(0);
     expect(tIdx).toBeGreaterThan(bIdx);
     expect(oIdx).toBeGreaterThan(tIdx);

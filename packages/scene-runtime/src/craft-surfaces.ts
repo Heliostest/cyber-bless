@@ -669,7 +669,8 @@ function attach(material: THREE.Material, surface: Surface) {
     `);
     shader.fragmentShader = '#define WBR_CRAFT_SURFACE\n' + varying + (atlasEnabled ? ATLAS_HEADER : '') + HEADER + pattern(surface) + '\n' + pattern(surface, false) + '\n' + shader.fragmentShader;
     const pigment = surface.kind === 'wood' ? .22 : surface.kind === 'bamboo' ? .22 : surface.kind === 'straw' ? .22 : surface.kind === 'fabric' || surface.kind === 'cord' ? .18 : surface.kind === 'lacquer' ? .10 : .14;
-    const relief = surface.kind === 'wood' ? .00080 : surface.kind === 'bamboo' ? .00062 : surface.kind === 'straw' ? (strawMode === 'woven' ? .00078 : .00072) : surface.kind === 'fabric' || surface.kind === 'cord' ? .00065 : surface.kind === 'lacquer' ? .00024 : surface.kind === 'terracotta' ? .00072 : surface.kind === 'stone' ? .00064 : surface.kind === 'metal' ? .00060 : .00038;
+    // Soft hand-painted relief (~0.40x of realistic 3D bump) keeps tactile grain calm without plastic noise.
+    const relief = surface.kind === 'wood' ? .00032 : surface.kind === 'bamboo' ? .00025 : surface.kind === 'straw' ? (strawMode === 'woven' ? .00031 : .00029) : surface.kind === 'fabric' || surface.kind === 'cord' ? .00026 : surface.kind === 'lacquer' ? .00010 : surface.kind === 'terracotta' ? .00029 : surface.kind === 'stone' ? .00026 : surface.kind === 'metal' ? .00024 : .00015;
     const frequency = surface.kind === 'straw'
       ? (strawMode === 'woven' ? 96 : strawMode === 'reed' ? 164 : 136)
       : { wood: 74, ceramic: 88, metal: 76, fabric: 310, cord: 235, bamboo: 240, stone: 84, lacquer: 52, terracotta: 92 }[surface.kind];
@@ -679,10 +680,10 @@ function attach(material: THREE.Material, surface: Surface) {
       float craftGrain = craftWoodPattern(craftKnotAmber) * craftWoodAmp;
       float craftLate = clamp(-craftGrain, 0.0, 1.0);
       float craftEarly = clamp(craftGrain, 0.0, 1.0);
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.64, 0.51, 0.39), craftLate * 0.92);
-      diffuseColor.rgb *= vec3(1.0) + craftEarly * vec3(0.18, 0.145, 0.105);
-      // Soft warm dark-amber deepening inside sparse stylized wood knots (木眼).
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.54, 0.36, 0.22), clamp(craftKnotAmber * mix(craftWoodAmp, 1.0, 0.25), 0.0, 1.0) * 0.84);
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.79, 0.69, 0.58), craftLate * 0.64);
+      diffuseColor.rgb *= vec3(1.0) + craftEarly * vec3(0.14, 0.12, 0.09);
+      // Soft honey-amber deepening inside sparse stylized wood knots (木眼).
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.73, 0.57, 0.44), clamp(craftKnotAmber * mix(craftWoodAmp, 1.0, 0.25), 0.0, 1.0) * 0.56);
       diffuseColor.rgb *= 1.0 + craftMeshSeed.y * 0.025 * craftStrength;
     ` : surface.kind === 'bamboo' ? `
       float craftBambooAmp = mix(craftStrength, sqrt(max(craftStrength, 0.0)), 0.44);
@@ -711,15 +712,15 @@ function attach(material: THREE.Material, surface: Surface) {
       float craftGrain = craftCeramicPattern(craftGlazePool, craftKilnSpeck) * craftStrength;
       vec3 craftGlazeTint = mix(vec3(1.035, 1.015, 0.975), vec3(0.915, 0.965, 1.015), craftGlazePool);
       diffuseColor.rgb *= (1.0 + craftGrain * ${pigment}) * mix(vec3(1.0), craftGlazeTint, clamp(craftStrength * 0.85, 0.0, 0.85));
-      diffuseColor.rgb *= mix(1.0, 0.80, craftKilnSpeck * 0.32 * craftStrength);
+      diffuseColor.rgb *= mix(1.0, 0.88, craftKilnSpeck * 0.24 * craftStrength);
     ` : surface.kind === 'metal' ? `
       float craftMetalPatina = 0.0;
       float craftMetalBrush = 0.0;
       float craftGrain = craftMetalPattern(craftMetalPatina, craftMetalBrush) * craftStrength;
-      diffuseColor.rgb *= 1.0 + craftGrain * 0.18;
+      diffuseColor.rgb *= 1.0 + craftGrain * 0.14;
       float craftMetalWarm = clamp((diffuseColor.r - diffuseColor.b) * 2.5, 0.0, 1.0);
-      vec3 craftPatinaTint = mix(vec3(0.48, 0.50, 0.56), vec3(0.58, 0.45, 0.32), craftMetalWarm);
-      diffuseColor.rgb *= mix(vec3(1.0), craftPatinaTint, clamp(craftMetalPatina * craftStrength, 0.0, 1.0) * 0.64);
+      vec3 craftPatinaTint = mix(vec3(0.74, 0.74, 0.80), vec3(0.79, 0.69, 0.58), craftMetalWarm);
+      diffuseColor.rgb *= mix(vec3(1.0), craftPatinaTint, clamp(craftMetalPatina * craftStrength, 0.0, 1.0) * 0.40);
     ` : surface.kind === 'stone' ? `
       float craftStoneFlecks = 0.0;
       float craftStoneWarmth = 0.0;
@@ -736,10 +737,10 @@ function attach(material: THREE.Material, surface: Surface) {
       float craftTerraSpeck = 0.0;
       float craftTerraMica = 0.0;
       float craftGrain = craftTerracottaPattern(craftTerraToast, craftTerraSpeck, craftTerraMica) * craftStrength;
-      vec3 craftTerraTint = mix(vec3(0.89, 0.81, 0.76), vec3(1.11, 0.97, 0.85), clamp(craftTerraToast * 0.5 + 0.5, 0.0, 1.0));
-      diffuseColor.rgb *= (1.0 + craftGrain * ${pigment}) * mix(vec3(1.0), craftTerraTint, clamp(craftStrength * 0.82, 0.0, 0.82));
-      diffuseColor.rgb *= mix(1.0, 0.74, clamp(craftTerraSpeck * 0.44 * craftStrength, 0.0, 0.44));
-      diffuseColor.rgb += diffuseColor.rgb * vec3(0.24, 0.18, 0.11) * (craftTerraMica * 0.42 * craftStrength);
+      vec3 craftTerraTint = mix(vec3(0.93, 0.87, 0.83), vec3(1.08, 0.98, 0.90), clamp(craftTerraToast * 0.5 + 0.5, 0.0, 1.0));
+      diffuseColor.rgb *= (1.0 + craftGrain * ${pigment}) * mix(vec3(1.0), craftTerraTint, clamp(craftStrength * 0.72, 0.0, 0.72));
+      diffuseColor.rgb *= mix(1.0, 0.86, clamp(craftTerraSpeck * 0.26 * craftStrength, 0.0, 0.26));
+      diffuseColor.rgb += diffuseColor.rgb * vec3(0.18, 0.14, 0.09) * (craftTerraMica * 0.30 * craftStrength);
     ` : `
       float craftSlubWarmth = 0.0;
       float craftGrain = ${surface.kind === 'fabric' ? 'craftFabricPattern' : 'craftCordPattern'}(craftSlubWarmth) * craftStrength;
@@ -784,7 +785,7 @@ function attach(material: THREE.Material, surface: Surface) {
       vec3 craftMetalViewPos = -vViewPosition;
       float craftMetalSpan = max(length(dFdx(craftMetalViewPos)) + length(dFdy(craftMetalViewPos)), 1e-5);
       float craftMetalCrevice = smoothstep(0.02, 0.20, -(dot(dFdx(normal), dFdx(craftMetalViewPos)) + dot(dFdy(normal), dFdy(craftMetalViewPos))) / craftMetalSpan) * craftVisibility * craftStrength;
-      diffuseColor.rgb *= mix(vec3(1.0), craftPatinaTint, craftMetalCrevice * 0.46);
+      diffuseColor.rgb *= mix(vec3(1.0), craftPatinaTint, craftMetalCrevice * 0.28);
 #ifdef STANDARD
       roughnessFactor = clamp(roughnessFactor + craftMetalCrevice * 0.16, 0.14, 0.64);
 #endif
@@ -815,7 +816,7 @@ function attach(material: THREE.Material, surface: Surface) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
         // Hand-rubbed tea-oil patina sheen on curved zisha / clay shoulders.
         float craftTerraNdotV = clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
-        float craftTerraSheen = pow(max(1.0 - craftTerraNdotV, 1e-4), 3.0) * (0.24 + 0.10 * smoothstep(-0.2, 0.6, craftTerraToast)) * craftStrength;
+        float craftTerraSheen = pow(max(1.0 - craftTerraNdotV, 1e-4), 3.0) * (0.15 + 0.06 * smoothstep(-0.2, 0.6, craftTerraToast)) * craftStrength;
         vec3 craftTerraPatinaSpec = max(outgoingLight - totalEmissiveRadiance, vec3(0.0)) * mix(diffuseColor.rgb, vec3(1.04, 0.88, 0.68), 0.42) * craftTerraSheen;
         outgoingLight += craftTerraPatinaSpec;
         #include <opaque_fragment>
@@ -907,20 +908,20 @@ export function createCraftMaterial(
 ): THREE.MeshStandardMaterial {
   if (options.kind === 'lacquer') {
     const material = new THREE.MeshPhysicalMaterial({
-      roughness: 0.32,
+      roughness: 0.42,
       metalness: 0.0,
-      clearcoat: 0.76,
-      clearcoatRoughness: 0.16,
+      clearcoat: 0.36,
+      clearcoatRoughness: 0.24,
       ...parameters,
     });
     return applyCraftSurface(material, options);
   }
   if (options.kind === 'ceramic') {
     const material = new THREE.MeshPhysicalMaterial({
-      roughness: 0.34,
+      roughness: 0.44,
       metalness: 0.0,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.12,
+      clearcoat: 0.30,
+      clearcoatRoughness: 0.22,
       ...parameters,
     });
     return applyCraftSurface(material, options);

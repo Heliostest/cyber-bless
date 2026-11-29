@@ -488,6 +488,59 @@ export interface RiverBankHandle {
   dispose(): void;
 }
 
+interface CachedGeomArrays {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs?: Float32Array;
+  colors?: Float32Array;
+  indices: Uint16Array | Uint32Array;
+  boundingBox: THREE.Box3;
+  boundingSphere: THREE.Sphere;
+}
+
+interface CachedRiverBankSet {
+  left: CachedGeomArrays;
+  right: CachedGeomArrays;
+  pebbles: CachedGeomArrays;
+  baseColors: Float32Array;
+  stoneCount: number;
+}
+
+const RIVER_BANK_CACHE = new Map<number, CachedRiverBankSet>();
+
+function snapshotGeometry(geo: THREE.BufferGeometry): CachedGeomArrays {
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const norm = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
+  const col = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
+  const idx = geo.getIndex()!;
+  const snap: CachedGeomArrays = {
+    positions: new Float32Array(pos.array),
+    normals: new Float32Array(norm.array),
+    uvs: uv ? new Float32Array(uv.array) : undefined,
+    colors: col ? new Float32Array(col.array) : undefined,
+    indices: idx.array instanceof Uint16Array ? new Uint16Array(idx.array) : new Uint32Array(idx.array),
+    boundingBox: geo.boundingBox!.clone(),
+    boundingSphere: geo.boundingSphere!.clone(),
+  };
+  geo.dispose();
+  return snap;
+}
+
+function instantiateSnapshot(snap: CachedGeomArrays): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(snap.positions.slice(), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(snap.normals.slice(), 3));
+  if (snap.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(snap.uvs.slice(), 2));
+  if (snap.colors) geo.setAttribute('color', new THREE.BufferAttribute(snap.colors.slice(), 3));
+  geo.setIndex(new THREE.BufferAttribute(snap.indices.slice(), 1));
+  geo.boundingBox = snap.boundingBox.clone();
+  geo.boundingSphere = snap.boundingSphere.clone();
+  return geo;
+}
+
 /**
  * Create two organic meandering sloped grass riverbanks plus one merged static mesh of moist
  * shoreline pebbles and mossy bank stones (`3` draw calls total, `0` per-frame CPU work).
@@ -503,8 +556,22 @@ export function createRiverBanks({
   night: boolean;
   gobo?: MotivatedGoboUniforms;
 }): RiverBankHandle {
-  const leftGeometry = buildSingleRiverBankGeometry(-1, floor);
-  const rightGeometry = buildSingleRiverBankGeometry(1, floor);
+  let cached = RIVER_BANK_CACHE.get(floor);
+  if (!cached) {
+    const leftRaw = buildSingleRiverBankGeometry(-1, floor);
+    const rightRaw = buildSingleRiverBankGeometry(1, floor);
+    const pebblesRaw = buildShorelinePebblesGeometry(floor);
+    cached = {
+      left: snapshotGeometry(leftRaw),
+      right: snapshotGeometry(rightRaw),
+      pebbles: snapshotGeometry(pebblesRaw.geometry),
+      baseColors: pebblesRaw.baseColors,
+      stoneCount: pebblesRaw.stoneCount,
+    };
+    RIVER_BANK_CACHE.set(floor, cached);
+  }
+  const leftGeometry = instantiateSnapshot(cached.left);
+  const rightGeometry = instantiateSnapshot(cached.right);
 
   const leftBank = new THREE.Mesh(leftGeometry, grassMaterial);
   leftBank.name = 'river-bank-left';
@@ -522,7 +589,8 @@ export function createRiverBanks({
   rightBank.userData.riverBank = true;
   rightBank.userData.toonSurface = { outline: false, shading: 'smooth' };
 
-  const { geometry: pebblesGeometry, baseColors, stoneCount } = buildShorelinePebblesGeometry(floor);
+  const pebblesGeometry = instantiateSnapshot(cached.pebbles);
+  const { baseColors, stoneCount } = cached;
   const pebbleMaterial = new THREE.MeshStandardMaterial({
     color: night ? 0xa9a6c8 : 0xd0ccc8,
     roughness: night ? 0.76 : 0.86,

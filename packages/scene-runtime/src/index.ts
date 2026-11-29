@@ -12,6 +12,10 @@ export {
   courtyardSkinAssignments,
   type CourtyardSkinId,
 } from "./courtyard-skins";
+export {
+  acquirePooledStageCanvas,
+  acquireWarmWebGLRenderer,
+} from "./renderer-pool";
 
 export type SceneSettings = { active: boolean; reducedMotion: boolean };
 export type SceneMountOptions = SceneSettings & {

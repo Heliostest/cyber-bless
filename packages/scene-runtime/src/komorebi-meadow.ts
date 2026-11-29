@@ -15,28 +15,89 @@ export function meadowCalm(x: number, z: number) {
   return 1 - THREE.MathUtils.smoothstep(Math.hypot(dx, dz), .4, 1.5);
 }
 
+const MAX_MEADOW_TEX_CACHE = 16;
+const GROUND_STROKE_CACHE = new Map<number, Uint8Array<ArrayBuffer>>();
+const GROUND_MAP_CACHE = new Map<string, Uint8Array<ArrayBuffer>>();
+
+function setBoundedCache<K, V>(map: Map<K, V>, key: K, value: V): void {
+  if (map.has(key)) map.delete(key);
+  else if (map.size >= MAX_MEADOW_TEX_CACHE) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
+interface RibbonTemplate {
+  positions: Float32Array;
+  colors: Float32Array;
+  normals: Float32Array;
+  indices: Uint16Array | Uint32Array;
+}
+
+const RIBBON_TEMPLATES = new Map<number, RibbonTemplate>();
+
+function getRibbonTemplate(variant: number): RibbonTemplate {
+  let cached = RIBBON_TEMPLATES.get(variant);
+  if (!cached) {
+    const data = createMeadowGrass(variant, '#8ec978', 'meadow');
+    const geometry = new THREE.BufferGeometry();
+    const colors: number[] = [];
+    const scratch = new THREE.Color();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
+    for (let i = 0; i < data.colors.length; i += 4) {
+      colors.push(...data.colors.slice(i, i + 3));
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setIndex(data.indices);
+    geometry.computeVertexNormals();
+    const normals = geometry.getAttribute('normal');
+    for (let i = 0; i < normals.count; i++) {
+      scratch.setRGB(normals.getX(i) * .3, .85 + normals.getY(i) * .15, normals.getZ(i) * .3);
+      const length = Math.hypot(scratch.r, scratch.g, scratch.b);
+      normals.setXYZ(i, scratch.r / length, scratch.g / length, scratch.b / length);
+    }
+    const idx = geometry.getIndex()!;
+    cached = {
+      positions: new Float32Array((geometry.getAttribute('position') as THREE.BufferAttribute).array),
+      colors: new Float32Array((geometry.getAttribute('color') as THREE.BufferAttribute).array),
+      normals: new Float32Array((normals as THREE.BufferAttribute).array),
+      indices: idx.array instanceof Uint16Array ? new Uint16Array(idx.array) : new Uint32Array(idx.array),
+    };
+    geometry.dispose();
+    RIBBON_TEMPLATES.set(variant, cached);
+  }
+  return cached;
+}
+
 /** Low-contrast short strokes (mean .5) that read as close-cropped grass on the bare ground. */
 function createGroundStrokes(seed: number) {
-  const size = 256, field = new Float32Array(size * size);
-  let state = seed >>> 0;
-  const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
-  for (let n = 0; n < 420; n++) {
-    const cx = random() * size, cy = random() * size, length = 5 + random() * 7, angle = Math.PI / 2 + (random() - .5) * .9;
-    const value = random() < .6 ? -1 : .8, dx = Math.cos(angle), dy = Math.sin(angle);
-    for (let step = -length / 2; step <= length / 2; step += .5) {
-      const taper = 1 - Math.abs(step) / (length / 2) * .6;
-      for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
-        const px = Math.floor(cx + dx * step) + ox, py = Math.floor(cy + dy * step) + oy;
-        const across = Math.abs((px + .5 - cx) * dy - (py + .5 - cy) * dx), weight = Math.max(0, 1 - across / 1.1) * taper;
-        if (weight <= 0) continue;
-        const at = ((py % size + size) % size) * size + ((px % size + size) % size);
-        field[at] = Math.max(-1, Math.min(1, field[at] + value * weight * .35));
+  const size = 256;
+  let template = GROUND_STROKE_CACHE.get(seed);
+  if (!template) {
+    const field = new Float32Array(size * size);
+    let state = seed >>> 0;
+    const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+    for (let n = 0; n < 420; n++) {
+      const cx = random() * size, cy = random() * size, length = 5 + random() * 7, angle = Math.PI / 2 + (random() - .5) * .9;
+      const value = random() < .6 ? -1 : .8, dx = Math.cos(angle), dy = Math.sin(angle);
+      for (let step = -length / 2; step <= length / 2; step += .5) {
+        const taper = 1 - Math.abs(step) / (length / 2) * .6;
+        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          const px = Math.floor(cx + dx * step) + ox, py = Math.floor(cy + dy * step) + oy;
+          const across = Math.abs((px + .5 - cx) * dy - (py + .5 - cy) * dx), weight = Math.max(0, 1 - across / 1.1) * taper;
+          if (weight <= 0) continue;
+          const at = ((py % size + size) % size) * size + ((px % size + size) % size);
+          field[at] = Math.max(-1, Math.min(1, field[at] + value * weight * .35));
+        }
       }
     }
+    const mean = field.reduce((sum, value) => sum + value, 0) / field.length;
+    template = new Uint8Array(size * size * 4);
+    field.forEach((value, i) => { const v = Math.round(THREE.MathUtils.clamp(.5 + (value - mean) * .5, 0, 1) * 255); template!.set([v, v, v, 255], i * 4); });
+    setBoundedCache(GROUND_STROKE_CACHE, seed, template);
   }
-  const mean = field.reduce((sum, value) => sum + value, 0) / field.length, bytes = new Uint8Array(size * size * 4);
-  field.forEach((value, i) => { const v = Math.round(THREE.MathUtils.clamp(.5 + (value - mean) * .5, 0, 1) * 255); bytes.set([v, v, v, 255], i * 4); });
-  const texture = new THREE.DataTexture(bytes, size, size);
+  const texture = new THREE.DataTexture(template.slice(), size, size);
   texture.name = 'komorebi-ground-strokes'; texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.generateMipmaps = true;
@@ -70,11 +131,14 @@ export function createKomorebiMeadow({
   floor,
   id,
   gobo,
+  isPointVisible,
 }: {
   kind: GardenKind;
   floor: number;
   id: string;
   gobo?: MotivatedGoboUniforms;
+  /** Optional viewport-frustum filter skipping tufts completely outside the active camera view. */
+  isPointVisible?: (x: number, z: number) => boolean;
 }) {
   const root = new THREE.Group(); root.name = 'komorebi-meadow';
   const seed = Array.from(id).reduce((n, char) => (n * 31 + char.charCodeAt(0)) >>> 0, 91);
@@ -103,18 +167,17 @@ export function createKomorebiMeadow({
   material.customProgramCacheKey = () => 'komorebi-meadow-v2';
   const batches: { mesh: THREE.InstancedMesh; points: [number, number][] }[] = [];
   for (let variant = 0; variant < 3; variant++) {
-    const data = createMeadowGrass(variant, '#8ec978', 'meadow'), geometry = new THREE.BufferGeometry(), colors: number[] = [];
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
-    for (let i = 0; i < data.colors.length; i += 4) {
-      colors.push(...data.colors.slice(i, i + 3));
-    }
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geometry.setIndex(data.indices); geometry.computeVertexNormals();
-    const normals = geometry.getAttribute('normal');
-    for (let i = 0; i < normals.count; i++) { color.setRGB(normals.getX(i) * .3, .85 + normals.getY(i) * .15, normals.getZ(i) * .3); const length = Math.hypot(color.r,color.g,color.b); normals.setXYZ(i,color.r/length,color.g/length,color.b/length); }
+    const tpl = getRibbonTemplate(variant);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(tpl.positions.slice(), 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(tpl.colors.slice(), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(tpl.normals.slice(), 3));
+    geometry.setIndex(new THREE.BufferAttribute(tpl.indices.slice(), 1));
     const points: [number, number][] = [];
     for (let z = -24; z < 3; z += .58) for (let x = -12; x < 12; x += .58) {
       if (Math.floor(hash(x,z,seed) * 3) !== variant) continue;
       const px = x + hash(x,z,seed+1) * .35, pz = z + hash(x,z,seed+2) * .35;
+      if (isPointVisible && !isPointVisible(px, pz)) continue;
       const field = sampleMeadowField(px,pz,seed);
       // Check the entire .34m tuft plus wind excursion against hard surfaces, while hugging
       // organic courtyard stone-path coves cleanly without piercing protruding shoulder stones.
@@ -142,7 +205,9 @@ export function createKomorebiMeadow({
       transform.rotation.y = hash(x,z,seed+7) * Math.PI * 2;
       transform.scale.set(1, sampleMeadowField(x,z,seed).height * (1 - .2 * meadowCalm(x,z)), 1); transform.updateMatrix(); mesh.setMatrixAt(i,transform.matrix);
     });
-    mesh.computeBoundingSphere(); if (mesh.boundingSphere) mesh.boundingSphere.radius += .1;
+    if (points.length > 0) {
+      mesh.computeBoundingSphere(); if (mesh.boundingSphere) mesh.boundingSphere.radius += .1;
+    }
     batches.push({ mesh,points }); root.add(mesh);
   }
   const size = 256, bytes = new Uint8Array(size * size * 4), groundMap = new THREE.DataTexture(bytes,size,size);
@@ -156,14 +221,21 @@ export function createKomorebiMeadow({
     const delivery = tone === 'tiny-delivery';
     if (deliveryPalette === delivery) return;
     deliveryPalette = delivery;
-    for (let row=0;row<size;row++) for (let col=0;col<size;col++) {
-      const x=(col/(size-1)-.5)*100,z=(.5-row/(size-1))*100-12;
-      const value=meadowSurfaceTint(x,z,seed);
-      if (delivery) color.set(0x83bf3b).multiplyScalar(.78+value*.27);
-      else color.setRGB(0x78/255*(.88+value*.22),0xa4/255*(.80+value*.18),0x6b/255*(.78+value*.18));
-      const rgb=color.getRGB({r:0,g:0,b:0},THREE.SRGBColorSpace), at=(row*size+col)*4;
-      bytes.set([rgb.r*255,rgb.g*255,rgb.b*255,255],at);
+    const mapKey = `${seed}:${delivery ? 1 : 0}`;
+    let cachedMap = GROUND_MAP_CACHE.get(mapKey);
+    if (!cachedMap) {
+      cachedMap = new Uint8Array(size * size * 4);
+      for (let row=0;row<size;row++) for (let col=0;col<size;col++) {
+        const x=(col/(size-1)-.5)*100,z=(.5-row/(size-1))*100-12;
+        const value=meadowSurfaceTint(x,z,seed);
+        if (delivery) color.set(0x83bf3b).multiplyScalar(.78+value*.27);
+        else color.setRGB(0x78/255*(.88+value*.22),0xa4/255*(.80+value*.18),0x6b/255*(.78+value*.18));
+        const rgb=color.getRGB({r:0,g:0,b:0},THREE.SRGBColorSpace), at=(row*size+col)*4;
+        cachedMap.set([rgb.r*255,rgb.g*255,rgb.b*255,255],at);
+      }
+      setBoundedCache(GROUND_MAP_CACHE, mapKey, cachedMap);
     }
+    bytes.set(cachedMap);
     groundMap.needsUpdate = true;
     for (const {mesh,points} of batches) {
       points.forEach(([x,z],i) => {

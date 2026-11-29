@@ -1,7 +1,7 @@
 import { translate as tr } from '@wbr/i18n';
 import * as THREE from "three";
 import { DEFAULT_PARAMETERS, type RenderStyleId } from "@wbr/content";
-import type { SceneEngine, SceneMountOptions } from "@wbr/scene-runtime";
+import { acquireWarmWebGLRenderer, type SceneEngine, type SceneMountOptions } from "@wbr/scene-runtime";
 import type { WoodfishContext, WoodfishController } from "./scene-engines";
 import { animate, createTimeline } from "animejs";
 import { swingPose } from "./woodfish-motion";
@@ -448,9 +448,10 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     let sound: AudioBuffer | undefined;
     let confirm: (() => Promise<void>) | undefined;
     let releaseContent: (() => Promise<void>) | undefined;
-    const renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
+    const renderer = acquireWarmWebGLRenderer(undefined, {
+        pixelRatioCap: 1.75,
+        exposure: 1.1,
+        shadowEnabled: true,
         powerPreference: "low-power",
     });
     renderer.domElement.className = "scene-canvas";

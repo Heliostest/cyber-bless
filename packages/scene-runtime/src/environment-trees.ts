@@ -7,12 +7,19 @@ import { DEFAULT_TREE_METHOD } from './environment-defaults';
 /** Retain far-planted production Simple Trees while temporary debug comparisons load independently. */
 export function createEnvironmentTrees(placements: readonly TreePlacement[], floor: number, options: {
   load?: (url: string) => Promise<THREE.Group>; recommendation: TreeSpecies; camera?: THREE.Camera;
+  /** Optional camera-culled subset for production baseline; debug preview retains full `placements`. */
+  baselinePlacements?: readonly TreePlacement[];
   onChange?: (report: TreeRenderReport) => void; invalidate?: () => void;
 }) {
   const root = new THREE.Group(); root.name = 'environment-trees';
+  const activeBaselinePlacements = options.baselinePlacements ?? placements;
   let method: TreeRenderMethod = DEFAULT_TREE_METHOD, capturing = false, disposed = false;
-  let baselineReport: TreeRenderReport = { count: placements.length, actual: 'none', status: 'ready' };
-  let previewReport: TreeRenderReport = { ...baselineReport };
+  let baselineReport: TreeRenderReport = {
+    count: placements.length,
+    actual: placements.length > 0 && activeBaselinePlacements.length === 0 ? DEFAULT_TREE_METHOD : 'none',
+    status: 'ready',
+  };
+  let previewReport: TreeRenderReport = { count: placements.length, actual: 'none', status: 'ready' };
   function visible() {
     const selected = capturing ? DEFAULT_TREE_METHOD : method;
     const previewVisible = selected !== DEFAULT_TREE_METHOD && previewReport.status === 'ready' && previewReport.actual !== 'none';
@@ -28,18 +35,27 @@ export function createEnvironmentTrees(placements: readonly TreePlacement[], flo
     options.onChange?.(state); options.invalidate?.();
   }
   // Production defaults stay on authored far garden placements (no camera-aware near preview framing).
-  const baseline = createTreeRendering(placements, floor, {
+  const baseline = createTreeRendering(activeBaselinePlacements, floor, {
     load: options.load, recommendation: options.recommendation, previewLayout: false,
-    onChange: next => { baselineReport = next; report(); },
+    onChange: next => { baselineReport = { ...next, count: placements.length }; report(); },
   });
   baseline.root.name = 'recommended-environment-trees';
   // Explicit debug overrides may use camera-aware preview framing without affecting production defaults.
   const preview = createTreeRendering(placements, floor, {
     load: options.load, recommendation: options.recommendation, camera: options.camera, previewLayout: !!options.camera,
-    onChange: next => { previewReport = next; report(); },
+    onChange: next => { previewReport = { ...next, count: placements.length }; report(); },
   });
   root.add(baseline.root, preview.root);
-  const ready = !placements.length ? Promise.resolve() : baseline.select(DEFAULT_TREE_METHOD);
+  let ready: Promise<void>;
+  if (!placements.length) {
+    ready = Promise.resolve();
+  } else if (!activeBaselinePlacements.length) {
+    // All far trees were culled outside the active camera lens: skip GLB loading completely.
+    queueMicrotask(() => { if (!disposed) report(); });
+    ready = Promise.resolve();
+  } else {
+    ready = baseline.select(DEFAULT_TREE_METHOD);
+  }
   visible();
   return {
     root, ready,

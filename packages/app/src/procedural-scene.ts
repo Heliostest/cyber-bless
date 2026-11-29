@@ -1,7 +1,7 @@
 import * as Gestures from "@wbr/gestures";
 import * as Shared from "@wbr/shared";
 import { loadScene, localizeSceneOverlay, type SceneContext } from "@wbr/scenes";
-import type { SceneController, SceneEngine } from "@wbr/scene-runtime";
+import { acquirePooledStageCanvas, type SceneController, type SceneEngine } from "@wbr/scene-runtime";
 export type ProceduralContext = {
   progress: number;
   checkpoint(progress: number): void;
@@ -28,7 +28,7 @@ export async function proceduralEngine(
   const module = await loadScene(id);
   return {
     create(host, context, options) {
-      const canvas = document.createElement("canvas"),
+      const canvas = acquirePooledStageCanvas(),
         overlay = document.createElement("div");
       canvas.className = "scene-canvas";
       overlay.className = "scene-overlay-host";

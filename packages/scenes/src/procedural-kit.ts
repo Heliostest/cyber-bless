@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { acquireWarmWebGLRenderer } from '@wbr/scene-runtime'
 import {
   createSoftSoundPlayer,
   type ContinuousBed,
@@ -90,12 +91,7 @@ export const CEL_STYLE = 'toon-soft' as const
  * no painted background, fog or fake stage in the canvas.
  */
 export function createWarmStage(canvas: HTMLCanvasElement) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.setClearColor(0x000000, 0)
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.0
-  renderer.outputColorSpace = THREE.SRGBColorSpace
+  const renderer = acquireWarmWebGLRenderer(canvas, { pixelRatioCap: 2, exposure: 1.0 })
   const scene = new THREE.Scene()
   return { renderer, scene }
 }

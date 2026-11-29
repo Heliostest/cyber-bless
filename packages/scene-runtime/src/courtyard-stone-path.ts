@@ -1167,6 +1167,51 @@ function buildEdgeMossGeometry(
   return geometry;
 }
 
+interface CachedStonePathGeom {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs?: Float32Array;
+  colors: Float32Array;
+  indices: Uint16Array | Uint32Array;
+  boundingBox: THREE.Box3;
+  boundingSphere: THREE.Sphere;
+}
+
+const STONE_PATH_CACHE = new Map<string, { road: CachedStonePathGeom; moss?: CachedStonePathGeom }>();
+
+function snapshotStoneGeom(geo: THREE.BufferGeometry): CachedStonePathGeom {
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const norm = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
+  const col = geo.getAttribute('color') as THREE.BufferAttribute;
+  const idx = geo.getIndex()!;
+  const snap: CachedStonePathGeom = {
+    positions: new Float32Array(pos.array),
+    normals: new Float32Array(norm.array),
+    uvs: uv ? new Float32Array(uv.array) : undefined,
+    colors: new Float32Array(col.array),
+    indices: idx.array instanceof Uint16Array ? new Uint16Array(idx.array) : new Uint32Array(idx.array),
+    boundingBox: geo.boundingBox!.clone(),
+    boundingSphere: geo.boundingSphere!.clone(),
+  };
+  geo.dispose();
+  return snap;
+}
+
+function instantiateStoneGeom(snap: CachedStonePathGeom): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(snap.positions.slice(), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(snap.normals.slice(), 3));
+  if (snap.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(snap.uvs.slice(), 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(snap.colors.slice(), 3));
+  geo.setIndex(new THREE.BufferAttribute(snap.indices.slice(), 1));
+  geo.boundingBox = snap.boundingBox.clone();
+  geo.boundingSphere = snap.boundingSphere.clone();
+  return geo;
+}
+
 export function createCourtyardStonePath({
   floor,
   night,
@@ -1179,26 +1224,48 @@ export function createCourtyardStonePath({
   gobo?: MotivatedGoboUniforms;
 }) {
   const palette = ROAD_PALETTES[skin];
-  const { roadGeometry, mossClusters } = buildCourtyardRoadGeometry(floor, skin);
+  const cacheKey = `${skin}:${floor}`;
+  let cached = STONE_PATH_CACHE.get(cacheKey);
+  if (!cached) {
+    const built = buildCourtyardRoadGeometry(floor, skin);
+    const mossRaw = buildEdgeMossGeometry(built.mossClusters, floor, palette);
+    cached = {
+      road: snapshotStoneGeom(built.roadGeometry),
+      moss: mossRaw ? snapshotStoneGeom(mossRaw) : undefined,
+    };
+    STONE_PATH_CACHE.set(cacheKey, cached);
+  }
+  const roadGeometry = instantiateStoneGeom(cached.road);
   const atlasBytes = createStoneAtlasBytes(256);
 
-  // Komorebi daylight surface: matte stone (shininess <= 8), clamped lighting before pigment.
-  const komorebiMap = makeAtlasTexture(atlasBytes, 256, THREE.NoColorSpace);
-  const komorebiMaterial = createKomorebiSurface(undefined, gobo);
-  komorebiMaterial.color.setRGB(1, 1, 1);
-  komorebiMaterial.map = komorebiMap;
-  komorebiMaterial.vertexColors = true;
-  komorebiMaterial.shininess = 6;
-  komorebiMaterial.specular.setRGB(0.018, 0.018, 0.018);
-  komorebiMaterial.name = 'Courtyard stylized stone path (Komorebi)';
-  komorebiMaterial.userData.komorebiSurface = true;
-  komorebiMaterial.userData.komorebiPigment = true;
+  let komorebiMap: THREE.DataTexture | undefined;
+  let komorebiMaterial: THREE.MeshPhongMaterial | undefined;
+  if (!night) {
+    // Komorebi daylight surface: matte stone (shininess <= 8), clamped lighting before pigment.
+    komorebiMap = makeAtlasTexture(atlasBytes, 256, THREE.NoColorSpace);
+    komorebiMaterial = createKomorebiSurface(undefined, gobo);
+    komorebiMaterial.color.setRGB(1, 1, 1);
+    komorebiMaterial.map = komorebiMap;
+    komorebiMaterial.vertexColors = true;
+    komorebiMaterial.shininess = 6;
+    komorebiMaterial.specular.setRGB(0.018, 0.018, 0.018);
+    komorebiMaterial.name = 'Courtyard stylized stone path (Komorebi)';
+    komorebiMaterial.userData.komorebiSurface = true;
+    komorebiMaterial.userData.komorebiPigment = true;
+  }
+
+  let standardMap: THREE.DataTexture | undefined = night
+    ? makeAtlasTexture(atlasBytes, 256, THREE.SRGBColorSpace)
+    : undefined;
+  const ensureStandardMap = () => {
+    standardMap ??= makeAtlasTexture(atlasBytes, 256, THREE.SRGBColorSpace);
+    return standardMap;
+  };
 
   // Standard PBR material for illustration-night courtyards (dreamy lilac-lavender stone) and non-Komorebi tones.
-  const standardMap = makeAtlasTexture(atlasBytes, 256, THREE.SRGBColorSpace);
   const standardMaterial = new THREE.MeshStandardMaterial({
     color: night ? 0xb8b0cc : 0xe6dfd4,
-    map: standardMap,
+    map: standardMap ?? null,
     vertexColors: true,
     roughness: 0.96,
     metalness: 0,
@@ -1207,7 +1274,7 @@ export function createCourtyardStonePath({
   standardMaterial.userData.komorebiPigment = true;
   if (gobo && night) applyMotivatedGoboToStandardMaterial(standardMaterial, gobo);
 
-  const mesh = new THREE.Mesh(roadGeometry, night ? standardMaterial : komorebiMaterial);
+  const mesh = new THREE.Mesh(roadGeometry, night ? standardMaterial : komorebiMaterial!);
   mesh.name = 'courtyard-stone-path';
   mesh.receiveShadow = true;
   mesh.castShadow = false;
@@ -1220,36 +1287,34 @@ export function createCourtyardStonePath({
   let mossKomorebiMaterial: THREE.MeshPhongMaterial | undefined;
   let mossStandardMaterial: THREE.MeshStandardMaterial | undefined;
 
-  if (!night) {
-    mossGeometry = buildEdgeMossGeometry(mossClusters, floor, palette);
-    if (mossGeometry) {
-      mossKomorebiMaterial = createKomorebiSurface(undefined, gobo);
-      mossKomorebiMaterial.color.setRGB(1, 1, 1);
-      mossKomorebiMaterial.vertexColors = true;
-      mossKomorebiMaterial.shininess = 6;
-      mossKomorebiMaterial.specular.setRGB(0.015, 0.015, 0.015);
-      mossKomorebiMaterial.side = THREE.DoubleSide;
-      mossKomorebiMaterial.name = 'Courtyard path edge moss (Komorebi)';
-      mossKomorebiMaterial.userData.komorebiSurface = true;
-      mossKomorebiMaterial.userData.komorebiPigment = true;
+  if (!night && cached.moss) {
+    mossGeometry = instantiateStoneGeom(cached.moss);
+    mossKomorebiMaterial = createKomorebiSurface(undefined, gobo);
+    mossKomorebiMaterial.color.setRGB(1, 1, 1);
+    mossKomorebiMaterial.vertexColors = true;
+    mossKomorebiMaterial.shininess = 6;
+    mossKomorebiMaterial.specular.setRGB(0.015, 0.015, 0.015);
+    mossKomorebiMaterial.side = THREE.DoubleSide;
+    mossKomorebiMaterial.name = 'Courtyard path edge moss (Komorebi)';
+    mossKomorebiMaterial.userData.komorebiSurface = true;
+    mossKomorebiMaterial.userData.komorebiPigment = true;
 
-      mossStandardMaterial = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        vertexColors: true,
-        roughness: 0.95,
-        metalness: 0,
-        side: THREE.DoubleSide,
-      });
-      mossStandardMaterial.userData.komorebiPigment = true;
+    mossStandardMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: 0.95,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    });
+    mossStandardMaterial.userData.komorebiPigment = true;
 
-      mossMesh = new THREE.Mesh(mossGeometry, mossKomorebiMaterial);
-      mossMesh.name = 'courtyard-path-moss';
-      mossMesh.receiveShadow = true;
-      mossMesh.castShadow = false;
-      mossMesh.raycast = () => {};
-      mossMesh.userData.toonSurface = { outline: false, shading: 'smooth' };
-      mossMesh.userData.stonePath = true;
-    }
+    mossMesh = new THREE.Mesh(mossGeometry, mossKomorebiMaterial);
+    mossMesh.name = 'courtyard-path-moss';
+    mossMesh.receiveShadow = true;
+    mossMesh.castShadow = false;
+    mossMesh.raycast = () => {};
+    mossMesh.userData.toonSurface = { outline: false, shading: 'smooth' };
+    mossMesh.userData.stonePath = true;
   }
 
   let disposed = false;
@@ -1262,7 +1327,11 @@ export function createCourtyardStonePath({
       return;
     }
     const useKomorebi = tone === 'komorebi';
-    mesh.material = useKomorebi ? komorebiMaterial : standardMaterial;
+    if (!useKomorebi && !standardMaterial.map) {
+      standardMaterial.map = ensureStandardMap();
+      standardMaterial.needsUpdate = true;
+    }
+    mesh.material = useKomorebi && komorebiMaterial ? komorebiMaterial : standardMaterial;
     if (!useKomorebi) {
       standardMaterial.color.setHex(tone === 'tiny-delivery' ? 0xebe0ce : 0xe6dfd4);
     }
@@ -1282,12 +1351,12 @@ export function createCourtyardStonePath({
       mossMesh?.removeFromParent();
       roadGeometry.dispose();
       mossGeometry?.dispose();
-      komorebiMaterial.dispose();
+      komorebiMaterial?.dispose();
       standardMaterial.dispose();
       mossKomorebiMaterial?.dispose();
       mossStandardMaterial?.dispose();
-      komorebiMap.dispose();
-      standardMap.dispose();
+      komorebiMap?.dispose();
+      standardMap?.dispose();
     },
   };
 }

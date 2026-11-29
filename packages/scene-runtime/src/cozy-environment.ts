@@ -32,9 +32,36 @@ import {
   isOpenSkyWindScene,
 } from './motivated-gobo';
 import { createSunbeamVeil } from './sunbeam-veil';
+import {
+  applyFrustumIndexCull,
+  computeCameraViewSignature,
+  computeExpandedCameraFrustum,
+  isCameraFramed,
+  isSphereInCameraView,
+} from './camera-cull';
 
 import { assetUrl } from './asset-urls';
 import { getEnvironmentProfile, getEnvironmentSurfaceY } from './environment-profiles';
+
+const SHARED_HDR_SKY_CACHE = new Map<string, Promise<THREE.DataTexture>>();
+let sharedHdrLoader: HDRLoader | undefined;
+
+function loadCachedHdrSky(url: string): Promise<THREE.DataTexture> {
+  let cached = SHARED_HDR_SKY_CACHE.get(url);
+  if (!cached) {
+    sharedHdrLoader ??= new HDRLoader();
+    cached = sharedHdrLoader.loadAsync(url).then(texture => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      texture.userData.sharedHdrSky = true;
+      return texture;
+    }).catch(err => {
+      SHARED_HDR_SKY_CACHE.delete(url);
+      throw err;
+    });
+    SHARED_HDR_SKY_CACHE.set(url, cached);
+  }
+  return cached;
+}
 
 type Part = { positions: number[]; normals: number[]; indices: number[]; color: number[] };
 type NatureModel = { parts: Part[] };
@@ -646,18 +673,23 @@ function snapFocusToShadowTexels(
 /** Small, source-derived Kenney props and local sky lighting; each mount owns its GPU resources. */
 export function createCozyEnvironment(
   scene: THREE.Scene,
-  { id, loadSky = (url: string) => new HDRLoader().loadAsync(url), invalidate = () => {}, loadTree, onTrees, camera }: {
+  { id, loadSky, invalidate = () => {}, loadTree, onTrees, camera, lazyViewportBuild = false }: {
     id: string;
     loadSky?: (url: string) => Promise<THREE.DataTexture>;
     invalidate?: () => void;
     loadTree?: (url: string) => Promise<THREE.Group>;
     onTrees?: (report: TreeRenderReport) => void;
     camera?: THREE.Camera;
+    /** Defer viewport-dependent foliage/grass/trees until the camera is framed and skip hidden debug grass. */
+    lazyViewportBuild?: boolean;
   },
 ) {
+  const resolveSky = loadSky ?? loadCachedHdrSky;
   const profile = getEnvironmentProfile(id);
   if (!profile) return null;
   const { kind, floor, night = false, warmLight = false, coastal = false } = profile;
+  const hasGrassCapable = !night && !coastal;
+  const allowCameraCull = !!camera && id !== 'chinowa-kuguri';
   const surfaceY = getEnvironmentSurfaceY(id);
   const previous = {
     background: scene.background, fog: scene.fog, environment: scene.environment,
@@ -685,6 +717,7 @@ export function createCozyEnvironment(
   const toneSurfaces = createEnvironmentTone(root, night);
   const calibrated = createKomorebiBackdrop(root, motivatedGobo.uniforms);
   let tone: EnvironmentTone = 'original', toneDirty = false;
+  let backdrop: THREE.DataTexture | undefined;
   let deliveryBackdrop: THREE.DataTexture | undefined;
   let komorebiBackdrop: THREE.DataTexture | undefined;
   const geometries = new Set<THREE.BufferGeometry>();
@@ -707,19 +740,24 @@ export function createCozyEnvironment(
   let gardenPad: ReturnType<typeof createGardenCourtyardPad> | undefined;
   let regionalCourtyard: ReturnType<typeof createRegionalCourtyard> | undefined;
   let riverBanks: ReturnType<typeof createRiverBanks> | undefined;
+  let treeRendering: ReturnType<typeof createEnvironmentTrees> | undefined;
+  let pendingTreeMethod: TreeRenderMethod | undefined;
   let grassMethod: GrassRenderMethod = 'original';
-  let treePlacements: readonly TreePlacement[] = [];
+  let viewportPopulated = false;
+  let activeFrustum: THREE.Frustum | null = null;
+  let lastCameraSig = '';
+  let resolveTreesReady!: (promise: Promise<void>) => void;
+  const treesReadyPromise = new Promise<void>(resolve => { resolveTreesReady = resolve; });
   const clouds = !coastal && isSceneVisibleInApp({ id }) ? createToonCloudBackdrop(night ? "night" : "day") : undefined;
   if (clouds) root.add(clouds.root);
   const clearDay = !night && !!clouds;
   let windTime = 0, lastFrame = 0;
   const horizon = night ? (clouds ? 0x6d689e : 0x7670a6) : clearDay ? 0xcce8f4 : 0xc4e2f0;
-  const backdrop = night && !clouds ? undefined : createSkyBackdrop(clearDay, night);
-  scene.background = backdrop ?? new THREE.Color(horizon);
+  scene.background = new THREE.Color(horizon);
   // Atmospheric perspective belongs to the far tree line, not the workbench.
   scene.fog = new THREE.Fog(horizon, night ? 7 : clearDay ? 24 : 18, night ? 24 : clearDay ? 80 : 55);
-  scene.backgroundIntensity = night && !backdrop ? 0.065 : 1;
-  scene.backgroundBlurriness = night && !backdrop ? 0.015 : 0;
+  scene.backgroundIntensity = night ? 0.065 : 1;
+  scene.backgroundBlurriness = night ? 0.015 : 0;
   scene.environmentIntensity = night ? 0.16 : warmLight ? 0.25 : 0.22;
   scene.backgroundRotation.set(0, BACKGROUND_ROTATION_Y, 0);
   scene.environmentRotation.copy(scene.backgroundRotation);
@@ -849,94 +887,6 @@ export function createCozyEnvironment(
   const ground = addMesh(groundGeometry, grass, 0, kind === "river" ? groundY - .30 : groundY, spring ? 0 : -12);
   ground.name = "meadow-ground";
   ground.rotation.x = -Math.PI / 2;
-
-  if (!night && !coastal) {
-    meadow = createStylizedMeadow({ kind, floor: groundY, id });
-    root.add(meadow.mesh); grass.color.set(0xffffff); grass.map = meadow.groundMap;
-  }
-
-  if (!night && !coastal) {
-    // Three layered organic rolling ridge silhouettes frame the horizon with aerial depth.
-    const ridgeSpecs: readonly RidgeLayerSpec[] = [
-      {
-        name: 'distant-ridge-near',
-        role: 'hill',
-        originalHex: 0x86b95c,
-        deliveryHex: DELIVERY_PALETTE.hill,
-        columns: 56,
-        spanX: 46,
-        baseZ: -18.2,
-        curveZ: 1.6,
-        slopeDepth: 2.4,
-        peakHeight: 2.35,
-        phaseA: 0.75,
-        phaseB: 1.9,
-        phaseC: 0.4,
-        valleyDip: 0.42,
-        crestTint: [1.14, 1.12, 0.94],
-        baseTint: [0.84, 0.94, 1.04],
-      },
-      {
-        name: 'distant-ridge-mid',
-        role: 'distantHill',
-        originalHex: 0xa3cb7a,
-        deliveryHex: DELIVERY_PALETTE.distantHill,
-        columns: 56,
-        spanX: 62,
-        baseZ: -25.2,
-        curveZ: 2.1,
-        slopeDepth: 3.1,
-        peakHeight: 3.75,
-        phaseA: 2.35,
-        phaseB: 0.55,
-        phaseC: 2.1,
-        valleyDip: 0.22,
-        crestTint: [1.11, 1.11, 0.98],
-        baseTint: [0.85, 0.95, 1.07],
-      },
-      {
-        name: 'distant-ridge-far',
-        role: 'farRidge',
-        originalHex: 0xb4cfc8,
-        deliveryHex: 0xaecfb8,
-        columns: 60,
-        spanX: 78,
-        baseZ: -33.4,
-        curveZ: 2.6,
-        slopeDepth: 3.8,
-        peakHeight: 5.4,
-        phaseA: 4.1,
-        phaseB: 2.8,
-        phaseC: 1.25,
-        valleyDip: 0.12,
-        crestTint: [1.08, 1.09, 1.03],
-        baseTint: [0.86, 0.96, 1.10],
-      },
-    ];
-    for (const spec of ridgeSpecs) {
-      const { geometry, baseColors } = createMountainRidgeGeometry(spec, kind === 'river');
-      const material = new THREE.MeshStandardMaterial({
-        color: spec.originalHex,
-        roughness: 1,
-        metalness: 0,
-        vertexColors: true,
-      });
-      material.userData.backdropRole = spec.role;
-      materials.add(material);
-      const ridge = addMesh(geometry, material, 0, groundY, 0);
-      ridge.name = spec.name;
-      ridge.userData.distantRidge = true;
-      ridge.castShadow = false;
-      ridge.receiveShadow = false;
-      ridgeRecords.push({
-        geometry,
-        material,
-        baseColors,
-        originalHex: spec.originalHex,
-        deliveryHex: spec.deliveryHex,
-      });
-    }
-  }
 
   let lightMotes: ReturnType<typeof createKomorebiLightMotes> | undefined;
   if (!coastal) {
@@ -1101,44 +1051,19 @@ export function createCozyEnvironment(
     root.add(group);
     return group;
   };
-  if (night) {
-    // Preserve the quiet night arrangement around the authored lamps.
-    const trees: [number, number, number][] = [
-      [-6.8, -6.5, 3.7], [7.0, -7.5, 3.4], [-7.0, -8.8, 3.9],
-      [7.4, -10, 5.5], [-4.4, -11, 2.7], [4.6, -13, 3.1], [-10, -15, 6.3], [10.4, -16, 5.3],
-    ];
-    treePlacements = trees.map(([x, z, scale], index) => ({ x, z, scale, turn: index * .8 }));
-    for (const [x, z, scale] of [[-2.8, -2.3, 1.3], [3.0, -3.3, 1.1], [-5.2, -6.6, 1.8], [4, -7, 1.5]]) {
-      prop("bush", x, z, scale, x);
-    }
-    for (const [x, z, scale] of [[-2.2, -1.4, 0.7], [2.7, -2.0, 0.6], [-3.8, -4.0, 1.0], [3.5, -5.6, 0.9]]) {
-      prop("rock", x, z, scale, z);
-    }
-    for (let i = 0; i < 3; i++) {
-      prop("flowers", (i % 2 ? -1 : 1) * (3.0 + i * 0.35), -2.6 - i * 1.15, 0.65, i);
-    }
-  } else if (!coastal) {
-    const planting = new THREE.Group(); planting.name = "daylight-planting"; root.add(planting);
-    const layout = gardenLayout(kind, id).filter(item => id !== "chinowa-kuguri" || Math.abs(item.x) > 7.8 || item.z < -5.5), transform = new THREE.Object3D();
-    treePlacements = layout.filter(item => item.model.startsWith('tree-'));
-    for (const name of new Set(layout.filter(item => !item.model.startsWith("tree-")).map(item => item.model))) {
-      const placements = layout.filter(item => item.model === name), parts = propParts(name);
-      models[name].parts.forEach((part, index) => {
-        const mesh = new THREE.InstancedMesh(parts[index], propMaterial(name, part, index), placements.length);
-        mesh.name = `nature-${name}`;
-        mesh.userData.toonSurface = { outline: false, shading: "smooth" };
-        mesh.castShadow = mesh.receiveShadow = true;
-        placements.forEach((item, i) => {
-          transform.position.set(item.x, groundY + .014 + (item.lift ?? 0), item.z);
-          transform.rotation.set(0, item.turn, 0); transform.scale.setScalar(item.scale); transform.updateMatrix();
-          mesh.setMatrixAt(i, transform.matrix);
-        });
-        mesh.instanceMatrix.needsUpdate = true;
-        mesh.computeBoundingSphere();
-        instances.push(mesh); planting.add(mesh);
-      });
-    }
-  }
+  const NIGHT_TREE_COORDS: readonly (readonly [number, number, number])[] = [
+    [-6.8, -6.5, 3.7], [7.0, -7.5, 3.4], [-7.0, -8.8, 3.9],
+    [7.4, -10, 5.5], [-4.4, -11, 2.7], [4.6, -13, 3.1], [-10, -15, 6.3], [10.4, -16, 5.3],
+  ];
+  const fullDayLayout = !night && !coastal
+    ? gardenLayout(kind, id).filter(item => id !== "chinowa-kuguri" || Math.abs(item.x) > 7.8 || item.z < -5.5)
+    : [];
+  const allTreePlacements: readonly TreePlacement[] = night
+    ? NIGHT_TREE_COORDS.map(([x, z, scale], index) => ({ x, z, scale, turn: index * .8 }))
+    : !coastal
+      ? fullDayLayout.filter(item => item.model.startsWith('tree-'))
+      : [];
+
   if (id === "celtic-folk-spring") {
     for (let i = 0; i < 14; i++) {
       const angle = i * Math.PI * 2 / 14;
@@ -1157,18 +1082,271 @@ export function createCozyEnvironment(
     }
   }
 
+  function applyStaticFrustumCull(frustum: THREE.Frustum | null) {
+    if (stonePath) {
+      applyFrustumIndexCull(stonePath.mesh.geometry, frustum, 0, 0, 0);
+      if (stonePath.mossMesh) applyFrustumIndexCull(stonePath.mossMesh.geometry, frustum, 0, 0, 0);
+    }
+    if (gardenPad) {
+      const padY = floor + 0.008;
+      applyFrustumIndexCull(gardenPad.mesh.geometry, frustum, 0, padY, 0);
+      if (gardenPad.borderMesh) applyFrustumIndexCull(gardenPad.borderMesh.geometry, frustum, 0, padY, 0);
+      if (gardenPad.mossMesh) applyFrustumIndexCull(gardenPad.mossMesh.geometry, frustum, 0, padY, 0);
+    }
+    if (regionalCourtyard) {
+      regionalCourtyard.root.traverse(obj => {
+        if (obj instanceof THREE.Mesh) {
+          applyFrustumIndexCull(obj.geometry, frustum, 0, groundY, 0);
+        }
+      });
+    }
+    if (riverBanks) {
+      applyFrustumIndexCull(riverBanks.leftBank.geometry, frustum, -5, 0, 0);
+      applyFrustumIndexCull(riverBanks.rightBank.geometry, frustum, 5, 0, 0);
+      applyFrustumIndexCull(riverBanks.pebbles.geometry, frustum, 0, 0, 0);
+    }
+    for (const ridge of ridgeRecords) {
+      applyFrustumIndexCull(ridge.geometry, frustum, 0, groundY, 0);
+    }
+  }
+
+  function syncGrassSurfaces() {
+    if (!hasGrassCapable) return;
+    if (grassMethod === 'original') {
+      if (!meadow) {
+        meadow = createStylizedMeadow({ kind, floor: groundY, id });
+        root.add(meadow.mesh);
+        meadow.setTone(tone);
+      }
+      meadow.mesh.visible = true;
+      if (komorebiMeadow) komorebiMeadow.root.visible = false;
+      grass.color.set(0xffffff);
+      grass.map = meadow.groundMap;
+    } else {
+      if (!komorebiMeadow) {
+        const frustumRef = activeFrustum;
+        komorebiMeadow = createKomorebiMeadow({
+          kind,
+          floor: groundY,
+          id,
+          gobo: motivatedGobo.uniforms,
+          isPointVisible: frustumRef
+            ? (px, pz) => isSphereInCameraView(frustumRef, px, groundY + 0.16, pz, 0.28)
+            : undefined,
+        });
+        root.add(komorebiMeadow.root);
+        komorebiMeadow.setTone(tone);
+      }
+      if (meadow) meadow.mesh.visible = false;
+      komorebiMeadow.root.visible = true;
+      grass.color.set(0xffffff);
+      grass.map = komorebiMeadow.groundMap;
+      if (!komorebiGround) {
+        komorebiGround = decorateMeadowGround(createKomorebiSurface(undefined, motivatedGobo.uniforms), komorebiMeadow.groundStrokes);
+        komorebiGround.name = 'Komorebi meadow ground';
+        materials.add(komorebiGround);
+      }
+      komorebiGround.map = komorebiMeadow.groundMap;
+    }
+    if (komorebiGround) {
+      root.traverse(object => {
+        if (!(object instanceof THREE.Mesh)) return;
+        if (grassMethod === 'komorebi' && object.material === grass) object.material = komorebiGround!;
+        else if (grassMethod === 'original' && object.material === komorebiGround) object.material = grass;
+      });
+    }
+  }
+
   const treeRecommendation = getSceneTreeDefault(id);
-  const treeRendering = createEnvironmentTrees(treePlacements, groundY, { load: loadTree,
-    onChange: report => {
-      toneDirty = true;
-      if (report.status === 'ready') { toneSurfaces.refresh(); syncRidgePalette(); riverBanks?.setTone(tone); toneDirty = false; }
-      onTrees?.(report);
-    }, invalidate, recommendation: treeRecommendation, camera });
-  root.add(treeRendering.root);
+
+  function populateViewportScenery() {
+    if (viewportPopulated || disposed) return;
+    viewportPopulated = true;
+    activeFrustum = allowCameraCull ? computeExpandedCameraFrustum(camera) : null;
+    lastCameraSig = computeCameraViewSignature(camera);
+
+    if (!night && !coastal) {
+      if (!lazyViewportBuild) {
+        meadow = createStylizedMeadow({ kind, floor: groundY, id });
+        root.add(meadow.mesh);
+        grass.color.set(0xffffff);
+        grass.map = meadow.groundMap;
+      }
+      // Three layered organic rolling ridge silhouettes frame the horizon with aerial depth.
+      const ridgeSpecs: readonly RidgeLayerSpec[] = [
+        {
+          name: 'distant-ridge-near',
+          role: 'hill',
+          originalHex: 0x86b95c,
+          deliveryHex: DELIVERY_PALETTE.hill,
+          columns: 56,
+          spanX: 46,
+          baseZ: -18.2,
+          curveZ: 1.6,
+          slopeDepth: 2.4,
+          peakHeight: 2.35,
+          phaseA: 0.75,
+          phaseB: 1.9,
+          phaseC: 0.4,
+          valleyDip: 0.42,
+          crestTint: [1.14, 1.12, 0.94],
+          baseTint: [0.84, 0.94, 1.04],
+        },
+        {
+          name: 'distant-ridge-mid',
+          role: 'distantHill',
+          originalHex: 0xa3cb7a,
+          deliveryHex: DELIVERY_PALETTE.distantHill,
+          columns: 56,
+          spanX: 62,
+          baseZ: -25.2,
+          curveZ: 2.1,
+          slopeDepth: 3.1,
+          peakHeight: 3.75,
+          phaseA: 2.35,
+          phaseB: 0.55,
+          phaseC: 2.1,
+          valleyDip: 0.22,
+          crestTint: [1.11, 1.11, 0.98],
+          baseTint: [0.85, 0.95, 1.07],
+        },
+        {
+          name: 'distant-ridge-far',
+          role: 'farRidge',
+          originalHex: 0xb4cfc8,
+          deliveryHex: 0xaecfb8,
+          columns: 60,
+          spanX: 78,
+          baseZ: -33.4,
+          curveZ: 2.6,
+          slopeDepth: 3.8,
+          peakHeight: 5.4,
+          phaseA: 4.1,
+          phaseB: 2.8,
+          phaseC: 1.25,
+          valleyDip: 0.12,
+          crestTint: [1.08, 1.09, 1.03],
+          baseTint: [0.86, 0.96, 1.10],
+        },
+      ];
+      for (const spec of ridgeSpecs) {
+        const { geometry, baseColors } = createMountainRidgeGeometry(spec, kind === 'river');
+        const material = new THREE.MeshStandardMaterial({
+          color: spec.originalHex,
+          roughness: 1,
+          metalness: 0,
+          vertexColors: true,
+        });
+        material.userData.backdropRole = spec.role;
+        materials.add(material);
+        const ridge = addMesh(geometry, material, 0, groundY, 0);
+        ridge.name = spec.name;
+        ridge.userData.distantRidge = true;
+        ridge.castShadow = false;
+        ridge.receiveShadow = false;
+        ridgeRecords.push({
+          geometry,
+          material,
+          baseColors,
+          originalHex: spec.originalHex,
+          deliveryHex: spec.deliveryHex,
+        });
+      }
+    }
+
+    if (night) {
+      for (const [x, z, scale] of [[-2.8, -2.3, 1.3], [3.0, -3.3, 1.1], [-5.2, -6.6, 1.8], [4, -7, 1.5]] as const) {
+        if (isSphereInCameraView(activeFrustum, x, groundY + scale * 0.45, z, scale * 1.15)) {
+          prop("bush", x, z, scale, x);
+        }
+      }
+      for (const [x, z, scale] of [[-2.2, -1.4, 0.7], [2.7, -2.0, 0.6], [-3.8, -4.0, 1.0], [3.5, -5.6, 0.9]] as const) {
+        if (isSphereInCameraView(activeFrustum, x, groundY + scale * 0.35, z, scale * 0.95)) {
+          prop("rock", x, z, scale, z);
+        }
+      }
+      for (let i = 0; i < 3; i++) {
+        const fx = (i % 2 ? -1 : 1) * (3.0 + i * 0.35);
+        const fz = -2.6 - i * 1.15;
+        if (isSphereInCameraView(activeFrustum, fx, groundY + 0.3, fz, 0.9)) {
+          prop("flowers", fx, fz, 0.65, i);
+        }
+      }
+    } else if (!coastal) {
+      const planting = new THREE.Group(); planting.name = "daylight-planting"; root.add(planting);
+      const transform = new THREE.Object3D();
+      const nonTreeLayout = activeFrustum
+        ? fullDayLayout.filter(item =>
+            !item.model.startsWith("tree-") &&
+            isSphereInCameraView(activeFrustum, item.x, groundY + item.scale * 0.45, item.z, item.scale * 1.1, {
+              castsStageShadow: true,
+              groundY,
+            }))
+        : fullDayLayout.filter(item => !item.model.startsWith("tree-"));
+      for (const name of new Set(nonTreeLayout.map(item => item.model))) {
+        const placements = nonTreeLayout.filter(item => item.model === name);
+        if (!placements.length) continue;
+        const parts = propParts(name);
+        models[name].parts.forEach((part, index) => {
+          const mesh = new THREE.InstancedMesh(parts[index], propMaterial(name, part, index), placements.length);
+          mesh.name = `nature-${name}`;
+          mesh.userData.toonSurface = { outline: false, shading: "smooth" };
+          mesh.castShadow = mesh.receiveShadow = true;
+          placements.forEach((item, i) => {
+            transform.position.set(item.x, groundY + .014 + (item.lift ?? 0), item.z);
+            transform.rotation.set(0, item.turn, 0); transform.scale.setScalar(item.scale); transform.updateMatrix();
+            mesh.setMatrixAt(i, transform.matrix);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.computeBoundingSphere();
+          instances.push(mesh); planting.add(mesh);
+        });
+      }
+    }
+
+    syncGrassSurfaces();
+    applyStaticFrustumCull(activeFrustum);
+
+    const baselineTrees = activeFrustum
+      ? allTreePlacements.filter(item =>
+          isSphereInCameraView(activeFrustum, item.x, groundY + item.scale * 0.55, item.z, item.scale * 0.36, {
+            castsStageShadow: !night,
+            groundY,
+          }))
+      : allTreePlacements;
+
+    treeRendering = createEnvironmentTrees(allTreePlacements, groundY, {
+      baselinePlacements: baselineTrees,
+      load: loadTree,
+      onChange: report => {
+        toneDirty = true;
+        if (report.status === 'ready') { toneSurfaces.refresh(); syncRidgePalette(); riverBanks?.setTone(tone); toneDirty = false; }
+        onTrees?.(report);
+      },
+      invalidate,
+      recommendation: treeRecommendation,
+      camera,
+    });
+    root.add(treeRendering.root);
+    if (pendingTreeMethod && pendingTreeMethod !== 'scene') {
+      void treeRendering.select(pendingTreeMethod);
+    }
+    resolveTreesReady(treeRendering.ready);
+
+    // Sync active tone & calibrated Komorebi backdrop onto newly populated meshes.
+    calibrated.setEnabled(false);
+    toneSurfaces.setTone(tone);
+    syncRidgePalette();
+    riverBanks?.setTone(tone);
+    meadow?.setTone(tone);
+    komorebiMeadow?.setTone(tone);
+    calibrated.setEnabled(tone === 'komorebi' && !night);
+  }
+
   const file = night ? "kloppenheim-02-night-1k.hdr" : "kloppenheim-06-sky-1k.hdr";
-  const skyReady = loadSky(assetUrl(`environments/${file}`))
+  const skyReady = resolveSky(assetUrl(`environments/${file}`))
     .then(texture => {
-      if (disposed) { texture.dispose(); return; }
+      if (disposed) { if (!texture.userData.sharedHdrSky) texture.dispose(); return; }
       sky = texture;
       texture.mapping = THREE.EquirectangularReflectionMapping;
       scene.environment = texture;
@@ -1218,6 +1396,9 @@ export function createCozyEnvironment(
       scene.fog?.color.setHex(night ? 0x6d689e : KOMOREBI_PALETTE.horizon);
       scene.environmentIntensity = .16;
     } else {
+      if (!backdrop && (!night || clouds)) {
+        backdrop = createSkyBackdrop(clearDay, night);
+      }
       scene.background = backdrop ?? sky ?? new THREE.Color(horizon);
       scene.backgroundIntensity = night && !backdrop ? .065 : 1;
       scene.backgroundBlurriness = night && !backdrop ? .015 : 0;
@@ -1228,39 +1409,31 @@ export function createCozyEnvironment(
   }
   setTone(DEFAULT_ENVIRONMENT_TONE);
   function setGrassMethod(next: GrassRenderMethod) {
-    if (disposed || !meadow || next === grassMethod) return;
-    if (next === 'komorebi' && !komorebiMeadow) {
-      komorebiMeadow = createKomorebiMeadow({ kind, floor: groundY, id, gobo: motivatedGobo.uniforms }); root.add(komorebiMeadow.root); komorebiMeadow.setTone(tone);
-    }
-    grassMethod = next; meadow.mesh.visible = next === 'original';
-    if (komorebiMeadow) komorebiMeadow.root.visible = next === 'komorebi';
-    grass.map = next === 'komorebi' ? komorebiMeadow!.groundMap : meadow.groundMap;
-    if (next === 'komorebi' && !komorebiGround) {
-      komorebiGround = decorateMeadowGround(createKomorebiSurface(undefined, motivatedGobo.uniforms), komorebiMeadow!.groundStrokes);
-      komorebiGround.name = 'Komorebi meadow ground';
-      materials.add(komorebiGround);
-    }
-    if (komorebiGround) {
-      komorebiGround.map=komorebiMeadow!.groundMap;
-      root.traverse(object=>{
-        if (!(object instanceof THREE.Mesh)) return;
-        if (next==='komorebi' && object.material===grass) object.material=komorebiGround!;
-        else if (next==='original' && object.material===komorebiGround) object.material=grass;
-      });
-    }
+    if (disposed || !hasGrassCapable || next === grassMethod) return;
+    grassMethod = next;
+    if (viewportPopulated) syncGrassSurfaces();
     invalidate();
   }
   setGrassMethod(DEFAULT_GRASS_METHOD);
+
+  if (!lazyViewportBuild || !allowCameraCull || isCameraFramed(camera)) {
+    populateViewportScenery();
+  } else {
+    queueMicrotask(() => {
+      if (!disposed && !viewportPopulated) populateViewportScenery();
+    });
+  }
+
   let captureReady = false;
-  const ready = Promise.all([skyReady, treeRendering.ready]).then(() => { captureReady = true; });
+  const ready = Promise.all([skyReady, treesReadyPromise]).then(() => { captureReady = true; });
   return {
     kind, ready,
     get captureReady() { return captureReady; },
     setTone,
-    hasGrass: !!meadow,
+    hasGrass: hasGrassCapable,
     setGrassMethod,
     captureDefaultGrass() {
-      if (!meadow || grassMethod === DEFAULT_GRASS_METHOD) return undefined;
+      if (!hasGrassCapable || grassMethod === DEFAULT_GRASS_METHOD) return undefined;
       const selected = grassMethod; setGrassMethod(DEFAULT_GRASS_METHOD); return () => setGrassMethod(selected);
     },
     captureDefaultTone() {
@@ -1269,17 +1442,33 @@ export function createCozyEnvironment(
       setTone(DEFAULT_ENVIRONMENT_TONE);
       return () => setTone(selected);
     },
-    treeCount: treePlacements.length,
+    treeCount: allTreePlacements.length,
     treeRecommendation,
-    captureDefaultTrees: treeRendering.captureDefault,
-    setTreeMethod(method: TreeRenderMethod) { return treeRendering.select(method); },
+    captureDefaultTrees() {
+      if (!viewportPopulated) populateViewportScenery();
+      return treeRendering?.captureDefault();
+    },
+    setTreeMethod(method: TreeRenderMethod) {
+      pendingTreeMethod = method;
+      if (!viewportPopulated) populateViewportScenery();
+      return treeRendering ? treeRendering.select(method) : Promise.resolve();
+    },
     prepare(renderer: THREE.WebGLRenderer, style: RenderStyleId = "toon-soft", { advanceMotion = true } = {}) {
-      treeRendering.reframe();
+      if (!viewportPopulated) populateViewportScenery();
+      else if (allowCameraCull && scene.getObjectByName('close-inspection-fill')?.visible !== true) {
+        const nextSig = computeCameraViewSignature(camera);
+        if (nextSig !== lastCameraSig) {
+          lastCameraSig = nextSig;
+          activeFrustum = computeExpandedCameraFrustum(camera);
+          applyStaticFrustumCull(activeFrustum);
+        }
+      }
+      treeRendering?.reframe();
       if (toneDirty) { toneSurfaces.refresh(); syncRidgePalette(); riverBanks?.setTone(tone); toneDirty = false; }
       const delivery = tone === 'tiny-delivery';
       const komorebi = tone === 'komorebi';
       const paintedDay = style === "gouache" && !night;
-      const softTrees = treeRendering.isPreviewVisible();
+      const softTrees = treeRendering?.isPreviewVisible() ?? false;
       if (!softTrees) restorePreviewShadows();
       if (advanceMotion) {
         const now = performance.now() * .001, motion = readSceneMotion(renderer.domElement);
@@ -1296,7 +1485,7 @@ export function createCozyEnvironment(
         sunbeamVeil?.update(windTime, motion.reducedMotion);
         meadow?.update(windTime);
         if (grassMethod === 'komorebi') komorebiMeadow?.update(windTime);
-        treeRendering.update(windTime, motion.reducedMotion);
+        treeRendering?.update(windTime, motion.reducedMotion);
         clouds?.update(windTime);
         lightMotes?.update(windTime, motion.reducedMotion, environmentWind);
       }
@@ -1512,7 +1701,7 @@ export function createCozyEnvironment(
       regionalCourtyard?.dispose();
       riverBanks?.dispose();
       sunbeamVeil?.dispose();
-      treeRendering.dispose();
+      treeRendering?.dispose();
       clouds?.dispose();
       instances.forEach(mesh => mesh.dispose());
       geometries.forEach(geometry => geometry.dispose());
@@ -1522,7 +1711,7 @@ export function createCozyEnvironment(
       backdrop?.dispose();
       deliveryBackdrop?.dispose();
       komorebiBackdrop?.dispose();
-      sky?.dispose();
+      if (sky && !sky.userData.sharedHdrSky) sky.dispose();
       scene.background = previous.background;
       scene.environment = previous.environment;
       scene.fog = previous.fog;

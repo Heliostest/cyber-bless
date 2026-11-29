@@ -1435,19 +1435,27 @@ export function createRegionalCourtyard({
   const glowGeo = instantiateTemplate(templates.glow);
 
   const atlasBytes = getArchAtlasBytes(256);
-  const komorebiMap = makeArchTexture(atlasBytes, 256, THREE.NoColorSpace);
-  const standardMap = makeArchTexture(atlasBytes, 256, THREE.SRGBColorSpace);
+  const komorebiMap = night ? undefined : makeArchTexture(atlasBytes, 256, THREE.NoColorSpace);
+  let standardMap: THREE.DataTexture | undefined = night
+    ? makeArchTexture(atlasBytes, 256, THREE.SRGBColorSpace)
+    : undefined;
+  const ensureStandardMap = () => {
+    standardMap ??= makeArchTexture(atlasBytes, 256, THREE.SRGBColorSpace);
+    return standardMap;
+  };
 
-  const komorebiStructureMat = createKomorebiArchSurface(
-    komorebiMap,
-    `Regional courtyard structure (${skin}, Komorebi)`,
-  );
+  const komorebiStructureMat = komorebiMap
+    ? createKomorebiArchSurface(
+        komorebiMap,
+        `Regional courtyard structure (${skin}, Komorebi)`,
+      )
+    : undefined;
 
   const nightWallTint =
     skin === 'warm-terracotta-arch' ? 0xc4b4cc : skin === 'chinese-jiangnan' ? 0xb4b6d2 : 0xbdb2cc;
   const standardStructureMat = new THREE.MeshStandardMaterial({
     color: night ? nightWallTint : 0xeee7de,
-    map: standardMap,
+    map: standardMap ?? null,
     vertexColors: true,
     roughness: 0.92,
     metalness: 0.02,
@@ -1456,12 +1464,15 @@ export function createRegionalCourtyard({
   standardStructureMat.userData.komorebiPigment = true;
 
   // Lantern firebox glow: soft warm cream washi/glass by day; creamy peach-pearl glow at night.
-  const komorebiGlowMat = createKomorebiSurface();
-  komorebiGlowMat.color.setRGB(1, 1, 1);
-  komorebiGlowMat.vertexColors = true;
-  komorebiGlowMat.name = `Regional courtyard lantern (${skin}, Komorebi)`;
-  komorebiGlowMat.userData.komorebiSurface = true;
-  komorebiGlowMat.userData.komorebiPigment = true;
+  let komorebiGlowMat: THREE.MeshPhongMaterial | undefined;
+  if (!night) {
+    komorebiGlowMat = createKomorebiSurface();
+    komorebiGlowMat.color.setRGB(1, 1, 1);
+    komorebiGlowMat.vertexColors = true;
+    komorebiGlowMat.name = `Regional courtyard lantern (${skin}, Komorebi)`;
+    komorebiGlowMat.userData.komorebiSurface = true;
+    komorebiGlowMat.userData.komorebiPigment = true;
+  }
 
   const standardGlowMat = night
     ? new THREE.MeshBasicMaterial({
@@ -1484,7 +1495,7 @@ export function createRegionalCourtyard({
 
   const structureMesh = new THREE.Mesh(
     structureGeo,
-    night ? standardStructureMat : komorebiStructureMat,
+    night ? standardStructureMat : komorebiStructureMat!,
   );
   structureMesh.name = 'regional-courtyard-structure';
   structureMesh.castShadow = false;
@@ -1493,7 +1504,7 @@ export function createRegionalCourtyard({
   structureMesh.userData.courtyardSkin = true;
   structureMesh.userData.toonSurface = { outline: false, shading: 'smooth' };
 
-  const glowMesh = new THREE.Mesh(glowGeo, night ? standardGlowMat : komorebiGlowMat);
+  const glowMesh = new THREE.Mesh(glowGeo, night ? standardGlowMat : komorebiGlowMat!);
   glowMesh.name = 'regional-courtyard-glow';
   glowMesh.castShadow = false;
   glowMesh.receiveShadow = false;
@@ -1517,8 +1528,12 @@ export function createRegionalCourtyard({
       return;
     }
     const useKomorebi = tone === 'komorebi';
-    structureMesh.material = useKomorebi ? komorebiStructureMat : standardStructureMat;
-    glowMesh.material = useKomorebi ? komorebiGlowMat : standardGlowMat;
+    if (!useKomorebi && !standardStructureMat.map) {
+      standardStructureMat.map = ensureStandardMap();
+      standardStructureMat.needsUpdate = true;
+    }
+    structureMesh.material = useKomorebi && komorebiStructureMat ? komorebiStructureMat : standardStructureMat;
+    glowMesh.material = useKomorebi && komorebiGlowMat ? komorebiGlowMat : standardGlowMat;
     if (!useKomorebi) {
       standardStructureMat.color.setHex(tone === 'tiny-delivery' ? 0xf0e7d9 : 0xeee7de);
     }
@@ -1534,12 +1549,12 @@ export function createRegionalCourtyard({
       root.removeFromParent();
       structureGeo.dispose();
       glowGeo.dispose();
-      komorebiStructureMat.dispose();
+      komorebiStructureMat?.dispose();
       standardStructureMat.dispose();
-      komorebiGlowMat.dispose();
+      komorebiGlowMat?.dispose();
       standardGlowMat.dispose();
-      komorebiMap.dispose();
-      standardMap.dispose();
+      komorebiMap?.dispose();
+      standardMap?.dispose();
     },
   };
 }

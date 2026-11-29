@@ -1388,6 +1388,52 @@ function buildSpringRingPadGeometry(): {
   return { padGeometry, borderGeometry };
 }
 
+interface CachedPavingGeom {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs?: Float32Array;
+  colors: Float32Array;
+  indices: Uint16Array | Uint32Array;
+  boundingBox: THREE.Box3;
+  boundingSphere: THREE.Sphere;
+}
+
+const PAVING_PAD_CACHE = new Map<string, { pad: CachedPavingGeom; border?: CachedPavingGeom }>();
+const PAVING_MOSS_CACHE = new Map<string, CachedPavingGeom>();
+
+function snapshotPavingGeom(geo: THREE.BufferGeometry): CachedPavingGeom {
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const norm = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
+  const col = geo.getAttribute('color') as THREE.BufferAttribute;
+  const idx = geo.getIndex()!;
+  const snap: CachedPavingGeom = {
+    positions: new Float32Array(pos.array),
+    normals: new Float32Array(norm.array),
+    uvs: uv ? new Float32Array(uv.array) : undefined,
+    colors: new Float32Array(col.array),
+    indices: idx.array instanceof Uint16Array ? new Uint16Array(idx.array) : new Uint32Array(idx.array),
+    boundingBox: geo.boundingBox!.clone(),
+    boundingSphere: geo.boundingSphere!.clone(),
+  };
+  geo.dispose();
+  return snap;
+}
+
+function instantiatePavingGeom(snap: CachedPavingGeom): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(snap.positions.slice(), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(snap.normals.slice(), 3));
+  if (snap.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(snap.uvs.slice(), 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(snap.colors.slice(), 3));
+  geo.setIndex(new THREE.BufferAttribute(snap.indices.slice(), 1));
+  geo.boundingBox = snap.boundingBox.clone();
+  geo.boundingSphere = snap.boundingSphere.clone();
+  return geo;
+}
+
 export interface GardenCourtyardPadHandle {
   mesh: THREE.Mesh;
   borderMesh?: THREE.Mesh;
@@ -1433,9 +1479,28 @@ export function createGardenCourtyardPad({
   let standardBorderMaterial: THREE.MeshStandardMaterial | undefined;
   let mossKomorebiMaterial: THREE.MeshPhongMaterial | undefined;
   let mossStandardMaterial: THREE.MeshStandardMaterial | undefined;
+  let lazyStandardMap: THREE.DataTexture | undefined;
+
+  const ensureStandardMap = () => {
+    if (!lazyStandardMap) {
+      lazyStandardMap = makeTexture(atlasBytes, 256, THREE.SRGBColorSpace, 'garden-paving-atlas-standard');
+      ownedTextures.push(lazyStandardMap);
+    }
+    return lazyStandardMap;
+  };
 
   if (spring) {
-    const { padGeometry, borderGeometry } = buildSpringRingPadGeometry();
+    let cachedSpring = PAVING_PAD_CACHE.get('spring');
+    if (!cachedSpring) {
+      const built = buildSpringRingPadGeometry();
+      cachedSpring = {
+        pad: snapshotPavingGeom(built.padGeometry),
+        border: snapshotPavingGeom(built.borderGeometry),
+      };
+      PAVING_PAD_CACHE.set('spring', cachedSpring);
+    }
+    const padGeometry = instantiatePavingGeom(cachedSpring.pad);
+    const borderGeometry = instantiatePavingGeom(cachedSpring.border!);
     ownedGeometries.push(padGeometry, borderGeometry);
 
     const springDetailTex = makeTexture(getSpringDetailBytes(128), 128, THREE.NoColorSpace, 'garden-spring-ring-detail');
@@ -1459,23 +1524,24 @@ export function createGardenCourtyardPad({
     mesh.castShadow = false;
     mesh.userData.toonSurface = { outline: false, shading: 'smooth' };
 
-    const borderKomorebiMap = makeTexture(atlasBytes, 256, THREE.NoColorSpace, 'garden-paving-atlas-komorebi');
-    const borderStdMap = makeTexture(atlasBytes, 256, THREE.SRGBColorSpace, 'garden-paving-atlas-standard');
-    ownedTextures.push(borderKomorebiMap, borderStdMap);
-
-    komorebiBorderMaterial = createKomorebiSurface(undefined, gobo);
-    komorebiBorderMaterial.color.setRGB(1, 1, 1);
-    komorebiBorderMaterial.map = borderKomorebiMap;
-    komorebiBorderMaterial.vertexColors = true;
-    komorebiBorderMaterial.shininess = 6;
-    komorebiBorderMaterial.specular.setRGB(0.018, 0.018, 0.018);
-    komorebiBorderMaterial.name = 'Garden courtyard curb (Komorebi)';
-    komorebiBorderMaterial.userData.komorebiSurface = true;
-    komorebiBorderMaterial.userData.komorebiPigment = true;
+    if (!night) {
+      const borderKomorebiMap = makeTexture(atlasBytes, 256, THREE.NoColorSpace, 'garden-paving-atlas-komorebi');
+      ownedTextures.push(borderKomorebiMap);
+      komorebiBorderMaterial = createKomorebiSurface(undefined, gobo);
+      komorebiBorderMaterial.color.setRGB(1, 1, 1);
+      komorebiBorderMaterial.map = borderKomorebiMap;
+      komorebiBorderMaterial.vertexColors = true;
+      komorebiBorderMaterial.shininess = 6;
+      komorebiBorderMaterial.specular.setRGB(0.018, 0.018, 0.018);
+      komorebiBorderMaterial.name = 'Garden courtyard curb (Komorebi)';
+      komorebiBorderMaterial.userData.komorebiSurface = true;
+      komorebiBorderMaterial.userData.komorebiPigment = true;
+      ownedMaterials.push(komorebiBorderMaterial);
+    }
 
     standardBorderMaterial = new THREE.MeshStandardMaterial({
       color: night ? 0xb6b0ca : 0xe8e0d4,
-      map: borderStdMap,
+      map: night ? ensureStandardMap() : null,
       vertexColors: true,
       roughness: 0.96,
       metalness: 0,
@@ -1483,9 +1549,9 @@ export function createGardenCourtyardPad({
     standardBorderMaterial.name = 'Garden courtyard curb';
     standardBorderMaterial.userData.komorebiPigment = true;
     if (gobo && night) applyMotivatedGoboToStandardMaterial(standardBorderMaterial, gobo);
-    ownedMaterials.push(komorebiBorderMaterial, standardBorderMaterial);
+    ownedMaterials.push(standardBorderMaterial);
 
-    borderMesh = new THREE.Mesh(borderGeometry, night ? standardBorderMaterial : komorebiBorderMaterial);
+    borderMesh = new THREE.Mesh(borderGeometry, night ? standardBorderMaterial : komorebiBorderMaterial!);
     borderMesh.name = 'garden-path-border';
     borderMesh.position.set(0, floor + 0.008, 0);
     borderMesh.receiveShadow = true;
@@ -1493,29 +1559,37 @@ export function createGardenCourtyardPad({
     borderMesh.userData.toonSurface = { outline: false, shading: 'smooth' };
     borderMesh.userData.courtyardSkin = true;
   } else {
-    const padGeometry =
-      skin === 'japanese-karesansui'
-        ? buildJapaneseKaresansuiPad()
-        : skin === 'chinese-jiangnan'
-          ? buildChineseJiangnanPad()
-          : skin === 'warm-terracotta-arch'
-            ? buildWarmTerracottaPad()
-            : buildNeutralGardenCourtyardPad();
+    let cachedPad = PAVING_PAD_CACHE.get(skin);
+    if (!cachedPad) {
+      const rawPad =
+        skin === 'japanese-karesansui'
+          ? buildJapaneseKaresansuiPad()
+          : skin === 'chinese-jiangnan'
+            ? buildChineseJiangnanPad()
+            : skin === 'warm-terracotta-arch'
+              ? buildWarmTerracottaPad()
+              : buildNeutralGardenCourtyardPad();
+      cachedPad = { pad: snapshotPavingGeom(rawPad) };
+      PAVING_PAD_CACHE.set(skin, cachedPad);
+    }
+    const padGeometry = instantiatePavingGeom(cachedPad.pad);
     ownedGeometries.push(padGeometry);
 
-    const komorebiMap = makeTexture(atlasBytes, 256, THREE.NoColorSpace, 'garden-paving-atlas-komorebi');
-    const standardMap = makeTexture(atlasBytes, 256, THREE.SRGBColorSpace, 'garden-paving-atlas-standard');
-    ownedTextures.push(komorebiMap, standardMap);
+    if (!night) {
+      const komorebiMap = makeTexture(atlasBytes, 256, THREE.NoColorSpace, 'garden-paving-atlas-komorebi');
+      ownedTextures.push(komorebiMap);
 
-    komorebiPadMaterial = createKomorebiSurface(undefined, gobo);
-    komorebiPadMaterial.color.setRGB(1, 1, 1);
-    komorebiPadMaterial.map = komorebiMap;
-    komorebiPadMaterial.vertexColors = true;
-    komorebiPadMaterial.shininess = 6;
-    komorebiPadMaterial.specular.setRGB(0.018, 0.018, 0.018);
-    komorebiPadMaterial.name = `Garden courtyard paving (${skin}, Komorebi)`;
-    komorebiPadMaterial.userData.komorebiSurface = true;
-    komorebiPadMaterial.userData.komorebiPigment = true;
+      komorebiPadMaterial = createKomorebiSurface(undefined, gobo);
+      komorebiPadMaterial.color.setRGB(1, 1, 1);
+      komorebiPadMaterial.map = komorebiMap;
+      komorebiPadMaterial.vertexColors = true;
+      komorebiPadMaterial.shininess = 6;
+      komorebiPadMaterial.specular.setRGB(0.018, 0.018, 0.018);
+      komorebiPadMaterial.name = `Garden courtyard paving (${skin}, Komorebi)`;
+      komorebiPadMaterial.userData.komorebiSurface = true;
+      komorebiPadMaterial.userData.komorebiPigment = true;
+      ownedMaterials.push(komorebiPadMaterial);
+    }
 
     const nightTint =
       skin === 'japanese-karesansui'
@@ -1527,7 +1601,7 @@ export function createGardenCourtyardPad({
             : 0xbab4cc;
     standardPadMaterial = new THREE.MeshStandardMaterial({
       color: night ? nightTint : 0xe6dfd4,
-      map: standardMap,
+      map: night ? ensureStandardMap() : null,
       vertexColors: true,
       roughness: 0.96,
       metalness: 0,
@@ -1535,9 +1609,9 @@ export function createGardenCourtyardPad({
     standardPadMaterial.name = `Garden courtyard paving (${skin}${night ? ', night' : ''})`;
     standardPadMaterial.userData.komorebiPigment = true;
     if (gobo && night) applyMotivatedGoboToStandardMaterial(standardPadMaterial, gobo);
-    ownedMaterials.push(komorebiPadMaterial, standardPadMaterial);
+    ownedMaterials.push(standardPadMaterial);
 
-    mesh = new THREE.Mesh(padGeometry, night ? standardPadMaterial : komorebiPadMaterial);
+    mesh = new THREE.Mesh(padGeometry, night ? standardPadMaterial : komorebiPadMaterial!);
     mesh.name = 'garden-path';
     mesh.position.set(0, floor + 0.008, 0);
     mesh.receiveShadow = true;
@@ -1548,7 +1622,14 @@ export function createGardenCourtyardPad({
 
   // Outer perimeter organic multi-lobe moss pads & river pebbles (daylight only).
   if (!night) {
-    const mossGeometry = buildOuterMossGeometry(2.86, 2.20, skin, skin.length * 19 + (spring ? 7 : 0), edgeSeed);
+    const mossKey = `${skin}:${spring ? 1 : 0}`;
+    let cachedMoss = PAVING_MOSS_CACHE.get(mossKey);
+    if (!cachedMoss) {
+      const rawMoss = buildOuterMossGeometry(2.86, 2.20, skin, skin.length * 19 + (spring ? 7 : 0), edgeSeed);
+      cachedMoss = snapshotPavingGeom(rawMoss);
+      PAVING_MOSS_CACHE.set(mossKey, cachedMoss);
+    }
+    const mossGeometry = instantiatePavingGeom(cachedMoss);
     ownedGeometries.push(mossGeometry);
 
     mossKomorebiMaterial = createKomorebiSurface(undefined, gobo);
@@ -1586,6 +1667,16 @@ export function createGardenCourtyardPad({
   function setTone(tone: EnvironmentTone) {
     if (disposed) return;
     const useKomorebi = !night && tone === 'komorebi';
+    if (!useKomorebi) {
+      if (standardPadMaterial && !standardPadMaterial.map) {
+        standardPadMaterial.map = ensureStandardMap();
+        standardPadMaterial.needsUpdate = true;
+      }
+      if (standardBorderMaterial && !standardBorderMaterial.map) {
+        standardBorderMaterial.map = ensureStandardMap();
+        standardBorderMaterial.needsUpdate = true;
+      }
+    }
     if (komorebiPadMaterial && standardPadMaterial) {
       mesh.material = useKomorebi ? komorebiPadMaterial : standardPadMaterial;
       if (!useKomorebi) {
@@ -1603,9 +1694,19 @@ export function createGardenCourtyardPad({
           standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xede2cf : 0xe6dfd4);
         }
       }
+    } else if (night && standardPadMaterial) {
+      const padNightTint =
+        skin === 'japanese-karesansui'
+          ? 0xb8b6d0
+          : skin === 'chinese-jiangnan'
+            ? 0xb2b6d2
+            : skin === 'warm-terracotta-arch'
+              ? 0xc4b4cc
+              : 0xbab4cc;
+      standardPadMaterial.color.setHex(tone === 'tiny-delivery' ? 0xb8b6c8 : padNightTint);
     }
-    if (borderMesh && komorebiBorderMaterial && standardBorderMaterial) {
-      borderMesh.material = useKomorebi ? komorebiBorderMaterial : standardBorderMaterial;
+    if (borderMesh && (komorebiBorderMaterial || standardBorderMaterial)) {
+      borderMesh.material = useKomorebi && komorebiBorderMaterial ? komorebiBorderMaterial : standardBorderMaterial!;
     }
     if (mossMesh && mossKomorebiMaterial && mossStandardMaterial) {
       mossMesh.material = useKomorebi ? mossKomorebiMaterial : mossStandardMaterial;

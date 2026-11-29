@@ -38,10 +38,54 @@ function resources(objects: THREE.Object3D[]) {
   };
 }
 
+function clonedMaterialsOnly(objects: THREE.Object3D[]) {
+  const materials = new Set<THREE.Material>();
+  objects.forEach(root => root.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material));
+  }));
+  return () => {
+    materials.forEach(item => item.dispose());
+  };
+}
+
+const SHARED_TREE_PROTOTYPE_CACHE = new Map<string, Promise<THREE.Group>>();
+let sharedGltfLoader: GLTFLoader | undefined;
+
+function cloneTreeWithFreshMaterials(proto: THREE.Group): THREE.Group {
+  const cloned = proto.clone(true);
+  cloned.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.material = Array.isArray(object.material)
+      ? object.material.map(m => m.clone())
+      : object.material.clone();
+  });
+  return cloned;
+}
+
+function loadCachedTreeModel(url: string, adaptKomorebi: boolean): Promise<THREE.Group> {
+  const key = `${adaptKomorebi ? 'km:' : ''}${url}`;
+  let pending = SHARED_TREE_PROTOTYPE_CACHE.get(key);
+  if (!pending) {
+    sharedGltfLoader ??= new GLTFLoader();
+    pending = sharedGltfLoader.loadAsync(url).then(gltf => {
+      const proto = gltf.scene;
+      if (adaptKomorebi) adaptKomorebiModel(proto);
+      proto.updateMatrixWorld(true);
+      return proto;
+    }).catch(err => {
+      SHARED_TREE_PROTOTYPE_CACHE.delete(key);
+      throw err;
+    });
+    SHARED_TREE_PROTOTYPE_CACHE.set(key, pending);
+  }
+  return pending.then(cloneTreeWithFreshMaterials);
+}
+
 /** Replaces only environment trees. Loads are transactional and own all imported GPU resources. */
 export function createTreeRendering(placements: readonly TreePlacement[], groundY: number, options: Options = {}) {
   const root = new THREE.Group(); root.name = 'alternative-environment-trees';
-  const load = options.load ?? (async url => (await new GLTFLoader().loadAsync(url)).scene);
+  const customLoad = options.load;
   let disposed = false, generation = 0, actual: TreeRenderMethod | 'none' = 'none', requested: TreeRenderMethod | 'none' = 'none';
   let status: TreeRenderReport['status'] = 'ready', release: (() => void) | undefined;
   type Request = { cancelled: boolean; owned: Map<THREE.Group, () => void> };
@@ -113,13 +157,22 @@ export function createTreeRendering(placements: readonly TreePlacement[], ground
         const loading = new Map<string, Promise<THREE.Group>>();
         const loaded = await Promise.all(variants.map(variant => {
           const url = assetUrl(`environments/trees/${models[variant]}`);
-          if (!loading.has(url)) loading.set(url, load(url).then(model => {
-            if (method === 'komorebi') adaptKomorebiModel(model);
-            const dispose = resources([model]);
-            if (disposed || request.cancelled || token !== generation) dispose();
-            else request.owned.set(model, dispose);
-            return model;
-          }));
+          if (!loading.has(url)) {
+            const promise = customLoad
+              ? customLoad(url).then(model => {
+                  if (method === 'komorebi') adaptKomorebiModel(model);
+                  return { model, dispose: resources([model]) };
+                })
+              : loadCachedTreeModel(url, method === 'komorebi').then(model => ({
+                  model,
+                  dispose: clonedMaterialsOnly([model]),
+                }));
+            loading.set(url, promise.then(({ model, dispose }) => {
+              if (disposed || request.cancelled || token !== generation) dispose();
+              else request.owned.set(model, dispose);
+              return model;
+            }));
+          }
           return loading.get(url)!;
         }));
         if (disposed || request.cancelled || token !== generation) return;

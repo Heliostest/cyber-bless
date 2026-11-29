@@ -52,7 +52,7 @@ export function createDebugRenderStyle(
   const objectPresentation = !!renderer.domElement.closest?.('[data-scene-presentation="object"]');
   let treeRegistration: ReturnType<typeof debugTrees.register> | undefined;
   let treeReport: TreeRenderReport | undefined;
-  const environment = objectPresentation ? undefined : createCozyEnvironment(scene, { id, camera, invalidate, onTrees: report => {
+  const environment = objectPresentation ? undefined : createCozyEnvironment(scene, { id, camera, invalidate, lazyViewportBuild: true, onTrees: report => {
     if (disposed) return;
     treeReport = report;
     renderer.domElement.dataset.treeMethod = report.actual;

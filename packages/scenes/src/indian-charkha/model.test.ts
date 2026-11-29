@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { createCharkhaModel } from './model'
 import { disposeTree } from '../procedural-kit'
@@ -194,7 +195,7 @@ describe('indian-charkha fiber, yarn, cop, and drive-belt craft', () => {
     expect(disposedCounts.size).toBe(textures.size)
     expect([...disposedCounts.values()].every((n) => n === 1)).toBe(true)
 
-    const dir = path.dirname(new URL(import.meta.url).pathname)
+    const dir = path.dirname(fileURLToPath(import.meta.url))
     for (const file of ['model.ts', 'scene.ts']) {
       const src = fs.readFileSync(path.join(dir, file), 'utf8')
       expect(src).not.toMatch(/rapier|@dimforge|\.wasm/i)

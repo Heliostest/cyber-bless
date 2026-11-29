@@ -3,6 +3,7 @@ import { CUE_LAYER, createCuePlacard, type CueBox } from './cue-placard'
 import { readSceneMotion } from './scene-motion'
 import { createCueBackdrop } from './cue-backdrop'
 import { createCueGlare } from './cue-glare'
+import { environmentProfiles } from './environment-profiles'
 export type InteractionCue = {
   kind: 'tap' | 'drag' | 'rotate'
   label: string
@@ -298,8 +299,12 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         entry.placard!.advance(now, from); showPoint(entry)
         if (entry.placard!.exitComplete) { remove(entry); retiring.delete(cue) }
       }
+      const stageAttr = host.closest?.('[data-stage]')?.getAttribute('data-stage')
+      const envId = typeof scene.userData?.environmentId === 'string' ? scene.userData.environmentId : undefined
+      backdrop.setNight(stageAttr === 'night' || !!(envId && environmentProfiles[envId]?.night))
       const changing = retiring.size > 0 || active.some(entry => entry.placard?.animating)
-      glare.update(motion && !dragging && feedback?.dataset.progress !== 'true' && !changing && active.some(entry => !!entry.placard), now)
+      // Keep idle prompt cards calm without periodic white glare flashes.
+      glare.update(false, now)
       if (motion && (glare.animating || changing)) {
         scheduleFrame()
       } else stopFrame()

@@ -179,6 +179,9 @@ describe("engine registry", () => {
     expect(first).not.toHaveBeenCalled();
     await expect(registry.load("one@1")).rejects.toThrow();
     expect(await registry.load("one@1")).toBe(s.engine);
+    expect(await registry.load("one@1")).toBe(s.engine);
+    // Successful load is cached across preload + mount calls; only initial fail + 1 retry invoked loader.
+    expect(first).toHaveBeenCalledTimes(2);
     expect(second).not.toHaveBeenCalled();
   });
 });

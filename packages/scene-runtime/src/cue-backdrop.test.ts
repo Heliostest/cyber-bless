@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { expect, it } from 'vitest'
-import { createCueBackdrop } from './cue-backdrop'
+import { applyCueGlass, createCueBackdrop } from './cue-backdrop'
 
 it('reuses one framebuffer texture, replaces it on resize and releases it on teardown',()=>{
   const backdrop=createCueBackdrop(), copies: THREE.FramebufferTexture[]=[]
@@ -23,4 +23,26 @@ it('reuses one framebuffer texture, replaces it on resize and releases it on tea
   let finalDisposed=0; copies[2].addEventListener('dispose',()=>finalDisposed++)
   backdrop.dispose(); backdrop.dispose()
   expect(finalDisposed).toBe(1)
+})
+
+it('locks frosted-glass polarity to explicit day/night stage instead of per-frame background pixel thresholds',()=>{
+  const backdrop = createCueBackdrop()
+  expect(backdrop.uniforms.cueNight.value).toBe(0)
+  backdrop.setNight(true)
+  expect(backdrop.uniforms.cueNight.value).toBe(1)
+  backdrop.setNight(false)
+  expect(backdrop.uniforms.cueNight.value).toBe(0)
+
+  const mat = new THREE.SpriteMaterial()
+  applyCueGlass(mat, backdrop, new THREE.Vector2(140, 48))
+  expect(mat.customProgramCacheKey()).toBe('scene-cue-frosted-glass-v4')
+  const shader = { uniforms: {} as Record<string, THREE.IUniform>, fragmentShader: '#include <map_fragment>' }
+  mat.onBeforeCompile(shader as never, {} as never)
+  expect(shader.uniforms.cueNight).toBe(backdrop.uniforms.cueNight)
+  expect(shader.fragmentShader).not.toContain('panelColor')
+  expect(shader.fragmentShader).not.toContain('1. - step(.18')
+  expect(shader.fragmentShader).toContain('dayGlass')
+  expect(shader.fragmentShader).toContain('nightGlass')
+  mat.dispose()
+  backdrop.dispose()
 })

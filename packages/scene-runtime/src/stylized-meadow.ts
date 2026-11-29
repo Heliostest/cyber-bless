@@ -120,12 +120,17 @@ function tuftGeometry() {
 }
 
 export function canMeadowGrow(kind: GardenKind, x: number, z: number) {
-  if (Math.abs(x) < 2.2 && z > -2.2 && z < 3.2) return false;
-  if (kind === "river") return isOnRiverGrassBank(x, z);
-  if (kind === "veranda" && Math.abs(x) < 6.2 && z > -2.8) return false;
-  if (kind === "table" && Math.abs(x) < 3.2 && z > -1.6) return false;
-  if (kind === "garden" && isInsideGardenPaving(x, z, 0.16)) return false;
-  if (kind === "courtyard" && isInsideCourtyardStonePath(x, z, 0.11)) return false;
+  if (kind === "river") {
+    if (Math.abs(x) < 1.95 && z > -1.45 && z < 1.85) return false;
+    return isOnRiverGrassBank(x, z);
+  }
+  if (kind === "veranda") return !(Math.abs(x) < 6.16 && z > -2.58);
+  if (kind === "table") return !(Math.abs(x) < 3.08 && z > -1.50);
+  if (kind === "garden") return !isInsideGardenPaving(x, z, 0.16);
+  if (kind === "courtyard") {
+    if (Math.abs(x) < 1.68 && z > -1.30 && z < 1.45) return false;
+    return !isInsideCourtyardStonePath(x, z, 0.11);
+  }
   return true;
 }
 
@@ -133,9 +138,17 @@ export function createStylizedMeadow({ kind, floor, id }: { kind: GardenKind; fl
   let seed = Array.from(id).reduce((n, char) => (n * 31 + char.charCodeAt(0)) >>> 0, 91);
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   const points: [number, number, number][] = [];
-  for (let z = -24; z < 3; z += .32) for (let x = -12; x < 12; x += .32) {
-    const px = x + random() * .28, pz = z + random() * .28;
-    if (canMeadowGrow(kind, px, pz) && random() > .12) points.push([px, pz, .21 + random() * .23]);
+  const chinowa = id === "chinowa-kuguri";
+  // Denser 0.26m grid in the foreground/midground framing zone; 0.36m in the far meadow.
+  for (let z = -24; z < 3.2; z += z > -8.5 ? .26 : .36) {
+    const stepX = z > -8.5 ? .26 : .36;
+    for (let x = -12; x < 12; x += stepX) {
+      if (z > -8.5 && Math.abs(x) >= 7.5 && Math.round((x + 12) / stepX) % 2 === 1) continue;
+      const jitter = stepX * .88;
+      const px = x + random() * jitter, pz = z + random() * jitter;
+      if (chinowa && Math.abs(px) < 3.65 && pz > -1.4 && pz < 10) continue;
+      if (canMeadowGrow(kind, px, pz) && random() > .10) points.push([px, pz, .22 + random() * .23]);
+    }
   }
   const groundMap = createGroundMap(), geometry = tuftGeometry();
   const material = new THREE.ShaderMaterial({

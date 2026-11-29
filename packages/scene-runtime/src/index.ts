@@ -17,6 +17,14 @@ export {
   acquireWarmWebGLRenderer,
 } from "./renderer-pool";
 
+/** Pre-fetch and parse shared HDR sky and default tree prototypes when WebGL2 is available. */
+export function warmSharedEnvironmentAssets(options?: { night?: boolean }): void {
+  if (typeof WebGL2RenderingContext === "undefined") return;
+  void import("./cozy-environment")
+    .then(m => m.warmCozyEnvironmentCache(options))
+    .catch(() => {});
+}
+
 export type SceneSettings = { active: boolean; reducedMotion: boolean };
 export type SceneMountOptions = SceneSettings & {
   signal: AbortSignal;
@@ -145,13 +153,22 @@ export function mountScene<Context, Controller extends SceneController>(
 export function createSceneRegistry<
   Entries extends Record<string, () => Promise<SceneEngine<any, any>>>,
 >(entries: Entries) {
+  const cached = new Map<keyof Entries, Promise<unknown>>();
   return {
     load<Key extends keyof Entries>(id: Key): ReturnType<Entries[Key]> {
       if (!Object.prototype.hasOwnProperty.call(entries, id))
         return Promise.reject(Error("Unknown scene engine")) as ReturnType<
           Entries[Key]
         >;
-      return entries[id]() as ReturnType<Entries[Key]>;
+      let pending = cached.get(id);
+      if (!pending) {
+        pending = entries[id]().catch(error => {
+          cached.delete(id);
+          throw error;
+        });
+        cached.set(id, pending);
+      }
+      return pending as ReturnType<Entries[Key]>;
     },
   };
 }

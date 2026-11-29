@@ -1,7 +1,7 @@
 import { localizedTitle } from './localization';
 import { translate as tr, message, productError, translateScene } from '@wbr/i18n';
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { mountScene, type SceneSession, type SceneController, } from "@wbr/scene-runtime";
+import { getEnvironmentProfile, mountScene, type SceneSession, type SceneController, } from "@wbr/scene-runtime";
 import type { CatalogEntry } from "@wbr/content/catalog";
 import { dailyCollectibleId, hasReturnRitual, localDay, openingCollectibleId, openingExclusions, sceneIntention, } from "@wbr/core";
 import { WISH_WRITE_COPY } from "@wbr/gestures";
@@ -364,7 +364,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
         {entry.engine === 'woodfish@1' && !woodfishFinished
             ? message('app.woodfish.progress', { n: woodfishStrikes, min: steps }) : tr("\u5DF2\u5B8C\u6210 {p0} / {p1}", { p0: progress, p1: steps })}
       </p>
-      <SceneStageCard intention={intention && <aside className="scene-intention" data-kind={returnWish ? "blessing" : intention.kind} aria-label={tr("\u8FD9\u4E00\u573A\u7684\u5FC3\u610F")}>
+      <SceneStageCard sceneId={entry.id} stage={sceneStage(entry.id) === "night" || getEnvironmentProfile(entry.id)?.night ? "night" : "day"} reducedMotion={state.settings.reducedMotion} intention={intention && <aside className="scene-intention" data-kind={returnWish ? "blessing" : intention.kind} aria-label={tr("\u8FD9\u4E00\u573A\u7684\u5FC3\u610F")}>
         <strong>{returnWish ? tr("\u4E3A\u5DF2\u7ECF\u5B9E\u73B0\u7684\u5FC3\u613F\u8FD8\u613F") : translateScene(intention.label)}</strong>
         <p>{returnWish ? tr("\u4E3A\u300C{p0}\u300D\u8FD8\u613F\u3002{p1}", { p0: returnWish.title, p1: gratitudeAction }) : translateScene(intention.action)}</p>
       </aside>}>
@@ -471,7 +471,7 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
     const { ready } = useSceneLibrary(), { state, active, dispatch, back } = useApp();
     const entry = bundledSceneEntry(offeredEntry);
     const offeredId = offeredEntry?.id;
-    const [attempt, setAttempt] = useState(0), [loaded, setLoaded] = useState(false);
+    const [attempt, setAttempt] = useState(0), [loaded, setLoaded] = useState(() => Boolean(ready && entry));
     const [replaying, setReplaying] = useState(false);
     const restarting = useRef(false);
     const [error, setError] = useState("");
@@ -492,13 +492,14 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
         setAttempt(value => value + 1);
     };
     useEffect(() => {
-        if (!ready || !offeredId)
+        if (!ready || !offeredId) {
+            setLoaded(false);
             return;
+        }
         const controller = new AbortController();
         cancel.current = controller;
-        setLoaded(false);
         setError("");
-        void (async () => {
+        try {
             if (!entry)
                 throw productError("\u6B64\u573A\u666F\u9700\u8981\u66F4\u65B0 App \u540E\u6253\u5F00");
             // Refresh saved metadata by stable ID so old URLs cannot replace a
@@ -509,11 +510,12 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
                 restarting.current = false;
                 setLoaded(true);
             }
-        })().catch((e) => {
+        } catch (e) {
             if (!controller.signal.aborted) {
+                setLoaded(false);
                 setError(e instanceof Error && e.message ? e.message : "\u573A\u666F\u753B\u9762\u6682\u4E0D\u53EF\u7528");
             }
-        });
+        }
         return () => {
             controller.abort();
         };

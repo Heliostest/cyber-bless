@@ -82,6 +82,28 @@ function loadCachedTreeModel(url: string, adaptKomorebi: boolean): Promise<THREE
   return pending.then(cloneTreeWithFreshMaterials);
 }
 
+export function warmCachedTreeModels(): void {
+  const defaults = resolveTreeModelSet('komorebi', 'oak');
+  for (const file of new Set([defaults.round, defaults.cluster])) {
+    const url = assetUrl(`environments/trees/${file}`);
+    const key = `km:${url}`;
+    if (!SHARED_TREE_PROTOTYPE_CACHE.has(key)) {
+      sharedGltfLoader ??= new GLTFLoader();
+      const pending = sharedGltfLoader.loadAsync(url).then(gltf => {
+        const proto = gltf.scene;
+        adaptKomorebiModel(proto);
+        proto.updateMatrixWorld(true);
+        return proto;
+      }).catch(err => {
+        SHARED_TREE_PROTOTYPE_CACHE.delete(key);
+        throw err;
+      });
+      SHARED_TREE_PROTOTYPE_CACHE.set(key, pending);
+      void pending.catch(() => {});
+    }
+  }
+}
+
 /** Replaces only environment trees. Loads are transactional and own all imported GPU resources. */
 export function createTreeRendering(placements: readonly TreePlacement[], groundY: number, options: Options = {}) {
   const root = new THREE.Group(); root.name = 'alternative-environment-trees';

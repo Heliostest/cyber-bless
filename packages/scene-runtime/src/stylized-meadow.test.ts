@@ -19,20 +19,24 @@ describe("a small windswept meadow", () => {
     expect(mesh.count).toBeLessThan(8000);
     let closeBayTufts = 0;
     let headlandTufts = 0;
+    let nearFlankTufts = 0;
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix); point.setFromMatrixPosition(matrix);
-      expect(Math.abs(point.x) < 2.2 && point.z > -2.2 && point.z < 3.2).toBe(false);
       if (kind === "river") {
+        expect(Math.abs(point.x) < 1.95 && point.z > -1.45 && point.z < 1.85).toBe(false);
         expect(isOnRiverGrassBank(point.x, point.z, 0.16)).toBe(true);
         const side: -1 | 1 = point.x < 0 ? -1 : 1;
         const crest = riverBankCrestDistance(side, point.z);
         expect(Math.abs(point.x)).toBeGreaterThan(crest + 0.16);
         if (Math.abs(point.x) < 2.68) headlandTufts++;
       }
-      if (kind === "veranda") expect(Math.abs(point.x) < 6.2 && point.z > -2.8).toBe(false);
+      if (kind === "veranda") expect(Math.abs(point.x) < 6.16 && point.z > -2.58).toBe(false);
+      if (kind === "table") expect(Math.abs(point.x) < 3.08 && point.z > -1.50).toBe(false);
       if (kind === "garden") expect(isInsideGardenPaving(point.x, point.z, 0.14)).toBe(false);
       if (kind === "courtyard") {
+        expect(Math.abs(point.x) < 1.68 && point.z > -1.30 && point.z < 1.45).toBe(false);
         expect(isInsideCourtyardStonePath(point.x, point.z, 0.09)).toBe(false);
+        if (Math.abs(point.x) < 2.4 && point.z > -2.4 && point.z < 2.8) nearFlankTufts++;
         const t = courtyardPathT(point.z), center = courtyardPathCenterX(t), half = courtyardPathHalfWidth(t);
         const side: -1 | 1 = point.x >= center ? 1 : -1;
         const maxLocalEdge = Math.abs(courtyardPathEdgeLateral(t, side));
@@ -42,8 +46,9 @@ describe("a small windswept meadow", () => {
       }
     }
     if (kind === "courtyard") {
-      // Grass organically tucks into concave stone-path bays rather than stopping at a uniform outer wall.
+      // Grass organically tucks into concave stone-path bays and flanks the foreground stone road.
       expect(closeBayTufts).toBeGreaterThan(4);
+      expect(nearFlankTufts).toBeGreaterThan(20);
     }
     if (kind === "river") {
       // Grass hugs protruding meandering headlands while keeping recessed pebble coves clear.

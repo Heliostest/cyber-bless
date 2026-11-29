@@ -6,6 +6,7 @@ import { isSceneVisibleInApp } from '@wbr/core/daily-scenes';
 import { Icon } from "./art";
 import { useApp } from "./context";
 import { DailyScenePreview } from "./daily-scene-preview";
+import { preloadSceneById } from "./scene-engines";
 import { useOpenScene, useSceneLibrary } from "./scene-library";
 import { SceneBadge } from "./scene-icons";
 import { PageHead } from "./page-heading";
@@ -109,14 +110,17 @@ export function Today({ day }: {
             {picks.length ? (<>
                 <div className="daily-set-grid daily-collected-grid">
                   {/* A 回看: no daily flag, so the walk collects nothing new. */}
-                  {picks.map((entry) => (<button data-audio-cue="navigate" key={entry.id} className="daily-set-card" data-scene={entry.id} data-type={isWishScene(entry.id) ? "wish" : "blessing"} onClick={() => openScene(entry, { replay: true, sound: 'navigate' })}>
+                  {picks.map((entry) => {
+                      const warm = () => preloadSceneById(entry.id);
+                      return (<button data-audio-cue="navigate" key={entry.id} className="daily-set-card" data-scene={entry.id} data-type={isWishScene(entry.id) ? "wish" : "blessing"} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} onClick={() => openScene(entry, { replay: true, sound: 'navigate' })}>
                       <SceneBadge id={entry.id}/>
                       <strong>{localizedTitle(entry)}</strong>
                       <small>
                         {isWishScene(entry.id)
                         ? tr(DAILY_COLLECTED_COPY.wishNote) : tr(DAILY_COLLECTED_COPY.blessingNote)}
                       </small>
-                    </button>))}
+                    </button>);
+                  })}
                 </div>
               </>) : (<div className="daily-collected-empty">
                 <strong>{tr(DAILY_COLLECTED_COPY.emptyTitle)}</strong>

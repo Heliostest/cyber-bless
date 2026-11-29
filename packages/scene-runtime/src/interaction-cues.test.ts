@@ -383,18 +383,23 @@ it('hides the Three placard for a paused overlay and never creates one for compa
   expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
 })
 
-it('uses a warm parchment-gold thin fading leader that stops short of the prop center and hides when crowded',()=>{
+it('uses a clearly legible cased warm-ivory leader that stops short of the marker dot and hides when crowded',()=>{
   const s=mount()
   const leader=s.scene.getObjectByName('interaction-cue-leader') as Line2
   const mat=leader.material as LineMaterial
-  expect(mat.linewidth).toBeLessThan(1.6)
-  expect(mat.linewidth).toBeGreaterThanOrEqual(1.0)
-  expect(mat.color.getHex()).toBe(0xd8b878)
+  expect(mat.linewidth).toBeGreaterThanOrEqual(3.5)
+  expect(mat.linewidth).toBeLessThanOrEqual(5.0)
+  expect(mat.color.getHex()).toBe(0xfff8ea)
   expect(mat.color.r).toBeGreaterThan(mat.color.g)
   expect(mat.color.g).toBeGreaterThan(mat.color.b)
   expect(mat.vertexColors).toBe(true)
-  expect(mat.opacity).toBeCloseTo(0.72, 2)
-  expect(mat.customProgramCacheKey()).toBe('cue-parchment-gold-leader-v1')
+  expect(mat.opacity).toBeCloseTo(0.95, 2)
+  expect(mat.customProgramCacheKey()).toBe('cue-parchment-gold-leader-v2')
+
+  const shader = { fragmentShader: 'void main() {\n\tgl_FragColor = vec4( diffuseColor.rgb, alpha );\n}' }
+  mat.onBeforeCompile(shader as never, {} as never)
+  expect(shader.fragmentShader).toContain('cueBorderMix')
+  expect(shader.fragmentShader).toContain('cueStrokeAlpha')
 
   const colorStart = leader.geometry.getAttribute('instanceColorStart') as THREE.InterleavedBufferAttribute
   const colorEnd = leader.geometry.getAttribute('instanceColorEnd') as THREE.InterleavedBufferAttribute

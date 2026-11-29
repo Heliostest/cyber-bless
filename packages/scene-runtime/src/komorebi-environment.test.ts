@@ -122,6 +122,48 @@ it('switches grass in place, keeps the workbench clear and restores captures', a
   world.dispose(); expect(grass.parent).toBeNull();
 });
 
+it('grows dense near-field Komorebi grass up to courtyard paths, garden curbs, and veranda decks without piercing built surfaces', () => {
+  const matrix = new THREE.Matrix4(), p = new THREE.Vector3();
+
+  const courtyard = createKomorebiMeadow({ kind: 'courtyard', floor: 0, id: 'shinto-torii' });
+  let courtyardNearFlanks = 0;
+  courtyard.root.traverse(object => {
+    if (!(object instanceof THREE.InstancedMesh)) return;
+    for (let i = 0; i < object.count; i++) {
+      object.getMatrixAt(i, matrix); p.setFromMatrixPosition(matrix);
+      expect(Math.abs(p.x) < 1.72 && p.z > -1.34 && p.z < 1.48).toBe(false);
+      if (Math.abs(p.x) < 2.6 && p.z > -2.6 && p.z < 3.0) courtyardNearFlanks++;
+    }
+  });
+  expect(courtyardNearFlanks).toBeGreaterThan(25);
+  courtyard.dispose();
+
+  const garden = createKomorebiMeadow({ kind: 'garden', floor: 0, id: 'tanzaku-tanabata' });
+  let gardenCurbSideTufts = 0;
+  garden.root.traverse(object => {
+    if (!(object instanceof THREE.InstancedMesh)) return;
+    for (let i = 0; i < object.count; i++) {
+      object.getMatrixAt(i, matrix); p.setFromMatrixPosition(matrix);
+      if (Math.hypot(p.x / 3.35, p.z / 2.68) < 1) gardenCurbSideTufts++;
+    }
+  });
+  expect(gardenCurbSideTufts).toBeGreaterThan(18);
+  garden.dispose();
+
+  const veranda = createKomorebiMeadow({ kind: 'veranda', floor: 0, id: 'furin-wind-chime' });
+  let verandaEdgeTufts = 0;
+  veranda.root.traverse(object => {
+    if (!(object instanceof THREE.InstancedMesh)) return;
+    for (let i = 0; i < object.count; i++) {
+      object.getMatrixAt(i, matrix); p.setFromMatrixPosition(matrix);
+      expect(Math.abs(p.x) < 6.16 && p.z > -2.60).toBe(false);
+      if (Math.abs(p.x) < 5.0 && p.z <= -2.60 && p.z > -2.95) verandaEdgeTufts++;
+    }
+  });
+  expect(verandaEdgeTufts).toBeGreaterThan(8);
+  veranda.dispose();
+});
+
 it('calms Komorebi meadow tufts near the workbench and owns disposable ground strokes', () => {
   expect(meadowCalm(0, 0)).toBe(1);
   expect(meadowCalm(2.4, 0)).toBe(1);

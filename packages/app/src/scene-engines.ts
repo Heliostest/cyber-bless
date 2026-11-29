@@ -1,5 +1,7 @@
-import { createSceneRegistry, type SceneController } from "@wbr/scene-runtime";
+import { createSceneRegistry, getEnvironmentProfile, warmSharedEnvironmentAssets, type SceneController } from "@wbr/scene-runtime";
+import { builtInScenes } from "@wbr/core/daily-scenes";
 import type { createContentClient } from "@wbr/content";
+import { sceneStage } from "./scene-placement";
 
 export type WoodfishContext = {
   sceneId?: string;
@@ -177,3 +179,18 @@ export const sceneEngines = createSceneRegistry({
   "crane@1": () => import("./procedural-scene").then(m => m.proceduralEngine("crane")),
   "lantern@1": () => import("./procedural-scene").then(m => m.proceduralEngine("lantern")),
 });
+
+type KnownEngineId = Parameters<typeof sceneEngines.load>[0];
+
+export function preloadSceneEngine(engine?: string): void {
+  if (!engine || typeof WebGL2RenderingContext === "undefined") return;
+  void sceneEngines.load(engine as KnownEngineId).catch(() => {});
+}
+
+export function preloadSceneById(id?: string): void {
+  if (!id) return;
+  const entry = builtInScenes.find(scene => scene.id === id);
+  if (!entry) return;
+  preloadSceneEngine(entry.engine);
+  warmSharedEnvironmentAssets({ night: sceneStage(entry.id) === "night" || Boolean(getEnvironmentProfile(entry.id)?.night) });
+}

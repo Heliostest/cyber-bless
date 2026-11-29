@@ -3,6 +3,7 @@ import type { GardenKind } from './garden-layout';
 import type { EnvironmentTone } from './debug-environment-tone';
 import { canMeadowGrow } from './stylized-meadow';
 import { isInsideCourtyardStonePath } from './courtyard-stone-path';
+import { isInsideGardenPaving } from './garden-courtyard-paving';
 import { createMeadowGrass, meadowInstanceTint, meadowSurfaceTint } from './komorebi/meadow-grass';
 import { sampleMeadowField } from './komorebi/meadow-field';
 import { environmentHash as hash } from './komorebi/meadow-layout';
@@ -165,6 +166,44 @@ export function createKomorebiMeadow({
       .replace('vec3 outgoingLight=clamp(', 'kmPigment*=1.0-.10*kmTipCalm;\nvec3 outgoingLight=clamp(');
   };
   material.customProgramCacheKey = () => 'komorebi-meadow-v2';
+  const chinowa = id === 'chinowa-kuguri';
+  const canKomorebiTuftGrow = (px: number, pz: number): boolean => {
+    if (chinowa && Math.abs(px) < 3.65 && pz > -1.4 && pz < 10) return false;
+    if (kind === 'courtyard') {
+      // Protect central doorway/cutaway/altar bases while letting lush foreground grass flank the narrow S-curve stone road.
+      if (Math.abs(px) < 1.72 && pz > -1.34 && pz < 1.48) return false;
+      const pathPad = .14;
+      return !(
+        isInsideCourtyardStonePath(px, pz, .05) ||
+        isInsideCourtyardStonePath(px - pathPad, pz, .04) ||
+        isInsideCourtyardStonePath(px + pathPad, pz, .04) ||
+        isInsideCourtyardStonePath(px, pz - pathPad, .04) ||
+        isInsideCourtyardStonePath(px, pz + pathPad, .04)
+      );
+    }
+    if (kind === 'garden') {
+      // Single-margin check matching actual 0.245m tuft radius so grass hugs the stone curb & moss border without a 70cm bald gap.
+      return !isInsideGardenPaving(px, pz, .19);
+    }
+    if (kind === 'veranda') {
+      // Veranda deck ends at z = -2.45 (rail at z = -2.50); allow grass right behind the deck at z <= -2.60.
+      return !(Math.abs(px) < 6.16 && pz > -2.60);
+    }
+    if (kind === 'table') {
+      // Table deck ends at z = -1.35, |x| <= 2.90; allow grass close behind & beside the table.
+      return !(Math.abs(px) < 3.10 && pz > -1.54);
+    }
+    if (kind === 'river') {
+      const bankPad = .12;
+      return (
+        canMeadowGrow('river', px, pz) &&
+        canMeadowGrow('river', px - bankPad, pz) &&
+        canMeadowGrow('river', px + bankPad, pz)
+      );
+    }
+    return canMeadowGrow(kind, px, pz);
+  };
+
   const batches: { mesh: THREE.InstancedMesh; points: [number, number][] }[] = [];
   for (let variant = 0; variant < 3; variant++) {
     const tpl = getRibbonTemplate(variant);
@@ -174,36 +213,38 @@ export function createKomorebiMeadow({
     geometry.setAttribute('normal', new THREE.BufferAttribute(tpl.normals.slice(), 3));
     geometry.setIndex(new THREE.BufferAttribute(tpl.indices.slice(), 1));
     const points: [number, number][] = [];
-    for (let z = -24; z < 3; z += .58) for (let x = -12; x < 12; x += .58) {
-      if (Math.floor(hash(x,z,seed) * 3) !== variant) continue;
-      const px = x + hash(x,z,seed+1) * .35, pz = z + hash(x,z,seed+2) * .35;
-      if (isPointVisible && !isPointVisible(px, pz)) continue;
-      const field = sampleMeadowField(px,pz,seed);
-      // Check the entire .34m tuft plus wind excursion against hard surfaces, while hugging
-      // organic courtyard stone-path coves cleanly without piercing protruding shoulder stones.
-      const workbenchMargin = .43;
-      const blockedByWorkbench = [-workbenchMargin,0,workbenchMargin].some(dx =>
-        [-workbenchMargin,0,workbenchMargin].some(dz => Math.abs(px+dx) < 2.2 && pz+dz > -2.2 && pz+dz < 3.2));
-      if (blockedByWorkbench) continue;
-      if (kind === 'courtyard') {
-        const pathMargin = .22;
-        if ([-pathMargin,0,pathMargin].some(dx => [-pathMargin,0,pathMargin].some(dz => isInsideCourtyardStonePath(px+dx,pz+dz,.06))) || hash(x,z,seed+3) > .44 + field.density * .53) continue;
-      } else {
-        const margin = .43;
-        if ([-margin,0,margin].some(dx => [-margin,0,margin].some(dz => !canMeadowGrow(kind,px+dx,pz+dz))) || hash(x,z,seed+3) > .44 + field.density * .53) continue;
+    // Two-zone adaptive sampling: 0.36m in the near/mid camera framing region (z > -8.5, |x| < 7.5)
+    // with zero 50% near-stage thinning; 0.58m across the distant background meadow.
+    for (let z = -24; z < 3.2; z += z > -8.5 ? .36 : .58) {
+      const nearZ = z > -8.5;
+      const stepX = nearZ ? .36 : .58;
+      for (let x = -12; x < 12; x += stepX) {
+        if (nearZ && Math.abs(x) >= 7.5 && Math.round((x + 12) / stepX) % 2 === 1) continue;
+        if (Math.floor(hash(x,z,seed) * 3) !== variant) continue;
+        const jitter = nearZ ? .25 : .35;
+        const px = x + hash(x,z,seed+1) * jitter, pz = z + hash(x,z,seed+2) * jitter;
+        if (isPointVisible && !isPointVisible(px, pz)) continue;
+        if (!canKomorebiTuftGrow(px, pz)) continue;
+        const field = sampleMeadowField(px,pz,seed);
+        const nearStage = nearZ && Math.abs(px) < 6.5;
+        const keepThreshold = nearStage
+          ? .68 + field.density * .30
+          : .44 + field.density * .53;
+        if (hash(x,z,seed+3) > keepThreshold) continue;
+        points.push([px,pz]);
       }
-      // About half as many tufts at the workbench edge, thinning out to the full field by 1.5 m.
-      if (hash(x,z,seed+11) < meadowCalm(px,pz) * .5) continue;
-      points.push([px,pz]);
     }
     geometry.setAttribute('kmCalm', new THREE.InstancedBufferAttribute(Float32Array.from(points, ([x,z]) => meadowCalm(x,z)), 1));
     const mesh = new THREE.InstancedMesh(geometry, material, points.length);
     mesh.name = `komorebi-grass-${variant}`; mesh.receiveShadow = true; mesh.userData.komorebiGrass = true;
     mesh.userData.toonSurface = { outline: false, shading: 'smooth' };
     points.forEach(([x,z],i) => {
+      const calm = meadowCalm(x, z);
+      const rawH = sampleMeadowField(x, z, seed).height;
+      const nearLift = z > -6.5 && Math.abs(x) < 5.5 ? Math.max(.82, rawH) : rawH;
       transform.position.set(x, floor + (kind === 'river' ? .08 : .006), z);
       transform.rotation.y = hash(x,z,seed+7) * Math.PI * 2;
-      transform.scale.set(1, sampleMeadowField(x,z,seed).height * (1 - .2 * meadowCalm(x,z)), 1); transform.updateMatrix(); mesh.setMatrixAt(i,transform.matrix);
+      transform.scale.set(1, nearLift * (1 - .10 * calm), 1); transform.updateMatrix(); mesh.setMatrixAt(i,transform.matrix);
     });
     if (points.length > 0) {
       mesh.computeBoundingSphere(); if (mesh.boundingSphere) mesh.boundingSphere.radius += .1;

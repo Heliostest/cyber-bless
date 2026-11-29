@@ -92,8 +92,8 @@ export function isInsideGardenPaving(x: number, z: number, margin = 0.18): boole
     gardenPavingEdgeScale(angle, 307),
     gardenPavingEdgeScale(angle, 409),
   );
-  const rx = 2.94 * baseScale + margin;
-  const rz = 2.26 * baseScale + margin;
+  const rx = 2.88 * baseScale + margin;
+  const rz = 2.21 * baseScale + margin;
   return (x / rx) ** 2 + (z / rz) ** 2 < 1;
 }
 
@@ -700,19 +700,23 @@ function buildOuterMossGeometry(
   );
   const pebbleTone = parseHex(skin === 'chinese-jiangnan' ? '#a6aeb6' : '#b4aea6');
 
-  // 9 natural asymmetric cluster zones hugging concave bays and curb crevices around the courtyard rim.
-  const clusterAngles = [0.18, 0.88, 1.54, 2.24, 2.94, 3.66, 4.38, 5.10, 5.78];
+  // 18 natural asymmetric cluster zones hugging concave bays and curb crevices around the courtyard rim,
+  // with denser, softly arching 9cm-18cm perimeter grass tufts along the camera-facing side & rear arcs.
+  const clusterAngles = [
+    0.12, 0.48, 0.86, 1.24, 1.62, 2.02, 2.46, 2.88, 3.24,
+    3.58, 3.92, 4.24, 4.56, 4.88, 5.20, 5.52, 5.84, 6.12,
+  ];
   clusterAngles.forEach((baseA, clusterIdx) => {
     const lobes = skin === 'warm-terracotta-arch' ? 2 : 3;
     for (let l = 0; l < lobes; l++) {
-      const a = baseA + (l - 1) * 0.105 + (hash2(clusterIdx * 7 + l + seedOffset, 3) - 0.5) * 0.075;
+      const a = baseA + (l - 1) * 0.082 + (hash2(clusterIdx * 7 + l + seedOffset, 3) - 0.5) * 0.062;
       const edgeScale = gardenPavingEdgeScale(a, edgeSeed);
-      const radialPush = edgeScale * (0.995 + hash2(clusterIdx * 11 + l + seedOffset, 7) * 0.036);
+      const radialPush = edgeScale * (0.996 + hash2(clusterIdx * 11 + l + seedOffset, 7) * 0.042);
       const mx = Math.cos(a) * rx * radialPush;
       const mz = Math.sin(a) * rz * radialPush;
-      const radX = (l === 1 ? 0.165 : 0.108) + hash2(clusterIdx * 5 + l + seedOffset, 11) * 0.058;
-      const radZ = radX * (0.70 + hash2(clusterIdx + l + seedOffset, 13) * 0.38);
-      const height = (skin === 'japanese-karesansui' ? 0.025 : 0.018) + hash2(clusterIdx + l + seedOffset, 17) * 0.011;
+      const radX = (l === 1 ? 0.175 : 0.118) + hash2(clusterIdx * 5 + l + seedOffset, 11) * 0.062;
+      const radZ = radX * (0.72 + hash2(clusterIdx + l + seedOffset, 13) * 0.38);
+      const height = (skin === 'japanese-karesansui' ? 0.026 : 0.020) + hash2(clusterIdx + l + seedOffset, 17) * 0.012;
       const segs = 12;
       const lobePhase = hash2(clusterIdx * 13 + l + seedOffset, 19) * Math.PI * 2;
       const lobeSeed = clusterIdx * 23.1 + l * 11.7 + seedOffset;
@@ -750,18 +754,24 @@ function buildOuterMossGeometry(
         indices.push(centerIdx, ringStart + next, ringStart + s);
       }
 
-      // 2 delicate grass/moss blades rising softly from each cushion.
-      for (let k = 0; k < 2; k++) {
-        const ba = hash2(clusterIdx * 5 + l, k * 7 + 5) * Math.PI * 2;
-        const lean = 0.022 + hash2(clusterIdx + l, k * 11 + 9) * 0.025;
-        const bh = 0.046 + hash2(clusterIdx + l, k * 13 + 3) * 0.036;
-        const hw = 0.011;
-        const ox = (hash2(clusterIdx + l, k * 5 + 1) - 0.5) * radX * 0.68;
-        const oz = (hash2(clusterIdx + l, k * 5 + 7) - 0.5) * radZ * 0.68;
+      // Soft arching curb-hugging grass blades (5-6 per lobe, 9cm-18cm tall, leaning gently outward
+      // from the stone curb so they never poke onto the inner gravel/paving pad).
+      const bladeCount = skin === 'warm-terracotta-arch' ? 4 : 6;
+      const outwardAngle = Math.atan2(mz / rz, mx / rx);
+      for (let k = 0; k < bladeCount; k++) {
+        const fanSpread = (hash2(clusterIdx * 5 + l, k * 7 + 5) - 0.5) * 2.1;
+        const ba = outwardAngle + fanSpread;
+        const lean = 0.045 + hash2(clusterIdx + l, k * 11 + 9) * 0.055;
+        const bh = 0.092 + hash2(clusterIdx + l, k * 13 + 3) * 0.088;
+        const hw = 0.0135 + hash2(clusterIdx * 3 + l, k * 17 + 1) * 0.0045;
+        const outwardBias = 0.02 + hash2(clusterIdx + l, k * 19 + 4) * 0.06;
+        const ox = (hash2(clusterIdx + l, k * 5 + 1) - 0.5) * radX * 0.72 + Math.cos(outwardAngle) * outwardBias;
+        const oz = (hash2(clusterIdx + l, k * 5 + 7) - 0.5) * radZ * 0.72 + Math.sin(outwardAngle) * outwardBias;
         const cos = Math.cos(ba);
         const sin = Math.sin(ba);
         const baseIndex = positions.length / 3;
-        const bladeMid = mixRgb(rimCol, topCol, 0.55);
+        const bladeMid = mixRgb(rimCol, topCol, 0.58);
+        const bladeTip = scaleRgb(topCol, 1.06);
         const pushV = (x: number, y: number, z: number, c: RGB) => {
           positions.push(mx + ox + x, y, mz + oz + z);
           normals.push(0, 1, 0);
@@ -769,9 +779,9 @@ function buildOuterMossGeometry(
         };
         pushV(-sin * hw, -0.002, cos * hw, rimCol);
         pushV(sin * hw, -0.002, -cos * hw, rimCol);
-        pushV(cos * lean * 0.45 - sin * hw * 0.6, bh * 0.55, sin * lean * 0.45 + cos * hw * 0.6, bladeMid);
-        pushV(cos * lean * 0.45 + sin * hw * 0.6, bh * 0.55, sin * lean * 0.45 - cos * hw * 0.6, bladeMid);
-        pushV(cos * lean, bh, sin * lean, topCol);
+        pushV(cos * lean * 0.42 - sin * hw * 0.65, bh * 0.54, sin * lean * 0.42 + cos * hw * 0.65, bladeMid);
+        pushV(cos * lean * 0.42 + sin * hw * 0.65, bh * 0.54, sin * lean * 0.42 - cos * hw * 0.65, bladeMid);
+        pushV(cos * lean, bh, sin * lean, bladeTip);
         indices.push(
           baseIndex, baseIndex + 1, baseIndex + 2,
           baseIndex + 1, baseIndex + 3, baseIndex + 2,

@@ -8,7 +8,9 @@ import type { CacheOptions, CacheStats } from "@wbr/content/cache";
 import { Icon } from "./art";
 import { contentIO, useContent } from "./content";
 import { useApp } from "./context";
+import { preloadSceneById } from "./scene-engines";
 import { SceneBadge } from "./scene-icons";
+import { warmSharedEnvironmentAssets } from "@wbr/scene-runtime";
 import { ritualSceneEntry, sceneSteps } from "./scene-placement";
 import { PageHead } from "./page-heading";
 import { isWishSceneUnlocked } from './vessels';
@@ -172,6 +174,19 @@ export function SceneLibraryProvider({ children }: {
         return next;
     }
     // Built-in scenes are ready independently of retired download cache storage.
+    useEffect(() => {
+        if (typeof WebGL2RenderingContext === "undefined") return;
+        const win = globalThis as typeof globalThis & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+            cancelIdleCallback?: (handle: number) => void;
+        };
+        if (typeof win.requestIdleCallback === "function") {
+            const handle = win.requestIdleCallback(() => warmSharedEnvironmentAssets(), { timeout: 1200 });
+            return () => win.cancelIdleCallback?.(handle);
+        }
+        const timer = setTimeout(() => warmSharedEnvironmentAssets(), 450);
+        return () => clearTimeout(timer);
+    }, []);
     return (<Library.Provider value={{ entries: builtInScenes, library, stats, error: '', ready: true, maintain }}>
       {children}
     </Library.Provider>);
@@ -212,7 +227,8 @@ export function SceneCard({ id, title, disabled, onClick, children, soundCue, vi
     soundCue?: 'navigate';
     visualFeatures?: boolean;
 }) {
-    return (<button data-audio-cue={soundCue} className="scene-card" data-scene={id} disabled={disabled} onClick={onClick}>
+    const warm = () => { if (!disabled) preloadSceneById(id); };
+    return (<button data-audio-cue={soundCue} className="scene-card" data-scene={id} disabled={disabled} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} onClick={onClick}>
       <SceneBadge id={id}/>
       <strong lang={builtInScenes.some(entry => entry.id === id) ? undefined : "und"}>{title}</strong>
       {children}

@@ -5,10 +5,13 @@ export function createCueBackdrop() {
   const resolution = new THREE.Vector2(1, 1)
   const uniforms = { cueBackdrop: { value: null as THREE.FramebufferTexture | null },
     cueResolution: { value: resolution }, cuePixelRatio: { value: 1 }, cueGlassReady: { value: 0 }, cueBackdropSrgb: { value: 1 },
-    cueGlareProgress: { value: -1 } }
+    cueNight: { value: 0 }, cueGlareProgress: { value: -1 } }
   let disposed = false
   return {
     uniforms,
+    setNight(night: boolean) {
+      uniforms.cueNight.value = night ? 1 : 0
+    },
     capture(renderer: THREE.WebGLRenderer) {
       if (disposed) return
       renderer.getDrawingBufferSize(resolution)
@@ -41,7 +44,7 @@ export type CueBackdrop = ReturnType<typeof createCueBackdrop>
 
 /** Keep Sprite's typography/opacity while replacing only its glass backing. */
 export function applyCueGlass(material: THREE.SpriteMaterial, backdrop: CueBackdrop, size: THREE.Vector2) {
-  material.customProgramCacheKey = () => 'scene-cue-frosted-glass-v3'
+  material.customProgramCacheKey = () => 'scene-cue-frosted-glass-v4'
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, backdrop.uniforms, { cueSize: { value: size } })
     shader.fragmentShader = /* glsl */`
@@ -50,6 +53,7 @@ uniform vec2 cueResolution;
 uniform float cuePixelRatio;
 uniform float cueGlassReady;
 uniform float cueBackdropSrgb;
+uniform float cueNight;
 uniform float cueGlareProgress;
 uniform vec2 cueSize;
 vec3 cueRead(vec2 uv) {
@@ -83,37 +87,32 @@ vec3 cueFrost(vec2 uv) {
     float glassMask = 1. - smoothstep(-.5, .5, distanceToEdge);
     float inkAlpha = diffuseColor.a / max(opacity, .0001);
     vec3 behind = cueFrost(gl_FragCoord.xy / cueResolution);
-    // Judge the entire label from three broad background samples, so glyphs
-    // share one contrast treatment while the glass retains the world's color.
-    vec2 centerUv = (gl_FragCoord.xy + (.5 - vMapUv) * cueSize * cuePixelRatio) / cueResolution;
-    vec2 span = vec2(cueSize.x * .22 * cuePixelRatio / cueResolution.x, 0.);
-    vec3 panelColor = (cueRead(centerUv) + cueRead(centerUv - span) + cueRead(centerUv + span)) / 3.;
-    float night = 1. - step(.18, dot(panelColor, vec3(.2126, .7152, .0722)));
+    // Lock light/dark glass polarity to the scene's actual day/night stage rather than
+    // per-frame raw background texels, so swaying foliage or breathing cameras never strobe.
+    float night = clamp(cueNight, 0., 1.);
+    vec3 dayGlass = mix(behind, vec3(.992, .978, .945), .58);
+    vec3 nightGlass = mix(behind * .52, vec3(.032, .044, .072), .56);
+    vec3 frosted = mix(dayGlass, nightGlass, night);
     float pigment = 1. - smoothstep(.12, .4, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)));
     float lettering = pigment * smoothstep(.18, .65, inkAlpha);
-    // Dark scenes use a slight smoke tint and light lettering, rather than
-    // increasing a white fill until the panel looks solid again.
     float surface = (1. - lettering) * (1. - smoothstep(.22, .65, inkAlpha));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .026, .023), night * surface);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.88, .96, .93), night * lettering);
-    diffuseColor.rgb = mix(behind, diffuseColor.rgb, inkAlpha);
-    // Visual reference: React Bits Glare Hover's diagonal sweep + rim glint.
-    // This is the native glass shader, not a port of its DOM component.
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.02, .03, .05), night * surface);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, .95), night * lettering);
+    diffuseColor.rgb = mix(frosted, diffuseColor.rgb, inkAlpha);
     if (cueGlareProgress >= 0.) {
       float phase = cueGlareProgress * cueGlareProgress * (3. - 2. * cueGlareProgress);
       vec2 local = (vMapUv - .5) * cueSize;
       float reach = cueSize.x * .5 + cueSize.y * .24 + 24.;
       float along = local.x + local.y * .48 - mix(-reach, reach, phase);
       float width = max(16., cueSize.x * .17);
-      float broad = along / width, narrow = along / (width * .23);
+      float broad = along / width;
       float softBand = exp(-broad * broad);
-      float brightCore = exp(-narrow * narrow);
       float rim = 1. - smoothstep(.3, 1.5, abs(distanceToEdge));
       float envelope = sin(cueGlareProgress * 3.14159265);
-      float reflection = envelope * (softBand * mix(.22, .055, night) + brightCore * mix(.16, .02, night) + rim * softBand * .72);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), min(.8, reflection) * glassMask * (1. - lettering));
+      float reflection = envelope * rim * softBand * .12;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), min(.06, reflection) * glassMask * (1. - lettering));
     }
-    diffuseColor.a = max(diffuseColor.a, glassMask * opacity * .9);
+    diffuseColor.a = max(diffuseColor.a, glassMask * opacity * .92);
   }
 #endif
 `)

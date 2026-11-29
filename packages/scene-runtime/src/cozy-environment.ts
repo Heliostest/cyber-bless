@@ -8,6 +8,7 @@ import { gardenLayout } from "./garden-layout";
 import { createStylizedMeadow } from "./stylized-meadow";
 import type { TreePlacement } from './tree-models';
 import { createEnvironmentTrees } from './environment-trees';
+import { warmCachedTreeModels } from './imported-trees';
 import type { TreeRenderMethod, TreeRenderReport } from './debug-trees';
 import { getSceneTreeDefault } from './tree-profiles';
 import { readSceneMotion } from "./scene-motion";
@@ -668,6 +669,14 @@ function snapFocusToShadowTexels(
     .addScaledVector(_snapRight, snappedX)
     .addScaledVector(_snapUpLight, snappedY)
     .addScaledVector(dir, along);
+}
+
+export function warmCozyEnvironmentCache(options?: { night?: boolean }): void {
+  const file = options?.night ? "kloppenheim-02-night-1k.hdr" : "kloppenheim-06-sky-1k.hdr";
+  void loadCachedHdrSky(assetUrl(`environments/${file}`)).catch(() => {});
+  if (!options?.night) {
+    warmCachedTreeModels();
+  }
 }
 
 /** Small, source-derived Kenney props and local sky lighting; each mount owns its GPU resources. */

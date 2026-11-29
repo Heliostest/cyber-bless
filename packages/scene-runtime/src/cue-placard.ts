@@ -8,8 +8,8 @@ import { applyCueGlass, type CueBackdrop } from './cue-backdrop'
 
 /** Reserved for annotations: the main camera never includes this layer. */
 export const CUE_LAYER = 31
-/** Screen-space standoff before the prop anchor so leaders never poke faces or engraved glyphs. */
-export const CUE_LEADER_STANDOFF_PX = 16
+/** Screen-space standoff before the prop anchor so leaders point cleanly at the marker dot without covering it. */
+export const CUE_LEADER_STANDOFF_PX = 14
 const CUE_LEADER_MIN_SPAN_PX = 20
 const CUE_LEADER_HIDE_SPAN_PX = 18
 export type CuePoint = { x: number; y: number; z: number }
@@ -45,18 +45,27 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
   board.name = 'interaction-cue-placard'; board.layers.set(CUE_LAYER); board.renderOrder = 1001
   const geometry = new LineGeometry()
     .setPositions([0, 0, 0, 0, 0, 0])
-    // Warm champagne-gold near the placard fading toward soft translucent amber near the prop.
-    .setColors([1.06, 1.04, 0.98, 0.90, 0.78, 0.58])
-  // Native WebGL lines stay one physical pixel wide. Use a delicate warm parchment-gold
-  // screen-space stroke that stays crisp without stabbing into the hero prop on mobile.
-  const lineOpacity = .72
-  const lineMaterial = new LineMaterial({ color: 0xd8b878, linewidth: 1.3, vertexColors: true, worldUnits: false, transparent: true, opacity: lineOpacity,
+    // Luminous warm ivory near the placard transitioning to rich sunlit gold near the target dot.
+    .setColors([1.0, 0.99, 0.95, 0.99, 0.91, 0.74])
+  // Crisp screen-space cased stroke (~2.4px warm-ivory core + ~0.9px warm-umber contrast border)
+  // so the connector reads clearly over both bright clouds/walls and dark timber/night scenes.
+  const lineOpacity = .95
+  const lineMaterial = new LineMaterial({ color: 0xfff8ea, linewidth: 4.2, vertexColors: true, worldUnits: false, transparent: true, opacity: lineOpacity,
     depthTest: false, depthWrite: false, toneMapped: false, fog: false })
-  lineMaterial.customProgramCacheKey = () => 'cue-parchment-gold-leader-v1'
+  lineMaterial.customProgramCacheKey = () => 'cue-parchment-gold-leader-v2'
   lineMaterial.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace(
       'gl_FragColor = vec4( diffuseColor.rgb, alpha );',
-      'float cueTipFade = mix(1.0, 0.24, smoothstep(0.15, 1.0, clamp(vUv.y * 0.5 + 0.5, 0.0, 1.0)));\n\tgl_FragColor = vec4( diffuseColor.rgb, alpha * cueTipFade );',
+      [
+        'float cueCapY = ( vUv.y > 0.0 ) ? max( 0.0, vUv.y - 1.0 ) : min( 0.0, vUv.y + 1.0 );',
+        'float cueRadial = ( abs( vUv.y ) > 1.0 ) ? length( vec2( vUv.x, cueCapY ) ) : abs( vUv.x );',
+        'float cueBorderMix = smoothstep( 0.48, 0.66, cueRadial );',
+        'float cueEdgeAa = 1.0 - smoothstep( 0.76, 1.0, cueRadial );',
+        'float cueTipFade = mix( 1.0, 0.84, smoothstep( 0.55, 1.0, clamp( vUv.y * 0.5 + 0.5, 0.0, 1.0 ) ) );',
+        'vec3 cueStrokeRgb = mix( diffuseColor.rgb, vec3( 0.24, 0.17, 0.13 ), cueBorderMix );',
+        'float cueStrokeAlpha = alpha * mix( 1.0, 0.68, cueBorderMix ) * cueEdgeAa * cueTipFade;',
+        'gl_FragColor = vec4( cueStrokeRgb, cueStrokeAlpha );',
+      ].join('\n\t'),
     )
   }
   const leader = new Line2(geometry, lineMaterial)
@@ -65,6 +74,7 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
   board.raycast = leader.raycast = () => {}
   parent.add(leader, board)
   let key = '', contentKey = '', width = 0, height = 0, previous: CueBox | undefined
+  let lastHeading = Number.NaN
   let transition: ReturnType<typeof animate> | undefined, started = 0
   const reveal = { value: 1, fade: 1, leader: 1, point: 1, lift: 0 }
   let leaderSpanScale = 1
@@ -157,7 +167,17 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
     }, camera: THREE.Camera): CueBox {
       sample(now, motion)
       const maxWidth = Math.max(76, Math.min(248, view.width - 24)), ratio = Math.min(window.devicePixelRatio || 1, 2)
-      const heading = Math.round(angle / 10) * 10
+      let heading = lastHeading
+      if (kind !== 'drag') {
+        heading = 0
+      } else {
+        const delta = Number.isFinite(lastHeading) ? Math.abs((((angle - lastHeading) % 360) + 540) % 360 - 180) : Infinity
+        if (delta >= 7.5) {
+          const snapped = (((Math.round(angle / 10) * 10) % 360) + 540) % 360 - 180
+          heading = snapped === -180 ? 180 : snapped
+        }
+      }
+      lastHeading = heading
       const next = JSON.stringify([text, detail, kind, heading, maxWidth, font, locale, ratio, fontVersion])
       const nextContent = JSON.stringify([text, detail, kind, locale])
       if (next !== key) {

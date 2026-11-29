@@ -268,9 +268,11 @@ it.each([284, 354])('tanabata keeps its real paper pick anchor at least 20px ins
   s.instance.dispose()
 })
 
-it('tanabata keeps the original desktop camera distance', async () => {
+it('tanabata keeps the un-pulled-back desktop telephoto camera distance', async () => {
   const s = await mount('tanzaku-tanabata', 0, {}, [600, 390])
-  expect(s.camera.position.z).toBe(4.4)
+  const expectedZ = 4.4 * (Math.tan(THREE.MathUtils.degToRad(20)) / Math.tan(THREE.MathUtils.degToRad(14)))
+  expect((s.camera as THREE.PerspectiveCamera).fov).toBe(28)
+  expect(s.camera.position.z).toBeCloseTo(expectedZ, 6)
   s.instance.dispose()
 })
 

@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** One legal opening move on an original plain2x6 board; no full-match engine. */
 export function createOwareModel() {
   const subject=new THREE.Group();subject.name='oware-subject'
   const material=(color:number,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness})
-  const wood=material(0xcc9b60),edge=material(0xb88049),cup=material(0x9d683e),seedMat=material(0x81918a,.35),scar=material(0xd9d3b5,.7),teal=material(0x44877c)
+  const wood=material(0xd9ad74),edge=material(0xc8955c),cup=material(0xb17d52),seedMat=material(0x93a8a0,.42),scar=material(0xe6e0c8,.72),teal=material(0x62a89c)
   const add=(parent:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,mat:THREE.Material)=>{
     const mesh=new THREE.Mesh(geometry,mat);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh
   }
@@ -16,15 +17,15 @@ export function createOwareModel() {
   }
   const top=outline()
   centers.forEach(c=>{const hole=new THREE.Path();hole.absarc(c.x,-c.z,.36,0,Math.PI*2,true);top.holes.push(hole)})
-  const boardGeometry=new THREE.ExtrudeGeometry(top,{depth:.30,bevelEnabled:false,curveSegments:16});boardGeometry.rotateX(-Math.PI/2);boardGeometry.translate(0,.04,0)
+  const boardGeometry=new THREE.ExtrudeGeometry(top,{depth:.30,bevelEnabled:false,curveSegments:28});boardGeometry.rotateX(-Math.PI/2);boardGeometry.translate(0,.04,0)
   const board=add(subject,'oware-board',boardGeometry,wood)
-  const bottomGeometry=new THREE.ExtrudeGeometry(outline(),{depth:.04,bevelEnabled:false,curveSegments:16});bottomGeometry.rotateX(-Math.PI/2)
+  const bottomGeometry=new THREE.ExtrudeGeometry(outline(),{depth:.034,bevelEnabled:true,bevelThickness:.003,bevelSize:.004,bevelSegments:2,curveSegments:28});bottomGeometry.rotateX(-Math.PI/2);bottomGeometry.translate(0,.003,0)
   add(subject,'oware-closed-bottom',bottomGeometry,edge)
   const bowlHeight=(r:number)=>.10+.24*(r/.36)**2
   const profile=Array.from({length:17},(_,i)=>{const r=.36*i/16;return new THREE.Vector2(r,bowlHeight(r))}).reverse()
-  const bowlGeometry=new THREE.LatheGeometry(profile,48)
+  const bowlGeometry=new THREE.LatheGeometry(profile,64)
   const pits=centers.map((c,i)=>{const bowl=add(subject,'oware-pit-'+i,bowlGeometry,cup);bowl.position.copy(c);return bowl})
-  for(const x of [-2.56,2.56]){const accent=add(subject,'oware-end-inlay-'+x,new THREE.BoxGeometry(.025,.002,1.30),teal);accent.position.set(x,.341,0)}
+  for(const x of [-2.56,2.56]){const accent=add(subject,'oware-end-inlay-'+x,new RoundedBoxGeometry(.025,.002,1.30,2,.0006),teal);accent.position.set(x,.341,0);accent.userData.toonSurface={outline:false}}
   // Original fine wood grain runs around, rather than across, the actual openings.
   const grain:number[]=[]
   for(let row=0;row<21;row++)for(let segment=0;segment<100;segment++){
@@ -33,9 +34,9 @@ export function createOwareModel() {
     grain.push(x,.341,z,x+.031,.341,z+.001)
   }
   const grainGeometry=new THREE.BufferGeometry();grainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(grain,3))
-  const grainLines=new THREE.LineSegments(grainGeometry,new THREE.LineBasicMaterial({color:0x8b603c,transparent:true,opacity:.27}));grainLines.name='oware-wood-grain';subject.add(grainLines)
+  const grainLines=new THREE.LineSegments(grainGeometry,new THREE.LineBasicMaterial({color:0xa27852,transparent:true,opacity:.24}));grainLines.name='oware-wood-grain';subject.add(grainLines)
   const seedGeometry=new THREE.SphereGeometry(.10,16,10);seedGeometry.scale(1,.75,.85)
-  const scarGeometry=new THREE.CylinderGeometry(.017,.017,.002,12),vertices=seedGeometry.getAttribute('position')
+  const scarGeometry=new THREE.CylinderGeometry(.017,.017,.002,20),vertices=seedGeometry.getAttribute('position')
   const offsets=[[.13,.13],[-.13,.13],[.13,-.13],[-.13,-.13],[0,0]] as const
   // Solve support against the curved wood, using the real seed surface vertices.
   const heights=offsets.map(([x,z])=>{let y=-Infinity;for(let i=0;i<vertices.count;i++)y=Math.max(y,bowlHeight(Math.hypot(x+vertices.getX(i),z+vertices.getZ(i)))-vertices.getY(i));return y+.0025})
@@ -45,7 +46,7 @@ export function createOwareModel() {
   const seeds:THREE.Mesh[]=[],moving:THREE.Mesh[]=[]
   const makeSeed=(parent:THREE.Object3D,name:string)=>{
     const seed=add(parent,name,seedGeometry,seedMat);seeds.push(seed)
-    const mark=add(seed,name+'-scar',scarGeometry,scar);mark.position.y=.075;mark.castShadow=false;return seed
+    const mark=add(seed,name+'-scar',scarGeometry,scar);mark.position.y=.075;mark.castShadow=false;mark.userData.toonSurface={outline:false};return seed
   }
   centers.forEach((_,pit)=>{if(pit===4)return;for(let slot=0;slot<4;slot++)makeSeed(subject,`oware-seed-${pit}-${slot}`).position.copy(home(pit,slot))})
   for(let j=0;j<4;j++)moving.push(makeSeed(carry,'oware-hand-seed-'+j))

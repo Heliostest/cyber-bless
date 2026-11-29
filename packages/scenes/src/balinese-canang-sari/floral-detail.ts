@@ -108,7 +108,7 @@ float wbrBotWave(float phase) {
             * botHeadroom * 0.31830988618;
         #endif
         #if defined( RE_IndirectDiffuse )
-          float botAmb = min(1.0, length(irradiance) * 0.35);
+          float botAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
           reflectedLight.indirectDiffuse = max(
             reflectedLight.indirectDiffuse,
             diffuseColor.rgb * wbrBotScatterTint * (0.15 * botAmb)
@@ -309,40 +309,40 @@ export type CanangFlowerPalette = {
  */
 export const CANANG_FLOWER_PALETTES: Record<'white' | 'red' | 'yellow' | 'blue', CanangFlowerPalette> = {
   white: {
-    throat: 0xe6a62a,
-    mid: 0xf4dc8e,
-    body: 0xf5efe0,
-    tip: 0xfaf5ea,
-    under: 0xe7dec6,
-    heartCenter: 0xd98f1e,
-    heartOuter: 0xf2be4b,
+    throat: 0xefb74a,
+    mid: 0xf8e5a4,
+    body: 0xfbf5e8,
+    tip: 0xfefaf0,
+    under: 0xefe7d2,
+    heartCenter: 0xe6a138,
+    heartOuter: 0xf6ca64,
   },
   red: {
-    throat: 0xe3a030,
-    mid: 0xde6f74,
-    body: 0xd14c64,
-    tip: 0xc2405c,
-    under: 0xb03a54,
-    heartCenter: 0xcf7e1c,
-    heartOuter: 0xebb443,
+    throat: 0xefb248,
+    mid: 0xf28b92,
+    body: 0xe66c80,
+    tip: 0xdc5f76,
+    under: 0xc8546b,
+    heartCenter: 0xe09234,
+    heartOuter: 0xf4c25c,
   },
   yellow: {
-    throat: 0xd97d1d,
-    mid: 0xeba932,
-    body: 0xf0c14b,
-    tip: 0xf5d46e,
-    under: 0xd8a236,
-    heartCenter: 0xc66b14,
-    heartOuter: 0xe7a733,
+    throat: 0xe89438,
+    mid: 0xf6bc50,
+    body: 0xfad26a,
+    tip: 0xfde28a,
+    under: 0xe6b54e,
+    heartCenter: 0xda842d,
+    heartOuter: 0xf2ba50,
   },
   blue: {
-    throat: 0xdcb858,
-    mid: 0x8da4d0,
-    body: 0x6b89c6,
-    tip: 0x5c7ab9,
-    under: 0x5571ac,
-    heartCenter: 0xc98c24,
-    heartOuter: 0xe6bb53,
+    throat: 0xe8c76e,
+    mid: 0xa4bce6,
+    body: 0x84a2dc,
+    tip: 0x7694d0,
+    under: 0x6b87c2,
+    heartCenter: 0xdca03c,
+    heartOuter: 0xf0ca6c,
   },
 }
 
@@ -428,7 +428,7 @@ export function createJepunPetalGeometry(palette: CanangFlowerPalette): THREE.Bu
 export function createJepunHeartGeometry(palette: CanangFlowerPalette): THREE.BufferGeometry {
   const cCenter = new THREE.Color(palette.heartCenter)
   const cOuter = new THREE.Color(palette.heartOuter)
-  const geo = new THREE.SphereGeometry(1, 14, 10)
+  const geo = new THREE.SphereGeometry(1, 18, 12)
   const pos = geo.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
   const tmp = new THREE.Color()
@@ -464,12 +464,12 @@ export function createJepunHeartGeometry(palette: CanangFlowerPalette): THREE.Bu
  * so `flowerWhite` rests flush on the y = 0.12 stone paving without floating or sinking.
  */
 export function createJepunCalyxGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.042, 0.031, 0.020, 12, 1, false)
+  const geo = new THREE.CylinderGeometry(0.042, 0.031, 0.020, 20, 1, false)
   geo.translate(0, 0.010, 0)
   const pos = geo.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
-  const cBot = new THREE.Color(0x55753d)
-  const cTop = new THREE.Color(0x7c9c4e)
+  const cBot = new THREE.Color(0x74a058)
+  const cTop = new THREE.Color(0x98bf6e)
   const tmp = new THREE.Color()
   for (let i = 0; i < pos.count; i++) {
     const t = THREE.MathUtils.clamp(pos.getY(i) / 0.020, 0, 1)
@@ -491,10 +491,10 @@ export function createJepunCalyxGeometry(): THREE.BufferGeometry {
  * pandan bundle resting flush on `canang-sampiyan-weave-0`'s top surface).
  */
 export function createPandanStripGeometry(variant: number): THREE.BufferGeometry {
-  const cBase = new THREE.Color(variant % 2 === 0 ? 0x4b8040 : 0x578c47)
-  const cMid = new THREE.Color(variant % 2 === 0 ? 0x679d4e : 0x72a655)
-  const cTip = new THREE.Color(0x88b862)
-  const cUnder = new THREE.Color(0x3f6f37)
+  const cBase = new THREE.Color(variant % 2 === 0 ? 0x6ba65c : 0x76b264)
+  const cMid = new THREE.Color(variant % 2 === 0 ? 0x86be6e : 0x90c676)
+  const cTip = new THREE.Color(0xa6d482)
+  const cUnder = new THREE.Color(0x5c9250)
 
   const length = 0.162 + (variant % 3 - 1) * 0.008
   const halfW = 0.0086
@@ -544,10 +544,10 @@ export function createPandanStripGeometry(variant: number): THREE.BufferGeometry
  * the betel nut and lime neatly in its upper fold pocket (`y in [0, 0.106]`).
  */
 export function createPorosanLeafRollGeometry(): THREE.BufferGeometry {
-  const cDark = new THREE.Color(0x3f6c36)
-  const cMid = new THREE.Color(0x578944)
-  const cVein = new THREE.Color(0x7daa56)
-  const cInner = new THREE.Color(0x365b2e)
+  const cDark = new THREE.Color(0x5f9654)
+  const cMid = new THREE.Color(0x76ad62)
+  const cVein = new THREE.Color(0x9ac676)
+  const cInner = new THREE.Color(0x528449)
 
   const length = 0.215
   const geo = buildWatertightThinShell({

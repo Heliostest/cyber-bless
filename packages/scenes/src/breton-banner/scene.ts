@@ -82,37 +82,37 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '展开布旗' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'breton-banner', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf1eee0, ground: 0x829b8f, key: 0xffe5b5, rim: 0xc5dfdd, keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .45 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f5eb, ground: 0xb6cabd, key: 0xfff0d4, rim: 0xdff2f0, keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3.5, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0006; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0006; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'banner-workshop'; scene.add(world)
-  const mat = (color: number, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide })
-  const wood = mat(0xb48b60), endgrain = mat(0x8d6848), clothMat = mat(0x487f85), border = mat(0xe0c681), thread = mat(0xd5dabd), socketMat = mat(0x78674f)
+  const mat = (color: number, roughness = .86) => new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide })
+  const wood = mat(0xd8b282, .76), endgrain = mat(0xc2986e, .78), clothMat = mat(0x6ea8ae, .86), border = mat(0xf4db9c, .84), thread = mat(0xf2eedc, .88), socketMat = mat(0xa89278, .82)
   const add = (geo: THREE.BufferGeometry, material: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geo, material); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, material: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.03, h / 3, d / 3)), material, xyz, name, parent)
   addCraftTable(world, { name: 'banner-table', topName: 'banner-workbench', width: 3.1, depth: 1.6, surfaceY: .7, thickness: .12, center: [0, 0], support: 'joined', finish: 'honey' })
-  const shadow = add(new THREE.PlaneGeometry(3.7, 2.4), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
-  add(new THREE.CylinderGeometry(.43, .46, .10, 36), wood, [.84, .75, .23], 'banner-stand-base')
-  const socket = add(new THREE.CylinderGeometry(.17, .17, .012, 32), socketMat, [.84, .814, .23], 'banner-stand-socket')
-  const collar = add(new THREE.TorusGeometry(.19, .020, 10, 36), endgrain, [.84, .842, .23], 'banner-stand-collar'); collar.rotation.x = Math.PI / 2
+  const shadow = add(new THREE.PlaneGeometry(3.7, 2.4), new THREE.ShadowMaterial({ opacity: .10 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  add(new THREE.CylinderGeometry(.43, .46, .10, 48), wood, [.84, .75, .23], 'banner-stand-base')
+  const socket = add(new THREE.CylinderGeometry(.17, .17, .012, 40), socketMat, [.84, .814, .23], 'banner-stand-socket')
+  const collar = add(new THREE.TorusGeometry(.19, .020, 14, 48), endgrain, [.84, .842, .23], 'banner-stand-collar'); collar.rotation.x = Math.PI / 2
   // A small spool and folded offcut read as a workbench, without ceremonial props.
-  add(new THREE.CylinderGeometry(.09, .09, .11, 20), thread, [-1.21, .755, .53], 'banner-thread-spool')
-  for (const y of [.713, .817]) add(new THREE.CylinderGeometry(.115, .115, .015, 20), wood, [-1.21, y, .53])
+  add(new THREE.CylinderGeometry(.09, .09, .11, 28), thread, [-1.21, .755, .53], 'banner-thread-spool')
+  for (const y of [.713, .817]) add(new THREE.CylinderGeometry(.115, .115, .015, 28), wood, [-1.21, y, .53])
   box(.40, .016, .26, clothMat, [-.67, .710, .53], 'banner-offcut')
   const assembly = new THREE.Group(); assembly.name = 'banner-assembly'; world.add(assembly)
-  add(new THREE.CylinderGeometry(.043, .043, 1.89, 16), wood, [0, .945, 0], 'banner-staff', assembly)
-  const crossbar = add(new THREE.CylinderGeometry(.038, .038, 1.39, 16), wood, [.045, 1.84, .06], 'banner-crossbar', assembly); crossbar.rotation.z = Math.PI / 2
-  for (const x of [-.66, .75]) add(new THREE.SphereGeometry(.059, 16, 10), endgrain, [x, 1.84, .06], '', assembly)
+  add(new THREE.CylinderGeometry(.043, .043, 1.89, 28), wood, [0, .945, 0], 'banner-staff', assembly)
+  const crossbar = add(new THREE.CylinderGeometry(.038, .038, 1.39, 24), wood, [.045, 1.84, .06], 'banner-crossbar', assembly); crossbar.rotation.z = Math.PI / 2
+  for (const x of [-.66, .75]) add(new THREE.SphereGeometry(.059, 20, 14), endgrain, [x, 1.84, .06], '', assembly)
   const clip = box(.16, .13, .10, border, [.64, TOP + .035, .11], 'banner-crossbar-clip', assembly)
-  const grip = add(new THREE.CylinderGeometry(.078, .078, .30, 24), thread, [0, .43, .018], 'banner-staff-grip', assembly)
+  const grip = add(new THREE.CylinderGeometry(.078, .078, .30, 32), thread, [0, .43, .018], 'banner-staff-grip', assembly)
   for (let y = .30; y <= .57; y += .045) {
-    const ring = add(new THREE.TorusGeometry(.079, .005, 6, 24), border, [0, y, .018], '', assembly); ring.rotation.x = Math.PI / 2
+    const ring = add(new THREE.TorusGeometry(.079, .005, 12, 36), border, [0, y, .018], '', assembly); ring.rotation.x = Math.PI / 2
   }
   // Accordion folds carry the paint, seams and tassels with the actual cloth vertices.
   const cloth = new THREE.Group(); cloth.name = 'banner-cloth-assembly'; assembly.add(cloth)
@@ -132,13 +132,13 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
     uv.push(x / cols, y / rows)
     if (x < cols && y < rows) { const i = y * (cols + 1) + x; faces.push(i, i + cols + 1, i + 1, i + 1, i + cols + 1, i + cols + 2) }
   }
-  const bannerMaterial = createRitualMaterial({ color: 0x487f85, roughness: .9, side: THREE.DoubleSide }, { kind: 'cloth', strength: .22, fiber: 'linen' })
+  const bannerMaterial = createRitualMaterial({ color: 0x6ea8ae, roughness: .86, side: THREE.DoubleSide }, { kind: 'cloth', strength: .20, fiber: 'linen' })
   patch('banner-cloth', uv, faces, bannerMaterial)
-  for (const v of [.025, .95]) strip('banner-woven-hem', Array.from({ length: 41 }, (_, i) => [i / 40, v]), .011, border)
+  for (const v of [.025, .95]) strip('banner-woven-hem', Array.from({ length: 41 }, (_, i) => [i / 40, v]), .011, border).userData.toonSurface = { outline: false }
   for (const u of [.025, .975]) {
     const edgeUV: number[] = [], edgeFaces: number[] = []
     for (let i = 0; i <= 20; i++) { edgeUV.push(u - .011, i / 20, u + .011, i / 20); if (i) { const j = i * 2; edgeFaces.push(j - 2, j - 1, j, j - 1, j + 1, j) } }
-    patch('banner-side-hem', edgeUV, edgeFaces, border, .004)
+    patch('banner-side-hem', edgeUV, edgeFaces, border, .004).userData.toonSurface = { outline: false }
   }
   const sunUV = [.50, .33], sunFaces: number[] = []
   for (let ring = 1; ring <= 8; ring++) for (let i = 0; i < 32; i++) {
@@ -148,15 +148,15 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
     if (ring === 1) sunFaces.push(0, here, next)
     else sunFaces.push(here - 32, here, next, here - 32, next, next - 32)
   }
-  patch('banner-original-sun', sunUV, sunFaces, border, .008)
-  for (const v of [.62, .72]) strip('banner-original-wave', Array.from({ length: 35 }, (_, i) => { const u = .15 + i / 34 * .70; return [u, v + Math.sin((u - .15) / .70 * Math.PI * 2) * .027] }), .013, thread, .006)
+  patch('banner-original-sun', sunUV, sunFaces, border, .008).userData.toonSurface = { outline: false }
+  for (const v of [.62, .72]) strip('banner-original-wave', Array.from({ length: 35 }, (_, i) => { const u = .15 + i / 34 * .70; return [u, v + Math.sin((u - .15) / .70 * Math.PI * 2) * .027] }), .013, thread, .006).userData.toonSurface = { outline: false }
   const tab = box(.16, .145, .075, border, [0, 0, 0], 'banner-hem-tab', cloth)
   const fixed = box(.046, .065, .025, thread, [LEFT, TOP, .1], 'banner-fixed-hem', cloth)
   box(.055, .075, .04, thread, [LEFT, TOP, .08], 'banner-crossbar-left-tie', assembly)
   const tassels = [0, .5, 1].map(u => {
     const group = new THREE.Group(); group.name = 'banner-tassel'; cloth.add(group)
-    add(new THREE.SphereGeometry(.025, 10, 6), border, [0, -.025, 0], '', group)
-    for (const x of [-.021, 0, .021]) add(new THREE.CylinderGeometry(.007, .011, .13, 6), thread, [x, -.10, 0], '', group)
+    add(new THREE.SphereGeometry(.025, 16, 12), border, [0, -.025, 0], '', group)
+    for (const x of [-.021, 0, .021]) add(new THREE.CylinderGeometry(.007, .011, .13, 16), thread, [x, -.10, 0], '', group)
     return { u, group }
   })
 

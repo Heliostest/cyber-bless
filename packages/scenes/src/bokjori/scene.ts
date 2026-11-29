@@ -40,7 +40,7 @@ const smooth = (t: number) => { const p = THREE.MathUtils.clamp(t, 0, 1); return
 
 function tube(points: THREE.Vector3[], radius: number, material: THREE.Material, closed = false) {
   const curve = new THREE.CatmullRomCurve3(points, closed, 'centripetal')
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(12, points.length * 2), radius, 7, closed), material)
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(16, points.length * 2), radius, 12, closed), material)
   mesh.castShadow = mesh.receiveShadow = true
   return mesh
 }
@@ -75,35 +75,35 @@ function ribbon(points: THREE.Vector3[], width: number, vertical: boolean, mater
 function makeScoop() {
   const scoop = new THREE.Group(); scoop.name = 'bokjori-scoop'
   const bowl = new THREE.Group(); bowl.name = 'bokjori-woven-bowl'; scoop.add(bowl)
-  const bambooPalette = [0xdcb770, 0xe8cb8c, 0xc89f5c, 0xe2c182]
+  const bambooPalette = [0xebd096, 0xf4dfb0, 0xdfc084, 0xf0d8a2]
   const makeBamboo = (color: number, axis: 'x' | 'y', doubleSide = true) => applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
       color,
-      roughness: doubleSide ? 0.54 : 0.48,
-      clearcoat: doubleSide ? 0.26 : 0.30,
-      clearcoatRoughness: doubleSide ? 0.35 : 0.32,
-      specularIntensity: 0.60,
+      roughness: doubleSide ? 0.74 : 0.70,
+      clearcoat: 0.05,
+      clearcoatRoughness: 0.48,
+      envMapIntensity: 0.44,
       ...(doubleSide ? { side: THREE.DoubleSide } : {}),
     }),
-    { kind: 'bamboo', strength: 0.48, scale: 0.9, axis },
+    { kind: 'bamboo', strength: 0.34, scale: 0.9, axis },
   )
   const bambooWeft = bambooPalette.map(color => makeBamboo(color, 'x', true))
   const bambooWarp = bambooPalette.map(color => makeBamboo(color, 'y', true))
-  const bambooRim = makeBamboo(0xe6c88a, 'y', false)
+  const bambooRim = makeBamboo(0xf2dda8, 'y', false)
   const accent = applyCraftSurface(
     new THREE.MeshPhysicalMaterial({
-      color: 0x76967a,
-      roughness: 0.58,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.38,
-      specularIntensity: 0.56,
+      color: 0x94ba98,
+      roughness: 0.74,
+      clearcoat: 0.05,
+      clearcoatRoughness: 0.50,
+      envMapIntensity: 0.44,
       side: THREE.DoubleSide,
     }),
-    { kind: 'bamboo', strength: 0.48, scale: 0.9, axis: 'y' },
+    { kind: 'bamboo', strength: 0.34, scale: 0.9, axis: 'y' },
   )
-  const red = new THREE.MeshStandardMaterial({ color: 0xb96755, roughness: 1 })
-  const cord = new THREE.MeshStandardMaterial({ color: 0xe4d4a5, roughness: 1 })
-  ;[red, cord].forEach(mat => applyCraftSurface(mat, { kind: 'cord', strength: .3 }))
+  const red = new THREE.MeshStandardMaterial({ color: 0xe27e6c, roughness: 0.88 })
+  const cord = new THREE.MeshStandardMaterial({ color: 0xf4e8c4, roughness: 0.88 })
+  ;[red, cord].forEach(mat => applyCraftSurface(mat, { kind: 'cord', strength: .26 }))
   for (const vertical of [false, true]) for (let i = -8; i <= 8; i++) {
     const fixed = i / 9, extent = Math.sqrt(1 - fixed * fixed)
     const points: THREE.Vector3[] = []
@@ -131,22 +131,22 @@ function makeScoop() {
     ], 0.025, bambooWarp[side < 0 ? 0 : 1]!)
     handle.name = `bokjori-bamboo-handle-${side < 0 ? 'left' : 'right'}`; scoop.add(handle)
     for (const y of [0.56, 0.91, 1.075]) {
-      const wrap = new THREE.Mesh(new THREE.TorusGeometry(y < 0.7 ? 0.045 : 0.032, 0.009, 6, 18), red)
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(y < 0.7 ? 0.045 : 0.032, 0.009, 12, 28), red)
       wrap.rotation.x = Math.PI / 2; wrap.position.set(side * (y < 0.7 ? 0.082 : 0.031), y, 0.055)
       scoop.add(wrap)
     }
   }
   const ties = new THREE.Group(); ties.name = 'bokjori-hanging-ties'; scoop.add(ties)
-  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.011, 6, 28), cord)
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.011, 12, 40), cord)
   loop.name = 'bokjori-hanging-loop'; loop.position.set(0, 1.23, 0.075); loop.scale.set(0.62, 1.2, 1); ties.add(loop)
   for (const side of [-1, 1]) {
     ties.add(tube([new THREE.Vector3(side * 0.025, 0.82, 0.07), new THREE.Vector3(side * 0.13, 0.61, 0.09), new THREE.Vector3(side * 0.1, 0.43, 0.085)], 0.012, red))
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.027, 10, 6), red)
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.027, 16, 12), red)
     knot.position.set(side * 0.1, 0.45, 0.085); ties.add(knot)
   }
   const rice = new THREE.Group(); rice.name = 'bokjori-collected-rice'; scoop.add(rice)
-  const riceMat = new THREE.MeshStandardMaterial({ color: 0xfff1d5, roughness: 0.9 })
-  const grainGeo = new THREE.SphereGeometry(1, 8, 6)
+  const riceMat = new THREE.MeshStandardMaterial({ color: 0xfff5de, roughness: 0.9 })
+  const grainGeo = new THREE.SphereGeometry(1, 12, 8)
   for (let i = 0; i < 18; i++) {
     const a = i * 2.399, r = Math.sqrt((i + 0.5) / 18) * 0.16
     const grain = new THREE.Mesh(grainGeo, riceMat)
@@ -169,22 +169,22 @@ export function createBokjori(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.stepsAria, action: COPY.scoopAction }, assertSafeCopy)
   const { hitLayer, actionBtn, hintEl } = ui
   const { renderer, scene } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
   const styleRenderer = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'bokjori', label: COPY.title })
   styleRenderer.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xfff2de, ground: 0xbcbea1, key: 0xffe5c8, rim: 0xd4e9d5,
     keyPosition: [-2.8, 4.5, 3.2], keyIntensity: 1.2, rimIntensity: 0.45 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: 0.1, far: 12 })
   lights.key.shadow.bias = -0.0008; lights.key.shadow.normalBias = 0.025
   const world = new THREE.Group(); world.name = 'bokjori-veranda-work'; scene.add(world)
-  const wood = new THREE.MeshStandardMaterial({ color: 0xb5956a, roughness: 0.76 })
-  const paleWood = new THREE.MeshStandardMaterial({ color: 0xc8ab82, roughness: 0.76 })
-  const railWood = new THREE.MeshStandardMaterial({ color: 0xaf8e63, roughness: 0.74 })
-  const shelfWood = new THREE.MeshStandardMaterial({ color: 0xc4a57b, roughness: 0.76 })
-  ;[wood, paleWood].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: 0.50, scale: 0.72, axis: 'y' }))
-  ;[railWood, shelfWood].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: 0.50, scale: 0.72, axis: 'x' }))
+  const wood = new THREE.MeshStandardMaterial({ color: 0xd4b58c, roughness: 0.78, envMapIntensity: 0.44 })
+  const paleWood = new THREE.MeshStandardMaterial({ color: 0xe5cca4, roughness: 0.78, envMapIntensity: 0.44 })
+  const railWood = new THREE.MeshStandardMaterial({ color: 0xcba97e, roughness: 0.76, envMapIntensity: 0.44 })
+  const shelfWood = new THREE.MeshStandardMaterial({ color: 0xdec096, roughness: 0.78, envMapIntensity: 0.44 })
+  ;[wood, paleWood].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: 0.34, scale: 0.72, axis: 'y' }))
+  ;[railWood, shelfWood].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: 0.34, scale: 0.72, axis: 'x' }))
   const groundY = getEnvironmentSurfaceY('bokjori')
   const wallTop = 2.51
   const slatH = wallTop - groundY
@@ -192,52 +192,52 @@ export function createBokjori(ctx: SceneContext): SceneInstance {
   const sillH = 0.11
   const wall = new THREE.Group(); wall.name = 'bokjori-timber-wall'; world.add(wall)
   for (let i = 0; i < 7; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.305, slatH, 0.095), i % 2 ? paleWood : wood)
+    const slat = new THREE.Mesh(new RoundedBoxGeometry(0.305, slatH, 0.095, 3, 0.016), i % 2 ? paleWood : wood)
     slat.position.set((i - 3) * 0.312, slatY, -0.54); slat.receiveShadow = true; wall.add(slat)
   }
-  const wallSill = new THREE.Mesh(new RoundedBoxGeometry(2.3, sillH, 0.18, 2, 0.018), railWood)
+  const wallSill = new THREE.Mesh(new RoundedBoxGeometry(2.3, sillH, 0.18, 3, 0.022), railWood)
   wallSill.name = 'bokjori-wall-sill'
   wallSill.position.set(0, groundY + sillH / 2, -0.5); wallSill.castShadow = wallSill.receiveShadow = true; wall.add(wallSill)
   for (const y of [0.22, 2.47]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.27, 0.13, 0.13), railWood)
+    const rail = new THREE.Mesh(new RoundedBoxGeometry(2.27, 0.13, 0.13, 3, 0.022), railWood)
     rail.position.set(0, y, -0.48); rail.castShadow = rail.receiveShadow = true; wall.add(rail)
   }
-  const pegMount = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.095, 0.025, 16), railWood)
+  const pegMount = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.095, 0.025, 28), railWood)
   pegMount.name = 'bokjori-wall-peg-mount'; pegMount.rotation.x = Math.PI / 2
   pegMount.position.set(PEG.x, PEG.y, -0.485); pegMount.castShadow = pegMount.receiveShadow = true; wall.add(pegMount)
   // Extend the peg geometry back into the wall face (z = -0.52) while keeping peg.position at PEG.
-  const pegGeo = new THREE.CylinderGeometry(0.062, 0.055, 0.39, 16)
+  const pegGeo = new THREE.CylinderGeometry(0.062, 0.055, 0.39, 28)
   pegGeo.translate(0, -0.08, 0)
   const peg = new THREE.Mesh(pegGeo, wood)
   peg.name = 'bokjori-wall-peg'; peg.rotation.x = Math.PI / 2; peg.position.copy(PEG)
   peg.castShadow = true; world.add(peg)
-  const pegCap = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 8), paleWood)
+  const pegCap = new THREE.Mesh(new THREE.SphereGeometry(0.066, 20, 14), paleWood)
   pegCap.scale.set(1, 1, 0.45); pegCap.position.copy(PEG).add(new THREE.Vector3(0, 0, 0.12)); world.add(pegCap)
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.07, 0.1, 0.84), shelfWood)
+  const shelf = new THREE.Mesh(new RoundedBoxGeometry(1.07, 0.1, 0.84, 3, 0.022), shelfWood)
   shelf.position.set(0.59, 0.25, 0.43); shelf.castShadow = shelf.receiveShadow = true; world.add(shelf)
   const standLegTop = 0.21
   const standLegH = standLegTop - groundY
   const standFootH = 0.055
   for (const x of [0.18, 1]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, standLegH, 0.12), wood)
+    const leg = new THREE.Mesh(new RoundedBoxGeometry(0.1, standLegH, 0.12, 3, 0.018), wood)
     leg.position.set(x, (groundY + standLegTop) / 2, 0.43); leg.castShadow = leg.receiveShadow = true; world.add(leg)
-    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.15, standFootH, 0.68, 2, 0.014), railWood)
+    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.15, standFootH, 0.68, 3, 0.016), railWood)
     foot.name = 'bokjori-stand-foot'
     foot.position.set(x, groundY + standFootH / 2, 0.43); foot.castShadow = foot.receiveShadow = true; world.add(foot)
   }
   const tray = new THREE.Group(); tray.name = 'bokjori-rice-tray'; tray.position.set(0.59, 0.3425, 0.48); world.add(tray)
   const trayMat = applyCraftSurface(
-    new THREE.MeshPhysicalMaterial({ color: 0xc9ab80, roughness: 0.70, clearcoat: 0.10, clearcoatRoughness: 0.46, specularIntensity: 0.48 }),
-    { kind: 'wood', strength: 0.46, scale: 0.76, axis: 'x' },
+    new THREE.MeshPhysicalMaterial({ color: 0xe2c69c, roughness: 0.76, clearcoat: 0.04, clearcoatRoughness: 0.50, envMapIntensity: 0.44 }),
+    { kind: 'wood', strength: 0.34, scale: 0.76, axis: 'x' },
   )
-  const trayBase = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.38, 0.085, 40), trayMat)
+  const trayBase = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.38, 0.085, 48), trayMat)
   trayBase.scale.z = 0.78; trayBase.castShadow = trayBase.receiveShadow = true; tray.add(trayBase)
-  const trayRim = new THREE.Mesh(new THREE.TorusGeometry(0.405, 0.028, 7, 48), trayMat)
+  const trayRim = new THREE.Mesh(new THREE.TorusGeometry(0.405, 0.028, 14, 60), trayMat)
   trayRim.rotation.x = -Math.PI / 2; trayRim.scale.y = 0.78; trayRim.position.y = 0.05; tray.add(trayRim)
-  const grainMat = new THREE.MeshStandardMaterial({ color: 0xf3e5c8, roughness: 1 })
-  const grainTarget = new THREE.Mesh(new THREE.CylinderGeometry(0.369, 0.369, 0.018, 40), grainMat)
+  const grainMat = new THREE.MeshStandardMaterial({ color: 0xf9eed6, roughness: 0.94 })
+  const grainTarget = new THREE.Mesh(new THREE.CylinderGeometry(0.369, 0.369, 0.018, 48), grainMat)
   grainTarget.name = 'bokjori-grain-target'; grainTarget.scale.z = 0.78; grainTarget.position.y = 0.053; tray.add(grainTarget)
-  const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), grainMat, 100)
+  const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), grainMat, 100)
   grains.name = 'bokjori-tray-rice'; grains.userData.toonSurface = { outline: false }
   const grainPose = new THREE.Object3D()
   for (let i = 0; i < 100; i++) {

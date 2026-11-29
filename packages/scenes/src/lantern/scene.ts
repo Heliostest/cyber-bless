@@ -115,7 +115,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   // brighter) is the one warm light, catching the frame near it.
   const night = ctx.stage === 'night'
   const litPeak = night
-    ? { glow: 3.4, shade: 0.60, halo: 0.50 }
+    ? { glow: 3.6, shade: 0.62, halo: 0.52 }
     : { glow: 2.3, shade: 0.46, halo: 0 }
   const { renderer, scene } = createWarmStage(canvas)
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
@@ -141,17 +141,17 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   scene.add(world)
 
   // Wooden stand: two posts, a top beam and feet — a product-original frame with grain aligned per timber.
-  const postWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0x9b6a45, roughness: 0.84 }), {
-    kind: 'wood', axis: 'y', scale: 0.90, strength: 0.42,
+  const postWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xb88660, roughness: 0.80 }), {
+    kind: 'wood', axis: 'y', scale: 0.90, strength: 0.30,
   })
-  const footWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0x92623f, roughness: 0.86 }), {
-    kind: 'wood', axis: 'z', scale: 1.0, strength: 0.40,
+  const footWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xad7c58, roughness: 0.82 }), {
+    kind: 'wood', axis: 'z', scale: 1.0, strength: 0.30,
   })
-  const beamWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0x9b6a45, roughness: 0.84 }), {
-    kind: 'wood', axis: 'x', scale: 0.85, strength: 0.42,
+  const beamWoodMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xb88660, roughness: 0.80 }), {
+    kind: 'wood', axis: 'x', scale: 0.85, strength: 0.30,
   })
-  const postGeo = new RoundedBoxGeometry(0.08, 2.3, 0.08, 2, 0.02)
-  const footGeo = new RoundedBoxGeometry(0.12, 0.07, 0.55, 2, 0.02)
+  const postGeo = new RoundedBoxGeometry(0.08, 2.3, 0.08, 3, 0.022)
+  const footGeo = new RoundedBoxGeometry(0.12, 0.07, 0.55, 3, 0.022)
   for (const [idx, x] of ([-0.62, 0.62] as const).entries()) {
     const post = new THREE.Mesh(postGeo, postWoodMat)
     post.position.set(x, 1.15, 0)
@@ -166,10 +166,10 @@ export function createLantern(ctx: SceneContext): SceneInstance {
       y: 0.0018,
       center: [x, 0],
       shape: 'rounded-rect',
-      opacity: 0.28,
+      opacity: 0.18,
     })
   }
-  const beam = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.09, 0.12, 2, 0.025), beamWoodMat)
+  const beam = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.09, 0.12, 3, 0.025), beamWoodMat)
   beam.position.set(0, 2.27, 0)
   world.add(beam)
 
@@ -178,11 +178,11 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   pivot.name = 'lantern-suspension'
   pivot.position.set(0, 2.22, 0)
   world.add(pivot)
-  const cordMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xc8453a, roughness: 0.90 }), {
-    kind: 'cord', axis: 'y', scale: 1.8, strength: 0.44,
+  const cordMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xe05d52, roughness: 0.86 }), {
+    kind: 'cord', axis: 'y', scale: 1.8, strength: 0.32,
   })
   const cordLen = 2.22 - (LANTERN_Y + LANTERN_HALF_H + 0.04)
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, cordLen, 6), cordMat)
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, cordLen, 14), cordMat)
   cord.position.y = -cordLen / 2
   pivot.add(cord)
 
@@ -193,15 +193,15 @@ export function createLantern(ctx: SceneContext): SceneInstance {
 
   // Paper shade: barrel lathe; warm-yellow paper that glows between its ribs.
   const profile: THREE.Vector2[] = []
-  for (let i = 0; i <= 16; i++) {
-    const y = -LANTERN_HALF_H + (i / 16) * LANTERN_HALF_H * 2
+  for (let i = 0; i <= 24; i++) {
+    const y = -LANTERN_HALF_H + (i / 24) * LANTERN_HALF_H * 2
     profile.push(new THREE.Vector2(shadeRadius(y), y))
   }
   const shadeMat = createRitualMaterial({
-    color: 0xf0c464,
-    emissive: 0xff9530,
+    color: 0xf7d27a,
+    emissive: 0xffa642,
     emissiveIntensity: 0.04,
-    roughness: 0.95,
+    roughness: 0.94,
     side: THREE.DoubleSide,
   }, {
     kind: 'paper', strength: .65, fiber: 'paper',
@@ -210,35 +210,35 @@ export function createLantern(ctx: SceneContext): SceneInstance {
       width: .13, contrast: .6, halfHeight: LANTERN_HALF_H,
     },
   })
-  const shade = new THREE.Mesh(new THREE.LatheGeometry(profile, 32), shadeMat)
+  const shade = new THREE.Mesh(new THREE.LatheGeometry(profile, 48), shadeMat)
   // Keep the curved paper's transmitted-light falloff smooth within toon-soft.
   shade.userData.toonSurface = { shading: 'smooth' }
   lantern.add(shade)
 
-  // Thin bamboo ribs ring the shade, drawn as crisp ink bands.
-  const ribMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0x7c5128, roughness: 0.72 }), {
-    kind: 'bamboo', axis: 'x', scale: 1.8, strength: 0.44,
+  // Thin bamboo ribs ring the shade, drawn as crisp ink bands (linear HSL L < 0.2).
+  const ribMat = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0x8c5e38, roughness: 0.72 }), {
+    kind: 'bamboo', axis: 'x', scale: 1.8, strength: 0.34,
   })
   for (let i = 1; i < LANTERN_BAYS; i++) {
     const y = -LANTERN_HALF_H + (i / LANTERN_BAYS) * LANTERN_HALF_H * 2
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(shadeRadius(y) + 0.003, 0.005, 6, 40), ribMat)
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(shadeRadius(y) + 0.003, 0.005, 12, 48), ribMat)
     rib.rotation.x = Math.PI / 2
     rib.position.y = y
     lantern.add(rib)
   }
-  // Dark lacquered top and bottom rims hold the shade.
+  // Satin lacquered top and bottom rims hold the shade without harsh plastic glare.
   const rimMat = createCraftMaterial(
-    { color: 0x5a3a26, roughness: 0.30, clearcoat: 0.78, clearcoatRoughness: 0.16 },
-    { kind: 'lacquer', scale: 1.4, strength: 0.42 },
+    { color: 0x76503c, roughness: 0.44, clearcoat: 0.24, clearcoatRoughness: 0.38 },
+    { kind: 'lacquer', scale: 1.4, strength: 0.30 },
   )
   for (const y of [-LANTERN_HALF_H - 0.02, LANTERN_HALF_H + 0.02]) {
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.05, 32), rimMat)
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.05, 48), rimMat)
     rim.position.y = y
     lantern.add(rim)
   }
-  const glow = new THREE.PointLight(0xffb862, 0, night ? 5.2 : 4.2, 1.9)
+  const glow = new THREE.PointLight(0xffc278, 0, night ? 5.4 : 4.2, 1.9)
   lantern.add(glow)
-  const halo = night ? createLampHalo(0xffad56, 1.82) : null
+  const halo = night ? createLampHalo(0xffba6a, 1.86) : null
   if (halo) lantern.add(halo.sprite)
 
   // Wish plaque: rests at the stand's foot, then hangs under the lantern.
@@ -246,18 +246,18 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   plaque.name = 'lantern-plaque'
   world.add(plaque)
   const plaqueMat = applyCraftSurface(new THREE.MeshStandardMaterial({
-    color: 0xe8c89a,
-    emissive: 0x6a4020,
+    color: 0xf2d6aa,
+    emissive: 0x7a4c2a,
     emissiveIntensity: 0.12,
-    roughness: 0.84,
-  }), { kind: 'wood', axis: 'y', scale: 1.5, strength: 0.36 })
-  const board = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.28, 0.025, 2, 0.01), plaqueMat)
+    roughness: 0.80,
+  }), { kind: 'wood', axis: 'y', scale: 1.5, strength: 0.28 })
+  const board = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.28, 0.025, 3, 0.01), plaqueMat)
   board.position.y = -0.2
   plaque.add(board)
-  const plaqueCord = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.06, 6), cordMat)
+  const plaqueCord = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.06, 12), cordMat)
   plaqueCord.position.y = -0.03
   plaque.add(plaqueCord)
-  const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.07, 8), cordMat)
+  const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.07, 20), cordMat)
   tassel.position.y = -0.38
   plaque.add(tassel)
   const plaqueHome = new THREE.Vector3(0.34, 0.42, 0.3)
@@ -271,7 +271,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
     y: 0.0018,
     center: [plaqueHome.x, plaqueHome.z],
     shape: 'ellipse',
-    opacity: 0.20,
+    opacity: 0.14,
   })
 
   const lanternZone = new THREE.Mesh(

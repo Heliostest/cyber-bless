@@ -209,10 +209,10 @@ export function createRightPageGeometry(): THREE.BufferGeometry {
     },
     evalShade(u, v) {
       // Soft warm ambient occlusion dipping into the spine gutter (`u -> 0`) and subtle outer-edge warmth.
-      const gutterAO = 1 - 0.30 * Math.exp(-Math.pow(u / 0.13, 1.35))
-      const edgeTint = 1 - 0.035 * Math.pow(Math.max(0, u - 0.82) / 0.18, 2) - 0.025 * Math.pow(Math.abs(2 * v - 1), 3)
+      const gutterAO = 1 - 0.18 * Math.exp(-Math.pow(u / 0.13, 1.35))
+      const edgeTint = 1 - 0.03 * Math.pow(Math.max(0, u - 0.82) / 0.18, 2) - 0.02 * Math.pow(Math.abs(2 * v - 1), 3)
       const s = gutterAO * edgeTint
-      return [s, s * 0.992, s * 0.976]
+      return [s, s * 0.994, s * 0.982]
     },
   })
 }
@@ -243,10 +243,10 @@ export function createLeftPageGeometry(): THREE.BufferGeometry {
     },
     evalShade(u, v) {
       const s = 1 - u // spine at s = 0
-      const gutterAO = 1 - 0.32 * Math.exp(-Math.pow(s / 0.14, 1.35))
-      const edgeTint = 1 - 0.035 * Math.pow(Math.max(0, s - 0.82) / 0.18, 2) - 0.025 * Math.pow(Math.abs(2 * v - 1), 3)
+      const gutterAO = 1 - 0.20 * Math.exp(-Math.pow(s / 0.14, 1.35))
+      const edgeTint = 1 - 0.03 * Math.pow(Math.max(0, s - 0.82) / 0.18, 2) - 0.02 * Math.pow(Math.abs(2 * v - 1), 3)
       const sVal = gutterAO * edgeTint
-      return [sVal, sVal * 0.992, sVal * 0.976]
+      return [sVal, sVal * 0.994, sVal * 0.982]
     },
   })
 }

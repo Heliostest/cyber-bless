@@ -701,8 +701,8 @@ function attach(material: THREE.Material, surface: NormalizedBotanicalSurface) {
       const wrappedIncidence = '0.78 * saturate( ( dot( geometryNormal, directLight.direction ) + 0.48 ) / 1.48 )';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
-          'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
-          `reflectedLight.directDiffuse += ${wrappedIncidence} * directLight.color * BRDF_Lambert( material.diffuseColor );`,
+          'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
+          `reflectedLight.directDiffuse += ${wrappedIncidence} * directLight.color * diffuseBRDF * ( 1.0 - F );`,
         ))
         .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
           'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',

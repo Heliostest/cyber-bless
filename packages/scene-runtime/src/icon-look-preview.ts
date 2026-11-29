@@ -130,7 +130,7 @@ export function applyIconLookLighting(scene: THREE.Scene, id = '') {
       restores.push(() => { object.shadow.radius = radius; object.shadow.intensity = strength; });
       object.color.set(directional === 0 ? 0xfff1dc : 0xebf1ff);
       object.intensity = directional === 0 ? 2.3 : .2;
-      object.shadow.radius = 6; object.shadow.intensity = id === 'woodfish' ? .95 : .5; directional++;
+      object.shadow.radius = 2.8; object.shadow.intensity = id === 'woodfish' ? .95 : .5; directional++;
     }
   });
   return { restore() { for (const restore of restores) restore(); } };
@@ -167,7 +167,7 @@ export function createIconLookPreview(renderer: THREE.WebGLRenderer, scene: THRE
       }
       const environment = scene.environment, environmentIntensity = scene.environmentIntensity;
       const toneMapping = renderer.toneMapping, exposure = renderer.toneMappingExposure, shadowType = renderer.shadowMap.type;
-      const renderTarget = renderer.getRenderTarget();
+      const renderTarget = renderer.getRenderTarget(), cubeFace = renderer.getActiveCubeFace?.(), mipmapLevel = renderer.getActiveMipmapLevel?.();
       const lights = applyIconLookLighting(scene, id);
       let frame: ReturnType<typeof surfaces.apply> | undefined;
       try {
@@ -179,7 +179,8 @@ export function createIconLookPreview(renderer: THREE.WebGLRenderer, scene: THRE
       } finally {
         frame?.restore(); lights.restore(); scene.environment = environment; scene.environmentIntensity = environmentIntensity;
         renderer.toneMapping = toneMapping; renderer.toneMappingExposure = exposure; renderer.shadowMap.type = shadowType;
-        renderer.setRenderTarget(renderTarget);
+        if (cubeFace !== undefined) renderer.setRenderTarget(renderTarget, cubeFace, mipmapLevel);
+        else renderer.setRenderTarget(renderTarget);
       }
     },
     dispose() { if (disposed) return; disposed = true; surfaces.dispose(); target?.dispose(); },

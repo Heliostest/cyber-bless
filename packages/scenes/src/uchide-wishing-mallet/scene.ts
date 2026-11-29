@@ -31,11 +31,11 @@ export function createWishingMallet(ctx: SceneContext): SceneInstance {
   ui.actionBtn.after(repeat)
   for (const button of [ui.actionBtn, repeat]) { button.style.minWidth = '44px'; button.style.minHeight = '44px' }
   const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'uchide-wishing-mallet', label: '振槌寄愿' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2ead5, ground: 0x837457, key: 0xffdfb9, rim: 0xaac8f3, keyPosition: [-3, 5, 4], keyIntensity: 2.4, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .03
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf6f1e4, ground: 0xbcb098, key: 0xffecd2, rim: 0xcfe2fa, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .78 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .03; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createWishingMalletModel(); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, model, scene)

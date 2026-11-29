@@ -183,9 +183,9 @@ describe('a contemporary tea break inspired by Blang tea ecology',()=>{
     const stream=s.scene.getObjectByName('tea-stream')!,pot=s.scene.getObjectByName('tea-pot-pivot')!
     const start=stream.localToWorld(new THREE.Vector3(0,.5,0)),end=stream.localToWorld(new THREE.Vector3(0,-.5,0))
     expect(start.y).toBeGreaterThan(end.y+.08)
-    expect(start.distanceTo(pot.localToWorld(new THREE.Vector3(1.24,.37,0)))).toBeLessThan(.002)
+    expect(start.distanceTo(pot.localToWorld(new THREE.Vector3(1.10,.35,0)))).toBeLessThan(.002)
     expect(Math.abs(start.x-end.x)).toBeLessThan(.1);expect(Math.abs(start.z-end.z)).toBeLessThan(.1)
-    expect(end.distanceTo(new THREE.Vector3(.99,1.081,.20))).toBeLessThan(.002)
+    expect(end.distanceTo(new THREE.Vector3(.66,1.084,.16))).toBeLessThan(.002)
     s.run(2)
     const gripBox=new THREE.Box3().setFromObject(s.scene.getObjectByName('tea-scoop-grip')!),restBox=new THREE.Box3().setFromObject(s.scene.getObjectByName('tea-scoop-rest')!)
     expect(Math.abs(gripBox.min.y-restBox.max.y)).toBeLessThan(.015)
@@ -245,5 +245,18 @@ describe('a contemporary tea break inspired by Blang tea ecology',()=>{
     for (const shadow of ['tea-pot-contact-ao', 'tea-cup-saucer-contact-ao', 'tea-lid-coaster-contact-ao', 'tea-scoop-rest-contact-ao']) {
       expect(s.scene.getObjectByName(shadow), shadow).toBeTruthy()
     }
+    const scoopGrip = s.scene.getObjectByName('tea-scoop-grip') as THREE.Mesh
+    expect((scoopGrip.material as THREE.MeshStandardMaterial).userData.craftSurface?.kind).toBe('bamboo')
+    expect(cupBody.material).toBeInstanceOf(THREE.MeshPhysicalMaterial)
+    expect((cupBody.material as THREE.MeshPhysicalMaterial).clearcoat).toBeGreaterThan(.5)
+    const trayBase = s.scene.getObjectByName('tea-tray-base') as THREE.Mesh
+    expect(trayBase.geometry.getAttribute('color')).toBeTruthy()
+    expect((s.camera as THREE.PerspectiveCamera).fov).toBe(28)
+    expect((s.scene.getObjectByName('tea-table-furniture')!.userData.furniture as { finish: string }).finish).toBe('birch')
+    expect((trayBase.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xdcc09a)
+    expect((potBody.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xdca08a)
+    expect((cupBody.material as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0xfbf6ee)
+    expect(((s.scene.getObjectByName('tea-cup-saucer') as THREE.Mesh).material as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0xaad4bc)
+    expect(((s.scene.getObjectByName('tea-pot-contact-ao') as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(.16)
   })
 })

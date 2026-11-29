@@ -51,7 +51,7 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '轻拭铜碗' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(39, 1, .1, 40)
 
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
@@ -61,31 +61,35 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
     return g.unproject(camera)
   }
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'purepecha-copper-bowl', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff2de, ground: 0xb4b29c, key: 0xffe9ca, rim: 0xe7eef0, keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .45 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff5e4, ground: 0xc4c0ac, key: 0xffeed4, rim: 0xedf4f6, keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.4, right: 2.4, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .015
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .015; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'copper-workbench'; scene.add(world)
   const material = (color: number, roughness = .85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const oak = material(0xb4946c), walnut = material(0x785943), felt = material(0x536b60), linen = material(0xe6d7b9), blue = material(0x789697), thread = material(0xc1d3c6)
-  const copper = material(0xc78055, .39, .60), lipCopper = material(0xdb9968, .30, .64)
+  const oak = material(0xccb08a), walnut = material(0x9a7a60), felt = material(0x6b897b), linen = material(0xf2e6cc), blue = material(0x8faeb2), thread = material(0xd2e2d6)
+  const copper = material(0xdc9367, .40, .46), lipCopper = material(0xeead7c, .34, .48)
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.025, h / 3, d / 3)), mat, xyz, name, parent)
   const disc = (r: number, h: number, mat: THREE.Material, xyz: [number, number, number], name: string) => add(new THREE.CylinderGeometry(r, r, h, 72), mat, xyz, name)
   addCraftTable(world, { name: 'copper-table', topName: 'copper-table', width: 3.6, depth: 1.92, surfaceY: .72, thickness: .12, center: [0,0], support: 'trestle', finish: 'chestnut' })
-  const shadow = add(new THREE.PlaneGeometry(4.4, 2.7), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0], 'copper-ground-shadow'); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add(new THREE.PlaneGeometry(4.4, 2.7), new THREE.ShadowMaterial({ opacity: .09 }), [0, .004, 0], 'copper-ground-shadow'); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   disc(.60, .025, linen, [-.63, .7325, -.12], 'copper-work-felt')
-  disc(.65, .12, walnut, [.94, .78, -.12], 'copper-display-wood')
+  const displayWoodGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0, -.06), new THREE.Vector2(.64, -.06), new THREE.Vector2(.65, -.05),
+    new THREE.Vector2(.65, .05), new THREE.Vector2(.64, .06), new THREE.Vector2(0, .06),
+  ], 72)
+  add(displayWoodGeo, walnut, [.94, .78, -.12], 'copper-display-wood')
   const cradle = disc(.60, .03, felt, [.94, .855, -.12], 'copper-display-felt')
   box(.53, .02, .43, linen, [-1.25, .73, .66], 'copper-pad-rest')
 
   const bowl = new THREE.Group(); bowl.name = 'copper-bowl'; world.add(bowl)
   const shell = add(bowlGeometry(), copper, [0, 0, 0], 'copper-bowl-shell', bowl)
-  shell.userData.toonSurface = { metalness: .60, roughness: .39 }
+  shell.userData.toonSurface = { metalness: .46, roughness: .40 }
   const lip = add(new THREE.TorusGeometry(.764, .027, 16, 160), lipCopper, [0, .553, 0], 'copper-rolled-lip', bowl); lip.rotation.x = Math.PI / 2
-  lip.userData.toonSurface = { metalness: .64, roughness: .30, outline: false }
+  lip.userData.toonSurface = { metalness: .48, roughness: .34, outline: false }
   const pad = new THREE.Group(); pad.name = 'copper-pad-group'; world.add(pad)
   const padBody = box(.40, .09, .30, blue, [0, .045, 0], 'copper-polishing-pad', pad)
   // Stitched edging and a folded corner are physically part of the same soft pad.
@@ -101,7 +105,7 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   const restore = () => {
     bowl.position.copy(checkpoint >= 2 ? REST : HOME); bowl.rotation.set(0, 0, 0)
     pad.position.copy(PAD_HOME); pad.rotation.set(0, 0, 0)
-    copper.color.setHex(checkpoint >= 1 ? 0xce885b : 0xc78055)
+    copper.color.setHex(checkpoint >= 1 ? 0xe69f72 : 0xdc9367)
     matrices()
   }
   const enabled = (at: number) => () => active() && !transition && checkpoint === at

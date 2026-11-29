@@ -29,7 +29,7 @@ describe('indonesian-angklung stylized bamboo & rattan materials', () => {
     expect(a.map.colorSpace).toBe(THREE.SRGBColorSpace)
     expect(a.bump.colorSpace).toBe(THREE.NoColorSpace)
     expect(a.roughness.colorSpace).toBe(THREE.NoColorSpace)
-    expect(Buffer.from(a.map.image.data)).toEqual(Buffer.from(b.map.image.data))
+    expect(Buffer.from(a.map.image.data!)).toEqual(Buffer.from(b.map.image.data!))
     const data = a.map.image.data as Uint8Array
     let minR = 255, maxR = 0
     for (let i = 0; i < data.length; i += 4) {

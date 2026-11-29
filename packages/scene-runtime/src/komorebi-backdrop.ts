@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createKomorebiSurface } from './komorebi-surface';
+import type { MotivatedGoboUniforms } from './motivated-gobo';
 
 /**
  * Display-referred Komorebi daylight pigments for shared backdrop surfaces that were
@@ -10,20 +11,20 @@ import { createKomorebiSurface } from './komorebi-surface';
  * own their own Komorebi surfaces and are not remapped here.
  */
 export const KOMOREBI_BACKDROP_PIGMENTS = {
-  /** Garden sand pads stay near the palette sand (L*≈75). */
-  sand: 0xc8b48c,
-  /** Warm grey Kenney rocks (L*≈68), instead of the cool lavender grey. */
-  stone: 0xaca595,
-  /** Bushes, leaves and bed grasses join the meadow's yellow-green family. */
-  foliage: 0x5a7b33,
-  /** Kenney flower petals and centres keep their hues without glowing. */
-  flower: 0xe2c3a2,
-  bloom: 0xc4b3d2,
-  blossomHeart: 0xe6d6ab,
-  /** Layered rolling horizon ridges stay progressively airier for atmospheric depth. */
-  hill: 0x6f9149,
-  distantHill: 0x97b17e,
-  farRidge: 0x9eb8bc,
+  /** Garden sand pads lift into warm cream-almond macaron sand. */
+  sand: 0xe6d7be,
+  /** Warm milk-salt grey Kenney rocks framing the sunlit focal stage. */
+  stone: 0xbab5be,
+  /** Bushes, leaves and bed grasses shift into fresh sage-pistachio pastel green. */
+  foliage: 0x74ae6b,
+  /** Kenney flower petals and centres lift into sakura pink, lilac bloom, and lemon butter. */
+  flower: 0xf5c4d2,
+  bloom: 0xd8c4ec,
+  blossomHeart: 0xf8e5a6,
+  /** Layered rolling horizon ridges step gently into milk-mint and pastel sky blue. */
+  hill: 0x86b87a,
+  distantHill: 0xa6cca2,
+  farRidge: 0xc2dde8,
 } as const;
 export type BackdropRole = keyof typeof KOMOREBI_BACKDROP_PIGMENTS;
 
@@ -42,16 +43,16 @@ const ATMOSPHERE_PROFILES: Partial<Record<BackdropRole, AtmosphereProfile>> = {
   farRidge: { near: 16, far: 52, strength: 0.58 },
 };
 
-// Matches Komorebi's upper-left key sun direction (-6, 12, 6).
-const KOMOREBI_SUN_DIRECTION = new THREE.Vector3(-6, 12, 6).normalize();
-// Display-referred mist endpoints: serene sky-horizon blue-celadon vs creamy warm sunlit haze.
-const KOMOREBI_COOL_MIST = new THREE.Vector3(0.64, 0.79, 0.86);
-const KOMOREBI_WARM_MIST = new THREE.Vector3(0.96, 0.91, 0.80);
+// Matches Komorebi's elevated daylight upper-left key sun direction (-6.2, 10.2, 5.2).
+const KOMOREBI_SUN_DIRECTION = new THREE.Vector3(-6.2, 10.2, 5.2).normalize();
+// Display-referred mist endpoints: airy milk-salt sky blue vs creamy apricot-blush haze.
+const KOMOREBI_COOL_MIST = new THREE.Vector3(0.76, 0.87, 0.94);
+const KOMOREBI_WARM_MIST = new THREE.Vector3(0.99, 0.93, 0.88);
 
 /**
- * Soften Kenney flower petal/centre shadows under Komorebi's ambient-free daylight rig:
- * thin Kenney petals carry many downward normals that otherwise crush too dark against
- * the dark hemisphere ground. Sunlit faces (light = 1) stay exact.
+ * Soften Kenney flower petal/centre shadows under Komorebi's high-key pastel rig:
+ * thin Kenney petals lift their shaded undersides into a creamy pastel lilac-pink floor
+ * so blossoms stay luminous from every angle while sunlit faces stay exact.
  */
 function calibrateFlowerSurface(surface: THREE.MeshPhongMaterial) {
   const compileSurface = surface.onBeforeCompile;
@@ -62,8 +63,8 @@ function calibrateFlowerSurface(surface: THREE.MeshPhongMaterial) {
       '#include <beginnormal_vertex>\nobjectNormal = normalize(vec3(objectNormal.x * 0.55, abs(objectNormal.y) * 0.5 + 0.55, objectNormal.z * 0.55));',
     );
     shader.fragmentShader = shader.fragmentShader.replace(
-      'vec3 outgoingLight=clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0)*kmPigment',
-      'vec3 outgoingLight=mix(vec3(.38,.44,.48),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+      'vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+      'vec3 outgoingLight=mix(vec3(.74,.70,.78),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
     );
   };
   surface.customProgramCacheKey = () => 'komorebi-backdrop-flower-v1';
@@ -145,14 +146,14 @@ function calibratePropSurface(surface: THREE.MeshPhongMaterial, role: BackdropRo
  * meadow's clamped diffuse response. Their PBR sources are kept and restored for other
  * tones and night, so the comparison console and teardown see the original materials.
  */
-export function createKomorebiBackdrop(root: THREE.Object3D) {
+export function createKomorebiBackdrop(root: THREE.Object3D, gobo?: MotivatedGoboUniforms) {
   const surfaces = new Map<THREE.MeshStandardMaterial, THREE.MeshPhongMaterial>();
   const swapped = new Map<THREE.Mesh, THREE.Material>();
   let enabled = false, disposed = false;
   function surfaceFor(source: THREE.MeshStandardMaterial, role: BackdropRole) {
     let surface = surfaces.get(source);
     if (!surface) {
-      surface = createKomorebiSurface(source);
+      surface = createKomorebiSurface(source, role === 'sand' ? gobo : undefined);
       // Preserve vertex color modulation (e.g. sunlit ridge crests vs misty bases).
       surface.vertexColors = source.vertexColors;
       // Like the meadow, Komorebi pigments are display values carried in the linear slots.

@@ -89,8 +89,8 @@ function clothTexture() {
         const cov = mask.data[y * tileW + (x % tileW)]!
         // Subtle woven thread modulation in printed ink and golden ribbon ground.
         const ink = Math.min(1, Math.max(cov, selvedge))
-        const bgR = 242 + weave, bgG = 205 + weave, bgB = 111 + weave
-        const inkR = 132 + weave * 0.35, inkG = 94 + weave * 0.3, inkB = 44 + weave * 0.25
+        const bgR = 248 + weave, bgG = 214 + weave, bgB = 128 + weave
+        const inkR = 146 + weave * 0.35, inkG = 108 + weave * 0.3, inkB = 62 + weave * 0.25
         pixels[at] = Math.round(bgR + (inkR - bgR) * ink)
         pixels[at + 1] = Math.round(bgG + (inkG - bgG) * ink)
         pixels[at + 2] = Math.round(bgB + (inkB - bgB) * ink)
@@ -113,31 +113,34 @@ function clothTexture() {
  * with Rapier soft-body drape & rigid metal fence contact when active. */
 export function createBonfimModel(options: BonfimModelOptions = {}) {
   const root = new THREE.Group(); root.name = 'bonfim-subject'
-  const metal = new THREE.MeshStandardMaterial({ color: 0x477f7a, metalness: .48, roughness: .65 }), texture = clothTexture(), cloth = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texture, roughness: .93 })
-  const stone = new THREE.MeshStandardMaterial({ color: 0xc2b8a8, roughness: .91 })
-  applyCraftSurface(metal, { kind: 'metal', strength: .45 })
-  applyCraftSurface(stone, { kind: 'stone', strength: .40 })
+  const metal = new THREE.MeshStandardMaterial({ color: 0x6ea9a2, metalness: .30, roughness: .52, envMapIntensity: .42 }), texture = clothTexture(), cloth = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texture, roughness: .90 })
+  const stone = new THREE.MeshStandardMaterial({ color: 0xddd4c5, roughness: .88 })
+  applyCraftSurface(metal, { kind: 'metal', strength: .28 })
+  applyCraftSurface(stone, { kind: 'stone', strength: .28 })
   const make = (name: string, g: THREE.BufferGeometry, mat: THREE.Material) => {
     const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = true; root.add(m); return m
   }
-  const plinthGeo = new RoundedBoxGeometry(.24, .10, .24, 2, .020)
+  const plinthGeo = new RoundedBoxGeometry(.24, .10, .24, 3, .024)
   const finialGeo = new THREE.LatheGeometry([
     new THREE.Vector2(0, 0),
-    new THREE.Vector2(.072, 0),
+    new THREE.Vector2(.066, 0),
+    new THREE.Vector2(.074, .008),
     new THREE.Vector2(.074, .016),
-    new THREE.Vector2(.048, .028),
+    new THREE.Vector2(.054, .026),
+    new THREE.Vector2(.048, .034),
     new THREE.Vector2(.062, .054),
-    new THREE.Vector2(.054, .082),
-    new THREE.Vector2(.028, .102),
+    new THREE.Vector2(.060, .074),
+    new THREE.Vector2(.048, .090),
+    new THREE.Vector2(.026, .104),
     new THREE.Vector2(0, .110),
-  ], 18)
+  ], 36)
   const bars = [-1.35, 0, 1.35].map((x, i) => {
     const plinth = make('bonfim-plinth-' + i, plinthGeo, stone); plinth.position.set(x, .05, 0)
-    const m = make('bonfim-bar-' + i, new THREE.CylinderGeometry(.055, .055, 2.8, 16), metal); m.position.set(x, 1.4, 0)
+    const m = make('bonfim-bar-' + i, new THREE.CylinderGeometry(.055, .055, 2.8, 28), metal); m.position.set(x, 1.4, 0)
     const finial = make('bonfim-finial-' + i, finialGeo, metal); finial.position.set(x, 2.79, 0)
     return m
   })
-  const rails = [.15, 2.65].map((y, i) => { const m = make('bonfim-rail-' + i, new RoundedBoxGeometry(2.8, .085, .085, 2, .024), metal); m.position.y = y; return m })
+  const rails = [.15, 2.65].map((y, i) => { const m = make('bonfim-rail-' + i, new RoundedBoxGeometry(2.8, .085, .085, 3, .024), metal); m.position.y = y; return m })
   const initial = path([0, 0, 0]), count = initial.points.length, position = new Float32Array(count * 12), uv = new Float32Array(count * 8), indices: number[] = []
   for (let i = 0; i < count; i++) for (let j = 0; j < 4; j++) { uv[i * 8 + j * 2] = i / count * 12; uv[i * 8 + j * 2 + 1] = j === 0 || j === 3 ? 1 : 0 }
   for (let i = 0; i < count - 1; i++) for (let j = 0; j < 4; j++) { const a = i * 4 + j, b = i * 4 + (j + 1) % 4, c = (i + 1) * 4 + (j + 1) % 4, d = (i + 1) * 4 + j; indices.push(a, b, c, a, c, d) }

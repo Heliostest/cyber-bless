@@ -1,23 +1,24 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
 /** Original assisted frame drum; no force, skin or acoustic simulation. */
 export function createBodhranModel(){
  const subject=new THREE.Group();subject.name='bodhran-subject'
  const tipper=new THREE.Group();tipper.name='bodhran-tipper';subject.add(tipper)
- const wood=new THREE.MeshStandardMaterial({color:'#af7d4a',roughness:.80}),cut=new THREE.MeshStandardMaterial({color:'#cfaa74',roughness:.82}),dark=new THREE.MeshStandardMaterial({color:'#714b34',roughness:.74})
- const skin=createRitualMaterial({color:'#ead4a4',roughness:.98}, { kind: 'skin', strength: .12, thickness: .018, fiber: false }),green=new THREE.MeshStandardMaterial({color:'#497363',roughness:.76})
+ const wood=new THREE.MeshStandardMaterial({color:'#d09f6d',roughness:.78}),cut=new THREE.MeshStandardMaterial({color:'#e9cb9b',roughness:.80}),dark=new THREE.MeshStandardMaterial({color:'#9b745a',roughness:.74})
+ const skin=createRitualMaterial({color:'#f7e6be',roughness:.96}, { kind: 'skin', strength: .12, thickness: .018, fiber: false }),green=new THREE.MeshStandardMaterial({color:'#6fa08c',roughness:.74})
  const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D=subject)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const ring=(name:string,inner:number,outer:number,back:number,front:number,mat:THREE.Material)=>{const g=new THREE.LatheGeometry([[inner,back],[outer,back],[outer,front],[inner,front],[inner,back]].map(([r,z])=>new THREE.Vector2(r!,z!)),64);g.rotateX(Math.PI/2);return mesh(name,g,mat)}
+ const ring=(name:string,inner:number,outer:number,back:number,front:number,mat:THREE.Material)=>{const c=Math.min(.006,(outer-inner)/4,(front-back)/4);const g=new THREE.LatheGeometry([[inner+c,back],[outer-c,back],[outer,back+c],[outer,front-c],[outer-c,front],[inner+c,front],[inner,front-c],[inner,back+c],[inner+c,back]].map(([r,z])=>new THREE.Vector2(r!,z!)),64);g.rotateX(Math.PI/2);return mesh(name,g,mat)}
  const frame=ring('bodhran-frame',.86,1,-.12,.12,wood)
  const headGeometry=new THREE.CylinderGeometry(.9,.9,.018,64);headGeometry.rotateX(Math.PI/2)
  const head=mesh('bodhran-head',headGeometry,skin);head.position.z=.125
  const rim=ring('bodhran-rim',.875,.995,.11,.15,green)
- const braces=[0,1].map(i=>{const bar=mesh('bodhran-back-brace-'+i,new THREE.BoxGeometry(1.9,.07,.07),cut);bar.position.z=-.07-.01*i;bar.rotation.z=i*Math.PI/2;return bar})
- const rodGeometry=new THREE.CylinderGeometry(.024,.024,.92,12);rodGeometry.rotateZ(Math.PI/2)
+ const braces=[0,1].map(i=>{const bar=mesh('bodhran-back-brace-'+i,new RoundedBoxGeometry(1.9,.07,.07,3,.012),cut);bar.position.z=-.07-.01*i;bar.rotation.z=i*Math.PI/2;return bar})
+ const rodGeometry=new THREE.CylinderGeometry(.024,.024,.92,24);rodGeometry.rotateZ(Math.PI/2)
  const rod=mesh('bodhran-tipper-rod',rodGeometry,cut,tipper)
- const left=mesh('bodhran-tip-left',new THREE.SphereGeometry(.075,16,12),dark,tipper);left.position.x=-.46
- const right=mesh('bodhran-tip-right',new THREE.SphereGeometry(.075,16,12),dark,tipper);right.position.x=.46
+ const left=mesh('bodhran-tip-left',new THREE.SphereGeometry(.075,24,16),dark,tipper);left.position.x=-.46
+ const right=mesh('bodhran-tip-right',new THREE.SphereGeometry(.075,24,16),dark,tipper);right.position.x=.46
  const tipperMeshes=[rod,left,right],v=new THREE.Vector3()
  headGeometry.computeBoundingBox();const headFront=head.position.z+headGeometry.boundingBox!.max.z
  function pose(step:number,n:number){

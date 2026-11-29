@@ -13,7 +13,7 @@ const BUD_SPAN_Y = BUD_MAX_Y - BUD_MIN_Y
  * 5-lobed calyx base, plump rounded belly, and soft helical 3+5 folded petal crown.
  */
 export function createJasmineBudGeometry(): THREE.BufferGeometry {
-  const radialSegments = 14
+  const radialSegments = 18
   const profile: THREE.Vector2[] = [
     new THREE.Vector2(0, BUD_MIN_Y),
     new THREE.Vector2(0.0115, -0.0405),
@@ -88,22 +88,22 @@ type BudPalette = {
 
 const BUD_PALETTES: Record<MalaiBudVariant, BudPalette> = {
   jasmine: {
-    baseHex: 0xf8eed8,
-    calyxHex: 0x769955,
-    throatHex: 0xe4e9c2,
-    bodyHex: 0xf8eed9,
-    tipHex: 0xfff8ea,
+    baseHex: 0xfaf2df,
+    calyxHex: 0x82a662,
+    throatHex: 0xe8edd0,
+    bodyHex: 0xfaf1df,
+    tipHex: 0xfffaf0,
     scatterTint: [1.09, 1.00, 0.83],
     bounceTint: [1.08, 1.00, 0.85],
     roughness: 0.84,
     hueAmp: 0.044,
   },
   rose: {
-    baseHex: 0xd98396,
-    calyxHex: 0x739056,
-    throatHex: 0xb1556e,
-    bodyHex: 0xdc7f95,
-    tipHex: 0xf5c0ca,
+    baseHex: 0xe38fa3,
+    calyxHex: 0x7fa262,
+    throatHex: 0xc26981,
+    bodyHex: 0xe48ea3,
+    tipHex: 0xf9cbd5,
     scatterTint: [1.11, 0.88, 0.91],
     bounceTint: [1.08, 0.90, 0.91],
     roughness: 0.85,
@@ -172,7 +172,7 @@ function attachMalaiBudShader(material: THREE.MeshStandardMaterial, variant: Mal
     // never fall into cold dirty grey shadows on back sides.
     const physicalLights = THREE.ShaderChunk.lights_physical_pars_fragment
       .replace(
-        'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',
         /* glsl */ `
         float mBudT = clamp((malaiLocalPos.y - (${BUD_MIN_Y.toFixed(4)})) / ${BUD_SPAN_Y.toFixed(4)}, 0.0, 1.0);
         float mRawNL = dot(geometryNormal, directLight.direction);
@@ -182,16 +182,24 @@ function attachMalaiBudShader(material: THREE.MeshStandardMaterial, variant: Mal
         vec3 mThrough = normalize(directLight.direction + geometryNormal * 0.24);
         float mForward = pow(max(0.0, dot(geometryViewDir, -mThrough)), 2.5);
         float mPetalTrans = mBack * (0.58 + 0.42 * mForward) * (0.14 + 0.14 * smoothstep(0.32, 1.0, mBudT));
-        reflectedLight.directDiffuse += irradiance * BRDF_Lambert(material.diffuseColor)
-          + (mWrapExtra * 0.58 + mPetalTrans) * directLight.color * BRDF_Lambert(material.diffuseColor * malaiScatterTint);
+        reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F )
+          + (mWrapExtra * 0.58 + mPetalTrans) * directLight.color * BRDF_Lambert(material.diffuseContribution * malaiScatterTint) * ( 1.0 - F );
         `,
       )
       .replace(
-        'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+        'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );',
         /* glsl */ `
         float mIrrLuma = dot(irradiance, vec3(0.299, 0.587, 0.114));
         vec3 mWarmIrr = mix(irradiance, vec3(mIrrLuma) * malaiBounceTint, 0.52) * 1.16;
-        reflectedLight.indirectDiffuse += mWarmIrr * BRDF_Lambert(material.diffuseColor);
+        vec3 diffuse = mWarmIrr * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );
+        `,
+      )
+      .replace(
+        'vec3 indirectDiffuse = diffuse * cosineWeightedIrradiance;',
+        /* glsl */ `
+        float mIblLuma = dot(cosineWeightedIrradiance, vec3(0.299, 0.587, 0.114));
+        vec3 mWarmIbl = mix(cosineWeightedIrradiance, vec3(mIblLuma) * malaiBounceTint, 0.52) * 1.16;
+        vec3 indirectDiffuse = diffuse * mWarmIbl;
         `,
       )
 

@@ -142,7 +142,7 @@ export function shellGeometry(source: THREE.BufferGeometry) {
 }
 
 /** A rounded rectangle outline (counter-clockwise), for slabs, the board and the case. */
-export function roundedRect(width: number, depth: number, radius: number, perCorner = 8): Vec2[] {
+export function roundedRect(width: number, depth: number, radius: number, perCorner = 12): Vec2[] {
   const w = width / 2 - radius, h = depth / 2 - radius, out: Vec2[] = []
   for (const [cx, cy, start] of [[w, -h, -Math.PI / 2], [w, h, 0], [-w, h, Math.PI / 2], [-w, -h, Math.PI]] as const)
     for (let i = 0; i <= perCorner; i++) { const a = start + i / perCorner * Math.PI / 2; out.push(new THREE.Vector2(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius)) }
@@ -151,17 +151,100 @@ export function roundedRect(width: number, depth: number, radius: number, perCor
 
 /** A slab with softly rounded top edges and a small foot chamfer. */
 export function roundedSlab(width: number, depth: number, height: number, round: number, corner = Math.min(width, depth) * .08) {
-  const outline = roundedRect(width, depth, corner)
-  const r = round, steps = 5, rings: ProfileRing[] = [{ d: .006, y: 0 }, { d: 0, y: .006 }]
+  const outline = roundedRect(width, depth, corner, 12)
+  const r = round, steps = 6, rings: ProfileRing[] = [{ d: .006, y: 0 }, { d: 0, y: .006 }]
   for (let i = 0; i <= steps; i++) { const a = i / steps * Math.PI / 2; rings.push({ d: r * (1 - Math.cos(a)), y: height - r + Math.sin(a) * r }) }
   rings.push({ s: .7, y: height }, { s: .35, y: height })
   return profiledSolid(outline, rings)
+}
+
+/**
+ * Watertight 2-manifold hollow rectangular case walls with a stepped rabbeted lip
+ * (子母止口台阶) along the outer rim and a clean, unobstructed vertical inner cavity.
+ */
+export function steppedCaseWalls(
+  outerWidth: number,
+  outerDepth: number,
+  innerWidth: number,
+  innerDepth: number,
+  baseY: number,
+  topY: number,
+  options: {
+    outerCorner?: number
+    innerCorner?: number
+    rabbetDepth?: number
+    rabbetInset?: number
+    perCorner?: number
+    creaseDegrees?: number
+  } = {},
+) {
+  const perCorner = options.perCorner ?? 10
+  const outerCorner = options.outerCorner ?? 0.105
+  const innerCorner = options.innerCorner ?? 0.050
+  const wallX = (outerWidth - innerWidth) * 0.5
+  const wallZ = (outerDepth - innerDepth) * 0.5
+  const minWall = Math.min(wallX, wallZ)
+  const rabbetDepth = Math.min(options.rabbetDepth ?? 0.034, (topY - baseY) * 0.35)
+  const rabbetInset = Math.min(options.rabbetInset ?? minWall * 0.44, minWall * 0.58)
+  const bevel = Math.min(0.011, rabbetInset * 0.42, rabbetDepth * 0.36)
+  const lipY = topY - rabbetDepth
+  const ringLoop = (inset: number, y: number): THREE.Vector3[] => {
+    const w = outerWidth - inset * 2
+    const d = outerDepth - inset * 2
+    const c = Math.max(innerCorner, outerCorner - inset * 0.72)
+    return roundedRect(w, d, Math.min(c, Math.min(w, d) * 0.42), perCorner).map(
+      (p) => new THREE.Vector3(p.x, y, -p.y),
+    )
+  }
+  const innerLoop = (y: number, expand = 0): THREE.Vector3[] => {
+    const w = innerWidth + expand * 2
+    const d = innerDepth + expand * 2
+    const c = Math.max(0.012, innerCorner + expand * 0.5)
+    return roundedRect(w, d, Math.min(c, Math.min(w, d) * 0.42), perCorner).map(
+      (p) => new THREE.Vector3(p.x, y, -p.y),
+    )
+  }
+  // Closed cross-section loops around the hollow wall (outer wall -> rabbet shoulder -> raised lip -> inner cavity -> bottom).
+  const loops: THREE.Vector3[][] = [
+    ringLoop(0, baseY),
+    ringLoop(0, lipY - bevel),
+    ringLoop(bevel, lipY),
+    ringLoop(rabbetInset, lipY),
+    ringLoop(rabbetInset, topY - bevel),
+    ringLoop(rabbetInset + bevel, topY),
+    innerLoop(topY, bevel * 0.7),
+    innerLoop(topY - bevel * 0.7, 0),
+    innerLoop(baseY, 0),
+  ]
+  const m = loops.length
+  const n = loops[0]!.length
+  const positions: number[] = []
+  const pushTri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
+  }
+  for (let k = 0; k < m; k++) {
+    const cur = loops[k]!
+    const nxt = loops[(k + 1) % m]!
+    for (let i = 0; i < n; i++) {
+      const iNext = (i + 1) % n
+      const a = cur[i]!
+      const b = cur[iNext]!
+      const c = nxt[iNext]!
+      const d = nxt[i]!
+      pushTri(a, b, c)
+      pushTri(a, c, d)
+    }
+  }
+  const raw = new THREE.BufferGeometry()
+  raw.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  return creasedSolid(raw, options.creaseDegrees ?? 42)
 }
 
 /** A capsule between two points (radius r), for strokes and short links. */
 export function capsuleBetween(a: THREE.Vector3, b: THREE.Vector3, r: number, radial = 10, cap = 3) {
   const length = a.distanceTo(b)
   const g = new THREE.CapsuleGeometry(r, Math.max(length, 1e-4), cap, radial)
+  g.rotateY(Math.PI / 2)
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()))
   g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
   return g

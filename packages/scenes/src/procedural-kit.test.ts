@@ -5,6 +5,7 @@ const renderer = vi.hoisted(() => ({
   options: undefined as unknown,
   setClearColor: vi.fn(),
   setPixelRatio: vi.fn(),
+  setSize: vi.fn(),
 }))
 
 vi.mock('three', async (importOriginal) => {
@@ -18,6 +19,7 @@ vi.mock('three', async (importOriginal) => {
     }
     setClearColor = renderer.setClearColor
     setPixelRatio = renderer.setPixelRatio
+    setSize = renderer.setSize
   }
   return { ...actual, WebGLRenderer }
 })
@@ -26,6 +28,7 @@ import * as THREE from 'three'
 import {
   addStageLights,
   claimObjectTouches,
+  createCameraStageFraming,
   createChimeAudio,
   createLampHalo,
   createSceneFeedback,
@@ -89,16 +92,20 @@ describe('createWarmStage', () => {
 describe('addStageLights', () => {
   const day = { sky: 0xfff0dc, ground: 0xd8bea0, key: 0xffd6a4, rim: 0xffd2c0 }
 
-  it('keeps the warm day rig, and swaps in dim moonlight on the night stage', () => {
+  it('keeps the warm day rig, and swaps in pastel lilac-periwinkle moonlight on the night stage', () => {
     const byDay = addStageLights(new THREE.Scene(), undefined, day)
     const atNight = addStageLights(new THREE.Scene(), 'night', day)
     expect(byDay.key.color.getHex()).toBe(0xffd6a4)
     const bounce = (rig: typeof byDay) => rig.ambient.intensity + rig.hemi.intensity
-    expect(bounce(atNight)).toBeLessThan(bounce(byDay) / 2)
+    // Lifted pastel illustration-night bounce: softer than daylight yet never dark slate mud.
+    expect(bounce(atNight)).toBeLessThan(bounce(byDay) * 0.75)
+    expect(bounce(atNight)).toBeGreaterThan(bounce(byDay) * 0.5)
     expect(atNight.key.intensity).toBeLessThan(byDay.key.intensity)
-    // Cool moonlight, not the honey sun.
+    // Cool periwinkle-lilac moonlight, soft plum-lavender bounce, and sakura-peach rim.
     expect(atNight.key.color.b).toBeGreaterThan(atNight.key.color.r)
     expect(atNight.hemi.color.b).toBeGreaterThan(atNight.hemi.color.r)
+    expect(atNight.hemi.groundColor.getHex()).toBe(0x7c6aa0)
+    expect(atNight.rim.color.getHex()).toBe(0xffd6ea)
   })
 })
 
@@ -332,5 +339,239 @@ describe('claimObjectTouches', () => {
     expect(touchStart(el, 80, 10)).toBe(false)
     stop()
     expect(touchStart(el, 10, 10)).toBe(false)
+  })
+})
+
+describe('createCameraStageFraming', () => {
+  const makeSizedCanvas = (initialWidth: number, initialHeight: number) => {
+    const canvas = document.createElement('canvas')
+    let width = initialWidth
+    let height = initialHeight
+    Object.defineProperties(canvas, {
+      clientWidth: { get: () => width },
+      clientHeight: { get: () => height },
+    })
+    return {
+      canvas,
+      setSize(w: number, h: number) {
+        width = w
+        height = h
+      },
+    }
+  }
+
+  it('tightens the fixed hero camera along the view ray, applies sizeStage + lookAt, and remains strictly fixed across repeated calls', () => {
+    const { canvas } = makeSizedCanvas(346, 332)
+    const { renderer: webglRenderer } = createWarmStage(canvas)
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50)
+    const style = { resize: vi.fn() }
+    const basePos = new THREE.Vector3(1.2, 2.4, 4.0)
+    const target = new THREE.Vector3(0, 0.8, 0)
+    const baseDist = basePos.distanceTo(target)
+
+    const framing = createCameraStageFraming({
+      camera,
+      canvas,
+      renderer: webglRenderer,
+      style,
+      position: basePos,
+      target,
+    })
+
+    // Does not mutate caller-supplied Vector3 inputs.
+    expect(basePos.toArray()).toEqual([1.2, 2.4, 4.0])
+    expect(target.toArray()).toEqual([0, 0.8, 0])
+
+    const size1 = framing.apply()
+    expect(size1).toEqual({ width: 346, height: 332 })
+    expect(renderer.setSize).toHaveBeenCalledWith(346, 332, false)
+    expect(style.resize).toHaveBeenCalledWith(346, 332)
+    expect(camera.aspect).toBeCloseTo(346 / 332, 5)
+
+    // Default tightness 0.24 pulls camera 24% closer on 346x332 (aspect >= 0.8 -> no portrait pullback).
+    const appliedDist = camera.position.distanceTo(target)
+    expect(appliedDist).toBeCloseTo(baseDist * (1 - 0.24), 4)
+    expect(framing.position.distanceTo(camera.position)).toBeLessThan(1e-6)
+
+    // Camera looks directly at target.
+    const lookDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize()
+    const toTarget = target.clone().sub(camera.position).normalize()
+    expect(lookDir.dot(toTarget)).toBeGreaterThan(0.9999)
+
+    // Purely fixed: repeated apply() calls produce bit-for-bit identical position (zero drift).
+    const firstPos = camera.position.clone()
+    const firstQuat = camera.quaternion.clone()
+    framing.apply()
+    expect(camera.position.distanceTo(firstPos)).toBe(0)
+    expect(camera.quaternion.angleTo(firstQuat)).toBe(0)
+  })
+
+  it('supports gentle elevation clamping (elevationDeg / minElevationDeg / maxElevationDeg) while preserving azimuth and omitting style', () => {
+    const { canvas } = makeSizedCanvas(346, 332)
+    const { renderer: webglRenderer } = createWarmStage(canvas)
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
+
+    // Base camera sits at ~42 deg overhead elevation along azimuth (1, 2).
+    const framing = createCameraStageFraming({
+      camera,
+      canvas,
+      renderer: webglRenderer,
+      position: [1.5, 4.02, 3.0],
+      target: [0, 1.0, 0],
+      tightness: 0.25,
+      elevationDeg: 22,
+    })
+
+    const size = framing.apply()
+    expect(size).toEqual({ width: 346, height: 332 })
+    const offset = camera.position.clone().sub(framing.target)
+    const horiz = Math.hypot(offset.x, offset.z)
+    const elevDeg = THREE.MathUtils.radToDeg(Math.atan2(offset.y, horiz))
+    expect(elevDeg).toBeCloseTo(22, 3)
+    // Azimuth ratio x / z preserved (1.5 / 3.0 = 0.5).
+    expect(offset.x / offset.z).toBeCloseTo(0.5, 4)
+
+    // minElevationDeg lifts an overly flat camera up to the floor pitch.
+    const lowFraming = createCameraStageFraming({
+      camera,
+      canvas,
+      renderer: webglRenderer,
+      position: [0, 0.4, 4.0],
+      target: [0, 0, 0],
+      minElevationDeg: 19,
+    })
+    lowFraming.apply()
+    const lowOffset = camera.position.clone().sub(lowFraming.target)
+    const lowElev = THREE.MathUtils.radToDeg(Math.atan2(lowOffset.y, Math.hypot(lowOffset.x, lowOffset.z)))
+    expect(lowElev).toBeCloseTo(19, 3)
+
+    // maxElevationDeg gently lowers a steep 45 deg overhead angle without changing azimuth.
+    const highFraming = createCameraStageFraming({
+      camera,
+      canvas,
+      renderer: webglRenderer,
+      position: [0, 4.0, 4.0],
+      target: [0, 0, 0],
+      maxElevationDeg: 26,
+    })
+    highFraming.apply()
+    const highOffset = camera.position.clone().sub(highFraming.target)
+    const highElev = THREE.MathUtils.radToDeg(Math.atan2(highOffset.y, Math.hypot(highOffset.x, highOffset.z)))
+    expect(highElev).toBeCloseTo(26, 3)
+  })
+
+  it('adapts gently on narrow portrait viewports via portraitPullback and restores tight hero framing on 346x332', () => {
+    const sized = makeSizedCanvas(346, 332)
+    const { renderer: webglRenderer } = createWarmStage(sized.canvas)
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
+
+    const framing = createCameraStageFraming({
+      camera,
+      canvas: sized.canvas,
+      renderer: webglRenderer,
+      position: [0, 2.0, 4.5],
+      target: [0, 0.6, 0],
+      tightness: 0.24,
+      portraitPullback: 0.22,
+    })
+
+    framing.apply()
+    const stageDist = camera.position.distanceTo(framing.target)
+    const stageDir = camera.position.clone().sub(framing.target).normalize()
+
+    // Landscape viewport keeps exact same tight distance (no portrait pullback).
+    sized.setSize(600, 320)
+    framing.apply()
+    expect(camera.position.distanceTo(framing.target)).toBeCloseTo(stageDist, 5)
+
+    // Narrow portrait viewport (aspect = 0.5 < 0.8) pulls back gently along the exact same ray.
+    sized.setSize(240, 480)
+    framing.apply()
+    const portraitDist = camera.position.distanceTo(framing.target)
+    const portraitDir = camera.position.clone().sub(framing.target).normalize()
+    expect(portraitDist).toBeGreaterThan(stageDist * 1.05)
+    expect(portraitDist).toBeLessThan(stageDist * 1.25)
+    expect(portraitDir.dot(stageDir)).toBeGreaterThan(0.99999)
+
+    // Returning to 346x332 restores exact tight hero distance.
+    sized.setSize(346, 332)
+    framing.apply()
+    expect(camera.position.distanceTo(framing.target)).toBeCloseTo(stageDist, 5)
+  })
+
+  it('supports telephotoFov distance scaling, preserves screen-space subject size, and has zero drift across repeated apply calls', () => {
+    const sized = makeSizedCanvas(346, 332)
+    const { renderer: webglRenderer } = createWarmStage(sized.canvas)
+    const target = new THREE.Vector3(0, 0.8, 0)
+    const basePos = new THREE.Vector3(1.1, 2.2, 3.8)
+
+    const baselineCam = new THREE.PerspectiveCamera(42, 1, 0.1, 50)
+    const baselineFraming = createCameraStageFraming({
+      camera: baselineCam,
+      canvas: sized.canvas,
+      renderer: webglRenderer,
+      position: basePos,
+      target,
+      tightness: 0.24,
+    })
+    baselineFraming.apply()
+    const baselineDist = baselineCam.position.distanceTo(target)
+
+    const teleCam = new THREE.PerspectiveCamera(42, 1, 0.1, 50)
+    const teleFraming = createCameraStageFraming({
+      camera: teleCam,
+      canvas: sized.canvas,
+      renderer: webglRenderer,
+      position: basePos,
+      target,
+      tightness: 0.24,
+      telephotoFov: 28,
+    })
+
+    // FOV updated immediately and distance scaled by tan(baseFov/2) / tan(telephotoFov/2).
+    const expectedScale =
+      Math.tan(THREE.MathUtils.degToRad(42 * 0.5)) /
+      Math.tan(THREE.MathUtils.degToRad(28 * 0.5))
+    expect(teleCam.fov).toBe(28)
+    expect(teleFraming.position.distanceTo(target)).toBeCloseTo(baselineDist * expectedScale, 4)
+
+    teleFraming.apply()
+    expect(teleCam.fov).toBe(28)
+    const appliedDist = teleCam.position.distanceTo(target)
+    expect(appliedDist).toBeCloseTo(baselineDist * expectedScale, 4)
+
+    // Subject height in screen-space at the target plane stays identical while depth foreshortening flattens.
+    const viewDir = target.clone().sub(baselineCam.position).normalize()
+    const camRight = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0)).normalize()
+    const camUp = new THREE.Vector3().crossVectors(camRight, viewDir).normalize()
+    const topAtTarget = target.clone().addScaledVector(camUp, 0.45)
+    const baseProjY = topAtTarget.clone().project(baselineCam).y
+    const teleProjY = topAtTarget.clone().project(teleCam).y
+    expect(teleProjY).toBeCloseTo(baseProjY, 4)
+
+    const nearPt = target.clone().addScaledVector(viewDir, -0.45).addScaledVector(camUp, 0.45)
+    const farPt = target.clone().addScaledVector(viewDir, 0.45).addScaledVector(camUp, 0.45)
+    const baseForeshortenRatio = nearPt.clone().project(baselineCam).y / farPt.clone().project(baselineCam).y
+    const teleForeshortenRatio = nearPt.clone().project(teleCam).y / farPt.clone().project(teleCam).y
+    expect(teleForeshortenRatio).toBeLessThan(baseForeshortenRatio)
+    expect(teleForeshortenRatio).toBeGreaterThan(1)
+
+    // Repeated apply() calls (even across portrait resize and return) exhibit zero drift.
+    const pos1 = teleCam.position.clone()
+    const quat1 = teleCam.quaternion.clone()
+    const proj1 = teleCam.projectionMatrix.elements.slice()
+    teleFraming.apply()
+    teleFraming.apply()
+    expect(teleCam.position.distanceTo(pos1)).toBe(0)
+    expect(teleCam.quaternion.angleTo(quat1)).toBe(0)
+    expect(teleCam.projectionMatrix.elements).toEqual(proj1)
+
+    sized.setSize(220, 440)
+    teleFraming.apply()
+    expect(teleCam.position.distanceTo(target)).toBeGreaterThan(appliedDist * 1.05)
+    sized.setSize(346, 332)
+    teleFraming.apply()
+    expect(teleCam.position.distanceTo(pos1)).toBeLessThan(1e-6)
+    expect(teleCam.fov).toBe(28)
   })
 })

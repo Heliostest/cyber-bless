@@ -5,9 +5,9 @@ export function createCastanetsModel() {
   const subject = new THREE.Group(); subject.name = 'cast-subject'
   const pairs: THREE.Group[] = [], pivots: THREE.Group[] = [], upper: THREE.Mesh[] = [], lower: THREE.Mesh[] = [], eyes: THREE.Mesh[] = [], cords: THREE.Mesh[] = []
   let cordPoints: THREE.Vector3[] = []
-  const cordMaterial = new THREE.MeshStandardMaterial({ color: '#29665f', roughness: .95 })
+  const cordMaterial = new THREE.MeshStandardMaterial({ color: '#44857c', roughness: .90 })
   function shellGeometry(invert: boolean) {
-    const vertices: number[] = [], indices: number[] = [], segments = 48
+    const vertices: number[] = [], indices: number[] = [], segments = 64
     const point = (r: number, y: number, angle: number) => { const i = vertices.length / 3; vertices.push(.7*r*Math.cos(angle), y*(invert?-1:1), .96*r*Math.sin(angle)); return i }
     const triangle = (a: number,b: number,c: number) => indices.push(a, invert?c:b, invert?b:c)
     const disk = (inside: boolean) => {
@@ -29,12 +29,12 @@ export function createCastanetsModel() {
   const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material|THREE.Material[],parent:THREE.Object3D)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
   for(let k=0;k<2;k++) {
     const pair=new THREE.Group();pair.name='cast-pair-'+k;pair.position.set(k===0?-.95:.95,.34,0);subject.add(pair);pairs.push(pair)
-    const wood=new THREE.MeshStandardMaterial({color:k===0?'#8f5037':'#b87945',roughness:.38}),cut=new THREE.MeshStandardMaterial({color:'#d8b383',roughness:.67})
+    const wood=new THREE.MeshStandardMaterial({color:k===0?'#aa6a4e':'#d2945e',roughness:.56}),cut=new THREE.MeshStandardMaterial({color:'#ecd0a2',roughness:.66})
     lower.push(mesh('cast-shell-lower-'+k,shellGeometry(false),[wood,cut],pair))
     const pivot=new THREE.Group();pivot.name='cast-pivot-'+k;pivot.position.z=-.96;pair.add(pivot);pivots.push(pivot)
     const top=mesh('cast-shell-upper-'+k,shellGeometry(true),[wood,cut],pivot);top.position.z=.96;upper.push(top)
     for(const side of [-1,1])for(const isUpper of [false,true]) {
-      const eye=mesh('cast-eye-'+k+'-'+side+'-'+isUpper,new THREE.TorusGeometry(.09,.025,8,32),wood,isUpper?pivot:pair)
+      const eye=mesh('cast-eye-'+k+'-'+side+'-'+isUpper,new THREE.TorusGeometry(.09,.025,16,40),wood,isUpper?pivot:pair)
       eye.rotation.x=Math.PI/2;eye.position.set(side*.17,isUpper?.055:-.055,isUpper?0:-.96);eyes.push(eye)
     }
     const g=new THREE.BufferGeometry(),segments=128,sides=6,positions=new Float32Array((segments+1)*(sides+1)*3),index:number[]=[]

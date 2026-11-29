@@ -154,7 +154,8 @@ describe('craft material style compatibility', () => {
     expect(bambooShader.vertexShader).not.toContain('craftMeshSeed');
     expect(bambooShader.fragmentShader).toContain('craftBambooStriation');
     expect(bambooShader.fragmentShader).toContain('0.22');
-    expect(bambooShader.fragmentShader).toContain('craftPeak > 0.78');
+    expect(bambooShader.fragmentShader).toContain('craftDiffPeak > 0.76');
+    expect(bambooShader.fragmentShader).toContain('craftPeak > 1.04');
     expect(stoneShader.fragmentShader).not.toContain('craftPeak');
     [wood, bamboo, stone].forEach(material => material.dispose());
   });
@@ -227,11 +228,18 @@ describe('craft material style compatibility', () => {
     const terracotta = createCraftMaterial({ color: 0xb86b49 }, { kind: 'terracotta' });
 
     expect(lacquer).toBeInstanceOf(THREE.MeshPhysicalMaterial);
-    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.76, 5);
-    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.16, 5);
-    expect(lacquer.roughness).toBeCloseTo(0.32, 5);
+    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.36, 5);
+    expect((lacquer as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.24, 5);
+    expect(lacquer.roughness).toBeCloseTo(0.42, 5);
     expect(lacquer.metalness).toBe(0);
-    expect(terracotta.roughness).toBeCloseTo(0.88, 5);
+
+    expect(ceramic).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.30, 5);
+    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoatRoughness).toBeCloseTo(0.22, 5);
+    expect(ceramic.roughness).toBeCloseTo(0.44, 5);
+    expect(ceramic.metalness).toBe(0);
+
+    expect(terracotta.roughness).toBeCloseTo(0.78, 5);
 
     expect(hasCraftFinish(ceramic)).toBe(true);
     expect(hasCraftFinish(metal)).toBe(true);
@@ -243,18 +251,29 @@ describe('craft material style compatibility', () => {
       const shader = compile(mat);
       expect(shader.uniforms.craftNoiseAtlas?.value).toBe(atlas);
       expect(shader.fragmentShader).toContain('wbrAtlasTriplanar');
+      expect(mat.customProgramCacheKey()).toContain('wbr-craft-v6:');
     }
 
     const ceramicShader = compile(ceramic);
     expect(ceramicShader.fragmentShader).toContain('craftCeramicPattern');
     expect(ceramicShader.fragmentShader).toContain('craftGlazePool');
-    expect(ceramicShader.fragmentShader).toContain('craftPeak > 0.80');
-    expect(ceramicShader.fragmentShader).toContain('0.18');
+    expect(ceramicShader.fragmentShader).toContain('craftRimBreak');
+    expect(ceramicShader.fragmentShader).toContain('craftRecessPool');
+    expect(ceramicShader.fragmentShader).toContain('vec3(1.06, 1.01, 0.92)');
+    expect(ceramicShader.fragmentShader).toContain('0.10, 0.96');
+    expect(ceramicShader.fragmentShader).toContain('craftDiffPeak > 0.74');
+    expect(ceramicShader.fragmentShader).toContain('craftPeak > 1.16');
 
     const metalShader = compile(metal);
+    expect(metalShader.vertexShader).toContain('craftViewTangent');
     expect(metalShader.fragmentShader).toContain('craftMetalPattern');
     expect(metalShader.fragmentShader).toContain('craftMetalPatina');
-    expect(metalShader.fragmentShader).toContain('0.18, 0.68');
+    expect(metalShader.fragmentShader).toContain('cellEdge');
+    expect(metalShader.fragmentShader).toContain('craftAnisoSilk');
+    expect(metalShader.fragmentShader).toContain('craftMetalCrevice');
+    expect(metalShader.fragmentShader).toContain('0.14, 0.64');
+    expect(metalShader.fragmentShader).toContain('craftDiffPeak > 0.72');
+    expect(metalShader.fragmentShader).toContain('craftPeak > 1.20');
 
     const fabricShader = compile(fabric);
     const cordShader = compile(cord);
@@ -263,12 +282,80 @@ describe('craft material style compatibility', () => {
 
     const lacquerShader = compile(lacquer);
     expect(lacquerShader.fragmentShader).toContain('craftLacquerPattern');
-    expect(lacquerShader.fragmentShader).toContain('craftPeak > 0.78');
+    expect(lacquerShader.fragmentShader).toContain('craftDiffPeak > 0.72');
+    expect(lacquerShader.fragmentShader).toContain('craftPeak > 1.18');
 
     const terracottaShader = compile(terracotta);
     expect(terracottaShader.fragmentShader).toContain('craftTerracottaPattern');
-    expect(terracottaShader.fragmentShader).toContain('craftPeak > 0.76');
+    expect(terracottaShader.fragmentShader).toContain('craftTerraMica');
+    expect(terracottaShader.fragmentShader).toContain('craftTerraSheen');
+    expect(terracottaShader.fragmentShader).toContain('craftTerraPatinaSpec');
+    expect(terracottaShader.fragmentShader).toContain('0.56, 0.94');
+    expect(terracottaShader.fragmentShader).toContain('craftDiffPeak > 0.74');
+    expect(terracottaShader.fragmentShader).toContain('craftPeak > 1.02');
 
     [ceramic, metal, stone, fabric, cord, lacquer, terracotta].forEach(material => material.dispose());
+  });
+
+  it('keeps normal relief softened (~0.40x) and eases dark wood/metal/terracotta smudge across craft kinds', () => {
+    const expectedRelief: Record<string, number> = {
+      wood: 0.00032,
+      bamboo: 0.00025,
+      straw: 0.00029,
+      fabric: 0.00026,
+      cord: 0.00026,
+      lacquer: 0.00010,
+      terracotta: 0.00029,
+      stone: 0.00026,
+      metal: 0.00024,
+      ceramic: 0.00015,
+    };
+    for (const [kind, relief] of Object.entries(expectedRelief)) {
+      const mat = createCraftMaterial({}, { kind: kind as never });
+      const shader = compile(mat);
+      const match = shader.fragmentShader.match(/craftHeight\s*=\s*craftHeightPattern\(\)\s*\*\s*craftStrength\s*\*\s*([0-9.eE+-]+)/);
+      expect(match, `Missing relief multiplier for ${kind}`).not.toBeNull();
+      expect(Number(match![1])).toBeCloseTo(relief, 6);
+      mat.dispose();
+    }
+    const wood = createCraftMaterial({}, { kind: 'wood' });
+    const metal = createCraftMaterial({}, { kind: 'metal' });
+    const terracotta = createCraftMaterial({}, { kind: 'terracotta' });
+    expect(compile(wood).fragmentShader).toContain('vec3(0.79, 0.69, 0.58)');
+    expect(compile(metal).fragmentShader).toContain('vec3(0.74, 0.74, 0.80)');
+    expect(compile(terracotta).fragmentShader).toContain('mix(1.0, 0.86, clamp(craftTerraSpeck * 0.26');
+    [wood, metal, terracotta].forEach(m => m.dispose());
+  });
+
+  it('keeps matte wood and straw below daylight Bloom while allowing specular catchlights on finish surfaces and compiling cleanly on toon shaders', () => {
+    const wood = createCraftMaterial({ color: 0xd5af7b }, { kind: 'wood' });
+    const straw = createCraftMaterial({ color: 0xdabb78 }, { kind: 'straw' });
+    const ceramic = createCraftMaterial({ color: 0xc2d4c2, clearcoat: 0.4 }, { kind: 'ceramic' });
+    const metal = createCraftMaterial({ color: 0xc9a054 }, { kind: 'metal' });
+
+    // Caller overrides still apply cleanly on ceramic Physical defaults.
+    expect((ceramic as THREE.MeshPhysicalMaterial).clearcoat).toBeCloseTo(0.4, 5);
+
+    // Wood and straw compress total outgoing light strictly below 1.0 (no specular pass-through).
+    for (const mat of [wood, straw]) {
+      const shader = compile(mat);
+      expect(shader.fragmentShader).not.toContain('craftSpec');
+      expect(shader.fragmentShader).not.toContain('craftDiffPeak');
+    }
+
+    // Specular catchlight kinds decouple diffuse compression from high specular shoulder,
+    // and compile cleanly even when copied onto MeshToonMaterial.
+    for (const src of [ceramic, metal]) {
+      const toon = new THREE.MeshToonMaterial();
+      copyCraftSurface(src, toon);
+      const shader = compile(toon);
+      expect(shader.vertexShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+      expect(shader.fragmentShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+      expect(shader.fragmentShader).toContain('craftSpec');
+      expect(shader.fragmentShader).toContain('craftDiffPeak');
+      toon.dispose();
+    }
+
+    [wood, straw, ceramic, metal].forEach(m => m.dispose());
   });
 });

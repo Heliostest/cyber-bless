@@ -13,7 +13,7 @@ describe('finnish-birch-basket stylized birch-bark & carved birch wood materials
     const b = createBirchBarkTextures(0)
     expect(a.map.image.width).toBe(256)
     expect(a.map.colorSpace).toBe(THREE.SRGBColorSpace)
-    expect(Buffer.from(a.map.image.data)).toEqual(Buffer.from(b.map.image.data))
+    expect(Buffer.from(a.map.image.data!)).toEqual(Buffer.from(b.map.image.data!))
 
     const rgb = a.map.image.data as Uint8Array
     let minLuma = 255, maxLuma = 0, maxR = 0, warmPixels = 0

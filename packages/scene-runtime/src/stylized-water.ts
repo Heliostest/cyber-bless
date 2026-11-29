@@ -229,58 +229,90 @@ uniform vec3 wbrShallowColor;
 uniform vec3 wbrDeepColor;
 uniform vec3 wbrFoamColor;
 ${SHARED_WAVE_GLSL}
+
+// Derivative-antialiased cel step (smoothstep + fwidth, never harsh floor() aliasing).
+float wbrCelBand(float x, float edge, float minW) {
+  float fw = clamp(fwidth(x) * 1.35, minW, 0.14);
+  return smoothstep(edge - fw, edge + fw, x);
+}
+
+// Evaluates interactive wbrRipples as clean, rounded milky-cream cel ribbons:
+// x = primary wavefront ring, y = subtle secondary outer companion ring.
+vec2 wbrCelRippleRibbons(vec2 worldXZ) {
+  float calm = 1.0 - wbrWaterReduced;
+  if (calm <= 0.001) return vec2(0.0);
+  float t = wbrWaterTime;
+  float primary = 0.0;
+  float secondary = 0.0;
+  for (int i = 0; i < WBR_MAX_RIPPLES; i++) {
+    vec4 rp = wbrRipples[i];
+    float strength = rp.w;
+    if (strength <= 0.001) continue;
+    float age = t - rp.z;
+    if (age < 0.0 || age > 7.5) continue;
+
+    vec4 meta = wbrRippleMeta[i];
+    float maxRadius = meta.x;
+    float speed = meta.y;
+    float wavelength = max(meta.z, 0.08);
+    float damping = meta.w;
+
+    vec2 delta = worldXZ - rp.xy;
+    float dist = length(delta);
+    if (dist > maxRadius) continue;
+
+    float front = age * speed;
+    float birthRamp = smoothstep(0.0, 0.075, age);
+    float radiusFade = 1.0 - smoothstep(maxRadius * 0.55, maxRadius, dist);
+    float spread = inversesqrt(1.0 + dist * 2.1);
+    float centerClear = smoothstep(0.014, 0.075, dist);
+    float env = strength * wbrRippleGain * birthRamp * exp(-age * damping) * radiusFade * spread * centerClear;
+    if (env <= 0.01) continue;
+
+    float ang = atan(delta.y, delta.x);
+    float wobble = sin(ang * 5.0 + rp.z * 3.1) * wavelength * 0.032;
+    float dr = dist - front + wobble;
+    float aa = clamp(fwidth(dist) * 1.4, 0.004, wavelength * 0.14);
+
+    // Primary milky-cream cel ribbon along the expanding wavefront crest.
+    float ringHalfW = wavelength * 0.145;
+    float mainBand = 1.0 - smoothstep(max(0.0, ringHalfW - aa), ringHalfW + aa, abs(dr));
+    float envStep = smoothstep(0.04, 0.22, env);
+    primary = max(primary, mainBand * envStep);
+
+    // Subtle secondary outer companion ring ahead of the primary crest.
+    float outerDr = dr - wavelength * 0.44;
+    float outerHalfW = wavelength * 0.072;
+    float outerBand = 1.0 - smoothstep(max(0.0, outerHalfW - aa), outerHalfW + aa, abs(outerDr));
+    float outerFade = smoothstep(0.08, 0.34, env) * smoothstep(wavelength * 0.35, wavelength * 0.85, front);
+    secondary = max(secondary, outerBand * outerFade * 0.48);
+  }
+  return vec2(primary, secondary) * calm;
+}
 `
 
 const CAUSTIC_FRAGMENT = /* glsl */ `
-// Two warped cellular fields make the light network breathe, rather than slide
-// a rigid polygon grid across the bed. This remains an artistic approximation.
-vec2 wbrCellRandom(vec2 cell) {
-  return fract(sin(vec2(dot(cell, vec2(123.4, 253.7)),
-    dot(cell, vec2(371.9, 147.3)))) * 43713.73);
-}
-float wbrCellEdge(vec2 p, float phase) {
-  vec2 cell = floor(p), local = fract(p);
-  float nearest = 8.0, second = 8.0;
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 offset = vec2(float(x), float(y));
-      vec2 seed = wbrCellRandom(cell + offset);
-      vec2 site = 0.5 + 0.34 * sin(seed * 6.283185 + phase * (0.7 + seed.yx * 0.3));
-      vec2 delta = offset + site - local;
-      float d = dot(delta, delta);
-      second = min(second, max(nearest, d));
-      nearest = min(nearest, d);
-    }
-  }
-  return sqrt(second) - sqrt(nearest);
-}
-float wbrLightFilament(float edge, float width) {
-  float aa = max(fwidth(edge), 0.001);
-  float core = 1.0 - smoothstep(max(0.0, width - aa), width + aa, edge);
-  float halo = exp(-edge * edge / (width * width * 16.0));
-  return core * 0.72 + halo * 0.28;
-}
-float wbrCaustic(vec2 world, vec2 refractedSlope) {
-  vec2 p = (world + refractedSlope * 0.38) * wbrCausticScale * 0.70;
-  float t = wbrWaterTime * 0.32;
-  vec2 drift = wbrFlowDir * (t * wbrFlowSpeed * 0.52);
-  p -= drift;
-  vec2 warp = vec2(sin(p.y * 1.13 + p.x * 0.37 + t),
-    sin(p.x * 1.27 - p.y * 0.29 - t * 0.83));
-  p += warp * 0.72;
-  p += 0.24 * vec2(sin(p.y * 2.41 - t * 0.71), sin(p.x * 2.17 + t * 0.62));
-  float edgeA = wbrCellEdge(p + vec2(t * 0.15, -t * 0.11), t);
-  vec2 crossed = mat2(0.8, -0.6, 0.6, 0.8) * p * 1.29 + vec2(7.2, 13.4);
-  float edgeB = wbrCellEdge(crossed + vec2(-t * 0.12, t * 0.09), -t * 0.79);
-  float focus = 0.5 + 0.5 * sin(p.x * 0.83 + p.y * 1.17 + sin(p.y * 0.71 - t) + t);
-  float first = wbrLightFilament(edgeA, mix(0.015, 0.035, focus));
-  float second = wbrLightFilament(edgeB, 0.018);
-  float light = first * mix(0.08, 1.05, focus * focus)
-    + second * (0.04 + smoothstep(0.6, 0.95, focus) * 0.13);
-  // Fade subpixel cells toward the horizon instead of making a busy white mesh.
+// Lightweight procedural cel caustic ribbons and soft pastel sun-dapple bands
+// (0 textures, 0 extra draw calls, derivative-antialiased smoothstep bands).
+float wbrCelCaustic(vec2 world, vec2 refractedSlope) {
+  vec2 p = (world + refractedSlope * 0.34) * wbrCausticScale * 0.58;
+  float t = wbrWaterTime * 0.28;
+  p -= wbrFlowDir * (t * wbrFlowSpeed * 0.48);
+  vec2 warp = vec2(
+    sin(p.y * 1.15 + p.x * 0.42 + t),
+    cos(p.x * 1.08 - p.y * 0.36 - t * 0.82)
+  );
+  vec2 q = p + warp * 0.56;
+  float rA = abs(sin(q.x * 1.45 + q.y * 0.95 + t * 0.35));
+  float rB = abs(sin(q.x * 0.82 - q.y * 1.52 - t * 0.29 + 1.4));
+  float ribbonField = 1.0 - min(rA, rB);
+  float ribbonBand = wbrCelBand(ribbonField, 0.78, 0.045);
+  float dappleBand = wbrCelBand(0.5 + 0.5 * sin(q.x * 0.68 - q.y * 0.54 + t * 0.22), 0.62, 0.06);
+  float light = ribbonBand * 0.68 + dappleBand * 0.26;
+  // Fade subpixel bands cleanly toward the horizon so distant beds never shimmer.
   float footprint = max(length(dFdx(p)), length(dFdy(p)));
   float distanceFade = 1.0 - smoothstep(9.0, 24.0, length(cameraPosition - wbrWaterWorld));
-  return light * distanceFade * (1.0 - smoothstep(0.12, 0.42, footprint));
+  return light * distanceFade * (1.0 - smoothstep(0.18, 0.52, footprint));
 }
 `
 
@@ -293,14 +325,18 @@ float wbrCaustic(vec2 world, vec2 refractedSlope) {
 export function createStylizedWater<G extends THREE.BufferGeometry>(options: StylizedWaterOptions<G>) {
   const normalAxis: 'y' | 'z' = options.normal === 'y' ? 'y' : 'z'
   const depth = options.depth ?? 0.22
-  const baseColor = new THREE.Color(options.color ?? 0x67c5c2)
+  const baseColor = new THREE.Color(options.color ?? 0x7ecfd4)
   const shallowColor = options.shallowColor !== undefined
     ? new THREE.Color(options.shallowColor)
-    : baseColor.clone().lerp(new THREE.Color(0xcff3e5), 0.38)
+    : options.color === undefined
+      ? new THREE.Color(0xb6ebe6)
+      : baseColor.clone().lerp(new THREE.Color(0xcff4ee), 0.38)
   const deepColor = options.deepColor !== undefined
     ? new THREE.Color(options.deepColor)
-    : baseColor.clone().multiplyScalar(0.64)
-  const foamColor = new THREE.Color(options.foamColor ?? 0xf7f2e2)
+    : options.color === undefined
+      ? new THREE.Color(0x5aa8bc)
+      : baseColor.clone().multiplyScalar(0.76)
+  const foamColor = new THREE.Color(options.foamColor ?? 0xfffaf0)
 
   const [initFx, initFz] = normalizeDir(
     options.flowDirection?.[0] ?? 0.924,
@@ -354,18 +390,19 @@ export function createStylizedWater<G extends THREE.BufferGeometry>(options: Sty
 
   const material = new THREE.MeshPhysicalMaterial({
     color: baseColor,
-    roughness: 0.20,
+    roughness: 0.28,
     metalness: 0,
     ior: 1.333,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.16,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.34,
+    envMapIntensity: 0.38,
     transparent: true,
     opacity: options.opacity ?? 0.48,
     depthWrite: false,
   })
   material.userData.waterRendering = true
   const bedMaterial = new THREE.MeshStandardMaterial({
-    color: options.bedColor ?? 0xa9b28b,
+    color: options.bedColor ?? 0xdcebe4,
     roughness: 0.93,
     // Keep the shader when the shared toon pass adapts opaque materials.
     transparent: true,
@@ -381,8 +418,8 @@ export function createStylizedWater<G extends THREE.BufferGeometry>(options: Sty
   for (const [target, bed] of [[material, false], [bedMaterial, true]] as const) {
     target.customProgramCacheKey = () =>
       bed
-        ? `wbr-voronoi-water-bed-v3-${normalAxis}`
-        : `wbr-shallow-water-v2-${normalAxis}`
+        ? `wbr-stylized-water-bed-v3-${normalAxis}`
+        : `wbr-stylized-water-v3-${normalAxis}`
     target.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, uniforms)
       shader.vertexShader = vertexHeader + shader.vertexShader.replace('#include <begin_vertex>', `
@@ -402,65 +439,97 @@ export function createStylizedWater<G extends THREE.BufferGeometry>(options: Sty
         shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
           #include <color_fragment>
           vec4 wbrBedField = wbrWaterField(wbrWaterWorld.xz);
-          float waterCaustic = wbrCaustic(wbrWaterWorld.xz, wbrBedField.xy);
-          float sand = sin(wbrWaterWorld.x * 19.0 + sin(wbrWaterWorld.z * 13.0))
-            * sin(wbrWaterWorld.z * 17.0 + sin(wbrWaterWorld.x * 9.0));
-          diffuseColor.rgb *= vec3(0.68, 0.87, 0.84) * (0.94 + sand * 0.045);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.96, 0.78), waterCaustic * 0.50);
-          float rippleGlow = wbrBedField.w / (wbrBedField.w + 1.2);
-          diffuseColor.rgb = mix(diffuseColor.rgb, wbrFoamColor, rippleGlow * 0.14);
+          float waterCaustic = wbrCelCaustic(wbrWaterWorld.xz, wbrBedField.xy);
+          float sandBand = wbrCelBand(0.5 + 0.5 * sin(wbrWaterWorld.x * 7.5 + sin(wbrWaterWorld.z * 5.2))
+            * sin(wbrWaterWorld.z * 6.8 + sin(wbrWaterWorld.x * 4.6)), 0.52, 0.08);
+          // Gently lift dark riverbed corners toward airy pastel aqua-mint without flattening hue.
+          vec3 wbrBedLift = max(diffuseColor.rgb, wbrShallowColor * 0.42);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wbrBedLift, 0.24) * vec3(0.92, 0.97, 0.96) * mix(0.96, 1.03, sandBand);
+          vec3 wbrCausticTint = mix(wbrShallowColor, wbrFoamColor, 0.58);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wbrCausticTint, waterCaustic * 0.42);
+          vec2 wbrBedRipples = wbrCelRippleRibbons(wbrWaterWorld.xz);
+          float rippleGlow = clamp(wbrBedRipples.x * 0.22 + wbrBedRipples.y * 0.12, 0.0, 0.26);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wbrFoamColor, rippleGlow);
         `).replace('#include <emissivemap_fragment>', `
           #include <emissivemap_fragment>
-          totalEmissiveRadiance += vec3(0.38, 0.48, 0.32) * waterCaustic * 0.12;
+          vec3 wbrBedGlowTint = mix(wbrShallowColor, wbrFoamColor, 0.50);
+          totalEmissiveRadiance += wbrBedGlowTint * waterCaustic * 0.09 + wbrShallowColor * 0.04;
         `)
       } else {
-        shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
+        shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+          #include <color_fragment>
+          vec4 wbrColorField = wbrWaterField(wbrWaterWorld.xz);
+          float broadWave = sin(dot(wbrWaterWorld.xz, wbrFlowDir * 2.35) * wbrWaveScale - wbrWaterTime * (0.42 + wbrFlowSpeed * 1.05));
+          float flowContour = wbrSimplex2D(wbrWaterWorld.xz * (wbrWaveScale * 0.42) - wbrFlowDir * (wbrWaterTime * wbrFlowSpeed * 0.30));
+          float slopeLight = clamp(dot(wbrColorField.xy, -wbrFlowDir) * 2.2 + wbrColorField.z * 26.0, -0.45, 0.45);
+          float depthSignal = clamp(0.50 + broadWave * 0.20 + flowContour * 0.22 + slopeLight * 0.36, 0.0, 1.0);
+          float wbrEdgeFoam = 0.0;
+          float shallow = 0.0;
+          if (wbrWaterRadius > 0.0) {
+            float edge = ${normalAxis === 'y' ? 'length(wbrWaterLocal.xz)' : 'length(wbrWaterLocal.xy)'} / wbrWaterRadius;
+            shallow = smoothstep(0.56, 0.98, edge);
+            float ang = ${normalAxis === 'y' ? 'atan(wbrWaterLocal.z, wbrWaterLocal.x)' : 'atan(wbrWaterLocal.y, wbrWaterLocal.x)'};
+            float foamWobble = sin(ang * 7.0 + wbrWaterTime * 0.24) * 0.022 + cos(ang * 4.0 - wbrWaterTime * 0.17) * 0.015;
+            float edgeDist = edge + foamWobble;
+            // Clean, rounded milky-cream shoreline cel ribbon + subtle inner companion band.
+            float edgePrimary = wbrCelBand(edgeDist, 0.942, 0.014) * (1.0 - wbrCelBand(edgeDist, 0.996, 0.008));
+            float edgeSecondary = wbrCelBand(edgeDist, 0.888, 0.016) * (1.0 - wbrCelBand(edgeDist, 0.916, 0.014)) * 0.40;
+            float gapMask = wbrCelBand(sin(ang * 5.0 + wbrWaterTime * 0.18) * 0.62 + cos(ang * 3.0 - wbrWaterTime * 0.13) * 0.38, -0.22, 0.08);
+            wbrEdgeFoam = clamp((edgePrimary * 0.78 + edgeSecondary * gapMask) * mix(0.68, 1.0, gapMask), 0.0, 0.85);
+          } else {
+            // Soft cel flow ribbons on open streams and rivers.
+            float streamShallow = 0.5 + 0.5 * wbrSimplex2D(wbrWaterWorld.xz * 0.34 - wbrFlowDir * (wbrWaterTime * wbrFlowSpeed * 0.28));
+            shallow = smoothstep(0.42, 0.86, streamShallow) * 0.45;
+            float ribbonField = 0.5 + 0.5 * sin(dot(wbrWaterWorld.xz, wbrFlowDir * 1.9 + vec2(-wbrFlowDir.y, wbrFlowDir.x) * 0.65) * wbrWaveScale - wbrWaterTime * (0.36 + wbrFlowSpeed * 0.85) + flowContour * 1.35);
+            float streamRibbon = wbrCelBand(ribbonField * (0.65 + 0.35 * streamShallow), 0.84, 0.024);
+            wbrEdgeFoam = streamRibbon * 0.26 * (1.0 - wbrWaterReduced * 0.5);
+          }
+          // Quantize wave/depth tone into 3 smooth, fwidth-antialiased cel color bands.
+          float wbrBandSignal = clamp(depthSignal * 0.78 + shallow * 0.48, 0.0, 1.0);
+          float wbrCelMid = wbrCelBand(wbrBandSignal, 0.36, 0.028);
+          float wbrCelHigh = wbrCelBand(wbrBandSignal, 0.68, 0.028);
+          vec3 wbrCelBody = mix(wbrDeepColor, diffuseColor.rgb, mix(0.28, 1.0, wbrCelMid));
+          wbrCelBody = mix(wbrCelBody, wbrShallowColor, wbrCelHigh * 0.72);
+          // Stepped sky Fresnel rim + rounded milky-cream shoreline and ripple ribbons.
+          vec3 wbrViewDir = normalize(vViewPosition);
+          vec3 wbrWaveViewN = normalize((viewMatrix * vec4(normalize(vec3(-wbrColorField.x, 1.0, -wbrColorField.y)), 0.0)).xyz);
+          float wbrFresnelRaw = pow(clamp(1.0 - abs(dot(wbrWaveViewN, wbrViewDir)), 0.0, 1.0), 2.8);
+          float wbrFresnelBand = wbrCelBand(wbrFresnelRaw, 0.28, 0.06);
+          diffuseColor.rgb = mix(wbrCelBody, mix(wbrShallowColor, wbrFoamColor, 0.62), wbrFresnelBand * 0.22);
+          vec2 wbrRippleBands = wbrCelRippleRibbons(wbrWaterWorld.xz);
+          float ambientCrest = wbrCelBand(max(wbrColorField.w, wbrWaterCrestV), 0.16, 0.025) * 0.24;
+          float foamMix = clamp(max(wbrEdgeFoam, max(wbrRippleBands.x * 0.86, wbrRippleBands.y * 0.68)) + ambientCrest, 0.0, 0.88);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wbrFoamColor, foamMix);
+          diffuseColor.a = clamp(diffuseColor.a + wbrEdgeFoam * 0.26 + wbrRippleBands.x * 0.28 + wbrRippleBands.y * 0.14 + wbrFresnelBand * 0.10, 0.0, 0.95);
+        `).replace('#include <normal_fragment_maps>', `
           #include <normal_fragment_maps>
-          vec4 wbrSurfField = wbrWaterField(wbrWaterWorld.xz);
-          vec2 waterSlope = wbrSurfField.xy;
+          vec2 waterSlope = wbrColorField.xy * 0.78;
           normal = normalize((viewMatrix * vec4(normalize(vec3(-waterSlope.x, 1.0, -waterSlope.y)), 0.0)).xyz);
         `).replace('#include <clearcoat_normal_fragment_maps>', `
           #include <clearcoat_normal_fragment_maps>
           #ifdef USE_CLEARCOAT
             clearcoatNormal = normal;
           #endif
-        `).replace('#include <color_fragment>', `
-          #include <color_fragment>
-          vec4 wbrColorField = wbrWaterField(wbrWaterWorld.xz);
-          float broadWave = sin(dot(wbrWaterWorld.xz, wbrFlowDir * 2.55) * wbrWaveScale - wbrWaterTime * (0.42 + wbrFlowSpeed * 1.05));
-          // Soft depth absorption gradient + sunlit shallow edges.
-          float depthBlend = 0.5 + 0.5 * clamp(broadWave * 0.5 + wbrColorField.z * 18.0, -1.0, 1.0);
-          vec3 wbrBody = mix(wbrDeepColor, diffuseColor.rgb, mix(0.45, 1.0, depthBlend));
-          float shore = 0.0;
-          float shallow = 0.0;
-          if (wbrWaterRadius > 0.0) {
-            float edge = ${normalAxis === 'y' ? 'length(wbrWaterLocal.xz)' : 'length(wbrWaterLocal.xy)'} / wbrWaterRadius;
-            shallow = smoothstep(0.62, 0.99, edge);
-            float ang = ${normalAxis === 'y' ? 'atan(wbrWaterLocal.z, wbrWaterLocal.x)' : 'atan(wbrWaterLocal.y, wbrWaterLocal.x)'};
-            float broken = smoothstep(0.15, 0.72, sin(ang * 9.0 + wbrWaterTime * 0.22) * 0.65 + cos(ang * 5.0 - wbrWaterTime * 0.16) * 0.35);
-            shore = smoothstep(0.945, 0.992, edge) * broken * 0.38;
-          } else {
-            // Natural slow flow luminance variation on open streams and rivers.
-            shallow = smoothstep(0.25, 0.95, 0.5 + 0.5 * wbrSimplex2D(wbrWaterWorld.xz * 0.35 - wbrFlowDir * (wbrWaterTime * wbrFlowSpeed * 0.3))) * 0.28;
-          }
-          diffuseColor.rgb = mix(wbrBody, wbrShallowColor, shallow * 0.52);
-          // Warm Komorebi sky Fresnel + soft-knee crest shimmer (never harsh clipped white).
-          vec3 wbrViewDir = normalize(vViewPosition);
-          vec3 wbrWaveViewN = normalize((viewMatrix * vec4(normalize(vec3(-wbrColorField.x, 1.0, -wbrColorField.y)), 0.0)).xyz);
-          float wbrFresnel = pow(clamp(1.0 - abs(dot(wbrWaveViewN, wbrViewDir)), 0.0, 1.0), 3.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(wbrShallowColor, wbrFoamColor, 0.65), wbrFresnel * 0.24);
-          float rawCrest = max(wbrColorField.w, wbrWaterCrestV);
-          float softCrest = rawCrest / (rawCrest + 0.85);
-          float foamMix = clamp(shore + softCrest * 0.58, 0.0, 0.72);
-          diffuseColor.rgb = mix(diffuseColor.rgb, wbrFoamColor, foamMix);
-          diffuseColor.a = clamp(diffuseColor.a + shore * 0.24 + softCrest * 0.26 + wbrFresnel * 0.14, 0.0, 0.96);
         `).replace('#include <opaque_fragment>', `
-          // Komorebi daylight soft-knee highlight shoulder keeps water sparkles warm and luminous.
-          float wbrWaterPeak = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
-          if (wbrWaterPeak > 0.82) {
-            float wbrExcess = wbrWaterPeak - 0.82;
-            float wbrTarget = 0.82 + 0.20 * (wbrExcess / (wbrExcess + 0.20));
-            outgoingLight *= wbrTarget / wbrWaterPeak;
+          {
+            // Step and soften glassy high-frequency water glare into a gentle creamy anime sheen.
+            vec3 wbrLumaW = vec3(0.2126, 0.7152, 0.0722);
+            vec3 wbrSpecPart = max(outgoingLight - totalDiffuse - totalEmissiveRadiance, vec3(0.0));
+            float wbrSpecLuma = dot(wbrSpecPart, wbrLumaW);
+            float wbrSpecFw = clamp(fwidth(wbrSpecLuma) * 1.35, 0.018, 0.09);
+            float wbrSheenSoft = smoothstep(0.08 - wbrSpecFw, 0.08 + wbrSpecFw, wbrSpecLuma);
+            float wbrSheenCore = smoothstep(0.26 - wbrSpecFw, 0.26 + wbrSpecFw, wbrSpecLuma);
+            float wbrSheenAmt = wbrSheenSoft * 0.12 + wbrSheenCore * 0.15;
+            vec3 wbrSpecChroma = wbrSpecLuma > 0.005 ? clamp(wbrSpecPart / wbrSpecLuma, vec3(0.5), vec3(1.6)) : vec3(1.0);
+            vec3 wbrSheenTint = mix(wbrFoamColor, wbrFoamColor * wbrSpecChroma, 0.55);
+            outgoingLight = totalDiffuse + totalEmissiveRadiance + wbrSheenTint * wbrSheenAmt;
+            // Soft-knee creamy highlight shoulder keeps sunlit water luminous without harsh glare.
+            float wbrWaterPeak = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+            if (wbrWaterPeak > 0.84) {
+              float wbrExcess = wbrWaterPeak - 0.84;
+              float wbrTarget = 0.84 + 0.16 * (wbrExcess / (wbrExcess + 0.18));
+              outgoingLight *= wbrTarget / wbrWaterPeak;
+            }
           }
           #include <opaque_fragment>
         `)

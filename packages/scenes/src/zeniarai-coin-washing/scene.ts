@@ -35,11 +35,11 @@ export function createZeniaraiCoinWashing(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: '泉水净币', stepsAria: '泉边净币步骤', action: ACTIONS[0]! }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'zeniarai-coin-washing', label: '泉水净币' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xeaf4ed, ground: 0xa39c74, key: 0xffedca, rim: 0xd6f3ff, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf2f8f1, ground: 0xb6ac88, key: 0xffefcf, rim: 0xdcf4ff, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .8 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createCoinWashingModel(); scene.add(model.root); scene.add(model.splashCrown)
   // A dense polar grid supports smooth vertex waves without a coarse radial fan.
@@ -48,7 +48,7 @@ export function createZeniaraiCoinWashing(ctx: SceneContext): SceneInstance {
   for(let k=0;k<waterSides;k++)waterIndices.push(0,1+(k+1)%waterSides,1+k)
   for(let j=1;j<waterRings;j++)for(let k=0;k<waterSides;k++){const a=1+(j-1)*waterSides+k,b=1+(j-1)*waterSides+(k+1)%waterSides,c=1+j*waterSides+k,d=1+j*waterSides+(k+1)%waterSides;waterIndices.push(a,b,d,a,d,c)}
   const waterGeometry=new THREE.BufferGeometry();waterGeometry.setAttribute('position',new THREE.Float32BufferAttribute(waterPositions,3));waterGeometry.setIndex(waterIndices);waterGeometry.computeVertexNormals()
-  const water=createStylizedWater({geometry:waterGeometry,normal:'y',depth:.38,radius:1.475,color:0x76c5c6,shallowColor:0xa8e7df,deepColor:0x367982,bedColor:0xb5b39d,foamColor:0xf5f8ee,opacity:.50,causticScale:2.9,waveScale:.65,waveAmplitude:.006,flowDirection:[.28,-.96],flowSpeed:.22,rippleSpeed:.86,rippleWavelength:.24});water.surface.position.set(0,.50,0);scene.add(water.surface)
+  const water=createStylizedWater({geometry:waterGeometry,normal:'y',depth:.38,radius:1.475,color:0x86d2d3,shallowColor:0xb6efe8,deepColor:0x488d96,bedColor:0xc2c0aa,foamColor:0xf8fbf2,opacity:.50,causticScale:2.9,waveScale:.65,waveAmplitude:.006,flowDirection:[.28,-.96],flowSpeed:.22,rippleSpeed:.86,rippleWavelength:.24});water.surface.position.set(0,.50,0);scene.add(water.surface)
   const ripple=createSurfaceRipple({radius:.44,maxRings:5,color:0xeaf9f7,opacity:.48,duration:1.45});ripple.root.position.set(0,.503,0);scene.add(ripple.root)
   let sieveDripTimer = 0.14
   let sieveDripIndex = 0

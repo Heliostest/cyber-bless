@@ -29,9 +29,9 @@ function createYarnCopTexture(): THREE.DataTexture {
       const shoulder = Math.sin(v * Math.PI)
       const shade = ridge * 10 * (.65 + .35 * shoulder) - (1 - shoulder) * 9
       const i = (y * size + x) * 4
-      data[i] = THREE.MathUtils.clamp(Math.round(233 + shade), 182, 248)
-      data[i + 1] = THREE.MathUtils.clamp(Math.round(223 + shade * .95), 170, 240)
-      data[i + 2] = THREE.MathUtils.clamp(Math.round(205 + shade * .90), 152, 224)
+      data[i] = THREE.MathUtils.clamp(Math.round(240 + shade), 192, 252)
+      data[i + 1] = THREE.MathUtils.clamp(Math.round(231 + shade * .95), 180, 246)
+      data[i + 2] = THREE.MathUtils.clamp(Math.round(215 + shade * .90), 164, 232)
       data[i + 3] = 255
     }
   }
@@ -339,23 +339,23 @@ export function createDropSpindleModel() {
   const tool = new THREE.Group(); tool.name = 'spindle-tool'; subject.add(tool)
   const wool = new THREE.Group(); wool.name = 'spindle-wool'; subject.add(wool)
 
-  const woods = ['#c39452', '#d2aa6c', '#b88746'].map(color =>
+  const woods = ['#d1a566', '#deb87e', '#c6985a'].map(color =>
     applyCraftSurface(new THREE.MeshStandardMaterial({ color, roughness: .84 }), { kind: 'wood', scale: 1.35, strength: .36, axis: 'y' }),
   )
-  const dark = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#795735', roughness: .78 }), { kind: 'wood', scale: 1.5, strength: .32, axis: 'y' })
+  const dark = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#94704d', roughness: .78 }), { kind: 'wood', scale: 1.5, strength: .32, axis: 'y' })
   // Cohesive warm unbleached carded fleece palette (gentle natural shade shifts without disjoint color blocks).
-  const rovingLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#f1ead9', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .36 })
-  const rovingWarm = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#ede4d1', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .36 })
-  const rovingSoft = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#e8dec9', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .38 })
+  const rovingLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#f8f2e4', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .36 })
+  const rovingWarm = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#f4ecdc', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .36 })
+  const rovingSoft = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#efe6d4', roughness: .98 }), { kind: 'fabric', scale: 2.3, strength: .38 })
 
   const copMap = createYarnCopTexture()
   const copCoreMat = applyCraftSurface(
     new THREE.MeshStandardMaterial({ color: '#ffffff', map: copMap, roughness: .96 }),
     { kind: 'cord', scale: 2.0, strength: .24 },
   )
-  const yarnLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#efe6d5', roughness: .95 }), { kind: 'cord', scale: 2.6, strength: .34 })
-  const yarnMid = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#e4d9c4', roughness: .96 }), { kind: 'cord', scale: 2.6, strength: .34 })
-  const yarnWarm = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#d8cab1', roughness: .96 }), { kind: 'cord', scale: 2.6, strength: .34 })
+  const yarnLight = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#f6efe0', roughness: .95 }), { kind: 'cord', scale: 2.6, strength: .34 })
+  const yarnMid = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#ece2cf', roughness: .96 }), { kind: 'cord', scale: 2.6, strength: .34 })
+  const yarnWarm = applyCraftSurface(new THREE.MeshStandardMaterial({ color: '#e2d5be', roughness: .96 }), { kind: 'cord', scale: 2.6, strength: .34 })
 
   const mesh = (name: string, g: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], parent: THREE.Object3D = tool) => {
     const o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = o.receiveShadow = true; parent.add(o); return o
@@ -363,14 +363,15 @@ export function createDropSpindleModel() {
   const lathe = (points: number[][]) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r!, y!)), 64)
 
   // Rigid low-whorl wooden spindle (preserves exact whorl r=0.60, shaft y∈[0.64,2.66] and drag anchor).
-  const shaft = mesh('spindle-shaft', new THREE.CylinderGeometry(.04, .028, 2.02, 32), woods[0]!)
+  const shaft = mesh('spindle-shaft', new THREE.CylinderGeometry(.04, .028, 2.02, 40), woods[0]!)
   shaft.position.y = 1.65
   const whorlGeometry = lathe([[.026, 1], [.49, 1], [.6, 1.04], [.6, 1.12], [.49, 1.16], [.026, 1.16], [.026, 1]])
   whorlGeometry.clearGroups()
   for (let i = 0; i < 16; i++) whorlGeometry.addGroup(i * 144, 144, i % 3)
   const whorl = mesh('spindle-whorl', whorlGeometry, woods)
-  const marker = mesh('spindle-grain', new THREE.CylinderGeometry(.032, .032, .012, 20), dark)
+  const marker = mesh('spindle-grain', new THREE.CylinderGeometry(.032, .032, .012, 24), dark)
   marker.position.set(.38, 1.16, -.16)
+  marker.userData.toonSurface = { outline: false }
 
   // Annular yarn cop core (strictly clears the central shaft axis) + opposing `/` and `\` cross-wound wool wraps.
   const profile: number[][] = [[.024, 1.21], [.068, 1.21]]
@@ -405,8 +406,8 @@ export function createDropSpindleModel() {
       const r = Math.max(.058, copOuterRadius(y) + layerLift + endTuck)
       pts.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r))
     }
-    const g = allocateClosedTubeGeometry(28, 7)
-    writeClosedPliedTube(g, new THREE.CatmullRomCurve3(pts), 28, 7, .0118, 8.0, .16, w * .75, true)
+    const g = allocateClosedTubeGeometry(28, 10)
+    writeClosedPliedTube(g, new THREE.CatmullRomCurve3(pts), 28, 10, .0118, 8.0, .16, w * .75, true)
     const wrap = mesh(`spindle-cop-wrap-${w}`, g, copWrapMats[w % 3]!)
     wrap.userData.toonSurface = { outline: false }
   }
@@ -437,17 +438,16 @@ export function createDropSpindleModel() {
     new THREE.Vector3(Math.cos(hitchAngle0 + Math.PI * 2.35) * .028, 2.648, Math.sin(hitchAngle0 + Math.PI * 2.35) * .028),
     new THREE.Vector3(0, 2.654, 0),
   )
-  const leaderGeo = allocateClosedTubeGeometry(60, 8)
-  writeClosedPliedTube(leaderGeo, new THREE.CatmullRomCurve3(leaderPts), 60, 8, .0112, 16, .17, .4, false)
+  const leaderGeo = allocateClosedTubeGeometry(60, 10)
+  writeClosedPliedTube(leaderGeo, new THREE.CatmullRomCurve3(leaderPts), 60, 10, .0112, 16, .17, .4, false)
   const leader = mesh('spindle-leader', leaderGeo, yarnLight)
   leader.userData.toonSurface = { outline: false }
 
   // Pre-allocated closed 2-ply twisted drafting yarn (in-place update, zero per-frame allocations).
   const FEED_TUBULAR = 44
-  const FEED_RADIAL = 9
+  const FEED_RADIAL = 12
   const threadGeo = allocateClosedTubeGeometry(FEED_TUBULAR, FEED_RADIAL, true)
   const thread = mesh('spindle-feed', threadGeo, yarnMid, subject)
-  thread.userData.toonSurface = { outline: false }
 
   // Sculpted combed carded-wool roving locks + tapered drafting cone (kept strictly inside baseline bounds
   // x∈[-0.285,0.285], y∈[2.94,3.47], z∈[-0.185,0.255] so auto-fit camera stays bit-for-bit identical).
@@ -474,11 +474,10 @@ export function createDropSpindleModel() {
   // Tapered fibrous drafting cone blending smoothly out of the carded fleece into the twisted yarn.
   const draftingCone = mesh(
     'spindle-drafting-cone',
-    createClosedDraftingConeGeometry(2.942, 3.175, .0152, .098, 18, 12),
+    createClosedDraftingConeGeometry(2.942, 3.175, .0152, .098, 22, 12),
     rovingWarm,
     wool,
   )
-  draftingCone.userData.toonSurface = { outline: false }
 
   function pose(step: number, n: number) {
     const t = THREE.MathUtils.clamp(Number.isFinite(n) ? n : 0, 0, 1)

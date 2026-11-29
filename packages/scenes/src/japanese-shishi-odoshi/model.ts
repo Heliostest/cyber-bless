@@ -26,16 +26,16 @@ function buildPolarDiscXY(radius:number,rings:number,sides:number){
 export function createShishiOdoshiModel(){
  const subject=new THREE.Group(),fixed=new THREE.Group(),pivot=new THREE.Group(),feed=new THREE.Group()
  subject.name='sozu-subject';fixed.name='sozu-fixed';pivot.name='sozu-pivot';feed.name='sozu-feed';subject.add(fixed,pivot,feed);pivot.position.y=1.15
- const bambooWet=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#93a655',roughness:.46,clearcoat:.32,clearcoatRoughness:.28,specularIntensity:.68,vertexColors:true}),{kind:'bamboo',strength:.48,scale:.85,axis:'x'})
- const bambooUpright=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#8ca050',roughness:.54,clearcoat:.25,clearcoatRoughness:.34,specularIntensity:.62,vertexColors:true}),{kind:'bamboo',strength:.48,scale:.85,axis:'y'})
- const cut=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#e5d8a1',roughness:.86}),{kind:'bamboo',strength:.30,scale:.9,axis:'x'})
- const node=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#6f7f3d',roughness:.56,clearcoat:.22,clearcoatRoughness:.36,specularIntensity:.56}),{kind:'bamboo',strength:.40,scale:.9,axis:'x'})
- const stone=new THREE.MeshStandardMaterial({color:'#8c9a98',roughness:.98,vertexColors:true})
- const pinMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#bd9e6b',roughness:.66,clearcoat:.14,clearcoatRoughness:.42,specularIntensity:.50}),{kind:'wood',strength:.45,scale:.8,axis:'y'})
- const waterMat=new THREE.MeshPhysicalMaterial({color:'#70c9c5',transparent:true,opacity:.70,roughness:.20,depthWrite:false,side:THREE.DoubleSide})
+ const bambooWet=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#a8be6e',roughness:.56,clearcoat:.10,clearcoatRoughness:.44,specularIntensity:.46,vertexColors:true}),{kind:'bamboo',strength:.34,scale:.85,axis:'x'})
+ const bambooUpright=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#a0b668',roughness:.62,clearcoat:.08,clearcoatRoughness:.48,specularIntensity:.42,vertexColors:true}),{kind:'bamboo',strength:.34,scale:.85,axis:'y'})
+ const cut=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#f2e6bc',roughness:.82}),{kind:'bamboo',strength:.24,scale:.9,axis:'x'})
+ const node=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#889c54',roughness:.64,clearcoat:.08,clearcoatRoughness:.48,specularIntensity:.40}),{kind:'bamboo',strength:.30,scale:.9,axis:'x'})
+ const stone=new THREE.MeshStandardMaterial({color:'#aebbb8',roughness:.90,vertexColors:true})
+ const pinMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#d4b888',roughness:.68,clearcoat:.05,clearcoatRoughness:.52,specularIntensity:.38}),{kind:'wood',strength:.32,scale:.8,axis:'y'})
+ const waterMat=new THREE.MeshPhysicalMaterial({color:'#84dad6',transparent:true,opacity:.68,roughness:.22,depthWrite:false,side:THREE.DoubleSide})
  waterMat.userData.waterRendering=true
  const tintBamboo=(g:THREE.BufferGeometry,axis:'x'|'y',waterlineY?:number,nodes:number[]=[])=>{
-  const p=g.attributes.position!,a=new Float32Array(p.count*3),c=new THREE.Color(),damp=new THREE.Color('#779654'),bloom=new THREE.Color('#eef4dc')
+  const p=g.attributes.position!,a=new Float32Array(p.count*3),c=new THREE.Color(),damp=new THREE.Color('#8ead6a'),bloom=new THREE.Color('#f4f9e8')
   for(let i=0;i<p.count;i++){
    const px=p.getX(i),py=p.getY(i),pz=p.getZ(i)
    const angle=axis==='x'?Math.atan2(pz,py):Math.atan2(pz,px)
@@ -73,22 +73,22 @@ export function createShishiOdoshiModel(){
  tintBamboo(geometry,'x',undefined,[-.48,.30])
  for(let i=0;i<32;i++){geometry.addGroup(i*24,6,0);geometry.addGroup(i*24+6,18,1)}
  const tube=mesh('sozu-tube',geometry,bambooWet,pivot);tube.material=[bambooWet,cut]
- for(const [i,x]of[-.48,.30].entries()){const band=mesh('sozu-node-band-'+i,new THREE.TorusGeometry(.162,.010,8,32),node,pivot,x);band.rotation.y=Math.PI/2}
+ for(const [i,x]of[-.48,.30].entries()){const band=mesh('sozu-node-band-'+i,new THREE.TorusGeometry(.162,.010,14,44),node,pivot,x);band.rotation.y=Math.PI/2}
  // Axle and two legs are the required fulcrum; no added furniture or panel.
- for(const[i,z]of[-.25,.25].entries()){const legGeo=new THREE.CylinderGeometry(.045,.065,1.15,20,8);tintBamboo(legGeo,'y',-.28);mesh('sozu-support-'+i,legGeo,bambooUpright,fixed,0,.575,z)}
- const axle=mesh('sozu-axle',new THREE.CylinderGeometry(.033,.033,.66,16),pinMat,fixed,0,1.15,0);axle.rotation.x=Math.PI/2
- const stemGeo=new THREE.CylinderGeometry(.07,.08,1.65,20,8);tintBamboo(stemGeo,'y',-.58);mesh('sozu-feed-stem',stemGeo,bambooUpright,fixed,2.65,.825,0)
- const supplyGeometry=new THREE.LatheGeometry([new THREE.Vector2(.043,-.525),new THREE.Vector2(.061,-.525),new THREE.Vector2(.061,.525),new THREE.Vector2(.043,.525),new THREE.Vector2(.043,-.525)],32);supplyGeometry.rotateZ(-Math.PI/2);tintBamboo(supplyGeometry,'x');mesh('sozu-feed-supply',supplyGeometry,bambooWet,fixed,2.125,1.65,0)
- const sleeveGeometry=new THREE.LatheGeometry([new THREE.Vector2(.065,-.35),new THREE.Vector2(.09,-.35),new THREE.Vector2(.09,.35),new THREE.Vector2(.065,.35),new THREE.Vector2(.065,-.35)],32);sleeveGeometry.rotateZ(-Math.PI/2);tintBamboo(sleeveGeometry,'x')
+ for(const[i,z]of[-.25,.25].entries()){const legGeo=new THREE.CylinderGeometry(.045,.065,1.15,32,8);tintBamboo(legGeo,'y',-.28);mesh('sozu-support-'+i,legGeo,bambooUpright,fixed,0,.575,z)}
+ const axle=mesh('sozu-axle',new THREE.CylinderGeometry(.033,.033,.66,24),pinMat,fixed,0,1.15,0);axle.rotation.x=Math.PI/2
+ const stemGeo=new THREE.CylinderGeometry(.07,.08,1.65,32,8);tintBamboo(stemGeo,'y',-.58);mesh('sozu-feed-stem',stemGeo,bambooUpright,fixed,2.65,.825,0)
+ const supplyGeometry=new THREE.LatheGeometry([new THREE.Vector2(.043,-.525),new THREE.Vector2(.061,-.525),new THREE.Vector2(.061,.525),new THREE.Vector2(.043,.525),new THREE.Vector2(.043,-.525)],40);supplyGeometry.rotateZ(-Math.PI/2);tintBamboo(supplyGeometry,'x');mesh('sozu-feed-supply',supplyGeometry,bambooWet,fixed,2.125,1.65,0)
+ const sleeveGeometry=new THREE.LatheGeometry([new THREE.Vector2(.065,-.35),new THREE.Vector2(.09,-.35),new THREE.Vector2(.09,.35),new THREE.Vector2(.065,.35),new THREE.Vector2(.065,-.35)],40);sleeveGeometry.rotateZ(-Math.PI/2);tintBamboo(sleeveGeometry,'x')
  const sleeve=mesh('sozu-feed-sleeve',sleeveGeometry,bambooWet,feed,1.52,1.65,0)
  const strikePoint=new THREE.Vector3(-.9*Math.cos(.2)+.16*Math.sin(.2),1.15-.9*Math.sin(.2)-.16*Math.cos(.2),0)
- const strike=mesh('sozu-strike-stone',new THREE.SphereGeometry(1,32,24),stone,fixed,strikePoint.x,strikePoint.y/2,0);strike.scale.set(.38,strikePoint.y/2,.32)
- const basinProfile=[[1.16,.02],[1.18,.30],[1.43,.32],[1.50,0],[1.16,0],[1.16,.02]].map(([x,y])=>new THREE.Vector2(x,y))
- mesh('sozu-pool-rim',new THREE.LatheGeometry(basinProfile.reverse(),64),stone,fixed,1.0,0,0)
- const pool=createStylizedWater({geometry:buildPolarDiscXY(1.17,16,64),depth:.16,color:'#63c4c0',shallowColor:'#a2e5da',deepColor:'#2c6e75',bedColor:'#bcc6a2',foamColor:'#f5f4e6',opacity:.50,radius:1.17,waveScale:1.15,waveAmplitude:.0065,causticScale:4.2,flowDirection:[.88,-.47],flowSpeed:.24,rippleSpeed:.86,rippleWavelength:.22});pool.surface.name='sozu-pool-water';pool.bed.name='sozu-pool-bed';pool.surface.rotation.x=-Math.PI/2;pool.surface.position.set(1.0,.18,0);fixed.add(pool.surface)
+ const strike=mesh('sozu-strike-stone',new THREE.SphereGeometry(1,36,24),stone,fixed,strikePoint.x,strikePoint.y/2,0);strike.scale.set(.38,strikePoint.y/2,.32)
+ const basinProfile=[[1.16,.02],[1.18,.29],[1.20,.31],[1.41,.32],[1.45,.28],[1.50,0],[1.16,0],[1.16,.02]].map(([x,y])=>new THREE.Vector2(x,y))
+ mesh('sozu-pool-rim',new THREE.LatheGeometry(basinProfile.reverse(),72),stone,fixed,1.0,0,0)
+ const pool=createStylizedWater({geometry:buildPolarDiscXY(1.17,16,64),depth:.16,color:'#7ed6d2',shallowColor:'#baf0e6',deepColor:'#488d94',bedColor:'#d0d8b8',foamColor:'#fcfaf0',opacity:.50,radius:1.17,waveScale:1.15,waveAmplitude:.0065,causticScale:4.2,flowDirection:[.88,-.47],flowSpeed:.24,rippleSpeed:.86,rippleWavelength:.22});pool.surface.name='sozu-pool-water';pool.bed.name='sozu-pool-bed';pool.surface.rotation.x=-Math.PI/2;pool.surface.position.set(1.0,.18,0);fixed.add(pool.surface)
  const liquid=mesh('sozu-contained-water',new THREE.PlaneGeometry(1,1,32,1),waterMat,subject);liquid.castShadow=false;liquid.renderOrder=2;liquid.userData.toonSurface={outline:false}
- const inletStream=createLivingPourStream({preset:'clear-water',topRadius:.0165,bottomRadius:.0105,segments:12,radialSegments:10,arcForward:0,showSplashCrown:false,color:'#70c9c5',opacity:.70,roughness:.16,name:'sozu-inlet-water',waterRendering:true})
- const outletStream=createLivingPourStream({preset:'clear-water',topRadius:.0205,bottomRadius:.0125,segments:16,radialSegments:10,arcForward:0,showSplashCrown:true,splashRadius:.056,color:'#70c9c5',opacity:.70,roughness:.16,name:'sozu-outlet-water',waterRendering:true})
+ const inletStream=createLivingPourStream({preset:'clear-water',topRadius:.0165,bottomRadius:.0105,segments:12,radialSegments:12,arcForward:0,showSplashCrown:false,color:'#84dad6',opacity:.68,roughness:.18,name:'sozu-inlet-water',waterRendering:true})
+ const outletStream=createLivingPourStream({preset:'clear-water',topRadius:.0205,bottomRadius:.0125,segments:16,radialSegments:12,arcForward:0,showSplashCrown:true,splashRadius:.056,color:'#84dad6',opacity:.68,roughness:.18,name:'sozu-outlet-water',waterRendering:true})
  const inlet=inletStream.mesh,outlet=outletStream.mesh
  subject.add(inlet,outlet)
  outletStream.splashCrown.position.set(1.0,.184,0)

@@ -93,14 +93,15 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: LABELS[0]! }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'korean-bojagi-wrap', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
   const lights = addStageLights(scene, ctx.stage, { sky: 0xe8e4d5, ground: 0x877c68, key: 0xffe6bd, rim: 0xcae9ee, keyPosition: [-3, 6, 4], keyIntensity: 1.5, rimIntensity: .5 })
+  lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'bojagi-subject'; scene.add(world)
   const mat = (color: number, roughness = .8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const cream = mat(0xeacfa5, .86), coral = mat(0xc96d5c)
+  const cream = mat(0xf2dcb8, .86), coral = mat(0xdf8272)
   applyCraftSurface(cream, { kind: 'wood', scale: 1.05, strength: .20 })
   applyCraftSurface(coral, { kind: 'fabric', strength: .22 })
   const matSuite = createBojagiMatMaterials()
@@ -131,7 +132,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   // An original stitched patchwork, authored once in cloth UV space. The same
   // immutable map stays on one indexed surface throughout folding and tying.
   const textureSize = 256, pixels = new Uint8Array(textureSize * textureSize * 4)
-  const palette = [[211, 116, 95], [244, 224, 181], [131, 161, 135], [211, 166, 82]]
+  const palette = [[224, 134, 114], [249, 233, 196], [150, 182, 154], [228, 186, 102]]
   const cuts = [0, .21, .48, .73, 1], rows = [0, .29, .54, .78, 1]
   for (let y = 0; y < textureSize; y++) for (let x = 0; x < textureSize; x++) {
     const u = x / (textureSize - 1), v = y / (textureSize - 1)
@@ -198,7 +199,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     mesh.material.side = THREE.DoubleSide; mesh.receiveShadow = false; mesh.userData.toonSurface = { outline: false, shading: 'smooth' }
     return { mesh, geometry, uv: geometry.getAttribute('uv'), position: geometry.getAttribute('position'), at: CORNERS[n]! }
   })
-  const bandMaterial = createRitualMaterial({ color: 0xd6a052, roughness: .93, side: THREE.DoubleSide }, { kind: 'cloth', strength: .16, fiber: 'linen' })
+  const bandMaterial = createRitualMaterial({ color: 0xe6b66c, roughness: .93, side: THREE.DoubleSide }, { kind: 'cloth', strength: .16, fiber: 'linen' })
   const bandSegments = 40
   const ribbons = ['near', 'far', 'left', 'right'].map(name => {
     const geometry = new THREE.PlaneGeometry(1, 1, bandSegments, 1)

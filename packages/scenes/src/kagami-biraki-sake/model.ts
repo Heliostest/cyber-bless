@@ -4,6 +4,8 @@ import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { addContactShadow, addObjectCradle, addOfferingTable } from '../cozy-furniture'
 
 let cachedKomoPixels: { color: Uint8Array; bump: Uint8Array; size: number } | null = null
@@ -495,7 +497,7 @@ export function createKagamiBirakiModel(){
  // Compact chamfered square cedar cask stand grounded on the garden surface (product display staging).
  const caskStandBuild=addOfferingTable(subject,{
   name:'cask-stand',topName:'cask-stand-top',width:1.46,depth:1.46,surfaceY:caskStandH,thickness:.042,
-  center:[.35,0],groundY:0,finish:'cedar',color:'#b88552',frameColor:'#8d5f39',
+  center:[.35,0],groundY:0,finish:'cedar',color:'#d4a674',frameColor:'#b5885e',
   planks:3,breadboardEnds:true,legThickness:.095,legInset:.075,apron:true,stretchers:false,bevel:.012,
  })
  deduplicateNames(caskStandBuild.root)
@@ -503,44 +505,44 @@ export function createKagamiBirakiModel(){
  const malletTrayBuild=addObjectCradle(subject,{
   name:'mallet-tray',topName:'mallet-tray-top',width:.72,depth:1.24,center:[-1.1,.46],
   groundY:0,surfaceY:traySurfaceY,style:'tray',lip:true,lipHeight:.022,lipThickness:.032,
-  kind:'wood',finish:'cedar',color:'#c89b67',accentColor:'#9b6e44',footed:true,bevel:.009,
+  kind:'wood',finish:'cedar',color:'#dfba8a',accentColor:'#be9268',footed:true,bevel:.009,
  })
  deduplicateNames(malletTrayBuild.root)
  const handleCradleBuild=addObjectCradle(subject,{
   name:'mallet-handle-cradle',topName:'mallet-handle-cradle-top',width:.24,depth:.16,center:[-1.1,.76],
   groundY:traySurfaceY,surfaceY:handleGrooveY,style:'groove',groove:true,grooveAxis:'z',
-  kind:'wood',finish:'cedar',color:'#a97b4d',grooveDepth:.018,grooveWidth:.090,bevel:.006,
+  kind:'wood',finish:'cedar',color:'#c99c6e',grooveDepth:.018,grooveWidth:.090,bevel:.006,
  })
  deduplicateNames(handleCradleBuild.root)
  const mat=(color:string,roughness=.75,vertexColors=false)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0,vertexColors})
  const komoTex=createKomoWeaveTextures()
  const ropeTex=createStrawRopeTextures()
  const ribbonTex=createRibbonClothTextures()
- const barrelCedar=mat('#b68a55',.76,true),handleCedar=mat('#b68a55',.66,true),lidWood=mat('#e2bf86',.74,true),malletWood=mat('#c3955c',.64,true)
- const rope=new THREE.MeshStandardMaterial({color:'#b4965c',roughness:.92,metalness:0,map:ropeTex.map,bumpMap:ropeTex.bump,bumpScale:.0044})
- const red=new THREE.MeshStandardMaterial({color:'#bb4841',roughness:.80,metalness:0,map:ribbonTex.map,bumpMap:ribbonTex.bump,bumpScale:.0022})
- const white=new THREE.MeshStandardMaterial({color:'#f8ebd2',roughness:.86,metalness:0,map:ribbonTex.map,bumpMap:ribbonTex.bump,bumpScale:.0022})
- applyCraftSurface(barrelCedar,{kind:'wood',strength:.42,axis:'y'})
- applyCraftSurface(handleCedar,{kind:'wood',strength:.42,axis:'y'})
- applyCraftSurface(lidWood,{kind:'wood',strength:.42})
- applyCraftSurface(malletWood,{kind:'wood',strength:.42})
- applyCraftSurface(rope,{kind:'cord',scale:2.2,strength:.26})
- applyCraftSurface(red,{kind:'fabric',scale:2.4,strength:.22})
- applyCraftSurface(white,{kind:'fabric',scale:2.4,strength:.22})
- const straw=new THREE.MeshStandardMaterial({color:'#d5ba7e',roughness:.95,metalness:0,map:komoTex.map,bumpMap:komoTex.bump,bumpScale:.0038,vertexColors:true})
- applyCraftSurface(straw,{kind:'straw',pattern:'woven',axis:'y',scale:1.6,strength:.24})
+ const barrelCedar=mat('#d4aa76',.76,true),handleCedar=mat('#d4aa76',.68,true),lidWood=mat('#f2d5a4',.74,true),malletWood=mat('#dfb47e',.66,true)
+ const rope=new THREE.MeshStandardMaterial({color:'#d2b67e',roughness:.90,metalness:0,map:ropeTex.map,bumpMap:ropeTex.bump,bumpScale:.0044})
+ const red=new THREE.MeshStandardMaterial({color:'#de605c',roughness:.80,metalness:0,map:ribbonTex.map,bumpMap:ribbonTex.bump,bumpScale:.0022})
+ const white=new THREE.MeshStandardMaterial({color:'#fff5e2',roughness:.86,metalness:0,map:ribbonTex.map,bumpMap:ribbonTex.bump,bumpScale:.0022})
+ applyCraftSurface(barrelCedar,{kind:'wood',strength:.28,axis:'y'})
+ applyCraftSurface(handleCedar,{kind:'wood',strength:.28,axis:'y'})
+ applyCraftSurface(lidWood,{kind:'wood',strength:.28})
+ applyCraftSurface(malletWood,{kind:'wood',strength:.28})
+ applyCraftSurface(rope,{kind:'cord',scale:2.2,strength:.22})
+ applyCraftSurface(red,{kind:'fabric',scale:2.4,strength:.20})
+ applyCraftSurface(white,{kind:'fabric',scale:2.4,strength:.20})
+ const straw=new THREE.MeshStandardMaterial({color:'#e8d098',roughness:.94,metalness:0,map:komoTex.map,bumpMap:komoTex.bump,bumpScale:.0038,vertexColors:true})
+ applyCraftSurface(straw,{kind:'straw',pattern:'woven',axis:'y',scale:1.6,strength:.20})
  const finish=(source:THREE.BufferGeometry,preserveSmooth=false)=>{
-  if(preserveSmooth && !source.getAttribute('normal'))source.computeVertexNormals()
-  const raw=source.index?source.toNonIndexed():source,p=raw.getAttribute('position'),uv=raw.getAttribute('uv'),nrm=preserveSmooth?raw.getAttribute('normal'):undefined,faces:number[]=[],tex:number[]=[],norms:number[]=[]
+  const raw=preserveSmooth?(source.index?(()=>{if(!source.getAttribute('normal'))source.computeVertexNormals();return source.toNonIndexed()})():(()=>{if(!source.getAttribute('normal'))source.computeVertexNormals();return source})()):toCreasedNormals(source,Math.PI*.38)
+  const p=raw.getAttribute('position'),uv=raw.getAttribute('uv'),nrm=raw.getAttribute('normal'),faces:number[]=[],tex:number[]=[],norms:number[]=[]
   for(let i=0;i<p.count;i+=3){const v=[0,1,2].map(n=>new THREE.Vector3().fromBufferAttribute(p,i+n));if(new THREE.Triangle(v[0]!,v[1]!,v[2]!).getArea()>1e-12){v.forEach(q=>faces.push(q.x,q.y,q.z));if(uv)for(let n=0;n<3;n++)tex.push(uv.getX(i+n),uv.getY(i+n));if(nrm)for(let n=0;n<3;n++)norms.push(nrm.getX(i+n),nrm.getY(i+n),nrm.getZ(i+n))}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(tex,2));if(nrm)g.setAttribute('normal',new THREE.Float32BufferAttribute(norms,3));else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
  }
  const mesh=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,parent:THREE.Object3D,smooth=false)=>{const o=new THREE.Mesh(finish(geometry,smooth),material);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
  const lathe=(points:number[][],segments=64)=>new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0]!,p[1]!)),segments)
  const cask=new THREE.Group();cask.name='prepared-sake-cask';cask.position.set(.35,caskStandH,0);subject.add(cask)
- addContactShadow(subject,{name:'cask-on-stand-contact-ao',width:1.24,depth:1.24,y:caskStandH+.0018,center:[.35,0],shape:'ellipse',opacity:.28})
+ addContactShadow(subject,{name:'cask-on-stand-contact-ao',width:1.24,depth:1.24,y:caskStandH+.0018,center:[.35,0],shape:'ellipse',opacity:.14})
  const barrel=mesh('cedar-barrel',lathe([[0,0],[.55,0],[.62,.06],[.65,.5],[.62,1.08],[.53,1.08],[.55,.5],[.50,.12],[0,.12]]),barrelCedar,cask)
- bakeCreviceAO(barrel.geometry,{groundY:0,groundRange:.14,cavityCenter:[0,0],cavityRadius:.56,cavityTopY:1.08,strength:.44,tint:0x4f3829})
+ bakeCreviceAO(barrel.geometry,{groundY:0,groundRange:.14,cavityCenter:[0,0],cavityRadius:.56,cavityTopY:1.08,strength:.18,tint:0xb89ca0})
  const radius=(y:number)=>y<=.5?.62+.03*(y-.06)/.44:.65-.03*(y-.5)/.58
  // Smooth C1-continuous barrel curve matching the cask bulge without a mid-height shading crease at y=0.50.
  const smoothBarrelR=(y:number)=>{
@@ -570,10 +572,10 @@ export function createKagamiBirakiModel(){
  }
  wrapGeo.computeVertexNormals()
  const wrap=mesh('woven-komo-wrap',wrapGeo,straw,cask,true)
- bakeCreviceAO(wrap.geometry,{groundY:.08,groundRange:.14,strength:.30,tint:0x5d4935})
+ bakeCreviceAO(wrap.geometry,{groundY:.08,groundRange:.14,strength:.16,tint:0xc2a898})
  // Slender taut straw-edge trim cords finishing the top and bottom komo mat borders.
  for(const [label,yTrim]of[['bottom',.093],['top',.977]] as const){
-  const trim=mesh('komo-edge-trim-'+label,buildTwistedHorizontalCoil(komoOuter(yTrim)+.0045,0,.0078,.12,40,96,8),rope,cask,true)
+  const trim=mesh('komo-edge-trim-'+label,buildTwistedHorizontalCoil(komoOuter(yTrim)+.0045,0,.0078,.12,40,96,10),rope,cask,true)
   trim.position.y=yTrim
   trim.userData.toonSurface={outline:false}
  }
@@ -583,22 +585,22 @@ export function createKagamiBirakiModel(){
   hoop.position.y=y
  }
  const liquidRadius=.55-(.03*(.83-.5)/.58)
- const liquidMaterial=createRitualMaterial({color:'#ead59b',roughness:.10,transparent:true,opacity:.68,metalness:0,depthWrite:false},{kind:'wet',strength:.34})
+ const liquidMaterial=createRitualMaterial({color:'#f4e3b2',roughness:.10,transparent:true,opacity:.68,metalness:0,depthWrite:false},{kind:'wet',strength:.34})
  liquidMaterial.userData.waterRendering=false // Sake keeps its authored liquid appearance.
  const liquid=mesh('sake-volume',lathe([[0,.12],[.50,.12],[.55,.5],[liquidRadius,.824],[0,.824]]),liquidMaterial,cask);liquid.castShadow=false
  const sakeSurface=createVesselLiquid({
   preset:'sake',radius:liquidRadius-.002,radialSegments:16,angularSegments:48,deformMode:'gpu',
-  color:0xf1e6c2,edgeColor:0xfffbec,deepColor:0xcab985,foamColor:0xfffdf5,foamStrength:.08,
+  color:0xf7eed0,edgeColor:0xfffdf2,deepColor:0xdfd0a2,foamColor:0xfffef8,foamStrength:.08,
   opacity:.72,roughness:.09,meniscusHeight:.020,maxAmplitude:.036,seed:6017,name:'sake-surface',
  })
  sakeSurface.mesh.position.set(0,.83,0);cask.add(sakeSurface.mesh)
  // Both prepared halves stay flat on the rim; this opening geometry is an original simplification.
- const lids=[-1,1].map(side=>{const points=Array.from({length:49},(_,i)=>{const angle=-Math.PI/2+Math.PI*i/48;return new THREE.Vector2(side*.61*Math.cos(angle),.61*Math.sin(angle))});if(side===-1)points.reverse();const s=new THREE.Shape(points);s.closePath();const o=mesh('prepared-lid-'+(side===-1?'left':'right'),new THREE.ExtrudeGeometry(s,{depth:.045,bevelEnabled:false,curveSegments:24}),lidWood,cask);bakeCreviceAO(o.geometry,{strength:.22,tint:0x5d4530});o.rotation.x=-Math.PI/2;o.position.y=1.08;return o})
+ const lids=[-1,1].map(side=>{const points=Array.from({length:49},(_,i)=>{const angle=-Math.PI/2+Math.PI*i/48;return new THREE.Vector2(side*(.004+.602*Math.cos(angle)),.606*Math.sin(angle))});if(side===-1)points.reverse();const s=new THREE.Shape(points);s.closePath();const lidGeo=new THREE.ExtrudeGeometry(s,{depth:.033,bevelEnabled:true,bevelThickness:.006,bevelSize:.004,bevelSegments:3,curveSegments:24});lidGeo.translate(0,0,.006);const o=mesh('prepared-lid-'+(side===-1?'left':'right'),lidGeo,lidWood,cask);bakeCreviceAO(o.geometry,{strength:.14,tint:0xc4aa96});o.rotation.x=-Math.PI/2;o.position.y=1.08;return o})
  const mallet=new THREE.Group();mallet.name='wooden-mallet';subject.add(mallet)
- const head=mesh('mallet-head',new THREE.BoxGeometry(.50,.22,.26),malletWood,mallet)
- bakeCreviceAO(head.geometry,{groundY:-.11,groundRange:.07,strength:.26,tint:0x583f2c})
- const handle=mesh('mallet-handle',new THREE.CylinderGeometry(.035,.035,.82,16),handleCedar,mallet);handle.rotation.x=Math.PI/2;handle.position.set(0,-.035,.48)
- bakeCreviceAO(handle.geometry,{strength:.20,tint:0x583f2c})
+ const head=mesh('mallet-head',new RoundedBoxGeometry(.50,.22,.26,3,.016),malletWood,mallet)
+ bakeCreviceAO(head.geometry,{groundY:-.11,groundRange:.07,strength:.15,tint:0xc0a494})
+ const handle=mesh('mallet-handle',new THREE.CylinderGeometry(.035,.035,.82,32),handleCedar,mallet);handle.rotation.x=Math.PI/2;handle.position.set(0,-.035,.48)
+ bakeCreviceAO(handle.geometry,{strength:.14,tint:0xc0a494})
  // Flush-wrapped red and white cloth binding bands hugging the 0.035 handle tightly with zero gap.
  for(const [i,material]of[red,white].entries()){
   const band=mesh('ribbon-band-'+i,buildHandleClothBandGeometry(.0346,.0404,.0105,36),material,mallet,true)

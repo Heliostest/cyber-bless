@@ -453,33 +453,34 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'aland-votive-ship', label: COPY.title })
   style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xfff1dd, ground: 0xb7b19a, key: 0xffe4bd, rim: 0xc8e0e5,
     keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3.5, bottom: -1, near: .1, far: 12 })
   lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
   const world = new THREE.Group(); world.name = 'ship-workshop'; scene.add(world)
-  const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
+  const material = (color: number, roughness = .82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .44 })
   const makeWood = (
     spec: StylizedWoodSpec,
     opts: { axis: 'x' | 'y' | 'z'; roughness: number; clearcoat?: number; clearcoatRoughness?: number; bumpScale: number; scale?: number; strength?: number; side?: THREE.Side },
   ) => {
     const tex = createStylizedWoodTextures(spec)
-    const mat = opts.clearcoat
+    const coat = opts.clearcoat ? Math.min(opts.clearcoat, .05) : 0
+    const mat = coat > 0
       ? new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         map: tex.map,
         bumpMap: tex.bump,
         bumpScale: opts.bumpScale,
-        roughness: opts.roughness,
+        roughness: Math.max(opts.roughness, .70),
         metalness: 0,
-        clearcoat: opts.clearcoat,
-        clearcoatRoughness: opts.clearcoatRoughness ?? .36,
-        envMapIntensity: .84,
+        clearcoat: coat,
+        clearcoatRoughness: Math.max(opts.clearcoatRoughness ?? .46, .46),
+        envMapIntensity: .44,
         side: opts.side ?? THREE.FrontSide,
       })
       : new THREE.MeshStandardMaterial({
@@ -487,8 +488,9 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
         map: tex.map,
         bumpMap: tex.bump,
         bumpScale: opts.bumpScale,
-        roughness: opts.roughness,
+        roughness: Math.max(opts.roughness, .72),
         metalness: 0,
+        envMapIntensity: .44,
         side: opts.side ?? THREE.FrontSide,
       })
     const release = () => {
@@ -497,18 +499,18 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       tex.bump.dispose()
     }
     mat.addEventListener('dispose', release)
-    return applyCraftSurface(mat, { kind: 'wood', axis: opts.axis, scale: opts.scale ?? .65, strength: opts.strength ?? .26 })
+    return applyCraftSurface(mat, { kind: 'wood', axis: opts.axis, scale: opts.scale ?? .65, strength: opts.strength ?? .20 })
   }
-  // Distinct stylized oiled/painted timber finishes with varied per-part grain scales, flowing cathedral
-  // grain, and sparse stylized knots: luminous waxed amber-cedar hull planks, sunlit honey pine deck,
-  // deep oiled walnut trim, distinct vertical larch mast vs horizontal spars, and rich walnut cradle.
+  // Distinct stylized painted/matte honey-butter timber finishes with varied per-part grain scales,
+  // flowing cathedral grain, and sparse stylized knots: warm honey-apricot cedar hull planks, butter-pine deck,
+  // caramel-maple trim, honey larch mast & spars, and biscuit-caramel cradle.
   const hullWood = makeWood(
     {
-      key: 'hull-cedar-v4',
-      light: [222, 160, 98],
-      dark: [146, 88, 46],
-      warm: [236, 178, 116],
-      knot: [106, 58, 28],
+      key: 'hull-cedar-v5',
+      light: [238, 186, 134],
+      dark: [188, 132, 88],
+      warm: [248, 200, 150],
+      knot: [158, 108, 72],
       orientation: 'u',
       rings: 11.8,
       spread: 0.40,
@@ -520,46 +522,46 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       ],
       knots: [
         // Two petite warm knots on the sunlit visible front (+Z) cedar flank above the cream stripe.
-        { along: 0.29, across: 0.85, ra: 0.032, rc: 0.022, deflect: 0.72, depth: 0.76, tilt: 0.06 },
-        { along: 0.73, across: 0.82, ra: 0.028, rc: 0.019, deflect: 0.64, depth: 0.72, tilt: -0.06 },
+        { along: 0.29, across: 0.85, ra: 0.032, rc: 0.022, deflect: 0.72, depth: 0.60, tilt: 0.06 },
+        { along: 0.73, across: 0.82, ra: 0.028, rc: 0.019, deflect: 0.64, depth: 0.58, tilt: -0.06 },
       ],
       strakes: 10,
       keelWarmth: true,
       seed: 13,
     },
-    { axis: 'x', roughness: .52, clearcoat: .30, clearcoatRoughness: .32, bumpScale: .0028, scale: .44, strength: .14, side: THREE.DoubleSide },
+    { axis: 'x', roughness: .72, clearcoat: .05, clearcoatRoughness: .48, bumpScale: .0016, scale: .44, strength: .12, side: THREE.DoubleSide },
   )
   const deckWood = makeWood(
     {
-      key: 'deck-pine-v3',
-      light: [224, 186, 128],
-      dark: [172, 128, 76],
-      warm: [235, 200, 146],
-      knot: [128, 86, 46],
+      key: 'deck-pine-v4',
+      light: [242, 212, 164],
+      dark: [204, 164, 118],
+      warm: [250, 224, 178],
+      knot: [172, 132, 92],
       orientation: 'u',
       rings: 7.4,
       spread: 0.36,
       arch: 0.42,
       wobble: 0.68,
       cathedrals: [{ along: 0.58, across: 0.46, widthAlong: 0.28, widthAcross: 0.24, lift: 1.20 }],
-      knots: [{ along: 0.34, across: 0.56, ra: 0.042, rc: 0.028, deflect: 0.75, depth: 0.72, tilt: 0.05 }],
+      knots: [{ along: 0.34, across: 0.56, ra: 0.042, rc: 0.028, deflect: 0.75, depth: 0.58, tilt: 0.05 }],
       strakes: 6,
       repeat: [.46, 1.08],
       offset: [.50, .50],
       seed: 29,
     },
-    { axis: 'x', roughness: .66, bumpScale: .0018, scale: .82, strength: .14 },
+    { axis: 'x', roughness: .76, bumpScale: .0012, scale: .82, strength: .12 },
   )
   const strakeWood = makeWood(
-    { key: 'strake-cream-v3', light: [230, 198, 144], dark: [194, 156, 102], warm: [240, 210, 158], orientation: 'u', rings: 4.6, spread: 0.30, arch: .24, wobble: .36, seed: 41 },
-    { axis: 'x', roughness: .58, bumpScale: .0014, scale: .78, strength: .14 },
+    { key: 'strake-cream-v4', light: [248, 228, 188], dark: [222, 194, 148], warm: [254, 238, 202], orientation: 'u', rings: 4.6, spread: 0.30, arch: .24, wobble: .36, seed: 41 },
+    { axis: 'x', roughness: .76, bumpScale: .0010, scale: .78, strength: .12 },
   )
   const trimWood = makeWood(
     {
-      key: 'trim-walnut-v3',
-      light: [118, 74, 46],
-      dark: [74, 42, 26],
-      warm: [136, 88, 56],
+      key: 'trim-walnut-v4',
+      light: [192, 142, 102],
+      dark: [148, 102, 70],
+      warm: [208, 158, 116],
       orientation: 'u',
       rings: 6.2,
       spread: 0.40,
@@ -567,32 +569,32 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       wobble: .54,
       seed: 53,
     },
-    { axis: 'x', roughness: .50, clearcoat: .16, clearcoatRoughness: .38, bumpScale: .0022, scale: .92, strength: .16 },
+    { axis: 'x', roughness: .74, clearcoat: .04, clearcoatRoughness: .50, bumpScale: .0014, scale: .92, strength: .14 },
   )
-  const seamWood = applyCraftSurface(material(0x986d44, .72), { kind: 'wood', axis: 'z', scale: .85, strength: .16 })
+  const seamWood = applyCraftSurface(material(0xc69e76, .78), { kind: 'wood', axis: 'z', scale: .85, strength: .14 })
   const mastWood = makeWood(
     {
-      key: 'mast-larch-v3',
-      light: [194, 138, 80],
-      dark: [132, 82, 42],
-      warm: [210, 156, 96],
-      knot: [96, 56, 26],
+      key: 'mast-larch-v4',
+      light: [224, 178, 126],
+      dark: [178, 130, 86],
+      warm: [236, 194, 144],
+      knot: [148, 104, 68],
       orientation: 'v',
       rings: 6.4,
       spread: 0.34,
       arch: .34,
       wobble: .56,
-      knots: [{ along: 0.56, across: 0.44, ra: 0.055, rc: 0.032, deflect: 0.72, depth: 0.76 }],
+      knots: [{ along: 0.56, across: 0.44, ra: 0.055, rc: 0.032, deflect: 0.72, depth: 0.58 }],
       seed: 73,
     },
-    { axis: 'y', roughness: .50, clearcoat: .30, clearcoatRoughness: .32, bumpScale: .0022, scale: 1.18, strength: .20 },
+    { axis: 'y', roughness: .74, clearcoat: .05, clearcoatRoughness: .48, bumpScale: .0014, scale: 1.18, strength: .16 },
   )
   const sparWood = makeWood(
     {
-      key: 'spar-larch-v3',
-      light: [208, 156, 96],
-      dark: [148, 98, 52],
-      warm: [222, 170, 110],
+      key: 'spar-larch-v4',
+      light: [232, 190, 138],
+      dark: [188, 142, 96],
+      warm: [244, 204, 154],
       orientation: 'u',
       rings: 5.4,
       spread: 0.38,
@@ -600,19 +602,19 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       wobble: .52,
       seed: 83,
     },
-    { axis: 'x', roughness: .54, clearcoat: .24, clearcoatRoughness: .36, bumpScale: .0020, scale: 1.02, strength: .18 },
+    { axis: 'x', roughness: .74, clearcoat: .04, clearcoatRoughness: .48, bumpScale: .0014, scale: 1.02, strength: .15 },
   )
   const mastGripWood = makeWood(
-    { key: 'grip-beech-v3', light: [216, 168, 110], dark: [162, 114, 66], warm: [228, 182, 124], orientation: 'v', rings: 6.0, spread: 0.36, arch: .30, wobble: .48, seed: 89 },
-    { axis: 'y', roughness: .54, clearcoat: .16, clearcoatRoughness: .38, bumpScale: .0020, scale: 1.28, strength: .20 },
+    { key: 'grip-beech-v4', light: [238, 198, 146], dark: [196, 154, 106], warm: [248, 212, 162], orientation: 'v', rings: 6.0, spread: 0.36, arch: .30, wobble: .48, seed: 89 },
+    { axis: 'y', roughness: .74, clearcoat: .04, clearcoatRoughness: .48, bumpScale: .0014, scale: 1.28, strength: .16 },
   )
   const cradleBaseWood = makeWood(
     {
-      key: 'cradle-walnut-v4',
-      light: [128, 84, 56],
-      dark: [74, 44, 26],
-      warm: [152, 106, 72],
-      knot: [52, 28, 16],
+      key: 'cradle-walnut-v5',
+      light: [204, 158, 116],
+      dark: [160, 116, 80],
+      warm: [218, 174, 132],
+      knot: [134, 94, 64],
       orientation: 'u',
       rings: 5.8,
       spread: 0.48,
@@ -623,37 +625,37 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
         { along: 0.28, across: 0.68, widthAlong: 0.24, widthAcross: 0.22, lift: -1.35 },
       ],
       knots: [
-        { along: 0.82, across: 0.24, ra: 0.054, rc: 0.042, deflect: 0.90, depth: 0.84, tilt: -0.08 },
-        { along: 0.36, across: 0.28, ra: 0.046, rc: 0.036, deflect: 0.76, depth: 0.76, tilt: 0.06 },
+        { along: 0.82, across: 0.24, ra: 0.054, rc: 0.042, deflect: 0.90, depth: 0.64, tilt: -0.08 },
+        { along: 0.36, across: 0.28, ra: 0.046, rc: 0.036, deflect: 0.76, depth: 0.58, tilt: 0.06 },
       ],
       seed: 101,
     },
-    { axis: 'x', roughness: .52, clearcoat: .20, clearcoatRoughness: .36, bumpScale: .0026, scale: .50, strength: .15 },
+    { axis: 'x', roughness: .74, clearcoat: .04, clearcoatRoughness: .50, bumpScale: .0016, scale: .50, strength: .14 },
   )
   const cradlePostWood = makeWood(
-    { key: 'cradle-post-oak-v3', light: [160, 112, 72], dark: [108, 68, 40], warm: [176, 128, 86], orientation: 'v', rings: 6.2, spread: 0.40, arch: .34, wobble: .58, seed: 109 },
-    { axis: 'y', roughness: .58, bumpScale: .0022, scale: .96, strength: .22 },
+    { key: 'cradle-post-oak-v4', light: [218, 176, 132], dark: [176, 134, 92], warm: [230, 190, 146], orientation: 'v', rings: 6.2, spread: 0.40, arch: .34, wobble: .58, seed: 109 },
+    { axis: 'y', roughness: .76, bumpScale: .0014, scale: .96, strength: .16 },
   )
   const cradleSaddleWood = makeWood(
-    { key: 'cradle-saddle-maple-v3', light: [210, 166, 112], dark: [158, 114, 68], warm: [222, 180, 126], orientation: 'u', rings: 5.6, spread: 0.34, arch: .28, wobble: .44, seed: 117 },
-    { axis: 'z', roughness: .60, bumpScale: .0018, scale: .88, strength: .18 },
+    { key: 'cradle-saddle-maple-v4', light: [236, 200, 150], dark: [196, 156, 110], warm: [246, 214, 166], orientation: 'u', rings: 5.6, spread: 0.34, arch: .28, wobble: .44, seed: 117 },
+    { axis: 'z', roughness: .76, bumpScale: .0012, scale: .88, strength: .14 },
   )
-  const cream = material(0xeee2bd), rope = material(0x5e594d, .90), teal = material(0x819d8d), brass = material(0xc6a467, .55)
+  const cream = material(0xf7ecd2), rope = material(0x9e8d78, .90), teal = material(0x9ec6b4), brass = material(0xe4c686, .52, .30)
   const cabinWood = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x7a9a8b, roughness: .62, metalness: 0 }),
-    { kind: 'wood', axis: 'x', scale: .80, strength: .24 },
+    new THREE.MeshStandardMaterial({ color: 0x98c2b0, roughness: .74, metalness: 0, envMapIntensity: .44 }),
+    { kind: 'wood', axis: 'x', scale: .80, strength: .20 },
   )
   // Split sail stitching, bolt-rope hem, lashing cord and felt from the ship's wood/metal paint palette.
-  const sailSeam = material(0xc9a878, .88)
-  const sailHem = material(0xc5a268, .86)
-  const lashingCord = material(0x9a7d58, .90)
+  const sailSeam = material(0xdcc096, .88)
+  const sailHem = material(0xd8b988, .86)
+  const lashingCord = material(0xbda17c, .90)
   const felt = teal.clone()
-  applyCraftSurface(brass, { kind: 'metal', strength: .45 })
-  applyCraftSurface(rope, { kind: 'cord', scale: 2.2, strength: .36 })
-  applyCraftSurface(sailHem, { kind: 'cord', scale: 2.4, strength: .34 })
-  applyCraftSurface(sailSeam, { kind: 'cord', scale: 2.6, strength: .30 })
-  applyCraftSurface(lashingCord, { kind: 'cord', scale: 2.6, strength: .34 })
-  applyCraftSurface(felt, { kind: 'fabric', strength: .25 })
+  applyCraftSurface(brass, { kind: 'metal', strength: .32 })
+  applyCraftSurface(rope, { kind: 'cord', scale: 2.2, strength: .32 })
+  applyCraftSurface(sailHem, { kind: 'cord', scale: 2.4, strength: .30 })
+  applyCraftSurface(sailSeam, { kind: 'cord', scale: 2.6, strength: .26 })
+  applyCraftSurface(lashingCord, { kind: 'cord', scale: 2.6, strength: .30 })
+  applyCraftSurface(felt, { kind: 'fabric', strength: .22 })
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -662,9 +664,10 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   const oval = (name: string, p: [number, number, number], scale: [number, number, number], mat: THREE.Material, parent: THREE.Object3D = world) => {
     const m = add(name, new THREE.SphereGeometry(1, 24, 16), mat, p, parent); m.scale.set(...scale); return m
   }
-  const line = (name: string, points: [number, number, number][], radius: number, mat: THREE.Material, parent: THREE.Object3D = world) => {
-    const m = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 32, radius, 8, false), mat, [0, 0, 0], parent)
-    m.userData.toonSurface = { outline: false }; return m
+  const line = (name: string, points: [number, number, number][], radius: number, mat: THREE.Material, parent: THREE.Object3D = world, outline = true) => {
+    const m = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 32, radius, outline ? 12 : 8, false), mat, [0, 0, 0], parent)
+    if (!outline) m.userData.toonSurface = { outline: false }
+    return m
   }
   const twistedLine = (
     name: string,
@@ -721,20 +724,22 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   hullGeometry.setIndex(indices); hullGeometry.computeVertexNormals()
   add('ship-curved-wooden-hull', hullGeometry, hullWood, [0, 0, 0], ship)
   const deckShape = new THREE.Shape(); deckShape.moveTo(-.99, 0); deckShape.bezierCurveTo(-.68, -.42, .69, -.42, .99, 0); deckShape.bezierCurveTo(.69, .42, -.68, .42, -.99, 0)
-  const deck = add('ship-inlaid-deck', new THREE.ExtrudeGeometry(deckShape, { depth: .045, bevelEnabled: false, curveSegments: 24 }), deckWood, [0, .245, 0], ship)
+  const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: .037, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 32 })
+  deckGeo.translate(0, 0, .004)
+  const deck = add('ship-inlaid-deck', deckGeo, deckWood, [0, .245, 0], ship)
   deck.rotation.x = Math.PI / 2
   for (const side of [-1, 1]) {
     line('ship-rounded-gunwale', [[-.98, .31, 0], [-.58, .275, side * .28], [0, .268, side * .32], [.58, .275, side * .28], [.98, .31, 0]], .023, trimWood, ship)
-    line('ship-plank-stripe', [[-.91, .15, 0], [-.50, -.02, side * .29], [0, -.08, side * .28], [.50, -.02, side * .29], [.91, .15, 0]], .012, strakeWood, ship)
+    line('ship-plank-stripe', [[-.91, .15, 0], [-.50, -.02, side * .29], [0, -.08, side * .28], [.50, -.02, side * .29], [.91, .15, 0]], .012, strakeWood, ship, false)
   }
   line('ship-keel', [[-.86, .05, 0], [-.47, -.21, 0], [0, -.24, 0], [.47, -.21, 0], [.86, .05, 0]], .024, trimWood, ship)
-  for (const x of [-.66, -.42, -.19, .19, .42, .66]) line('ship-deck-seam', [[x, .248, -.19], [x, .248, .19]], .006, seamWood, ship)
+  for (const x of [-.66, -.42, -.19, .19, .42, .66]) line('ship-deck-seam', [[x, .248, -.19], [x, .248, .19]], .006, seamWood, ship, false)
   box('ship-cabin', [.35, .14, .28], [-.49, .325, -.055], cabinWood, ship)
   box('ship-cabin-roof', [.40, .055, .33], [-.49, .418, -.055], cream, ship)
-  const socket = add('ship-mast-socket', new THREE.CylinderGeometry(.090, .090, .012, 28), cradleBaseWood, [0, .30, .19], ship)
-  const collar = add('ship-mast-collar', new THREE.TorusGeometry(.110, .014, 12, 32), brass, [0, .315, .19], ship)
+  const socket = add('ship-mast-socket', new THREE.CylinderGeometry(.090, .090, .012, 32), cradleBaseWood, [0, .30, .19], ship)
+  const collar = add('ship-mast-collar', new THREE.TorusGeometry(.110, .014, 14, 40), brass, [0, .315, .19], ship)
   collar.rotation.x = Math.PI / 2
-  add('ship-mast-socket-housing', new THREE.CylinderGeometry(.110, .110, .06, 32, 1, true), brass, [0, .285, .19], ship)
+  add('ship-mast-socket-housing', new THREE.CylinderGeometry(.110, .110, .06, 36, 1, true), brass, [0, .285, .19], ship)
   const handle = oval('ship-deck-handle', [.48, .31, .27], [.13, .065, .075], trimWood, ship)
   for (const x of [.40, .56]) box('ship-handle-foot', [.045, .06, .055], [x, .275, .25], trimWood, ship)
   line('ship-bowsprit', [[.79, .30, 0], [1.16, .40, 0]], .023, sparWood, ship)
@@ -747,14 +752,12 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   line('ship-boom', [[-.025, .30, 0], [.69, .30, .026]], .024, sparWood, mast)
   // Slim wooden head spar (gaff) seated cleanly at the sail head with brass jaws at the mast.
   line('ship-gaff', [[.018, 1.046, .014], [.225, 1.046, .026]], .015, sparWood, mast)
-  const gaffJaw = add('ship-gaff-collar', new THREE.TorusGeometry(.035, .007, 8, 20), brass, [0, 1.046, 0], mast)
+  const gaffJaw = add('ship-gaff-collar', new THREE.TorusGeometry(.035, .007, 12, 32), brass, [0, 1.046, 0], mast)
   gaffJaw.rotation.x = Math.PI / 2
-  const boomJaw = add('ship-boom-collar', new THREE.TorusGeometry(.036, .007, 8, 20), brass, [0, .30, 0], mast)
+  const boomJaw = add('ship-boom-collar', new THREE.TorusGeometry(.036, .007, 12, 32), brass, [0, .30, 0], mast)
   boomJaw.rotation.x = Math.PI / 2
-  const mastHound = add('ship-mast-hound', new THREE.CylinderGeometry(.036, .036, .036, 20), brass, [0, 1.095, 0], mast)
-  mastHound.userData.toonSurface = { outline: false }
-  const shroudBand = add('ship-shroud-band', new THREE.CylinderGeometry(.034, .034, .024, 20), brass, [0, 1.02, 0], mast)
-  shroudBand.userData.toonSurface = { outline: false }
+  add('ship-mast-hound', new THREE.CylinderGeometry(.036, .036, .036, 24), brass, [0, 1.095, 0], mast)
+  add('ship-shroud-band', new THREE.CylinderGeometry(.034, .034, .024, 24), brass, [0, 1.02, 0], mast)
 
   // Taut cambered woven-linen sailcloth with UVs and dynamic breeze-breathing buffer.
   const sailPositions = new Float32Array((SAIL_ROWS + 1) * (SAIL_COLS + 1) * 3)
@@ -781,7 +784,8 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
     { color: 0xffffff, map: sailMap, roughness: .82, side: THREE.DoubleSide },
     { kind: 'cloth', strength: .22, fiber: 'linen' },
   )
-  add('ship-cream-cloth-sail', sailGeometry, sailMaterial, [0, 0, 0], mast)
+  const sailMesh = add('ship-cream-cloth-sail', sailGeometry, sailMaterial, [0, 0, 0], mast)
+  sailMesh.userData.toonSurface = { outline: false }
 
   // Piecewise edge-hugging 2-ply bolt-rope hem (zero Catmull-Rom corner overshoot).
   const sailHemGroup = new THREE.Group(); sailHemGroup.name = 'ship-sail-hem'; mast.add(sailHemGroup)
@@ -811,7 +815,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   // Corner cringle rings cleanly joining the 4 bolt-rope edges at tack, clew, throat & peak.
   for (const [ci, [u, v]] of ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).entries()) {
     const corner = evalSailPoint(u, v, 0, 0, 0, new THREE.Vector3())
-    const cringle = add(`ship-sail-cringle-${ci}`, new THREE.TorusGeometry(.012, .0038, 6, 14), brass, [corner.x, corner.y, corner.z], sailHemGroup)
+    const cringle = add(`ship-sail-cringle-${ci}`, new THREE.TorusGeometry(.012, .0038, 12, 24), brass, [corner.x, corner.y, corner.z], sailHemGroup)
     cringle.userData.toonSurface = { outline: false }
   }
 
@@ -854,7 +858,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   // Physical spar-to-sail attachments: 6 mast hoops with luff lacings, 5 boom lashings, clew outhaul & halyards.
   const hoopYs = [.39, .50, .61, .72, .83, .95] as const
   for (const [hi, hy] of hoopYs.entries()) {
-    const hoop = add(`ship-mast-hoop-${hi}`, new THREE.TorusGeometry(.038, .0058, 7, 20), lashingCord, [0, hy, .003], mast)
+    const hoop = add(`ship-mast-hoop-${hi}`, new THREE.TorusGeometry(.038, .0058, 12, 32), lashingCord, [0, hy, .003], mast)
     hoop.rotation.x = Math.PI / 2
     hoop.rotation.y = .12
     hoop.userData.toonSurface = { outline: false }
@@ -871,7 +875,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   for (const [bi, bu] of boomLashUs.entries()) {
     const footPt = evalSailPoint(bu, 0, 0, 0, 0, new THREE.Vector3())
     const boomZ = (footPt.x / .69) * .026
-    const wrap = add(`ship-boom-lashing-${bi}`, new THREE.TorusGeometry(.027, .0048, 6, 18), lashingCord, [footPt.x, .306, boomZ], mast)
+    const wrap = add(`ship-boom-lashing-${bi}`, new THREE.TorusGeometry(.027, .0048, 12, 28), lashingCord, [footPt.x, .306, boomZ], mast)
     wrap.rotation.y = Math.PI / 2
     wrap.userData.toonSurface = { outline: false }
   }
@@ -887,16 +891,16 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   twistedLine('ship-backstay', [[0, stayHeadY, .19], [-.42, .85, .095], [-.84, .30, 0]], .008, rope, rigging, { tubular: 36, turns: 17, plyDepth: .14 })
   for (const [si, sign] of ([-1, 1] as const).entries()) {
     twistedLine('ship-shroud', [[0, 1.32, .19], [-.105, .79, .19 * .5 + sign * .15], [-.21, .275, sign * .30]], .0065, rope, rigging, { tubular: 30, turns: 15, plyDepth: .14 })
-    const chainplate = add(`ship-chainplate-${si}`, new THREE.CylinderGeometry(.016, .016, .024, 12), brass, [-.21, .275, sign * .30], rigging)
+    const chainplate = add(`ship-chainplate-${si}`, new THREE.CylinderGeometry(.016, .016, .024, 20), brass, [-.21, .275, sign * .30], rigging)
     chainplate.userData.toonSurface = { outline: false }
   }
-  const bowspritCollar = add('ship-bowsprit-collar', new THREE.TorusGeometry(.027, .006, 8, 18), brass, [1.14, .40, 0], rigging)
+  const bowspritCollar = add('ship-bowsprit-collar', new THREE.TorusGeometry(.027, .006, 12, 28), brass, [1.14, .40, 0], rigging)
   bowspritCollar.rotation.y = Math.PI / 2
   bowspritCollar.userData.toonSurface = { outline: false }
-  const sternEye = add('ship-stern-eye', new THREE.CylinderGeometry(.016, .016, .022, 12), brass, [-.84, .30, 0], rigging)
+  const sternEye = add('ship-stern-eye', new THREE.CylinderGeometry(.016, .016, .022, 20), brass, [-.84, .30, 0], rigging)
   sternEye.userData.toonSurface = { outline: false }
   // Taut boom sheet descending cleanly from the boom end to a deck eye well behind the deck handle.
-  const sheetCleat = add('ship-sheet-cleat', new THREE.CylinderGeometry(.018, .018, .018, 12), brass, [.60, .258, .02], rigging)
+  const sheetCleat = add('ship-sheet-cleat', new THREE.CylinderGeometry(.018, .018, .018, 20), brass, [.60, .258, .02], rigging)
   sheetCleat.userData.toonSurface = { outline: false }
   twistedLine('ship-boom-sheet', [[.66, .60, .215], [.63, .42, .115], [.60, .265, .02]], .0055, lashingCord, rigging, { tubular: 18, radial: 7, turns: 9, plyDepth: .13 })
 

@@ -254,7 +254,7 @@ describe("a scene's surrounding world", () => {
     world.prepare(renderer, "gouache");
     expect(sun.intensity).toBeLessThan(original.sun);
     expect(sky.intensity).toBeGreaterThan(original.sky);
-    expect(renderer.shadowMap.type).toBe(THREE.PCFSoftShadowMap);
+    expect(renderer.shadowMap.type).toBe(THREE.PCFShadowMap);
     expect(lamp.intensity).toBe(.7);
     world.prepare(renderer, "toon-soft");
     expect({ sun: sun.intensity, ambient: ambient.intensity, sky: sky.intensity }).toEqual(original);
@@ -469,29 +469,46 @@ describe("a scene's surrounding world", () => {
     world!.dispose();
   });
 
-  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s a dominant, consistent sun instead of evenly filling its shadows", async id => {
+  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s an elevated high-key pastel daylight sun, creamy ambient/hemi fill, and soft sakura-blush rim light", async id => {
     const scene = new THREE.Scene();
     const ambient = new THREE.AmbientLight(), sky = new THREE.HemisphereLight();
-    const sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight();
+    const sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), extra = new THREE.DirectionalLight();
     sun.position.set(3, 2, -4);
-    scene.add(ambient, sky, sun, fill);
+    fill.position.set(-2, 3, 4);
+    fill.target.position.set(0.4, 0.2, -0.3);
+    scene.add(ambient, sky, sun, fill, extra);
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
-    expect(sun.intensity).toBeCloseTo(1.12*Math.PI);
-    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);expect(fill.intensity).toBe(0);
+    expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);
+    expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);
+    expect(sky.color.getHex()).toBe(0x9bc6f0);
+    expect(sky.groundColor.getHex()).toBe(0xe6d3bc);
+    expect(ambient.color.getHex()).toBe(0xfff6eb);
+    expect(ambient.intensity).toBeCloseTo(0.32);
+    expect(fill.intensity).toBeCloseTo(0.24 * Math.PI);
+    expect(fill.color.getHex()).toBe(0xfff0ec);
+    expect(extra.intensity).toBe(0);
     expect(sun.position.x).toBeLessThan(-2);
     expect(sun.position.y).toBeGreaterThan(sun.position.z);
     expect(sun.position.z).toBeGreaterThan(0);
-    expect(sun.castShadow).toBe(true); expect(fill.castShadow).toBe(false);
+    expect(fill.position.x).toBeGreaterThan(2);
+    expect(fill.position.z).toBeLessThan(-2);
+    expect(sun.castShadow).toBe(true); expect(fill.castShadow).toBe(false); expect(extra.castShadow).toBe(false);
     expect(renderer.shadowMap.enabled).toBe(true);
     const direction = sun.position.clone().normalize();
     sun.position.set(-1, 1, -8); sun.intensity = .1;
+    fill.position.set(0, 1, 0); fill.intensity = 0;
     world.prepare(renderer);
     expect(sun.position.clone().normalize().distanceTo(direction)).toBeLessThan(.0001);
-    expect(sun.intensity).toBeCloseTo(1.12*Math.PI);
-    expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(ambient.intensity).toBe(0);expect(fill.intensity).toBe(0);
+    expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);
+    expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);
+    expect(ambient.intensity).toBeCloseTo(0.32);
+    expect(fill.intensity).toBeCloseTo(0.24 * Math.PI);
+    expect(fill.position.x).toBeGreaterThan(2);
     await world.ready; world.dispose();
+    expect(fill.position.toArray()).toEqual([-2, 3, 4]);
+    expect(fill.target.position.toArray()).toEqual([0.4, 0.2, -0.3]);
   });
 
   it.each(["diya-oil-lamp", "votive-candle-catholic", "lantern", "yeondeunghoe", "chinese-shadow-puppet"])("preserves the night rig and animated flame in %s", async id => {
@@ -500,7 +517,7 @@ describe("a scene's surrounding world", () => {
     key.position.set(2, 4, -3);
     scene.add(key, lamp);
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
     expect(key.position.toArray()).toEqual([2, 4, -3]);
     expect(key.intensity).toBeLessThan(1.5);
@@ -1090,7 +1107,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     }
   });
 
-  it('tightens foreground shadow frustum to [-2.85, 2.85], snaps target to texels, uses radius 2.4, and restores target on dispose', async () => {
+  it('tightens foreground shadow frustum to [-2.85, 2.85], snaps target to texels, uses radius 5.4, and restores target on dispose', async () => {
     const scene = new THREE.Scene();
     const sun = new THREE.DirectionalLight();
     sun.target.position.set(0.5, 0.25, -0.75);
@@ -1107,15 +1124,15 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
       expect(sun.shadow.camera.bottom).toBeCloseTo(-2.85, 5);
       expect(sun.shadow.camera.near).toBeCloseTo(0.5, 5);
       expect(sun.shadow.camera.far).toBeCloseTo(28, 5);
-      expect(sun.shadow.radius).toBeCloseTo(2.4, 5);
+      expect(sun.shadow.radius).toBeCloseTo(5.4, 5);
       expect(sun.shadow.normalBias).toBeCloseTo(0.012, 5);
       expect(sun.shadow.bias).toBeCloseTo(-0.00025, 6);
 
-      // Sun offset relative to snapped target preserves exact (-6, 12, 6) direction.
+      // Sun offset relative to snapped target preserves exact elevated (-6.2, 10.2, 5.2) direction (~51.6°).
       const offset = sun.position.clone().sub(sun.target.position);
-      expect(offset.x).toBeCloseTo(-6, 4);
-      expect(offset.y).toBeCloseTo(12, 4);
-      expect(offset.z).toBeCloseTo(6, 4);
+      expect(offset.x).toBeCloseTo(-6.2, 4);
+      expect(offset.y).toBeCloseTo(10.2, 4);
+      expect(offset.z).toBeCloseTo(5.2, 4);
 
       // Target is snapped to integer light-space shadow texel increments.
       const dir = offset.clone().normalize();
@@ -1144,7 +1161,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     lamp.position.set(0.45, 0.55, -0.25);
     nightScene.add(lamp);
     const nightWorld = createCozyEnvironment(nightScene, { id: 'diya-oil-lamp', loadSky: async () => new THREE.DataTexture() })!;
-    const renderer = { shadowMap: { enabled: false, type: THREE.PCFSoftShadowMap } } as THREE.WebGLRenderer;
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     try {
       await nightWorld.ready;
       const pool = nightScene.getObjectByName('night-lamp-pool') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -1195,6 +1212,163 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
       expect(texSpy).toHaveBeenCalledOnce();
     } finally {
       nightWorld.dispose();
+    }
+  });
+
+  it('gives night+warmLight scenes dreamy lilac illustration-night lighting with creamy peach lamp pools, and preserves daylight warmLight', async () => {
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
+
+    for (const id of ['diya-oil-lamp', 'floating-lantern-loy-krathong'] as const) {
+      const scene = new THREE.Scene();
+      const ambient = new THREE.AmbientLight();
+      const hemi = new THREE.HemisphereLight();
+      const key = new THREE.DirectionalLight();
+      const rim = new THREE.DirectionalLight();
+      const lamp = new THREE.PointLight(0xffb454, 1.5);
+      key.position.set(2, 4, 2);
+      rim.position.set(1, 2, 3);
+      lamp.position.set(0, 0.4, 0);
+      scene.add(ambient, hemi, key, rim, lamp);
+
+      const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
+      try {
+        await world.ready;
+        expect(scene.userData.environmentNight, id).toBe(true);
+        world.prepare(renderer, 'toon-soft', { advanceMotion: false });
+
+        expect(ambient.color.getHex(), id).toBe(0xb8b0eb);
+        expect(ambient.intensity, id).toBeCloseTo(0.40, 5);
+        expect(hemi.color.getHex(), id).toBe(0xc6c0f5);
+        expect(hemi.groundColor.getHex(), id).toBe(0x6e5f8c);
+        expect(hemi.intensity, id).toBeCloseTo(0.64, 5);
+        expect(key.color.getHex(), id).toBe(0xe4deff);
+        expect(key.intensity, id).toBeCloseTo(0.64, 5);
+        expect(key.castShadow, id).toBe(true);
+        expect(rim.color.getHex(), id).toBe(0xffd6ea);
+        expect(rim.intensity, id).toBeCloseTo(0.34, 5);
+        expect(rim.castShadow, id).toBe(false);
+
+        const pool = scene.getObjectByName('night-lamp-pool') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+        expect(pool.visible, id).toBe(true);
+        expect(pool.material.opacity, id).toBeGreaterThan(0.44);
+        expect(pool.material.opacity, id).toBeLessThanOrEqual(0.50);
+
+        world.dispose();
+        expect(rim.position.toArray(), id).toEqual([1, 2, 3]);
+      } finally {
+        world.dispose();
+      }
+    }
+
+    // Daylight warmLight (ukrainian-didukh) stays warm daylight without triggering night moonlight.
+    const dayWarmScene = new THREE.Scene();
+    const dayAmb = new THREE.AmbientLight();
+    const dayKey = new THREE.DirectionalLight();
+    dayWarmScene.add(dayAmb, dayKey);
+    const dayWarmWorld = createCozyEnvironment(dayWarmScene, { id: 'ukrainian-didukh', loadSky: async () => new THREE.DataTexture() })!;
+    try {
+      await dayWarmWorld.ready;
+      dayWarmWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+      expect(dayWarmScene.userData.environmentNight).toBe(false);
+      expect(dayAmb.color.getHex()).toBe(0xffe0b9);
+      expect(dayAmb.intensity).toBeCloseTo(0.36, 5);
+      expect(dayKey.color.getHex()).toBe(0xffd19a);
+      expect(dayKey.intensity).toBeCloseTo(1.15, 5);
+    } finally {
+      dayWarmWorld.dispose();
+    }
+  });
+
+  it('keeps sunbeam whisper veil unmounted by default across all stages (saving 1 draw call)', async () => {
+    for (const id of [
+      'woodfish',
+      'blang-tea',
+      'chinese-longevity-lock',
+      'crane',
+      'diya-oil-lamp',
+      'floating-lantern-loy-krathong',
+      'slavic-wreath',
+      'udo-undama',
+      'weifang-paper-kite',
+    ] as const) {
+      const scene = new THREE.Scene();
+      const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
+      try {
+        await world.ready;
+        expect(scene.getObjectByName('sunbeam-veil'), id).toBeUndefined();
+      } finally {
+        world.dispose();
+      }
+    }
+  });
+
+  it('mounts meandering sloped riverbanks and shoreline pebbles on non-coastal river scenes, keeps castShadow off, and disposes cleanly', async () => {
+    const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
+    const nightScene = new THREE.Scene();
+    const dayScene = new THREE.Scene();
+    const coastScene = new THREE.Scene();
+    const nightWorld = createCozyEnvironment(nightScene, { id: 'floating-lantern-loy-krathong', loadSky: async () => new THREE.DataTexture() })!;
+    const dayWorld = createCozyEnvironment(dayScene, { id: 'slavic-wreath', loadSky: async () => new THREE.DataTexture() })!;
+    const coastWorld = createCozyEnvironment(coastScene, { id: 'udo-undama', loadSky: async () => new THREE.DataTexture() })!;
+    try {
+      await Promise.all([nightWorld.ready, dayWorld.ready, coastWorld.ready]);
+      nightWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+      dayWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
+
+      for (const [label, scene] of [['night', nightScene], ['day', dayScene]] as const) {
+        const left = scene.getObjectByName('river-bank-left') as THREE.Mesh;
+        const right = scene.getObjectByName('river-bank-right') as THREE.Mesh;
+        const pebbles = scene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+        expect(left, label).toBeInstanceOf(THREE.Mesh);
+        expect(right, label).toBeInstanceOf(THREE.Mesh);
+        expect(pebbles, label).toBeInstanceOf(THREE.Mesh);
+        expect(left.position.x, label).toBe(-5);
+        expect(right.position.x, label).toBe(5);
+        expect(left.castShadow, label).toBe(false);
+        expect(right.castShadow, label).toBe(false);
+        expect(pebbles.castShadow, label).toBe(false);
+        expect(pebbles.receiveShadow, label).toBe(true);
+      }
+
+      // Daylight river banks swap smoothly with Komorebi meadow ground and backdrop stone across tones.
+      const dayLeft = dayScene.getObjectByName('river-bank-left') as THREE.Mesh;
+      const dayPebbles = dayScene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+      expect((dayLeft.material as THREE.Material).name).toBe('Komorebi meadow ground');
+      expect((dayPebbles.material as THREE.Material).name).toBe('Komorebi backdrop stone');
+
+      dayWorld.setGrassMethod('original');
+      expect(dayLeft.material).toBeInstanceOf(THREE.MeshStandardMaterial);
+      dayWorld.setGrassMethod('komorebi');
+      expect((dayLeft.material as THREE.Material).name).toBe('Komorebi meadow ground');
+
+      const origPebbleColors = Array.from(dayPebbles.geometry.getAttribute('color').array);
+      dayWorld.setTone('tiny-delivery');
+      dayWorld.setTone('original');
+      dayWorld.setTone('komorebi');
+      expect(Array.from(dayPebbles.geometry.getAttribute('color').array)).toEqual(origPebbleColors);
+
+      // Coastal udo-undama omits riverbanks and shoreline pebbles.
+      expect(coastScene.getObjectByName('river-bank-left')).toBeUndefined();
+      expect(coastScene.getObjectByName('river-bank-right')).toBeUndefined();
+      expect(coastScene.getObjectByName('river-shoreline-pebbles')).toBeUndefined();
+
+      const nightLeft = nightScene.getObjectByName('river-bank-left') as THREE.Mesh;
+      const nightRight = nightScene.getObjectByName('river-bank-right') as THREE.Mesh;
+      const nightPebbles = nightScene.getObjectByName('river-shoreline-pebbles') as THREE.Mesh;
+      const disposals = [
+        vi.spyOn(nightLeft.geometry, 'dispose'),
+        vi.spyOn(nightRight.geometry, 'dispose'),
+        vi.spyOn(nightPebbles.geometry, 'dispose'),
+        vi.spyOn(nightPebbles.material as THREE.Material, 'dispose'),
+      ];
+      nightWorld.dispose();
+      nightWorld.dispose();
+      disposals.forEach(spy => expect(spy).toHaveBeenCalledOnce());
+      expect(nightScene.getObjectByName('river-bank-left')).toBeUndefined();
+    } finally {
+      nightWorld.dispose();
+      dayWorld.dispose();
+      coastWorld.dispose();
     }
   });
 });

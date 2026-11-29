@@ -211,22 +211,23 @@ function createFiberMask(width: number, height: number, count: number, seed: num
   return mask
 }
 
-// Calibrated four-color Weifang swallow pigments matching approved icon-style sRGB palette.
+// Luminous four-color mineral Weifang swallow pigments (azurite-teal, cinnabar-vermilion,
+// sun-gold ochre, raw mulberry-ivory, pine-soot ink) calibrated well below daylight Bloom threshold.
 const PIGMENT = {
-  teal: [64, 142, 142] as const,
-  red: [208, 99, 74] as const,
-  ochre: [237, 188, 91] as const,
-  cream: [244, 225, 174] as const,
-  ink: [50, 88, 84] as const,
+  teal: [46, 138, 144] as const,
+  red: [216, 86, 60] as const,
+  ochre: [242, 188, 76] as const,
+  cream: [246, 228, 178] as const,
+  ink: [36, 66, 66] as const,
 }
 
-// Warm backlit sky-transmitted glow colors per pigment (cooler/darker pigments transmit less).
+// Warm golden-amber sunlit mulberry (sangpizhi) sky-transmission palette.
 const BACKLIT = {
-  teal: [82, 186, 176] as const,
-  red: [238, 108, 66] as const,
-  ochre: [252, 198, 84] as const,
-  cream: [255, 232, 168] as const,
-  ink: [30, 50, 48] as const,
+  teal: [94, 206, 188] as const,
+  red: [252, 124, 66] as const,
+  ochre: [255, 214, 92] as const,
+  cream: [255, 238, 168] as const,
+  ink: [24, 42, 40] as const,
 }
 
 // Original wing colour-block polygons in right-wing kite local space (exact original geometry).
@@ -357,9 +358,9 @@ export function createWingPaperTextures(width = 384, height = 256): WingTextureS
         }
 
         // 2. Fine organic mulberry pulp clouding & delicate brushed pigment variation.
-        const pulp = (fbm(u * 10.5, v * 7.2, 29) - 0.5) * 0.11
+        const pulp = (fbm(u * 10.5, v * 7.2, 29) - 0.5) * 0.12
         const fine = (hash2(ix, iy, 61) - 0.5) * 0.028
-        const kozo = fiberMask[iy * width + ix]! * 0.55
+        const kozo = fiberMask[iy * width + ix]! * 0.68
 
         // Perimeter distance along real curved leading/trailing/root paper outline (for paste hem).
         const dLead = polyDist2D(x, y, RIGHT_LEAD_FAST)
@@ -372,47 +373,47 @@ export function createWingPaperTextures(width = 384, height = 256): WingTextureS
         const hemBand = 1 - THREE.MathUtils.smoothstep(dPerim, 0.004, 0.020)
         const cutRim = 1 - THREE.MathUtils.smoothstep(dPerim, 0.0, 0.008)
         const rootTab = 1 - THREE.MathUtils.smoothstep(dRoot, 0.008, 0.024)
-        const hemShade = 1 - hemBand * 0.04
-        const unmountedMult = (1 + pulp * 0.22 + fine - edgePool - kozo * 0.14) * hemShade
+        const hemShade = 1 - hemBand * 0.048
+        const unmountedMult = (1 + pulp * 0.24 + fine - edgePool - kozo * 0.16) * hemShade
 
         // Unmounted albedo: pure painted mulberry paper with delicate pale cut-paper rim & glue tab.
-        const rimBlend = Math.max(cutRim * 0.24, rootTab * 0.18)
-        const uR = THREE.MathUtils.lerp(col[0] * unmountedMult, 242, rimBlend)
-        const uG = THREE.MathUtils.lerp(col[1] * unmountedMult, 226, rimBlend)
+        const rimBlend = Math.max(cutRim * 0.26, rootTab * 0.20)
+        const uR = THREE.MathUtils.lerp(col[0] * unmountedMult, 244, rimBlend)
+        const uG = THREE.MathUtils.lerp(col[1] * unmountedMult, 228, rimBlend)
         const uB = THREE.MathUtils.lerp(col[2] * unmountedMult, 184, rimBlend)
 
-        // Unmounted backlight: warm translucent thin paper glow attenuated subtly at folded hem.
-        const uTrans = THREE.MathUtils.clamp((0.90 - hemBand * 0.18) * skyGrad + pulp * 0.65 + laid * 0.7 - kozo * 0.65, 0.34, 1.06)
+        // Unmounted backlight: warm translucent thin mulberry glow attenuated subtly at folded hem.
+        const uTrans = THREE.MathUtils.clamp((0.94 - hemBand * 0.22) * skyGrad + pulp * 0.72 + laid * 0.85 - kozo * 0.72, 0.30, 1.08)
 
         // 3. Mounted bamboo-frame & slender back cross-rib translucency shadows (逆光透骨).
         const dBackRib = Math.min(
           x > 0.68 && x < 0.85 ? polyDist2D(x, y, RIGHT_BACK_RIBS_2D[0]!) : 1,
           x > 1.16 && x < 1.32 ? polyDist2D(x, y, RIGHT_BACK_RIBS_2D[1]!) : 1,
         )
-        // Tight wheat-starch paste margin around stout front bamboo spars.
+        // Crisp wheat-starch paste shadow around stout front bamboo spars.
         const frontSparClear = Math.min(
-          THREE.MathUtils.smoothstep(dLead, 0.010, 0.036),
-          THREE.MathUtils.smoothstep(dDiag, 0.009, 0.032),
-          THREE.MathUtils.smoothstep(dLower, 0.008, 0.030),
-          THREE.MathUtils.smoothstep(dRoot, 0.006, 0.026),
+          THREE.MathUtils.smoothstep(dLead, 0.011, 0.038),
+          THREE.MathUtils.smoothstep(dDiag, 0.010, 0.034),
+          THREE.MathUtils.smoothstep(dLower, 0.009, 0.031),
+          THREE.MathUtils.smoothstep(dRoot, 0.007, 0.028),
         )
-        // Slender, warm, feathered through-paper silhouette of the split-bamboo backing cross-ribs.
-        const backRibClear = THREE.MathUtils.smoothstep(dBackRib, 0.004, 0.017)
+        // Crisp, warm-amber feathered through-paper silhouette of the split-bamboo backing cross-ribs.
+        const backRibClear = THREE.MathUtils.smoothstep(dBackRib, 0.0045, 0.019)
 
-        const backRibDiffuse = 1 - (1 - backRibClear) * 0.078
-        const frontPasteDiffuse = 1 - (1 - frontSparClear) * 0.068
+        const backRibDiffuse = 1 - (1 - backRibClear) * 0.125
+        const frontPasteDiffuse = 1 - (1 - frontSparClear) * 0.105
         const mDiffuse = backRibDiffuse * frontPasteDiffuse
-        // Slight warm amber shift inside bamboo rib shadows (never grey/charcoal).
+        // Warm honey-amber shift inside bamboo rib shadows (never grey/charcoal).
         const ribShadowAmt = 1 - Math.min(frontSparClear, backRibClear)
-        const mR = uR * mDiffuse * (1 + ribShadowAmt * 0.025)
-        const mG = uG * mDiffuse * (1 + ribShadowAmt * 0.005)
-        const mB = uB * mDiffuse * (1 - ribShadowAmt * 0.045)
+        const mR = uR * mDiffuse * (1 + ribShadowAmt * 0.042)
+        const mG = uG * mDiffuse * (1 + ribShadowAmt * 0.010)
+        const mB = uB * mDiffuse * (1 - ribShadowAmt * 0.072)
 
-        // Open bays glow brightly in sunlit sky transmission; ribs attenuate smoothly to warm amber shade.
-        const frontTrans = 0.34 + 0.66 * frontSparClear
-        const backTrans = 0.44 + 0.56 * backRibClear
+        // Open bays glow brightly in warm sunlit sky transmission; ribs carve crisp amber silhouettes.
+        const frontTrans = 0.18 + 0.82 * frontSparClear
+        const backTrans = 0.24 + 0.76 * backRibClear
         const bayGlow = Math.min(frontTrans, backTrans)
-        const mTrans = THREE.MathUtils.clamp(bayGlow * skyGrad + pulp * 0.68 + laid * 0.7 - kozo * 0.68, 0.22, 1.08)
+        const mTrans = THREE.MathUtils.clamp(bayGlow * skyGrad + pulp * 0.74 + laid * 0.86 - kozo * 0.74, 0.16, 1.10)
 
         const p = (iy * width + ix) * 4
         uAlb[p] = THREE.MathUtils.clamp(Math.round(uR), 0, 255)
@@ -556,20 +557,21 @@ export function createBodyPaperTextures(width = 256, height = 384): BodyTextureS
         const backRibClear = THREE.MathUtils.smoothstep(dBackRib, 0.004, 0.015)
         const hemBand = 1 - THREE.MathUtils.smoothstep(dPerim, 0.004, 0.018)
 
-        const diffuseMult = (1 + pulp * 0.22 + fine - edgePool - kozo * 0.14)
-          * (1 - hemBand * 0.035)
-          * (1 - (1 - backRibClear) * 0.075)
-          * (1 - (1 - frontSparClear) * 0.065)
+        const diffuseMult = (1 + pulp * 0.24 + fine - edgePool - kozo * 0.16)
+          * (1 - hemBand * 0.042)
+          * (1 - (1 - backRibClear) * 0.115)
+          * (1 - (1 - frontSparClear) * 0.098)
 
-        const frontTrans = 0.36 + 0.64 * frontSparClear
-        const backTrans = 0.46 + 0.54 * backRibClear
-        const bayGlow = Math.min(frontTrans, backTrans) * (1 - hemBand * 0.14)
-        const trans = THREE.MathUtils.clamp(bayGlow * skyGrad + pulp * 0.68 + laid * 0.7 - kozo * 0.68, 0.22, 1.06)
+        const frontTrans = 0.22 + 0.78 * frontSparClear
+        const backTrans = 0.28 + 0.72 * backRibClear
+        const bayGlow = Math.min(frontTrans, backTrans) * (1 - hemBand * 0.18)
+        const trans = THREE.MathUtils.clamp(bayGlow * skyGrad + pulp * 0.72 + laid * 0.84 - kozo * 0.72, 0.16, 1.08)
 
+        const ribShadowAmt = 1 - Math.min(frontSparClear, backRibClear)
         const p = (iy * width + ix) * 4
-        alb[p] = THREE.MathUtils.clamp(Math.round(col[0] * diffuseMult), 0, 255)
-        alb[p + 1] = THREE.MathUtils.clamp(Math.round(col[1] * diffuseMult), 0, 255)
-        alb[p + 2] = THREE.MathUtils.clamp(Math.round(col[2] * diffuseMult), 0, 255)
+        alb[p] = THREE.MathUtils.clamp(Math.round(col[0] * diffuseMult * (1 + ribShadowAmt * 0.036)), 0, 255)
+        alb[p + 1] = THREE.MathUtils.clamp(Math.round(col[1] * diffuseMult * (1 + ribShadowAmt * 0.008)), 0, 255)
+        alb[p + 2] = THREE.MathUtils.clamp(Math.round(col[2] * diffuseMult * (1 - ribShadowAmt * 0.062)), 0, 255)
         alb[p + 3] = 255
 
         bak[p] = THREE.MathUtils.clamp(Math.round(glow[0] * trans), 0, 255)
@@ -1011,26 +1013,26 @@ export function createKitePaperMaterial(
   map: THREE.DataTexture,
   emissiveMap: THREE.DataTexture,
   aspect: number,
-  emissiveIntensity = 0.38,
+  emissiveIntensity = 0.44,
 ): THREE.MeshStandardMaterial {
   return createRitualMaterial({
     color: 0xffffff,
     map,
-    emissive: 0xfff0d0,
+    emissive: 0xffe8b4,
     emissiveMap,
     emissiveIntensity,
     roughness: 0.95,
     vertexColors: true,
   }, {
     kind: 'paper',
-    strength: 0.36,
+    strength: 0.40,
     fiber: 'paper',
     paper: {
       layout: 'sheet',
       aspect,
       grainScale: 6.8,
-      grain: 0.46,
-      fibers: 0.10,
+      grain: 0.48,
+      fibers: 0.14,
       edge: 0,
       highlightGuard: 0.78,
     },

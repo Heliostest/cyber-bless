@@ -1,24 +1,25 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** Original assisted wood press: two pivots, real roller contact and one conserved masa body. */
 export function createTortillaPressModel() {
   const subject=new THREE.Group();subject.name='tortilla-press-subject'
   const material=(color:number,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
-  const honey=material(0xc7975b),pale=material(0xdfb77c),grainMat=new THREE.LineBasicMaterial({color:0xa17446,transparent:true,opacity:.3})
-  const steel=material(0x69797b,.4,.5),teal=material(0x408d87,.5),doughMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})
-  const filmMat=new THREE.MeshStandardMaterial({color:0xe0eee1,roughness:.4,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false})
+  const honey=material(0xdfb67e),pale=material(0xf2d4a2),grainMat=new THREE.LineBasicMaterial({color:0xc2986a,transparent:true,opacity:.28})
+  const steel=new THREE.MeshStandardMaterial({color:0x9ab0b4,roughness:.46,metalness:.32,envMapIntensity:.42}),teal=material(0x6ab4ae,.56),doughMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94})
+  const filmMat=new THREE.MeshStandardMaterial({color:0xeef8f0,roughness:.4,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false})
   const add=(parent:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,mat:THREE.Material,x=0,y=0,z=0)=>{
     const mesh=new THREE.Mesh(geometry,mat);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh
   }
-  const box=(parent:THREE.Object3D,name:string,w:number,h:number,d:number,mat:THREE.Material,x:number,y:number,z:number)=>add(parent,name,new THREE.BoxGeometry(w,h,d),mat,x,y,z)
+  const box=(parent:THREE.Object3D,name:string,w:number,h:number,d:number,mat:THREE.Material,x:number,y:number,z:number)=>add(parent,name,new RoundedBoxGeometry(w,h,d,3,Math.min(.016,w/4,h/4,d/4)),mat,x,y,z)
   const axle=(name:string,r:number,length:number,x:number,y:number,z:number,parent:THREE.Object3D=subject)=>{
     const g=new THREE.CylinderGeometry(r,r,length,32);g.rotateZ(Math.PI/2);return add(parent,name,g,steel,x,y,z)
   }
-  const lower=box(subject,'tortilla-lower-plate',2.4,.25,2.4,honey,0,.125,0)
+  const lower=add(subject,'tortilla-lower-plate',new THREE.BoxGeometry(2.4,.25,2.4),honey,0,.125,0)
   box(subject,'tortilla-front-lug',.80,.25,.52,honey,0,.125,1.34)
   const lidJoint=new THREE.Group();lidJoint.name='tortilla-lid-joint';lidJoint.position.set(0,.38,-1.1);subject.add(lidJoint)
-  const upper=box(lidJoint,'tortilla-upper-plate',2.16,.15,2.16,pale,0,0,1.1)
-  const stemGeometry=new THREE.CylinderGeometry(.055,.055,.18,24);stemGeometry.rotateZ(Math.PI/2)
+  const upper=add(lidJoint,'tortilla-upper-plate',new THREE.BoxGeometry(2.16,.15,2.16),pale,0,0,1.1)
+  const stemGeometry=new THREE.CylinderGeometry(.055,.055,.18,32);stemGeometry.rotateZ(Math.PI/2)
   add(lidJoint,'tortilla-lid-knob-stem',stemGeometry,honey,1.14,0,2.02)
   const knobGeometry=new THREE.CylinderGeometry(.13,.13,.18,32);knobGeometry.rotateZ(Math.PI/2)
   const knob=add(lidJoint,'tortilla-lid-knob',knobGeometry,teal,1.28,0,2.02)
@@ -30,7 +31,7 @@ export function createTortillaPressModel() {
   }
   const leverJoint=new THREE.Group();leverJoint.name='tortilla-lever-joint';leverJoint.position.set(0,.635,1.35);subject.add(leverJoint)
   const bar=box(leverJoint,'tortilla-lever-bar',.22,.16,3.20,honey,0,0,-1.60)
-  const gripGeometry=new THREE.CapsuleGeometry(.16,.24,6,24);gripGeometry.rotateX(Math.PI/2)
+  const gripGeometry=new THREE.CapsuleGeometry(.16,.24,12,32);gripGeometry.rotateX(Math.PI/2)
   const grip=add(leverJoint,'tortilla-lever-grip',gripGeometry,teal,0,0,-3.0)
   const roller=axle('tortilla-pressure-roller',.10,.28,0,-.08,-.40,leverJoint)
   axle('tortilla-front-axle',.055,.60,0,.635,1.35)
@@ -43,7 +44,7 @@ export function createTortillaPressModel() {
   woodGrain(subject,'tortilla-base-grain',.2506,-1.06,1.06);woodGrain(lidJoint,'tortilla-lid-grain',.0756,.06,2.11)
   const baseY=.254,r0=.28,volume=4/3*Math.PI*r0**3,minHalf=(.38-.075-baseY-.006)/2
   const masaGeometry=new THREE.SphereGeometry(r0,48,24),vertices=masaGeometry.getAttribute('position'),colors:number[]=[]
-  const warm=new THREE.Color(0xeed79f),fleck=new THREE.Color(0xe2c486)
+  const warm=new THREE.Color(0xf8e7b8),fleck=new THREE.Color(0xedd59e)
   for(let i=0;i<vertices.count;i++){const a=vertices.getX(i),b=vertices.getY(i),c=vertices.getZ(i),t=.22*(.5+.5*Math.sin(a*93+b*157+c*211));const color=warm.clone().lerp(fleck,t);colors.push(color.r,color.g,color.b)}
   masaGeometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   const masa=add(subject,'tortilla-masa',masaGeometry,doughMat)

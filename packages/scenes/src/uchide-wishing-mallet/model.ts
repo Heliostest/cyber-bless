@@ -74,7 +74,7 @@ function solid(source:THREE.BufferGeometry){
  if(input!==source)input.dispose();source.dispose();return g
 }
 function cappedCurve(points:[number,number,number][],radius:number){
- const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),segments=18,sides=8,frames=curve.computeFrenetFrames(segments,false),vertices:number[]=[],indices:number[]=[]
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),segments=24,sides=12,frames=curve.computeFrenetFrames(segments,false),vertices:number[]=[],indices:number[]=[]
  for(let i=0;i<=segments;i++){const center=curve.getPoint(i/segments);for(let j=0;j<sides;j++){const a=j/sides*Math.PI*2,p=center.clone().addScaledVector(frames.normals[i]!,Math.cos(a)*radius).addScaledVector(frames.binormals[i]!,Math.sin(a)*radius);vertices.push(p.x,p.y,p.z)}}
  for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+j,d=(i+1)*sides+(j+1)%sides;indices.push(a,c,b,b,c,d)}
  const start=vertices.length/3;vertices.push(...curve.getPoint(0).toArray(),...curve.getPoint(1).toArray());for(let j=0;j<sides;j++)indices.push(start,j,(j+1)%sides,start+1,segments*sides+(j+1)%sides,segments*sides+j)
@@ -85,7 +85,7 @@ export function createWishingMalletModel(){
  // Distinct hand-crafted wood warmth, grain scale, organic flow & sparse knots per timber piece.
  const headRestTex=createStylizedWoodTextures({
   key:'uchide-head-rest-v3',seed:17,
-  earlywood:'#ab7e51',latewood:'#835b38',knotCore:'#624023',knotHalo:'#bf9261',
+  earlywood:'#c79b6c',latewood:'#a47a52',knotCore:'#845e3d',knotHalo:'#d9b082',
   ringFreq:5.2,flowAmp:0.16,archAmp:0.42,washStrength:0.08,roughnessRange:[0.82,1.0],
   knots:[
    {along:0.17,across:0.66,radiusAlong:0.068,radiusAcross:0.044,deflect:0.072,strength:0.84},
@@ -94,7 +94,7 @@ export function createWishingMalletModel(){
  })
  const handleRestTex=createStylizedWoodTextures({
   key:'uchide-handle-rest-v3',seed:53,
-  earlywood:'#936b48',latewood:'#6d4c31',knotCore:'#53361e',knotHalo:'#a97f59',
+  earlywood:'#b68d66',latewood:'#926d4d',knotCore:'#765438',knotHalo:'#caa27b',
   ringFreq:7.2,flowAmp:0.125,archAmp:0.28,washStrength:0.075,withEndGrainBand:true,roughnessRange:[0.84,1.0],
   knots:[
    {along:0.46,across:0.132,radiusAlong:0.088,radiusAcross:0.022,deflect:0.030,strength:0.80},
@@ -103,7 +103,7 @@ export function createWishingMalletModel(){
  })
  const handleTex=createStylizedWoodTextures({
   key:'uchide-wood-handle-v3',seed:91,
-  earlywood:'#d39d5e',latewood:'#ae7640',knotCore:'#855429',knotHalo:'#e0af72',
+  earlywood:'#e4b378',latewood:'#c5905a',knotCore:'#9e6d40',knotHalo:'#efc48e',
   ringFreq:3.3,flowAmp:0.145,washStrength:0.065,turnedMode:'cylinder',roughnessRange:[0.78,0.95],
   knots:[
    {along:0.43,across:0.42,radiusAlong:0.044,radiusAcross:0.068,deflect:0.064,strength:0.72},
@@ -112,20 +112,20 @@ export function createWishingMalletModel(){
  // Keep turned pommel clean, luminous and warm without knot clutter or busy stripes.
  const pommelTex=createStylizedWoodTextures({
   key:'uchide-handle-pommel-v3',seed:131,
-  earlywood:'#cc9354',latewood:'#b57d44',knotCore:'#926030',
+  earlywood:'#dfa96c',latewood:'#c9945d',knotCore:'#a67546',
   ringFreq:1.7,flowAmp:0.08,washStrength:0.045,turnedMode:'sphere',roughnessRange:[0.76,0.90],
  })
  const woodTextures=[headRestTex,handleRestTex,handleTex,pommelTex]
  const headRestMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#ffffff',map:headRestTex.map,bumpMap:headRestTex.bumpMap,bumpScale:.0045,roughnessMap:headRestTex.roughnessMap,roughness:.74}),{kind:'wood',strength:.12,scale:.62,axis:'x'})
  const handleRestMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#ffffff',map:handleRestTex.map,bumpMap:handleRestTex.bumpMap,bumpScale:.0045,roughnessMap:handleRestTex.roughnessMap,roughness:.76}),{kind:'wood',strength:.12,scale:.96,axis:'y'})
  // Smooth, clean, warm red lacquer barrel — restrained grain strength avoids any repetitive striping.
- const barrelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#af4a38',roughness:.55,clearcoat:.38,clearcoatRoughness:.29,envMapIntensity:.74}),{kind:'wood',strength:.10,scale:.66,axis:'x'})
- const handleMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',map:handleTex.map,bumpMap:handleTex.bumpMap,bumpScale:.0035,roughnessMap:handleTex.roughnessMap,roughness:.62,clearcoat:.22,clearcoatRoughness:.37,envMapIntensity:.72}),{kind:'wood',strength:.10,scale:1.12,axis:'z'})
- const pommelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',map:pommelTex.map,bumpMap:pommelTex.bumpMap,bumpScale:.0025,roughnessMap:pommelTex.roughnessMap,roughness:.60,clearcoat:.37,clearcoatRoughness:.29,envMapIntensity:.74}),{kind:'wood',strength:.08,scale:.74,axis:'z'})
- const gripRingMat=new THREE.MeshStandardMaterial({color:'#815b36',roughness:.64})
- const trimMat=new THREE.MeshStandardMaterial({color:'#d9b56b',roughness:.54,metalness:.35})
- const cordMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#b74434',roughness:.80}),{kind:'cord',strength:.3})
- const standBaseMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#6e4e35',roughness:.84}),{kind:'wood',strength:.34,scale:.72,axis:'z'})
+ const barrelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#cf6452',roughness:.52,clearcoat:.36,clearcoatRoughness:.31,envMapIntensity:.46}),{kind:'wood',strength:.10,scale:.66,axis:'x'})
+ const handleMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',map:handleTex.map,bumpMap:handleTex.bumpMap,bumpScale:.0035,roughnessMap:handleTex.roughnessMap,roughness:.62,clearcoat:.06,clearcoatRoughness:.44,envMapIntensity:.46}),{kind:'wood',strength:.10,scale:1.12,axis:'z'})
+ const pommelMat=applyCraftSurface(new THREE.MeshPhysicalMaterial({color:'#ffffff',map:pommelTex.map,bumpMap:pommelTex.bumpMap,bumpScale:.0025,roughnessMap:pommelTex.roughnessMap,roughness:.60,clearcoat:.36,clearcoatRoughness:.31,envMapIntensity:.46}),{kind:'wood',strength:.08,scale:.74,axis:'z'})
+ const gripRingMat=new THREE.MeshStandardMaterial({color:'#a67e56',roughness:.66})
+ const trimMat=new THREE.MeshStandardMaterial({color:'#ecd08a',roughness:.50,metalness:.30})
+ const cordMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#d4604e',roughness:.82}),{kind:'cord',strength:.26})
+ const standBaseMat=applyCraftSurface(new THREE.MeshStandardMaterial({color:'#947254',roughness:.84}),{kind:'wood',strength:.26,scale:.72,axis:'z'})
  const mesh=(parent:THREE.Object3D,name:string,g:THREE.BufferGeometry,mat:THREE.Material,p:[number,number,number])=>{const m=new THREE.Mesh(solid(g),mat);m.name=name;m.position.set(...p);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  const standMesh=(parent:THREE.Object3D,name:string,g:THREE.BufferGeometry,mat:THREE.Material,p:[number,number,number])=>{const m=new THREE.Mesh(g,mat);m.name=name;m.position.set(...p);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Compact chamfered wooden presentation base tying the two grooved/cradled wooden rests cleanly onto the courtyard.
@@ -147,20 +147,20 @@ export function createWishingMalletModel(){
  const actor=new THREE.Group();actor.name='uchide-mallet';root.add(actor)
  // One closed, gently barrel-shaped original mallet head, capped at both ends.
  const profile=[[0,-.68],[.24,-.68],[.29,-.60],[.34,-.40],[.354,-.20],[.36,0],[.354,.20],[.34,.40],[.29,.60],[.24,.68],[0,.68]].map(([r,y])=>new THREE.Vector2(r!,y!))
- const barrel=new THREE.LatheGeometry(profile,24);barrel.rotateZ(Math.PI/2)
+ const barrel=new THREE.LatheGeometry(profile,48);barrel.rotateZ(Math.PI/2)
  const head=mesh(actor,'uchide-barrel-head',barrel,barrelMat,[0,.36,-1.15])
  for(const side of[-1,1]){
-  const cap=new THREE.CylinderGeometry(.245,.245,.018,24);cap.rotateZ(Math.PI/2);mesh(actor,`uchide-head-cap-${side}`,cap,trimMat,[side*.685,.36,-1.15])
-  const band=mesh(actor,`uchide-head-band-${side}`,new THREE.TorusGeometry(.311,.012,6,24),trimMat,[side*.56,.36,-1.15]);band.rotation.y=Math.PI/2
+  const cap=new THREE.CylinderGeometry(.245,.245,.018,40);cap.rotateZ(Math.PI/2);mesh(actor,`uchide-head-cap-${side}`,cap,trimMat,[side*.685,.36,-1.15])
+  const band=mesh(actor,`uchide-head-band-${side}`,new THREE.TorusGeometry(.311,.012,12,40),trimMat,[side*.56,.36,-1.15]);band.rotation.y=Math.PI/2
  }
- const shaft=new THREE.CylinderGeometry(.065,.065,1.60,16);applyTurnedShaftUVs(shaft);shaft.rotateX(Math.PI/2)
+ const shaft=new THREE.CylinderGeometry(.065,.065,1.60,32);applyTurnedShaftUVs(shaft);shaft.rotateX(Math.PI/2)
  const handle=mesh(actor,'uchide-wood-handle',shaft,handleMat,[0,.36,-.35])
- for(const[i,z]of[-.1,0,.1,.2].entries())mesh(actor,`uchide-grip-ring-${i}`,new THREE.TorusGeometry(.067,.008,6,16),gripRingMat,[0,.36,z])
- const pommelGeo=new THREE.SphereGeometry(.10,16,12);applyTurnedSphereUVs(pommelGeo)
+ for(const[i,z]of[-.1,0,.1,.2].entries())mesh(actor,`uchide-grip-ring-${i}`,new THREE.TorusGeometry(.067,.008,12,32),gripRingMat,[0,.36,z])
+ const pommelGeo=new THREE.SphereGeometry(.10,28,20);applyTurnedSphereUVs(pommelGeo)
  const pommel=mesh(actor,'uchide-handle-pommel',pommelGeo,pommelMat,[0,.36,.45])
  mesh(actor,'uchide-tassel-cord',cappedCurve([[0,.36,.50],[0,.30,.62],[0,.18,.70]],.016),cordMat,[0,0,0])
- mesh(actor,'uchide-tassel-collar',new THREE.CylinderGeometry(.045,.045,.05,12),trimMat,[0,.165,.70])
- for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(actor,`uchide-tassel-strand-${i}`,new THREE.ConeGeometry(.012,.14,6),cordMat,[Math.cos(a)*.025,.07,.70+Math.sin(a)*.025])}
+ mesh(actor,'uchide-tassel-collar',new THREE.CylinderGeometry(.045,.045,.05,24),trimMat,[0,.165,.70])
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(actor,`uchide-tassel-strand-${i}`,new THREE.ConeGeometry(.012,.14,12),cordMat,[Math.cos(a)*.025,.07,.70+Math.sin(a)*.025])}
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);actor.position.set(-.55,step===0?.20+.65*n:step===1?.85:step===2?.85-.65*n:.20,.70);actor.rotation.set(0,step===1?-.35*Math.sin(Math.PI*2*n):0,0);root.updateMatrixWorld(true)}
  pose(0,0)
  let disposed=false

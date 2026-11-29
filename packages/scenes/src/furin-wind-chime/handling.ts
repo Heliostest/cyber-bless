@@ -34,23 +34,23 @@ export function createFurinHandling(options: Options) {
   const active = () => !disposed && focused && !notifying && options.isActive()
   const hook = new THREE.Group(); hook.name = 'furin-eave-hook'; hook.position.copy(home); world.add(hook)
   const brass = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0xcfb071, roughness: .45, metalness: .5 }),
-    { kind: 'metal', strength: .42 },
+    new THREE.MeshStandardMaterial({ color: 0xe6ca86, roughness: .46, metalness: .34 }),
+    { kind: 'metal', strength: .32 },
   )
-  const hookMount = new THREE.Mesh(new THREE.CylinderGeometry(.014, .018, .026, 12), brass)
+  const hookMount = new THREE.Mesh(new THREE.CylinderGeometry(.014, .018, .026, 24), brass)
   hookMount.name = 'furin-eave-hook-mount'; hookMount.position.y = .018; hook.add(hookMount)
-  const hookRing = new THREE.Mesh(new THREE.TorusGeometry(.035, .007, 8, 24, Math.PI * 1.7), brass)
+  const hookRing = new THREE.Mesh(new THREE.TorusGeometry(.035, .007, 14, 40, Math.PI * 1.7), brass)
   hookRing.name = 'furin-eave-hook-ring'; hookRing.position.y = -.006; hook.add(hookRing)
-  const loop = new THREE.Mesh(new THREE.TorusGeometry(.023, .005, 8, 24), brass)
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(.023, .005, 14, 40), brass)
   loop.name = 'furin-hanging-loop'; loop.position.y = -.015; actor.add(loop)
   const targetMat = new THREE.MeshBasicMaterial({ color: 0x80cdb9, transparent: true, opacity: .55, depthTest: false, depthWrite: false })
-  const target = new THREE.Mesh(new THREE.TorusGeometry(.12, .008, 8, 40), targetMat)
+  const target = new THREE.Mesh(new THREE.TorusGeometry(.12, .008, 12, 48), targetMat)
   target.name = 'furin-hanging-target'; target.position.z = .04; hook.add(target)
   // A temporary product display rack supports the loose chime before pickup.
   const rack = new THREE.Group(); rack.name = 'furin-preparation-rack'; world.add(rack)
-  const rackBaseWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xc8a77a, roughness: 0.80 }), { kind: 'wood', axis: 'x', scale: 1.05, strength: 0.44 })
-  const rackPostWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xc8a77a, roughness: 0.78 }), { kind: 'wood', axis: 'y', scale: 1.65, strength: 0.48 })
-  const rackArmWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xc8a77a, roughness: 0.78 }), { kind: 'wood', axis: 'x', scale: 1.55, strength: 0.46 })
+  const rackBaseWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xe0c49a, roughness: 0.80 }), { kind: 'wood', axis: 'x', scale: 1.05, strength: 0.32 })
+  const rackPostWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xe0c49a, roughness: 0.78 }), { kind: 'wood', axis: 'y', scale: 1.65, strength: 0.32 })
+  const rackArmWood = applyCraftSurface(new THREE.MeshStandardMaterial({ color: 0xe0c49a, roughness: 0.78 }), { kind: 'wood', axis: 'x', scale: 1.55, strength: 0.32 })
   const groundY = getEnvironmentSurfaceY('furin-wind-chime')
   const rackBaseTop = 0.08
   const rackBaseH = rackBaseTop - groundY
@@ -60,8 +60,8 @@ export function createFurinHandling(options: Options) {
     ['furin-rack-post', [.045, rackPostH, .045], [loose.x - .35, (groundY + loose.y) / 2, loose.z], rackPostWood],
     ['furin-rack-arm', [.4, .045, .065], [loose.x - .18, loose.y, loose.z], rackArmWood],
   ] as const) {
-    const radius = Math.min(0.011, size[0] / 4, size[1] / 4, size[2] / 4)
-    const part = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 2, radius), mat)
+    const radius = Math.min(0.015, size[0] / 4, size[1] / 4, size[2] / 4)
+    const part = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 3, radius), mat)
     part.name = name
     part.position.fromArray(position); rack.add(part)
   }

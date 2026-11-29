@@ -226,10 +226,10 @@ export type YutCraftMaterials = {
 }
 
 const STICK_RECIPES = [
-  { scale: 1.32, strength: 0.48, roughness: 0.60 },
-  { scale: 1.48, strength: 0.46, roughness: 0.63 },
-  { scale: 1.24, strength: 0.50, roughness: 0.61 },
-  { scale: 1.42, strength: 0.47, roughness: 0.64 },
+  { scale: 1.32, strength: 0.48, roughness: 0.66 },
+  { scale: 1.48, strength: 0.46, roughness: 0.69 },
+  { scale: 1.24, strength: 0.50, roughness: 0.67 },
+  { scale: 1.42, strength: 0.47, roughness: 0.69 },
 ] as const
 
 /**
@@ -238,8 +238,8 @@ const STICK_RECIPES = [
  */
 export function createYutCraftMaterials(): YutCraftMaterials {
   // 3.15 x 4.15 mat -> repeat [2.5, 3.2] preserves calm, aliasing-free reed & warp proportions.
-  const reed = makeReedMaterial('mat', [2.5, 3.2], 0.0036, 0.88)
-  const weave = makeReedMaterial('hem', [1, 1], 0.0032, 0.86)
+  const reed = makeReedMaterial('mat', [2.5, 3.2], 0.0036, 0.90)
+  const weave = makeReedMaterial('hem', [1, 1], 0.0032, 0.88)
 
   const stickWoods = STICK_RECIPES.map((recipe) =>
     applyCraftSurface(
@@ -248,10 +248,10 @@ export function createYutCraftMaterials(): YutCraftMaterials {
         vertexColors: true,
         roughness: recipe.roughness,
         metalness: 0,
-        clearcoat: 0.14,
-        clearcoatRoughness: 0.44,
-        specularIntensity: 0.48,
-        envMapIntensity: 0.42,
+        clearcoat: 0.05,
+        clearcoatRoughness: 0.58,
+        specularIntensity: 0.34,
+        envMapIntensity: 0.40,
       }),
       { kind: 'wood', axis: 'z', scale: recipe.scale, strength: recipe.strength },
     ),
@@ -263,18 +263,18 @@ export function createYutCraftMaterials(): YutCraftMaterials {
   ]
 
   const mark = applyCraftSurface(
-    new THREE.MeshStandardMaterial({ color: 0x996034, roughness: 0.78, envMapIntensity: 0.40 }),
+    new THREE.MeshStandardMaterial({ color: 0xb0784c, roughness: 0.78, envMapIntensity: 0.40 }),
     { kind: 'wood', axis: 'x', scale: 1.4, strength: 0.34 },
   )
 
   return { reed, weave, stickWoods, mark }
 }
 
-const FLAT_SAPWOOD = new THREE.Color(0xf0d298)
-const FLAT_HEART = new THREE.Color(0xe6c382)
-const ROUND_BACK = new THREE.Color(0xd49c58)
-const ROUND_EDGE = new THREE.Color(0xc48b48)
-const END_GRAIN = new THREE.Color(0xb88149)
+const FLAT_SAPWOOD = new THREE.Color(0xf6deab)
+const FLAT_HEART = new THREE.Color(0xeecf94)
+const ROUND_BACK = new THREE.Color(0xdfb06e)
+const ROUND_EDGE = new THREE.Color(0xd09b5c)
+const END_GRAIN = new THREE.Color(0xc5915b)
 const STICK_SCRATCH = new THREE.Color()
 
 /**

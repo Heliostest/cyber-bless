@@ -221,9 +221,9 @@ type LeafBatchPalette = {
 
 // Three lush living Ficus religiosa greens harmonized with Komorebi daylight foliage.
 const BODHI_LEAF_PALETTES: readonly LeafBatchPalette[] = [
-  { deep: [86, 118, 56], mid: [108, 142, 68], sunlit: [148, 174, 86], vein: [182, 198, 112], seed: 109 },
-  { deep: [100, 134, 64], mid: [126, 158, 76], sunlit: [168, 192, 98], vein: [198, 210, 124], seed: 223 },
-  { deep: [116, 148, 72], mid: [144, 174, 88], sunlit: [186, 206, 110], vein: [212, 220, 138], seed: 337 },
+  { deep: [96, 128, 66], mid: [116, 150, 76], sunlit: [154, 180, 92], vein: [186, 202, 118], seed: 109 },
+  { deep: [110, 144, 74], mid: [134, 166, 84], sunlit: [174, 198, 104], vein: [202, 214, 128], seed: 223 },
+  { deep: [126, 158, 82], mid: [152, 180, 96], sunlit: [190, 210, 116], vein: [214, 222, 142], seed: 337 },
 ]
 
 function buildBodhiLeafPixels(batchIndex: number): PixelBuffers {
@@ -374,8 +374,8 @@ function buildBodhiBarkPixels(variant: 'main' | 'light'): PixelBuffers {
   const roughness = new Uint8Array(size * size * 4)
   // Pale silvery-grey-beige Ficus religiosa bark anchored to original 0xaaa995 / 0xbdbba7.
   const pal = variant === 'main'
-    ? { light: [194, 192, 174], mid: [170, 169, 149], dark: [116, 114, 98], warm: [164, 158, 136], seed: 419 }
-    : { light: [208, 206, 188], mid: [189, 187, 167], dark: [134, 131, 114], warm: [182, 176, 154], seed: 547 }
+    ? { light: [204, 202, 186], mid: [182, 180, 162], dark: [136, 134, 118], warm: [176, 170, 148], seed: 419 }
+    : { light: [214, 212, 196], mid: [198, 196, 178], dark: [152, 149, 132], warm: [192, 186, 166], seed: 547 }
 
   const pi = Math.PI
   for (let y = 0; y < size; y++) {
@@ -487,16 +487,16 @@ export function applyBodhiBarkShading(
     let shade = 0
     if (kind === 'trunk') {
       // Subtle warm soil-contact deepening at the base + sunlit crown lift upward.
-      shade = (1 - THREE.MathUtils.smoothstep(t, 0.0, 0.28)) * 0.16
+      shade = (1 - THREE.MathUtils.smoothstep(t, 0.0, 0.28)) * 0.12
     } else if (kind === 'root') {
       // Exposed roots deepen softly where they press into the brown bed soil.
-      shade = (1 - THREE.MathUtils.smoothstep(t, 0.0, 0.55)) * 0.20
+      shade = (1 - THREE.MathUtils.smoothstep(t, 0.0, 0.55)) * 0.14
     } else {
-      shade = (1 - t) * 0.10
+      shade = (1 - t) * 0.08
     }
-    colors[i * 3] = THREE.MathUtils.clamp(1.01 - shade * 0.85, 0.78, 1.03)
-    colors[i * 3 + 1] = THREE.MathUtils.clamp(1.00 - shade * 0.92, 0.76, 1.02)
-    colors[i * 3 + 2] = THREE.MathUtils.clamp(0.98 - shade * 1.05, 0.72, 1.00)
+    colors[i * 3] = THREE.MathUtils.clamp(1.01 - shade * 0.85, 0.82, 1.03)
+    colors[i * 3 + 1] = THREE.MathUtils.clamp(1.00 - shade * 0.92, 0.80, 1.02)
+    colors[i * 3 + 2] = THREE.MathUtils.clamp(0.98 - shade * 1.05, 0.76, 1.00)
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
 }
@@ -510,10 +510,10 @@ function buildBodhiSoilPixels(): PixelBuffers {
   const color = new Uint8Array(size * size * 4)
   const bump = new Uint8Array(size * size * 4)
   const roughness = new Uint8Array(size * size * 4)
-  // Anchored to original warm loam 0x93724f (147, 114, 79) with organic granular variation.
-  const dark = [108, 82, 54] as const
-  const mid = [147, 114, 79] as const
-  const light = [176, 141, 102] as const
+  // Warm sandy-loam root bed harmonized with sunlit pastel courtyard daylight.
+  const dark = [124, 98, 70] as const
+  const mid = [162, 130, 96] as const
+  const light = [190, 156, 118] as const
 
   for (let y = 0; y < size; y++) {
     const v = y / size

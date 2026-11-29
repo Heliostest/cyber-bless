@@ -373,9 +373,9 @@ function buildReplicaBarkPixels(): PixelBuffers {
   const color = new Uint8Array(size * size * 4)
   const bump = new Uint8Array(size * size * 4)
 
-  const hi = [158, 125, 97]
-  const mid = [146, 113, 86]
-  const lo = [128, 97, 74]
+  const hi = [186, 152, 122]
+  const mid = [172, 138, 110]
+  const lo = [152, 120, 96]
 
   for (let y = 0; y < size; y++) {
     const v = y / size
@@ -398,9 +398,9 @@ function buildReplicaBarkPixels(): PixelBuffers {
       b = THREE.MathUtils.lerp(b, lo[2]!, loMix)
 
       const idx = (y * size + x) * 4
-      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 196)
-      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 165)
-      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 134)
+      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 220)
+      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 190)
+      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 160)
       color[idx + 3] = 255
 
       const bh = THREE.MathUtils.clamp(Math.round(128 + (h - 0.5) * 34), 92, 166)
@@ -493,7 +493,7 @@ let cachedUnitGeodesic: WeldedUnitSphere | null = null
 
 function getUnitGeodesicSphere(): WeldedUnitSphere {
   if (cachedUnitGeodesic) return cachedUnitGeodesic
-  const raw = new THREE.IcosahedronGeometry(1, 2)
+  const raw = new THREE.IcosahedronGeometry(1, 3)
   const rawPos = raw.getAttribute('position') as THREE.BufferAttribute
   const tilt = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.17, 0.29, 0.11))
 
@@ -907,9 +907,9 @@ type FoliagePalette = {
 // Close, harmonized Komorebi olive-banyan replica greens: rich sunlit warmth without harsh
 // band breaks between tiers, keeping a tidy satin-matte artificial foliage finish.
 const FOLIAGE_PALETTES: Record<FoliageTier, FoliagePalette> = {
-  deep: { hi: [110, 146, 70], mid: [88, 124, 58], lo: [66, 98, 48], seed: 613 },
-  mid: { hi: [128, 164, 78], mid: [104, 140, 66], lo: [80, 114, 54], seed: 709 },
-  sun: { hi: [148, 180, 88], mid: [122, 156, 74], lo: [94, 126, 60], seed: 823 },
+  deep: { hi: [130, 168, 92], mid: [108, 148, 80], lo: [88, 126, 68], seed: 613 },
+  mid: { hi: [148, 186, 102], mid: [124, 164, 88], lo: [102, 140, 76], seed: 709 },
+  sun: { hi: [168, 202, 112], mid: [142, 178, 98], lo: [116, 152, 84], seed: 823 },
 }
 
 type LeafStamp = {
@@ -999,9 +999,9 @@ function buildReplicaCanopyPixels(tier: FoliageTier): PixelBuffers {
       b = THREE.MathUtils.lerp(b, pal.lo[2], loMix)
 
       const idx = (y * size + x) * 4
-      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 186)
-      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 202)
-      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 124)
+      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 208)
+      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 224)
+      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 148)
       color[idx + 3] = 255
 
       const bh = THREE.MathUtils.clamp(Math.round(128 + (THREE.MathUtils.clamp(height, 0, 1) - 0.5) * 60), 76, 186)

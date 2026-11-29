@@ -51,7 +51,7 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'italian-ex-voto', label: COPY.title })
   style.setStyle(CEL_STYLE)
@@ -59,16 +59,16 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
     keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .5 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3.5, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'exvoto-world'; scene.add(world)
   const mat = (color: number, roughness = .84) => new THREE.MeshStandardMaterial({ color, roughness })
-  const oak = mat(0xb98f69), edge = mat(0x9d7556)
-  const oakVertical = mat(0xb98f69), edgeVertical = mat(0x9d7556)
-  const ceramic = mat(0xffefd0, .52), glaze = mat(0xf7e4bb, .5), blue = mat(0x7299ac), blueLight = mat(0xb4cbd1)
-  const terra = mat(0xba7964), gold = mat(0xe7b365), grass = mat(0x94ac88), leaf = mat(0x729178), bristle = mat(0xa86e40)
-  const cream = mat(0xf9eacb), handleMat = mat(0x659399), metal = mat(0xd6cab2, .45), ink = mat(0x657c7c)
+  const oak = mat(0xcba17a), edge = mat(0xb18868)
+  const oakVertical = mat(0xcba17a), edgeVertical = mat(0xb18868)
+  const ceramic = mat(0xfff3da, .54), glaze = mat(0xfaebd0, .52), blue = mat(0x82abc0), blueLight = mat(0xc4d8de)
+  const terra = mat(0xd08c78), gold = mat(0xf0c278), grass = mat(0xa6be9a), leaf = mat(0x86a68c), bristle = mat(0xbf8456)
+  const cream = mat(0xfbf0d8), handleMat = mat(0x79a9b0), metal = mat(0xe0d6c2, .48), ink = mat(0x768e8e)
   // Painted route and studio cloth must not inherit the table's wooden surface.
-  const routePaint = mat(0xd9b991), studioCloth = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .25 })
+  const routePaint = mat(0xe3c6a0), studioCloth = applyCraftSurface(cream.clone(), { kind: 'fabric', strength: .25 })
   ;[oak, edge].forEach(material => applyCraftSurface(material, { kind: 'wood', strength: .4 }))
   ;[oakVertical, edgeVertical].forEach(material => applyCraftSurface(material, { kind: 'wood', axis: 'y', strength: .4 }))
   ;[ceramic, glaze].forEach(material => applyCraftSurface(material, { kind: 'ceramic', strength: .4 }))
@@ -80,9 +80,10 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   const oval = (p: [number, number, number], scale: [number, number, number], material: THREE.Material, parent = world) => {
     const mesh = add(sphere, material, p, parent); mesh.scale.set(...scale); return mesh
   }
-  const stroke = (points: THREE.Vector3[], radius: number, material: THREE.Material, parent: THREE.Object3D = world) => {
-    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(20, points.length * 5), radius, 8, false), material, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false }; return mesh
+  const stroke = (points: THREE.Vector3[], radius: number, material: THREE.Material, parent: THREE.Object3D = world, outline = false) => {
+    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(20, points.length * 5), radius, 14, false), material, [0, 0, 0], parent)
+    if (!outline) mesh.userData.toonSurface = { outline: false }
+    return mesh
   }
   const rounded = (w: number, h: number, d: number, p: [number, number, number], material: THREE.Material, parent: THREE.Object3D = world, r = .04) =>
     add(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 3, h / 3, d / 3)), material, p, parent)
@@ -98,8 +99,8 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
     center: [0, .05],
     groundY: floorY,
     finish: 'honey',
-    color: 0xd9b991,
-    frameColor: 0xb98f69,
+    color: 0xe2c6a0,
+    frameColor: 0xcba17a,
     planks: 3,
     breadboardEnds: true,
     legThickness: .14,
@@ -134,7 +135,7 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   const house = new THREE.Group(); house.name = 'exvoto-painted-home'; painted.add(house)
   rounded(.75, .81, .025, [.13, 1.87, .183], blueLight, house)
   const roofShape = new THREE.Shape(); roofShape.moveTo(-.31, 2.27); roofShape.lineTo(.13, 2.50); roofShape.lineTo(.57, 2.27); roofShape.closePath()
-  const roof = add(new THREE.ExtrudeGeometry(roofShape, { depth: .018, bevelEnabled: false }), terra, [0, 0, .19], house)
+  const roof = add(new THREE.ExtrudeGeometry(roofShape, { depth: .014, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2 }), terra, [0, 0, .192], house)
   roof.userData.toonSurface = { outline: false }
   rounded(.18, .32, .025, [.29, 1.62, .21], ink, house)
   rounded(.58, .48, .022, [.03, 2.04, .215], blue, house)
@@ -168,12 +169,12 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   const brush = new THREE.Group(); brush.name = 'exvoto-brush'; world.add(brush)
   const tip = oval([0, 0, 0], [.077, .076, .047], bristle, brush); tip.name = 'exvoto-brush-tip'
   const tuft = oval([-.04, .055, 0], [.056, .084, .041], gold, brush); tuft.rotation.z = -.54
-  stroke([new THREE.Vector3(-.06, .10, 0), new THREE.Vector3(-.10, .17, 0)], .042, metal, brush)
-  stroke([new THREE.Vector3(-.10, .17, 0), new THREE.Vector3(-.20, .34, 0), new THREE.Vector3(-.27, .46, 0)], .03, handleMat, brush)
+  stroke([new THREE.Vector3(-.06, .10, 0), new THREE.Vector3(-.10, .17, 0)], .042, metal, brush, true)
+  stroke([new THREE.Vector3(-.10, .17, 0), new THREE.Vector3(-.20, .34, 0), new THREE.Vector3(-.27, .46, 0)], .03, handleMat, brush, true)
   oval([-.27, .46, 0], [.029, .035, .029], cream, brush)
   // Small studio cloth and two spare brushes clarify a painting station rather than a votive wall.
   rounded(.38, .026, .32, [.91, .723, .35], studioCloth, world, .009)
-  for (let i = 0; i < 2; i++) stroke([new THREE.Vector3(.83 + i * .09, .752, .14), new THREE.Vector3(.94 + i * .07, .756, .57)], .017, i ? terra : handleMat)
+  for (let i = 0; i < 2; i++) stroke([new THREE.Vector3(.83 + i * .09, .752, .14), new THREE.Vector3(.94 + i * .07, .756, .57)], .017, i ? terra : handleMat, world, true)
 
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restorePose = () => {

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BlendFunction, BloomEffect, EffectComposer, EffectPass, OutlineEffect, RenderPass, ToneMappingEffect, ToneMappingMode, type Effect } from "postprocessing";
+import { BlendFunction, BloomEffect, EffectAttribute, EffectComposer, EffectPass, OutlineEffect, RenderPass, ToneMappingEffect, ToneMappingMode, type Effect } from "postprocessing";
 import type { RenderStyleId } from "@wbr/content";
 import { createToonSurfaces } from "./toon-surfaces";
 import { softenObjectLighting } from './icon-style';
@@ -13,6 +13,7 @@ import { AdjustableOutlineEffect } from "./adjustable-outline-effect";
 import { createGallerySurfaces, gallerySubjects, isGallerySurfaceStyle } from "./gallery-surfaces";
 import { createGalleryEffect, isGalleryPostStyle } from "./gallery-effects";
 import { createKomorebiGrade } from './komorebi-grade';
+import { createCelOutlineEffect } from "./cel-outline-effect";
 import type { EnvironmentTone } from './debug-environment-tone';
 
 const BLOOM_DAY_OPTIONS = {
@@ -52,6 +53,7 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
   let bloomBaseIntensity = 0;
   let preparedNight = false;
   let outline: OutlineEffect | undefined;
+  let celOutline: ReturnType<typeof createCelOutlineEffect> | undefined;
   let normals: MoebiusNormals | undefined;
   let surfaces: ReturnType<typeof createToonSurfaces> | undefined;
   let halftone: ReturnType<typeof createHalftoneEffect> | undefined;
@@ -136,6 +138,7 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     bloomBaseIntensity = 0;
     preparedNight = false;
     outline = undefined;
+    celOutline = undefined;
     normals = undefined;
     surfaces = undefined;
     halftone = undefined;
@@ -186,7 +189,18 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       if (inlineKomorebi) merged.push(createKomorebiGrade(night));
       else if (!komorebi) merged.push(new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }));
       merged.push(...effects);
-      if (merged.length) composer!.addPass(new EffectPass(camera, ...merged));
+      if (merged.length) {
+        const pass = new EffectPass(camera, ...merged);
+        // postprocessing's EffectPass.setEffects sorts by descending attributes, which would move a
+        // DEPTH-only CelOutlineEffect ahead of BloomEffect and KomorebiGrade/ToneMappingEffect.
+        // Preserve caller order when no CONVOLUTION effect is present so contours composite last.
+        const hasConvolution = merged.some(effect => (effect.getAttributes() & EffectAttribute.CONVOLUTION) !== 0);
+        const passEffects = (pass as unknown as { effects?: Effect[] }).effects;
+        if (!hasConvolution && Array.isArray(passEffects) && passEffects.length === merged.length) {
+          passEffects.splice(0, passEffects.length, ...merged);
+        }
+        composer!.addPass(pass);
+      }
       return inlineKomorebi;
     }
     if (active === "pixel-art") {
@@ -233,6 +247,15 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       finish(graded);
       return;
     }
+    if (active === "toon-soft") {
+      normals = new MoebiusNormals(scene, camera);
+      composer.addPass(normals);
+      celOutline = createCelOutlineEffect(normals.target.texture, normals.target.depthTexture!, renderer.getPixelRatio());
+      // Merge Bloom + Grade/ToneMapping + Colored Crease Ink into one final EffectPass (0 extra passes).
+      const graded = addTonePass(true, celOutline);
+      finish(graded);
+      return;
+    }
     const Outline = active === "toon-outline" ? AdjustableOutlineEffect : OutlineEffect;
     outline = new Outline(scene, camera, {
       blendFunction: BlendFunction.ALPHA,
@@ -269,6 +292,8 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     }
     const previous = {
       target: renderer.getRenderTarget(),
+      face: renderer.getActiveCubeFace?.(),
+      level: renderer.getActiveMipmapLevel?.(),
       autoClear: renderer.autoClear,
       toneMapping: renderer.toneMapping,
       exposure: renderer.toneMappingExposure,
@@ -309,6 +334,7 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       frame = surfaces?.apply(scene);
       if (active === 'toon-soft' && (environmentTone !== 'komorebi' || scene.userData.environmentNight)) lights = softenObjectLighting(scene, sceneId);
       if (frame) { outline?.selection.set(frame.outlined); normals?.selection.set(frame.outlined); }
+      if (celOutline) celOutline.uniforms.get("pixelRatio")!.value = renderer.getPixelRatio();
       if (halftone) {
         halftone.uniforms.get("pixelRatio")!.value = renderer.getPixelRatio();
         halftone.uniforms.get("pitch")!.value = parameters.halftoneSize;
@@ -333,7 +359,8 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       scene.overrideMaterial = previous.override;
       camera.layers.mask = previous.cameraMask;
       objects.forEach(([object, visible, mask]) => { object.visible = visible; object.layers.mask = mask; });
-      renderer.setRenderTarget(previous.target);
+      if (previous.face !== undefined) renderer.setRenderTarget(previous.target, previous.face, previous.level);
+      else renderer.setRenderTarget(previous.target);
       renderer.autoClear = previous.autoClear;
       renderer.toneMapping = previous.toneMapping;
       renderer.toneMappingExposure = previous.exposure;

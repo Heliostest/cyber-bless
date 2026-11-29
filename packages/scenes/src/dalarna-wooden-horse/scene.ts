@@ -34,13 +34,13 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '轻拭木马' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'dalarna-wooden-horse', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xfff0d8, ground: 0xb3b7a2, key: 0xffdfb8, rim: 0xd8e7d8, keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .4 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'horse-workbench'; scene.add(world)
   const ownedTextures: THREE.DataTexture[] = []
   const attachOrganicWood = (material: THREE.MeshStandardMaterial, spec: WoodTextureSpec, bumpScale: number) => {
@@ -60,9 +60,9 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   ) => {
     const material = new THREE.MeshPhysicalMaterial({
       color,
-      roughness: options.roughness ?? .60,
-      clearcoat: options.clearcoat ?? .32,
-      clearcoatRoughness: options.clearcoatRoughness ?? .33,
+      roughness: options.roughness ?? .68,
+      clearcoat: options.clearcoat ?? .26,
+      clearcoatRoughness: options.clearcoatRoughness ?? .37,
     })
     if (options.texture) attachOrganicWood(material, options.texture, options.bumpScale ?? .0024)
     if (options.grain) applyCraftSurface(material, { kind: 'wood', axis: 'y', scale: options.scale ?? .62, strength: options.grain })
@@ -73,9 +73,9 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
     axis: 'x' | 'y' | 'z',
     scale: number,
     strength: number,
-    roughness = .76,
+    roughness = .78,
     texture?: WoodTextureSpec,
-    bumpScale = .0052,
+    bumpScale = .0042,
   ) => {
     const material = new THREE.MeshStandardMaterial({ color, roughness })
     if (texture) attachOrganicWood(material, texture, bumpScale)
@@ -83,68 +83,68 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   }
   // Restrained flowing wood grain under soft satin lacquer keeps the folk-painted Dalarna horse
   // crisp and charming without mechanical striping or distracting paint smudges.
-  const red = paintedWood(0xc4533e, {
-    roughness: .56, clearcoat: .33, clearcoatRoughness: .32, grain: .11, scale: .52, bumpScale: .0024,
+  const red = paintedWood(0xdc6252, {
+    roughness: .66, clearcoat: .26, clearcoatRoughness: .37, grain: .11, scale: .52, bumpScale: .0020,
     texture: {
       id: 'dalarna-horse-body-v2', aspect: 0.88, ringFreq: 6.4, archSlope: 0.48, pithV: 0.34, pithU: 0.44,
-      pithDepth: 0.32, flowAmp: 0.20, contrast: 0.125, warmth: 0.62, toneVariation: 0.04, fiberStrength: 0.018, seed: 11.3,
+      pithDepth: 0.32, flowAmp: 0.20, contrast: 0.11, warmth: 0.60, toneVariation: 0.036, fiberStrength: 0.016, seed: 11.3,
     },
   })
-  const legRedFront = paintedWood(0xc2513d, {
-    roughness: .57, clearcoat: .33, clearcoatRoughness: .32, grain: .11, scale: .64, bumpScale: .0022,
+  const legRedFront = paintedWood(0xd95f4f, {
+    roughness: .67, clearcoat: .26, clearcoatRoughness: .37, grain: .11, scale: .64, bumpScale: .0018,
     texture: {
       id: 'dalarna-horse-leg-front-v2', aspect: 2.1, ringFreq: 7.4, archSlope: 0.26, pithV: 0.74, pithU: 0.28,
-      pithDepth: 0.40, flowAmp: 0.16, contrast: 0.115, warmth: 0.60, toneVariation: 0.038, fiberStrength: 0.018, seed: 19.7,
+      pithDepth: 0.40, flowAmp: 0.16, contrast: 0.10, warmth: 0.58, toneVariation: 0.035, fiberStrength: 0.016, seed: 19.7,
     },
   })
-  const legRedBack = paintedWood(0xbd4e3a, {
-    roughness: .58, clearcoat: .32, clearcoatRoughness: .33, grain: .11, scale: .72, bumpScale: .0022,
+  const legRedBack = paintedWood(0xd35b4b, {
+    roughness: .68, clearcoat: .26, clearcoatRoughness: .37, grain: .11, scale: .72, bumpScale: .0018,
     texture: {
       id: 'dalarna-horse-leg-back-v2', aspect: 2.1, ringFreq: 6.6, archSlope: 0.32, pithV: 0.24, pithU: 0.62,
-      pithDepth: 0.36, flowAmp: 0.18, contrast: 0.115, warmth: 0.60, toneVariation: 0.038, fiberStrength: 0.018, seed: 27.1,
+      pithDepth: 0.36, flowAmp: 0.18, contrast: 0.10, warmth: 0.58, toneVariation: 0.035, fiberStrength: 0.016, seed: 27.1,
     },
   })
-  const darkRed = paintedWood(0xa4493e, {
-    roughness: .59, clearcoat: .30, clearcoatRoughness: .34, grain: .10, scale: .74, bumpScale: .0018,
+  const darkRed = paintedWood(0xbe5a52, {
+    roughness: .68, clearcoat: .26, clearcoatRoughness: .37, grain: .10, scale: .74, bumpScale: .0016,
     texture: {
       id: 'dalarna-horse-dark-red-v2', aspect: 1.4, ringFreq: 7.0, archSlope: 0.22, pithV: 0.62, pithU: 0.5,
-      pithDepth: 0.44, flowAmp: 0.14, contrast: 0.095, warmth: 0.55, toneVariation: 0.035, fiberStrength: 0.016, seed: 33.4,
+      pithDepth: 0.44, flowAmp: 0.14, contrast: 0.085, warmth: 0.52, toneVariation: 0.032, fiberStrength: 0.014, seed: 33.4,
     },
   })
-  const saddleCream = paintedWood(0xede0b9, {
-    roughness: .68, clearcoat: .26, clearcoatRoughness: .36, grain: .08, scale: .70, bumpScale: .0012,
+  const saddleCream = paintedWood(0xf7ecd0, {
+    roughness: .72, clearcoat: .25, clearcoatRoughness: .37, grain: .08, scale: .70, bumpScale: .0010,
     texture: {
       id: 'dalarna-horse-saddle-v2', aspect: 0.68, ringFreq: 5.8, archSlope: 0.16, pithV: 0.2, pithU: 0.5,
-      pithDepth: 0.52, flowAmp: 0.12, contrast: 0.042, warmth: 0.48, toneVariation: 0.022, fiberStrength: 0.012, seed: 41.2,
+      pithDepth: 0.52, flowAmp: 0.12, contrast: 0.038, warmth: 0.45, toneVariation: 0.020, fiberStrength: 0.010, seed: 41.2,
     },
   })
-  const blue = paintedWood(0x809c9c, { roughness: .58, clearcoat: .30, clearcoatRoughness: .33 })
-  const gold = paintedWood(0xc6a467, { roughness: .54, clearcoat: .32, clearcoatRoughness: .32 })
-  const ink = paintedWood(0x5e594d, { roughness: .52, clearcoat: .34, clearcoatRoughness: .30 })
+  const blue = paintedWood(0x8fb8b8, { roughness: .68, clearcoat: .25, clearcoatRoughness: .37 })
+  const gold = paintedWood(0xe4c27c, { roughness: .64, clearcoat: .26, clearcoatRoughness: .36 })
+  const ink = paintedWood(0x685f56, { roughness: .66, clearcoat: .25, clearcoatRoughness: .37 })
   // Right-side display plaque: richer tight-grained oak rim + warm honey-maple inset with flowing cathedral arches & one crisp wood eye.
-  const darkOak = bareWood(0xb58a5f, 'x', .86, .13, .74, {
+  const darkOak = bareWood(0xcda47c, 'x', .86, .13, .76, {
     id: 'dalarna-plinth-oak-v2', aspect: 1.75, ringFreq: 8.4, archSlope: 0.30, pithV: 0.72, pithU: 0.34,
-    pithDepth: 0.36, flowAmp: 0.16, contrast: 0.22, warmth: 0.86, toneVariation: 0.05, fiberStrength: 0.028, seed: 53.6,
-    knots: [{ u: 0.26, v: 0.52, radius: 0.040, elongation: 2.3, deflect: 0.78, depth: 0.76, rings: 2.8 }],
-  }, .0056)
-  const plinthInset = bareWood(0xe6d19f, 'x', .64, .11, .75, {
+    pithDepth: 0.36, flowAmp: 0.16, contrast: 0.17, warmth: 0.84, toneVariation: 0.045, fiberStrength: 0.024, seed: 53.6,
+    knots: [{ u: 0.26, v: 0.52, radius: 0.040, elongation: 2.3, deflect: 0.78, depth: 0.68, rings: 2.8 }],
+  }, .0046)
+  const plinthInset = bareWood(0xf2e0b6, 'x', .64, .11, .77, {
     id: 'dalarna-plinth-plaque-v2', width: 512, height: 256, aspect: 1.65, ringFreq: 6.4, archSlope: 0.58, pithV: 0.44, pithU: 0.30,
-    pithDepth: 0.24, flowAmp: 0.21, contrast: 0.205, warmth: 0.88, toneVariation: 0.05, fiberStrength: 0.022, seed: 61.9,
+    pithDepth: 0.24, flowAmp: 0.21, contrast: 0.165, warmth: 0.86, toneVariation: 0.045, fiberStrength: 0.020, seed: 61.9,
     knots: [
-      { u: 0.72, v: 0.66, radius: 0.056, elongation: 2.2, deflect: 0.85, depth: 0.86, rings: 3.1 },
-      { u: 0.22, v: 0.32, radius: 0.034, elongation: 2.3, deflect: 0.70, depth: 0.62, rings: 2.4 },
+      { u: 0.72, v: 0.66, radius: 0.056, elongation: 2.2, deflect: 0.85, depth: 0.74, rings: 3.1 },
+      { u: 0.22, v: 0.32, radius: 0.034, elongation: 2.3, deflect: 0.70, depth: 0.56, rings: 2.4 },
     ],
-  }, .0048)
-  const accessoryOak = bareWood(0xa98057, 'x', .96, .14, .76, {
-    id: 'dalarna-bench-block-v1', aspect: 2.0, ringFreq: 6.6, archSlope: 0.28, pithV: 0.38, pithU: 0.6,
-    pithDepth: 0.40, flowAmp: 0.16, contrast: 0.19, warmth: 0.82, toneVariation: 0.05, fiberStrength: 0.026, seed: 73.2,
-  }, .0048)
-  const brushWood = bareWood(0xcfa973, 'y', .92, .13, .76, {
-    id: 'dalarna-brush-handle-v1', aspect: 5.5, ringFreq: 6.4, archSlope: 0.22, pithV: 0.55, pithU: 0.4,
-    pithDepth: 0.42, flowAmp: 0.15, contrast: 0.16, warmth: 0.78, toneVariation: 0.045, fiberStrength: 0.024, seed: 81.5,
   }, .0040)
-  const clothMat = new THREE.MeshStandardMaterial({ color: 0x8ca797, roughness: .88 })
-  const clothStripe = new THREE.MeshStandardMaterial({ color: 0xeee2bd, roughness: .90 })
+  const accessoryOak = bareWood(0xc49c76, 'x', .96, .14, .78, {
+    id: 'dalarna-bench-block-v1', aspect: 2.0, ringFreq: 6.6, archSlope: 0.28, pithV: 0.38, pithU: 0.6,
+    pithDepth: 0.40, flowAmp: 0.16, contrast: 0.155, warmth: 0.80, toneVariation: 0.045, fiberStrength: 0.022, seed: 73.2,
+  }, .0040)
+  const brushWood = bareWood(0xe0be8c, 'y', .92, .13, .78, {
+    id: 'dalarna-brush-handle-v1', aspect: 5.5, ringFreq: 6.4, archSlope: 0.22, pithV: 0.55, pithU: 0.4,
+    pithDepth: 0.42, flowAmp: 0.15, contrast: 0.135, warmth: 0.76, toneVariation: 0.040, fiberStrength: 0.020, seed: 81.5,
+  }, .0034)
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0x9bc2ae, roughness: .88 })
+  const clothStripe = new THREE.MeshStandardMaterial({ color: 0xf7edd0, roughness: .90 })
   const add = (geo: THREE.BufferGeometry, material: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geo, material); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -153,11 +153,11 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
     if (uvAxis) projectWoodBlockUVs(geo, uvAxis, { tilt: uvTilt })
     return add(geo, material, xyz, name, parent)
   }
-  const tube = (points: number[][], radius: number, material: THREE.Material, parent: THREE.Object3D = world) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p as [number, number, number]))), 24, radius, 7, false), material, [0, 0, 0], '', parent)
+  const tube = (points: number[][], radius: number, material: THREE.Material, parent: THREE.Object3D = world) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p as [number, number, number]))), 32, radius, 12, false), material, [0, 0, 0], '', parent)
   const table = addCraftTable(world, { name: 'horse-table', topName: 'horse-table', width: 3.25, depth: 1.7, surfaceY: .72, thickness: .12, center: [0,0], support: 'arched', finish: 'birch' })
   // Author per-plank organic birch grain, subtle warm board-to-board tone variation, and sparse knots
   // while keeping accurate craftSurface wood axes for every workbench part.
-  const boardPalette = [0xdcc29a, 0xd4b689, 0xd9bd93, 0xd2b487, 0xdac096]
+  const boardPalette = [0xebd4ae, 0xe4c99f, 0xe8cfa8, 0xe2c79d, 0xe9d2ac]
   const boardSpecs: WoodTextureSpec[] = [
     {
       id: 'dalarna-table-plank-0-v1', aspect: 7.4, ringFreq: 4.8, archSlope: 0.46, pithV: 0.26, pithU: 0.62,
@@ -223,7 +223,7 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
     } else if (mesh.name === 'horse-table-breadboard-end') {
       const idx = breadboardIdx++
       const mat = ensureUniqueTableMat(mesh, origMat)
-      mat.color.setHex(idx === 0 ? 0xd0ae83 : 0xcba87d)
+      mat.color.setHex(idx === 0 ? 0xe2c49c : 0xddbe96)
       mat.roughness = .76
       if (!projectedGeos.has(mesh.geometry)) {
         projectWoodBlockUVs(mesh.geometry, 'z', { tilt: 0.42 })
@@ -232,14 +232,14 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
       attachOrganicWood(mat, {
         id: `dalarna-table-breadboard-${idx}-v1`, aspect: 6.5, ringFreq: 5.8 + idx * 1.1, archSlope: 0.42,
         pithV: idx === 0 ? 0.36 : 0.64, pithU: idx === 0 ? 0.34 : 0.66, pithDepth: 0.32, flowAmp: 0.20,
-        contrast: 0.18, warmth: 0.84, toneVariation: 0.055, fiberStrength: 0.025, seed: 167.3 + idx * 23.5,
-        knots: idx === 1 ? [{ u: 0.72, v: 0.52, radius: 0.040, elongation: 2.3, deflect: 0.78, depth: 0.78, rings: 2.8 }] : [],
-      }, .0048)
+        contrast: 0.16, warmth: 0.84, toneVariation: 0.05, fiberStrength: 0.022, seed: 167.3 + idx * 23.5,
+        knots: idx === 1 ? [{ u: 0.72, v: 0.52, radius: 0.040, elongation: 2.3, deflect: 0.78, depth: 0.70, rings: 2.8 }] : [],
+      }, .0042)
       if (!mat.userData.craftSurface) applyCraftSurface(mat, { kind: 'wood', axis: 'z', scale: .76 + idx * .12, strength: .14 })
     } else if (mesh.name === 'horse-table-leg') {
       const idx = legIdx++
       const mat = ensureUniqueTableMat(mesh, origMat)
-      mat.color.setHex(idx === 0 ? 0xbd9c70 : 0xb59469)
+      mat.color.setHex(idx === 0 ? 0xd3b48c : 0xcca982)
       mat.roughness = .76
       if (!projectedGeos.has(mesh.geometry)) {
         projectWoodBlockUVs(mesh.geometry, 'y', { tilt: 0.72 })
@@ -248,13 +248,13 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
       attachOrganicWood(mat, {
         id: `dalarna-table-leg-${idx}-v1`, aspect: 1.35, ringFreq: 5.4 + idx * 1.3, archSlope: 0.44,
         pithV: idx === 0 ? 0.62 : 0.34, pithU: idx === 0 ? 0.42 : 0.58, pithDepth: 0.32, flowAmp: 0.20,
-        contrast: 0.19, warmth: 0.84, toneVariation: 0.06, fiberStrength: 0.026, seed: 199.1 + idx * 29.3,
-        knots: idx === 0 ? [{ u: 0.54, v: 0.42, radius: 0.068, elongation: 2.1, deflect: 0.80, depth: 0.80, rings: 2.8 }] : [],
-      }, .0050)
+        contrast: 0.165, warmth: 0.84, toneVariation: 0.055, fiberStrength: 0.022, seed: 199.1 + idx * 29.3,
+        knots: idx === 0 ? [{ u: 0.54, v: 0.42, radius: 0.068, elongation: 2.1, deflect: 0.80, depth: 0.72, rings: 2.8 }] : [],
+      }, .0042)
       if (!mat.userData.craftSurface) applyCraftSurface(mat, { kind: 'wood', axis: 'y', scale: .68 + idx * .14, strength: .15 })
     } else if (mesh.name === 'horse-table-through-stretcher') {
       const mat = ensureUniqueTableMat(mesh, origMat)
-      mat.color.setHex(0xb49368)
+      mat.color.setHex(0xcca982)
       mat.roughness = .76
       if (!projectedGeos.has(mesh.geometry)) {
         projectWoodBlockUVs(mesh.geometry, 'x', { tilt: 0.55 })
@@ -262,13 +262,13 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
       }
       attachOrganicWood(mat, {
         id: 'dalarna-table-stretcher-v1', aspect: 9.0, ringFreq: 6.4, archSlope: 0.26, pithV: 0.44, pithU: 0.5,
-        pithDepth: 0.38, flowAmp: 0.16, contrast: 0.18, warmth: 0.82, toneVariation: 0.05, fiberStrength: 0.026, seed: 233.7,
-      }, .0048)
+        pithDepth: 0.38, flowAmp: 0.16, contrast: 0.16, warmth: 0.82, toneVariation: 0.045, fiberStrength: 0.022, seed: 233.7,
+      }, .0042)
       if (!mat.userData.craftSurface) applyCraftSurface(mat, { kind: 'wood', axis: 'x', scale: .90, strength: .15 })
     } else if (mesh.name === 'horse-table-stretcher-wedge') {
       const idx = wedgeIdx++
       const mat = ensureUniqueTableMat(mesh, origMat)
-      mat.color.setHex(0xc8a479)
+      mat.color.setHex(0xdcb992)
       mat.roughness = .76
       if (!projectedGeos.has(mesh.geometry)) {
         projectWoodBlockUVs(mesh.geometry, 'y', { tilt: 0.52 })
@@ -276,12 +276,12 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
       }
       attachOrganicWood(mat, {
         id: `dalarna-table-wedge-${idx}-v1`, aspect: 1.3, ringFreq: 6.8 + idx * 0.8, archSlope: 0.24, pithV: 0.5, pithU: 0.45,
-        pithDepth: 0.42, flowAmp: 0.15, contrast: 0.17, warmth: 0.82, toneVariation: 0.045, fiberStrength: 0.025, seed: 257.4 + idx * 17.2,
-      }, .0044)
+        pithDepth: 0.42, flowAmp: 0.15, contrast: 0.15, warmth: 0.82, toneVariation: 0.04, fiberStrength: 0.022, seed: 257.4 + idx * 17.2,
+      }, .0040)
       if (!mat.userData.craftSurface) applyCraftSurface(mat, { kind: 'wood', axis: 'y', scale: 1.02 + idx * .08, strength: .14 })
     }
   }
-  const shadow = add(new THREE.PlaneGeometry(3.8, 2.5), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  const shadow = add(new THREE.PlaneGeometry(3.8, 2.5), new THREE.ShadowMaterial({ opacity: .11 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box(1.45, .10, .90, darkOak, [.72, .77, -.1], 'horse-plinth', world, 'x', .62)
   const plinth = box(1.39, .022, .84, plinthInset, [.72, .831, -.1], 'horse-plinth-inset', world, 'x', .28)
   // Four distinct legs and an extruded carved silhouette retain a wooden toy's broad planes.
@@ -293,12 +293,12 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   profile.bezierCurveTo(.71, 1.29, .91, 1.20, .88, 1.08); profile.quadraticCurveTo(.82, 1.01, .71, 1.09)
   profile.lineTo(.52, 1.15); profile.bezierCurveTo(.48, .98, .58, .68, .46, .49)
   profile.quadraticCurveTo(.03, .40, -.52, .48)
-  const bodyGeo = new THREE.ExtrudeGeometry(profile, { depth: .36, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .034, bevelThickness: .034, curveSegments: 12 }); bodyGeo.translate(0, 0, -.18)
+  const bodyGeo = new THREE.ExtrudeGeometry(profile, { depth: .36, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .034, bevelThickness: .034, curveSegments: 24 }); bodyGeo.translate(0, 0, -.18)
   projectWoodBlockUVs(bodyGeo, 'y', { tilt: .34 })
   add(bodyGeo, red, [0, 0, 0], 'horse-carved-body', horse)
   let i = 0
   for (const x of [-.40, .36]) for (const z of [-.145, .145]) {
-    const legGeo = new THREE.CylinderGeometry(.10, .13, .55, 8)
+    const legGeo = new THREE.CylinderGeometry(.10, .13, .55, 24)
     projectWoodBlockUVs(legGeo, 'y', { tilt: .40 + i * .72, flipU: i % 2 === 1 })
     const legMat = x > 0 ? legRedFront : legRedBack
     add(legGeo, legMat, [x, .275, z], `horse-leg-${i++}`, horse)
@@ -309,32 +309,32 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   // Simple invented leaf strokes avoid copying a maker's decorative pattern.
   for (const z of [-.247, .247]) {
     for (const x of [-.27, .03]) {
-      const leaf = add(new THREE.SphereGeometry(1, 14, 10), blue, [x, .87, z], '', horse); leaf.scale.set(.035, .07, .008); leaf.rotation.z = x < 0 ? -.35 : .35
+      const leaf = add(new THREE.SphereGeometry(1, 18, 12), blue, [x, .87, z], '', horse); leaf.scale.set(.035, .07, .008); leaf.rotation.z = x < 0 ? -.35 : .35; leaf.userData.toonSurface = { outline: false }
     }
-    tube([[-.27, .75, z], [-.12, .73, z], [.03, .75, z]], .012, gold, horse)
-    const eye = add(new THREE.SphereGeometry(.017, 12, 8), ink, [.59, 1.27, z > 0 ? .218 : -.218], '', horse); eye.scale.z = .4
+    tube([[-.27, .75, z], [-.12, .73, z], [.03, .75, z]], .012, gold, horse).userData.toonSurface = { outline: false }
+    const eye = add(new THREE.SphereGeometry(.017, 16, 12), ink, [.59, 1.27, z > 0 ? .218 : -.218], '', horse); eye.scale.z = .4; eye.userData.toonSurface = { outline: false }
   }
   tube([[.23, 1.05, -.21], [.29, 1.27, -.21], [.38, 1.39, -.21]], .035, darkRed, horse)
   tube([[-.56, .85, 0], [-.73, .74, 0], [-.68, .56, 0]], .045, darkRed, horse)
-  tube([[.50, 1.18, .218], [.64, 1.14, .218], [.78, 1.09, .218]], .012, gold, horse)
+  tube([[.50, 1.18, .218], [.64, 1.14, .218], [.78, 1.09, .218]], .012, gold, horse).userData.toonSurface = { outline: false }
   const cloth = box(.34, .036, .26, clothMat, [0, 0, 0], 'horse-polishing-cloth')
-  for (const z of [-.085, .085]) box(.28, .006, .008, clothStripe, [0, .020, z], '', cloth)
+  for (const z of [-.085, .085]) box(.28, .006, .008, clothStripe, [0, .020, z], '', cloth).userData.toonSurface = { outline: false }
   cloth.rotation.y = -.12
   // Small bench accessories are ordinary workshop objects, not ritual apparatus.
   box(.44, .038, .22, accessoryOak, [-1.06, .741, -.63], '', world, 'x', .45)
-  const brushGeo = new THREE.CylinderGeometry(.023, .023, .40, 12)
+  const brushGeo = new THREE.CylinderGeometry(.023, .023, .40, 24)
   projectWoodBlockUVs(brushGeo, 'y', { tilt: .45 })
   const brush = add(brushGeo, brushWood, [-1.06, .79, -.63]); brush.rotation.z = Math.PI / 2
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = () => {
     horse.position.copy(checkpoint >= 2 ? HORSE_REST : HORSE_HOME); cloth.position.copy(CLOTH_HOME)
     const polished = checkpoint >= 1
-    saddleCream.roughness = polished ? .48 : .68
-    saddleCream.clearcoat = polished ? .37 : .26
-    saddleCream.clearcoatRoughness = polished ? .28 : .36
+    saddleCream.roughness = polished ? .58 : .72
+    saddleCream.clearcoat = polished ? .31 : .25
+    saddleCream.clearcoatRoughness = polished ? .32 : .37
     for (const coat of [red, legRedFront, legRedBack]) {
-      coat.clearcoat = polished ? .37 : .33
-      coat.clearcoatRoughness = polished ? .29 : .32
+      coat.clearcoat = polished ? .30 : .26
+      coat.clearcoatRoughness = polished ? .33 : .37
     }
     matrices()
   }

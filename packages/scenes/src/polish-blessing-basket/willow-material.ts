@@ -43,37 +43,37 @@ type WillowPalette = {
  */
 export const WILLOW_PALETTES: Record<WillowTone, WillowPalette> = {
   0: {
-    light: [216, 162, 98],
-    mid: [192, 134, 74],
-    warm: [208, 149, 85],
-    dark: [134, 82, 40],
-    pith: [152, 96, 48],
+    light: [220, 168, 106],
+    mid: [196, 140, 82],
+    warm: [212, 155, 92],
+    dark: [146, 92, 48],
+    pith: [162, 106, 56],
     seed: 109,
-    roughness: 0.68,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.44,
+    roughness: 0.72,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.50,
   },
   1: {
-    light: [232, 188, 120],
-    mid: [213, 166, 98],
-    warm: [225, 178, 108],
-    dark: [156, 108, 56],
-    pith: [173, 121, 64],
+    light: [234, 192, 126],
+    mid: [216, 170, 104],
+    warm: [228, 182, 114],
+    dark: [166, 118, 64],
+    pith: [182, 130, 72],
     seed: 211,
-    roughness: 0.65,
-    clearcoat: 0.20,
-    clearcoatRoughness: 0.40,
+    roughness: 0.70,
+    clearcoat: 0.09,
+    clearcoatRoughness: 0.48,
   },
   2: {
-    light: [238, 203, 144],
-    mid: [224, 186, 124],
-    warm: [233, 196, 133],
-    dark: [170, 127, 74],
-    pith: [186, 140, 82],
+    light: [238, 206, 148],
+    mid: [226, 188, 128],
+    warm: [234, 198, 138],
+    dark: [178, 136, 82],
+    pith: [192, 148, 90],
     seed: 317,
-    roughness: 0.67,
-    clearcoat: 0.17,
-    clearcoatRoughness: 0.43,
+    roughness: 0.71,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.50,
   },
 }
 
@@ -472,9 +472,9 @@ function writeWarmRecessColor(
   warmDrift = 0,
 ): void {
   const s = THREE.MathUtils.clamp(recess, 0, 1)
-  const r = THREE.MathUtils.clamp(1.02 - s * 0.24 + warmDrift * 0.036, 0.68, 1.05)
-  const g = THREE.MathUtils.clamp(1.005 - s * 0.31 + warmDrift * 0.028, 0.58, 1.04)
-  const b = THREE.MathUtils.clamp(0.985 - s * 0.40 + warmDrift * 0.018, 0.46, 1.02)
+  const r = THREE.MathUtils.clamp(1.02 - s * 0.20 + warmDrift * 0.036, 0.72, 1.05)
+  const g = THREE.MathUtils.clamp(1.005 - s * 0.26 + warmDrift * 0.028, 0.64, 1.04)
+  const b = THREE.MathUtils.clamp(0.985 - s * 0.33 + warmDrift * 0.018, 0.54, 1.02)
   colors[vertexIndex * 3] = r
   colors[vertexIndex * 3 + 1] = g
   colors[vertexIndex * 3 + 2] = b

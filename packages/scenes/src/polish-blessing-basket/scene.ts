@@ -797,7 +797,7 @@ function createDynamicStripeTube(
 }
 
 function tube(points: THREE.Vector3[], radius: number, mat: THREE.Material, closed = false) {
-  const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(20, points.length * 2), radius, 6, closed)
+  const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(20, points.length * 2), radius, 10, closed)
   const mesh = new THREE.Mesh(geometry, mat)
   mesh.castShadow = mesh.receiveShadow = true; mesh.userData.toonSurface = { outline: false }
   return mesh
@@ -818,15 +818,15 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'polish-blessing-basket', label: COPY.title })
   style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff3de, ground: 0xbfb59b, key: 0xffe6c6, rim: 0xd8e9d7,
-    keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: 0.45 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff6e8, ground: 0xd4cbb8, key: 0xffefd8, rim: 0xe2f2e4,
+    keyPosition: [-3, 5, 3], keyIntensity: 1.55, rimIntensity: 0.62 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: 0.1, far: 12 })
-  lights.key.shadow.bias = -0.0007; lights.key.shadow.normalBias = 0.025
+  lights.key.shadow.bias = -0.0007; lights.key.shadow.normalBias = 0.025; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'polish-basket-world'; scene.add(world)
   const material = (color: number, side: THREE.Side = THREE.FrontSide) => new THREE.MeshStandardMaterial({ color, roughness: 0.93, side })
   const makeBasketWood = (
@@ -976,9 +976,9 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   const oakEdge = makeBasketWood(
     {
       key: 'basket-apron-oak-v3',
-      light: [152, 110, 72],
-      dark: [108, 72, 42],
-      warm: [166, 124, 84],
+      light: [184, 146, 108],
+      dark: [142, 106, 74],
+      warm: [198, 160, 120],
       orientation: 'u',
       rings: 5.4,
       spread: 0.42,
@@ -992,10 +992,10 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   const oakLegA = makeBasketWood(
     {
       key: 'basket-leg-oak-a-v3',
-      light: [148, 106, 68],
-      dark: [102, 66, 38],
-      warm: [162, 120, 80],
-      knot: [74, 44, 22],
+      light: [180, 142, 104],
+      dark: [138, 102, 70],
+      warm: [194, 156, 116],
+      knot: [108, 76, 48],
       orientation: 'v',
       rings: 5.8,
       spread: 0.40,
@@ -1005,15 +1005,15 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
       repeat: [0.68, 1.0],
       seed: 73,
     },
-    { axis: 'y', roughness: 0.74, bumpScale: 0.0024, scale: 1.08, strength: 0.22 },
+    { axis: 'y', roughness: 0.74, bumpScale: 0.0024, scale: 1.08, strength: 0.20 },
   )
   const oakLegB = makeBasketWood(
     {
       key: 'basket-leg-oak-b-v3',
-      light: [158, 114, 74],
-      dark: [110, 72, 42],
-      warm: [172, 128, 86],
-      knot: [80, 48, 24],
+      light: [188, 148, 108],
+      dark: [144, 106, 74],
+      warm: [202, 162, 120],
+      knot: [112, 80, 52],
       orientation: 'v',
       rings: 6.4,
       spread: 0.44,
@@ -1024,15 +1024,15 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
       offset: [0.28, 0.15],
       seed: 79,
     },
-    { axis: 'y', roughness: 0.74, bumpScale: 0.0024, scale: 1.24, strength: 0.22 },
+    { axis: 'y', roughness: 0.74, bumpScale: 0.0024, scale: 1.24, strength: 0.20 },
   )
   const breadBoardMat = makeBasketWood(
     {
       key: 'basket-bread-beech-v4',
-      light: [198, 138, 84],
-      dark: [142, 90, 48],
-      warm: [214, 154, 98],
-      knot: [106, 64, 32],
+      light: [214, 160, 108],
+      dark: [164, 114, 70],
+      warm: [226, 174, 122],
+      knot: [130, 86, 52],
       orientation: 'u',
       rings: 7.4,
       spread: 0.46,
@@ -1047,15 +1047,15 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
       offset: [0.02, 0.02],
       seed: 89,
     },
-    { axis: 'x', roughness: 0.60, clearcoat: 0.16, clearcoatRoughness: 0.40, bumpScale: 0.0024, scale: 0.90, strength: 0.14 },
+    { axis: 'x', roughness: 0.68, clearcoat: 0.06, clearcoatRoughness: 0.46, bumpScale: 0.0024, scale: 0.90, strength: 0.14 },
   )
   const willow = createBasketWillowMaterials()
-  const cream = material(0xf4edd7, THREE.DoubleSide), stitch = material(0xc48174)
+  const cream = material(0xf9f3e3, THREE.DoubleSide), stitch = material(0xd9968a)
   const flapLinenTex = createFlapLinenTextures()
   const liningLinenTex = createLiningLinenTextures()
   const embroideryTex = createEmbroideryThreadTextures()
   const clothMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf8f3e4,
+    color: 0xfbf7ec,
     roughness: 0.92,
     side: THREE.DoubleSide,
     map: flapLinenTex.map,
@@ -1064,7 +1064,7 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
     vertexColors: true,
   })
   const liningMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf6f0de,
+    color: 0xf9f4e6,
     roughness: 0.93,
     side: THREE.DoubleSide,
     map: liningLinenTex.map,
@@ -1072,20 +1072,20 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
     bumpScale: 0.0018,
   })
   const embroidery = new THREE.MeshStandardMaterial({
-    color: 0xc48174,
+    color: 0xd9968a,
     roughness: 0.90,
     map: embroideryTex.map,
     bumpMap: embroideryTex.bump,
     bumpScale: 0.0026,
   })
-  const crust = material(0xc79558), breadCut = material(0xf2d49b), sage = material(0x849f72)
+  const crust = material(0xdca96e), breadCut = material(0xf8e2b2), sage = material(0x99b887)
   const herbStemMat = createBasketHerbStemMaterial()
   const herbLeafMat = createBasketHerbLeafMaterial()
-  const eggRose = material(0xc98173), eggCream = material(0xfaedce), eggBlue = material(0x91aeb7)
+  const eggRose = material(0xde978a), eggCream = material(0xfdf3dc), eggBlue = material(0xa6c5cf)
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
-  const sphere = new THREE.SphereGeometry(1, 24, 16)
+  const sphere = new THREE.SphereGeometry(1, 32, 22)
   const pebble = (p: [number, number, number], scale: [number, number, number], mat: THREE.Material, parent: THREE.Object3D) => {
     const mesh = add(sphere, mat, p, parent); mesh.scale.set(...scale); return mesh
   }
@@ -1094,15 +1094,15 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   for (let i = 0; i < 5; i++) add(new RoundedBoxGeometry(3.05, 0.13, 0.31, 3, 0.035), plankMats[i]!, [0, 0.695, (i - 2) * 0.302], table)
   const legH = 0.63 - floorY
   for (const x of [-1.16, 1.16]) for (const z of [-0.5, 0.5]) {
-    add(new RoundedBoxGeometry(0.15, legH, 0.15, 2, 0.025), (x < 0) === (z > 0) ? oakLegA : oakLegB, [x, floorY + legH / 2, z], table)
+    add(new RoundedBoxGeometry(0.15, legH, 0.15, 3, 0.025), (x < 0) === (z > 0) ? oakLegA : oakLegB, [x, floorY + legH / 2, z], table)
   }
-  for (const z of [-0.52, 0.52]) add(new RoundedBoxGeometry(2.5, 0.19, 0.10, 2, 0.018), oakEdge, [0, 0.57, z], table)
-  const shadow = add(new THREE.PlaneGeometry(3.8, 2.25), new THREE.ShadowMaterial({ opacity: 0.13 }), [0, floorY + 0.001, 0])
+  for (const z of [-0.52, 0.52]) add(new RoundedBoxGeometry(2.5, 0.19, 0.10, 3, 0.018), oakEdge, [0, 0.57, z], table)
+  const shadow = add(new THREE.PlaneGeometry(3.8, 2.25), new THREE.ShadowMaterial({ opacity: 0.10 }), [0, floorY + 0.001, 0])
   shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
 
   const board = add(new RoundedBoxGeometry(0.94, 0.045, 0.74, 4, 0.09), breadBoardMat, [-0.91, 0.7825, 0.43]); board.name = 'basket-bread-board'
   add(new RoundedBoxGeometry(0.24, 0.035, 0.20, 3, 0.05), breadBoardMat, [-1.41, 0.7825, 0.43])
-  const saucer = add(new THREE.CylinderGeometry(0.255, 0.24, 0.035, 32), cream, [-1.01, 0.7775, -0.43]); saucer.name = 'basket-egg-saucer'
+  const saucer = add(new THREE.CylinderGeometry(0.255, 0.24, 0.035, 48), cream, [-1.01, 0.7775, -0.43]); saucer.name = 'basket-egg-saucer'
 
   const basket = new THREE.Group(); basket.name = 'basket-woven'; basket.position.set(0.45, 0.7575, -0.02); world.add(basket)
   const weave = new THREE.Group(); weave.name = 'basket-weave'; basket.add(weave)
@@ -1131,6 +1131,7 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   for (const [rimIdx, y] of ([0.405, 0.433] as const).entries()) {
     const points = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 0.77, y, Math.sin(a) * 0.51) })
     const rimMesh = tube(points, 0.027, willow.rim[rimIdx]!, true)
+    rimMesh.userData.toonSurface = { outline: true }
     applyRimGrooveShading(rimMesh.geometry, rimIdx === 1)
     basket.add(rimMesh)
   }
@@ -1142,11 +1143,12 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
     })
     const isOuter = offset > 0
     const handleMesh = tube(points, 0.028, willow.handle[isOuter ? 1 : 0])
+    handleMesh.userData.toonSurface = { outline: true }
     applyHandleShading(handleMesh.geometry, isOuter)
     handle.add(handleMesh)
   }
   for (const sign of [-1, 1]) for (let i = 0; i < 5; i++) {
-    const tie = add(new THREE.TorusGeometry(0.05, 0.008, 6, 16), willow.tie, [sign * 0.72, 0.35 + i * 0.022, -0.15], handle)
+    const tie = add(new THREE.TorusGeometry(0.05, 0.008, 10, 24), willow.tie, [sign * 0.72, 0.35 + i * 0.022, -0.15], handle)
     tie.rotation.x = Math.PI / 2
     applyTieRingShading(tie.geometry, i)
   }
@@ -1618,7 +1620,7 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   const breadRest = pebble([0.12, 1.1325, 0.05], [0.33, 0.035, 0.30], cream, world); breadRest.name = 'basket-bread-rest'
   const nest = pebble([0.85, 1.1625, 0.13], [0.23, 0.038, 0.21], cream, world); nest.name = 'basket-egg-nest'
   for (let i = 0; i < 3; i++) {
-    const ring = add(new THREE.TorusGeometry(0.18 + i * 0.012, 0.014, 7, 40), cream, [0.85, 1.1675 + i * 0.012, 0.13])
+    const ring = add(new THREE.TorusGeometry(0.18 + i * 0.012, 0.014, 12, 48), cream, [0.85, 1.1675 + i * 0.012, 0.13])
     ring.rotation.x = -Math.PI / 2; ring.scale.y = 0.9
   }
   const medallion = pebble([0.23, 0.23, 0.481], [0.115, 0.103, 0.027], willow.medallion, basket); medallion.name = 'basket-quiet-medallion'

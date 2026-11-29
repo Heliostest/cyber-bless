@@ -4,6 +4,8 @@ import { createToonSurfaces } from "./toon-surfaces";
 import { calibrateIconPigment } from './icon-style';
 import { createBotanicalMaterial } from './botanical-surfaces';
 import { createCraftMaterial } from './craft-surfaces';
+import { createRitualMaterial } from './ritual-optics';
+import { getDramaticStudioEnv } from './dramatic-studio-env';
 
 describe("official toon material adaptation", () => {
   it('calibrates only untextured subject pigment and keeps animated source colors live', () => {
@@ -30,8 +32,10 @@ describe("official toon material adaptation", () => {
     const scene = new THREE.Scene(), mesh = new THREE.Mesh(new THREE.SphereGeometry(), source); scene.add(mesh); const surfaces = createToonSurfaces('toon-soft');
     let frame = surfaces.apply(scene); expect(mesh.material).not.toBe(source); expect((mesh.material as THREE.Material).customProgramCacheKey()).toContain('icon-glass-rim'); expect(frame.outlined).not.toContain(mesh); frame.restore();
     source.transmission=.85; source.clearcoat=.6; source.attenuationDistance=1.7;
+    source.iridescence=.35; source.iridescenceThicknessMinimum=140; source.iridescenceThicknessMaximum=480;
     frame=surfaces.apply(scene); const styled=mesh.material as THREE.MeshPhysicalMaterial;
     expect(styled.transmission).toBe(.85); expect(styled.clearcoat).toBe(.6); expect(styled.attenuationDistance).toBe(1.7); expect(styled.transparent).toBe(true); expect(styled.depthWrite).toBe(false);
+    expect(styled.iridescence).toBe(.35); expect(styled.iridescenceThicknessMinimum).toBe(140); expect(styled.iridescenceThicknessMaximum).toBe(480);
     frame.restore(); surfaces.dispose(); expect(source.transmission).toBe(.85);
   });
   it('detects in-place material-array changes and releases partially built replacements on failure', () => {
@@ -248,11 +252,13 @@ describe("official toon material adaptation", () => {
     const styledBamboo = bambooMesh.material as THREE.MeshStandardMaterial;
     const styledHinted = hintedMesh.material as THREE.MeshStandardMaterial;
     expect(styledWood.roughness).toBe(.78);
-    expect(styledWood.envMapIntensity).toBe(.55);
+    expect(styledWood.envMapIntensity).toBe(.45);
     expect(styledBamboo.roughness).toBeLessThan(styledWood.roughness);
     expect(styledBamboo.roughness).toBeCloseTo(.50, 5);
     expect(styledBamboo.envMapIntensity).toBeGreaterThan(styledWood.envMapIntensity);
-    expect(styledBamboo.envMapIntensity).toBeCloseTo(.74, 5);
+    expect(styledBamboo.envMapIntensity).toBeCloseTo(.52, 5);
+    expect(styledWood.envMap).toBeNull();
+    expect(styledBamboo.envMap).toBeNull();
     expect(styledHinted.roughness).toBe(.82);
     frame.restore(); surfaces.dispose();
     [wood, bamboo, hintedBamboo].forEach(m => m.dispose());
@@ -274,7 +280,7 @@ describe("official toon material adaptation", () => {
     expect(styledStraw.roughness).toBeCloseTo(.72, 5);
     expect(styledStraw.roughness).toBeGreaterThan(.50);
     expect(styledStraw.roughness).toBeLessThan(.78);
-    expect(styledStraw.envMapIntensity).toBeCloseTo(.55, 5);
+    expect(styledStraw.envMapIntensity).toBeCloseTo(.45, 5);
     expect(styledHinted.roughness).toBe(.86);
     frame.restore(); surfaces.dispose();
     [straw, hintedStraw].forEach(m => m.dispose());
@@ -303,7 +309,7 @@ describe("official toon material adaptation", () => {
     mesh.geometry.dispose();
   });
 
-  it("preserves lacquer, ceramic, metal, and terracotta roughness/envMapIntensity caps and invalidates cache when craftSurface kind changes", () => {
+  it("preserves lacquer, ceramic, metal, and terracotta gentle envMapIntensity caps without studio envMap and invalidates cache when craftSurface kind changes", () => {
     const scene = new THREE.Scene();
     const lacquer = createCraftMaterial({ color: 0x801a16, envMapIntensity: 1 }, { kind: 'lacquer' });
     const ceramic = createCraftMaterial({ color: 0xc2d4c2, roughness: 0.44, envMapIntensity: 1 }, { kind: 'ceramic' });
@@ -320,26 +326,34 @@ describe("official toon material adaptation", () => {
     let frame = surfaces.apply(scene);
 
     const styledLacquer = lacquerMesh.material as THREE.MeshPhysicalMaterial;
-    const styledCeramic = ceramicMesh.material as THREE.MeshStandardMaterial;
+    const styledCeramic = ceramicMesh.material as THREE.MeshPhysicalMaterial;
     const styledMetal = metalMesh.material as THREE.MeshStandardMaterial;
     const styledTerra = terracottaMesh.material as THREE.MeshStandardMaterial;
 
     expect(styledLacquer).toBeInstanceOf(THREE.MeshPhysicalMaterial);
-    expect(styledLacquer.clearcoat).toBeCloseTo(0.76, 5);
-    expect(styledLacquer.clearcoatRoughness).toBeCloseTo(0.16, 5);
-    expect(styledLacquer.roughness).toBeCloseTo(0.32, 5);
-    expect(styledLacquer.envMapIntensity).toBeCloseTo(0.88, 5);
+    expect(styledLacquer.clearcoat).toBeCloseTo(0.36, 5);
+    expect(styledLacquer.clearcoatRoughness).toBeCloseTo(0.24, 5);
+    expect(styledLacquer.roughness).toBeCloseTo(0.42, 5);
+    expect(styledLacquer.envMapIntensity).toBeCloseTo(0.52, 5);
+    expect(styledLacquer.envMap).toBeNull();
 
+    expect(styledCeramic).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(styledCeramic.clearcoat).toBeCloseTo(0.30, 5);
+    expect(styledCeramic.clearcoatRoughness).toBeCloseTo(0.22, 5);
     expect(styledCeramic.roughness).toBeCloseTo(0.44, 5);
-    expect(styledCeramic.envMapIntensity).toBeCloseTo(0.88, 5);
+    expect(styledCeramic.envMapIntensity).toBeCloseTo(0.52, 5);
+    expect(styledCeramic.envMap).toBeNull();
 
     expect(styledMetal.roughness).toBeCloseTo(0.36, 5);
-    expect(styledMetal.envMapIntensity).toBeCloseTo(0.88, 5);
+    expect(styledMetal.envMapIntensity).toBeCloseTo(0.52, 5);
+    expect(styledMetal.envMap).toBeNull();
 
-    expect(styledTerra.roughness).toBeCloseTo(0.88, 5);
-    expect(styledTerra.envMapIntensity).toBeCloseTo(0.50, 5);
+    expect(styledTerra.roughness).toBeCloseTo(0.78, 5);
+    expect(styledTerra.envMapIntensity).toBeCloseTo(0.46, 5);
+    expect(styledTerra.envMap).toBeNull();
 
     frame.restore();
+    expect([lacquer.envMap, ceramic.envMap, metal.envMap, terracotta.envMap]).toEqual([null, null, null, null]);
 
     // Switching craftSurface.kind on a material invalidates the cached clone cleanly.
     const disposedPrev = vi.fn();
@@ -348,11 +362,166 @@ describe("official toon material adaptation", () => {
     frame = surfaces.apply(scene);
     expect(disposedPrev).toHaveBeenCalledTimes(1);
     expect(terracottaMesh.material).not.toBe(styledTerra);
-    expect((terracottaMesh.material as THREE.MeshStandardMaterial).envMapIntensity).toBeCloseTo(0.88, 5);
+    expect((terracottaMesh.material as THREE.MeshStandardMaterial).envMapIntensity).toBeCloseTo(0.52, 5);
+    expect((terracottaMesh.material as THREE.MeshStandardMaterial).envMap).toBeNull();
 
     frame.restore();
     surfaces.dispose();
     [lacquer, ceramic, metal, terracotta].forEach(m => m.dispose());
     [lacquerMesh, ceramicMesh, metalMesh, terracottaMesh].forEach(m => m.geometry.dispose());
+  });
+
+  it("applies 2.5-band creamy cel shading with live uCelNight, restricts gentle studio env to transmissive glass, and 100% exempts paper", () => {
+    const scene = new THREE.Scene();
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x2c9898, roughness: 0.14, transmission: 0.76, clearcoat: 0.8 });
+    glass.userData.ritualOptics = { kind: 'glass' };
+    const opaquePhysical = new THREE.MeshPhysicalMaterial({ color: 0xd9a0a8, roughness: 0.35, clearcoat: 0.4 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc99c45, metalness: 0.3, roughness: 0.55 });
+    const gloss = new THREE.MeshStandardMaterial({ color: 0x993322, metalness: 0, roughness: 0.42 });
+    const paper = createRitualMaterial({ color: 0xf7f1e3, roughness: 0.35 }, { kind: 'paper', paper: { layout: 'sheet' } });
+    const plainPaper = createRitualMaterial({ color: 0xf7f1e3, roughness: 0.85 }, { kind: 'paper' });
+    const wood = createCraftMaterial({ color: 0xb9936c }, { kind: 'wood' });
+    const straw = createCraftMaterial({ color: 0xdabb78 }, { kind: 'straw' });
+    const customEnv = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    const authoredEnv = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, envMap: customEnv, envMapIntensity: 0.7 });
+
+    const envGroup = new THREE.Group();
+    envGroup.name = 'cozy-environment';
+    const envMetal = createCraftMaterial({ color: 0xd4ad5a, roughness: 0.25 }, { kind: 'metal' });
+    const envMesh = new THREE.Mesh(new THREE.BoxGeometry(), envMetal);
+    envGroup.add(envMesh);
+
+    const glassMesh = new THREE.Mesh(new THREE.SphereGeometry(), glass);
+    const opaquePhysicalMesh = new THREE.Mesh(new THREE.SphereGeometry(), opaquePhysical);
+    const brassMesh = new THREE.Mesh(new THREE.BoxGeometry(), brass);
+    const glossMesh = new THREE.Mesh(new THREE.BoxGeometry(), gloss);
+    const paperMesh = new THREE.Mesh(new THREE.PlaneGeometry(), paper);
+    const plainPaperMesh = new THREE.Mesh(new THREE.PlaneGeometry(), plainPaper);
+    const woodMesh = new THREE.Mesh(new THREE.BoxGeometry(), wood);
+    const strawMesh = new THREE.Mesh(new THREE.BoxGeometry(), straw);
+    const authoredMesh = new THREE.Mesh(new THREE.SphereGeometry(), authoredEnv);
+    scene.add(glassMesh, opaquePhysicalMesh, brassMesh, glossMesh, paperMesh, plainPaperMesh, woodMesh, strawMesh, authoredMesh, envGroup);
+
+    const dayEnv = getDramaticStudioEnv(false);
+    const nightEnv = getDramaticStudioEnv(true);
+    const envDisposeSpy = vi.fn();
+    dayEnv.addEventListener('dispose', envDisposeSpy);
+    nightEnv.addEventListener('dispose', envDisposeSpy);
+
+    const surfaces = createToonSurfaces("toon-soft");
+    let frame = surfaces.apply(scene);
+
+    const styledGlass = glassMesh.material as THREE.MeshPhysicalMaterial;
+    const styledOpaquePhys = opaquePhysicalMesh.material as THREE.MeshPhysicalMaterial;
+    const styledBrass = brassMesh.material as THREE.MeshStandardMaterial;
+    const styledGloss = glossMesh.material as THREE.MeshStandardMaterial;
+    const styledPaper = paperMesh.material as THREE.MeshStandardMaterial;
+    const styledPlainPaper = plainPaperMesh.material as THREE.MeshStandardMaterial;
+    const styledWood = woodMesh.material as THREE.MeshStandardMaterial;
+    const styledStraw = strawMesh.material as THREE.MeshStandardMaterial;
+    const styledAuthored = authoredMesh.material as THREE.MeshPhysicalMaterial;
+    const styledEnvMetal = envMesh.material as THREE.MeshStandardMaterial;
+
+    // Only transmissive glass receives the softened shared studio env with capped <= 0.48 intensity.
+    expect(styledGlass.envMap).toBe(dayEnv);
+    expect(styledGlass.envMapIntensity).toBeLessThanOrEqual(0.48);
+    expect(styledGlass.envMapIntensity).toBeCloseTo(0.46, 5);
+    expect(styledGlass.customProgramCacheKey()).toContain('icon-glass-rim');
+    expect(styledGlass.customProgramCacheKey()).toContain('studio-ibl-decouple-v1');
+    expect(styledGlass.customProgramCacheKey()).not.toContain('wbr-creamy-cel');
+
+    // Ordinary opaque props (including brass, gloss, wood, straw, opaque physical) never receive studio envMap.
+    expect(styledOpaquePhys.envMap).toBeNull();
+    expect(styledOpaquePhys.envMapIntensity).toBeLessThanOrEqual(0.55);
+    expect(styledBrass.envMap).toBeNull();
+    expect(styledBrass.envMapIntensity).toBeLessThanOrEqual(0.55);
+    expect(styledGloss.envMap).toBeNull();
+    expect(styledGloss.envMapIntensity).toBeLessThanOrEqual(0.55);
+    expect(styledWood.envMap).toBeNull();
+    expect(styledWood.envMapIntensity).toBeCloseTo(0.45, 5);
+    expect(styledStraw.envMap).toBeNull();
+    expect(styledStraw.envMapIntensity).toBeCloseTo(0.45, 5);
+    expect(styledEnvMetal.envMap).toBeNull();
+    expect(styledEnvMetal.customProgramCacheKey()).not.toContain('studio-ibl-decouple');
+    expect(styledAuthored.envMap).toBe(customEnv);
+    expect(styledAuthored.envMapIntensity).toBeCloseTo(0.7, 5);
+    expect(styledAuthored.customProgramCacheKey()).not.toContain('studio-ibl-decouple');
+
+    // Compile transmissive glass: clean jelly rim + stepped milky catchlight (no dark 0.32 rim) + calm IBL decouple.
+    const glassShader = {
+      vertexShader: THREE.ShaderLib.physical.vertexShader,
+      fragmentShader: THREE.ShaderLib.physical.fragmentShader,
+      uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.physical.uniforms),
+    };
+    styledGlass.onBeforeCompile(glassShader, {} as THREE.WebGLRenderer);
+    expect(glassShader.fragmentShader).toContain('/* WBR_JELLY_GLASS_V1 */');
+    expect(glassShader.fragmentShader).not.toContain('vec3(0.32)');
+    expect(glassShader.fragmentShader).toContain('iblIrradiance *= 0.16;\n#include <lights_fragment_end>');
+    expect(glassShader.fragmentShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+    expect(glassShader.uniforms.uCelNight?.value).toBe(0);
+
+    // Compile opaque hero & environment surfaces: 2.5-band creamy cel with fwidth, pastel shadow lift, milky catchlight, and uCelNight.
+    const compileStandard = (mat: THREE.Material) => {
+      const s = {
+        vertexShader: THREE.ShaderLib.standard.vertexShader,
+        fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+        uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms),
+      };
+      mat.onBeforeCompile(s, {} as THREE.WebGLRenderer);
+      return s;
+    };
+    const woodShader = compileStandard(styledWood);
+    const envShader = compileStandard(styledEnvMetal);
+    expect(styledWood.customProgramCacheKey()).toContain('wbr-creamy-cel-v1:hero');
+    expect(styledEnvMetal.customProgramCacheKey()).toContain('wbr-creamy-cel-v1:env');
+    expect(woodShader.fragmentShader).toContain('/* WBR_CREAMY_CEL_V1 */');
+    expect(woodShader.fragmentShader).toContain('fwidth(celHalf)');
+    expect(woodShader.fragmentShader).toContain('vec3(1.03, 0.94, 1.04)');
+    expect(woodShader.fragmentShader).toContain('vec3(1.02, 0.98, 0.91)');
+    expect(woodShader.fragmentShader).toContain('pow(1.0 - celNdotV, 4.0) * 0.07');
+    expect(woodShader.fragmentShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+    expect(woodShader.uniforms.uCelNight?.value).toBe(0);
+    expect(envShader.fragmentShader).toContain('/* WBR_CREAMY_CEL_V1 */');
+    expect(envShader.fragmentShader).toContain('mix(0.78, 0.62, uCelNight)');
+    expect(envShader.fragmentShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+
+    // Paper (both sheet layout and plain paper) is 100% exempt from cel bands and studio envMap.
+    for (const styledP of [styledPaper, styledPlainPaper]) {
+      expect(styledP.envMap).toBeNull();
+      expect(styledP.envMapIntensity).toBeLessThanOrEqual(0.55);
+      expect(styledP.customProgramCacheKey()).not.toContain('studio-ibl-decouple');
+      expect(styledP.customProgramCacheKey()).not.toContain('wbr-creamy-cel');
+      const paperShader = compileStandard(styledP);
+      expect(paperShader.fragmentShader).not.toContain('WBR_CREAMY_CEL_V1');
+      expect(paperShader.fragmentShader).not.toContain('uCelNight');
+      expect(paperShader.fragmentShader.split('\n').filter(line => /\S.*#/.test(line))).toEqual([]);
+    }
+
+    frame.restore();
+
+    // Toggling scene.userData.environmentNight updates uCelNight and glass studio envMap live without rebuilding clones.
+    scene.userData.environmentNight = true;
+    frame = surfaces.apply(scene);
+    expect(glassMesh.material).toBe(styledGlass);
+    expect(woodMesh.material).toBe(styledWood);
+    expect(styledGlass.envMap).toBe(nightEnv);
+    expect(styledBrass.envMap).toBeNull();
+    expect(styledPaper.envMap).toBeNull();
+    expect(woodShader.uniforms.uCelNight?.value).toBe(1);
+    expect(glassShader.uniforms.uCelNight?.value).toBe(1);
+
+    // Restore leaves all source.envMap untouched (null / customEnv) and dispose preserves singletons.
+    frame.restore();
+    expect([glass.envMap, opaquePhysical.envMap, brass.envMap, gloss.envMap, paper.envMap, plainPaper.envMap, wood.envMap, straw.envMap, envMetal.envMap]).toEqual([
+      null, null, null, null, null, null, null, null, null,
+    ]);
+    expect(authoredEnv.envMap).toBe(customEnv);
+
+    surfaces.dispose();
+    expect(envDisposeSpy).not.toHaveBeenCalled();
+
+    [glass, opaquePhysical, brass, gloss, paper, plainPaper, wood, straw, authoredEnv, envMetal].forEach(m => m.dispose());
+    customEnv.dispose();
+    [glassMesh, opaquePhysicalMesh, brassMesh, glossMesh, paperMesh, plainPaperMesh, woodMesh, strawMesh, authoredMesh, envMesh].forEach(m => m.geometry.dispose());
   });
 });

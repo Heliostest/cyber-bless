@@ -30,11 +30,11 @@ export function createVasilopita(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: '新岁分糕', stepsAria: '新岁分糕步骤', action: ACTIONS[0]! }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const { scene, renderer } = createWarmStage(canvas), camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'greek-vasilopita', label: '新岁分糕' }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xeaf4ed, ground: 0xa39c74, key: 0xffedca, rim: 0xd6f3ff, keyPosition: [4, 5, -3], keyIntensity: 2.0, rimIntensity: .8 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4faf5, ground: 0xc2bc9e, key: 0xfff5e0, rim: 0xe4f7ff, keyPosition: [4, 5, -3], keyIntensity: 1.85, rimIntensity: .76 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createVasilopitaModel(); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, { ...model, roots: [model.server, model.server, model.coin], anchors: model.anchors.map(a => a.toArray() as [number,number,number]) }, scene, { destination: (step, goal) => step === 1 ? goal.sub(new THREE.Vector3(0, -.020, .86)) : goal }), spatialSteps = new Set([0,1,2])

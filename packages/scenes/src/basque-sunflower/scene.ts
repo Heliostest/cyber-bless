@@ -41,36 +41,37 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'basque-sunflower', label: COPY.title })
   style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf3f1df, ground: 0x929c80, key: 0xffebc7, rim: 0xc7ded8,
     keyPosition: [-3, 5, 4], keyIntensity: 1.2, rimIntensity: .45 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -2.4, right: 2.4, top: 3.2, bottom: -.8, near: .1, far: 12 })
   lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .025
   const world = new THREE.Group(); world.name = 'sunflower-courtyard-workshop'; scene.add(world)
-  const material = (color: number, roughness = .88) => new THREE.MeshStandardMaterial({ color, roughness })
-  const walnut = material(0x80674b), oak = material(0xb29367), grain = material(0x987d58)
-  const paper = createRitualMaterial({ color: 0xe7dfbc, roughness: .88 }, { kind: 'paper', strength: .22, fiber: 'paper' }), innerPaper = createRitualMaterial({ color: 0xcac9b0, roughness: .88 }, { kind: 'paper', strength: .16, fiber: 'paper' }), seed = material(0x977640), seedLight = material(0xb6975c)
-  const sage = material(0x9aa995), stone = material(0xc8c7ba), flax = material(0xb5a380)
+  const material = (color: number, roughness = .86) => new THREE.MeshStandardMaterial({ color, roughness, envMapIntensity: .44 })
+  const walnut = material(0xbc9a78), oak = material(0xdcc092), grain = material(0xc8a880)
+  const paper = createRitualMaterial({ color: 0xf4ecd2, roughness: .88 }, { kind: 'paper', strength: .22, fiber: 'paper' }), innerPaper = createRitualMaterial({ color: 0xe6e0c6, roughness: .88 }, { kind: 'paper', strength: .16, fiber: 'paper' }), seed = material(0xc69e66), seedLight = material(0xe0c088)
+  const sage = material(0xb6ceb2), stone = material(0xdedad0), flax = material(0xd8c6a2)
   // Only the suspension uses cord; paper fold lines and the center rim keep their finish.
-  const suspension = applyCraftSurface(flax.clone(), { kind: 'cord', strength: .3 })
-  ;[walnut, oak, grain, seed, seedLight].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: .4 }))
-  applyCraftSurface(stone, { kind: 'stone', strength: .45 })
+  const suspension = applyCraftSurface(flax.clone(), { kind: 'cord', strength: .26 })
+  ;[walnut, oak, grain, seed, seedLight].forEach(mat => applyCraftSurface(mat, { kind: 'wood', strength: .28 }))
+  applyCraftSurface(stone, { kind: 'stone', strength: .32 })
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p)
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat: THREE.Material = oak, parent: THREE.Object3D = world) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.028, ...size.map(v => v / 3))), mat, p, parent)
   const disc = (name: string, radius: number, depth: number, p: [number, number, number], mat: THREE.Material, parent: THREE.Object3D = world) => {
     const mesh = add(name, new THREE.CylinderGeometry(radius, radius, depth, 48), mat, p, parent); mesh.rotation.x = Math.PI / 2; return mesh
   }
-  const tube = (name: string, points: [number, number, number][], radius: number, mat: THREE.Material, parent: THREE.Object3D = world) => {
-    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 16, radius, 6, false), mat, [0, 0, 0], parent)
-    mesh.userData.toonSurface = { outline: false }; return mesh
+  const tube = (name: string, points: [number, number, number][], radius: number, mat: THREE.Material, parent: THREE.Object3D = world, outline = false) => {
+    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 16, radius, outline ? 10 : 8, false), mat, [0, 0, 0], parent)
+    if (!outline) mesh.userData.toonSurface = { outline: false }
+    return mesh
   }
 
   // A small standing door display and a low craft shelf share the courtyard ground.
@@ -84,11 +85,14 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   for (const x of [.02, 1.54]) box('sunflower-door-jamb', [.14, 2.38, .22], [x, 1.27, -.04], oak)
   box('sunflower-door-lintel', [1.76, .16, .25], [.78, 2.45, -.02], oak)
   box('sunflower-door-sill', [1.63, .12, .29], [.78, .16, -.01], grain)
-  for (const x of [.26, .52, 1.04, 1.30]) box('sunflower-door-plank-joint', [.009, 2.06, .007], [x, 1.20, .018], grain)
+  for (const x of [.26, .52, 1.04, 1.30]) {
+    const joint = box('sunflower-door-plank-joint', [.009, 2.06, .007], [x, 1.20, .018], grain)
+    joint.userData.toonSurface = { outline: false }
+  }
   for (const y of [.54, 2.15]) box('sunflower-door-brace', [1.34, .075, .025], [.78, y, .024], grain)
   disc('sunflower-peg-shaft', .035, .32, [.78, 1.85, .08], oak)
   const peg = disc('sunflower-peg-cap', .075, .045, [.78, 1.85, .2625], seedLight)
-  const endGrain = add('sunflower-peg-end-ring', new THREE.TorusGeometry(.052, .003, 6, 32), grain, [.78, 1.85, .286])
+  const endGrain = add('sunflower-peg-end-ring', new THREE.TorusGeometry(.052, .003, 12, 40), grain, [.78, 1.85, .286])
   endGrain.userData.toonSurface = { outline: false }
   box('sunflower-work-shelf', [1.63, .09, .82], [-.83, .205, .45], oak)
   for (const x of [-1.49, -.19]) box('sunflower-work-foot', [.15, workFootH, .58], [x, (floorY + workFootTop) / 2, .44], walnut)
@@ -96,7 +100,7 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   box('sunflower-center-rest-back', [.34, .27, .06], [-1.27, .40, .50], grain)
   box('sunflower-work-easel', [.085, 1.11, .085], [-.59, .80, .235], walnut)
   box('sunflower-easel-crossbar', [.93, .07, .21], [-.59, .76, .325], grain)
-  const ground = add('sunflower-contact-shadow', new THREE.PlaneGeometry(3.7, 1.8), new THREE.ShadowMaterial({ opacity: .12 }), [0, floorY + .001, .13])
+  const ground = add('sunflower-contact-shadow', new THREE.PlaneGeometry(3.7, 1.8), new THREE.ShadowMaterial({ opacity: .10 }), [0, floorY + .001, .13])
   ground.rotation.x = -Math.PI / 2; ground.castShadow = false
 
   const flower = new THREE.Group(); flower.name = 'sunflower-ornament'; world.add(flower)
@@ -104,7 +108,8 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   const blade = new THREE.Shape()
   blade.moveTo(-.046, .255); blade.lineTo(-.067, .38); blade.lineTo(-.087, .46); blade.lineTo(-.033, .431)
   blade.lineTo(0, .685); blade.lineTo(.036, .447); blade.lineTo(.077, .478); blade.lineTo(.057, .367); blade.lineTo(.043, .255); blade.closePath()
-  const bladeGeometry = new THREE.ExtrudeGeometry(blade, { depth: .015, bevelEnabled: false })
+  const bladeGeometry = new THREE.ExtrudeGeometry(blade, { depth: .011, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2 })
+  bladeGeometry.translate(0, 0, .002)
   for (let i = 0; i < 32; i++) {
     const angle = i / 32 * Math.PI * 2
     const petal = add(`sunflower-pointed-petal-${i}`, bladeGeometry, i % 3 ? paper : innerPaper, [0, 0, .005], flower); petal.rotation.z = angle
@@ -114,17 +119,16 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
     tube('sunflower-paper-fold', [[-Math.sin(angle) * r0, Math.cos(angle) * r0, .023], [-Math.sin(angle) * r1, Math.cos(angle) * r1, .023]], .0025, flax, flower)
   }
   const seat = disc('sunflower-center-seat', .27, .03, [0, 0, .03], seedLight, flower)
-  const rim = add('sunflower-center-rim', new THREE.TorusGeometry(.279, .013, 8, 48), flax, [0, 0, .047], flower)
+  const rim = add('sunflower-center-rim', new THREE.TorusGeometry(.279, .013, 12, 56), flax, [0, 0, .047], flower)
   rim.userData.toonSurface = { outline: false }
   // The open top of the flax loop contacts the top of the peg shaft at y=1.885.
-  const loop = add('sunflower-hanging-loop', new THREE.TorusGeometry(.09, .014, 10, 40), suspension, [0, .68, -.005], flower)
-  loop.userData.toonSurface = { outline: false }
-  tube('sunflower-left-tie', [[-.035, .33, -.025], [-.05, .48, -.015], [-.045, .604, -.005]], .012, suspension, flower)
-  tube('sunflower-right-tie', [[.035, .33, -.025], [.05, .48, -.015], [.045, .604, -.005]], .012, suspension, flower)
+  add('sunflower-hanging-loop', new THREE.TorusGeometry(.09, .014, 14, 48), suspension, [0, .68, -.005], flower)
+  tube('sunflower-left-tie', [[-.035, .33, -.025], [-.05, .48, -.015], [-.045, .604, -.005]], .012, suspension, flower, true)
+  tube('sunflower-right-tie', [[.035, .33, -.025], [.05, .48, -.015], [.045, .604, -.005]], .012, suspension, flower, true)
   const centerPiece = new THREE.Group(); centerPiece.name = 'sunflower-center-piece'; world.add(centerPiece)
   const center = add('sunflower-center', new THREE.SphereGeometry(1, 40, 24), seed, [0, 0, 0], centerPiece); center.scale.set(.246, .246, .06)
   // Seed-like wooden dimples follow rings, leaving a clear central finger contact.
-  const pipGeometry = new THREE.SphereGeometry(1, 7, 5)
+  const pipGeometry = new THREE.SphereGeometry(1, 14, 10)
   for (let row = 0; row < 4; row++) {
     const radius = .088 + row * .039, count = 12 + row * 6
     for (let i = 0; i < count; i++) {

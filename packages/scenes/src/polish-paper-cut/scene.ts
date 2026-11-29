@@ -680,10 +680,10 @@ function createPaperShadowTexture(
   const aoSoft = blur(ao, 2)
   const rgba = new Uint8Array(w * h * 4)
   for (let i = 0; i < w * h; i++) {
-    const alpha = THREE.MathUtils.clamp(castSoft[i]! * .38 + aoSoft[i]! * .24, 0, .52)
-    rgba[i * 4] = 56
-    rgba[i * 4 + 1] = 48
-    rgba[i * 4 + 2] = 36
+    const alpha = THREE.MathUtils.clamp(castSoft[i]! * .28 + aoSoft[i]! * .18, 0, .38)
+    rgba[i * 4] = 84
+    rgba[i * 4 + 1] = 74
+    rgba[i * 4 + 2] = 64
     rgba[i * 4 + 3] = Math.round(alpha * 255)
   }
   const tex = new THREE.DataTexture(rgba, w, h)
@@ -703,8 +703,8 @@ function createOffcutShadowTexture(): THREE.DataTexture {
       const nx = Math.abs((x + .5) / w * 2 - 1)
       const mask = (1 - THREE.MathUtils.smoothstep(nx, .62, .96)) * (1 - THREE.MathUtils.smoothstep(ny, .74, .96))
       const i = (y * w + x) * 4
-      rgba[i] = 56; rgba[i + 1] = 48; rgba[i + 2] = 36
-      rgba[i + 3] = Math.round(mask * .42 * 255)
+      rgba[i] = 84; rgba[i + 1] = 74; rgba[i + 2] = 64
+      rgba[i + 3] = Math.round(mask * .30 * 255)
     }
   }
   const tex = new THREE.DataTexture(rgba, w, h)
@@ -731,34 +731,34 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'polish-paper-cut', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf0f0e6, ground: 0xb2ad95, key: 0xfff2dc, rim: 0xd7e7df, keyPosition: [-3, 5, 4], keyIntensity: 1.7, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0003; lights.key.shadow.normalBias = .006
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4f4ec, ground: 0xc2bea8, key: 0xfff5e4, rim: 0xe2f0e8, keyPosition: [-3, 5, 4], keyIntensity: 1.7, rimIntensity: .5 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0003; lights.key.shadow.normalBias = .006; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 12 })
   const world = new THREE.Group(); world.name = 'paper-workbench'; scene.add(world)
   const ownedTextures: THREE.Texture[] = []
   const trackTexture = <T extends THREE.Texture>(tex: T): T => { ownedTextures.push(tex); return tex }
   const mat = (color: number, roughness = .88, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const wood = mat(0xbb9973)
+  const wood = mat(0xd2b38d)
   const boardTex = trackTexture(createCuttingMatTexture())
   const boardMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: boardTex, roughness: .96, metalness: 0 })
   const paperTex = trackTexture(createDyedPaperTexture())
   const paperMat = createRitualMaterial(
-    { color: 0x356e6a, map: paperTex, roughness: .92, metalness: 0, vertexColors: true },
+    { color: 0x4b8a84, map: paperTex, roughness: .92, metalness: 0, vertexColors: true },
     { kind: 'paper', strength: .20, paper: { layout: 'sheet', grainScale: 6.4, aspect: 1.0, grain: .62, fibers: .04, edge: 0, highlightGuard: .28 } },
   )
   const paperEdge = createRitualMaterial(
-    { color: 0x76a29b, roughness: .95, metalness: 0, vertexColors: true },
+    { color: 0x90bdb5, roughness: .95, metalness: 0, vertexColors: true },
     { kind: 'paper', strength: .16, paper: { layout: 'sheet', grainScale: 6.8, aspect: 1.0, grain: .52, fibers: .04, edge: 0, highlightGuard: .32 } },
   )
   const paperCreaseMat = createRitualMaterial(
-    { color: 0x4b7f79, map: paperTex, roughness: .95, metalness: 0 },
+    { color: 0x629b94, map: paperTex, roughness: .95, metalness: 0 },
     { kind: 'paper', strength: .18, paper: { layout: 'sheet', grainScale: 6.4, aspect: 1.0, grain: .55, fibers: .04, edge: 0, highlightGuard: .30 } },
   )
-  const silver = mat(0xaab6b4, .36, .62), handles = mat(0x53686b, .5, .32)
+  const silver = mat(0xc4d0ce, .40, .42), handles = mat(0x6d848a, .52, .22)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -767,7 +767,7 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
   const board = new THREE.Group(); board.name = 'paper-cutting-mat-group'; board.position.set(0, .715, 0); board.rotation.x = -Math.PI / 2; world.add(board)
   box('paper-cream-board', [3.44, 2.50, .040], [0, 0, .020], boardMat, board)
   // A faint printed grid makes the thin, flat support read as a cutting mat.
-  const gridMat = new THREE.MeshStandardMaterial({ color: 0x998e75, roughness: 1, transparent: true, opacity: .34 })
+  const gridMat = new THREE.MeshStandardMaterial({ color: 0xb0a690, roughness: 1, transparent: true, opacity: .28 })
   for (let x = -1.5; x <= 1.51; x += .25) add('paper-mat-grid', new THREE.PlaneGeometry(.004, 2.25), gridMat, [x, 0, .0403], board).castShadow = false
   for (let y = -1; y <= 1.01; y += .25) add('paper-mat-grid', new THREE.PlaneGeometry(3.20, .004), gridMat, [0, y, .0403], board).castShadow = false
 
@@ -826,17 +826,17 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
   const scissors = new THREE.Group(); scissors.name = 'paper-scissors'; board.add(scissors)
   const leftBlade = new THREE.Group(), rightBlade = new THREE.Group(); scissors.add(leftBlade, rightBlade)
   const bladeShape = new THREE.Shape(); bladeShape.moveTo(-.035, -.12); bladeShape.lineTo(.028, -.07); bladeShape.lineTo(.019, .46); bladeShape.quadraticCurveTo(-.026, .39, -.041, .03); bladeShape.closePath()
-  const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: .024, bevelEnabled: true, bevelSize: .003, bevelThickness: .002, bevelSegments: 1, curveSegments: 8 })
+  const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: .024, bevelEnabled: true, bevelSize: .003, bevelThickness: .002, bevelSegments: 2, curveSegments: 16 })
   for (const [side, parent] of [[-1, leftBlade], [1, rightBlade]] as const) {
     const blade = add(side === -1 ? 'paper-scissors-blade-left' : 'paper-scissors-blade-right', bladeGeometry, silver, [0, 0, side === -1 ? 0 : .028], parent)
     blade.scale.x = side
-    const handle = add(side === -1 ? 'paper-scissors-handle-left' : 'paper-scissors-handle-right', new THREE.TorusGeometry(.107, .025, 10, 36), handles, [side * .088, -.335, .02], parent)
+    const handle = add(side === -1 ? 'paper-scissors-handle-left' : 'paper-scissors-handle-right', new THREE.TorusGeometry(.107, .025, 16, 44), handles, [side * .088, -.335, .02], parent)
     handle.scale.y = 1.35
     box(side === 1 ? 'paper-scissors-grip' : 'paper-scissors-handle-neck', [.08, .18, .048], [side * .055, -.16, .028], handles, parent)
   }
-  const rivet = add('paper-scissors-rivet', new THREE.CylinderGeometry(.044, .044, .027, 24), silver, [0, 0, .067], scissors); rivet.rotation.x = Math.PI / 2
+  const rivet = add('paper-scissors-rivet', new THREE.CylinderGeometry(.044, .044, .027, 32), silver, [0, 0, .067], scissors); rivet.rotation.x = Math.PI / 2
   const grip = scissors.getObjectByName('paper-scissors-grip')!
-  for (const o of [leftBlade, rightBlade]) o.traverse(m => { if ((m as THREE.Mesh).isMesh) m.userData.toonSurface = { outline: false, roughness: .36, metalness: .5 } })
+  for (const o of [leftBlade, rightBlade]) o.traverse(m => { if ((m as THREE.Mesh).isMesh) m.userData.toonSurface = { roughness: .42, metalness: .36 } })
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const setCut = (amount: number) => {
     cutAmount = amount; scissors.position.copy(TOOL_HOME); scissors.position.y += amount * .51

@@ -46,25 +46,25 @@ export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'andalusian-ceramic-tile', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf3eee0, ground: 0xa4afa0, key: 0xfff4dd, rim: 0xd9eef1,
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'tile-courtyard-workbench'; scene.add(world)
-  const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
-  const white = material(0xf2efe0, .33), blue = material(0x416c9b, .32), teal = material(0x82b5b0, .34), gold = material(0xcea452, .34)
-  const oak = material(0xc7b38c), walnut = material(0x936c50), clay = material(0xb37452), linen = material(0x94b4ad), mortar = material(0xb0ae99)
+  const material = (color: number, roughness = .84) => new THREE.MeshStandardMaterial({ color, roughness })
+  const white = material(0xfaf6ec, .48), blue = material(0x5584b8, .46), teal = material(0x8ac4bc, .46), gold = material(0xe6be6e, .44)
+  const oak = material(0xdcc59e), walnut = material(0xb98d68), clay = material(0xd6906c), linen = material(0xa8cbc2), mortar = material(0xd2cbb8)
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat: THREE.Material = oak, parent: THREE.Object3D = world) =>
-    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.015, ...size.map(v => v / 3))), mat, p, parent)
+    add(name, new RoundedBoxGeometry(...size, 3, Math.min(.024, ...size.map(v => v * .24))), mat, p, parent)
   addCraftTable(world, { name: 'tile-table', topName: 'tile-table-top', width: 3.35, depth: 1.72, surfaceY: .76, thickness: .12, center: [0,.04], support: 'arched', finish: 'honey' })
-  const ground = add('tile-contact-shadow', new THREE.PlaneGeometry(3.9, 2.2), new THREE.ShadowMaterial({ opacity: .13 }), [0, .002, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
+  const ground = add('tile-contact-shadow', new THREE.PlaneGeometry(3.9, 2.2), new THREE.ShadowMaterial({ opacity: .11 }), [0, .002, .1]); ground.rotation.x = -Math.PI / 2; ground.castShadow = false
   box('tile-home-pad', [1.27, .04, .48], [-.67, .78, -.02], linen)
   box('tile-home-back-rest', [.20, .44, .12], [-.67, 1.02, -.13], walnut)
   const stand = new THREE.Group(); stand.name = 'tile-display-stand'; world.add(stand)
@@ -76,19 +76,21 @@ export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
   box('tile-grout-bed', [1.02, 1.02, .012], [0, .60, .056], mortar, panel)
   const socket = box('tile-empty-seat', [.302, .302, .008], [0, .60, .066], clay, panel)
   const grip = box('tile-frame-grip', [.18, .060, .035], [0, .046, .070], blue, panel)
-  grip.userData.toonSurface = { outline: false, roughness: .4 }
+  grip.userData.toonSurface = { roughness: .46 }
   const flower = (parent: THREE.Group, center: boolean) => {
     box(center ? 'tile-piece-clay' : 'tile-fired-clay', [.307, .307, .047], [0, 0, -.004], clay, parent)
     const glaze = box('tile-glaze-face', [.303, .303, .012], [0, 0, .0255], white, parent)
-    glaze.userData.toonSurface = { outline: false, roughness: .38 }
+    glaze.userData.toonSurface = { outline: false, roughness: .48 }
     // Four broad teardrops are an original small floral repeat, not a copied historic tile.
     for (let i = 0; i < 4; i++) {
       const shape = new THREE.Shape(); shape.moveTo(0, .028); shape.bezierCurveTo(-.065, .067, -.047, .112, 0, .134); shape.bezierCurveTo(.047, .112, .065, .067, 0, .028)
-      const petal = add('tile-painted-petal', new THREE.ExtrudeGeometry(shape, { depth: .0036, bevelEnabled: false, curveSegments: 14 }), i % 2 ? teal : blue, [0, 0, .0315], parent); petal.rotation.z = i * Math.PI / 2
+      const petalGeo = new THREE.ExtrudeGeometry(shape, { depth: .0020, bevelEnabled: true, bevelThickness: .0008, bevelSize: .0010, bevelSegments: 2, curveSegments: 22 })
+      petalGeo.translate(0, 0, .0008)
+      const petal = add('tile-painted-petal', petalGeo, i % 2 ? teal : blue, [0, 0, .0315], parent); petal.rotation.z = i * Math.PI / 2
       petal.castShadow = false; petal.userData.toonSurface = { outline: false }
     }
-    const dot = add(center ? 'tile-loose-grip' : 'tile-flower-center', new THREE.CylinderGeometry(.029, .029, .008, 24), gold, [0, 0, .0355], parent)
-    dot.rotation.x = Math.PI / 2; dot.userData.toonSurface = { outline: false, roughness: .4 }
+    const dot = add(center ? 'tile-loose-grip' : 'tile-flower-center', new THREE.CylinderGeometry(.029, .029, .008, 32), gold, [0, 0, .0355], parent)
+    dot.rotation.x = Math.PI / 2; dot.userData.toonSurface = { outline: false, roughness: .44 }
     return dot
   }
   for (let row = -1; row <= 1; row++) for (let col = -1; col <= 1; col++) {

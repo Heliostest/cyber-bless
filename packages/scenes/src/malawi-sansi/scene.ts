@@ -28,11 +28,11 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
   })
   overlay.append(keyboard)
   const {scene,renderer}=createWarmStage(canvas),camera=new THREE.PerspectiveCamera(40,1,.1,40)
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
   const style=createDebugRenderStyle(renderer,scene,camera,{id:ctx.sceneId??'malawi-sansi',label:'铁舌轻鸣'});style.setStyle(CEL_STYLE)
   const cueLayer=canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights=addStageLights(scene,ctx.stage,{sky:0xeaf4ed,ground:0xa39c74,key:0xffedca,rim:0xd6f3ff,keyPosition:[-3,5,4],keyIntensity:2,rimIntensity:.8})
-  lights.key.castShadow=true;lights.key.shadow.mapSize.set(1024,1024);lights.key.shadow.bias=-.0004;lights.key.shadow.normalBias=.008
+  const lights=addStageLights(scene,ctx.stage,{sky:0xf4faf5,ground:0xc2bc9e,key:0xfff5e0,rim:0xe4f7ff,keyPosition:[-3,5,4],keyIntensity:1.85,rimIntensity:.76})
+  lights.key.castShadow=true;lights.key.shadow.mapSize.set(1024,1024);lights.key.shadow.bias=-.0004;lights.key.shadow.normalBias=.008;lights.key.shadow.radius=4.8
   Object.assign(lights.key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:15})
   const model=createSansiModel();scene.add(model.subject)
   const matrices=()=>{scene.updateMatrixWorld(true);camera.updateMatrixWorld(true)}

@@ -7,6 +7,7 @@ import { createMeadowGrass, meadowInstanceTint, meadowSurfaceTint } from './komo
 import { sampleMeadowField } from './komorebi/meadow-field';
 import { environmentHash as hash } from './komorebi/meadow-layout';
 import { createKomorebiSurface } from './komorebi-surface';
+import type { MotivatedGoboUniforms } from './motivated-gobo';
 
 /** 0 away from the workbench; towards 1 within about 1–1.5 m of it, where props sit. */
 export function meadowCalm(x: number, z: number) {
@@ -64,11 +65,21 @@ export function decorateMeadowGround(material: THREE.MeshPhongMaterial, strokes:
 }
 
 /** Original Komorebi ribbon geometry and coherent growth field, placed in Cyber Bless's garden. */
-export function createKomorebiMeadow({ kind, floor, id }: { kind: GardenKind; floor: number; id: string }) {
+export function createKomorebiMeadow({
+  kind,
+  floor,
+  id,
+  gobo,
+}: {
+  kind: GardenKind;
+  floor: number;
+  id: string;
+  gobo?: MotivatedGoboUniforms;
+}) {
   const root = new THREE.Group(); root.name = 'komorebi-meadow';
   const seed = Array.from(id).reduce((n, char) => (n * 31 + char.charCodeAt(0)) >>> 0, 91);
   const time = { value: 0 }, color = new THREE.Color(), transform = new THREE.Object3D();
-  const material = createKomorebiSurface(); material.vertexColors = true; material.side = THREE.DoubleSide;
+  const material = createKomorebiSurface(undefined, gobo); material.vertexColors = true; material.side = THREE.DoubleSide;
   material.name = 'Komorebi meadow ribbons'; material.userData.komorebiPigment = true;
   material.userData.komorebiGrass = true;
   const compileSurface = material.onBeforeCompile;
@@ -87,12 +98,12 @@ export function createKomorebiMeadow({ kind, floor, id }: { kind: GardenKind; fl
     `);
     // Preserve the source's upward, soft normals on both sides of each ribbon.
     shader.fragmentShader = 'varying float kmTipCalm;\n' + shader.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', 'normal *= 1.0;'))
-      .replace('vec3 outgoingLight=clamp(', 'kmPigment*=1.0-.2*kmTipCalm;\nvec3 outgoingLight=clamp(');
+      .replace('vec3 outgoingLight=clamp(', 'kmPigment*=1.0-.10*kmTipCalm;\nvec3 outgoingLight=clamp(');
   };
   material.customProgramCacheKey = () => 'komorebi-meadow-v2';
   const batches: { mesh: THREE.InstancedMesh; points: [number, number][] }[] = [];
   for (let variant = 0; variant < 3; variant++) {
-    const data = createMeadowGrass(variant, '#74a951', 'meadow'), geometry = new THREE.BufferGeometry(), colors: number[] = [];
+    const data = createMeadowGrass(variant, '#8ec978', 'meadow'), geometry = new THREE.BufferGeometry(), colors: number[] = [];
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
     for (let i = 0; i < data.colors.length; i += 4) {
       colors.push(...data.colors.slice(i, i + 3));
@@ -149,13 +160,19 @@ export function createKomorebiMeadow({ kind, floor, id }: { kind: GardenKind; fl
       const x=(col/(size-1)-.5)*100,z=(.5-row/(size-1))*100-12;
       const value=meadowSurfaceTint(x,z,seed);
       if (delivery) color.set(0x83bf3b).multiplyScalar(.78+value*.27);
-      else color.setRGB(0x74/255*(.82+value*.35),0xa9/255*(.7+value*.22),0x51/255*(.6+value*.16));
+      else color.setRGB(0x78/255*(.88+value*.22),0xa4/255*(.80+value*.18),0x6b/255*(.78+value*.18));
       const rgb=color.getRGB({r:0,g:0,b:0},THREE.SRGBColorSpace), at=(row*size+col)*4;
       bytes.set([rgb.r*255,rgb.g*255,rgb.b*255,255],at);
     }
     groundMap.needsUpdate = true;
     for (const {mesh,points} of batches) {
-      points.forEach(([x,z],i) => { const tint=meadowInstanceTint(x,z,seed); color.setRGB(tint[0],tint[1],tint[2]); if (delivery) color.multiply(new THREE.Color(1.07,1.02,.8)); mesh.setColorAt(i,color); });
+      points.forEach(([x,z],i) => {
+        const tint=meadowInstanceTint(x,z,seed);
+        color.setRGB(tint[0],tint[1],tint[2]);
+        if (delivery) color.multiply(new THREE.Color(1.07,1.02,.8));
+        else color.multiply(new THREE.Color(.96,1.00,.92));
+        mesh.setColorAt(i,color);
+      });
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }

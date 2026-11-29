@@ -221,7 +221,7 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'shrine-suzu-bell', label: COPY.title })
   style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, {
-    sky: 0xfff4e5, ground: 0xc4b698, key: 0xffe9ca, rim: 0xd5e7cf,
+    sky: 0xfff7ea, ground: 0xd4c8ae, key: 0xffeed4, rim: 0xe0f0dc,
     keyIntensity: 1.1, keyPosition: [-2.7, 4.4, 3.5], rimIntensity: 0.4,
   })
   const world = new THREE.Group(); world.name = 'suzu-timber-and-bell'; scene.add(world)
@@ -241,49 +241,49 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
     woodTextures.push(map)
     return createCraftMaterial({ color, roughness, map }, { kind: 'wood', axis, strength, scale })
   }
-  const wood = woodMat(0xc49460, 0.75, 'x', 0.62, 0.2, {
+  const wood = woodMat(0xd4a876, 0.75, 'x', 0.62, 0.2, {
     seed: 17, rings: 5.8, drift: 0.09, arch: 0.072, contrast: 0.175, wash: 0.05,
     knots: [
       { u: 0.29, v: 0.52, rx: 0.052, ry: 0.032, pull: 0.78, depth: 0.88 },
       { u: 0.74, v: 0.45, rx: 0.048, ry: 0.03, pull: 0.74, depth: 0.84 },
     ],
   })
-  const postWoodLeft = woodMat(0xc1905c, 0.75, 'y', 0.66, 0.2, {
+  const postWoodLeft = woodMat(0xd0a372, 0.75, 'y', 0.66, 0.2, {
     seed: 29, rings: 5.6, drift: 0.092, arch: 0.068, contrast: 0.175, wash: 0.05,
     knots: [{ u: 0.38, v: 0.52, rx: 0.054, ry: 0.034, pull: 0.78, depth: 0.88 }],
   })
-  const postWoodRight = woodMat(0xb48453, 0.78, 'y', 0.8, 0.22, {
+  const postWoodRight = woodMat(0xc59868, 0.78, 'y', 0.8, 0.22, {
     seed: 41, rings: 6.5, drift: 0.086, arch: 0.064, contrast: 0.17, wash: 0.048,
     knots: [{ u: 0.66, v: 0.46, rx: 0.052, ry: 0.032, pull: 0.76, depth: 0.85 }],
   })
-  const gripWood = woodMat(0xc59562, 0.66, 'y', 0.84, 0.18, {
+  const gripWood = woodMat(0xd6aa78, 0.66, 'y', 0.84, 0.18, {
     seed: 53, rings: 5.2, drift: 0.085, arch: 0.062, contrast: 0.155, wash: 0.044,
     knots: [{ u: 0.37, v: 0.61, rx: 0.072, ry: 0.042, pull: 0.74, depth: 0.8 }],
   })
-  const eaveWood = woodMat(0x9a7149, 0.81, 'x', 0.78, 0.22, {
+  const eaveWood = woodMat(0xb28a62, 0.81, 'x', 0.78, 0.22, {
     seed: 67, rings: 6.4, drift: 0.082, arch: 0.056, contrast: 0.165, wash: 0.044,
     knots: [{ u: 0.63, v: 0.5, rx: 0.05, ry: 0.03, pull: 0.72, depth: 0.8 }],
   })
-  const baseWoodLeft = woodMat(0xa27950, 0.8, 'x', 0.7, 0.2, {
+  const baseWoodLeft = woodMat(0xba926a, 0.8, 'x', 0.7, 0.2, {
     seed: 73, rings: 6.0, drift: 0.084, arch: 0.055, contrast: 0.165, wash: 0.044,
     knots: [{ u: 0.36, v: 0.48, rx: 0.066, ry: 0.038, pull: 0.74, depth: 0.82 }],
   })
-  const baseWoodRight = woodMat(0x946d47, 0.82, 'x', 0.84, 0.22, {
+  const baseWoodRight = woodMat(0xad8660, 0.82, 'x', 0.84, 0.22, {
     seed: 83, rings: 6.8, drift: 0.078, arch: 0.05, contrast: 0.16, wash: 0.042,
   }, 0.26, 0.38)
-  const capitalWoodLeft = woodMat(0xa87e54, 0.79, 'x', 0.74, 0.2, {
+  const capitalWoodLeft = woodMat(0xc09870, 0.79, 'x', 0.74, 0.2, {
     seed: 97, rings: 5.8, drift: 0.08, arch: 0.054, contrast: 0.16, wash: 0.044,
   }, 0.12, 0.24)
-  const capitalWoodRight = woodMat(0x9a724b, 0.81, 'x', 0.86, 0.22, {
+  const capitalWoodRight = woodMat(0xb48c66, 0.81, 'x', 0.86, 0.22, {
     seed: 109, rings: 6.6, drift: 0.076, arch: 0.05, contrast: 0.16, wash: 0.042,
     knots: [{ u: 0.58, v: 0.52, rx: 0.068, ry: 0.04, pull: 0.72, depth: 0.78 }],
   }, 0.34, 0.52)
-  const woodGrain = mat(0xb88a5a, 0.86)
-  const cream = createCraftMaterial({ color: 0xe8deba }, { kind: 'cord' })
-  const rust = createCraftMaterial({ color: 0xb16f53 }, { kind: 'cord' }), green = createCraftMaterial({ color: 0x819a76 }, { kind: 'cord' })
-  const gold = createCraftMaterial({ color: 0xe8be5a, roughness: .26, metalness: .72, emissive: 0x6a4410, emissiveIntensity: BELL_GLOW }, { kind: 'metal', scale: 2.4, strength: .42 })
-  const goldLight = createCraftMaterial({ color: 0xf4d88c, roughness: .24, metalness: .64, emissive: 0x6a4410, emissiveIntensity: BELL_GLOW }, { kind: 'metal', scale: 2.6, strength: .36 })
-  const darkGold = createCraftMaterial({ color: 0x75583d, roughness: .56, metalness: .42 }, { kind: 'metal', strength: .42 })
+  const woodGrain = mat(0xc99f72, 0.86)
+  const cream = createCraftMaterial({ color: 0xf4ecd0 }, { kind: 'cord' })
+  const rust = createCraftMaterial({ color: 0xc9866a }, { kind: 'cord' }), green = createCraftMaterial({ color: 0x95b28b }, { kind: 'cord' })
+  const gold = createCraftMaterial({ color: 0xf4ce6e, roughness: .36, metalness: .44, emissive: 0x7a541c, emissiveIntensity: BELL_GLOW }, { kind: 'metal', scale: 2.4, strength: .36 })
+  const goldLight = createCraftMaterial({ color: 0xfae29e, roughness: .34, metalness: .40, emissive: 0x7a541c, emissiveIntensity: BELL_GLOW }, { kind: 'metal', scale: 2.6, strength: .32 })
+  const darkGold = createCraftMaterial({ color: 0x967658, roughness: .54, metalness: .30 }, { kind: 'metal', strength: .36 })
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, xyz: [number, number, number], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.position.set(...xyz); parent.add(mesh); return mesh
   }
@@ -310,7 +310,7 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
       y: floorY + 0.002,
       center: [x, -0.2],
       shape: 'rounded-rect',
-      opacity: 0.24,
+      opacity: 0.15,
     })
     const capGeo = projectWoodUVs(new RoundedBoxGeometry(0.23, 0.19, 0.31, 3, 0.035), 'x', isLeft ? 1.7 : 1.85, isLeft ? 1.8 : 1.95, isLeft ? 0.46 : 0.62, 0.5)
     add(capGeo, isLeft ? capitalWoodLeft : capitalWoodRight, [x, 2.49, -0.2], timber).name = 'suzu-column-capital'
@@ -319,34 +319,34 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   add(projectWoodUVs(new RoundedBoxGeometry(2.57, 0.08, 0.43, 3, 0.027), 'x', 0.44, 1.7, 0.22, 0.48), eaveWood, [0, 2.815, -0.16], timber).name = 'suzu-eave-cap'
   // Original shallow grain and inset end pins keep the lintel plain, without shrine text or seals.
   for (const y of [2.6, 2.7]) detail(add(new RoundedBoxGeometry(1.96, 0.0045, 0.007, 2, 0.0015), woodGrain, [0, y, 0.022], timber))
-  for (const x of [-1.02, 1.02]) detail(add(new THREE.SphereGeometry(0.037, 12, 8), x < 0 ? capitalWoodLeft : capitalWoodRight, [x, 2.66, 0.03], timber))
+  for (const x of [-1.02, 1.02]) detail(add(new THREE.SphereGeometry(0.037, 20, 14), x < 0 ? capitalWoodLeft : capitalWoodRight, [x, 2.66, 0.03], timber))
 
   // Metal eye-bolt bracket anchoring the bell suspension ring solidly into the wooden crossbeam.
-  add(new RoundedBoxGeometry(0.14, 0.19, 0.045, 2, 0.012), darkGold, [0, 2.645, 0.018], timber).name = 'suzu-bracket-plate'
-  add(new RoundedBoxGeometry(0.07, 0.045, 0.09, 2, 0.01), darkGold, [0, 2.55, 0.015], timber).name = 'suzu-bracket-gusset'
-  const bracketArm = add(new THREE.CylinderGeometry(0.022, 0.026, 0.13, 14), darkGold, [0, 2.62, 0.035], timber)
+  add(new RoundedBoxGeometry(0.14, 0.19, 0.045, 3, 0.012), darkGold, [0, 2.645, 0.018], timber).name = 'suzu-bracket-plate'
+  add(new RoundedBoxGeometry(0.07, 0.045, 0.09, 3, 0.01), darkGold, [0, 2.55, 0.015], timber).name = 'suzu-bracket-gusset'
+  const bracketArm = add(new THREE.CylinderGeometry(0.022, 0.026, 0.13, 24), darkGold, [0, 2.62, 0.035], timber)
   bracketArm.rotation.x = Math.PI / 2; bracketArm.name = 'suzu-bracket-arm'
-  add(new THREE.SphereGeometry(0.028, 12, 8), darkGold, [0, 2.62, 0.098], timber).name = 'suzu-bracket-cap'
-  const suspension = add(new THREE.TorusGeometry(0.102, 0.024, 9, 32), darkGold, [0, 2.52, 0.07])
+  add(new THREE.SphereGeometry(0.028, 20, 14), darkGold, [0, 2.62, 0.098], timber).name = 'suzu-bracket-cap'
+  const suspension = add(new THREE.TorusGeometry(0.102, 0.024, 16, 44), darkGold, [0, 2.52, 0.07])
   suspension.name = 'suzu-suspension-ring'
   suspension.scale.set(0.75, 1, 1)
   const pivot = new THREE.Group(); pivot.name = 'suzu-suspension-pivot'; pivot.position.set(0, 2.48, 0.11); world.add(pivot)
   const hanging = new THREE.Group(); hanging.name = 'suzu-hanging-object'; hanging.position.set(0, -.31 * HANGING_SCALE, 0)
   hanging.scale.setScalar(HANGING_SCALE); pivot.add(hanging)
   const bell = new THREE.Group(); bell.name = 'suzu-round-split-bell'; hanging.add(bell)
-  const eye = add(new THREE.TorusGeometry(0.078, 0.027, 9, 32), goldLight, [0, 0.31, 0], bell)
+  const eye = add(new THREE.TorusGeometry(0.078, 0.027, 16, 44), goldLight, [0, 0.31, 0], bell)
   eye.scale.set(0.85, 1, 1)
-  const body = add(new THREE.SphereGeometry(0.31, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.73), gold, [0, 0, 0], bell)
+  const body = add(new THREE.SphereGeometry(0.31, 44, 28, 0, Math.PI * 2, 0, Math.PI * 0.73), gold, [0, 0, 0], bell)
   body.name = 'suzu-bell-body'
   // The two separated lower lobes reveal a dark interior and a real opening at the bell's bottom.
-  const interior = add(new THREE.SphereGeometry(0.273, 24, 16), darkGold, [0, 0, 0], bell)
+  const interior = add(new THREE.SphereGeometry(0.273, 28, 18), darkGold, [0, 0, 0], bell)
   interior.name = 'suzu-dark-interior'
   const lowerLobes: THREE.Mesh[] = []
   for (const phi of [0.045, Math.PI + 0.045]) {
-    const lobe = add(new THREE.SphereGeometry(0.31, 24, 12, phi, Math.PI - 0.09, Math.PI * 0.725, Math.PI * 0.275), gold, [0, 0, 0], bell)
+    const lobe = add(new THREE.SphereGeometry(0.31, 28, 16, phi, Math.PI - 0.09, Math.PI * 0.725, Math.PI * 0.275), gold, [0, 0, 0], bell)
     lobe.name = 'suzu-split-lower-lobe'; lowerLobes.push(lobe)
   }
-  const band = detail(add(new THREE.TorusGeometry(0.304, 0.014, 8, 48), goldLight, [0, -0.035, 0], bell))
+  const band = detail(add(new THREE.TorusGeometry(0.304, 0.014, 12, 56), goldLight, [0, -0.035, 0], bell))
   band.rotation.x = Math.PI / 2
   // A narrow mouth and its rounded ends are visible from the user's view, as on a round suzu.
   const mouth = detail(add(new RoundedBoxGeometry(0.36, 0.025, 0.025, 3, 0.01), darkGold, [0, -0.135, 0.275], bell))
@@ -372,11 +372,11 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   // Rigid wooden grip & top/bottom bound cream collars ride smoothly on the lower rope end without stretching wood.
   const gripAssembly = new THREE.Group(); gripAssembly.name = 'suzu-grip-assembly'
   gripAssembly.position.set(0, BRAID_END_Y, 0); rope.add(gripAssembly)
-  const neck = add(new THREE.TorusGeometry(0.092, 0.032, 10, 32), cream, [0, NECK_OFFSET_Y, 0], gripAssembly)
+  const neck = add(new THREE.TorusGeometry(0.092, 0.032, 16, 40), cream, [0, NECK_OFFSET_Y, 0], gripAssembly)
   neck.rotation.x = Math.PI / 2; ropeMeshes.push(neck)
   const grip = add(projectWoodUVs(new RoundedBoxGeometry(0.23, 0.28, 0.2, 4, 0.037), 'y', 2.4, 2.2, 0.5, 0.5), gripWood, [0, GRIP_LOCAL_Y, 0.01], gripAssembly)
   grip.name = 'suzu-rope-grip'; ropeMeshes.push(grip)
-  const collar = add(new THREE.TorusGeometry(0.099, 0.032, 9, 32), cream, [0, COLLAR_LOCAL_Y, 0], gripAssembly)
+  const collar = add(new THREE.TorusGeometry(0.099, 0.032, 16, 40), cream, [0, COLLAR_LOCAL_Y, 0], gripAssembly)
   collar.rotation.x = Math.PI / 2; ropeMeshes.push(collar)
 
   // Heavy 28-strand gravity-draped cotton tassel attached under the bottom collar, dynamically trailing in-place.

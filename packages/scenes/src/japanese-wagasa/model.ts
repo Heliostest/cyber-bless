@@ -5,17 +5,17 @@ import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 export function createWagasaModel() {
  const subject=new THREE.Group();subject.name='wagasa-subject'
  const spin=new THREE.Group();spin.name='wagasa-spin';subject.add(spin)
- const bamboo=new THREE.MeshStandardMaterial({color:'#b9874c',roughness:.65})
- const wood=new THREE.MeshStandardMaterial({color:'#5f6e53',roughness:.75})
- const joint=new THREE.MeshStandardMaterial({color:'#966e41',roughness:.7})
+ const bamboo=new THREE.MeshStandardMaterial({color:'#d4a66c',roughness:.68})
+ const wood=new THREE.MeshStandardMaterial({color:'#788e6d',roughness:.76})
+ const joint=new THREE.MeshStandardMaterial({color:'#b68c5c',roughness:.72})
  const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;spin.add(o);return o}
- const shaft=mesh('wagasa-shaft',new THREE.CylinderGeometry(.045,.045,2.8,12),bamboo);shaft.position.y=1.4;shaft.userData.radius=.045
- const grip=mesh('wagasa-grip',new THREE.CylinderGeometry(.075,.075,.75,8),wood);grip.position.y=.375
- const hub=mesh('wagasa-top-hub',new THREE.CylinderGeometry(.12,.12,.20,24),joint);hub.position.y=2.82
- const profile=[[.05,-.08],[.095,-.08],[.095,.08],[.05,.08],[.05,-.08]].map(([x,y])=>new THREE.Vector2(x!,y!))
- const runner=mesh('wagasa-runner',new THREE.LatheGeometry(profile,24),wood);runner.userData.boreRadius=.05
+ const shaft=mesh('wagasa-shaft',new THREE.CylinderGeometry(.045,.045,2.8,24),bamboo);shaft.position.y=1.4;shaft.userData.radius=.045
+ const grip=mesh('wagasa-grip',new THREE.CylinderGeometry(.075,.075,.75,24),wood);grip.position.y=.375
+ const hub=mesh('wagasa-top-hub',new THREE.CylinderGeometry(.12,.12,.20,32),joint);hub.position.y=2.82
+ const profile=[[.05,-.08],[.089,-.08],[.095,-.072],[.095,.072],[.089,.08],[.05,.08],[.05,-.08]].map(([x,y])=>new THREE.Vector2(x!,y!))
+ const runner=mesh('wagasa-runner',new THREE.LatheGeometry(profile,36),wood);runner.userData.boreRadius=.05
  const ribs:THREE.Mesh[]=[],stretchers:THREE.Mesh[]=[]
- for(let i=0;i<24;i++){ribs.push(mesh('wagasa-rib-'+i,new THREE.CylinderGeometry(.012,.0003,1.4,5),bamboo));stretchers.push(mesh('wagasa-stretcher-'+i,new THREE.CylinderGeometry(.009,.009,.85,5),bamboo))}
+ for(let i=0;i<24;i++){ribs.push(mesh('wagasa-rib-'+i,new THREE.CylinderGeometry(.012,.0003,1.4,8),bamboo));stretchers.push(mesh('wagasa-stretcher-'+i,new THREE.CylinderGeometry(.009,.009,.85,8),bamboo))}
  const positions=new Float32Array(24*18),colors=new Float32Array(positions.length)
  for(let i=0;i<24;i++){const color=new THREE.Color(i===6?'#f5dfb8':i%2?'#cf5d49':'#d76b54');for(let j=0;j<6;j++)color.toArray(colors,i*18+j*3)}
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3))
@@ -24,6 +24,7 @@ export function createWagasaModel() {
   kind: 'paper', strength: .8, fiber: 'paper',
   paper: { layout: 'radial', spacing: 2*Math.PI/24, width: .10, contrast: .48 },
  }))
+ paper.userData.toonSurface={outline:false}
  const L=1.4,half=Math.PI/24,open=1.25,M2=L*L-(L*Math.sin(open)*Math.sin(half))**2
  const up=new THREE.Vector3(0,1,0),origin=new THREE.Vector3(0,2.8,0),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3(),direction=new THREE.Vector3()
  const segment=(o:THREE.Object3D,start:THREE.Vector3,end:THREE.Vector3)=>{o.position.copy(start).add(end).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,direction.subVectors(end,start).normalize())}

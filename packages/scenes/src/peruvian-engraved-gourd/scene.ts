@@ -43,12 +43,12 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'peruvian-engraved-gourd', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xffedc8, ground: 0x8b7f59, key: 0xffe6b8, rim: 0xe6f1ce, keyPosition: [-3, 6, 5], keyIntensity: 1.8, rimIntensity: .55 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff2d8, ground: 0xb6a888, key: 0xffebd0, rim: 0xeef6de, keyPosition: [-3, 6, 5], keyIntensity: 1.8, rimIntensity: .55 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .014; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 15 })
   const subject = new THREE.Group(); subject.name = 'gourd-subject'; scene.add(subject)
   // Keep the complete gourd and its working tools together; local cue points
@@ -58,18 +58,17 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ = [0, 0, 0], parent: THREE.Object3D = subject) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
-  const padding = mat(0x78958a), thread = mat(0xbfd1ad), stemMaterial = mat(0x75512b), toolWood = mat(0x8d5631), metal = mat(0x929588, .52), linen = mat(0xf1dcb5)
-  const ring = add('gourd-padded-ring', new THREE.TorusGeometry(.43, .115, 16, 64), padding, [0, .115, 0]); ring.rotation.x = Math.PI / 2
-  ring.userData.toonSurface = { outline: false }
+  const padding = mat(0x88a89d), thread = mat(0xd2e2c0), stemMaterial = mat(0x946e48), toolWood = mat(0xac744e), metal = mat(0xaeb4a8, .44), linen = mat(0xf8e7c6)
+  const ring = add('gourd-padded-ring', new THREE.TorusGeometry(.43, .115, 20, 72), padding, [0, .115, 0]); ring.rotation.x = Math.PI / 2
   for (let i = 0; i < 18; i++) {
-    const a = i / 18 * Math.PI * 2, stitch = add(`gourd-support-stitch-${i}`, new THREE.TorusGeometry(.12, .007, 4, 12, .9), thread, [Math.cos(a) * .43, .128, Math.sin(a) * .43])
+    const a = i / 18 * Math.PI * 2, stitch = add(`gourd-support-stitch-${i}`, new THREE.TorusGeometry(.12, .007, 8, 16, .9), thread, [Math.cos(a) * .43, .128, Math.sin(a) * .43])
     stitch.rotation.set(Math.PI / 2, a, a); stitch.castShadow = false; stitch.userData.toonSurface = { outline: false }
   }
   const top = surfacePoint(0, 2.5), root = top.clone().add(new THREE.Vector3(0, -.17, 0))
   const stemCurve = new THREE.CatmullRomCurve3([root, top.clone().add(new THREE.Vector3(-.025, .14, -.025)), top.clone().add(new THREE.Vector3(.05, .27, -.015)), top.clone().add(new THREE.Vector3(.13, .31, .01))])
-  add('gourd-stem', new THREE.TubeGeometry(stemCurve, 24, .055, 10, false), stemMaterial, [0, 0, 0], assembly)
-  add('gourd-stem-root-cap', new THREE.SphereGeometry(.055, 12, 8), stemMaterial, root.toArray(), assembly)
-  const stemEnd = add('gourd-stem-cut', new THREE.SphereGeometry(.056, 12, 8), mat(0xb28b52), stemCurve.getPoint(1).toArray(), assembly); stemEnd.scale.set(1, .55, 1)
+  add('gourd-stem', new THREE.TubeGeometry(stemCurve, 28, .055, 14, false), stemMaterial, [0, 0, 0], assembly)
+  add('gourd-stem-root-cap', new THREE.SphereGeometry(.055, 20, 14), stemMaterial, root.toArray(), assembly)
+  const stemEnd = add('gourd-stem-cut', new THREE.SphereGeometry(.056, 20, 14), mat(0xc8a36a), stemCurve.getPoint(1).toArray(), assembly); stemEnd.scale.set(1, .55, 1)
 
   // An asymmetrical, closed shell. A UV seam sits on the back; every visible
   // engraved mark lives in the shell texture and cannot intercept its hit.
@@ -84,7 +83,7 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const u = x / width, v = y / height, n = ((x * 17 + y * 23 + (x * y) % 29) % 17 - 8) * .48
     const grain = 3.4 * Math.sin(u * 157 + Math.sin(v * 31)) + 2.5 * Math.sin(u * 39 - v * 7), light = 11 * Math.sin(v * Math.PI) + grain + n
-    const j = (y * width + x) * 3; base[j] = 173 + light; base[j + 1] = 100 + light * .73; base[j + 2] = 43 + light * .40
+    const j = (y * width + x) * 3; base[j] = 194 + light; base[j + 1] = 122 + light * .73; base[j + 2] = 62 + light * .42
   }
   const stroke = (points: [number, number][], thickness = 1.4) => {
     for (let j = 1; j < points.length; j++) {
@@ -117,7 +116,7 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
     line(t => point(t, 1), .9); line(t => point(1 - t, -1), .9); line(t => [u + tilt * t * .046, root + t * .104], .65)
   }
   const surfaces = new Map<number, THREE.MeshStandardMaterial>(), textures = new Set<THREE.Texture>()
-  const rawDark = [129, 84, 39], polishedDark = [93, 53, 24], rawLight = [207, 163, 99], polishedLight = [231, 185, 112], plainLift = [0, 0, 0], polishedLift = [8, 7, 4]
+  const rawDark = [148, 100, 54], polishedDark = [112, 70, 38], rawLight = [222, 180, 118], polishedLight = [242, 202, 134], plainLift = [0, 0, 0], polishedLift = [8, 7, 4]
   const surface = (cut: number, polish: number) => {
     const c = Math.round(cut * 12), p = Math.round(polish * 12), key = c * 13 + p
     const existing = surfaces.get(key); if (existing) return existing
@@ -139,15 +138,15 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
     // The toon adapter caches by source material; do not mutate an existing map.
     const material = new THREE.MeshStandardMaterial({ map: texture, roughness: p > 0 ? .69 : .9 }); surfaces.set(key, material); return material
   }
-  const shell = add('gourd-shell', shellGeometry, surface(0, 0), [0, 0, 0], assembly); shell.userData.toonSurface = { shading: 'smooth', outline: false }
+  const shell = add('gourd-shell', shellGeometry, surface(0, 0), [0, 0, 0], assembly); shell.userData.toonSurface = { shading: 'smooth' }
   const burin = new THREE.Group(); burin.name = 'gourd-burin'; assembly.add(burin)
-  const handle = add('gourd-burin-handle', new THREE.SphereGeometry(1, 20, 14), toolWood, [0, .27, 0], burin); handle.scale.set(.055, .18, .055)
-  add('gourd-burin-shaft', new THREE.CylinderGeometry(.018, .012, .16, 12), metal, [0, .085, 0], burin)
-  const point = add('gourd-burin-point', new THREE.ConeGeometry(.018, .04, 8), metal, [0, -.005, 0], burin); point.rotation.z = Math.PI
+  const handle = add('gourd-burin-handle', new THREE.SphereGeometry(1, 24, 16), toolWood, [0, .27, 0], burin); handle.scale.set(.055, .18, .055)
+  add('gourd-burin-shaft', new THREE.CylinderGeometry(.018, .012, .16, 20), metal, [0, .085, 0], burin)
+  const point = add('gourd-burin-point', new THREE.ConeGeometry(.018, .04, 20), metal, [0, -.005, 0], burin); point.rotation.z = Math.PI
   burin.rotation.set(.48, 0, -.62)
   const polishingCloth = new THREE.Group(); polishingCloth.name = 'gourd-polishing-cloth'; assembly.add(polishingCloth)
   const cloth = add('gourd-soft-cloth', new THREE.SphereGeometry(1, 24, 16), linen, [0, 0, .045], polishingCloth); cloth.scale.set(.20, .145, .065); cloth.userData.toonSurface = { outline: false }
-  const clothFold = add('gourd-soft-cloth-fold', new THREE.SphereGeometry(1, 20, 12), mat(0xdcc49b), [.055, -.038, .087], polishingCloth); clothFold.scale.set(.105, .025, .018); clothFold.rotation.z = -.2; clothFold.userData.toonSurface = { outline: false }
+  const clothFold = add('gourd-soft-cloth-fold', new THREE.SphereGeometry(1, 20, 12), mat(0xebd7b2), [.055, -.038, .087], polishingCloth); clothFold.scale.set(.105, .025, .018); clothFold.rotation.z = -.2; clothFold.userData.toonSurface = { outline: false }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const setShape = (toolStep?: 0 | 1, updateSurface = true) => {
     if (updateSurface) shell.material = surface(cutAmount, polishAmount)

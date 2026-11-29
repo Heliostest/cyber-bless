@@ -5,7 +5,7 @@ import {createPetanqueModel} from './model'
 
 describe('pétanque actual geometry and assisted paths',()=>{
  it('keeps every procedural earth channel within the soft sand range without byte overflow',()=>{
-  const m=createPetanqueModel(),pixels=m.court.material.map!.image.data as Uint8Array
+  const m=createPetanqueModel(),pixels=(m.court.material.map!.image as { data: Uint8Array }).data
   for(let i=0;i<pixels.length;i+=4){expect(pixels[i]).toBeGreaterThanOrEqual(201);expect(pixels[i]).toBeLessThanOrEqual(231);expect(pixels[i+1]).toBe(pixels[i]);expect(pixels[i+2]).toBe(pixels[i]);expect(pixels[i+3]).toBe(255)}m.court.material.map!.dispose();disposeTree(m.subject)
  })
  it('uses three distinct actual bodies and a flat earth surface without extra furniture',()=>{

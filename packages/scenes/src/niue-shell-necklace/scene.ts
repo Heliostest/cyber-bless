@@ -38,19 +38,19 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'niue-shell-necklace', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf0f0e6, ground: 0xb2ad95, key: 0xfff2dc, rim: 0xd7e7df, keyPosition: [-3, 5, 4], keyIntensity: 1.7, rimIntensity: .5 })
-  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .015
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4f5ee, ground: 0xd0cbb8, key: 0xfff6e5, rim: 0xe3f1eb, keyPosition: [-3, 5, 4], keyIntensity: 1.85, rimIntensity: .65 })
+  lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512); lights.key.shadow.bias = -.0005; lights.key.shadow.normalBias = .015; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: .1, far: 12 })
   const world = new THREE.Group(); world.name = 'shell-workbench'; scene.add(world)
-  const mat = (color: number, roughness = .88, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const wood = mat(0xb69a77), trayMat = mat(0xb9ced1), trayEdge = mat(0x8fa9ad)
-  const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xf2cf75, roughness: .59, metalness: 0, clearcoat: .13, clearcoatRoughness: .62, side: THREE.DoubleSide })
-  const ivoryMat = new THREE.MeshPhysicalMaterial({ color: 0xf5dda0, roughness: .62, clearcoat: .10, clearcoatRoughness: .65, side: THREE.DoubleSide })
-  const sutureMat = mat(0xba933e), cordMat = mat(0xf4ebce)
+  const mat = (color: number, roughness = .84, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+  const wood = mat(0xd4b998, .82), trayMat = mat(0xcde2e5, .82), trayEdge = mat(0xa8c4c8, .82)
+  const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xf7dc8e, roughness: .56, metalness: 0, clearcoat: .05, clearcoatRoughness: .58, side: THREE.DoubleSide })
+  const ivoryMat = new THREE.MeshPhysicalMaterial({ color: 0xfae8b6, roughness: .58, clearcoat: .05, clearcoatRoughness: .60, side: THREE.DoubleSide })
+  const sutureMat = mat(0xd6b162, .80), cordMat = mat(0xf9f3df, .86)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -58,8 +58,9 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   box('shell-table', [9, .18, 7], [0, .625, 0], wood)
   const tray = new THREE.Group(); tray.name = 'shell-shallow-tray'; tray.position.set(0, .780, 0); tray.rotation.x = -Math.PI / 2; world.add(tray)
   const oval = (rx: number, ry: number, depth: number) => {
-    const shape = new THREE.Shape(); shape.absellipse(0, 0, rx, ry, 0, Math.PI * 2, false, 0)
-    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 64 })
+    const bevel = Math.min(.006, depth * .24), inset = .008
+    const shape = new THREE.Shape(); shape.absellipse(0, 0, rx - inset, ry - inset, 0, Math.PI * 2, false, 0)
+    return new THREE.ExtrudeGeometry(shape, { depth: Math.max(.004, depth - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: inset, bevelSegments: 3, curveSegments: 64 }).translate(0, 0, bevel)
   }
   // A low oval dish rests directly on the broad tabletop. Its floor keeps the
   // existing shell contact height while the round lip frames the whole strand.
@@ -68,8 +69,7 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   const rimPoints = Array.from({ length: 129 }, (_, i) => {
     const a = i / 128 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 1.69, Math.sin(a) * 1.31, .055)
   })
-  const rim = add('shell-tray-rim', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPoints), 128, .03, 8, true), trayEdge, [0, 0, 0], tray)
-  rim.userData.toonSurface = { outline: false }
+  add('shell-tray-rim', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPoints), 128, .03, 14, true), trayEdge, [0, 0, 0], tray)
 
   // Each original shell is a hollow, tapering 3.7-whorl surface. The annular
   // mouth and prepared apex perforation are real openings, with no end caps.
@@ -102,25 +102,25 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     const t = .02 + .94 * i / 128, a = Math.PI * 7.4 * t, r = radius(t, a) + .0005
     helix.push(new THREE.Vector3(-.10 + .18 * t, Math.sin(a) * r, Math.cos(a) * r))
   }
-  const sutureGeometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix), 128, .0031, 6, false)
-  const mouthGeometry = new THREE.TorusGeometry(.049, .004, 8, 32)
-  const mouthMat = mat(0xf8e6b5, .66)
+  const sutureGeometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix), 128, .0031, 8, false)
+  const mouthGeometry = new THREE.TorusGeometry(.049, .004, 12, 36)
+  const mouthMat = mat(0xfbefc9, .62)
   const makeShell = (name: string, ivory = false) => {
     const group = new THREE.Group(); group.name = name; tray.add(group)
     const body = add(`${name}-body`, shellGeometry, ivory ? ivoryMat : shellMat, [0, 0, 0], group)
     const suture = add(`${name}-suture`, sutureGeometry, sutureMat, [0, 0, 0], group)
     const mouth = add(`${name}-mouth`, mouthGeometry, mouthMat, [.08, 0, 0], group); mouth.rotation.y = Math.PI / 2; mouth.userData.toonSurface = { outline: false, shading: 'smooth' }
-    body.userData.toonSurface = { outline: false, roughness: .59, metalness: 0 }; suture.userData.toonSurface = { outline: false }
+    body.userData.toonSurface = { roughness: .56, metalness: 0 }; suture.userData.toonSurface = { outline: false }
     return group
   }
   const shells = Array.from({ length: 31 }, (_, i) => makeShell(`shell-strand-${i}`, i % 5 === 2))
   const last = makeShell('shell-last'), lastBody = last.getObjectByName('shell-last-body')!, quietBody = shells[24]!.getObjectByName('shell-strand-24-body')!
   // A short doubled cord is the physical grip. It remains fine yarn rather
   // than an invisible plane or a separate decorative button.
-  const grip = add('shell-cord-grip', new THREE.CapsuleGeometry(.018, .12, 5, 10), cordMat, [1.30, .62, .064], tray)
-  grip.rotation.z = -.32; grip.userData.toonSurface = { outline: false }
+  const grip = add('shell-cord-grip', new THREE.CapsuleGeometry(.018, .12, 8, 16), cordMat, [1.30, .62, .064], tray)
+  grip.rotation.z = -.32
   const initialCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.5, .6, .12), new THREE.Vector3(0, -.8, .12), new THREE.Vector3(1.3, .6, .12)])
-  const thread = add('shell-thread', new THREE.TubeGeometry(initialCurve, 300, .006, 6, false), cordMat, [0, 0, 0], tray)
+  const thread = add('shell-thread', new THREE.TubeGeometry(initialCurve, 300, .006, 10, false), cordMat, [0, 0, 0], tray)
   thread.userData.toonSurface = { outline: false }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const rawPose = (u: number, gathered: number) => {
@@ -147,9 +147,9 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     const curve = new THREE.CatmullRomCurve3(points), frames = curve.computeFrenetFrames(300, false), attr = thread.geometry.getAttribute('position')
     for (let i = 0; i <= 300; i++) {
       const center = curve.getPointAt(i / 300)
-      for (let j = 0; j <= 6; j++) {
-        const a = j / 6 * Math.PI * 2, offset = frames.normals[i]!.clone().multiplyScalar(-Math.cos(a) * .006).addScaledVector(frames.binormals[i]!, Math.sin(a) * .006)
-        attr.setXYZ(i * 7 + j, center.x + offset.x, center.y + offset.y, center.z + offset.z)
+      for (let j = 0; j <= 10; j++) {
+        const a = j / 10 * Math.PI * 2, offset = frames.normals[i]!.clone().multiplyScalar(-Math.cos(a) * .006).addScaledVector(frames.binormals[i]!, Math.sin(a) * .006)
+        attr.setXYZ(i * 11 + j, center.x + offset.x, center.y + offset.y, center.z + offset.z)
       }
     }
     attr.needsUpdate = true; thread.geometry.computeVertexNormals(); thread.geometry.computeBoundingSphere(); thread.geometry.computeBoundingBox()

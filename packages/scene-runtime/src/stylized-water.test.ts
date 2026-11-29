@@ -109,6 +109,97 @@ describe('shallow stylized water', () => {
     b.dispose()
   })
 
+  it('compiles creamy cel band & ripple ribbon shaders with pastel fallbacks, caller overrides, and live wbrRipples uniforms', () => {
+    const effect = createStylizedWater({
+      geometry: new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2),
+      normal: 'y',
+    })
+
+    const surfaceMat = effect.surface.material as THREE.MeshPhysicalMaterial
+    const bedMat = effect.bed.material as THREE.MeshStandardMaterial
+    expect(surfaceMat).toBeInstanceOf(THREE.MeshPhysicalMaterial)
+    expect(surfaceMat.roughness).toBeCloseTo(0.28, 3)
+    expect(surfaceMat.clearcoat).toBeCloseTo(0.35, 3)
+    expect(surfaceMat.clearcoatRoughness).toBeCloseTo(0.34, 3)
+    expect(surfaceMat.envMapIntensity).toBeCloseTo(0.38, 3)
+    expect(surfaceMat.color.getHex()).toBe(0x7ecfd4)
+    expect(bedMat.color.getHex()).toBe(0xdcebe4)
+    expect(bedMat.map).toBeNull()
+    expect(surfaceMat.customProgramCacheKey()).toBe('wbr-stylized-water-v3-y')
+    expect(bedMat.customProgramCacheKey()).toBe('wbr-stylized-water-bed-v3-y')
+
+    const makeMockShader = () => ({
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: 'void main() {\n#include <begin_vertex>\n}',
+      fragmentShader: [
+        'void main() {',
+        '#include <color_fragment>',
+        '#include <normal_fragment_maps>',
+        '#include <clearcoat_normal_fragment_maps>',
+        '#include <emissivemap_fragment>',
+        '#include <opaque_fragment>',
+        '}',
+      ].join('\n'),
+    })
+
+    const surfaceShader = makeMockShader()
+    const bedShader = makeMockShader()
+    surfaceMat.onBeforeCompile(surfaceShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer)
+    bedMat.onBeforeCompile(bedShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer)
+
+    // Default pastel milk-aqua uniforms
+    expect((surfaceShader.uniforms.wbrShallowColor!.value as THREE.Color).getHex()).toBe(0xb6ebe6)
+    expect((surfaceShader.uniforms.wbrDeepColor!.value as THREE.Color).getHex()).toBe(0x5aa8bc)
+    expect((surfaceShader.uniforms.wbrFoamColor!.value as THREE.Color).getHex()).toBe(0xfffaf0)
+
+    // Surface fragment uses fwidth-antialiased cel bands, shoreline/ripple ribbons, and stepped creamy sheen
+    expect(surfaceShader.fragmentShader).toContain('wbrCelBand(')
+    expect(surfaceShader.fragmentShader).toContain('fwidth(')
+    expect(surfaceShader.fragmentShader).toContain('wbrEdgeFoam')
+    expect(surfaceShader.fragmentShader).toContain('wbrCelRippleRibbons(')
+    expect(surfaceShader.fragmentShader).toContain('wbrSheenAmt')
+    // Bed fragment uses procedural cel caustic ribbons with zero textures
+    expect(bedShader.fragmentShader).toContain('wbrCelCaustic(')
+    expect(bedShader.fragmentShader).toContain('wbrBedLift')
+
+    // Live interactive wbrRipples uniform array reflects triggerRipple and clearRipples
+    const rippleUniform = surfaceShader.uniforms.wbrRipples!.value as THREE.Vector4[]
+    expect(rippleUniform).toHaveLength(8)
+    expect(rippleUniform[0]!.w).toBe(0)
+    effect.update(0.05)
+    effect.triggerRipple(0.4, -0.25, 1.3, 1.8)
+    expect(rippleUniform[0]!.x).toBeCloseTo(0.4, 5)
+    expect(rippleUniform[0]!.y).toBeCloseTo(-0.25, 5)
+    expect(rippleUniform[0]!.z).toBeCloseTo(0.05, 5)
+    expect(rippleUniform[0]!.w).toBeCloseTo(1.3, 5)
+    effect.clearRipples()
+    expect(rippleUniform[0]!.w).toBe(0)
+
+    // Explicit caller color & opacity overrides remain fully respected
+    const custom = createStylizedWater({
+      geometry: new THREE.PlaneGeometry(2, 2),
+      color: 0x1b465e,
+      shallowColor: 0x2a5f78,
+      deepColor: 0x0b2033,
+      foamColor: 0xd9c6a3,
+      bedColor: 0x182b38,
+      opacity: 0.78,
+    })
+    const customMat = custom.surface.material as THREE.MeshPhysicalMaterial
+    const customBedMat = custom.bed.material as THREE.MeshStandardMaterial
+    const customShader = makeMockShader()
+    customMat.onBeforeCompile(customShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer)
+    expect(customMat.color.getHex()).toBe(0x1b465e)
+    expect(customMat.opacity).toBeCloseTo(0.78, 5)
+    expect(customBedMat.color.getHex()).toBe(0x182b38)
+    expect((customShader.uniforms.wbrShallowColor!.value as THREE.Color).getHex()).toBe(0x2a5f78)
+    expect((customShader.uniforms.wbrDeepColor!.value as THREE.Color).getHex()).toBe(0x0b2033)
+    expect((customShader.uniforms.wbrFoamColor!.value as THREE.Color).getHex()).toBe(0xd9c6a3)
+
+    effect.dispose()
+    custom.dispose()
+  })
+
   it('releases both layers exactly once and stops updates after the scene leaves', () => {
     const parent = new THREE.Group()
     const effect = createStylizedWater({ geometry: new THREE.CircleGeometry(1) })

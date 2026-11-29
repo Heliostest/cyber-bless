@@ -44,10 +44,12 @@ it.each(['cypress-round', 'willow-round', 'pine-round', 'round'])('honors userDa
   const original = woodMat.color.clone();
   const tone = createEnvironmentTone(root, false);
   tone.setTone('komorebi');
-  // Warm brown wood retains R > G > B; lavender-grey stone flips to B > R.
+  // Warm butter-wood retains strong warm chroma (R > G > B), while unlabelled neutral bark shifts into milk-salt stone grey.
   expect(woodMat.color.r).toBeGreaterThan(woodMat.color.g);
   expect(woodMat.color.g).toBeGreaterThan(woodMat.color.b);
-  expect(stoneMat.color.b).toBeGreaterThan(stoneMat.color.r);
+  expect(stoneMat.color.b).toBeGreaterThan(woodMat.color.b);
+  expect(Math.abs(stoneMat.color.r - stoneMat.color.b)).toBeLessThan(0.02);
+  expect(woodMat.color.r - woodMat.color.b).toBeGreaterThan(stoneMat.color.r - stoneMat.color.b + 0.12);
 
   tone.setTone('original');
   expect(woodMat.color.equals(original)).toBe(true);
@@ -69,12 +71,13 @@ it('calibrates daylight Simple Tree green leaves into warm meadow green while pr
     return { geometry, material };
   };
   const oak = makeLeaf('round'), cypress = makeLeaf('cypress-round'), acer = makeLeaf('acer-round'), toona = makeLeaf('toona-round');
-  const oldTeal = new THREE.Color(KOMOREBI_PALETTE.foliage);
+  const sageFoliage = new THREE.Color(KOMOREBI_PALETTE.foliage);
 
   const tone = createEnvironmentTone(root, false);
   tone.setTone('komorebi');
-  // All green species move into warm yellow-green (R > B), unlike cold teal KOMOREBI_PALETTE.foliage (B > R).
-  expect(oldTeal.b).toBeGreaterThan(oldTeal.r);
+  // High-key macaron foliage & canopies move into fresh sage/pistachio green (G > R > B, no dark teal crush).
+  expect(sageFoliage.g).toBeGreaterThan(sageFoliage.r);
+  expect(sageFoliage.g).toBeGreaterThan(0.35);
   for (const sample of [oak, cypress, acer, toona]) {
     expect(sample.material.color.r).toBeGreaterThan(sample.material.color.b);
     expect(sample.material.color.g).toBeGreaterThan(sample.material.color.r);
@@ -85,7 +88,7 @@ it('calibrates daylight Simple Tree green leaves into warm meadow green while pr
   for (const sample of [oak, cypress, acer, toona]) { sample.geometry.dispose(); sample.material.dispose(); }
 });
 
-it('keeps night Simple Tree green leaves legible instead of crushing them to near-black teal', () => {
+it('keeps night Simple Tree green leaves legible in dreamy mint-lilac illustration night instead of dark teal crush', () => {
   const root = new THREE.Group();
   const makeNightLeaf = (name: string) => {
     const rgba = readGlbMaterialRgba(name, 'leaves');
@@ -99,13 +102,14 @@ it('keeps night Simple Tree green leaves legible instead of crushing them to nea
     return { geometry, material };
   };
   const toona = makeNightLeaf('toona-round'), acer = makeNightLeaf('acer-round'), cypress = makeNightLeaf('cypress-round');
-  const oldNightTeal = new THREE.Color(KOMOREBI_PALETTE.foliage).multiplyScalar(.62);
+  const legacyCrushedNightTeal = new THREE.Color(0x246d4f).multiplyScalar(.62);
 
   const tone = createEnvironmentTone(root, true);
   tone.setTone('komorebi');
   for (const sample of [toona, acer, cypress]) {
-    expect(sample.material.color.g).toBeGreaterThan(oldNightTeal.g * 1.7);
-    expect(sample.material.color.r).toBeGreaterThan(oldNightTeal.r * 3);
+    expect(sample.material.color.g).toBeGreaterThan(legacyCrushedNightTeal.g * 1.7);
+    expect(sample.material.color.r).toBeGreaterThan(legacyCrushedNightTeal.r * 3);
+    expect(sample.material.color.b).toBeGreaterThan(0.14);
   }
   for (const sample of [toona, acer, cypress]) { sample.geometry.dispose(); sample.material.dispose(); }
 });
@@ -198,7 +202,8 @@ it('routes backdropCanopy leaves to KOMOREBI_PALETTE.canopy while keeping non-ca
   const canopyPink = new THREE.Color().fromBufferAttribute(canopy.geometry.attributes.color, 1);
 
   expect(canopyGreen.r).toBeGreaterThan(foliageGreen.r);
-  expect(canopyGreen.b).toBeLessThan(foliageGreen.b);
+  expect(canopyGreen.g).toBeGreaterThan(foliageGreen.g);
+  expect(canopyGreen.r - canopyGreen.b).toBeGreaterThan(foliageGreen.r - foliageGreen.b);
   expect(canopyPink.r).toBeCloseTo(0.85);
   expect(canopyPink.g).toBeCloseTo(0.35);
   expect(canopyPink.b).toBeCloseTo(0.55);

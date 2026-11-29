@@ -36,9 +36,9 @@ export interface ContactShadowOptions {
   center?: [number, number]
   /** Soft falloff silhouette: `'ellipse'` (default) or `'rounded-rect'`. */
   shape?: ContactShadowShape
-  /** Warm purple-umber AO tint (defaults to `0x3f2f2b`). */
+  /** Soft warm cocoa-mauve AO tint (defaults to `0x7a6268`). */
   color?: THREE.ColorRepresentation
-  /** Peak opacity in `[0, 1]` (defaults to `0.24`). */
+  /** Peak opacity in `[0, 1]` (defaults to `0.17`). */
   opacity?: number
   /** Optional Y rotation in radians (defaults to `0`). */
   rotationY?: number
@@ -210,18 +210,18 @@ export const CRAFT_TABLE_SCENE_IDS: Readonly<Record<string, string>> = {
 }
 
 const FINISHES = {
-  honey: { board: 0xbd9463, frame: 0x8d6742, end: 0xa77e4f, peg: 0xd4b080 },
-  birch: { board: 0xc4a47a, frame: 0x997d58, end: 0xb19067, peg: 0xd6ba8e },
-  chestnut: { board: 0xae8356, frame: 0x7d593d, end: 0x976f48, peg: 0xc89e6b },
-  walnut: { board: 0x7a563c, frame: 0x573b27, end: 0x694932, peg: 0x987152 },
-  cedar: { board: 0xb98258, frame: 0x8b5b39, end: 0xa36e47, peg: 0xd09f76 },
-  lacquerRed: { board: 0x94362c, frame: 0x6c241d, end: 0x802d24, peg: 0xb45446 },
+  honey: { board: 0xd4ae7c, frame: 0xad865c, end: 0xc29b6a, peg: 0xe6c79a },
+  birch: { board: 0xdcc098, frame: 0xb89c78, end: 0xcbae88, peg: 0xebd3ad },
+  chestnut: { board: 0xc79e72, frame: 0x9d785a, end: 0xb38a62, peg: 0xdcb78a },
+  walnut: { board: 0x9e7a60, frame: 0x7e5f4b, end: 0x8e6c55, peg: 0xb89479 },
+  cedar: { board: 0xd19d74, frame: 0xaa7956, end: 0xbf8b64, peg: 0xe4b892 },
+  lacquerRed: { board: 0xb24e42, frame: 0x8c3a32, end: 0x9f443a, peg: 0xcc6f60 },
 } satisfies Record<TimberFinish, { board: number; frame: number; end: number; peg: number }>
 
 const SURFACE_PRESETS = {
-  stone: { main: 0xb6ac9b, trim: 0x9d9382, roughness: .90, scale: .95, strength: .34 },
-  ceramic: { main: 0xd9cfc0, trim: 0xc2b6a4, roughness: .56, scale: 1.10, strength: .28 },
-  fabric: { main: 0xdfd3be, trim: 0xcbbca3, roughness: .92, scale: 1.45, strength: .36 },
+  stone: { main: 0xc9c2b5, trim: 0xb4aca0, roughness: .90, scale: .95, strength: .28 },
+  ceramic: { main: 0xe8dfd2, trim: 0xd5c9b8, roughness: .56, scale: 1.10, strength: .22 },
+  fabric: { main: 0xede3d2, trim: 0xdccfba, roughness: .92, scale: 1.45, strength: .28 },
 } as const
 
 type PlankRecipe = {
@@ -359,12 +359,12 @@ function getContactShadowPixels(shape: ContactShadowShape): Uint8Array<ArrayBuff
         const r = Math.hypot(nx, ny)
         if (r < 1) {
           const edge = 1 - r
-          alpha = Math.exp(-2.4 * r * r) * Math.pow(edge, 1.35)
+          alpha = Math.exp(-2.1 * r * r) * Math.pow(edge, 1.30)
         }
       } else {
-        // Rounded-rectangle signed distance field in [-1, 1]^2 fading cleanly to 0 at border.
-        const boxHalf = 0.50
-        const cornerR = 0.16
+        // Plump rounded-rectangle signed distance field in [-1, 1]^2 fading cleanly to 0 at border.
+        const boxHalf = 0.42
+        const cornerR = 0.24
         const feather = 1 - (boxHalf + cornerR)
         const qx = Math.max(0, Math.abs(nx) - boxHalf)
         const qy = Math.max(0, Math.abs(ny) - boxHalf)
@@ -395,7 +395,7 @@ function createContactShadowTexture(shape: ContactShadowShape): THREE.DataTextur
 }
 
 /**
- * Adds a lightweight warm purple-umber procedural contact AO plane slightly above
+ * Adds a lightweight warm cocoa-mauve procedural contact AO plane slightly above
  * the local ground plane. Excluded from grounding sweeps, outlines, outdoor hiding,
  * and pointer/grounding raycasts.
  */
@@ -406,8 +406,8 @@ export function addContactShadow(parent: THREE.Object3D, options: ContactShadowO
     y = 0.0018,
     center = [0, 0],
     shape = 'ellipse',
-    color = 0x3f2f2b,
-    opacity = 0.24,
+    color = 0x7a6268,
+    opacity = 0.14,
     rotationY = 0,
   } = options
   const geom = new THREE.PlaneGeometry(Math.max(0.01, width), Math.max(0.01, depth))
@@ -466,11 +466,11 @@ function addRoundedStandBox(
   p: XYZ,
   mat: THREE.Material,
   owner: THREE.Object3D,
-  radius = .018,
+  radius = .024,
   { flip = 'none', offset }: { flip?: Flip; offset?: XYZ } = {},
 ) {
   const clamped = Math.max(.001, Math.min(radius, size[0] / 3, size[1] / 3, size[2] / 3))
-  const geom = new RoundedBoxGeometry(size[0], size[1], size[2], 2, clamped)
+  const geom = new RoundedBoxGeometry(size[0], size[1], size[2], 4, clamped)
   flipGeometry(geom, flip)
   if (offset) {
     geom.translate(offset[0], offset[1], offset[2])
@@ -515,9 +515,9 @@ function createGroovedSectionGeometry(
   const geom = new THREE.ExtrudeGeometry(shape, {
     depth: extrudeDepth,
     steps: 1,
-    curveSegments: 8,
+    curveSegments: 14,
     bevelEnabled: true,
-    bevelSegments: 2,
+    bevelSegments: 4,
     bevelSize: b,
     bevelThickness: b,
   })
@@ -545,7 +545,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
     { scale = .8, strength = .38, roughness = .78 }: { scale?: number; strength?: number; roughness?: number } = {},
   ) => applyCraftSurface(new THREE.MeshStandardMaterial({ color, roughness }), { kind: 'wood', axis, scale, strength })
   const peg = wood(colors.peg, 'y', { scale: 1.14, strength: .34, roughness: .8 })
-  const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(colors.frame, -.005, .015, -.14), roughness: .94 })
+  const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(colors.frame, -.005, .015, -.08), roughness: .94 })
   const add = (part: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: XYZ, owner: THREE.Object3D = root) =>
     addStandMesh(name, part, geometry, mat, p, owner)
   const box = (
@@ -554,19 +554,19 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
     p: XYZ,
     mat: THREE.Material,
     owner: THREE.Object3D = root,
-    radius = .025,
+    radius = .032,
     opts?: { flip?: Flip; offset?: XYZ },
   ) => addRoundedStandBox(name, part, size, p, mat, owner, radius, opts)
   const beam = (part: string, a: XYZ, b: XYZ, wide: number, deep: number, mat: THREE.Material, flip: Flip = 'none') => {
     const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b)
     // Keep leg local origin centered (no offset) so scene interaction tests targeting *-table-leg stay exact.
-    const mesh = box(part, [wide, from.distanceTo(to), deep], [0, 0, 0], mat, root, .025, { flip })
+    const mesh = box(part, [wide, from.distanceTo(to), deep], [0, 0, 0], mat, root, .038, { flip })
     mesh.position.copy(from).add(to).multiplyScalar(.5)
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize())
     return mesh
   }
   const dowel = (p: XYZ) => {
-    const mesh = add('wooden-peg', new THREE.CylinderGeometry(.022, .022, .008, 10), peg, p)
+    const mesh = add('wooden-peg', new THREE.CylinderGeometry(.022, .022, .008, 16), peg, p)
     mesh.rotation.x = Math.PI / 2; mesh.userData.toonSurface = { outline: false }
   }
 
@@ -592,7 +592,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
       strength: recipe.strength,
       roughness: recipe.roughness,
     })
-    box('top-board', [run, t, plankDepth - seamGap], [0, h - t / 2, zCenter], mat, top, .016, {
+    box('top-board', [run, t, plankDepth - seamGap], [0, h - t / 2, zCenter], mat, top, .022, {
       flip: recipe.flip,
       offset: [recipe.offset[0] + phaseJitter, recipe.offset[1], recipe.offset[2] - phaseJitter * .6],
     })
@@ -612,12 +612,12 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
       'z',
       { scale: isLeft ? .62 : .88, strength: isLeft ? .43 : .37, roughness: isLeft ? .76 : .82 },
     )
-    box('breadboard-end', [endWidth, t, d], [side * (w - endWidth) / 2, h - t / 2, 0], endMat, top, .025, {
+    box('breadboard-end', [endWidth, t, d], [side * (w - endWidth) / 2, h - t / 2, 0], endMat, top, .034, {
       flip: isLeft ? 'none' : 'y',
       offset: isLeft ? [.17, .29, .44 + phaseJitter] : [-.23, -.37, -.51 - phaseJitter],
     })
     for (const z of [-d * .30, d * .30]) {
-      const pin = add('end-grain-pin', new THREE.CylinderGeometry(.018, .018, .008, 10), peg, [side * (w - endWidth) / 2, h - .004, z], top)
+      const pin = add('end-grain-pin', new THREE.CylinderGeometry(.018, .018, .008, 16), peg, [side * (w - endWidth) / 2, h - .004, z], top)
       pin.userData.toonSurface = { outline: false }
     }
   }
@@ -669,20 +669,21 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
       box('stretcher-wedge', [.045, .19, .18], [x, underside * .42, 0], wedgeMat, root, .025, { flip: idx === 0 ? 'none' : 'y' })
     }
   } else if (support === 'arched') {
-    // Two broad end panels with a real open arch under the stretcher.
-    const b = d * .36, inner = d * .16, inset = .012, panelTop = underside - inset * 2
+    // Two broad end panels with a real open arch under the stretcher and rounded outer corners.
+    const b = d * .36, inner = d * .16, inset = .018, panelTop = underside - inset * 2
     const outline = new THREE.Shape()
-    outline.moveTo(-b + .04, 0); outline.quadraticCurveTo(-b, 0, -b, .04)
-    outline.lineTo(-b + .08, panelTop - .04); outline.quadraticCurveTo(-b + .08, panelTop, -b + .12, panelTop)
-    outline.lineTo(b - .12, panelTop); outline.quadraticCurveTo(b - .08, panelTop, b - .08, panelTop - .04)
-    outline.lineTo(b, .04); outline.quadraticCurveTo(b, 0, b - .04, 0)
-    outline.lineTo(inner, 0); outline.lineTo(inner, panelTop * .24)
+    outline.moveTo(-b + .06, 0); outline.quadraticCurveTo(-b, 0, -b, .06)
+    outline.lineTo(-b + .08, panelTop - .06); outline.quadraticCurveTo(-b + .08, panelTop, -b + .14, panelTop)
+    outline.lineTo(b - .14, panelTop); outline.quadraticCurveTo(b - .08, panelTop, b - .08, panelTop - .06)
+    outline.lineTo(b, .06); outline.quadraticCurveTo(b, 0, b - .06, 0)
+    outline.lineTo(inner + .02, 0); outline.quadraticCurveTo(inner, 0, inner, .025)
+    outline.lineTo(inner, panelTop * .24)
     outline.bezierCurveTo(inner, panelTop * .69, -inner, panelTop * .69, -inner, panelTop * .24)
-    outline.lineTo(-inner, 0); outline.closePath()
+    outline.lineTo(-inner, .025); outline.quadraticCurveTo(-inner, 0, -inner - .02, 0); outline.closePath()
     for (const [idx, x] of ([-span, span] as const).entries()) {
       const isLeft = idx === 0
-      const panel = new THREE.ExtrudeGeometry(outline, { depth: .16, steps: 1, curveSegments: 6, bevelEnabled: true, bevelSegments: 2, bevelSize: inset, bevelThickness: inset })
-      panel.translate(0, inset, -.08); panel.rotateY(isLeft ? Math.PI / 2 : -Math.PI / 2)
+      const panel = new THREE.ExtrudeGeometry(outline, { depth: .15, steps: 1, curveSegments: 14, bevelEnabled: true, bevelSegments: 4, bevelSize: inset, bevelThickness: inset })
+      panel.translate(0, inset, -.075); panel.rotateY(isLeft ? Math.PI / 2 : -Math.PI / 2)
       const panelMat = wood(
         tintWood(colors.frame, isLeft ? -.005 : .005, isLeft ? .020 : -.012, isLeft ? -.020 : .018),
         'y',
@@ -743,14 +744,14 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
     })
   }
 
-  // Warm purple-umber contact AO footprint under the craft table and its supports.
+  // Soft warm cocoa-mauve contact AO footprint under the craft table and its supports.
   addContactShadow(root, {
     prefix: name,
     width: w * .96,
     depth: d * .96,
     y: .0018,
     shape: 'rounded-rect',
-    opacity: .21,
+    opacity: .15,
   })
   if (support === 'trestle') {
     const footPadW = Math.min(.36, Math.max(.22, w - span * 2))
@@ -762,7 +763,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x, 0],
         shape: 'rounded-rect',
-        opacity: .22,
+        opacity: .16,
       })
     }
   } else if (support === 'arched') {
@@ -775,7 +776,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x, 0],
         shape: 'rounded-rect',
-        opacity: .22,
+        opacity: .16,
       })
     }
   } else {
@@ -788,7 +789,7 @@ export function addCraftTable(parent: THREE.Object3D, options: CraftTableOptions
         y: .002,
         center: [x * 1.035, z * 1.055],
         shape: 'ellipse',
-        opacity: .22,
+        opacity: .16,
       })
     }
   }
@@ -808,7 +809,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
     surfaceY,
     center = [0, 0],
     finish = 'honey',
-    bevel = .016,
+    bevel = .022,
   } = options
   const groundY = resolveGroundY(parent, options)
   const h = Math.max(.03, surfaceY - groundY)
@@ -866,7 +867,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
     const ratioShift = seed % plankCount
     const recipeShift = (seed >>> 3) % recipes.length
     const seamGap = Math.min(.005, d * .006)
-    const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(frameBase, -.005, .015, -.14), roughness: .94 })
+    const seamMat = new THREE.MeshStandardMaterial({ color: tintWood(frameBase, -.005, .015, -.08), roughness: .94 })
     let cursorZ = -d / 2
     for (let i = 0; i < plankCount; i++) {
       const ratio = baseRatios[(i + ratioShift) % plankCount]!
@@ -931,7 +932,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
         [sx * legX, legHeight / 2, sz * legZ],
         legMats[legIdx % 2]!,
         root,
-        Math.min(.016, legSize * .22, legHeight * .22),
+        Math.min(.026, legSize * .28, legHeight * .26),
         { flip: legFlips[legIdx % 4]! },
       )
       legIdx++
@@ -996,7 +997,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
       depth: d * .96,
       y: .0018,
       shape: 'rounded-rect',
-      opacity: .22,
+      opacity: .16,
     })
     const legPad = Math.min(
       legSize * 2.2,
@@ -1012,7 +1013,7 @@ export function addOfferingTable(parent: THREE.Object3D, options: OfferingTableO
           y: .002,
           center: [sx * legX, sz * legZ],
           shape: 'ellipse',
-          opacity: .20,
+          opacity: .14,
         })
       }
     }
@@ -1159,7 +1160,7 @@ export function addRoundLowTable(parent: THREE.Object3D, options: RoundLowTableO
     depth: rz * 1.94,
     y: .0018,
     shape: 'ellipse',
-    opacity: .23,
+    opacity: .16,
   })
   const legPad = Math.min(legR * 2.8, rx * .30, rz * .30)
   for (const [lx, lz] of legCoords) {
@@ -1170,7 +1171,7 @@ export function addRoundLowTable(parent: THREE.Object3D, options: RoundLowTableO
       y: .002,
       center: [lx, lz],
       shape: 'ellipse',
-      opacity: .18,
+      opacity: .13,
     })
   }
 
@@ -1199,7 +1200,7 @@ export function addObjectCradle(parent: THREE.Object3D, options: ObjectCradleOpt
   const h = Math.max(.006, surfaceY - groundY)
   const style: ObjectCradleStyle = options.style ?? (options.groove ? 'groove' : options.lip ? 'tray' : 'pad')
   const mainAxis: Axis = options.axis ?? (w >= d ? 'x' : 'z')
-  const bevel = options.bevel ?? Math.min(.012, Math.min(w, d) * .08, h * .30)
+  const bevel = options.bevel ?? Math.min(.016, Math.min(w, d) * .10, h * .34)
   const seed = nameSeed(name)
   const phaseJitter = ((seed >>> 5) % 9 - 4) * .03
 
@@ -1244,12 +1245,12 @@ export function addObjectCradle(parent: THREE.Object3D, options: ObjectCradleOpt
         const footMat = makeMat(accentColor, 'y')
         for (const sx of [-1, 1] as const) {
           for (const sz of [-1, 1] as const) {
-            addRoundedStandBox(name, 'foot', [footSize, footH + .003, footSize], [sx * fx, (footH + .003) / 2, sz * fz], footMat, root, Math.min(.008, footH * .28))
+            addRoundedStandBox(name, 'foot', [footSize, footH + .003, footSize], [sx * fx, (footH + .003) / 2, sz * fz], footMat, root, Math.min(.011, footH * .34))
           }
         }
       } else {
         const plinthMat = makeMat(accentColor, mainAxis)
-        addRoundedStandBox(name, 'foot-plinth', [w * .88, footH + .003, d * .88], [0, (footH + .003) / 2, 0], plinthMat, root, Math.min(.010, footH * .30))
+        addRoundedStandBox(name, 'foot-plinth', [w * .88, footH + .003, d * .88], [0, (footH + .003) / 2, 0], plinthMat, root, Math.min(.013, footH * .34))
       }
     }
 
@@ -1276,7 +1277,7 @@ export function addObjectCradle(parent: THREE.Object3D, options: ObjectCradleOpt
       const railBottom = Math.max(footH, h - Math.min(.014, bodyH * .50))
       const railH = (h + lipH) - railBottom
       const railY = railBottom + railH / 2
-      const railBevel = Math.min(.008, lipT * .32, railH * .30)
+      const railBevel = Math.min(.011, lipT * .38, railH * .36)
       const railXMat = makeMat(accentColor, 'x', .018)
       const railZMat = makeMat(accentColor, 'z', -.012)
       for (const [idx, sz] of ([-1, 1] as const).entries()) {
@@ -1339,7 +1340,7 @@ export function addObjectCradle(parent: THREE.Object3D, options: ObjectCradleOpt
     depth: d,
     y: Math.min(.0018, h * .25),
     shape: 'rounded-rect',
-    opacity: .22,
+    opacity: .16,
   })
 
   return { root, top, surfaceY, groundY }
@@ -1487,13 +1488,13 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
       depth: baseTier ? baseTier.d : baseD,
       y: .0018,
       shape: 'rounded-rect',
-      opacity: .24,
+      opacity: .17,
     })
   } else {
     const rx = options.radius ?? (options.width ? options.width / 2 : .45)
     const rz = options.radiusZ ?? (options.depth ? options.depth / 2 : rx)
     const scaleZ = rz / rx
-    const segments = Math.max(20, Math.round(options.segments ?? 44))
+    const segments = Math.max(24, Math.round(options.segments ?? 64))
     let baseShadowW = rx * 2
     let baseShadowD = rz * 2
 
@@ -1511,7 +1512,7 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
           baseShadowD = trz * 2
         }
         const th = Math.max(.005, tier.height) * scaleY
-        const tb = Math.min(tier.bevel ?? options.bevel ?? .012, th * .28, tr * .12)
+        const tb = Math.min(tier.bevel ?? options.bevel ?? .018, th * .32, tr * .14)
         const pts = [
           new THREE.Vector2(0, cursorY),
           new THREE.Vector2(Math.max(.005, tr - tb), cursorY),
@@ -1530,7 +1531,7 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
       const capH = Math.min(h * .30, Math.max(.016, h * .20))
       const baseH = Math.min((h - capH) * .45, Math.max(.014, h * .22))
       const capBottom = h - capH
-      const b = Math.min(options.bevel ?? .012, capH * .28, baseH * .28, rx * .08)
+      const b = Math.min(options.bevel ?? .018, capH * .32, baseH * .32, rx * .10)
       const waistR = rx * (moulding ? .88 : .94)
       const capR = rx * (moulding ? .95 : .93)
 
@@ -1578,7 +1579,7 @@ export function addSteppedPedestal(parent: THREE.Object3D, options: SteppedPedes
       depth: baseShadowD,
       y: .0018,
       shape: 'ellipse',
-      opacity: .24,
+      opacity: .17,
     })
   }
 

@@ -33,16 +33,16 @@ export function createNdebelePaintedHouse(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '放好彩色小板' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'ndebele-painted-house', label: COPY.title }); style.setStyle(CEL_STYLE)
   const lights = addStageLights(scene, ctx.stage, { sky: 0xfff0dc, ground: 0xb8b8a0, key: 0xffe7c7, rim: 0xdce7da, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'house-workbench'; scene.add(world)
   const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .9 })
-  const cream = material(0xf0e3c6), pale = material(0xdbcba8), teal = material(0x428a88), ochre = material(0xd8ac57), terracotta = material(0xbd7057), ink = material(0x51483b), oak = material(0xbda17a), walnut = material(0x876d50), dark = material(0x494038)
+  const cream = material(0xf7ecd4), pale = material(0xe8dac0), teal = material(0x5aa3a1), ochre = material(0xe8bf6e), terracotta = material(0xd2846c), ink = material(0x645a50), oak = material(0xd0b48e), walnut = material(0xa28668), dark = material(0x61564f)
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, xyz: [number, number, number], name: string, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -67,25 +67,25 @@ export function createNdebelePaintedHouse(ctx: SceneContext): SceneInstance {
   box(1.54, .035, .92, terracotta, [0, 1.1625, -.005], 'house-roof-cap', house)
   // Original plain fields and thin framing; no tracing or clan/artist motifs.
   const field = (x: number, y: number, w: number, h: number, color: THREE.Material, name: string) => {
-    box(w + .025, h + .025, .008, ink, [x, y, .445], name + '-frame', house, .002)
-    box(w, h, .009, color, [x, y, .454], name, house, .002)
+    const frame = box(w + .025, h + .025, .008, ink, [x, y, .445], name + '-frame', house, .002); frame.userData.toonSurface = { outline: false }
+    const face = box(w, h, .009, color, [x, y, .454], name, house, .002); face.userData.toonSurface = { outline: false }
   }
   field(-.44, .29, .40, .13, terracotta, 'house-lower-clay-field')
   field(.59, .63, .20, .40, ochre, 'house-right-ochre-field')
   field(.59, .29, .20, .13, teal, 'house-right-teal-field')
   field(.08, .94, .77, .075, teal, 'house-lintel-teal-field')
-  box(.44, .48, .008, ink, [-.44, .65, .445], 'house-slot-frame', house, .002)
+  box(.44, .48, .008, ink, [-.44, .65, .445], 'house-slot-frame', house, .002).userData.toonSurface = { outline: false }
   const slot = box(.405, .445, .02, pale, [-.44, .65, .455], 'house-facade-slot', house, .002)
   const panel = new THREE.Group(); panel.name = 'house-paint-panel'; world.add(panel)
   box(.39, .43, .02, ink, [0, 0, -.02], 'house-panel-frame', panel, .002)
   const colorPanel = box(.36, .40, .035, teal, [0, 0, .0025], 'house-color-panel', panel, .002)
-  box(.33, .055, .008, ochre, [0, .152, .023], 'house-panel-ochre-band', panel, .002)
-  box(.11, .12, .008, terracotta, [.105, -.12, .023], 'house-panel-clay-corner', panel, .002)
+  box(.33, .055, .008, ochre, [0, .152, .023], 'house-panel-ochre-band', panel, .002).userData.toonSurface = { outline: false }
+  box(.11, .12, .008, terracotta, [.105, -.12, .023], 'house-panel-clay-corner', panel, .002).userData.toonSurface = { outline: false }
   box(.56, .025, .29, pale, [-1.5, .7325, .88], 'house-panel-pad')
   // Small, closed color pots remain workshop props, away from the gesture anchors.
   for (const [x, color] of [[-.24, teal], [.02, ochre], [.28, terracotta]] as const) {
-    add(new THREE.CylinderGeometry(.085, .085, .09, 24), cream, [x, .765, .83], 'house-paint-pot')
-    add(new THREE.CylinderGeometry(.071, .071, .013, 24), color, [x, .8165, .83], 'house-paint-pot-lid')
+    add(new THREE.CylinderGeometry(.085, .085, .09, 32), cream, [x, .765, .83], 'house-paint-pot')
+    add(new THREE.CylinderGeometry(.071, .071, .013, 32), color, [x, .8165, .83], 'house-paint-pot-lid')
   }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = () => {

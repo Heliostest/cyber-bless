@@ -201,8 +201,8 @@ function buildWoodPixels(spec: WoodTextureSpec): CachedPixels {
       const fineFiber = (valueNoise(u * 7.5 + spec.seed * 3.1, vFlow * 52.0 + spec.seed, seed + 89) - 0.5) * 2.0 * fiberStr
 
       const grainDark = grainTone * spec.contrast
-      const knotDark = (knotCoreMax * 0.22 + knotRingShade * 0.19 + knotHaloMax * 0.10) * (0.70 + spec.contrast * 2.0)
-      const totalDark = Math.min(0.48, grainDark + knotDark)
+      const knotDark = (knotCoreMax * 0.20 + knotRingShade * 0.16 + knotHaloMax * 0.08) * (0.65 + spec.contrast * 1.8)
+      const totalDark = Math.min(0.34, grainDark + knotDark)
 
       const warmShift = (grainDark * 0.65 + knotDark * 1.35) * warmth
       const base = 1.02 + boardDrift + fineFiber - totalDark
@@ -252,8 +252,8 @@ function buildEndGrainPixels(spec: EndGrainSpec): CachedPixels {
       const latewood = Math.pow(Math.sin(Math.pow(frac, 1.55) * Math.PI), 2.0)
       // Delicate medullary rays radiating softly from the pith.
       const ray = Math.pow(0.5 + 0.5 * Math.cos(angle * 19 + fbm2(u * 4, v * 4, seed + 23) * 2.2), 5.0) * 0.06
-      const pithDark = smoothstep(0.08, 0.015, r) * 0.16
-      const totalDark = Math.min(0.42, latewood * spec.contrast + ray + pithDark)
+      const pithDark = smoothstep(0.08, 0.015, r) * 0.12
+      const totalDark = Math.min(0.30, latewood * spec.contrast + ray + pithDark)
       const warmShift = totalDark * warmth
       const base = 1.03 - totalDark
       const idx = (py * size + px) * 4

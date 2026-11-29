@@ -64,11 +64,11 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(cameraPosition - vWorld);
   float light = dot(n, uKey) * 0.5 + 0.5;
-  // Three flat tones with short joins rather than continuous falloff.
-  vec3 color = mix(uShade, uBase, smoothstep(uBands.x - 0.03, uBands.x + 0.03, light));
-  color = mix(color, uLit, smoothstep(uBands.y - 0.025, uBands.y + 0.025, light));
+  // Three stylized tones with cushioned joins so jade lobes and bevels wrap roundly.
+  vec3 color = mix(uShade, uBase, smoothstep(uBands.x - 0.052, uBands.x + 0.052, light));
+  color = mix(color, uLit, smoothstep(uBands.y - 0.046, uBands.y + 0.046, light));
 #ifdef RUYI_WOOD
-  // Soft, analytically anti-aliased stylized rosewood grain along the plank (X) or turned post (Y).
+  // Soft, analytically anti-aliased stylized honey-caramel wood grain along the plank (X) or turned post (Y).
   float along = mix(vLocal.x, vLocal.y, uWoodVertical);
   vec2 across = mix(vLocal.zy, vLocal.xz, uWoodVertical);
   float sX = vWoodSeed.x;
@@ -87,13 +87,13 @@ void main() {
              + 0.24 * cos(2.0 * phase - 0.55) * exp(-1.68 * fw * fw);
   float wash = sin(along * mix(2.4, 5.5, uWoodVertical) + across.x * 6.0 + vWoodSeed.z * 3.0) * 0.5
              + cos(along * mix(4.9, 10.4, uWoodVertical) - across.y * 5.2 + sX * 2.1) * 0.5;
-  // Calm modulation inside deep cel shadows while keeping rosewood ribbons warm and legible.
-  float litMask = mix(0.62, 1.0, smoothstep(uBands.x - 0.05, uBands.x + 0.12, light));
-  float grain = (-ring * mix(0.84, 0.96, uWoodVertical) + wash * 0.24) * litMask;
+  // Calm modulation inside cel shadows while keeping warm honey wood grain clean and legible.
+  float litMask = mix(0.68, 1.0, smoothstep(uBands.x - 0.05, uBands.x + 0.12, light));
+  float grain = (-ring * mix(0.74, 0.86, uWoodVertical) + wash * 0.20) * litMask;
   float late = clamp(-grain, 0.0, 1.0);
   float early = clamp(grain, 0.0, 1.0);
-  color *= mix(vec3(1.0), vec3(0.68, 0.56, 0.48), late * mix(0.84, 0.92, uWoodVertical));
-  color *= vec3(1.0) + early * vec3(0.26, 0.20, 0.12) * mix(1.0, 1.14, uWoodVertical);
+  color *= mix(vec3(1.0), vec3(0.84, 0.76, 0.70), late * mix(0.72, 0.82, uWoodVertical));
+  color *= vec3(1.0) + early * vec3(0.14, 0.11, 0.08) * mix(1.0, 1.08, uWoodVertical);
 #endif
 #ifdef RUYI_JADE
   float facing = max(dot(n, v), 0.0);
@@ -101,14 +101,14 @@ void main() {
   // A narrow inner light band on edges turned from the key light: cloud-lobe
   // rims and the handle end only (vMask.z). Computed from the view, no lamp.
   float away = smoothstep(0.62, 0.30, light);
-  float band = smoothstep(0.52, 0.62, rim) * (1.0 - smoothstep(0.80, 0.92, rim));
+  float band = smoothstep(0.50, 0.64, rim) * (1.0 - smoothstep(0.78, 0.92, rim));
   color = mix(color, uGlow, band * mix(0.35, 0.9, away) * vMask.z);
   vec3 h = normalize(uKey + v);
   float spec = dot(n, h);
-  // One hard-edged long highlight along the handle ridge (vMask.y) and one
-  // small spot on the highest cloud lobe (vMask.w). Both follow the view.
-  color = mix(color, vec3(0.97, 1.0, 0.98), smoothstep(0.962, 0.968, spec) * vMask.y * 0.85);
-  color = mix(color, vec3(0.98, 1.0, 0.99), smoothstep(0.986, 0.990, spec) * vMask.w * 0.9);
+  // One rounded-edge long highlight along the handle ridge (vMask.y) and one
+  // small milky spot on the highest cloud lobe (vMask.w). Both follow the view.
+  color = mix(color, vec3(0.98, 1.0, 0.98), smoothstep(0.954, 0.968, spec) * vMask.y * 0.85);
+  color = mix(color, vec3(0.99, 1.0, 0.99), smoothstep(0.978, 0.990, spec) * vMask.w * 0.9);
   // Optional travelling light along the length (0 tail .. 1 cloud tip).
   float sweep = exp(-pow((vMask.x - uSweep) / 0.05, 2.0)) * uSweepGain * smoothstep(0.30, 0.65, facing);
   color = mix(color, uGlow, clamp(sweep, 0.0, 1.0));
@@ -140,15 +140,20 @@ export function createRuyiToonMaterial(name: string, tone: RuyiTone, options: { 
 const shellVertex = /* glsl */`
 uniform vec2 uResolution;
 uniform float uWidth;
+uniform vec3 uKey;
 void main() {
-  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 view = modelViewMatrix * vec4(position, 1.0);
+  view.xyz += normalize(view.xyz) * 0.0022;
+  vec4 clip = projectionMatrix * view;
+  vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
+  float sunThin = mix(1.0, 0.56, smoothstep(0.18, 0.84, dot(worldNormal, uKey)));
   vec3 viewNormal = normalize(normalMatrix * normal);
   vec2 direction = (projectionMatrix * vec4(viewNormal, 0.0)).xy;
   float size = length(direction);
   direction = size > 1e-5 ? direction / size : vec2(0.0);
   // Push the back-facing hull out by a fixed number of device pixels, so the
   // line keeps its width when the camera comes close.
-  clip.xy += direction * uWidth * 2.0 / max(uResolution, vec2(1.0)) * clip.w;
+  clip.xy += direction * (uWidth * sunThin) * 2.0 / max(uResolution, vec2(1.0)) * clip.w;
   gl_Position = clip;
 }`
 const shellFragment = /* glsl */`
@@ -159,15 +164,15 @@ void main() {
   #include <colorspace_fragment>
 }`
 
-/** CSS-pixel width of every ruyi and stand outline. */
-export const RUYI_LINE_WIDTH = 1.75
+/** Colored-trace CSS-pixel width of ruyi and stand outlines. */
+export const RUYI_LINE_WIDTH = 1.68
 const size = new THREE.Vector2()
 
 /** An inverted-hull outline in the same hue family as its surface. It never
  * casts shadows and never takes part in picking. */
-export function createOutlineShell(name: string, geometry: THREE.BufferGeometry, color: THREE.ColorRepresentation) {
+export function createOutlineShell(name: string, geometry: THREE.BufferGeometry, color: THREE.ColorRepresentation, width = RUYI_LINE_WIDTH) {
   const material = new THREE.ShaderMaterial({ name: name + '-material', side: THREE.BackSide,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uWidth: { value: RUYI_LINE_WIDTH }, uResolution: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { uColor: { value: new THREE.Color(color) }, uWidth: { value: width }, uResolution: { value: new THREE.Vector2(1, 1) }, uKey: { value: KEY.clone() } },
     vertexShader: shellVertex, fragmentShader: shellFragment })
   material.userData.ruyiToon = 'outline'
   const shell = new THREE.Mesh(geometry, material)
@@ -179,7 +184,7 @@ export function createOutlineShell(name: string, geometry: THREE.BufferGeometry,
     const target = renderer.getRenderTarget()
     if (target) size.set(target.width, target.height)
     material.uniforms.uResolution!.value.copy(size)
-    material.uniforms.uWidth!.value = RUYI_LINE_WIDTH * renderer.getPixelRatio()
+    material.uniforms.uWidth!.value = width * renderer.getPixelRatio()
   }
   return shell
 }
@@ -197,9 +202,9 @@ void main() {
 }`
 
 /** A soft elliptical contact shadow drawn just above its supporting surface. */
-export function createContactShadow(name: string, width: number, depth: number, strength = .42) {
+export function createContactShadow(name: string, width: number, depth: number, strength = .24) {
   const material = new THREE.ShaderMaterial({ name: name + '-material', transparent: true, depthWrite: false,
-    uniforms: { uColor: { value: new THREE.Color(0x2f2a22) }, uStrength: { value: strength } },
+    uniforms: { uColor: { value: new THREE.Color(0x7a6268) }, uStrength: { value: strength } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: shadowFragment })
   material.userData.ruyiToon = 'contact-shadow'

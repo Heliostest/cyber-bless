@@ -30,7 +30,11 @@ function resources(objects: THREE.Object3D[]) {
   }));
   return () => {
     geometry.forEach(item => item.dispose()); materials.forEach(item => item.dispose());
-    textures.forEach(item => { item.dispose(); if (typeof item.image?.close === 'function') item.image.close(); });
+    textures.forEach(item => {
+      item.dispose();
+      const image = item.image as { close?: () => void } | null | undefined;
+      if (typeof image?.close === 'function') image.close();
+    });
   };
 }
 

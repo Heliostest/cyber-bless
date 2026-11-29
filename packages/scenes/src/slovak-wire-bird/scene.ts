@@ -40,7 +40,7 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '接好小翅膀' }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
 
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
@@ -50,14 +50,14 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
     return g.unproject(camera)
   }
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'slovak-wire-bird', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4eee0, ground: 0xb1b4a3, key: 0xffedcf, rim: 0xd9e8e9,
-    keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .48 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf7f3e8, ground: 0xd0d0c2, key: 0xfff5e4, rim: 0xe3f1f2,
+    keyPosition: [-3, 5, 4], keyIntensity: 1.6, rimIntensity: .65 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -3, right: 3, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .018
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .018; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'wire-workbench'; scene.add(world)
-  const material = (color: number, roughness = .82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const steel = material(0x536363, .47, .3), binding = material(0xab8857, .53, .35), oak = material(0xc5ad86), walnut = material(0x856f56), linen = material(0xa6bbb3)
+  const material = (color: number, roughness = .80, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+  const steel = material(0x77898c, .50, .30), binding = material(0xd4ae7a, .52, .32), oak = material(0xdfc8a4, .78), walnut = material(0xb3977b, .80), linen = material(0xbfd4cc, .88)
   const add = (name: string, geometry: THREE.BufferGeometry, mat: THREE.Material, p: XYZ, parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -65,21 +65,20 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
     add(name, new RoundedBoxGeometry(...size, 3, Math.min(.022, ...size.map(v => v / 3))), mat, p, parent)
   const tube = (name: string, points: XYZ[], radius: number, parent: THREE.Object3D, closed = false, mat = steel) => {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), closed, 'centripetal')
-    const mesh = add(name, new THREE.TubeGeometry(curve, 72, radius, 8, closed), mat, [0, 0, 0], parent)
+    const mesh = add(name, new THREE.TubeGeometry(curve, 72, radius, 12, closed), mat, [0, 0, 0], parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
   const wrap = (name: string, p: XYZ, parent: THREE.Object3D, radius = .105) => {
     // This small solid core represents closely bound wire, and is itself grasped.
     const core = add(name, new THREE.CylinderGeometry(radius, radius, .10, 32), binding, p, parent); core.rotation.x = Math.PI / 2
-    core.userData.toonSurface = { outline: false }
     for (const z of [-.037, -.012, .013, .038]) {
-      const ring = add(name + '-coil', new THREE.TorusGeometry(radius, .009, 8, 32), binding, [p[0], p[1], p[2] + z], parent)
+      const ring = add(name + '-coil', new THREE.TorusGeometry(radius, .009, 12, 36), binding, [p[0], p[1], p[2] + z], parent)
       ring.userData.toonSurface = { outline: false }
     }
     return core
   }
-  addCraftTable(world, { name: 'wire-table', topName: 'wire-table', width: 3.75, depth: 1.76, surfaceY: .76, thickness: .12, center: [0,.03], support: 'trestle', finish: 'chestnut' })
-  const shadow = add('wire-contact-shadow', new THREE.PlaneGeometry(4.4, 2.5), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
+  addCraftTable(world, { name: 'wire-table', topName: 'wire-table', width: 3.75, depth: 1.76, surfaceY: .76, thickness: .12, center: [0,.03], support: 'trestle', finish: 'honey' })
+  const shadow = add('wire-contact-shadow', new THREE.PlaneGeometry(4.4, 2.5), new THREE.ShadowMaterial({ opacity: .10 }), [0, .004, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   box('wire-home-pad', [.95, .04, .55], [-.55, .78, .02], linen)
   box('wire-wing-pad', [.34, .04, .26], [-.60, .78, .72], linen)
   box('wire-perch-base', [1.04, .06, .64], [.55, .79, .02], walnut)
@@ -94,7 +93,7 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   tube('wire-tail-feather', [[-.45, .84, .12], [-.88, .93, .035], [-.82, .73, .03]], .017, bird)
   tube('wire-beak', [[.64, 1.38, .12], [.89, 1.27, 0], [.65, 1.23, .12]], .024, bird)
   tube('wire-eye-bridge', [[.49, 1.48, .12], [.49, 1.34, .14], [.65, 1.23, .12]], .017, bird)
-  add('wire-eye', new THREE.SphereGeometry(.040, 16, 12), steel, [.49, 1.34, .14], bird)
+  add('wire-eye', new THREE.SphereGeometry(.040, 24, 16), steel, [.49, 1.34, .14], bird)
   const joint = wrap('wire-shoulder-joint', [.05, 1.13, .18], bird)
   tube('wire-shoulder-brace', [[-.15, 1.23, .12], [.05, 1.13, .18], [.51, .91, .12]], .024, bird)
   const grip = wrap('wire-bird-grip', [.05, .87, .25], bird, .115)

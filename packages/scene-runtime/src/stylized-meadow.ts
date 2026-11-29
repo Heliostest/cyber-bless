@@ -3,6 +3,7 @@ import type { GardenKind } from "./garden-layout";
 import type { EnvironmentTone } from './debug-environment-tone';
 import { isInsideCourtyardStonePath } from './courtyard-stone-path';
 import { isInsideGardenPaving } from './garden-courtyard-paving';
+import { isOnRiverGrassBank } from './river-bank';
 
 // Wind bending and root-to-tip lighting adapted from boona13's MIT-licensed
 // threejs-grass-water-shaders. See assets/environments/meadow/ for provenance.
@@ -26,7 +27,7 @@ const vertex = /* glsl */ `
     vec3 objectNormal = normal;
     vec3 transformedNormal = objectNormal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
     transformedNormal = normalize(normalMatrix * im * transformedNormal);
-    bladeNormal = normalize(inverseTransformDirection(transformedNormal, viewMatrix));
+    bladeNormal = normalize(transformDirectionByInverseViewMatrix(transformedNormal, viewMatrix));
     bladeColor = instanceColor;
     bladeHeight = uv.y;
     #include <project_vertex>
@@ -120,7 +121,7 @@ function tuftGeometry() {
 
 export function canMeadowGrow(kind: GardenKind, x: number, z: number) {
   if (Math.abs(x) < 2.2 && z > -2.2 && z < 3.2) return false;
-  if (kind === "river") return Math.abs(x) > 2.68 && Math.abs(x) < 7.25;
+  if (kind === "river") return isOnRiverGrassBank(x, z);
   if (kind === "veranda" && Math.abs(x) < 6.2 && z > -2.8) return false;
   if (kind === "table" && Math.abs(x) < 3.2 && z > -1.6) return false;
   if (kind === "garden" && isInsideGardenPaving(x, z, 0.16)) return false;

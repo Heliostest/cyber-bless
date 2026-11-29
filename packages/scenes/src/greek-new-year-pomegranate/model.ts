@@ -5,7 +5,7 @@ import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
 const R=.38,inner=.32,flat=.92,parts=6,detail=24,slices=8
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
-function skin(){const w=128,h=64,data=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,n=((x*17+y*31)%23)-11,m=Math.sin(x*.19)*Math.sin(y*.27);data[i]=190+n;data[i+1]=60+n+m*8;data[i+2]=64+n*.5;data[i+3]=255}const map=new THREE.DataTexture(data,w,h);map.colorSpace=THREE.SRGBColorSpace;map.needsUpdate=true;return map}
+function skin(){const w=128,h=64,data=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,n=((x*17+y*31)%23)-11,m=Math.sin(x*.19)*Math.sin(y*.27);data[i]=218+n;data[i+1]=86+n+m*8;data[i+2]=94+n*.5;data[i+3]=255}const map=new THREE.DataTexture(data,w,h);map.colorSpace=THREE.SRGBColorSpace;map.needsUpdate=true;return map}
 function surface(i:number){const positions:number[]=[],uvs:number[]=[],groups:{start:number;count:number;materialIndex:number}[]=[]
  const p=(r:number,k:number,j:number)=>{const phi=Math.PI*k/detail,a=(i+j/slices)*2*Math.PI/parts,f=1+.035*Math.cos(6*a)*Math.sin(phi)**2;return V(r*Math.sin(phi)*Math.cos(a)*f,r*Math.cos(phi)*flat,r*Math.sin(phi)*Math.sin(a)*f)}
  const tri=(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,normal:THREE.Vector3)=>{const cross=b.clone().sub(a).cross(c.clone().sub(a));if(cross.lengthSq()<1e-20)return;if(cross.dot(normal)<0)[b,c]=[c,b];for(const q of[a,b,c]){positions.push(...q.toArray());uvs.push(Math.atan2(q.z,q.x)/(2*Math.PI)+.5,q.y/(2*R*flat)+.5)}}
@@ -18,7 +18,7 @@ function calyx(){const p:number[]=[],rim=Array.from({length:10},(_,i)=>{const a=
 /** An original six-piece rind around real opaque arils; deterministic authored fracture. */
 export function createPomegranateModel(){
  const root=new THREE.Group();root.name='pomegranate-subject';const fruit=new THREE.Group();fruit.name='pomegranate-fruit';root.add(fruit)
- const texture=skin(),red=new THREE.MeshStandardMaterial({map:texture,roughness:.66}),cream=new THREE.MeshStandardMaterial({color:0xf2d7a1,roughness:.91}),stone=new THREE.MeshStandardMaterial({color:0xd2c3a3,roughness:.97}),wood=new THREE.MeshStandardMaterial({color:0x3e878e,roughness:.83}),frameY=new THREE.MeshStandardMaterial({color:0xf0e6c8,roughness:.92}),frameX=new THREE.MeshStandardMaterial({color:0xf0e6c8,roughness:.92}),bronze=new THREE.MeshStandardMaterial({color:0xa68a4f,metalness:.65,roughness:.35}),ruby=createRitualMaterial({color:0xbb2850,roughness:.32}, { kind: 'fruit', strength: .16, thickness: .045, fiber: false })
+ const texture=skin(),red=new THREE.MeshStandardMaterial({map:texture,roughness:.70}),cream=new THREE.MeshStandardMaterial({color:0xf7e3b8,roughness:.91}),stone=new THREE.MeshStandardMaterial({color:0xdfd3b8,roughness:.97}),wood=new THREE.MeshStandardMaterial({color:0x5aa3aa,roughness:.83}),frameY=new THREE.MeshStandardMaterial({color:0xf6eed6,roughness:.92}),frameX=new THREE.MeshStandardMaterial({color:0xf6eed6,roughness:.92}),bronze=new THREE.MeshStandardMaterial({color:0xc2a66b,metalness:.32,roughness:.48}),ruby=createRitualMaterial({color:0xd14268,roughness:.36}, { kind: 'fruit', strength: .16, thickness: .045, fiber: false })
  applyCraftSurface(wood,{kind:'wood',strength:.4,axis:'y'})
  applyCraftSurface(frameY,{kind:'wood',strength:.22,axis:'y'})
  applyCraftSurface(frameX,{kind:'wood',strength:.22,axis:'x'})
@@ -26,14 +26,14 @@ export function createPomegranateModel(){
  applyCraftSurface(stone,{kind:'stone',strength:.45})
  const make=(name:string,g:THREE.BufferGeometry,material:THREE.Material|THREE.Material[],parent:THREE.Object3D=root)=>{const m=new THREE.Mesh(g,material);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
  // Compact chamfered stone threshold step grounded on the courtyard (replaces the 3.6×3.5 m giant slab).
- const floor=.14,step=make('pomegranate-threshold',new RoundedBoxGeometry(2.66,floor,2.45,2,.022),stone);step.position.set(0,floor/2,-.14)
+ const floor=.14,step=make('pomegranate-threshold',new RoundedBoxGeometry(2.66,floor,2.45,3,.024),stone);step.position.set(0,floor/2,-.14)
  // Door panel meets the lintel underside cleanly (closing the former 12 cm gap above the door).
- const door=make('pomegranate-door',new RoundedBoxGeometry(2.04,1.94,.14,2,.016),wood);door.position.set(0,floor+.97,-1.15)
- const posts=[-1.14,1.14].map((x,i)=>{const m=make('pomegranate-post-'+i,new RoundedBoxGeometry(.24,1.96,.30,2,.018),frameY);m.position.set(x,floor+.98,-1.15);return m})
- const header=make('pomegranate-header',new RoundedBoxGeometry(2.58,.18,.32,2,.018),frameX);header.position.set(0,floor+2.01,-1.15)
- const knob=make('pomegranate-knob',new THREE.SphereGeometry(.055,16,12),bronze);knob.position.set(.65,floor+.92,-1.045)
+ const door=make('pomegranate-door',new RoundedBoxGeometry(2.04,1.94,.14,3,.018),wood);door.position.set(0,floor+.97,-1.15)
+ const posts=[-1.14,1.14].map((x,i)=>{const m=make('pomegranate-post-'+i,new RoundedBoxGeometry(.24,1.96,.30,3,.020),frameY);m.position.set(x,floor+.98,-1.15);return m})
+ const header=make('pomegranate-header',new RoundedBoxGeometry(2.58,.18,.32,3,.020),frameX);header.position.set(0,floor+2.01,-1.15)
+ const knob=make('pomegranate-knob',new THREE.SphereGeometry(.055,22,16),bronze);knob.position.set(.65,floor+.92,-1.045)
  const peels=Array.from({length:parts},(_,i)=>make('pomegranate-peel-'+i,surface(i),[red,cream],fruit)),crown=make('pomegranate-crown',calyx(),red,fruit)
- const seeds=Array.from({length:18},(_,i)=>make('pomegranate-aril-'+i,new THREE.IcosahedronGeometry(.055,1).scale(.68,1,.85),ruby,fruit))
+ const seeds=Array.from({length:18},(_,i)=>make('pomegranate-aril-'+i,new THREE.SphereGeometry(.055,16,12).scale(.68,1,.85),ruby,fruit))
  const impactZ=.32
  const seedHome=seeds.map((_,i)=>{const a=i%9*2*Math.PI/9+(i<9?0:.32);return V(.18*Math.cos(a),i<9?-.085:.085,.18*Math.sin(a))})
  const seedEnd=seeds.map((o,i)=>{const a=i%9*2*Math.PI/9+(i<9?.15:.47),r=i<9?.24:.46;o.geometry.computeBoundingBox();return V(r*Math.cos(a),floor-o.geometry.boundingBox!.min.y,r*Math.sin(a)+impactZ)})

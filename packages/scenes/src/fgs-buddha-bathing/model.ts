@@ -78,7 +78,7 @@ function createSculptedEarGeometry(): THREE.BufferGeometry {
 
 /** Builds a closed Loop-subdivided soft waist sash ring around the dhoti waistband. */
 function createSculptedWaistSashGeometry(): THREE.BufferGeometry {
-  const cage = new THREE.TorusGeometry(0.168, 0.026, 8, 18)
+  const cage = new THREE.TorusGeometry(0.168, 0.026, 12, 24)
   cage.rotateX(Math.PI / 2)
   const pos = cage.getAttribute('position') as THREE.BufferAttribute
   for (let i = 0; i < pos.count; i++) {
@@ -118,7 +118,7 @@ function createSereneArcGeometry(
     return new THREE.Vector3(pt.x, pt.y, headOffset.z + hit.point.z + radius * 0.25)
   })
   const curve = new THREE.CatmullRomCurve3(snapped, false, 'centripetal')
-  const tube = new THREE.TubeGeometry(curve, 10, radius, 8, false)
+  const tube = new THREE.TubeGeometry(curve, 14, radius, 10, false)
   tube.computeVertexNormals()
   return tube
 }
@@ -128,23 +128,23 @@ export function createBuddhaBathingModel() {
   const root=new THREE.Group();root.name='bathing-root'
   const subject=new THREE.Group();subject.name='bathing-subject';root.add(subject)
   const mat=(color:number,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
-  const stone=mat(0xc9c5aa),ceramic=mat(0x689b9e,.38),rimMat=mat(0xa8c3b5,.46),gold=mat(0xd6a749,.4,.3),wood=mat(0xae7947)
+  const stone=mat(0xe0dcc6),ceramic=mat(0x88bebf,.42),rimMat=mat(0xc2dace,.48),gold=new THREE.MeshStandardMaterial({color:0xf0ca76,roughness:.46,metalness:.3,envMapIntensity:.44}),wood=mat(0xcf9b6c)
   // Warm gilded-bronze statue materials supporting Loop-subdivided vertex AO gradients.
-  const statueBronze=new THREE.MeshStandardMaterial({color:0xdfb256,roughness:.38,metalness:.30,vertexColors:true})
-  const statueRobeMat=new THREE.MeshStandardMaterial({color:0xd29e40,roughness:.44,metalness:.26,vertexColors:true})
-  const statueHairMat=new THREE.MeshStandardMaterial({color:0x634a2e,roughness:.68,metalness:.16,vertexColors:true})
-  const statueFeatureMat=new THREE.MeshStandardMaterial({color:0x543e26,roughness:.74,metalness:.10})
+  const statueBronze=new THREE.MeshStandardMaterial({color:0xf3ce7c,roughness:.44,metalness:.28,envMapIntensity:.44,vertexColors:true})
+  const statueRobeMat=new THREE.MeshStandardMaterial({color:0xe8be68,roughness:.48,metalness:.24,envMapIntensity:.42,vertexColors:true})
+  const statueHairMat=new THREE.MeshStandardMaterial({color:0x866d52,roughness:.70,metalness:.14,vertexColors:true})
+  const statueFeatureMat=new THREE.MeshStandardMaterial({color:0x765e46,roughness:.76,metalness:.08})
   const petal=createBathingPetalMaterial(),leaf=createBathingStemMaterial()
-  const gripWood=applyCraftSurface(mat(0x846238),{kind:'wood',strength:.4,axis:'y'})
-  const restWood=applyCraftSurface(mat(0x9a6b3e,.82),{kind:'wood',strength:.4,axis:'x'})
-  ;[ceramic,rimMat].forEach(material=>applyCraftSurface(material,{kind:'ceramic',strength:.45}))
-  applyCraftSurface(wood,{kind:'wood',strength:.4,axis:'y'})
-  applyCraftSurface(stone,{kind:'stone',strength:.45})
-  const waterMat=createRitualMaterial({color:0x82c8cd,transparent:true,opacity:.55,roughness:.16,metalness:0,depthWrite:false},{kind:'water',strength:.35})
+  const gripWood=applyCraftSurface(mat(0xad895f),{kind:'wood',strength:.28,axis:'y'})
+  const restWood=applyCraftSurface(mat(0xc29568,.80),{kind:'wood',strength:.28,axis:'x'})
+  ;[ceramic,rimMat].forEach(material=>applyCraftSurface(material,{kind:'ceramic',strength:.28}))
+  applyCraftSurface(wood,{kind:'wood',strength:.28,axis:'y'})
+  applyCraftSurface(stone,{kind:'stone',strength:.28})
+  const waterMat=createRitualMaterial({color:0x96dce0,transparent:true,opacity:.55,roughness:.16,metalness:0,depthWrite:false},{kind:'water',strength:.35})
   const mesh=(g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=!m.transparent;o.receiveShadow=true;parent.add(o);return o}
   const ball=(name:string,p:[number,number,number],scale:[number,number,number],m:THREE.Material,parent:THREE.Object3D=subject)=>{const o=mesh(new THREE.SphereGeometry(1,24,16),m,parent,name);o.position.set(...p);o.scale.set(...scale);return o}
   const rod=(name:string,a:[number,number,number],b:[number,number,number],radius:number,m:THREE.Material,parent:THREE.Object3D=subject)=>{
-    const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=end.clone().sub(start),o=mesh(new THREE.CylinderGeometry(radius,radius,d.length(),16),m,parent,name)
+    const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=end.clone().sub(start),o=mesh(new THREE.CylinderGeometry(radius,radius,d.length(),20),m,parent,name)
     o.position.copy(start).add(end).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o
   }
   const lathe=(name:string,points:[number,number][],m:THREE.Material,parent:THREE.Object3D=subject)=>mesh(new THREE.LatheGeometry(points.map(([x,y])=>new THREE.Vector2(x,y)),64),m,parent,name)
@@ -156,10 +156,10 @@ export function createBuddhaBathingModel() {
   const rim=mesh(new THREE.TorusGeometry(.905,.026,12,64),rimMat,subject,'bathing-basin-rim');rim.rotation.x=Math.PI/2;rim.position.y=.62
   // Chamfered wooden ladle rest seated on the basin rim beneath the resting ladle handle (clear of grip cue anchor).
   const ladleRest=new THREE.Group();ladleRest.name='bathing-ladle-rest';subject.add(ladleRest)
-  const restBase=mesh(new RoundedBoxGeometry(.14,.106,.095,2,.014),restWood,ladleRest,'bathing-ladle-rest-base')
+  const restBase=mesh(new RoundedBoxGeometry(.14,.106,.095,3,.014),restWood,ladleRest,'bathing-ladle-rest-base')
   restBase.position.set(-.48,.673,.767)
   for(const side of[-1,1]as const){
-    const cheek=mesh(new RoundedBoxGeometry(.032,.042,.092,2,.008),restWood,ladleRest,`bathing-ladle-rest-cheek-${side}`)
+    const cheek=mesh(new RoundedBoxGeometry(.032,.042,.092,3,.008),restWood,ladleRest,`bathing-ladle-rest-cheek-${side}`)
     cheek.position.set(-.48+side*.052,.736,.767)
   }
 
@@ -171,10 +171,10 @@ export function createBuddhaBathingModel() {
     radialSegments:16,
     angularSegments:48,
     deformMode:'gpu',
-    color:0x7fd0d4,
-    edgeColor:0xd6f7f1,
-    deepColor:0x3b8c94,
-    foamColor:0xfff8ea,
+    color:0x96e0e4,
+    edgeColor:0xe4fcf6,
+    deepColor:0x64b4bc,
+    foamColor:0xfffaf0,
     foamStrength:.08,
     opacity:.62,
     roughness:.12,
@@ -398,10 +398,10 @@ export function createBuddhaBathingModel() {
     radialSegments:10,
     angularSegments:32,
     deformMode:'gpu',
-    color:0x86d5da,
-    edgeColor:0xd9f8f2,
-    deepColor:0x459aa1,
-    foamColor:0xfff8ec,
+    color:0x9ce3e8,
+    edgeColor:0xe6fcf6,
+    deepColor:0x6ec0c6,
+    foamColor:0xfffaf0,
     foamStrength:.06,
     opacity:.66,
     roughness:.12,
@@ -416,17 +416,17 @@ export function createBuddhaBathingModel() {
 
   // Inner tapered water core retains exact endpoint matrixWorld contract for Raycaster tests;
   // paired with livingStream for Rayleigh-Plateau pulsating sheath & shoulder splash crown.
-  const stream=mesh(new THREE.CylinderGeometry(.006,.0095,1,12),waterMat,subject,'bathing-stream');stream.visible=false
+  const stream=mesh(new THREE.CylinderGeometry(.006,.0095,1,20),waterMat,subject,'bathing-stream');stream.visible=false
   const livingStream=createLivingPourStream({
     preset:'clear-water',
     topRadius:.014,
     bottomRadius:.009,
     segments:14,
-    radialSegments:10,
+    radialSegments:12,
     arcForward:0,
     showSplashCrown:true,
     splashRadius:.042,
-    color:0x88d7dd,
+    color:0x9de4ea,
     opacity:.66,
     roughness:.12,
     name:'bathing-living-stream',
@@ -441,7 +441,7 @@ export function createBuddhaBathingModel() {
   resetLivingStream()
 
   const drops=Array.from({length:6},(_,i)=>ball('bathing-runoff-'+i,[0,0,0],[.013,.023,.013],waterMat))
-  const ripple=mesh(new THREE.TorusGeometry(.10,.006,6,48),waterMat,subject,'bathing-ripple');ripple.rotation.x=Math.PI/2;ripple.position.y=.484
+  const ripple=mesh(new THREE.TorusGeometry(.10,.006,12,56),waterMat,subject,'bathing-ripple');ripple.rotation.x=Math.PI/2;ripple.position.y=.484
   const start=new THREE.Vector3(-.48,.44,.32),high=new THREE.Vector3(-.48,1.72,.58)
   const pourCenters=[new THREE.Vector3(-.43,1.66,.03),new THREE.Vector3(.43,1.66,.03)]
   const v=new THREE.Vector3(),end=new THREE.Vector3(),ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),yAxis=new THREE.Vector3(0,1,0)

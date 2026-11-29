@@ -44,14 +44,15 @@ export function createTurkishEbruPaper(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'turkish-ebru-paper', label: COPY.title }); style.setStyle(CEL_STYLE)
   const cueLayer = canvas.parentElement?.querySelector<HTMLElement>('.scene-object-cues')
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xe8e4d5, ground: 0x877c68, key: 0xffe6bd, rim: 0xcae9ee, keyPosition: [-3, 6, 4], keyIntensity: 1.5, rimIntensity: .5 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf4f1e6, ground: 0xc8c0ae, key: 0xfff3de, rim: 0xdff2f6, keyPosition: [-3, 6, 4], keyIntensity: 1.75, rimIntensity: .68 })
+  lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'ebru-subject'; scene.add(world)
-  const mat = (color: number, roughness = .8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
-  const copper = mat(0xb66d48, .4, .35), brightCopper = mat(0xe2a16c, .35, .28), timber = mat(0xad6838), steel = mat(0xc4cec9, .26, .64)
+  const mat = (color: number, roughness = .78, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+  const copper = mat(0xd4906a, .48, .30), brightCopper = mat(0xf2bc8c, .44, .26), timber = mat(0xd29768, .76), steel = mat(0xd6dfdc, .42, .34)
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, p: XYZ = [0, 0, 0], parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(...p); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
@@ -63,7 +64,7 @@ export function createTurkishEbruPaper(ctx: SceneContext): SceneInstance {
     box(`ebru-tray-end-${side}`, [3.25, .23, .15], [0, .42, side * 1.065], copper)
     box(`ebru-rim-side-${side}`, [.045, .035, 2.18], [side * 1.585, .54, 0], brightCopper)
     box(`ebru-rim-end-${side}`, [3.15, .035, .045], [0, .54, side * 1.065], brightCopper)
-    for (const x of [-1.36, 1.36]) add(`ebru-rivet-${side}-${x}`, new THREE.SphereGeometry(.023, 8, 6), brightCopper, [x, .415, side * 1.144])
+    for (const x of [-1.36, 1.36]) add(`ebru-rivet-${side}-${x}`, new THREE.SphereGeometry(.023, 16, 12), brightCopper, [x, .415, side * 1.144])
   }
   // Living rectangular tragacanth-gum marbling bath with 4-wall capillary meniscus,
   // comb-pin wake ripples, peel-line suction waves, and subtle viscous surface shimmer.
@@ -120,17 +121,17 @@ export function createTurkishEbruPaper(ctx: SceneContext): SceneInstance {
     wbrEbruTime: { value: 0 },
     wbrEbruReduced: { value: 0 },
     wbrEbruEnergy: { value: 0 },
-    wbrEbruEdgeColor: { value: new THREE.Color(0xedf6f2) },
-    wbrEbruDeepColor: { value: new THREE.Color(0x8baaa2) },
+    wbrEbruEdgeColor: { value: new THREE.Color(0xf2faf7) },
+    wbrEbruDeepColor: { value: new THREE.Color(0xa6c4bc) },
     wbrEbruFoamColor: { value: new THREE.Color(ebruSpec.foamColor) },
   }
   const liquidMat = new THREE.MeshPhysicalMaterial({
-    color: 0xc2ddd4,
+    color: 0xd2ebe3,
     roughness: ebruSpec.roughness,
     metalness: 0,
     ior: ebruSpec.ior,
-    clearcoat: Math.max(ebruSpec.clearcoat, .76),
-    clearcoatRoughness: ebruSpec.clearcoatRoughness,
+    clearcoat: Math.min(ebruSpec.clearcoat, .36),
+    clearcoatRoughness: Math.max(ebruSpec.clearcoatRoughness, .20),
     transparent: true,
     opacity: .84,
     depthWrite: false,
@@ -217,7 +218,7 @@ uniform vec3 wbrEbruFoamColor;
   const textureWidth = 256, textureHeight = 192, pixels = new Uint8Array(textureWidth * textureHeight * 4)
   const pigment = new THREE.DataTexture(pixels, textureWidth, textureHeight, THREE.RGBAFormat)
   pigment.colorSpace = THREE.SRGBColorSpace; pigment.minFilter = pigment.magFilter = THREE.LinearFilter; pigment.generateMipmaps = false
-  const palette = [[242, 222, 178], [32, 139, 143], [232, 105, 83], [245, 190, 86], [24, 95, 113], [255, 243, 216]] as const
+  const palette = [[246, 228, 190], [56, 162, 166], [240, 128, 108], [248, 202, 108], [54, 126, 144], [255, 246, 224]] as const
   const updatePigment = (amount: number) => {
     if (amount === patternAmount) return
     patternAmount = amount
@@ -383,10 +384,10 @@ uniform vec3 wbrEbruFoamColor;
     fiber: 'paper' as const,
     paper: { layout: 'sheet' as const, aspect: W / D, grainScale: 2.05, grain, fibers, edge, highlightGuard },
   })
-  const blankMaterial = createRitualMaterial({ color: 0xe8dbc0, roughness: .96, side: THREE.FrontSide, vertexColors: true }, sheetOptics(1, .44, .62, .86))
-  const printMaterial = createRitualMaterial({ color: 0xecdfc6, roughness: .95, side: THREE.BackSide, vertexColors: true }, sheetOptics(1, .40, .56, .88))
-  const transferredMaterial = createRitualMaterial({ color: 0xf1e5cc, map: pigment, roughness: .95, side: THREE.BackSide, vertexColors: true }, sheetOptics(.98, .30, .60, .88))
-  const edgeMaterial = createRitualMaterial({ color: 0xede0c4, roughness: .97, vertexColors: true }, {
+  const blankMaterial = createRitualMaterial({ color: 0xf4ead4, roughness: .94, side: THREE.FrontSide, vertexColors: true }, sheetOptics(1, .44, .62, .86))
+  const printMaterial = createRitualMaterial({ color: 0xf6eedb, roughness: .94, side: THREE.BackSide, vertexColors: true }, sheetOptics(1, .40, .56, .88))
+  const transferredMaterial = createRitualMaterial({ color: 0xf8f1e0, map: pigment, roughness: .94, side: THREE.BackSide, vertexColors: true }, sheetOptics(.98, .30, .60, .88))
+  const edgeMaterial = createRitualMaterial({ color: 0xf6eed9, roughness: .95, vertexColors: true }, {
     kind: 'paper', strength: .20, fiber: 'paper',
     paper: { layout: 'sheet', aspect: 12, grainScale: 1.6, grain: .90, fibers: .22, edge: .24, highlightGuard: .90 },
   })
@@ -436,11 +437,13 @@ uniform vec3 wbrEbruFoamColor;
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3()
   const comb = new THREE.Group(); comb.name = 'ebru-comb'; world.add(comb)
   box('ebru-comb-spine', [.13, .12, 1.86], [0, .11, -.03], timber, comb)
-  const grip = add('ebru-comb-grip', new THREE.CapsuleGeometry(.095, .31, 8, 16), timber, [0, .23, 1.02], comb); grip.rotation.x = Math.PI / 2
+  const grip = add('ebru-comb-grip', new THREE.CapsuleGeometry(.095, .31, 10, 20), timber, [0, .23, 1.02], comb); grip.rotation.x = Math.PI / 2
   // An oval wooden grip and a real row of thin metal pins contact the pigment.
-  for (let i = 0; i < 9; i++) add(`ebru-comb-pin-${i}`, new THREE.CylinderGeometry(.012, .012, .22, 8), steel, [0, -.05, -.83 + i * .205], comb)
+  for (let i = 0; i < 9; i++) {
+    const pin = add(`ebru-comb-pin-${i}`, new THREE.CylinderGeometry(.012, .012, .22, 16), steel, [0, -.05, -.83 + i * .205], comb)
+    pin.userData.toonSurface = { outline: false, shading: 'smooth' }
+  }
   box('ebru-grip-ferrule', [.14, .14, .15], [0, .17, .79], brightCopper, comb)
-  comb.traverse(object => { object.userData.toonSurface = { outline: false, shading: 'smooth' } })
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const sheetPoint = (u: number, t: number) => {
     const sx = 2 * u - 1, uEdge = sx * sx, uncontact = 1 - contactAmount

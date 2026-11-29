@@ -17,17 +17,17 @@ export function createDidukhModel() {
   actor.name = 'didukh-sheaf'
   root.add(actor)
 
-  const straw = new THREE.MeshStandardMaterial({ color: 0xc99d4c, roughness: .86 })
-  const stalkGold = new THREE.MeshStandardMaterial({ color: 0xddb65b, roughness: .84 })
+  const straw = new THREE.MeshStandardMaterial({ color: 0xdcb464, roughness: .84 })
+  const stalkGold = new THREE.MeshStandardMaterial({ color: 0xecd078, roughness: .82 })
   const grainGold = createWheatKernelMaterial()
-  const awnGold = new THREE.MeshStandardMaterial({ color: 0xd6a957, roughness: .9 })
-  const blue = new THREE.MeshStandardMaterial({ color: 0x4c85a1, roughness: .76 })
-  const coral = new THREE.MeshStandardMaterial({ color: 0xc87863, roughness: .8 })
-  const wood = new THREE.MeshStandardMaterial({ color: 0xa77746, roughness: .89 })
-  const trayWood = new THREE.MeshStandardMaterial({ color: 0xbe925b, roughness: .88 })
-  const plaster = new THREE.MeshStandardMaterial({ color: 0xe8d6b6, roughness: .98 })
-  const clay = new THREE.MeshStandardMaterial({ color: 0xd3b695, roughness: .98 })
-  const baseboardWood = new THREE.MeshStandardMaterial({ color: 0x916d48, roughness: .93 })
+  const awnGold = new THREE.MeshStandardMaterial({ color: 0xe6be6e, roughness: .88 })
+  const blue = new THREE.MeshStandardMaterial({ color: 0x649eb8, roughness: .76 })
+  const coral = new THREE.MeshStandardMaterial({ color: 0xdc8d78, roughness: .78 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0xc29464, roughness: .86 })
+  const trayWood = new THREE.MeshStandardMaterial({ color: 0xd6ae78, roughness: .85 })
+  const plaster = new THREE.MeshStandardMaterial({ color: 0xf4e8d0, roughness: .96 })
+  const clay = new THREE.MeshStandardMaterial({ color: 0xe5cdb0, roughness: .96 })
+  const baseboardWood = new THREE.MeshStandardMaterial({ color: 0xad8964, roughness: .90 })
   applyCraftSurface(wood, { kind: 'wood', strength: .4 })
   applyCraftSurface(trayWood, { kind: 'wood', strength: .4 })
   applyCraftSurface(baseboardWood, { kind: 'wood', strength: .4 })
@@ -47,7 +47,7 @@ export function createDidukhModel() {
     return mesh
   }
   const box = (name: string, w: number, h: number, d: number, material: THREE.Material, x: number, y: number, z: number, radius = .014) =>
-    add(root, name, new RoundedBoxGeometry(w, h, d, 2, Math.min(radius, w / 3, h / 3, d / 3)), material, x, y, z)
+    add(root, name, new RoundedBoxGeometry(w, h, d, 3, Math.min(radius, w / 3, h / 3, d / 3)), material, x, y, z)
 
   // Horizontal cut faces give every splayed stalk an actual flat contact at y=0.
   // The side indices face outwards, and both ends are capped (unlike TubeGeometry).
@@ -80,9 +80,9 @@ export function createDidukhModel() {
   }
 
   const grainGeometry = createWheatKernelGeometry()
-  const knotGeometry = new THREE.SphereGeometry(1, 10, 8)
+  const knotGeometry = new THREE.SphereGeometry(1, 20, 14)
   const awnGeometry = createCurvedAwnGeometry()
-  const connectorGeometry = new THREE.CylinderGeometry(.003, .003, 1, 5, 1, false)
+  const connectorGeometry = new THREE.CylinderGeometry(.003, .003, 1, 12, 1, false)
   const transform = new THREE.Object3D()
   const up = new THREE.Vector3(0, 1, 0)
   const instanceColor = new THREE.Color()
@@ -120,8 +120,10 @@ export function createDidukhModel() {
     kernels.name = `${ear.name}-kernels`
     const awns = new THREE.InstancedMesh(awnGeometry, awnGold, 12)
     awns.name = `${ear.name}-awns`
+    awns.userData.toonSurface = { outline: false }
     const glumes = new THREE.InstancedMesh(connectorGeometry, straw, 12)
     glumes.name = `${ear.name}-glumes`
+    glumes.userData.toonSurface = { outline: false }
     for (const mesh of [kernels, awns, glumes]) {
       mesh.castShadow = mesh.receiveShadow = true
       ear.add(mesh)
@@ -219,14 +221,14 @@ export function createDidukhModel() {
   const bandGeometry = new THREE.LatheGeometry([
     new THREE.Vector2(.112, -.043), new THREE.Vector2(.13, -.043),
     new THREE.Vector2(.13, .043), new THREE.Vector2(.112, .043), new THREE.Vector2(.112, -.043),
-  ], 32)
+  ], 48)
   const band = add(actor, 'didukh-blue-waist-band', bandGeometry, blue, 0, .9, 0)
   const knot = add(actor, 'didukh-coral-knot', knotGeometry, coral, 0, .9, .196)
   knot.scale.set(.055, .042, .027)
 
   function loopGeometry() {
     const vertices: number[] = [], indices: number[] = []
-    const sides = 24
+    const sides = 36
     // Front/back outer and inner rings, without a duplicated ellipse endpoint.
     for (const [radiusX, radiusY, z] of [[.115, .061, .007], [.079, .031, .007], [.115, .061, -.007], [.079, .031, -.007]]) {
       for (let i = 0; i < sides; i++) {
@@ -258,7 +260,8 @@ export function createDidukhModel() {
   tailShape.lineTo(0, -.235)
   tailShape.lineTo(-.034, -.26)
   tailShape.closePath()
-  const tailGeometry = new THREE.ExtrudeGeometry(tailShape, { depth: .012, bevelEnabled: false, steps: 1 })
+  const tailGeometry = new THREE.ExtrudeGeometry(tailShape, { depth: .008, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2, steps: 1 })
+  tailGeometry.translate(0, 0, .002)
   const tails = [-1, 1].map((sign, i) => {
     const tail = add(actor, `didukh-coral-ribbon-tail-${i}`, tailGeometry, coral)
     tail.rotation.x = -.22

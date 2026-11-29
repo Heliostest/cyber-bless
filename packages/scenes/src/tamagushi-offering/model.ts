@@ -271,7 +271,7 @@ function createStemPaperTieGeometry(x0: number): THREE.BufferGeometry {
   new THREE.Vector2(innerR, halfWidth),
   new THREE.Vector2(innerR, -halfWidth),
  ]
- const g = new THREE.LatheGeometry(profile, 24)
+ const g = new THREE.LatheGeometry(profile, 36)
  g.rotateZ(Math.PI / 2)
  g.translate(x0, 0, 0)
  // Add matching neutral warm-white vertex colors so the tie shares the sheet paper material cleanly.
@@ -294,28 +294,27 @@ export function createTamagushiModel(){
  const root=new THREE.Group();root.name='tamagushi-subject'
  const table=new THREE.Group();table.name='tamagushi-table';root.add(table)
  const branch=new THREE.Group();branch.name='tamagushi-branch';root.add(branch)
- const matte=(color:number,roughness=.92)=>new THREE.MeshStandardMaterial({color,roughness})
- const wood=matte(0xd2ad72),bark=matte(0x6d6242)
- const skin=createStylizedSkinMaterial({color:0xd9a47d,tone:'honey-ochre',roughness:.86,scatterStrength:.11,name:'tamagushi-hand-skin'})
- const sleeve=createStylizedGarmentMaterial({color:0xe9e6da,roughness:.92,fabricStrength:.26,axis:'z',name:'tamagushi-sleeve-cloth'})
+ const matte=(color:number,roughness=.88)=>new THREE.MeshStandardMaterial({color,roughness})
+ const wood=matte(0xe3c38e,.86),bark=matte(0x8e805e,.88)
+ const skin=createStylizedSkinMaterial({color:0xebbc99,tone:'honey-ochre',roughness:.84,scatterStrength:.11,name:'tamagushi-hand-skin'})
+ const sleeve=createStylizedGarmentMaterial({color:0xf5f1e6,roughness:.90,fabricStrength:.24,axis:'z',name:'tamagushi-sleeve-cloth'})
  // Warm natural hosho-like washi white with UV-anchored fibers and strong
  // highlight guard so overhead daylight shows folded facets instead of #FFFFFF clipping.
- const paper=createRitualMaterial({color:0xfaf3e4,roughness:.95,vertexColors:true}, {
-  kind: 'paper', strength: .32, fiber: 'paper',
+ const paper=createRitualMaterial({color:0xfcf6ea,roughness:.94,vertexColors:true}, {
+  kind: 'paper', strength: .30, fiber: 'paper',
   paper: { layout: 'sheet', aspect: .072 / .92, grainScale: 5.2, grain: .72, fibers: .60, edge: .36, highlightGuard: .82 },
  })
- applyCraftSurface(wood, { kind: 'wood', strength: .4 })
- applyCraftSurface(bark, { kind: 'wood', strength: .28, scale: 1.4, axis: 'y' })
+ applyCraftSurface(wood, { kind: 'wood', strength: .28 })
+ applyCraftSurface(bark, { kind: 'wood', strength: .24, scale: 1.4, axis: 'y' })
 
  const green=createSakakiLeafMaterials()
  const mesh=(parent:THREE.Group,name:string,geometry:THREE.BufferGeometry,material:THREE.Material)=>{const o=new THREE.Mesh(geometry,material);o.name='tamagushi-'+name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
- const box=(parent:THREE.Group,name:string,size:number[],p:number[],material:THREE.Material)=>{const o=mesh(parent,name,new THREE.BoxGeometry(...size as [number,number,number]),material);o.position.set(...p as [number,number,number]);return o}
  const cylinder=(parent:THREE.Group,name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,material:THREE.Material)=>{
-  const d=b.clone().sub(a),o=mesh(parent,name,new THREE.CylinderGeometry(r,r,d.length(),16),material);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o
+  const d=b.clone().sub(a),o=mesh(parent,name,new THREE.CylinderGeometry(r,r,d.length(),24),material);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o
  }
  const stand=addOfferingTable(table,{
   name:'tamagushi-stand',topName:'tamagushi-table-top-group',width:2.10,depth:1.80,surfaceY:1.01,thickness:.10,
-  center:[0,-.45],groundY:getEnvironmentSurfaceY('tamagushi-offering'),finish:'birch',color:0xd2ad72,frameColor:0xb69059,
+  center:[0,-.45],groundY:getEnvironmentSurfaceY('tamagushi-offering'),finish:'birch',color:0xe3c38e,frameColor:0xc9a776,
   planks:1,breadboardEnds:false,legThickness:.12,legInset:.16,apron:true,stretchers:true,bevel:.016,
  })
  const seenStandNames=new Map<string,number>()

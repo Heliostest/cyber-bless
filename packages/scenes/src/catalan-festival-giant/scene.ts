@@ -43,32 +43,32 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '别上小花章' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'catalan-festival-giant', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xffefd8, ground: 0xb3b7a2, key: 0xffe7c0, rim: 0xd8e7d8, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff6e8, ground: 0xcfd4be, key: 0xfff0d4, rim: 0xe6f2e8, keyPosition: [-3, 5, 3], keyIntensity: 1.2, rimIntensity: .4 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 4, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .022; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'giant-workbench'; scene.add(world)
-  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .85 })
-  const clay = createStylizedGarmentMaterial({ color: 0xbc7057, roughness: .91, fabricStrength: .30, name: 'giant-skirt-cloth' })
-  const ochre = createStylizedGarmentMaterial({ color: 0xd6ac60, roughness: .90, fabricStrength: .26, name: 'giant-ochre-cloth' })
-  const oak = material(0xb9976a), walnut = material(0x785740)
-  const cream = createStylizedGarmentMaterial({ color: 0xf0dfb3, roughness: .92, fabricStrength: .20, name: 'giant-cream-cloth' })
-  const sage = createStylizedGarmentMaterial({ color: 0x608e89, roughness: .91, fabricStrength: .28, name: 'giant-bodice-cloth' })
-  const skin = createStylizedSkinMaterial({ color: 0xe7bd99, roughness: .84, scatterStrength: .11, name: 'giant-papier-mache-skin' })
-  const hair = new THREE.MeshStandardMaterial({ color: 0x855840, roughness: .84, vertexColors: true })
-  const hatFelt = createStylizedGarmentMaterial({ color: 0xd6ac60, roughness: .90, fabricStrength: .22, name: 'giant-hat-felt' })
-  const ink = material(0x4b392b)
-  const rosetteCream = material(0xf0dfb3), rosetteOchre = material(0xd6ac60), rosetteClay = material(0xbc7057)
-  const padSage = material(0x608e89)
+  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .82 })
+  const clay = createStylizedGarmentMaterial({ color: 0xdc8b74, roughness: .88, fabricStrength: .24, name: 'giant-skirt-cloth' })
+  const ochre = createStylizedGarmentMaterial({ color: 0xf2ca7c, roughness: .88, fabricStrength: .22, name: 'giant-ochre-cloth' })
+  const oak = material(0xdeb98c), walnut = material(0xac866b)
+  const cream = createStylizedGarmentMaterial({ color: 0xfbf0d4, roughness: .90, fabricStrength: .18, name: 'giant-cream-cloth' })
+  const sage = createStylizedGarmentMaterial({ color: 0x7eb4ad, roughness: .88, fabricStrength: .22, name: 'giant-bodice-cloth' })
+  const skin = createStylizedSkinMaterial({ color: 0xf6d3b4, roughness: .82, scatterStrength: .11, name: 'giant-papier-mache-skin' })
+  const hair = new THREE.MeshStandardMaterial({ color: 0xa87a62, roughness: .82, vertexColors: true })
+  const hatFelt = createStylizedGarmentMaterial({ color: 0xf2ca7c, roughness: .88, fabricStrength: .20, name: 'giant-hat-felt' })
+  const ink = material(0x624d46)
+  const rosetteCream = material(0xfbf0d4), rosetteOchre = material(0xf2ca7c), rosetteClay = material(0xde8b74)
+  const padSage = material(0x7eb4ad)
   const add = (geometry: THREE.BufferGeometry, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.025, h / 3, d / 3)), mat, xyz, name, parent)
   const ball = (r: number, xyz: [number, number, number], mat: THREE.Material, parent: THREE.Object3D, name = '') => add(new THREE.SphereGeometry(r, 24, 18), mat, xyz, name, parent)
-  const disc = (r: number, h: number, xyz: [number, number, number], mat: THREE.Material, name = '', parent: THREE.Object3D = world) => add(new THREE.CylinderGeometry(r, r, h, 48), mat, xyz, name, parent)
+  const disc = (r: number, h: number, xyz: [number, number, number], mat: THREE.Material, name = '', parent: THREE.Object3D = world) => add(new THREE.CylinderGeometry(r, r, h, 56), mat, xyz, name, parent)
   addCraftTable(world, { name: 'giant-table', topName: 'giant-table', width: 3.5, depth: 1.85, surfaceY: .72, thickness: .12, center: [0,0], support: 'trestle', finish: 'honey' })
   const shadow = add(new THREE.PlaneGeometry(4, 2.6), new THREE.ShadowMaterial({ opacity: .12 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   disc(.59, .12, [.79, .78, 0], walnut, 'giant-plinth')
@@ -123,11 +123,11 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
     colorGenerator: (p, _n, box) => {
       const yNorm = THREE.MathUtils.clamp((p.y - box.min.y) / Math.max(box.max.y - box.min.y, 1e-4), 0, 1)
       const angle = Math.atan2(p.x, p.z)
-      const valley = (1 - Math.cos(angle * 12)) * .5 * (1 - yNorm * .75) * .15
-      const hemShade = (1 - THREE.MathUtils.smoothstep(yNorm, 0, .16)) * .12
-      const waistShade = THREE.MathUtils.smoothstep(yNorm, .86, 1) * .12
-      const s = THREE.MathUtils.clamp(1 - valley - hemShade - waistShade, .72, 1.02)
-      return [s * 1.01, s * .985, s * .95]
+      const valley = (1 - Math.cos(angle * 12)) * .5 * (1 - yNorm * .75) * .10
+      const hemShade = (1 - THREE.MathUtils.smoothstep(yNorm, 0, .16)) * .08
+      const waistShade = THREE.MathUtils.smoothstep(yNorm, .86, 1) * .08
+      const s = THREE.MathUtils.clamp(1 - valley - hemShade - waistShade, .82, 1.03)
+      return [s * 1.01, s * .99, s * .96]
     },
   })
   skirtCage.dispose()
@@ -139,7 +139,7 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
     return new THREE.Vector3(Math.sin(angle) * r, .21, Math.cos(angle) * r)
   })
   applyStylizedHumanSurfaceHint(
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hemPoints, true), 192, .0135, 8, true), rosetteCream, [0, 0, 0], 'giant-hem', figure),
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hemPoints, true), 192, .0135, 12, true), rosetteCream, [0, 0, 0], 'giant-hem', figure),
     'garment',
   )
 
@@ -272,13 +272,9 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
   }
   applyStylizedHumanSurfaceHint(add(hairGeo, hair, [0, 1.84, -.016], 'giant-hair', figure), 'hair')
 
-  const earCage = new THREE.IcosahedronGeometry(1, 0)
-  const earGeo = subdivideClosedCage(earCage, { iterations: 1 })
-  earCage.dispose()
+  const earGeo = new THREE.SphereGeometry(1, 20, 14)
   earGeo.scale(.036, .062, .042)
-  const curlCage = new THREE.IcosahedronGeometry(1, 0)
-  const curlGeo = subdivideClosedCage(curlCage, { iterations: 1 })
-  curlCage.dispose()
+  const curlGeo = new THREE.SphereGeometry(1, 20, 14)
   curlGeo.scale(.066, .125, .078)
 
   for (const [idx, x] of ([-1, 1] as const).entries()) {
@@ -293,7 +289,7 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
       new THREE.Vector3(x * .086, 1.907, .205),
       new THREE.Vector3(x * .120, 1.895, .192),
     ])
-    applyStylizedHumanSurfaceHint(add(new THREE.TubeGeometry(browCurve, 10, .0068, 6, false), hair, [0, 0, 0], `giant-brow-${idx}`, figure), 'hair')
+    applyStylizedHumanSurfaceHint(add(new THREE.TubeGeometry(browCurve, 14, .0068, 10, false), hair, [0, 0, 0], `giant-brow-${idx}`, figure), 'hair')
   }
   const smileCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-.056, 1.748, .196),
@@ -302,7 +298,7 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
     new THREE.Vector3(.024, 1.732, .208),
     new THREE.Vector3(.056, 1.748, .196),
   ])
-  applyStylizedHumanSurfaceHint(add(new THREE.TubeGeometry(smileCurve, 18, .0075, 8, false), walnut, [0, 0, 0], 'giant-smile', figure), 'hair')
+  applyStylizedHumanSurfaceHint(add(new THREE.TubeGeometry(smileCurve, 22, .0075, 12, false), walnut, [0, 0, 0], 'giant-smile', figure), 'hair')
 
   // Sculpted softly waving festival hat brim, domed crown, and sage ribbon band.
   const brimRings: THREE.Vector3[][] = []

@@ -119,11 +119,11 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
   const normals = new Float32Array(totalNeedles * vertCount * 3)
   const colors = new Float32Array(totalNeedles * vertCount * 3)
 
-  // Calibrated for softenTreeFoliage (`mix(vec3(1.0), vColor, 0.68)` over base `#5c9860`).
-  const sheathColor = new THREE.Color('#745e3e')
-  const rootColor = new THREE.Color('#2d5a42')
-  const midColor = new THREE.Color('#669c64')
-  const tipColor = new THREE.Color('#c8dd7e')
+  // Calibrated for softenTreeFoliage (`mix(vec3(1.0), vColor, 0.68)` over base `#72b076`).
+  const sheathColor = new THREE.Color('#927858')
+  const rootColor = new THREE.Color('#3f7254')
+  const midColor = new THREE.Color('#7eb67a')
+  const tipColor = new THREE.Color('#d8ea96')
   const tmpColor = new THREE.Color()
 
   const up = new THREE.Vector3(0, 1, 0)
@@ -276,14 +276,14 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
  */
 export function createKadomatsuPineMaterial(): THREE.MeshPhysicalMaterial {
   const mat = new THREE.MeshPhysicalMaterial({
-    color: '#5c9860',
-    roughness: 0.72,
+    color: '#72b076',
+    roughness: 0.74,
     metalness: 0,
-    specularIntensity: 0.42,
-    sheen: 0.16,
-    sheenRoughness: 0.76,
-    sheenColor: new THREE.Color(0xa6ce7e),
-    envMapIntensity: 0.36,
+    specularIntensity: 0.36,
+    sheen: 0.14,
+    sheenRoughness: 0.78,
+    sheenColor: new THREE.Color(0xbce096),
+    envMapIntensity: 0.34,
     vertexColors: true,
     side: THREE.FrontSide,
   })

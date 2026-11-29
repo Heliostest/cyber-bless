@@ -3,6 +3,7 @@ import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { addRoundLowTable } from '../cozy-furniture'
 
 // A prepared apple slice and honey dish; the return to the plate is product staging.
@@ -10,15 +11,34 @@ export function createAppleHoneyModel() {
   const root=new THREE.Group();root.name='apple-honey-root'
   const subject=new THREE.Group();subject.name='apple-honey-subject';root.add(subject)
   const mat=(color:string,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0})
-  const cream=mat('#f7e4a8',.85),red=mat('#bd4738',.55),ceramic=mat('#f8edd2',.46),blue=mat('#83aaa0',.65),brown=mat('#69492e'),green=mat('#65834a')
-  for(const vessel of[ceramic,blue])applyCraftSurface(vessel,{kind:'ceramic',strength:.45})
-  const honeyMaterial=createRitualMaterial({color:'#d79a24',roughness:.24,metalness:0,transmission:.38,attenuationColor:'#d79a24',attenuationDistance:.22},{kind:'honey',thickness:.16,strength:.4})
-  const filmMaterial=createRitualMaterial({color:'#d7941d',roughness:.22,metalness:0,transmission:.25,attenuationColor:'#d7941d',attenuationDistance:.22},{kind:'honey',thickness:.006,strength:.25})
-  // Remove only mathematically degenerate pole triangles after Float32 conversion.
+  const cream=mat('#fbf0c8',.82),red=mat('#dd6454',.50),ceramic=mat('#fcf4e1',.54),blue=mat('#9cc2b8',.60),brown=mat('#8d6a4c'),green=mat('#85a868')
+  for(const vessel of[ceramic,blue])applyCraftSurface(vessel,{kind:'ceramic',strength:.28})
+  const honeyMaterial=createRitualMaterial({color:'#eab542',roughness:.24,metalness:0,transmission:.38,attenuationColor:'#eab542',attenuationDistance:.22},{kind:'honey',thickness:.16,strength:.38})
+  const filmMaterial=createRitualMaterial({color:'#e8ae38',roughness:.22,metalness:0,transmission:.25,attenuationColor:'#e8ae38',attenuationDistance:.22},{kind:'honey',thickness:.006,strength:.25})
+  // Remove only mathematically degenerate pole triangles while preserving smooth creased normals.
   const finish=(source:THREE.BufferGeometry)=>{
-    const raw=source.index?source.toNonIndexed():source,position=raw.getAttribute('position'),faces:number[]=[]
-    for(let i=0;i<position.count;i+=3){const p=[0,1,2].map(n=>new THREE.Vector3().fromBufferAttribute(position,i+n));if(new THREE.Triangle(p[0]!,p[1]!,p[2]!).getArea()>1e-12)p.forEach(v=>faces.push(v.x,v.y,v.z))}
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return geo
+    const creased=toCreasedNormals(source,Math.PI*.38)
+    const position=creased.getAttribute('position'),normal=creased.getAttribute('normal'),uv=creased.getAttribute('uv')
+    const faces:number[]=[],normals:number[]=[],uvs:number[]=[]
+    for(let i=0;i<position.count;i+=3){
+      const p=[0,1,2].map(n=>new THREE.Vector3().fromBufferAttribute(position,i+n))
+      if(new THREE.Triangle(p[0]!,p[1]!,p[2]!).getArea()>1e-12){
+        for(let n=0;n<3;n++){
+          const idx=i+n
+          faces.push(p[n]!.x,p[n]!.y,p[n]!.z)
+          normals.push(normal.getX(idx),normal.getY(idx),normal.getZ(idx))
+          if(uv)uvs.push(uv.getX(idx),uv.getY(idx))
+        }
+      }
+    }
+    const geo=new THREE.BufferGeometry()
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(faces,3))
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
+    if(uvs.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2))
+    geo.computeBoundingBox();geo.computeBoundingSphere()
+    if(creased!==source)creased.dispose()
+    source.dispose()
+    return geo
   }
   const mesh=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,parent:THREE.Object3D)=>{
     const o=new THREE.Mesh(finish(geometry),material);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o
@@ -29,7 +49,7 @@ export function createAppleHoneyModel() {
   const boardBuild=addRoundLowTable(root,{
     name:'serving-board',topName:'serving-board',radius:1.43,radiusZ:1.01,surfaceY:.148,thickness:.056,
     center:[-.06,-.06],groundY:getEnvironmentSurfaceY('rosh-hashanah-apple-honey'),
-    finish:'honey',color:'#b38a56',frameColor:'#8c663b',legCount:4,legRadius:.054,apron:true,stretchers:false,segments:64,
+    finish:'honey',color:'#d4af7e',frameColor:'#b38d62',legCount:4,legRadius:.054,apron:true,stretchers:false,segments:64,
   })
   const seenBoardNames=new Map<string,number>()
   boardBuild.root.traverse(o=>{const n=seenBoardNames.get(o.name)??0;seenBoardNames.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
@@ -40,7 +60,7 @@ export function createAppleHoneyModel() {
   const honey=mesh('honey-volume',lathe([[0,.06],[.42,.06],[honeyRadius,.22],[0,.22]]),honeyMaterial,root);honey.position.copy(bowl.position);honey.castShadow=false
   const honeySurface=createVesselLiquid({
     preset:'viscous-honey',radius:honeyRadius-.002,radialSegments:16,angularSegments:48,deformMode:'gpu',
-    color:0xd8901c,edgeColor:0xf9d268,deepColor:0x824408,foamColor:0xfce49a,foamStrength:.14,
+    color:0xeab13c,edgeColor:0xfde28c,deepColor:0xb87624,foamColor:0xfef0b8,foamStrength:.14,
     opacity:.88,roughness:.09,meniscusHeight:.024,maxAmplitude:.036,seed:7027,name:'honey-surface',
   })
   honeySurface.mesh.position.set(bowl.position.x,bowl.position.y+.221,bowl.position.z);root.add(honeySurface.mesh)
@@ -52,7 +72,8 @@ export function createAppleHoneyModel() {
   const peel=mesh('apple-red-peel',extrude([...outer,...inner.slice().reverse()],.12,-.06),red,apple)
   for(const side of[-1,1]){
     const s=new THREE.Shape();s.absellipse(side*.115,-.025,.013,.025,0,Math.PI*2,false,side*.3)
-    mesh('apple-seed-'+side,new THREE.ExtrudeGeometry(s,{depth:.005,bevelEnabled:false,curveSegments:12}).translate(0,0,.06),brown,apple)
+    const seed=mesh('apple-seed-'+side,new THREE.ExtrudeGeometry(s,{depth:.005,bevelEnabled:false,curveSegments:18}).translate(0,0,.06),brown,apple)
+    seed.userData.toonSurface={outline:false}
   }
   // At the completed dip the liquid reaches local y=-.232.
   const level=-.232,lower:THREE.Vector2[]=[]
@@ -73,9 +94,9 @@ export function createAppleHoneyModel() {
     p.setXYZ(i,x*r,.29*y-.045*Math.exp(-theta*theta/.10)+.02*Math.exp(-((Math.PI-theta)**2)/.12),z*r)
   }
   const wholeBody=mesh('whole-apple-body',appleGeometry,red,whole)
-  const stem=mesh('apple-stem',new THREE.CylinderGeometry(.017,.022,.14,10),brown,whole);stem.position.set(0,.307,0);stem.rotation.z=-.18
+  const stem=mesh('apple-stem',new THREE.CylinderGeometry(.017,.022,.14,20),brown,whole);stem.position.set(0,.307,0);stem.rotation.z=-.18
   const leafPoints=[new THREE.Vector2(0,0),new THREE.Vector2(.08,.06),new THREE.Vector2(.23,.035),new THREE.Vector2(.12,-.018)]
-  const leaf=mesh('apple-leaf',extrude(leafPoints,.008,-.004),green,whole);leaf.position.set(.01,.35,0);leaf.rotation.x=-.7
+  const leaf=mesh('apple-leaf',new THREE.ExtrudeGeometry(shape(leafPoints),{depth:.004,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2,curveSegments:16}).translate(0,0,-.002),green,whole);leaf.position.set(.01,.35,0);leaf.rotation.x=-.7
   const lerp=THREE.MathUtils.lerp
   const pose=(step:number,amount:number)=>{
     const t=THREE.MathUtils.clamp(Number.isFinite(amount)?amount:0,0,1)

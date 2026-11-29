@@ -43,7 +43,7 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
 
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
@@ -53,17 +53,17 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
     return g.unproject(camera)
   }
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'welsh-love-spoon', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xf3e9d4, ground: 0xaba596, key: 0xffefdc, rim: 0xd4e7eb,
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xf8f0de, ground: 0xbfb8a8, key: 0xfff2e0, rim: 0xdceef2,
     keyPosition: [-3, 5, 4], keyIntensity: 1.25, rimIntensity: .42 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'spoon-veranda-workbench'; scene.add(world)
   const material = (color: number, roughness = .82) => new THREE.MeshStandardMaterial({ color, roughness })
   // Distinct warm oiled-wood grain scales, organic flow & sparse knots across spoon, peg & stand base.
   const carvedTex = createSpoonWoodTextures({
-    key: 'welsh-spoon-carved-v3', seed: 23, grainAxis: 'v',
-    earlywood: '#d6954c', latewood: '#a86b2e', knotCore: '#7a491d', knotHalo: '#e5ac64',
+    key: 'welsh-spoon-carved-v4', seed: 23, grainAxis: 'v',
+    earlywood: '#e2a55e', latewood: '#b97d40', knotCore: '#8d5b2d', knotHalo: '#efb874',
     ringFreq: 5.2, flowAmp: 0.175, archAmp: 0.38, washStrength: 0.08, roughnessRange: [0.80, 0.98],
     knots: [
       { along: 0.82, across: 0.26, radiusAlong: 0.036, radiusAcross: 0.036, deflect: 0.072, strength: 0.76 },
@@ -71,32 +71,32 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
     ],
   })
   const grainTex = createSpoonWoodTextures({
-    key: 'welsh-spoon-inlay-v3', seed: 61, grainAxis: 'v',
-    earlywood: '#ecb876', latewood: '#cf9552', knotCore: '#a56f34',
+    key: 'welsh-spoon-inlay-v4', seed: 61, grainAxis: 'v',
+    earlywood: '#f4c68a', latewood: '#daa464', knotCore: '#b68046',
     ringFreq: 6.8, flowAmp: 0.10, archAmp: 0.22, washStrength: 0.05, roughnessRange: [0.78, 0.94],
   })
   const walnutBaseTex = createSpoonWoodTextures({
-    key: 'welsh-stand-base-v3', seed: 103, grainAxis: 'u',
-    earlywood: '#8b6346', latewood: '#64442c', knotCore: '#4c301c', knotHalo: '#9e7556',
+    key: 'welsh-stand-base-v4', seed: 103, grainAxis: 'u',
+    earlywood: '#a27858', latewood: '#7c5a40', knotCore: '#62442e', knotHalo: '#b48b6b',
     ringFreq: 4.9, flowAmp: 0.16, archAmp: 0.38, washStrength: 0.08, roughnessRange: [0.82, 1.0],
     knots: [
       { along: 0.76, across: 0.84, radiusAlong: 0.068, radiusAcross: 0.044, deflect: 0.066, strength: 0.80 },
     ],
   })
   const walnutPegTex = createSpoonWoodTextures({
-    key: 'welsh-stand-peg-v3', seed: 149, grainAxis: 'u',
-    earlywood: '#a37855', latewood: '#785437', knotCore: '#5c3c24', knotHalo: '#b68a65',
+    key: 'welsh-stand-peg-v4', seed: 149, grainAxis: 'u',
+    earlywood: '#b68c68', latewood: '#8e6a4c', knotCore: '#725036', knotHalo: '#c89f7b',
     ringFreq: 7.4, flowAmp: 0.14, archAmp: 0.30, washStrength: 0.075, roughnessRange: [0.82, 1.0],
     knots: [
       { along: 0.62, across: 0.50, radiusAlong: 0.084, radiusAcross: 0.080, deflect: 0.105, strength: 0.78 },
     ],
   })
   const woodTextures = [carvedTex, grainTex, walnutBaseTex, walnutPegTex]
-  const carved = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: carvedTex.map, bumpMap: carvedTex.bumpMap, bumpScale: .0045, roughnessMap: carvedTex.roughnessMap, roughness: .54, clearcoat: .19, clearcoatRoughness: .43, envMapIntensity: .8 })
-  const grain = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: grainTex.map, bumpMap: grainTex.bumpMap, bumpScale: .0025, roughnessMap: grainTex.roughnessMap, roughness: .52, clearcoat: .18, clearcoatRoughness: .44, envMapIntensity: .76 })
+  const carved = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: carvedTex.map, bumpMap: carvedTex.bumpMap, bumpScale: .0045, roughnessMap: carvedTex.roughnessMap, roughness: .56, clearcoat: .17, clearcoatRoughness: .46, envMapIntensity: .8 })
+  const grain = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: grainTex.map, bumpMap: grainTex.bumpMap, bumpScale: .0025, roughnessMap: grainTex.roughnessMap, roughness: .54, clearcoat: .16, clearcoatRoughness: .46, envMapIntensity: .76 })
   const walnut = new THREE.MeshStandardMaterial({ color: 0xffffff, map: walnutBaseTex.map, bumpMap: walnutBaseTex.bumpMap, bumpScale: .0048, roughnessMap: walnutBaseTex.roughnessMap, roughness: .64 })
   const walnutPeg = new THREE.MeshStandardMaterial({ color: 0xffffff, map: walnutPegTex.map, bumpMap: walnutPegTex.bumpMap, bumpScale: .0045, roughnessMap: walnutPegTex.roughnessMap, roughness: .66 })
-  const linen = material(0x94b4ad)
+  const linen = material(0xa6c6bf)
   applyCraftSurface(carved, { kind: 'wood', strength: .12, scale: .64, axis: 'y' })
   applyCraftSurface(grain, { kind: 'wood', strength: .10, scale: 1.15, axis: 'y' })
   applyCraftSurface(walnut, { kind: 'wood', strength: .12, scale: .58, axis: 'x' })
@@ -109,7 +109,7 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   const box = (name: string, size: [number, number, number], p: [number, number, number], mat: THREE.Material, parent: THREE.Object3D = world) =>
     add(name, new RoundedBoxGeometry(...size, 3, Math.min(.025, ...size.map(v => v / 3))), mat, p, parent)
   const tube = (name: string, points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false) => {
-    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), 64, radius, 8, closed), mat, [0, 0, 0], parent)
+    const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), 64, radius, 12, closed), mat, [0, 0, 0], parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
   addCraftTable(world, { name: 'spoon-table', topName: 'spoon-table-top', width: 3.12, depth: 1.62, surfaceY: .76, thickness: .12, center: [0,.04], support: 'trestle', finish: 'honey' })
@@ -144,7 +144,6 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   for (let j = 0; j < segments; j++) indices.push(lastRing + j, backPole, lastRing + (j + 1) % segments)
   const bowlGeometry = new THREE.BufferGeometry(); bowlGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); bowlGeometry.setIndex(indices); bowlGeometry.computeVertexNormals(); applyCarvedSpoonUVs(bowlGeometry, .477)
   const bowl = add('spoon-bowl', bowlGeometry, carved, [0, .477, 0], spoon)
-  bowl.userData.toonSurface = { outline: false }
   const handleShape = new THREE.Shape()
   handleShape.moveTo(-.115, .79); handleShape.lineTo(-.12, 1.30); handleShape.bezierCurveTo(-.16, 1.40, -.34, 1.58, -.34, 1.79)
   handleShape.bezierCurveTo(-.34, 2.10, -.10, 2.12, 0, 1.92); handleShape.bezierCurveTo(.10, 2.12, .34, 2.10, .34, 1.79)
@@ -163,7 +162,7 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   box('spoon-cloth-fold', [.48, .018, .11], [0, .057, -.07], linen, cloth)
 
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
-  const restore = () => { spoon.position.copy(at >= 2 ? REST : home); cloth.position.copy(CLOTH_HOME); polished.visible = at >= 1; carved.clearcoat = at >= 1 ? .23 : .19; carved.clearcoatRoughness = at >= 1 ? .39 : .43; matrices() }
+  const restore = () => { spoon.position.copy(at >= 2 ? REST : home); cloth.position.copy(CLOTH_HOME); polished.visible = at >= 1; carved.clearcoat = at >= 1 ? .21 : .17; carved.clearcoatRoughness = at >= 1 ? .42 : .46; matrices() }
   const enabled = (step: number) => () => active() && !motion && at === step
   const bowlPoint = () => bowl.getWorldPosition(new THREE.Vector3())
   addInteractionCue(clothGrip, { kind: 'drag', label: '拿起软布', priority: 3, enabled: enabled(0), destination: bowl, targetLabel: '木勺凹面' })
@@ -260,8 +259,8 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
           else cloth.position.lerpVectors(target, CLOTH_HOME, (t - .66) / .34)
           polished.visible = t > .35
           const sheen = THREE.MathUtils.clamp((t - .2) / .5, 0, 1)
-          carved.clearcoat = THREE.MathUtils.lerp(.19, .23, sheen)
-          carved.clearcoatRoughness = THREE.MathUtils.lerp(.43, .39, sheen)
+          carved.clearcoat = THREE.MathUtils.lerp(.17, .21, sheen)
+          carved.clearcoatRoughness = THREE.MathUtils.lerp(.46, .42, sheen)
         } else { spoon.position.lerpVectors(motion.from, REST, t); if (!reduced()) spoon.position.y += .14 * Math.sin(Math.PI * t) }
         if (motion.time === 1) settle()
       }

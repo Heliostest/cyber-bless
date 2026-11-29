@@ -12,9 +12,9 @@ const smooth=(n:number,a:number,b:number)=>THREE.MathUtils.smoothstep(n,a,b)
 export function createMatryoshkaModel(){
   const subject=new THREE.Group();subject.name='matryoshka-subject'
   const materials=new Map<number,THREE.MeshStandardMaterial>()
-  const paint=(color:number)=>{if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.51}));return materials.get(color)!}
-  const wood=new THREE.MeshStandardMaterial({color:0xc9a275,roughness:.91})
-  const endWood=new THREE.MeshStandardMaterial({color:0xe3bf87,roughness:.86})
+  const paint=(color:number)=>{if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.56}));return materials.get(color)!}
+  const wood=new THREE.MeshStandardMaterial({color:0xdcb88e,roughness:.84})
+  const endWood=new THREE.MeshStandardMaterial({color:0xefd3a2,roughness:.80})
   const add=(parent:THREE.Object3D,name:string,g:THREE.BufferGeometry,mat:THREE.Material|THREE.Material[])=>{
     const mesh=new THREE.Mesh(g,mat);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh
   }
@@ -45,39 +45,47 @@ export function createMatryoshkaModel(){
   }
   function decorations(parent:THREE.Object3D,prefix:string,part:'upper'|'lower'|'whole',accent:number){
     if(part!=='lower'){
-      oval(parent,prefix+'-face-border',0,1.81,.66,.275,0x914d38,.004)
-      oval(parent,prefix+'-face',0,1.81,.62,.261,0xf4d7a3,.007)
+      oval(parent,prefix+'-face-border',0,1.81,.66,.275,0xb36d58,.004)
+      oval(parent,prefix+'-face',0,1.81,.62,.261,0xfbe6bc,.007)
       for(const sign of [-1,1]){
-        oval(parent,prefix+'-eye-'+sign,sign*.25,1.84,.032,.040,0x413c38,.011)
-        oval(parent,prefix+'-cheek-'+sign,sign*.36,1.73,.115,.033,0xd88d70,.011)
+        oval(parent,prefix+'-eye-'+sign,sign*.25,1.84,.032,.040,0x5e5352,.011)
+        oval(parent,prefix+'-cheek-'+sign,sign*.36,1.73,.115,.033,0xeba58d,.011)
       }
-      oval(parent,prefix+'-mouth',0,1.67,.11,.022,0xad614a,.011)
+      oval(parent,prefix+'-mouth',0,1.67,.11,.022,0xcc7e68,.011)
       oval(parent,prefix+'-scarf-knot',0,1.48,.13,.07,accent,.007)
-      for(let i=0;i<7;i++)oval(parent,prefix+'-scarf-dot-'+i,(i-3)*.45,2.01-Math.abs(i-3)*.08,.035,.025,0xf6d88d,.007)
+      for(let i=0;i<7;i++)oval(parent,prefix+'-scarf-dot-'+i,(i-3)*.45,2.01-Math.abs(i-3)*.08,.035,.025,0xfbe5a6,.007)
     }
     if(part!=='upper'){
-      oval(parent,prefix+'-apron-border',0,.55,.76,.415,0xe4b35e,.004)
-      oval(parent,prefix+'-apron',0,.55,.70,.385,0xf0ddb0,.007)
-      oval(parent,prefix+'-stem',0,.51,.023,.215,0x507859,.012)
-      for(const sign of [-1,1])oval(parent,prefix+'-leaf-'+sign,sign*.21,.43,.19,.06,0x6c9270,.014)
+      oval(parent,prefix+'-apron-border',0,.55,.76,.415,0xf0c678,.004)
+      oval(parent,prefix+'-apron',0,.55,.70,.385,0xf8eac8,.007)
+      oval(parent,prefix+'-stem',0,.51,.023,.215,0x6f9978,.012)
+      for(const sign of [-1,1])oval(parent,prefix+'-leaf-'+sign,sign*.21,.43,.19,.06,0x8cb390,.014)
       for(let i=0;i<5;i++){const a=i*Math.PI*2/5;oval(parent,prefix+'-petal-'+i,.19*Math.cos(a),.69+.105*Math.sin(a),.18,.10,accent,.017)}
-      oval(parent,prefix+'-flower-heart',0,.69,.12,.065,0xe9b85b,.021)
+      oval(parent,prefix+'-flower-heart',0,.69,.12,.065,0xf4ca78,.021)
     }
   }
   const lower=new THREE.Group();lower.name='matryoshka-lower';subject.add(lower)
   const bottom=[[0,0],[.34,0],...sample(.015,1.02,48),[.464,1.02],[.464,1.09],[.441,1.09],...sample(1.01,.18,40,true),[.32,.10],[0,.10],[0,0]]
-  lathe('matryoshka-lower-shell',bottom,lower,50,0x378c91,0xca644b)
-  decorations(lower,'matryoshka-large','lower',0xcf7055)
+  lathe('matryoshka-lower-shell',bottom,lower,50,0x5ab0b5,0xe3806a)
+  decorations(lower,'matryoshka-large','lower',0xe68b72)
   const upper=new THREE.Group();upper.name='matryoshka-upper';subject.add(upper)
   const top=[...sample(1.04,2.20,58),[0,2.13],...sample(2.125,1.16,49,true),[.474,1.10],[.474,1.04],[radius(1.04),1.04]]
-  const upperShell=lathe('matryoshka-upper-shell',top,upper,58,0x378c91,0xca644b)
-  decorations(upper,'matryoshka-large','upper',0xe5ba66)
+  const upperShell=lathe('matryoshka-upper-shell',top,upper,58,0x5ab0b5,0xe3806a)
+  decorations(upper,'matryoshka-large','upper',0xf2cd7e)
   const small=new THREE.Group();small.name='matryoshka-small';small.scale.setScalar(.50);subject.add(small)
   const smallProfile=[[0,0],[.34,0],...sample(.015,2.20,90)]
-  const smallShell=lathe('matryoshka-small-shell',smallProfile,small,smallProfile.length,0x78a280,0xe4b052)
-  decorations(small,'matryoshka-small','whole',0x64949b)
+  const smallShell=lathe('matryoshka-small-shell',smallProfile,small,smallProfile.length,0x95bf9d,0xf2c672)
+  decorations(small,'matryoshka-small','whole',0x82b2b9)
   // A low felt pad protects the painted wood; no display furniture.
-  const pad=add(subject,'matryoshka-pad',new THREE.CylinderGeometry(1,1,.025,64),new THREE.MeshStandardMaterial({color:0xa5b7aa,roughness:1}))
+  const padGeo=new THREE.LatheGeometry([
+    new THREE.Vector2(0,-.0125),
+    new THREE.Vector2(.988,-.0125),
+    new THREE.Vector2(1,-.006),
+    new THREE.Vector2(1,.006),
+    new THREE.Vector2(.988,.0125),
+    new THREE.Vector2(0,.0125),
+  ],64)
+  const pad=add(subject,'matryoshka-pad',padGeo,new THREE.MeshStandardMaterial({color:0xbdd0c2,roughness:.92}))
   pad.scale.set(2.15,1,.78);pad.position.set(-.28,-.0125,0)
   function pose(step:number,amount:number){
     const at=THREE.MathUtils.clamp(step,0,3),n=at===3?0:THREE.MathUtils.clamp(amount,0,1)

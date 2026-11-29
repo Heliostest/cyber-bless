@@ -15,7 +15,7 @@
     "@wbr/scene-runtime": "*",
     "@wbr/gestures": "*",
     "@wbr/shared": "*",
-    "three": "^0.170.0",
+    "three": "^0.187.0",
     "@wbr/i18n": "*",
     "three-subdivide": "^1.1.5",
     "simplex-noise": "^4.0.3",
@@ -23,7 +23,7 @@
     "earcut": "^3.2.4"
   },
   "devDependencies": {
-    "@types/three": "^0.170.0",
+    "@types/three": "^0.187.0",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0",
     "@types/earcut": "^3.0.0",

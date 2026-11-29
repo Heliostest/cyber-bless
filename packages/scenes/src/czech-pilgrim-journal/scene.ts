@@ -36,29 +36,30 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '向左翻开手记' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 40)
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'czech-pilgrim-journal', label: COPY.title }); style.setStyle(CEL_STYLE)
-  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff3df, ground: 0xb9bda5, key: 0xffe6c7, rim: 0xd6e5df, keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .45 })
+  const lights = addStageLights(scene, ctx.stage, { sky: 0xfff8eb, ground: 0xd0d4c2, key: 0xfff2dc, rim: 0xe2f0eb, keyPosition: [-3, 5, 3], keyIntensity: 1.25, rimIntensity: .45 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(512, 512)
   Object.assign(lights.key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: .1, far: 12 })
-  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02
+  lights.key.shadow.bias = -.0007; lights.key.shadow.normalBias = .02; lights.key.shadow.radius = 4.8
   const world = new THREE.Group(); world.name = 'journal-reading-table'; scene.add(world)
-  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: .9 })
-  const oak = material(0xc6a47b), leather = material(0x748f84), leatherEdge = material(0x57776e)
-  const brass = material(0xcfac68), ribbonMat = material(0xc77d70), ribbonStitch = material(0xf0e1c4)
-  const pencilWood = material(0xc79b70)
+  const material = (color: number, roughness = .86) => new THREE.MeshStandardMaterial({ color, roughness })
+  const oak = material(0xdfc096), leather = material(0x8eb0a4), leatherEdge = material(0x75998f)
+  const brass = new THREE.MeshStandardMaterial({ color: 0xedd088, metalness: .30, roughness: .48, envMapIntensity: .42 })
+  const ribbonMat = material(0xe4988a), ribbonStitch = material(0xfbf0da)
+  const pencilWood = material(0xe0b78d)
   const paperMats = createJournalPaperMaterials()
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...p); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, mat: THREE.Material, p: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.035, h / 3)), mat, p, name, parent)
   const tube = (points: number[][], radius: number, mat: THREE.Material, parent: THREE.Object3D = world) => {
-    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p as [number,number,number]))), 40, radius, 6, false), mat, [0, 0, 0], '', parent)
+    const mesh = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p as [number,number,number]))), 44, radius, 10, false), mat, [0, 0, 0], '', parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
   addCraftTable(world, { name: 'journal-table', topName: 'journal-table-top', width: 3.15, depth: 1.9, surfaceY: .775, thickness: .13, center: [0,0], support: 'joined', finish: 'honey' })
-  const shadow = add(new THREE.PlaneGeometry(3.8, 2.6), new THREE.ShadowMaterial({ opacity: .12 }), [0,.005,0]); shadow.rotation.x=-Math.PI/2;shadow.castShadow=false
+  const shadow = add(new THREE.PlaneGeometry(3.8, 2.6), new THREE.ShadowMaterial({ opacity: .10 }), [0,.005,0]); shadow.rotation.x=-Math.PI/2;shadow.castShadow=false
   box(2.90, .026, 1.62, leatherEdge, [0,.792,0], 'journal-reading-mat')
   // Stacked page edges, an actual hinge and a cloth-bound cover are independently modelled.
   box(1.13,.07,1.31,leather,[.565,.844,0],'journal-back-cover')
@@ -73,7 +74,7 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
   const corner=box(.21,.016,.20,brass,[.987,.075,.50],'journal-cover-corner',hinge)
   // Simple original hills on the cover; no saint or replicated sacred art.
   tube([[.30,.063,.18],[.46,.063,-.13],[.57,.063,.04],[.73,.063,-.22],[.84,.063,.17]],.014,brass,hinge)
-  const spine=add(new THREE.CylinderGeometry(.065,.065,1.36,20),leatherEdge,[0,.925,0],'journal-spine');spine.rotation.x=Math.PI/2
+  const spine=add(new THREE.CylinderGeometry(.065,.065,1.36,32),leatherEdge,[0,.925,0],'journal-spine');spine.rotation.x=Math.PI/2
   const coverRest=box(.23,.035,.23,brass,[-1.07,.922,.50],'journal-cover-rest')
   box(.23,.1,.23,oak,[-1.07,.855,.50])
   box(.23,.135,.23,oak,[-1.07,.872,-.50])
@@ -89,11 +90,11 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
   seal.userData.toonSurface = { outline: false }
   // A closed pencil on a rest and a small travel cup make this a contemporary pause.
   box(.18,.035,.60,oak,[-1.25,.827,-.49],'journal-pencil-rest')
-  const pencil=add(new THREE.CylinderGeometry(.023,.023,.58,8),pencilWood,[-1.25,.862,-.49]);pencil.rotation.x=Math.PI/2
-  add(new THREE.LatheGeometry([[0,0],[.1,0],[.14,.035],[.17,.20],[.15,.215],[.13,.19],[.10,.05],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y)),28),leather,[1.33,.805,-.59],'journal-travel-cup')
+  const pencil=add(new THREE.CylinderGeometry(.023,.023,.58,20),pencilWood,[-1.25,.862,-.49]);pencil.rotation.x=Math.PI/2
+  add(new THREE.LatheGeometry([[0,0],[.095,0],[.106,.006],[.14,.038],[.168,.196],[.164,.210],[.15,.215],[.136,.208],[.129,.19],[.10,.052],[0,.05]].map(([x,y])=>new THREE.Vector2(x,y)),48),leather,[1.33,.805,-.59],'journal-travel-cup')
   const travelTea = createVesselLiquid({
     preset: 'amber-tea', radius: .125, radialSegments: 10, angularSegments: 32, deformMode: 'gpu',
-    color: 0xb7742e, edgeColor: 0xeac17e, deepColor: 0x62310e, foamColor: 0xf6dfba, foamStrength: .14,
+    color: 0xdca05a, edgeColor: 0xf8dfb2, deepColor: 0xb06c34, foamColor: 0xfff0d8, foamStrength: .14,
     opacity: .84, roughness: .14, meniscusHeight: .0055, maxAmplitude: .010, seed: 5023, name: 'journal-travel-tea',
   })
   travelTea.mesh.position.set(1.33, .973, -.59); world.add(travelTea.mesh)

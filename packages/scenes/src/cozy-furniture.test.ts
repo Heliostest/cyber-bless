@@ -458,7 +458,7 @@ describe('shared chamfered stand primitives', () => {
   })
 })
 
-describe('warm purple-umber contact AO grounding', () => {
+describe('soft cocoa-mauve contact AO grounding', () => {
   it('builds cached 64x64 procedural contact shadow textures with non-blocking flags and zero raycast hits', () => {
     const parent = new THREE.Group()
     const a = addContactShadow(parent, { prefix: 'bowl', width: 0.6, depth: 0.6, shape: 'ellipse' })
@@ -473,7 +473,7 @@ describe('warm purple-umber contact AO grounding', () => {
     const matB = b.material as THREE.MeshBasicMaterial
     const matC = c.material as THREE.MeshBasicMaterial
     expect(matA).toBeInstanceOf(THREE.MeshBasicMaterial)
-    expect(matA.color.getHex()).toBe(0x3f2f2b)
+    expect(matA.color.getHex()).toBe(0x7a6268)
     expect(matA.transparent).toBe(true)
     expect(matA.depthWrite).toBe(false)
     expect(matA.polygonOffset).toBe(true)

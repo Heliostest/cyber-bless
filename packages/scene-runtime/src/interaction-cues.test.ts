@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import * as THREE from 'three'
 import type { Line2 } from 'three/addons/lines/Line2.js'
+import type { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { CUE_LEADER_STANDOFF_PX } from './cue-placard'
 import { addInteractionCue, createInteractionCues } from './interaction-cues'
 import { bindSceneMotion } from './scene-motion'
 const handles: ReturnType<typeof createInteractionCues>[]=[]
@@ -26,6 +28,10 @@ function mount(motion?: { active: boolean; reducedMotion: boolean }, redraw: () 
 }
 const lineStart = (line: Line2) => new THREE.Vector3().fromBufferAttribute(line.geometry.getAttribute('instanceStart'), 0)
 const lineEnd = (line: Line2) => new THREE.Vector3().fromBufferAttribute(line.geometry.getAttribute('instanceEnd'), 0)
+const toScreen = (point: THREE.Vector3, camera: THREE.Camera, width = 320, height = 400) => {
+  const ndc = point.clone().project(camera)
+  return { x: (ndc.x + 1) * width / 2, y: (1 - ndc.y) * height / 2 }
+}
 it('draws the connector toward the exact touch point before revealing that point',()=>{
   const clock=vi.spyOn(performance,'now').mockReturnValue(0),s=mount({active:true,reducedMotion:false})
   const line=s.scene.getObjectByName('interaction-cue-leader') as Line2
@@ -97,9 +103,9 @@ it('keeps a departing connector and touch point anchored while its object moves'
   expect(Number(point.dataset.x)).toBeCloseTo((projected.x+1)*160)
   expect(Number(point.dataset.y)).toBeCloseTo((1-projected.y)*200)
   const line=s.scene.getObjectByName('interaction-cue-leader') as Line2
-  // The leader has not begun retracting at 30ms, so it still reaches the point.
-  const end=lineEnd(line).project(s.camera)
-  expect(end.x).toBeCloseTo(projected.x);expect(end.y).toBeCloseTo(projected.y)
+  // The leader has not begun retracting at 30ms, so it still tracks the moving point at its screen-space standoff.
+  const endPx=toScreen(lineEnd(line),s.camera), anchorPx={x:(projected.x+1)*160,y:(1-projected.y)*200}
+  expect(Math.hypot(endPx.x-anchorPx.x,endPx.y-anchorPx.y)).toBeCloseTo(CUE_LEADER_STANDOFF_PX,1)
 })
 it('keeps the connector and point established while changing only the current instruction',()=>{
   const clock=vi.spyOn(performance,'now').mockReturnValue(0),s=mount({active:true,reducedMotion:false})
@@ -325,17 +331,29 @@ it('keeps cue coordinates on the canvas when its positioned host has a border',(
   expect(Number(s.host.querySelector<HTMLElement>('[data-cue-role="source"]')!.dataset.x)).toBeCloseTo(160)
 })
 
-it('puts the instruction in the Three scene and connects its leader to the actual moving white point',()=>{
+it('puts the instruction in the Three scene and aims its leader toward the actual moving white point with standoff',()=>{
   const s=mount()
   const board=s.scene.getObjectByName('interaction-cue-placard') as THREE.Sprite
   const leader=s.scene.getObjectByName('interaction-cue-leader') as Line2
   expect(board?.isSprite).toBe(true); expect(leader?.isLine2).toBe(true)
   expect(board.layers.test(s.source.layers)).toBe(false)
-  const end=()=>lineEnd(leader).project(s.camera)
-  expect(end().x).toBeCloseTo(0); expect(end().y).toBeCloseTo(0)
+  const standoffFrom = (targetWorld: THREE.Vector3) => {
+    const startPx = toScreen(lineStart(leader), s.camera)
+    const endPx = toScreen(lineEnd(leader), s.camera)
+    const anchorPx = toScreen(targetWorld, s.camera)
+    const dist = Math.hypot(endPx.x - anchorPx.x, endPx.y - anchorPx.y)
+    // End lies along the ray from startPx toward anchorPx, stopping short by CUE_LEADER_STANDOFF_PX.
+    const total = Math.hypot(anchorPx.x - startPx.x, anchorPx.y - startPx.y)
+    const seg = Math.hypot(endPx.x - startPx.x, endPx.y - startPx.y)
+    return { dist, aligned: Math.abs(seg + dist - total) }
+  }
+  const initial = standoffFrom(new THREE.Vector3(0, 0, 0))
+  expect(initial.dist).toBeCloseTo(CUE_LEADER_STANDOFF_PX, 1)
+  expect(initial.aligned).toBeLessThan(0.25)
   s.source.position.set(-.4,.2,0); s.update()
-  const projected=s.source.getWorldPosition(new THREE.Vector3()).project(s.camera)
-  expect(end().x).toBeCloseTo(projected.x); expect(end().y).toBeCloseTo(projected.y)
+  const moved = standoffFrom(s.source.getWorldPosition(new THREE.Vector3()))
+  expect(moved.dist).toBeCloseTo(CUE_LEADER_STANDOFF_PX, 1)
+  expect(moved.aligned).toBeLessThan(0.25)
   expect(s.host.style.getPropertyValue('--cue-guide-height')).toBe('')
 })
 
@@ -363,4 +381,52 @@ it('hides the Three placard for a paused overlay and never creates one for compa
   layer.hidden=false; s.source.userData.interactionCues[0].compact=true; s.update()
   expect(s.scene.getObjectByName('interaction-cue-placard')).toBeUndefined()
   expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
+})
+
+it('uses a warm parchment-gold thin fading leader that stops short of the prop center and hides when crowded',()=>{
+  const s=mount()
+  const leader=s.scene.getObjectByName('interaction-cue-leader') as Line2
+  const mat=leader.material as LineMaterial
+  expect(mat.linewidth).toBeLessThan(1.6)
+  expect(mat.linewidth).toBeGreaterThanOrEqual(1.0)
+  expect(mat.color.getHex()).toBe(0xd8b878)
+  expect(mat.color.r).toBeGreaterThan(mat.color.g)
+  expect(mat.color.g).toBeGreaterThan(mat.color.b)
+  expect(mat.vertexColors).toBe(true)
+  expect(mat.opacity).toBeCloseTo(0.72, 2)
+  expect(mat.customProgramCacheKey()).toBe('cue-parchment-gold-leader-v1')
+
+  const colorStart = leader.geometry.getAttribute('instanceColorStart') as THREE.InterleavedBufferAttribute
+  const colorEnd = leader.geometry.getAttribute('instanceColorEnd') as THREE.InterleavedBufferAttribute
+  expect(colorStart.getX(0)).toBeGreaterThan(colorEnd.getX(0))
+  expect(colorStart.getZ(0)).toBeGreaterThan(colorEnd.getZ(0))
+
+  // On a very short canvas where the placard sits within 18px of the anchor, hide the leader so it never pokes through.
+  s.canvas.getBoundingClientRect=()=>({left:10,top:20,width:140,height:72}) as DOMRect
+  s.update()
+  expect(leader.visible).toBe(false)
+})
+
+it('starts first-mount affordance immediately on mobile (entranceDelay = 0) with a short warm fade-in',()=>{
+  const clock=vi.spyOn(performance,'now').mockReturnValue(0)
+  const s=mount({active:true,reducedMotion:false})
+  const board=s.scene.getObjectByName('interaction-cue-placard') as THREE.Sprite
+  // Immediately starts fading in without any 0.9s blank delay.
+  expect(board.material.opacity).toBe(0)
+  clock.mockReturnValue(40); s.update()
+  expect(board.material.opacity).toBeGreaterThan(0.25)
+  // Placard fade-in completes smoothly within ~200-240ms.
+  clock.mockReturnValue(240); s.update()
+  expect(board.material.opacity).toBeCloseTo(1, 3)
+
+  // Step crossfade with an active retiring placard still keeps a brief handover delay.
+  clock.mockReturnValue(700); s.update()
+  addInteractionCue(s.target,{kind:'tap',label:'下一步小物',enabled:()=>true})
+  s.disable(); s.update()
+  const placards=s.scene.getObjectByName('interaction-cue-presentations')!.children.filter(n=>n.name==='interaction-cue-placard') as THREE.Sprite[]
+  const nextBoard=placards.find(p=>p!==board)!
+  clock.mockReturnValue(750); s.update()
+  expect(nextBoard.material.opacity).toBe(0)
+  clock.mockReturnValue(900); s.update()
+  expect(nextBoard.material.opacity).toBeGreaterThan(0)
 })

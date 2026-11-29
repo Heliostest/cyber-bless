@@ -286,7 +286,7 @@ export function createCutPaperGeometry(
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: options.depth,
     bevelEnabled: false,
-    curveSegments: 20,
+    curveSegments: 24,
   })
 
   const pos = geometry.getAttribute('position') as THREE.BufferAttribute

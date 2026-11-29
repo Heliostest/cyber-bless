@@ -77,7 +77,7 @@ float wbrBflWave(float phase) {
             * ((bflWrap + bflBack) * wbrBflWrap + bflRim * wbrBflRim) * bflHead * 0.31830988618;
         #endif
         #if defined( RE_IndirectDiffuse )
-          float bflAmb = min(1.0, length(irradiance) * 0.35);
+          float bflAmb = min(1.0, length(irradiance + iblIrradiance) * 0.35);
           reflectedLight.indirectDiffuse = max(
             reflectedLight.indirectDiffuse,
             diffuseColor.rgb * wbrBflTint * (0.16 * bflAmb)
@@ -123,7 +123,7 @@ export function createBathingPetalMaterial(): THREE.MeshStandardMaterial {
 
 export function createBathingStemMaterial(): THREE.MeshStandardMaterial {
   const mat = createRitualMaterial(
-    { color: 0x6b8c5c, roughness: 0.76, metalness: 0, envMapIntensity: 0.40 },
+    { color: 0x88ae78, roughness: 0.76, metalness: 0, envMapIntensity: 0.40 },
     { kind: 'leaf', strength: 0.14, fiber: false },
   )
   return attachFlowerFinish(mat, {
@@ -149,11 +149,11 @@ export function createBathingPetalGeometry(): THREE.BufferGeometry {
   const layerVerts = cols * rows
   const totalVerts = layerVerts * 2
 
-  const cThroat = new THREE.Color(0xe5ae5c)
-  const cMid = new THREE.Color(0xe6b4a0)
-  const cBody = new THREE.Color(0xebbda9)
-  const cTip = new THREE.Color(0xf5d9ca)
-  const cUnder = new THREE.Color(0xd79f8d)
+  const cThroat = new THREE.Color(0xf2c376)
+  const cMid = new THREE.Color(0xf4c8b6)
+  const cBody = new THREE.Color(0xf8d2c0)
+  const cTip = new THREE.Color(0xffe7da)
+  const cUnder = new THREE.Color(0xeab5a4)
 
   const length = 0.108
   const maxHalfW = 0.050
@@ -273,11 +273,11 @@ export function createBathingPetalGeometry(): THREE.BufferGeometry {
 
 /** Watertight sculpted saffron-gold stamen cushion for the ground flower centers. */
 export function createBathingFlowerHeartGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.SphereGeometry(1, 14, 10)
+  const geo = new THREE.SphereGeometry(1, 18, 12)
   const pos = geo.getAttribute('position') as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
-  const cDeep = new THREE.Color(0xc98b24)
-  const cCrown = new THREE.Color(0xf0c250)
+  const cDeep = new THREE.Color(0xe2a944)
+  const cCrown = new THREE.Color(0xfbd474)
   const tmp = new THREE.Color()
 
   for (let i = 0; i < pos.count; i++) {

@@ -17,6 +17,13 @@ it('offers Komorebi trees through the existing bundled model resolver', () => {
 it.each(['toon-ink','toon-outline','moebius'] as const)('preserves the source pigment and wind material in %s', style=>{
   const scene=new THREE.Scene(),geometry=new THREE.PlaneGeometry(),material=createKomorebiSurface();
   material.vertexColors=true; material.userData.komorebiGrass=true;
+  const phongShader = {
+    uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.phong.uniforms),
+    vertexShader: THREE.ShaderLib.phong.vertexShader,
+    fragmentShader: THREE.ShaderLib.phong.fragmentShader,
+  };
+  material.onBeforeCompile(phongShader as never, {} as never);
+  expect(phongShader.fragmentShader).toContain('iblIrradiance = vec3( 0.0 );\n#include <lights_fragment_end>');
   const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
   const surfaces=createToonSurfaces(style),frame=surfaces.apply(scene);
   expect(mesh.material).toBe(material);
@@ -79,7 +86,7 @@ it('uses source daylight levels and restores ground material and sky direction f
   expect(strokes).toBeInstanceOf(THREE.DataTexture);
   expect(strokes.name).toBe('komorebi-ground-strokes');
   const strokesDispose = vi.spyOn(strokes, 'dispose');
-  expect(sky.intensity).toBeCloseTo(.64*Math.PI);expect(sun.intensity).toBeCloseTo(1.12*Math.PI);expect(ambient.intensity).toBe(0);
+  expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);expect(ambient.intensity).toBeCloseTo(0.32);
   expect(sky.position.toArray()).toEqual([.2,1,.3]);
   world.setGrassMethod('original');expect(ground.material).not.toBe(original);
   expect((ground.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xffffff);
@@ -185,9 +192,51 @@ it('keeps Komorebi grass static under reduced motion while advancing wind normal
     clock.mockReturnValue(1060);
     world.prepare(renderer);
     expect(shader.uniforms.kmGrassTime?.value).toBe(0);
+    expect(shader.uniforms.uGoboWindTime?.value).toBe(0);
   } finally {
     world.dispose();
     motion.mockRestore();
     clock.mockRestore();
+  }
+});
+
+it('lifts Komorebi meadow framing pigments into pistachio milk-green while preserving delivery brightness and standalone cache keys', () => {
+  const standalone = createKomorebiSurface();
+  expect(standalone.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
+  standalone.dispose();
+
+  const meadow = createKomorebiMeadow({ kind: 'garden', floor: 0, id: 'blang-tea' });
+  try {
+    const img = meadow.groundMap.image as { data: Uint8Array; width: number; height: number };
+    const sampleColor = new THREE.Color();
+    const meanDecodedGroundLuma = () => {
+      let sum = 0;
+      for (let i = 0; i < img.data.length; i += 4) {
+        sampleColor.setRGB(img.data[i]! / 255, img.data[i + 1]! / 255, img.data[i + 2]! / 255, THREE.SRGBColorSpace);
+        sum += 0.2126 * sampleColor.r + 0.7152 * sampleColor.g + 0.0722 * sampleColor.b;
+      }
+      return sum / (img.width * img.height);
+    };
+    const grass = meadow.root.getObjectByName('komorebi-grass-0') as THREE.InstancedMesh;
+    const meanInstanceLuma = () => {
+      let sum = 0;
+      for (let i = 0; i < grass.count; i++) {
+        grass.getColorAt(i, sampleColor);
+        sum += 0.2126 * sampleColor.r + 0.7152 * sampleColor.g + 0.0722 * sampleColor.b;
+      }
+      return sum / grass.count;
+    };
+    meadow.setTone('komorebi');
+    const komorebiGroundLuma = meanDecodedGroundLuma();
+    const komorebiBladeLuma = meanInstanceLuma();
+    meadow.setTone('tiny-delivery');
+    const deliveryBladeLuma = meanInstanceLuma();
+    // Komorebi ground & grass blades lift into bright pistachio milk-green (linear luma ~0.44-0.56).
+    expect(komorebiGroundLuma).toBeGreaterThan(0.44);
+    expect(komorebiGroundLuma).toBeLessThan(0.56);
+    expect(komorebiBladeLuma).toBeGreaterThan(deliveryBladeLuma * 0.90);
+    expect(komorebiBladeLuma).toBeLessThanOrEqual(deliveryBladeLuma * 1.02);
+  } finally {
+    meadow.dispose();
   }
 });

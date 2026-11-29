@@ -136,7 +136,7 @@ describe('an original connected paper swallow kite', () => {
       const s = mount(at, { returning, isReducedMotion: () => true }); s.run()
       expect(s.progress).toEqual([]); expect(s.complete).not.toHaveBeenCalled(); expect(s.haptic).not.toHaveBeenCalled(); expect(s.saveWish).not.toHaveBeenCalled()
       expect(cues(s).map(x => x.cue.kind)).toEqual(at < 2 ? ['drag'] : at === 2 ? ['tap'] : []); expect(s.button.hidden).toBe(at === 3)
-      expect(s.scene.getObjectByName('kite-prepared-wing')!.position.length()).toBe(at === 0 ? Math.hypot(.43, -.23, .13) : 0)
+      expect(s.scene.getObjectByName('kite-prepared-wing')!.position.length()).toBeCloseTo(at === 0 ? Math.hypot(.16, -.48, .24) : 0, 12)
       for (let i = at; i < 3; i++) s.button.click()
       expect(s.progress).toEqual([1, 2, 3].filter(n => n > at)); expect(s.saveWish).not.toHaveBeenCalled(); s.instance.dispose()
     }
@@ -186,6 +186,41 @@ describe('an original connected paper swallow kite', () => {
     }
     for (const name of ['kite-reel-grip', 'kite-reel-flange-left', 'kite-reel-flange-right', 'kite-reel-winding']) expect((s.scene.getObjectByName(name) as THREE.Mesh).geometry.getAttribute('position').count).toBeGreaterThan(24)
     expect(s.scene.getObjectByName('kite-table')).toBeUndefined()
+  })
+  it('grounds the bamboo display easel and reel cradle, leans the kite at rest, and applies craft surfaces', () => {
+    const s0 = mount(0, { isReducedMotion: () => true })
+    const stand = s0.scene.getObjectByName('kite-display-stand')!
+    const cradle = s0.scene.getObjectByName('kite-reel-cradle')!
+    const kite0 = s0.scene.getObjectByName('kite-airframe')!
+    expect(stand).toBeTruthy()
+    expect(cradle).toBeTruthy()
+    const standBox = new THREE.Box3().setFromObject(stand)
+    const cradleBox = new THREE.Box3().setFromObject(cradle)
+    // Both stands rest cleanly on getEnvironmentSurfaceY('weifang-paper-kite') = -0.032.
+    expect(Math.abs(standBox.min.y - (-0.032))).toBeLessThanOrEqual(0.01)
+    expect(Math.abs(cradleBox.min.y - (-0.032))).toBeLessThanOrEqual(0.01)
+    // Resting kite leans back ~11.5° against the easel before reel pull, then rises into flight.
+    expect(kite0.rotation.x).toBeLessThan(-0.15)
+    step(s0, 0); step(s0, 1)
+    expect(kite0.rotation.x).toBeGreaterThan(-0.08)
+
+    // Craft surfaces applied to bamboo frame, carved wooden reel flanges, and hemp cord.
+    const sparMat = (s0.scene.getObjectByName('kite-bamboo-left') as THREE.Mesh).material as THREE.MeshPhysicalMaterial
+    const flangeMat = (s0.scene.getObjectByName('kite-reel-flange-left') as THREE.Mesh).material as THREE.MeshPhysicalMaterial
+    const lineMat = (s0.scene.getObjectByName('kite-flying-line') as THREE.Mesh).material as THREE.Material
+    expect(sparMat.userData.craftSurface?.kind).toBe('bamboo')
+    expect(flangeMat.userData.craftSurface?.kind).toBe('wood')
+    expect(flangeMat.clearcoat).toBeLessThanOrEqual(0.10)
+    expect(lineMat.userData.craftSurface?.kind).toBe('cord')
+
+    // Telephoto 28° camera framing and softened pastel contact shadows.
+    const cam = s0.camera as THREE.PerspectiveCamera
+    expect(cam.fov).toBe(28)
+    expect(cam.far).toBeGreaterThanOrEqual(60)
+    const standShadow = s0.scene.getObjectByName('kite-stand-contact-ao') as THREE.Mesh
+    const cradleShadow = s0.scene.getObjectByName('kite-reel-cradle-contact-ao') as THREE.Mesh
+    expect((standShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
+    expect((cradleShadow.material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(0.14)
   })
   it('allows only gentle active non-reduced idle wind and preserves the same settled checkpoint geometry', () => {
     let active = true; const s = mount(2, { isActive: () => active }), kite = s.scene.getObjectByName('kite-airframe')!, rotation = kite.rotation.z

@@ -16,14 +16,14 @@ export function createMezuzahModel() {
   actor.name = 'mezuzah-case'
   root.add(actor)
 
-  const teal = new THREE.MeshStandardMaterial({ color: 0x398d8f, roughness: .32, metalness: .16 })
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc8a56b, roughness: .4, metalness: .62 })
-  const wood = new THREE.MeshStandardMaterial({ color: 0x795840, roughness: .82 })
-  const woodX = new THREE.MeshStandardMaterial({ color: 0x795840, roughness: .82 })
-  const panelWood = new THREE.MeshStandardMaterial({ color: 0x9b7550, roughness: .78 })
-  const insetWood = new THREE.MeshStandardMaterial({ color: 0x8d6747, roughness: .84 })
-  const stone = new THREE.MeshStandardMaterial({ color: 0xc4b8a1, roughness: .92 })
-  const adhesive = new THREE.MeshStandardMaterial({ color: 0xccc4ae, roughness: .93 })
+  const teal = new THREE.MeshStandardMaterial({ color: 0x52a6a8, roughness: .42, metalness: .12 })
+  const brass = new THREE.MeshStandardMaterial({ color: 0xdcc084, roughness: .46, metalness: .34 })
+  const wood = new THREE.MeshStandardMaterial({ color: 0x99765c, roughness: .82 })
+  const woodX = new THREE.MeshStandardMaterial({ color: 0x99765c, roughness: .82 })
+  const panelWood = new THREE.MeshStandardMaterial({ color: 0xb68f6a, roughness: .78 })
+  const insetWood = new THREE.MeshStandardMaterial({ color: 0xa88260, roughness: .84 })
+  const stone = new THREE.MeshStandardMaterial({ color: 0xd6cbb6, roughness: .92 })
+  const adhesive = new THREE.MeshStandardMaterial({ color: 0xdfd8c6, roughness: .93 })
   for (const timber of [wood, panelWood, insetWood]) applyCraftSurface(timber, { kind: 'wood', strength: .4, axis: 'y' })
   applyCraftSurface(woodX, { kind: 'wood', strength: .4, axis: 'x' })
   applyCraftSurface(stone, { kind: 'stone', strength: .4 })
@@ -38,24 +38,26 @@ export function createMezuzahModel() {
     return mesh
   }
   const box = (parent: THREE.Object3D, name: string, width: number, height: number, depth: number, material: THREE.Material, x = 0, y = 0, z = 0) =>
-    add(parent, name, new THREE.BoxGeometry(width, height, depth), material, x, y, z)
+    add(parent, name, new RoundedBoxGeometry(width, height, depth, 2, Math.min(.002, width / 3, height / 3, depth / 3)), material, x, y, z)
   const rbox = (parent: THREE.Object3D, name: string, width: number, height: number, depth: number, material: THREE.Material, x = 0, y = 0, z = 0, radius = .014) =>
-    add(parent, name, new RoundedBoxGeometry(width, height, depth, 2, Math.min(radius, width / 3, height / 3, depth / 3)), material, x, y, z)
+    add(parent, name, new RoundedBoxGeometry(width, height, depth, 3, Math.min(radius, width / 3, height / 3, depth / 3)), material, x, y, z)
   const roundedPrism = (width: number, height: number, depth: number, radius: number) => {
-    const x = width / 2, y = height / 2
+    const b = Math.min(.003, radius * .4, depth / 6)
+    const x = width / 2 - b, y = height / 2 - b, r = Math.max(.002, radius - b)
     const shape = new THREE.Shape()
-    shape.moveTo(-x + radius, -y)
-    shape.lineTo(x - radius, -y)
-    shape.quadraticCurveTo(x, -y, x, -y + radius)
-    shape.lineTo(x, y - radius)
-    shape.quadraticCurveTo(x, y, x - radius, y)
-    shape.lineTo(-x + radius, y)
-    shape.quadraticCurveTo(-x, y, -x, y - radius)
-    shape.lineTo(-x, -y + radius)
-    shape.quadraticCurveTo(-x, -y, -x + radius, -y)
+    shape.moveTo(-x + r, -y)
+    shape.lineTo(x - r, -y)
+    shape.quadraticCurveTo(x, -y, x, -y + r)
+    shape.lineTo(x, y - r)
+    shape.quadraticCurveTo(x, y, x - r, y)
+    shape.lineTo(-x + r, y)
+    shape.quadraticCurveTo(-x, y, -x, y - r)
+    shape.lineTo(-x, -y + r)
+    shape.quadraticCurveTo(-x, -y, -x + r, -y)
     shape.closePath()
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 8, steps: 1 })
-    geometry.translate(0, 0, -depth / 2)
+    const innerDepth = depth - 2 * b
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: innerDepth, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 16, steps: 1 })
+    geometry.translate(0, 0, -innerDepth / 2)
     return geometry
   }
 
@@ -129,8 +131,8 @@ export function createMezuzahModel() {
       center: [x, .85],
       groundY: 0,
       surfaceY: .17,
-      color: 0x9b7550,
-      accentColor: 0x795840,
+      color: 0xb68f6a,
+      accentColor: 0x99765c,
       bevel: .010,
       surfaceStrength: .4,
     })

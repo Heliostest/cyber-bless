@@ -22,10 +22,10 @@ describe('Lam Tsuen material relationships',()=>{
   m.pose(1,.5);expect(visible('lamtsuen-cord')).toBe(16);m.pose(1,0);expect(visible('lamtsuen-cord')).toBe(0)
   m.pose(3,0);expect(visible('lamtsuen-cord')).toBe(32);expect(m.roots[0]!.position.y).toBe(.675);disposeTree(m.root)
  })
- it('builds replica limbs and a staggered outline-free canopy inside the original envelope',()=>{
+ it('builds replica limbs and a layered obtuse-oval banyan leaf canopy (no spheres) inside the original envelope',()=>{
   const m=createLamTsuenModel();m.root.updateMatrixWorld(true)
   const canopyBounds=new THREE.Box3()
-  let limbCount=0,clusterCount=0,tuftCount=0
+  let limbCount=0,clusterCount=0,tuftCount=0,totalLeaves=0
   m.subject.traverse(o=>{
    if(!(o instanceof THREE.Mesh))return
    const isLimb=o.name==='lamtsuen-trunk'||o.name==='lamtsuen-fork'||o.name==='lamtsuen-wish-branch'||o.name==='lamtsuen-crown-stem'||o.name==='lamtsuen-crown-bough'||o.name.startsWith('lamtsuen-crown-twig-')||o.name.startsWith('lamtsuen-fork-collar-')
@@ -35,16 +35,28 @@ describe('Lam Tsuen material relationships',()=>{
    expect(mat.side,o.name).toBe(THREE.FrontSide)
    if(isLimb)limbCount++
    if(isFoliage){
+    expect(o.geometry,o.name).not.toBeInstanceOf(THREE.SphereGeometry)
+    expect(o.geometry,o.name).not.toBeInstanceOf(THREE.IcosahedronGeometry)
     expect(o.userData.toonSurface?.outline,`${o.name} outline disabled`).toBe(false)
     expect(mat.userData.treeClusterNormals,`${o.name} cluster normals`).toBe(true)
+    expect(mat.userData.ritualOptics?.kind,`${o.name} leaf optics`).toBe('leaf')
     canopyBounds.expandByObject(o,true)
-    if(o.name.startsWith('lamtsuen-leaf-cluster-'))clusterCount++
-    else tuftCount++
+    if(o.name.startsWith('lamtsuen-leaf-cluster-')){
+     expect(o.geometry.userData.canopyKind,o.name).toBe('banyan-leaf-spray')
+     expect(o.geometry.userData.leafCount,o.name).toBeGreaterThanOrEqual(24)
+     clusterCount++
+    }else{
+     expect(o.geometry.userData.canopyKind,o.name).toBe('banyan-leaf-rosette')
+     expect(o.geometry.userData.leafCount,o.name).toBeGreaterThanOrEqual(5)
+     tuftCount++
+    }
+    totalLeaves+=o.geometry.userData.leafCount as number
    }
   })
-  expect(limbCount).toBeGreaterThanOrEqual(10)
+  expect(limbCount).toBeGreaterThanOrEqual(16)
   expect(clusterCount).toBeGreaterThanOrEqual(12)
   expect(tuftCount).toBeGreaterThanOrEqual(20)
+  expect(totalLeaves).toBeGreaterThanOrEqual(500)
   // Stay strictly within original canopy envelope & behind thrown plastic orange (z_min ≈ -0.61).
   expect(canopyBounds.min.x).toBeGreaterThanOrEqual(-1.22)
   expect(canopyBounds.max.x).toBeLessThanOrEqual(1.22)

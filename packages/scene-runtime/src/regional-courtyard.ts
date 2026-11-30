@@ -410,6 +410,317 @@ function addBambooLeafSpray(
   }
 }
 
+/**
+ * Append a naturally curved, continuously tapered woody trunk/branch/twig solid
+ * with twist-free Bishop frames and a rounded tip directly into a merged courtyard builder.
+ */
+function addCurvedTaperedLimb(
+  b: MeshBuilder,
+  points: readonly (readonly [number, number, number])[],
+  rStart: number,
+  rEnd: number,
+  tubularSegs: number,
+  radialSegs: number,
+  colBottom: RGB,
+  colTop: RGB,
+  quad: AtlasQuad,
+  rootFlare = 0,
+) {
+  const curve = new THREE.CatmullRomCurve3(
+    points.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    false,
+    'centripetal',
+    0.5,
+  );
+  const [qU0, qV0, qSpan] = quadUvBounds(quad);
+  const centers: THREE.Vector3[] = [];
+  const tangents: THREE.Vector3[] = [];
+  for (let i = 0; i <= tubularSegs; i++) {
+    const t = i / tubularSegs;
+    centers.push(curve.getPoint(t));
+    tangents.push(curve.getTangent(t).normalize());
+  }
+
+  const normalsF: THREE.Vector3[] = [];
+  const binormalsF: THREE.Vector3[] = [];
+  const t0 = tangents[0]!;
+  const ref = Math.abs(t0.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  let nCur = new THREE.Vector3().crossVectors(ref, t0).normalize();
+  let bCur = new THREE.Vector3().crossVectors(t0, nCur).normalize();
+  normalsF.push(nCur.clone());
+  binormalsF.push(bCur.clone());
+
+  const qRot = new THREE.Quaternion();
+  for (let i = 1; i <= tubularSegs; i++) {
+    qRot.setFromUnitVectors(tangents[i - 1]!, tangents[i]!);
+    nCur = nCur.clone().applyQuaternion(qRot);
+    nCur.addScaledVector(tangents[i]!, -nCur.dot(tangents[i]!));
+    if (nCur.lengthSq() < 1e-10) {
+      const alt = Math.abs(tangents[i]!.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+      nCur.crossVectors(alt, tangents[i]!);
+    }
+    nCur.normalize();
+    bCur = new THREE.Vector3().crossVectors(tangents[i]!, nCur).normalize();
+    normalsF.push(nCur.clone());
+    binormalsF.push(bCur.clone());
+  }
+
+  const baseVert = b.positions.length / 3;
+  const ringStride = radialSegs + 1;
+  for (let i = 0; i <= tubularSegs; i++) {
+    const t = i / tubularSegs;
+    const c = centers[i]!;
+    const N = normalsF[i]!;
+    const B = binormalsF[i]!;
+    const flare = rootFlare > 0 && t < 0.28 ? rootFlare * Math.pow(1 - t / 0.28, 2) : 0;
+    const rad = Math.max(0.003, THREE.MathUtils.lerp(rStart, rEnd, Math.pow(t, 0.86)) + flare);
+    const colBase = mixRgb(colBottom, colTop, t);
+    for (let j = 0; j <= radialSegs; j++) {
+      const uFrac = j / radialSegs;
+      const angle = j === radialSegs ? 0 : uFrac * Math.PI * 2;
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+      const nx = N.x * ca + B.x * sa;
+      const ny = N.y * ca + B.y * sa;
+      const nz = N.z * ca + B.z * sa;
+      const shade = 0.92 + 0.12 * THREE.MathUtils.clamp(ny * 0.5 + 0.5, 0, 1);
+      const col = scaleRgb(colBase, shade);
+      b.positions.push(c.x + nx * rad, c.y + ny * rad, c.z + nz * rad);
+      b.normals.push(nx, ny, nz);
+      b.uvs.push(qU0 + uFrac * qSpan, qV0 + t * qSpan);
+      b.colors.push(col[0], col[1], col[2]);
+    }
+  }
+
+  for (let i = 0; i < tubularSegs; i++) {
+    const r0 = baseVert + i * ringStride;
+    const r1 = baseVert + (i + 1) * ringStride;
+    for (let j = 0; j < radialSegs; j++) {
+      b.indices.push(r0 + j, r0 + j + 1, r1 + j, r0 + j + 1, r1 + j + 1, r1 + j);
+    }
+  }
+
+  // Close tapered twig tip cleanly with a gently rounded apex pole.
+  const endCenter = centers[tubularSegs]!;
+  const endTan = tangents[tubularSegs]!;
+  const tipIdx = b.positions.length / 3;
+  b.positions.push(
+    endCenter.x + endTan.x * rEnd * 0.72,
+    endCenter.y + endTan.y * rEnd * 0.72,
+    endCenter.z + endTan.z * rEnd * 0.72,
+  );
+  b.normals.push(endTan.x, endTan.y, endTan.z);
+  b.uvs.push(qU0 + 0.5 * qSpan, qV0 + qSpan);
+  b.colors.push(colTop[0], colTop[1], colTop[2]);
+  const lastRing = baseVert + tubularSegs * ringStride;
+  for (let j = 0; j < radialSegs; j++) {
+    b.indices.push(lastRing + j, lastRing + j + 1, tipIdx);
+  }
+}
+
+const _citrusFwd = new THREE.Vector3();
+const _citrusRight = new THREE.Vector3();
+const _citrusUp = new THREE.Vector3();
+const _citrusR2 = new THREE.Vector3();
+const _citrusU2 = new THREE.Vector3();
+const _citrusTmp = new THREE.Vector3();
+const _citrusDomeN = new THREE.Vector3();
+const _citrusFinalN = new THREE.Vector3();
+const _citrusSunDir = new THREE.Vector3(-6, 12, 6).normalize();
+
+/**
+ * Push a crisp, arched, midrib-folded pointed-elliptical citrus leaf blade (7 verts,
+ * double-sided 12 tris) with outward crown-blended Komorebi lighting normals.
+ */
+function addCitrusLeafBlade(
+  b: MeshBuilder,
+  originX: number,
+  originY: number,
+  originZ: number,
+  dirX: number,
+  dirY: number,
+  dirZ: number,
+  roll: number,
+  length: number,
+  width: number,
+  arch: number,
+  fold: number,
+  droop: number,
+  baseCol: RGB,
+  tipCol: RGB,
+  crownCenterX: number,
+  crownCenterY: number,
+  crownCenterZ: number,
+) {
+  _citrusFwd.set(dirX, dirY, dirZ);
+  if (_citrusFwd.lengthSq() < 1e-8) _citrusFwd.set(0, 1, 0);
+  else _citrusFwd.normalize();
+
+  if (Math.abs(_citrusFwd.y) < 0.92) _citrusUp.set(0, 1, 0);
+  else _citrusUp.set(1, 0, 0);
+  _citrusRight.crossVectors(_citrusUp, _citrusFwd).normalize();
+  _citrusUp.crossVectors(_citrusFwd, _citrusRight).normalize();
+
+  const cr = Math.cos(roll);
+  const sr = Math.sin(roll);
+  _citrusR2.copy(_citrusRight).multiplyScalar(cr).addScaledVector(_citrusUp, sr);
+  _citrusU2.copy(_citrusUp).multiplyScalar(cr).addScaledVector(_citrusRight, -sr);
+
+  const localPts: readonly [number, number, number, number][] = [
+    [0, 0, 0, 0.0], // 0: petiole base
+    [0, arch * 0.72, length * 0.46, 0.56], // 1: central midrib crest
+    [-0.47 * width, arch * 0.54 + fold * 0.65, length * 0.30, 0.34], // 2: lower-left cheek
+    [0.47 * width, arch * 0.54 + fold * 0.65, length * 0.30, 0.34], // 3: lower-right cheek
+    [-0.37 * width, arch * 0.60 + fold * 0.55, length * 0.68, 0.72], // 4: upper-left margin
+    [0.37 * width, arch * 0.60 + fold * 0.55, length * 0.68, 0.72], // 5: upper-right margin
+    [0, -droop, length, 1.0], // 6: pointed ovate citrus tip
+  ];
+
+  const base = b.positions.length / 3;
+  const midCol = mixRgb(baseCol, tipCol, 0.52);
+  const ridgeCol = scaleRgb(midCol, 1.05);
+
+  for (let i = 0; i < localPts.length; i++) {
+    const [lx, ly, lz, tCol] = localPts[i]!;
+    _citrusTmp
+      .set(originX, originY, originZ)
+      .addScaledVector(_citrusR2, lx)
+      .addScaledVector(_citrusU2, ly)
+      .addScaledVector(_citrusFwd, lz);
+
+    _citrusDomeN
+      .set(
+        (_citrusTmp.x - crownCenterX) * 0.95,
+        (_citrusTmp.y - crownCenterY) * 1.15 + 0.26,
+        (_citrusTmp.z - crownCenterZ) * 0.95,
+      )
+      .normalize();
+    _citrusFinalN.copy(_citrusDomeN).multiplyScalar(0.64).addScaledVector(_citrusU2, 0.36).normalize();
+
+    const col = i === 1 ? ridgeCol : mixRgb(baseCol, tipCol, tCol);
+    b.positions.push(_citrusTmp.x, _citrusTmp.y, _citrusTmp.z);
+    b.normals.push(_citrusFinalN.x, _citrusFinalN.y, _citrusFinalN.z);
+    b.uvs.push(0.24, 0.24);
+    b.colors.push(col[0], col[1], col[2]);
+  }
+
+  // Front (+up) + back (-up) winding sharing soft crown-blended normals so leaves never vanish from below.
+  b.indices.push(
+    base, base + 1, base + 3,
+    base, base + 2, base + 1,
+    base + 1, base + 5, base + 3,
+    base + 1, base + 6, base + 5,
+    base + 1, base + 2, base + 4,
+    base + 1, base + 4, base + 6,
+    base, base + 3, base + 1,
+    base, base + 1, base + 2,
+    base + 1, base + 3, base + 5,
+    base + 1, base + 5, base + 6,
+    base + 1, base + 4, base + 2,
+    base + 1, base + 6, base + 4,
+  );
+}
+
+/**
+ * Push a layered 6-leaf pointed-oval citrus shoot bouquet radiating organically from a twig hub.
+ */
+function addCitrusLeafSpray(
+  b: MeshBuilder,
+  hubX: number,
+  hubY: number,
+  hubZ: number,
+  outX: number,
+  outY: number,
+  outZ: number,
+  scale: number,
+  seed: number,
+  crownCenterX: number,
+  crownCenterY: number,
+  crownCenterZ: number,
+  crownYMin: number,
+  crownYMax: number,
+  leafShade: RGB,
+  leafMid: RGB,
+  leafSun: RGB,
+  leafTip: RGB,
+) {
+  const mainDir = new THREE.Vector3(outX, outY, outZ);
+  if (mainDir.lengthSq() < 1e-6) mainDir.set(0, 1, 0);
+  else mainDir.normalize();
+  const refAxis = Math.abs(mainDir.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const tangU = new THREE.Vector3().crossVectors(refAxis, mainDir).normalize();
+  const tangV = new THREE.Vector3().crossVectors(mainDir, tangU).normalize();
+
+  const hNorm = THREE.MathUtils.clamp((hubY - crownYMin) / Math.max(0.1, crownYMax - crownYMin), 0, 1);
+  const sunDot = THREE.MathUtils.clamp(mainDir.dot(_citrusSunDir) * 0.5 + 0.5, 0, 1);
+  const lightT = THREE.MathUtils.clamp(hNorm * 0.56 + sunDot * 0.44 + (hash2(seed, 3) - 0.5) * 0.14, 0, 1);
+
+  const leafCount = 6;
+  const baseSpin = hash2(seed, 7) * Math.PI * 2;
+  const leafDir = new THREE.Vector3();
+
+  for (let k = 0; k < leafCount; k++) {
+    const isLeader = k === 0;
+    const isInner = k === leafCount - 1;
+    const az = baseSpin + (k / (leafCount - 1)) * Math.PI * 2 + (hash2(seed + k, 11) - 0.5) * 0.42;
+    const spread = isLeader ? 0.22 : isInner ? 0.58 : 0.78 + hash2(seed + k, 13) * 0.34;
+    const lift = isLeader ? 0.92 : isInner ? 0.85 : 0.38 + hash2(seed + k, 17) * 0.36;
+
+    leafDir
+      .copy(mainDir)
+      .multiplyScalar(lift)
+      .addScaledVector(tangU, Math.cos(az) * spread)
+      .addScaledVector(tangV, Math.sin(az) * spread);
+    // Slight natural sunlit upward tilt on upper leaves and soft outward droop on lower edge leaves.
+    leafDir.y += THREE.MathUtils.lerp(-0.18, 0.24, hNorm) + (hash2(seed + k, 19) - 0.5) * 0.16;
+    leafDir.normalize();
+
+    const len = (isLeader ? 0.195 : isInner ? 0.145 : 0.155 + hash2(seed + k, 23) * 0.048) * scale;
+    const width = len * (0.48 + hash2(seed + k, 29) * 0.09);
+    const arch = len * 0.11;
+    const fold = width * 0.14;
+    const droop = len * (0.07 + hash2(seed + k, 31) * 0.06);
+    const roll = (hash2(seed + k, 37) - 0.5) * 0.68;
+
+    const jitterOff = 0.018 * scale;
+    const ox = hubX + (hash2(seed + k, 41) - 0.5) * jitterOff;
+    const oy = hubY + (hash2(seed + k, 43) - 0.5) * jitterOff;
+    const oz = hubZ + (hash2(seed + k, 47) - 0.5) * jitterOff;
+
+    const sunWeight = THREE.MathUtils.clamp(
+      lightT + (isLeader ? 0.10 : isInner ? -0.14 : (hash2(seed + k, 53) - 0.5) * 0.14),
+      0,
+      1,
+    );
+    const bodyCol = sunWeight < 0.5
+      ? mixRgb(leafShade, leafMid, sunWeight * 2)
+      : mixRgb(leafMid, leafSun, (sunWeight - 0.5) * 2);
+    const rootCol = scaleRgb(bodyCol, 0.88);
+    const apexCol = mixRgb(scaleRgb(bodyCol, 1.07), leafTip, sunWeight * 0.55);
+
+    addCitrusLeafBlade(
+      b,
+      ox,
+      oy,
+      oz,
+      leafDir.x,
+      leafDir.y,
+      leafDir.z,
+      roll,
+      len,
+      width,
+      arch,
+      fold,
+      droop,
+      rootCol,
+      apexCol,
+      crownCenterX,
+      crownCenterY,
+      crownCenterZ,
+    );
+  }
+}
+
 /** Add a slender bamboo grove cluster (segmented culms with dark nodes + feathery pointed lanceolate leaf sprays). */
 function addBambooClump(
   b: MeshBuilder,
@@ -1104,52 +1415,258 @@ function buildWarmTerracottaArchCourtyard(
   addBox(s, wallThick + 0.08, 2.56, 0.24, -4.65, 1.28, wingFrontZ, limestone, 2);
 
   // 5) Handmade Terracotta Citrus Planters (陶盆柑橘) — Hero Left at (-2.38, -4.24) + Right at (+3.18, -4.28)!
+  // Natural curved & forked woody citrus trunk/branches with layered pointed-oval leaf sprays and nestled fruits.
+  const barkDeep = parseHex('#7c5e4c');
+  const barkWarm = parseHex('#9e7c64');
+  const citrusShade = parseHex('#4d854e');
+  const citrusMid = parseHex('#6ca45c');
+  const citrusSun = parseHex('#90c26e');
+  const citrusTip = parseHex('#add67c');
+  const calyxGreen = parseHex('#4e7d47');
+
   const addCitrusPlanter = (px: number, pz: number, scale: number, seed: number) => {
     const potH = 0.56 * scale;
     const potR = 0.28 * scale;
     // Turned terracotta pot body + rolled flared rim + base foot + dark soil.
-    addCyl(s, potR * 0.78, 0.08 * scale, px, 0.04 * scale, pz, scaleRgb(clayPot, 0.84), 2, { segs: 10 });
-    addCyl(s, potR * 0.94, potH * 0.82, px, potH * 0.48, pz, clayPot, 0, { segs: 10, aoBottom: 0.82, aoTop: 1.05 });
+    addCyl(s, potR * 0.76, 0.08 * scale, px, 0.04 * scale, pz, scaleRgb(clayPot, 0.84), 2, { segs: 10 });
+    addCyl(s, potR * 0.88, potH * 0.42, px, potH * 0.30, pz, scaleRgb(clayPot, 0.94), 0, { segs: 10, aoBottom: 0.82, aoTop: 1.0 });
+    addCyl(s, potR * 0.96, potH * 0.44, px, potH * 0.66, pz, clayPot, 0, { segs: 10, aoBottom: 0.92, aoTop: 1.05 });
     addCyl(s, potR * 1.08, 0.10 * scale, px, potH * 0.92, pz, clayPotRim, 0, { segs: 10 });
     addCyl(s, potR * 0.90, 0.04 * scale, px, potH * 0.94, pz, soilDark, 2, { segs: 10 });
-    // Mini citrus tree trunk + forked branches.
-    addCyl(s, 0.045 * scale, 0.62 * scale, px, potH + 0.28 * scale, pz, cedarTimber, 1, { segs: 6, rz: 0.05 });
-    // Layered crisp-faceted glossy emerald citrus foliage crown.
-    const crownBaseY = potH + 0.66 * scale;
-    const crownOffsets: readonly [number, number, number, number][] = [
-      [0, 0.16, 0, 0.36],
-      [-0.24, 0.06, 0.12, 0.27],
-      [0.24, 0.08, 0.10, 0.28],
-      [-0.12, 0.31, -0.06, 0.25],
-      [0.14, 0.29, -0.08, 0.24],
-      [0.02, 0.04, 0.22, 0.24],
-      [-0.18, 0.22, 0.18, 0.20],
-      [0.18, 0.22, 0.16, 0.20],
+
+    // Seeded gentle yaw & organic lean so left and right potted citrus trees never look identical.
+    const yaw = (hash2(seed, 5) - 0.5) * 1.4;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const leanSign = seed % 2 === 0 ? 1 : -1;
+    const pt = (lx: number, ly: number, lz: number): [number, number, number] => [
+      px + (lx * cosY - lz * sinY) * scale,
+      potH + ly * scale,
+      pz + (lx * sinY + lz * cosY) * scale,
     ];
-    crownOffsets.forEach(([ox, oy, oz, r], idx) => {
-      const col = mixRgb(leafDark, leafBright, 0.28 + (idx % 3) * 0.28);
-      appendGeometry(
+    const dir = (lx: number, ly: number, lz: number): [number, number, number] => [
+      lx * cosY - lz * sinY,
+      ly,
+      lx * sinY + lz * cosY,
+    ];
+
+    // Gently S-curved woody citrus trunk rising from soil with subtle root flare into upper fork.
+    addCurvedTaperedLimb(
+      s,
+      [
+        pt(0.0, -0.05, 0.0),
+        pt(0.022 * leanSign, 0.18, 0.014),
+        pt(-0.015 * leanSign, 0.40, -0.010),
+        pt(0.010 * leanSign, 0.56, 0.008),
+      ],
+      0.044 * scale,
+      0.024 * scale,
+      8,
+      8,
+      barkDeep,
+      barkWarm,
+      1,
+      0.014 * scale,
+    );
+
+    const crownCenterX = px;
+    const crownCenterY = potH + 0.84 * scale;
+    const crownCenterZ = pz;
+    const crownYMin = potH + 0.52 * scale;
+    const crownYMax = potH + 1.18 * scale;
+
+    // 5 spreading primary woody limbs + 9 fine secondary twigs forming an airy forked citrus frame.
+    const primaryLimbs: readonly {
+      pts: readonly [number, number, number][];
+      r0: number;
+      r1: number;
+      twigs: readonly { pts: readonly [number, number, number][]; r0: number; r1: number }[];
+    }[] = [
+      // Left-front sweeping limb
+      {
+        pts: [
+          [-0.008 * leanSign, 0.42, 0.0],
+          [-0.14, 0.56, 0.06],
+          [-0.27, 0.72, 0.12],
+        ],
+        r0: 0.024,
+        r1: 0.009,
+        twigs: [
+          { pts: [[-0.15, 0.57, 0.07], [-0.28, 0.63, 0.18], [-0.36, 0.71, 0.21]], r0: 0.012, r1: 0.005 },
+          { pts: [[-0.20, 0.64, 0.09], [-0.26, 0.81, 0.06], [-0.30, 0.94, 0.05]], r0: 0.011, r1: 0.005 },
+        ],
+      },
+      // Right-front balanced limb
+      {
+        pts: [
+          [0.008 * leanSign, 0.45, 0.0],
+          [0.15, 0.59, 0.07],
+          [0.29, 0.75, 0.11],
+        ],
+        r0: 0.023,
+        r1: 0.009,
+        twigs: [
+          { pts: [[0.16, 0.60, 0.08], [0.27, 0.64, 0.19], [0.34, 0.71, 0.23]], r0: 0.012, r1: 0.005 },
+          { pts: [[0.22, 0.67, 0.09], [0.28, 0.84, 0.05], [0.31, 0.96, 0.04]], r0: 0.011, r1: 0.005 },
+        ],
+      },
+      // Upper central-left crown leader
+      {
+        pts: [
+          [0.006 * leanSign, 0.52, 0.005],
+          [-0.05, 0.72, 0.03],
+          [-0.10, 0.95, 0.01],
+          [-0.07, 1.09, -0.02],
+        ],
+        r0: 0.022,
+        r1: 0.008,
+        twigs: [
+          { pts: [[-0.06, 0.78, 0.02], [0.06, 0.92, 0.06], [0.14, 1.05, 0.05]], r0: 0.012, r1: 0.005 },
+          { pts: [[-0.07, 0.84, 0.02], [-0.18, 0.98, 0.09], [-0.21, 1.08, 0.11]], r0: 0.011, r1: 0.005 },
+        ],
+      },
+      // Back-left depth limb
+      {
+        pts: [
+          [-0.005, 0.46, -0.01],
+          [-0.14, 0.65, -0.11],
+          [-0.25, 0.83, -0.18],
+        ],
+        r0: 0.020,
+        r1: 0.008,
+        twigs: [
+          { pts: [[-0.16, 0.69, -0.12], [-0.11, 0.88, -0.19], [-0.07, 1.01, -0.20]], r0: 0.011, r1: 0.005 },
+        ],
+      },
+      // Back-right depth limb
+      {
+        pts: [
+          [0.006, 0.48, -0.01],
+          [0.14, 0.66, -0.12],
+          [0.24, 0.84, -0.18],
+        ],
+        r0: 0.020,
+        r1: 0.008,
+        twigs: [
+          { pts: [[0.16, 0.70, -0.13], [0.11, 0.90, -0.19], [0.09, 1.03, -0.18]], r0: 0.011, r1: 0.005 },
+          { pts: [[0.03, 0.60, 0.04], [0.02, 0.71, 0.18], [0.01, 0.80, 0.26]], r0: 0.012, r1: 0.005 },
+        ],
+      },
+    ];
+
+    for (const limb of primaryLimbs) {
+      addCurvedTaperedLimb(
         s,
-        UNIT_OCTA,
-        composeMat(px + ox * scale, crownBaseY + oy * scale, pz + oz * scale, idx * 0.3, idx * 0.9, idx * 0.2, r * scale, r * 0.82 * scale, r * scale),
-        col,
-        0,
-        { aoBottom: 0.80, aoTop: 1.06, aoMinY: crownBaseY - 0.2, aoMaxY: crownBaseY + 0.55 },
+        limb.pts.map(([x, y, z]) => pt(x, y, z)),
+        limb.r0 * scale,
+        limb.r1 * scale,
+        6,
+        6,
+        barkDeep,
+        barkWarm,
+        1,
+      );
+      for (const twig of limb.twigs) {
+        addCurvedTaperedLimb(
+          s,
+          twig.pts.map(([x, y, z]) => pt(x, y, z)),
+          twig.r0 * scale,
+          twig.r1 * scale,
+          4,
+          5,
+          barkWarm,
+          barkWarm,
+          1,
+        );
+      }
+    }
+
+    // 30 layered pointed-oval citrus leaf sprays (180 individual sculpted leaf blades) anchored
+    // along the forked branches and twigs — airy leafy silhouette, ZERO spheres!
+    const sprayHubs: readonly [number, number, number, number, number, number, number][] = [
+      // Lower skirt & inner branch-crotch shade sprays (branch forks remain naturally glimpsed below)
+      [-0.24, 0.64, 0.14, -0.78, -0.10, 0.62, 0.94],
+      [0.25, 0.66, 0.13, 0.80, -0.08, 0.58, 0.94],
+      [-0.34, 0.70, 0.18, -0.88, 0.06, 0.46, 0.96],
+      [0.33, 0.71, 0.20, 0.86, 0.08, 0.50, 0.95],
+      [0.01, 0.69, 0.23, 0.04, -0.05, 0.99, 0.96],
+      [-0.14, 0.66, 0.20, -0.52, -0.06, 0.85, 0.92],
+      [0.15, 0.67, 0.21, 0.55, -0.05, 0.83, 0.92],
+      [-0.23, 0.72, -0.14, -0.78, 0.10, -0.62, 0.92],
+      [0.22, 0.73, -0.14, 0.76, 0.12, -0.64, 0.92],
+      [0.00, 0.71, -0.20, 0.00, 0.12, -0.98, 0.90],
+      // Lush mid-crown volumetric citrus bough sprays
+      [-0.31, 0.82, 0.06, -0.92, 0.34, 0.18, 1.02],
+      [0.31, 0.83, 0.05, 0.92, 0.36, 0.16, 1.00],
+      [-0.21, 0.85, 0.17, -0.62, 0.34, 0.70, 1.02],
+      [0.21, 0.86, 0.16, 0.64, 0.36, 0.68, 1.00],
+      [-0.06, 0.82, 0.25, -0.22, 0.26, 0.94, 1.00],
+      [0.09, 0.83, 0.24, 0.30, 0.28, 0.91, 0.98],
+      [-0.14, 0.80, 0.04, -0.50, 0.55, 0.35, 0.96],
+      [0.14, 0.81, 0.03, 0.52, 0.56, 0.32, 0.96],
+      [-0.26, 0.86, -0.16, -0.76, 0.38, -0.52, 0.96],
+      [0.25, 0.87, -0.16, 0.74, 0.40, -0.54, 0.96],
+      [-0.08, 0.88, -0.21, -0.28, 0.46, -0.84, 0.94],
+      [0.10, 0.89, -0.20, 0.34, 0.46, -0.82, 0.94],
+      // Upper sunlit crown shoots & airy asymmetric top tips
+      [-0.24, 0.96, 0.05, -0.66, 0.72, 0.20, 0.98],
+      [0.24, 0.97, 0.04, 0.68, 0.71, 0.18, 0.96],
+      [-0.14, 1.02, 0.13, -0.40, 0.76, 0.50, 0.98],
+      [0.14, 1.01, 0.12, 0.42, 0.76, 0.48, 0.96],
+      [-0.08, 1.09, -0.02, -0.24, 0.96, -0.06, 0.98],
+      [0.08, 1.07, 0.02, 0.26, 0.95, 0.10, 0.94],
+      [-0.06, 1.02, -0.16, -0.22, 0.78, -0.58, 0.92],
+      [0.08, 1.02, -0.15, 0.26, 0.78, -0.56, 0.92],
+      // Rich inner-crown shade fill sprays tucked behind the oranges for fuller depth
+      [-0.12, 0.76, 0.12, -0.35, 0.22, 0.90, 0.96],
+      [0.12, 0.77, 0.11, 0.36, 0.24, 0.88, 0.96],
+      [0.00, 0.86, 0.08, 0.02, 0.42, 0.90, 1.00],
+      [-0.18, 0.90, -0.02, -0.62, 0.52, -0.10, 0.96],
+      [0.18, 0.90, -0.03, 0.62, 0.52, -0.12, 0.96],
+      [0.00, 0.96, -0.04, 0.00, 0.84, -0.18, 0.98],
+    ];
+
+    sprayHubs.forEach(([hx, hy, hz, dx, dy, dz, sprayScale], idx) => {
+      const [wx, wy, wz] = pt(hx, hy, hz);
+      const [wdx, wdy, wdz] = dir(dx, dy, dz);
+      addCitrusLeafSpray(
+        s,
+        wx,
+        wy,
+        wz,
+        wdx,
+        wdy,
+        wdz,
+        scale * sprayScale,
+        seed * 31 + idx * 17,
+        crownCenterX,
+        crownCenterY,
+        crownCenterZ,
+        crownYMin,
+        crownYMax,
+        citrusShade,
+        citrusMid,
+        citrusSun,
+        citrusTip,
       );
     });
-    // Vibrant ripe citrus oranges nestled visibly on the sunlit outer crown!
+
+    // Ripe oblate citrus oranges nestled naturally among the outer leafy twigs (with tiny green calyx caps).
     const fruitCoords: readonly [number, number, number][] = [
-      [-0.26, 0.12, 0.26],
-      [-0.08, 0.28, 0.27],
-      [0.14, 0.18, 0.28],
-      [0.28, 0.06, 0.22],
-      [-0.22, -0.04, 0.24],
-      [0.04, 0.02, 0.34],
-      [0.20, 0.30, 0.18],
-      [-0.15, 0.36, 0.12],
+      [-0.27, 0.72, 0.20],
+      [-0.10, 0.89, 0.22],
+      [0.14, 0.78, 0.24],
+      [0.28, 0.69, 0.18],
+      [-0.20, 0.62, 0.21],
+      [0.03, 0.71, 0.29],
+      [0.18, 0.93, 0.14],
+      [-0.16, 0.99, 0.10],
     ];
     fruitCoords.forEach(([fx, fy, fz], i) => {
-      addBlob(s, 0.056 * scale, 0.054 * scale, 0.056 * scale, px + fx * scale, crownBaseY + fy * scale, pz + fz * scale, (i + seed) % 2 === 0 ? orangeA : orangeB, 0);
+      const [wx, wy, wz] = pt(fx, fy, fz);
+      const r = (0.044 + (i % 3) * 0.004) * scale;
+      addBlob(s, r, r * 0.88, r, wx, wy, wz, (i + seed) % 2 === 0 ? orangeA : orangeB, 0);
+      addCyl(s, r * 0.26, r * 0.22, wx, wy + r * 0.88, wz, calyxGreen, 1, { segs: 6 });
     });
   };
   addCitrusPlanter(-2.38, -4.24, 1.04, 17);

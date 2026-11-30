@@ -506,7 +506,7 @@ describe('clootie real object gestures', () => {
     expect(Array.from(bufRef)).toEqual(beforeDispose)
   })
 
-  it('builds a tapered tree, 16-24 outline-free scalloped canopy clusters, and grounded moss within original bounds', () => {
+  it('builds a tapered branching tree, 16-24 outline-free broadleaf spray clusters (no spheres), and grounded moss within original bounds', () => {
     mount()
     const tree = object('clootie-old-tree')
     const clusters: THREE.Mesh[] = []
@@ -521,13 +521,20 @@ describe('clootie real object gestures', () => {
     expect(clusters.length).toBeLessThanOrEqual(24)
 
     const canopyBounds = new THREE.Box3()
+    let totalLeaves = 0
     for (const cluster of clusters) {
+      expect(cluster.geometry).not.toBeInstanceOf(THREE.SphereGeometry)
+      expect(cluster.geometry.userData.canopyKind).toBe('broadleaf-spray')
+      expect(cluster.geometry.userData.leafCount).toBeGreaterThanOrEqual(24)
+      totalLeaves += cluster.geometry.userData.leafCount as number
       expect(cluster.userData.toonSurface?.outline).toBe(false)
       const mat = cluster.material as THREE.MeshStandardMaterial
       expect(mat.userData.treeClusterNormals).toBe(true)
+      expect(mat.userData.ritualOptics?.kind).toBe('leaf')
       expect(mat.side).toBe(THREE.FrontSide)
       canopyBounds.expandByObject(cluster)
     }
+    expect(totalLeaves).toBeGreaterThanOrEqual(500)
     // Keep canopy strictly within original envelope (x in [0.04, 1.47], y <= 2.743, z >= -0.606).
     expect(canopyBounds.min.x).toBeGreaterThanOrEqual(0.03)
     expect(canopyBounds.max.x).toBeLessThanOrEqual(1.48)
@@ -540,7 +547,7 @@ describe('clootie real object gestures', () => {
       expect((wood.material as THREE.Material).side).toBe(THREE.FrontSide)
       woodCount++
     }
-    expect(woodCount).toBeGreaterThanOrEqual(14)
+    expect(woodCount).toBeGreaterThanOrEqual(20)
 
     // Verify grounded irregular moss cushions sit flush on the garden sand (-0.032) and stay outline-free.
     const mossMeshes: THREE.Mesh[] = []

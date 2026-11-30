@@ -446,107 +446,109 @@ export function createLamTsuenModel() {
   {tubularSegments:11,radialSegments:9,startCap:'dome',endCap:'dome',startDomeScale:.4,endDomeScale:.65},
  )
 
- // Three short molded crown twigs cradling the staggered left, upper-mid, and far-right clusters.
+ // Molded replica banyan crown branches & twigs fanning cleanly into the layered left dome and right sub-crown.
  const crownTwigs:readonly {name:string;pts:readonly THREE.Vector3[];r0:number;r1:number}[]=[
-  {name:'lamtsuen-crown-twig-0',pts:[v(-.68,1.67,-.89),v(-.82,1.84,-.93),v(-.94,1.96,-.95)],r0:.048,r1:.022},
-  {name:'lamtsuen-crown-twig-1',pts:[v(-.10,1.93,-.95),v(.02,2.08,-1.00),v(.14,2.18,-1.02)],r0:.038,r1:.019},
-  {name:'lamtsuen-crown-twig-2',pts:[v(.34,1.94,-.96),v(.58,2.00,-.93),v(.80,2.00,-.90)],r0:.034,r1:.018},
+  {name:'lamtsuen-crown-twig-0',pts:[v(-.68,1.67,-.89),v(-.84,1.84,-.93),v(-1.00,1.98,-.94)],r0:.046,r1:.013},
+  {name:'lamtsuen-crown-twig-1',pts:[v(-.10,1.93,-.95),v(.02,2.09,-.99),v(.15,2.21,-1.00)],r0:.036,r1:.012},
+  {name:'lamtsuen-crown-twig-2',pts:[v(.34,1.94,-.96),v(.60,2.00,-.94),v(.88,2.01,-.92)],r0:.034,r1:.012},
+  {name:'lamtsuen-crown-twig-3',pts:[v(-.58,1.79,-.92),v(-.68,2.02,-.93),v(-.76,2.21,-.92)],r0:.038,r1:.012},
+  {name:'lamtsuen-crown-twig-4',pts:[v(-.44,1.94,-.95),v(-.46,2.14,-.94),v(-.42,2.29,-.93)],r0:.032,r1:.011},
+  {name:'lamtsuen-crown-twig-5',pts:[v(-.36,1.96,-.95),v(-.30,2.08,-.86),v(-.24,2.17,-.82)],r0:.026,r1:.010},
+  {name:'lamtsuen-crown-twig-6',pts:[v(-.76,1.76,-.91),v(-.86,1.90,-.86),v(-.94,2.02,-.84)],r0:.026,r1:.010},
+  {name:'lamtsuen-crown-twig-7',pts:[v(.14,1.94,-.96),v(.26,2.04,-.88),v(.38,2.10,-.85)],r0:.025,r1:.010},
+  {name:'lamtsuen-crown-twig-8',pts:[v(.48,1.92,-.95),v(.62,2.05,-.98),v(.74,2.14,-.98)],r0:.024,r1:.010},
  ]
  for(const twig of crownTwigs){
-  limb(twig.name,twig.pts,(t)=>THREE.MathUtils.lerp(twig.r0,twig.r1,t)+Math.exp(-t*7)*.005,{
+  const tMesh=limb(twig.name,twig.pts,(t)=>THREE.MathUtils.lerp(twig.r0,twig.r1,Math.pow(t,.88))+Math.exp(-t*7)*.005,{
    tubularSegments:7,radialSegments:8,startCap:'dome',endCap:'dome',startDomeScale:.4,endDomeScale:.65,
   })
+  tMesh.userData.toonSurface={outline:false}
  }
 
- // Asymmetric two-mass stylized replica banyan crown: fuller domed main canopy over the trunk
- // stepping down into a sweeping right sub-crown, with global-crown normal transfer and
- // 28 molded 5-leaf banyan rosette tufts breaking every smooth contour (outline: false).
+ // Asymmetric two-mass stylized replica banyan crown built purely from layered obtuse-oval
+ // banyan leaf sprays and outer 5-leaf rosette tufts (ZERO spheres/icosahedrons; outline: false).
  type CanopyClusterSpec={
   pos:readonly [number,number,number]
-  scale:readonly [number,number,number]
-  rot:readonly [number,number,number]
+  spread:readonly [number,number,number]
   tier:'deep'|'mid'|'sun'
   variant:number
+  sprigs:number
  }
- const crownCenter=v(-.14,2.05,-.95)
+ const crownCenter=v(-.14,2.06,-.95)
  const crownRadii=v(1.18,.44,.32)
+ const crownEnvelope:readonly [number,number,number,number,number,number]=[-1.19,1.19,1.74,2.48,-1.28,-.66]
  const canopyClusters:readonly CanopyClusterSpec[]=[
-  // Main left-center banyan dome: deep shaded under-clusters & lush volumetric body
-  {pos:[-.90,1.94,-.96],scale:[.26,.20,.23],rot:[.05,.40,-.08],tier:'deep',variant:2},
-  {pos:[-.52,1.95,-.98],scale:[.29,.22,.24],rot:[-.04,1.35,.04],tier:'deep',variant:0},
-  {pos:[-.10,1.97,-.97],scale:[.28,.20,.24],rot:[.04,2.45,-.05],tier:'deep',variant:1},
-  {pos:[.44,1.93,-.96],scale:[.26,.18,.22],rot:[-.05,3.70,.07],tier:'deep',variant:2},
-  // Primary mid-crown volumetric puffs (rounder proportions -> cohesive tree mass, no flat pancakes)
-  {pos:[-.88,2.11,-.92],scale:[.28,.22,.23],rot:[.08,.95,-.10],tier:'mid',variant:1},
-  {pos:[-.54,2.21,-.95],scale:[.31,.25,.25],rot:[-.04,2.05,.04],tier:'mid',variant:0},
-  {pos:[-.14,2.20,-.99],scale:[.30,.24,.24],rot:[.06,3.15,-.04],tier:'mid',variant:2},
-  {pos:[.24,2.11,-.94],scale:[.28,.21,.23],rot:[-.05,4.30,.06],tier:'mid',variant:0},
-  {pos:[.64,2.05,-.98],scale:[.28,.21,.23],rot:[.07,5.25,-.07],tier:'mid',variant:1},
-  {pos:[.92,1.97,-.91],scale:[.23,.18,.20],rot:[-.06,.60,.10],tier:'mid',variant:3},
-  // Upper sunlit asymmetric dome crest & front fullness (peaking cleanly at y <= 2.47)
-  {pos:[-.68,2.28,-.89],scale:[.23,.18,.19],rot:[.10,1.75,-.06],tier:'sun',variant:3},
-  {pos:[-.32,2.30,-.93],scale:[.26,.18,.21],rot:[-.05,2.85,.04],tier:'sun',variant:1},
-  {pos:[.04,2.25,-.96],scale:[.24,.18,.20],rot:[.06,4.05,-.05],tier:'sun',variant:3},
-  {pos:[.60,2.14,-.90],scale:[.22,.16,.18],rot:[-.04,5.15,.08],tier:'sun',variant:0},
+  // Main left-center banyan dome: deep shaded underside leaf pads cradling the boughs
+  {pos:[-.88,1.94,-.95],spread:[.24,.16,.19],tier:'deep',variant:2,sprigs:6},
+  {pos:[-.50,1.96,-.97],spread:[.28,.19,.21],tier:'deep',variant:0,sprigs:7},
+  {pos:[-.08,1.98,-.96],spread:[.27,.18,.20],tier:'deep',variant:1,sprigs:7},
+  {pos:[.42,1.95,-.95],spread:[.26,.17,.19],tier:'deep',variant:2,sprigs:6},
+  // Primary mid-crown lush layered banyan foliage sprays
+  {pos:[-.86,2.12,-.92],spread:[.26,.19,.20],tier:'mid',variant:1,sprigs:6},
+  {pos:[-.52,2.22,-.95],spread:[.29,.21,.22],tier:'mid',variant:0,sprigs:7},
+  {pos:[-.12,2.21,-.97],spread:[.28,.20,.21],tier:'mid',variant:2,sprigs:7},
+  {pos:[.26,2.12,-.94],spread:[.27,.19,.20],tier:'mid',variant:0,sprigs:7},
+  {pos:[.64,2.06,-.95],spread:[.26,.18,.19],tier:'mid',variant:1,sprigs:6},
+  {pos:[.91,1.99,-.92],spread:[.21,.15,.17],tier:'mid',variant:3,sprigs:5},
+  // Upper sunlit asymmetric dome crest sprays (peaking cleanly at y <= 2.48)
+  {pos:[-.66,2.29,-.90],spread:[.23,.16,.18],tier:'sun',variant:3,sprigs:6},
+  {pos:[-.30,2.31,-.93],spread:[.26,.17,.19],tier:'sun',variant:1,sprigs:7},
+  {pos:[.06,2.26,-.95],spread:[.24,.16,.18],tier:'sun',variant:3,sprigs:6},
+  {pos:[.56,2.16,-.91],spread:[.22,.15,.17],tier:'sun',variant:0,sprigs:6},
  ]
  const leafMats={deep:deepLeaf,mid:midLeaf,sun:sunLeaf}
  canopyClusters.forEach((c,i)=>{
   const worldPos=v(c.pos[0],c.pos[1],c.pos[2])
-  const worldScale=v(c.scale[0],c.scale[1],c.scale[2])
-  const worldRot=new THREE.Euler(c.rot[0],c.rot[1],c.rot[2])
+  const worldScale=v(c.spread[0],c.spread[1],c.spread[2])
   const geo=createReplicaCanopyClusterGeometry({
    variant:c.variant,
-   crown:{worldPos,worldScale,worldRot,crownCenter,crownRadii},
+   seed:i*19+11,
+   sprigCount:c.sprigs,
+   crown:{worldPos,worldScale,crownCenter,crownRadii,envelope:crownEnvelope},
   })
   const o=mesh(geo,leafMats[c.tier],subject,`lamtsuen-leaf-cluster-${i}`)
   o.position.copy(worldPos)
-  o.rotation.copy(worldRot)
-  o.scale.copy(worldScale)
   o.receiveShadow=false
   o.userData.toonSurface={outline:false}
  })
 
- // Molded 5-leaf stylized replica banyan rosette tufts wrapping the visible dome, silhouette
- // crest, sides, and lower fringe so the canopy reads as crisp Komorebi leaf clusters.
+ // Molded 5-leaf stylized replica banyan rosette tufts framing the silhouette crest,
+ // side tips, and lower fringe for lively Komorebi banyan leaf clusters.
  const rosetteSpecs:readonly {pos:readonly [number,number,number];rot:readonly [number,number,number];scale:number;tier:'deep'|'mid'|'sun'}[]=[
   // Upper sunlit main dome & asymmetric rounded crest
-  {pos:[-.86,2.21,-.88],rot:[.30,-.65,.18],scale:1.08,tier:'sun'},
-  {pos:[-.62,2.35,-.90],rot:[.12,-.25,-.10],scale:1.14,tier:'sun'},
-  {pos:[-.40,2.42,-.92],rot:[.06,.08,.05],scale:1.16,tier:'sun'},
-  {pos:[-.10,2.34,-.95],rot:[.12,.38,-.08],scale:1.10,tier:'sun'},
-  {pos:[.20,2.25,-.92],rot:[.22,.58,.12],scale:1.05,tier:'sun'},
-  {pos:[.54,2.25,-.91],rot:[.16,.42,-.10],scale:1.10,tier:'sun'},
-  {pos:[.78,2.16,-.89],rot:[.26,.78,.14],scale:1.04,tier:'sun'},
-  // Front-facing dome & mid-tier texture breakup (kept strictly behind original z <= -0.64)
-  {pos:[-.94,2.08,-.89],rot:[.56,-.88,.20],scale:1.04,tier:'mid'},
-  {pos:[-.72,2.15,-.88],rot:[.48,-.36,-.12],scale:1.08,tier:'mid'},
-  {pos:[-.44,2.24,-.88],rot:[.44,-.06,.10],scale:1.10,tier:'sun'},
-  {pos:[-.16,2.16,-.89],rot:[.50,.18,-.08],scale:1.06,tier:'mid'},
-  {pos:[.12,2.10,-.89],rot:[.52,.32,.12],scale:1.05,tier:'mid'},
-  {pos:[.42,2.11,-.89],rot:[.50,.46,-.10],scale:1.05,tier:'mid'},
-  {pos:[.68,2.05,-.89],rot:[.52,.72,.14],scale:1.03,tier:'mid'},
-  {pos:[.92,1.99,-.90],rot:[.48,1.02,-.12],scale:1.02,tier:'mid'},
+  {pos:[-.86,2.21,-.88],rot:[.30,-.65,.18],scale:1.06,tier:'sun'},
+  {pos:[-.62,2.35,-.90],rot:[.12,-.25,-.10],scale:1.10,tier:'sun'},
+  {pos:[-.40,2.41,-.92],rot:[.06,.08,.05],scale:1.12,tier:'sun'},
+  {pos:[-.10,2.33,-.95],rot:[.12,.38,-.08],scale:1.08,tier:'sun'},
+  {pos:[.20,2.24,-.92],rot:[.22,.58,.12],scale:1.04,tier:'sun'},
+  {pos:[.54,2.23,-.91],rot:[.16,.42,-.10],scale:1.06,tier:'sun'},
+  {pos:[.78,2.14,-.89],rot:[.26,.78,.14],scale:1.02,tier:'sun'},
+  // Front-facing dome & mid-tier leaf fans (kept strictly behind original z <= -0.66)
+  {pos:[-.94,2.08,-.89],rot:[.56,-.88,.20],scale:1.02,tier:'mid'},
+  {pos:[-.72,2.15,-.88],rot:[.48,-.36,-.12],scale:1.06,tier:'mid'},
+  {pos:[-.44,2.24,-.88],rot:[.44,-.06,.10],scale:1.08,tier:'sun'},
+  {pos:[-.16,2.16,-.89],rot:[.50,.18,-.08],scale:1.04,tier:'mid'},
+  {pos:[.12,2.10,-.89],rot:[.52,.32,.12],scale:1.03,tier:'mid'},
+  {pos:[.42,2.11,-.89],rot:[.50,.46,-.10],scale:1.03,tier:'mid'},
+  {pos:[.68,2.05,-.89],rot:[.52,.72,.14],scale:1.02,tier:'mid'},
+  {pos:[.92,1.99,-.90],rot:[.48,1.02,-.12],scale:1.00,tier:'mid'},
   // Far-left, far-right, and upper-back silhouette edge tufts
-  {pos:[-1.00,2.00,-.95],rot:[.42,-1.35,-.14],scale:1.02,tier:'mid'},
-  {pos:[-.78,2.28,-.99],rot:[-.28,-2.45,.12],scale:1.04,tier:'mid'},
-  {pos:[-.40,2.35,-1.01],rot:[-.24,3.05,-.10],scale:1.06,tier:'sun'},
-  {pos:[.04,2.27,-1.02],rot:[-.26,2.65,.12],scale:1.02,tier:'mid'},
-  {pos:[.56,2.15,-1.00],rot:[-.24,2.25,-.10],scale:1.02,tier:'mid'},
-  {pos:[1.01,1.95,-.95],rot:[.42,1.35,.16],scale:.98,tier:'mid'},
+  {pos:[-1.00,2.00,-.95],rot:[.42,-1.35,-.14],scale:1.00,tier:'mid'},
+  {pos:[-.40,2.34,-1.01],rot:[-.24,3.05,-.10],scale:1.04,tier:'sun'},
+  {pos:[1.00,1.95,-.95],rot:[.42,1.35,.16],scale:.96,tier:'mid'},
   // Softly pitched lower scalloped skirt tufts smoothing the canopy-to-bough transition
-  {pos:[-.94,1.88,-.90],rot:[.62,-.75,-.16],scale:1.02,tier:'deep'},
-  {pos:[-.64,1.92,-.89],rot:[.58,-.25,.12],scale:1.04,tier:'deep'},
-  {pos:[-.32,1.96,-.89],rot:[.56,.08,-.10],scale:1.02,tier:'deep'},
-  {pos:[.02,1.93,-.89],rot:[.58,.26,.12],scale:1.00,tier:'deep'},
-  {pos:[.36,1.90,-.89],rot:[.58,.48,-.12],scale:1.00,tier:'deep'},
-  {pos:[.72,1.88,-.89],rot:[.60,.84,.14],scale:.98,tier:'deep'},
-  {pos:[.92,1.89,-.92],rot:[.56,1.12,-.14],scale:.94,tier:'deep'},
+  {pos:[-.92,1.88,-.90],rot:[.62,-.75,-.16],scale:1.00,tier:'deep'},
+  {pos:[-.62,1.92,-.89],rot:[.58,-.25,.12],scale:1.02,tier:'deep'},
+  {pos:[-.28,1.95,-.89],rot:[.56,.08,-.10],scale:1.00,tier:'deep'},
+  {pos:[.08,1.93,-.89],rot:[.58,.26,.12],scale:.98,tier:'deep'},
+  {pos:[.44,1.90,-.89],rot:[.58,.48,-.12],scale:.98,tier:'deep'},
+  {pos:[.82,1.89,-.91],rot:[.60,.96,.14],scale:.94,tier:'deep'},
  ]
  rosetteSpecs.forEach((sp,i)=>{
   const worldPos=v(sp.pos[0],sp.pos[1],sp.pos[2])
   const worldScale=v(sp.scale,sp.scale,sp.scale)
   const worldRot=new THREE.Euler(sp.rot[0],sp.rot[1],sp.rot[2])
-  const geo=createReplicaLeafRosetteGeometry({worldPos,worldScale,worldRot,crownCenter,crownRadii})
+  const geo=createReplicaLeafRosetteGeometry({worldPos,worldScale,worldRot,crownCenter,crownRadii,envelope:crownEnvelope})
   const o=mesh(geo,leafMats[sp.tier],subject,`lamtsuen-leaf-tuft-${i}`)
   o.position.copy(worldPos)
   o.rotation.copy(worldRot)

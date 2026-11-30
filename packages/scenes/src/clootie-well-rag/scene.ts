@@ -318,40 +318,52 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   }
   const branchPts: [number, number, number][] = [[0.77, 1.31, -0.1], [0.52, 1.4, -0.015], [0.24, 1.465, 0.03], [0.04, 1.455, 0.065]]
   tree.add(tube(branchPts, 0.046, bark))
-  // Continuously tapered high boughs cradling the layered crown.
+  // Continuously tapered high boughs & fine spreading woodland twigs cradling the layered broadleaf sprays.
   tree.add(taperedTube(
-    [[0.82, 1.72, -0.14], [0.98, 1.92, -0.13], [1.10, 2.12, -0.15], [1.18, 2.26, -0.18]],
-    (t) => THREE.MathUtils.lerp(0.064, 0.020, Math.pow(t, 0.9)),
+    [[0.82, 1.72, -0.14], [0.97, 1.92, -0.13], [1.09, 2.09, -0.15], [1.18, 2.20, -0.17]],
+    (t) => THREE.MathUtils.lerp(0.064, 0.013, Math.pow(t, 0.88)),
     bark,
     { tubularSegments: 20, radialSegments: 12, seed: 51 },
   ))
   tree.add(taperedTube(
-    [[0.82, 1.84, -0.15], [0.60, 2.04, -0.20], [0.41, 2.19, -0.22], [0.28, 2.28, -0.22]],
-    (t) => THREE.MathUtils.lerp(0.062, 0.020, Math.pow(t, 0.9)),
+    [[0.82, 1.84, -0.15], [0.60, 2.04, -0.20], [0.42, 2.18, -0.21], [0.28, 2.26, -0.19]],
+    (t) => THREE.MathUtils.lerp(0.062, 0.013, Math.pow(t, 0.88)),
     bark,
     { tubularSegments: 20, radialSegments: 12, seed: 59 },
   ))
-  // Six short supporting twigs at the crown join so wood structure visibly cradles the leaf masses.
+  // Graceful secondary & tertiary twigs arching cleanly into the left wing, vaulted dome, and right wing.
+  // Inner crown twigs keep `outline: false` so slender wood cradles the foliage cleanly without noisy ink lines.
   const crownTwigs: readonly {
     pts: readonly (readonly [number, number, number])[]
     r0: number
     r1: number
     seed: number
   }[] = [
-    { pts: [[0.56, 2.07, -0.20], [0.44, 2.13, -0.13], [0.35, 2.19, -0.09]], r0: 0.028, r1: 0.010, seed: 67 },
-    { pts: [[0.62, 2.03, -0.20], [0.57, 2.21, -0.24], [0.52, 2.35, -0.26]], r0: 0.029, r1: 0.011, seed: 73 },
-    { pts: [[0.81, 2.02, -0.17], [0.77, 2.19, -0.09], [0.73, 2.32, -0.05]], r0: 0.030, r1: 0.011, seed: 79 },
-    { pts: [[0.76, 2.16, -0.19], [0.83, 2.33, -0.24], [0.87, 2.46, -0.27]], r0: 0.028, r1: 0.010, seed: 83 },
-    { pts: [[0.99, 1.94, -0.13], [0.97, 2.11, -0.23], [0.95, 2.24, -0.30]], r0: 0.027, r1: 0.010, seed: 89 },
-    { pts: [[1.04, 2.03, -0.14], [1.16, 2.11, -0.09], [1.24, 2.19, -0.07]], r0: 0.026, r1: 0.010, seed: 97 },
+    // Left sweeping wing twigs
+    { pts: [[0.58, 2.06, -0.20], [0.45, 2.13, -0.14], [0.33, 2.19, -0.11]], r0: 0.025, r1: 0.0065, seed: 67 },
+    { pts: [[0.62, 2.03, -0.20], [0.54, 2.21, -0.22], [0.47, 2.41, -0.19]], r0: 0.027, r1: 0.007, seed: 73 },
+    { pts: [[0.46, 2.15, -0.21], [0.39, 2.29, -0.22], [0.34, 2.38, -0.21]], r0: 0.018, r1: 0.006, seed: 109 },
+    // Central vaulted crown leader forks
+    { pts: [[0.81, 2.02, -0.17], [0.74, 2.19, -0.11], [0.68, 2.33, -0.08]], r0: 0.027, r1: 0.007, seed: 79 },
+    { pts: [[0.76, 2.16, -0.19], [0.80, 2.34, -0.22], [0.82, 2.50, -0.22]], r0: 0.026, r1: 0.0065, seed: 83 },
+    { pts: [[0.69, 2.28, -0.21], [0.64, 2.43, -0.20], [0.61, 2.53, -0.19]], r0: 0.021, r1: 0.006, seed: 113 },
+    { pts: [[0.72, 2.24, -0.21], [0.59, 2.32, -0.31], [0.51, 2.39, -0.35]], r0: 0.019, r1: 0.006, seed: 127 },
+    // Right terraced wing twigs
+    { pts: [[0.97, 1.92, -0.13], [0.96, 2.13, -0.22], [0.97, 2.33, -0.27]], r0: 0.025, r1: 0.0065, seed: 89 },
+    { pts: [[1.02, 2.00, -0.14], [1.11, 2.09, -0.12], [1.20, 2.17, -0.13]], r0: 0.023, r1: 0.0065, seed: 97 },
+    { pts: [[1.05, 2.05, -0.15], [1.03, 2.24, -0.17], [1.01, 2.39, -0.18]], r0: 0.019, r1: 0.006, seed: 131 },
+    { pts: [[0.90, 1.85, -0.14], [0.87, 2.04, -0.25], [0.86, 2.17, -0.33]], r0: 0.020, r1: 0.006, seed: 139 },
+    { pts: [[1.09, 2.09, -0.15], [1.17, 2.20, -0.21], [1.22, 2.27, -0.22]], r0: 0.016, r1: 0.0055, seed: 149 },
   ]
   for (const twig of crownTwigs) {
-    tree.add(taperedTube(
+    const twigMesh = taperedTube(
       twig.pts,
-      (t) => THREE.MathUtils.lerp(twig.r0, twig.r1, t),
+      (t) => THREE.MathUtils.lerp(twig.r0, twig.r1, Math.pow(t, 0.85)),
       bark,
       { tubularSegments: 12, radialSegments: 10, seed: twig.seed },
-    ))
+    )
+    twigMesh.userData.toonSurface = { outline: false }
+    tree.add(twigMesh)
   }
   // Sparse bark ridges and a rounded knot mark the tree's age gently (seated flush along the curved trunk).
   tree.add(taperedTube(
@@ -366,10 +378,11 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   treeKnot.position.set(0.84, 0.89, 0.012)
   treeKnot.scale.set(0.72, 1.22, 0.8)
   tree.add(treeKnot)
-  // 22 staggered, scalloped leaf-mass clusters arranged in three asymmetric woodland bough tiers
+  // 20 layered broadleaf foliage-spray clusters (ZERO spheres) arranged in three asymmetric woodland bough tiers
   // with cohesive whole-crown Komorebi wrap lighting and outline disabled, strictly inside the original envelope.
   const crownCenter: readonly [number, number, number] = [0.74, 2.25, -0.21]
-  const crownYRange: readonly [number, number] = [1.94, 2.71]
+  const crownYRange: readonly [number, number] = [1.92, 2.71]
+  const crownEnvelope: readonly [number, number, number, number, number, number] = [0.055, 1.445, 1.88, 2.71, -0.58, 0.04]
   const canopyClusters: readonly {
     pos: readonly [number, number, number]
     scale: readonly [number, number, number]
@@ -377,31 +390,32 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     warmth: number
     lobeCount: number
   }[] = [
-    // Tier 1: Underside & inner throat shade clusters cradling the high boughs and twigs.
-    { pos: [0.37, 2.13, -0.26], scale: [0.21, 0.135, 0.18], mat: 'sage', warmth: -0.06, lobeCount: 8 },
-    { pos: [0.63, 2.16, -0.32], scale: [0.22, 0.145, 0.19], mat: 'sage', warmth: -0.07, lobeCount: 9 },
-    { pos: [0.87, 2.12, -0.34], scale: [0.23, 0.15, 0.19], mat: 'sage', warmth: -0.07, lobeCount: 9 },
-    { pos: [1.09, 2.09, -0.25], scale: [0.20, 0.13, 0.17], mat: 'sage', warmth: -0.06, lobeCount: 8 },
-    { pos: [0.52, 2.30, -0.38], scale: [0.21, 0.155, 0.17], mat: 'sage', warmth: -0.04, lobeCount: 9 },
-    // Tier 2: Mid-crown asymmetric layered leaf-bough billows (wider sweep left, terraced wing right).
-    { pos: [0.22, 2.27, -0.18], scale: [0.175, 0.125, 0.155], mat: 'olive', warmth: 0.02, lobeCount: 9 },
-    { pos: [0.41, 2.30, -0.10], scale: [0.215, 0.15, 0.175], mat: 'olive', warmth: 0.03, lobeCount: 10 },
-    { pos: [0.52, 2.43, -0.22], scale: [0.225, 0.165, 0.185], mat: 'olive', warmth: 0.03, lobeCount: 10 },
-    { pos: [0.71, 2.35, -0.10], scale: [0.23, 0.165, 0.185], mat: 'olive', warmth: 0.02, lobeCount: 10 },
-    { pos: [0.82, 2.46, -0.24], scale: [0.245, 0.18, 0.20], mat: 'olive', warmth: 0.02, lobeCount: 10 },
-    { pos: [1.04, 2.31, -0.23], scale: [0.215, 0.15, 0.175], mat: 'sage', warmth: -0.01, lobeCount: 9 },
-    { pos: [1.09, 2.22, -0.09], scale: [0.185, 0.135, 0.155], mat: 'olive', warmth: 0.0, lobeCount: 9 },
-    { pos: [1.26, 2.21, -0.16], scale: [0.17, 0.125, 0.145], mat: 'olive', warmth: 0.0, lobeCount: 8 },
-    { pos: [0.97, 2.38, -0.35], scale: [0.195, 0.145, 0.165], mat: 'sage', warmth: -0.03, lobeCount: 9 },
-    // Tier 3: Sunlit top crests & airy peripheral scalloped tufts breaking the dome.
-    { pos: [0.28, 2.15, -0.08], scale: [0.125, 0.09, 0.11], mat: 'olive', warmth: 0.0, lobeCount: 8 },
-    { pos: [0.43, 2.49, -0.15], scale: [0.17, 0.12, 0.14], mat: 'warmCrest', warmth: 0.06, lobeCount: 9 },
-    { pos: [0.62, 2.58, -0.18], scale: [0.185, 0.13, 0.155], mat: 'warmCrest', warmth: 0.07, lobeCount: 9 },
-    { pos: [0.81, 2.60, -0.23], scale: [0.175, 0.12, 0.145], mat: 'warmCrest', warmth: 0.06, lobeCount: 9 },
-    { pos: [1.01, 2.47, -0.19], scale: [0.145, 0.11, 0.13], mat: 'warmCrest', warmth: 0.04, lobeCount: 8 },
-    { pos: [1.29, 2.28, -0.12], scale: [0.12, 0.086, 0.105], mat: 'warmCrest', warmth: 0.03, lobeCount: 8 },
-    { pos: [0.68, 2.22, -0.04], scale: [0.125, 0.085, 0.105], mat: 'olive', warmth: 0.01, lobeCount: 8 },
-    { pos: [0.21, 2.34, -0.15], scale: [0.115, 0.078, 0.10], mat: 'warmCrest', warmth: 0.05, lobeCount: 7 },
+    // Tier 1: Underside & inner bough-throat cool-sage leaf sprays cradling the spreading twigs.
+    { pos: [0.36, 2.13, -0.24], scale: [0.19, 0.12, 0.16], mat: 'sage', warmth: -0.06, lobeCount: 8 },
+    { pos: [0.62, 2.16, -0.31], scale: [0.20, 0.13, 0.17], mat: 'sage', warmth: -0.07, lobeCount: 9 },
+    { pos: [0.87, 2.13, -0.33], scale: [0.21, 0.13, 0.17], mat: 'sage', warmth: -0.07, lobeCount: 9 },
+    { pos: [1.10, 2.10, -0.24], scale: [0.19, 0.12, 0.16], mat: 'sage', warmth: -0.06, lobeCount: 8 },
+    { pos: [0.51, 2.31, -0.36], scale: [0.19, 0.14, 0.16], mat: 'sage', warmth: -0.04, lobeCount: 8 },
+    // Tier 2: Mid-crown asymmetric layered woodland broadleaf boughs (wider sweep left, terraced wing right).
+    { pos: [0.23, 2.27, -0.18], scale: [0.165, 0.115, 0.145], mat: 'olive', warmth: 0.02, lobeCount: 9 },
+    { pos: [0.42, 2.30, -0.11], scale: [0.195, 0.135, 0.16], mat: 'olive', warmth: 0.03, lobeCount: 10 },
+    { pos: [0.53, 2.43, -0.22], scale: [0.205, 0.145, 0.17], mat: 'olive', warmth: 0.03, lobeCount: 10 },
+    { pos: [0.71, 2.35, -0.11], scale: [0.21, 0.145, 0.165], mat: 'olive', warmth: 0.02, lobeCount: 10 },
+    { pos: [0.84, 2.45, -0.23], scale: [0.215, 0.155, 0.175], mat: 'olive', warmth: 0.02, lobeCount: 10 },
+    { pos: [1.04, 2.31, -0.22], scale: [0.195, 0.135, 0.16], mat: 'sage', warmth: -0.01, lobeCount: 9 },
+    { pos: [1.11, 2.21, -0.11], scale: [0.175, 0.12, 0.145], mat: 'olive', warmth: 0.0, lobeCount: 9 },
+    { pos: [1.26, 2.22, -0.17], scale: [0.16, 0.115, 0.14], mat: 'olive', warmth: 0.01, lobeCount: 8 },
+    { pos: [0.96, 2.37, -0.34], scale: [0.18, 0.13, 0.155], mat: 'sage', warmth: -0.03, lobeCount: 8 },
+    // Tier 3: Sunlit top crests & airy peripheral leafy sprays breaking the silhouette.
+    { pos: [0.30, 2.16, -0.10], scale: [0.145, 0.10, 0.125], mat: 'olive', warmth: 0.01, lobeCount: 8 },
+    { pos: [0.43, 2.48, -0.16], scale: [0.175, 0.12, 0.145], mat: 'warmCrest', warmth: 0.06, lobeCount: 9 },
+    { pos: [0.62, 2.56, -0.19], scale: [0.185, 0.125, 0.15], mat: 'warmCrest', warmth: 0.07, lobeCount: 9 },
+    { pos: [0.81, 2.57, -0.22], scale: [0.18, 0.12, 0.145], mat: 'warmCrest', warmth: 0.06, lobeCount: 9 },
+    { pos: [1.01, 2.44, -0.18], scale: [0.165, 0.12, 0.14], mat: 'warmCrest', warmth: 0.05, lobeCount: 9 },
+    { pos: [0.68, 2.22, -0.07], scale: [0.145, 0.10, 0.12], mat: 'olive', warmth: 0.01, lobeCount: 8 },
+    // Lush mid-right & upper-left shoulder bridges giving the ancient crown rich cohesive depth.
+    { pos: [0.95, 2.26, -0.14], scale: [0.185, 0.13, 0.155], mat: 'olive', warmth: 0.01, lobeCount: 9 },
+    { pos: [1.18, 2.31, -0.16], scale: [0.165, 0.12, 0.14], mat: 'warmCrest', warmth: 0.04, lobeCount: 8 },
   ]
   for (const [i, spec] of canopyClusters.entries()) {
     const clusterGeo = createCanopyClusterGeometry({
@@ -412,6 +426,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       crownYRange,
       warmth: spec.warmth,
       lobeCount: spec.lobeCount,
+      envelope: crownEnvelope,
     })
     const crown = new THREE.Mesh(clusterGeo, canopyMats[spec.mat])
     crown.name = `clootie-canopy-cluster-${i}`

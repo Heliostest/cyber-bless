@@ -1,3 +1,4 @@
+import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
 
 type PixelBuffers = {
@@ -38,10 +39,11 @@ function makeTexture(
   colorSpace: THREE.ColorSpace,
   repeatX = 2.0,
   repeatY = 2.0,
+  clamp = false,
 ): THREE.DataTexture {
   const tex = new THREE.DataTexture(new Uint8Array(source), size, size)
   tex.colorSpace = colorSpace
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.wrapS = tex.wrapT = clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
   tex.repeat.set(repeatX, repeatY)
   tex.magFilter = THREE.LinearFilter
   tex.minFilter = THREE.LinearMipmapLinearFilter
@@ -435,102 +437,23 @@ export function createReplicaBarkMaterial(): THREE.MeshStandardMaterial {
 }
 
 // ---------------------------------------------------------------------------
-// Multi-lobe scalloped stylized replica banyan core clusters & 5-leaf rosettes
+// Layered stylized replica banyan obtuse-oval leaf clusters & 5-leaf rosettes
 // ---------------------------------------------------------------------------
 
-type LobeSpec = {
-  dir: readonly [number, number, number]
-  weight: number
-  sharp: number
-}
-
-const CLUSTER_LOBE_VARIANTS: readonly (readonly LobeSpec[])[] = [
-  [
-    { dir: [0.92, 0.14, 0.36], weight: 0.27, sharp: 2.8 },
-    { dir: [0.34, 0.24, 0.91], weight: 0.25, sharp: 2.9 },
-    { dir: [-0.54, 0.14, 0.83], weight: 0.26, sharp: 2.7 },
-    { dir: [-0.95, 0.22, -0.24], weight: 0.28, sharp: 2.8 },
-    { dir: [-0.26, 0.18, -0.95], weight: 0.24, sharp: 2.9 },
-    { dir: [0.64, 0.22, -0.74], weight: 0.26, sharp: 2.8 },
-    { dir: [0.08, 0.96, 0.26], weight: 0.24, sharp: 2.5 },
-  ],
-  [
-    { dir: [0.86, 0.26, -0.44], weight: 0.27, sharp: 3.0 },
-    { dir: [0.70, 0.08, 0.71], weight: 0.26, sharp: 2.8 },
-    { dir: [-0.14, 0.26, 0.96], weight: 0.24, sharp: 2.9 },
-    { dir: [-0.88, 0.16, 0.45], weight: 0.28, sharp: 2.7 },
-    { dir: [-0.74, 0.28, -0.62], weight: 0.25, sharp: 2.9 },
-    { dir: [0.12, 0.12, -0.99], weight: 0.23, sharp: 2.8 },
-    { dir: [-0.22, 0.95, 0.22], weight: 0.26, sharp: 2.4 },
-    { dir: [0.36, 0.88, -0.30], weight: 0.20, sharp: 2.8 },
-  ],
-  [
-    { dir: [0.97, 0.10, 0.22], weight: 0.28, sharp: 2.7 },
-    { dir: [0.46, 0.20, 0.87], weight: 0.24, sharp: 2.9 },
-    { dir: [-0.42, 0.24, 0.88], weight: 0.26, sharp: 2.8 },
-    { dir: [-0.94, 0.12, 0.32], weight: 0.26, sharp: 2.9 },
-    { dir: [-0.62, 0.24, -0.75], weight: 0.27, sharp: 2.7 },
-    { dir: [0.36, 0.16, -0.92], weight: 0.25, sharp: 2.8 },
-    { dir: [0.22, 0.95, 0.22], weight: 0.25, sharp: 2.5 },
-  ],
-  [
-    { dir: [0.84, 0.30, 0.45], weight: 0.27, sharp: 3.1 },
-    { dir: [-0.10, 0.22, 0.97], weight: 0.26, sharp: 3.0 },
-    { dir: [-0.86, 0.28, 0.42], weight: 0.27, sharp: 3.0 },
-    { dir: [-0.76, 0.18, -0.63], weight: 0.26, sharp: 2.9 },
-    { dir: [0.28, 0.26, -0.93], weight: 0.26, sharp: 3.0 },
-    { dir: [0.88, 0.14, -0.46], weight: 0.24, sharp: 2.9 },
-    { dir: [-0.12, 0.98, -0.14], weight: 0.26, sharp: 2.4 },
-  ],
-]
-
-type WeldedUnitSphere = {
-  positions: Float32Array
-  indices: number[]
-}
-
-let cachedUnitGeodesic: WeldedUnitSphere | null = null
-
-function getUnitGeodesicSphere(): WeldedUnitSphere {
-  if (cachedUnitGeodesic) return cachedUnitGeodesic
-  const raw = new THREE.IcosahedronGeometry(1, 3)
-  const rawPos = raw.getAttribute('position') as THREE.BufferAttribute
-  const tilt = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.17, 0.29, 0.11))
-
-  const vertexMap = new Map<string, number>()
-  const uniquePositions: number[] = []
-  const indices: number[] = []
-  const v = new THREE.Vector3()
-
-  for (let i = 0; i < rawPos.count; i++) {
-    v.fromBufferAttribute(rawPos, i).applyMatrix4(tilt).normalize()
-    const key = `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`
-    let idx = vertexMap.get(key)
-    if (idx === undefined) {
-      idx = uniquePositions.length / 3
-      vertexMap.set(key, idx)
-      uniquePositions.push(v.x, v.y, v.z)
-    }
-    indices.push(idx)
+function seededRandom(seed: number): () => number {
+  let state = (seed | 0) ^ 0x9e3779b9
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  raw.dispose()
-
-  const positions = new Float32Array(uniquePositions)
-  if (signedVolumeIndexed(positions, indices) < 0) {
-    for (let i = 0; i < indices.length; i += 3) {
-      const tmp = indices[i + 1]!
-      indices[i + 1] = indices[i + 2]!
-      indices[i + 2] = tmp
-    }
-  }
-  cachedUnitGeodesic = { positions, indices }
-  return cachedUnitGeodesic
 }
 
 export type CrownShadingContext = {
   /** World-space position of this cluster or rosette mesh. */
   worldPos: THREE.Vector3
-  /** Local scale of this cluster mesh (used to evaluate global crown position per vertex). */
+  /** Spread extents `(rx, ry, rz)` for cluster sprig layout or uniform scale for rosettes. */
   worldScale?: THREE.Vector3
   /** Local Euler rotation of this mesh (used to rotate global dome normals into local space). */
   worldRot?: THREE.Euler
@@ -538,145 +461,24 @@ export type CrownShadingContext = {
   crownCenter: THREE.Vector3
   /** Overall crown ellipsoid radii `(rx, ry, rz)` for unified global-canopy normal transfer. */
   crownRadii: THREE.Vector3
+  /** Optional world-space envelope `[minX, maxX, minY, maxY, minZ, maxZ]` clamping outer leaf tips. */
+  envelope?: readonly [number, number, number, number, number, number]
 }
 
 export type ReplicaClusterGeometryOptions = {
-  /** Selects one of four scalloped multi-lobe silhouette archetypes (`0..3`). */
+  /** Deterministic archetype / seed variation (`0..3` or arbitrary integer). */
   variant?: number
-  /** Global crown shading context so overlapping clusters unify into one lush banyan volume. */
+  /** Deterministic cluster index seed so every bough pad has a unique natural leaf arrangement. */
+  seed?: number
+  /** Number of radiating banyan leaf rosettes inside this bough pad (default 6). */
+  sprigCount?: number
+  /** Global crown shading context so overlapping clusters unify into one lush banyan canopy. */
   crown?: CrownShadingContext
 }
 
-/**
- * Watertight, multi-lobed scalloped foliage-mass cluster for the modern replica
- * wishing tree. Uses global-crown normal transfer and canopy-space shading so
- * overlapping clusters fuse into a single rich, organic Komorebi crown volume
- * instead of reading as stacked dark-rimmed pancakes.
- */
-export function createReplicaCanopyClusterGeometry(
-  options: ReplicaClusterGeometryOptions = {},
-): THREE.BufferGeometry {
-  const base = getUnitGeodesicSphere()
-  const vertCount = base.positions.length / 3
-  const variant = ((Math.round(options.variant ?? 0) % CLUSTER_LOBE_VARIANTS.length) + CLUSTER_LOBE_VARIANTS.length) % CLUSTER_LOBE_VARIANTS.length
-  const lobes = CLUSTER_LOBE_VARIANTS[variant]!.map((l) => ({
-    dir: new THREE.Vector3(...l.dir).normalize(),
-    weight: l.weight,
-    sharp: l.sharp,
-  }))
-
-  const rawRadii = new Float32Array(vertCount)
-  const unitDirs: THREE.Vector3[] = []
-  let maxRawR = 0
-
-  for (let i = 0; i < vertCount; i++) {
-    const ux = base.positions[i * 3]!
-    const uy = base.positions[i * 3 + 1]!
-    const uz = base.positions[i * 3 + 2]!
-    const u = new THREE.Vector3(ux, uy, uz)
-    unitDirs.push(u)
-
-    const theta = Math.atan2(uz, ux)
-    const horiz = Math.hypot(ux, uz)
-
-    let lobeSum = 0
-    for (const lobe of lobes) {
-      const d = Math.max(0, u.dot(lobe.dir))
-      if (d > 0) lobeSum += lobe.weight * Math.pow(d, lobe.sharp)
-    }
-
-    const scallop =
-      0.056 * Math.sin(theta * 5 + variant * 1.65 + uy * 1.8) * horiz
-      + 0.036 * Math.cos(theta * 8 - variant * 1.25 - uy * 1.4) * horiz * horiz
-
-    const underTuck = uy < -0.18 ? -0.08 * Math.pow((-uy - 0.18) / 0.82, 1.4) : 0
-    const r = Math.max(0.54, 0.70 + lobeSum * 0.96 + scallop + underTuck)
-    rawRadii[i] = r
-    if (r > maxRawR) maxRawR = r
-  }
-
-  const normScale = 0.992 / Math.max(maxRawR, 1e-6)
-  const positions = new Float32Array(vertCount * 3)
-  const uvs = new Float32Array(vertCount * 2)
-  const normRadii = new Float32Array(vertCount)
-
-  for (let i = 0; i < vertCount; i++) {
-    const u = unitDirs[i]!
-    const r = rawRadii[i]! * normScale
-    normRadii[i] = r
-    positions[i * 3] = u.x * r
-    positions[i * 3 + 1] = u.y * r
-    positions[i * 3 + 2] = u.z * r
-
-    const phi = Math.acos(THREE.MathUtils.clamp(u.y, -1, 1))
-    const horiz = Math.hypot(u.x, u.z) || 1
-    const rUv = (phi / Math.PI) * 0.48
-    uvs[i * 2] = 0.5 + (u.x / horiz) * rUv
-    uvs[i * 2 + 1] = 0.5 + (u.z / horiz) * rUv
-  }
-
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-  geo.setIndex(base.indices.slice())
-  geo.computeVertexNormals()
-
-  const norm = geo.getAttribute('normal') as THREE.BufferAttribute
-  const colors = new Float32Array(vertCount * 3)
-  const nLocal = new THREE.Vector3()
-  const nGlobalWorld = new THREE.Vector3()
-  const nGlobalLocal = new THREE.Vector3()
-  const pWorld = new THREE.Vector3()
-
-  const crown = options.crown
-  const rotQ = crown?.worldRot ? new THREE.Quaternion().setFromEuler(crown.worldRot) : new THREE.Quaternion()
-  const invRotQ = rotQ.clone().invert()
-  const sc = crown?.worldScale ?? new THREE.Vector3(1, 1, 1)
-
-  for (let i = 0; i < vertCount; i++) {
-    const u = unitDirs[i]!
-    nLocal.fromBufferAttribute(norm, i)
-
-    if (crown) {
-      pWorld.set(positions[i * 3]! * sc.x, positions[i * 3 + 1]! * sc.y, positions[i * 3 + 2]! * sc.z)
-        .applyQuaternion(rotQ)
-        .add(crown.worldPos)
-      const rx = (pWorld.x - crown.crownCenter.x) / Math.max(crown.crownRadii.x, 0.1)
-      const ry = (pWorld.y - crown.crownCenter.y) / Math.max(crown.crownRadii.y, 0.1)
-      const rz = (pWorld.z - crown.crownCenter.z) / Math.max(crown.crownRadii.z, 0.1)
-      // Global outward crown dome normal unifies shading across all overlapping clusters.
-      nGlobalWorld.set(rx * 0.85, ry * 1.15 + 0.48, rz * 0.85).normalize()
-      nGlobalLocal.copy(nGlobalWorld).applyQuaternion(invRotQ).normalize()
-
-      nLocal.multiplyScalar(0.32).addScaledVector(nGlobalLocal, 0.68).normalize()
-      norm.setXYZ(i, nLocal.x, nLocal.y, nLocal.z)
-
-      const hGlobal = THREE.MathUtils.clamp((pWorld.y - (crown.crownCenter.y - crown.crownRadii.y)) / (crown.crownRadii.y * 2), 0, 1)
-      const sunDot = THREE.MathUtils.clamp(nGlobalWorld.dot(KEY_LIGHT_DIR) * 0.5 + 0.5, 0, 1)
-      const crestAO = THREE.MathUtils.smoothstep(normRadii[i]!, 0.68, 0.96)
-      const shade = THREE.MathUtils.lerp(0.76, 1.04, Math.pow(hGlobal, 0.82))
-        * THREE.MathUtils.lerp(0.93, 1.04, crestAO)
-        * THREE.MathUtils.lerp(0.92, 1.04, sunDot)
-
-      colors[i * 3] = THREE.MathUtils.clamp(shade * (0.96 + 0.06 * sunDot), 0.64, 1.06)
-      colors[i * 3 + 1] = THREE.MathUtils.clamp(shade * (0.99 + 0.03 * sunDot), 0.70, 1.06)
-      colors[i * 3 + 2] = THREE.MathUtils.clamp(shade * (0.95 - 0.06 * sunDot), 0.64, 1.02)
-    } else {
-      nGlobalLocal.set(u.x, u.y + 0.35, u.z).normalize()
-      nLocal.lerp(nGlobalLocal, 0.55).normalize()
-      norm.setXYZ(i, nLocal.x, nLocal.y, nLocal.z)
-      const h = THREE.MathUtils.clamp((u.y + 1) * 0.5, 0, 1)
-      colors[i * 3] = THREE.MathUtils.lerp(0.86, 1.03, h)
-      colors[i * 3 + 1] = THREE.MathUtils.lerp(0.90, 1.04, h)
-      colors[i * 3 + 2] = THREE.MathUtils.lerp(0.84, 0.96, h)
-    }
-  }
-  norm.needsUpdate = true
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geo.computeBoundingBox()
-  geo.computeBoundingSphere()
-  return geo
-}
+const DEFAULT_CROWN_ENVELOPE: readonly [number, number, number, number, number, number] = [
+  -1.19, 1.19, 1.72, 2.48, -1.28, -0.66,
+]
 
 /**
  * Appends a compact, strictly watertight, closed lenticular obtuse-oval banyan leaf
@@ -691,6 +493,7 @@ function appendWatertightBanyanLeaf(
   crown: CrownShadingContext | undefined,
   rotQ: THREE.Quaternion,
   invRotQ: THREE.Quaternion,
+  sprigTint: number,
   outPos: number[],
   outNorm: number[],
   outUv: number[],
@@ -700,32 +503,20 @@ function appendWatertightBanyanLeaf(
   const hw = maxWidth * 0.5
   const ht = thickness * 0.5
   // 8 perimeter ring vertices + 2 center spine ridges (top & bottom) -> 12 verts, 20 closed outward tris.
-  // Perimeter (CCW looking from +Y):
-  // 0: base (0, 0, 0)
-  // 1: right-low (+0.74*hw, y1, 0.28*L)
-  // 2: right-high (+0.92*hw, y2, 0.62*L)
-  // 3: right-tip (+0.48*hw, y3, 0.88*L)
-  // 4: apex (0, y4, L)
-  // 5: left-tip (-0.48*hw, y3, 0.88*L)
-  // 6: left-high (-0.92*hw, y2, 0.62*L)
-  // 7: left-low (-0.74*hw, y1, 0.28*L)
-  // 8: upper center spine (+midrib lift)
-  // 9: upper rear-mid spine
-  // 10: lower center spine
-  // 11: lower rear-mid spine
-  const y1 = arch * 0.72 + hw * 0.08
-  const y2 = arch * 0.96 + hw * 0.11
-  const y3 = arch * 0.45 + hw * 0.04
-  const y4 = -arch * 0.35
+  // Obtuse-oval Ficus microcarpa silhouette: full rounded belly tapering smoothly to a blunt-pointed apex.
+  const y1 = arch * 0.72 + hw * 0.09
+  const y2 = arch * 0.96 + hw * 0.12
+  const y3 = arch * 0.48 + hw * 0.05
+  const y4 = -arch * 0.34
 
   const localPts: [number, number, number, number, number][] = [
     [0, 0, 0, 0.5, 0.0],
     [0.74 * hw, y1, 0.28 * length, 0.88, 0.28],
-    [0.94 * hw, y2, 0.62 * length, 0.98, 0.62],
-    [0.50 * hw, y3, 0.88 * length, 0.75, 0.88],
+    [0.95 * hw, y2, 0.60 * length, 0.98, 0.60],
+    [0.54 * hw, y3, 0.87 * length, 0.77, 0.87],
     [0, y4, length, 0.5, 1.0],
-    [-0.50 * hw, y3, 0.88 * length, 0.25, 0.88],
-    [-0.94 * hw, y2, 0.62 * length, 0.02, 0.62],
+    [-0.54 * hw, y3, 0.87 * length, 0.23, 0.87],
+    [-0.95 * hw, y2, 0.60 * length, 0.02, 0.60],
     [-0.74 * hw, y1, 0.28 * length, 0.12, 0.28],
     // Upper center spines (indices 8, 9)
     [0, arch * 0.62 + ht * 1.15, 0.34 * length, 0.5, 0.34],
@@ -746,9 +537,28 @@ function appendWatertightBanyanLeaf(
   ]
 
   const baseIdx = outPos.length / 3
+  const env = crown?.envelope ?? DEFAULT_CROWN_ENVELOPE
   const transformed: THREE.Vector3[] = []
+  const tmpWorld = new THREE.Vector3()
+  const clampScale = crown?.worldRot ? (crown.worldScale ?? new THREE.Vector3(1, 1, 1)) : new THREE.Vector3(1, 1, 1)
+
   for (const [lx, ly, lz] of localPts) {
-    transformed.push(new THREE.Vector3(lx, ly, lz).applyMatrix4(mat4))
+    const p = new THREE.Vector3(lx, ly, lz).applyMatrix4(mat4)
+    if (crown) {
+      tmpWorld.set(p.x * clampScale.x, p.y * clampScale.y, p.z * clampScale.z).applyQuaternion(rotQ).add(crown.worldPos)
+      const cx = THREE.MathUtils.clamp(tmpWorld.x, env[0], env[1])
+      const cy = THREE.MathUtils.clamp(tmpWorld.y, env[2], env[3])
+      const cz = THREE.MathUtils.clamp(tmpWorld.z, env[4], env[5])
+      if (cx !== tmpWorld.x || cy !== tmpWorld.y || cz !== tmpWorld.z) {
+        tmpWorld.set(cx, cy, cz).sub(crown.worldPos).applyQuaternion(invRotQ)
+        p.set(
+          tmpWorld.x / Math.max(clampScale.x, 1e-4),
+          tmpWorld.y / Math.max(clampScale.y, 1e-4),
+          tmpWorld.z / Math.max(clampScale.z, 1e-4),
+        )
+      }
+    }
+    transformed.push(p)
   }
 
   // Verify outward positive volume locally before writing indices.
@@ -793,29 +603,35 @@ function appendWatertightBanyanLeaf(
 
     const lu = localPts[i]![3]
     const lv = localPts[i]![4]
+    const isUnderside = i >= 10
 
     if (crown) {
-      pWorld.copy(p).applyQuaternion(rotQ).add(crown.worldPos)
+      pWorld.set(p.x * clampScale.x, p.y * clampScale.y, p.z * clampScale.z).applyQuaternion(rotQ).add(crown.worldPos)
       const rx = (pWorld.x - crown.crownCenter.x) / Math.max(crown.crownRadii.x, 0.1)
       const ry = (pWorld.y - crown.crownCenter.y) / Math.max(crown.crownRadii.y, 0.1)
       const rz = (pWorld.z - crown.crownCenter.z) / Math.max(crown.crownRadii.z, 0.1)
       nGlobalWorld.set(rx * 0.85, ry * 1.15 + 0.52, rz * 0.85).normalize()
       nGlobalLocal.copy(nGlobalWorld).applyQuaternion(invRotQ).normalize()
 
-      // Strong global-crown dome blend so leaf rosettes read as bright, soft Komorebi foliage tufts.
-      n.multiplyScalar(0.26).addScaledVector(nGlobalLocal, 0.74).normalize()
+      // Strong global-crown dome blend so layered banyan leaf sprays read as soft Komorebi foliage.
+      n.multiplyScalar(0.28).addScaledVector(nGlobalLocal, 0.72).normalize()
 
-      const hGlobal = THREE.MathUtils.clamp((pWorld.y - (crown.crownCenter.y - crown.crownRadii.y)) / (crown.crownRadii.y * 2), 0, 1)
+      const hGlobal = THREE.MathUtils.clamp(
+        (pWorld.y - (crown.crownCenter.y - crown.crownRadii.y)) / (crown.crownRadii.y * 2),
+        0,
+        1,
+      )
       const sunDot = THREE.MathUtils.clamp(nGlobalWorld.dot(KEY_LIGHT_DIR) * 0.5 + 0.5, 0, 1)
-      const tipWarm = THREE.MathUtils.lerp(0.95, 1.07, lv)
-      const shade = THREE.MathUtils.lerp(0.82, 1.05, Math.pow(hGlobal, 0.78))
-        * THREE.MathUtils.lerp(0.94, 1.05, sunDot)
+      const tipWarm = THREE.MathUtils.lerp(0.93, 1.07, lv) * (isUnderside ? 0.94 : 1.0)
+      const shade = THREE.MathUtils.lerp(0.80, 1.06, Math.pow(hGlobal, 0.78))
+        * THREE.MathUtils.lerp(0.93, 1.05, sunDot)
         * tipWarm
+        * (1 + sprigTint)
 
       outCol.push(
-        THREE.MathUtils.clamp(shade * (0.97 + 0.06 * sunDot), 0.70, 1.08),
-        THREE.MathUtils.clamp(shade * (1.00 + 0.03 * sunDot), 0.76, 1.08),
-        THREE.MathUtils.clamp(shade * (0.94 - 0.06 * sunDot), 0.68, 1.02),
+        THREE.MathUtils.clamp(shade * (0.97 + 0.06 * sunDot), 0.68, 1.08),
+        THREE.MathUtils.clamp(shade * (1.00 + 0.03 * sunDot), 0.74, 1.08),
+        THREE.MathUtils.clamp(shade * (0.94 - 0.06 * sunDot), 0.66, 1.02),
       )
     } else {
       const tipWarm = THREE.MathUtils.lerp(0.92, 1.05, lv)
@@ -833,18 +649,172 @@ function appendWatertightBanyanLeaf(
 }
 
 /**
+ * Watertight layered obtuse-oval banyan foliage-spray cluster for the modern replica
+ * wishing tree (ZERO spheres or geodesic blobs). Composes 6 staggered radiating
+ * banyan leaf rosettes (~32–36 sculpted obtuse-oval leaves per bough pad) in true
+ * world-meter proportions with global-crown normal transfer for cohesive Komorebi lighting.
+ */
+export function createReplicaCanopyClusterGeometry(
+  options: ReplicaClusterGeometryOptions = {},
+): THREE.BufferGeometry {
+  const crown = options.crown
+  const spread = crown?.worldScale ?? new THREE.Vector3(0.26, 0.18, 0.20)
+  const seed = (options.seed ?? (options.variant ?? 0) * 19 + 7) * 53 + (options.variant ?? 0) * 13 + 17
+  const sprigCount = THREE.MathUtils.clamp(Math.round(options.sprigCount ?? 6), 4, 8)
+  const rand = seededRandom(seed)
+
+  // Clusters sit at unit scale & zero mesh rotation so leaves retain natural blade proportions.
+  const clusterCrown: CrownShadingContext | undefined = crown
+    ? {
+        worldPos: crown.worldPos,
+        crownCenter: crown.crownCenter,
+        crownRadii: crown.crownRadii,
+        envelope: crown.envelope ?? DEFAULT_CROWN_ENVELOPE,
+      }
+    : undefined
+
+  const identityQ = new THREE.Quaternion()
+  const positions: number[] = []
+  const normals: number[] = []
+  const uvs: number[] = []
+  const colors: number[] = []
+  const indices: number[] = []
+
+  const clusterOut = crown
+    ? new THREE.Vector3(
+        (crown.worldPos.x - crown.crownCenter.x) / Math.max(crown.crownRadii.x, 0.1),
+        (crown.worldPos.y - crown.crownCenter.y) / Math.max(crown.crownRadii.y, 0.1) + 0.25,
+        (crown.worldPos.z - crown.crownCenter.z) / Math.max(crown.crownRadii.z, 0.1),
+      ).normalize()
+    : new THREE.Vector3(0, 1, 0)
+
+  const hub = new THREE.Vector3()
+  const sprigDir = new THREE.Vector3()
+  const leafDir = new THREE.Vector3()
+  const refUp = new THREE.Vector3()
+  const tangU = new THREE.Vector3()
+  const tangV = new THREE.Vector3()
+  const xAxis = new THREE.Vector3()
+  const yAxis = new THREE.Vector3()
+  const basis = new THREE.Matrix4()
+  const rotQ = new THREE.Quaternion()
+  const rollQ = new THREE.Quaternion()
+  const mat4 = new THREE.Matrix4()
+  const oneVec = new THREE.Vector3(1, 1, 1)
+  const zAxis = new THREE.Vector3(0, 0, 1)
+
+  const baseSpin = rand() * Math.PI * 2
+  const avgSpread = (spread.x + spread.y + spread.z) / 3
+  const bladeScale = THREE.MathUtils.clamp(avgSpread / 0.23, 0.84, 1.10)
+  let leafCount = 0
+
+  for (let s = 0; s < sprigCount; s++) {
+    const isCenter = s === 0
+    const az = baseSpin + (s / Math.max(1, sprigCount - 1)) * Math.PI * 2 + (rand() - 0.5) * 0.52
+    const rFrac = isCenter ? 0.14 * rand() : 0.42 + rand() * 0.44
+    const elev = isCenter ? 0.26 + rand() * 0.26 : -0.30 + rand() * 0.84
+
+    // Horizontal banyan bough-pad layering: wider across X/Z, softly tiered vertically.
+    hub.set(
+      Math.cos(az) * Math.cos(elev) * spread.x * rFrac * 0.86,
+      Math.sin(elev) * spread.y * (isCenter ? 0.42 : 0.62),
+      Math.sin(az) * Math.cos(elev) * spread.z * rFrac * 0.72,
+    )
+
+    sprigDir.copy(hub)
+    if (sprigDir.lengthSq() < 1e-5) sprigDir.copy(clusterOut)
+    else sprigDir.normalize()
+    sprigDir.lerp(clusterOut, 0.54).normalize()
+
+    refUp.set(Math.abs(sprigDir.y) < 0.9 ? 0 : 1, Math.abs(sprigDir.y) < 0.9 ? 1 : 0, 0)
+    tangU.crossVectors(refUp, sprigDir).normalize()
+    tangV.crossVectors(sprigDir, tangU).normalize()
+
+    const leavesInSprig = isCenter ? 7 : 6
+    const sprigSpin = rand() * Math.PI * 2
+    const sprigTint = (rand() - 0.5) * 0.065
+
+    for (let k = 0; k < leavesInSprig; k++) {
+      const isLeader = k === 0
+      const fanAz = sprigSpin + (k / leavesInSprig) * Math.PI * 2 + (rand() - 0.5) * 0.34
+      const fanSpread = isLeader ? 0.28 : 0.78 + rand() * 0.42
+      const fanLift = isLeader ? 0.90 : 0.26 + rand() * 0.40
+
+      leafDir
+        .copy(sprigDir)
+        .multiplyScalar(fanLift)
+        .addScaledVector(tangU, Math.cos(fanAz) * fanSpread)
+        .addScaledVector(tangV, Math.sin(fanAz) * fanSpread)
+      // Gentle horizontal banyan pad fanning with subtle outer droop.
+      leafDir.y = leafDir.y * 0.68 + (isCenter ? 0.14 : -0.10) + (rand() - 0.5) * 0.22
+      if (leafDir.lengthSq() < 1e-6) leafDir.set(0, 1, 0)
+      else leafDir.normalize()
+
+      refUp.set(Math.abs(leafDir.y) < 0.92 ? 0 : 1, Math.abs(leafDir.y) < 0.92 ? 1 : 0, 0)
+      xAxis.crossVectors(refUp, leafDir).normalize()
+      yAxis.crossVectors(leafDir, xAxis).normalize()
+      basis.makeBasis(xAxis, yAxis, leafDir)
+      rotQ.setFromRotationMatrix(basis)
+      rollQ.setFromAxisAngle(zAxis, (rand() - 0.5) * 0.64)
+      rotQ.multiply(rollQ)
+
+      const petiole = hub.clone().add(new THREE.Vector3(
+        (rand() - 0.5) * 0.024,
+        (rand() - 0.5) * 0.016,
+        (rand() - 0.5) * 0.020,
+      ))
+      mat4.compose(petiole, rotQ, oneVec)
+
+      const length = (0.146 + rand() * 0.056) * bladeScale
+      const width = length * (0.65 + rand() * 0.10) // lush plump obtuse-oval Ficus microcarpa proportions
+      const arch = length * (0.12 + rand() * 0.04)
+      const thickness = 0.0115 * bladeScale
+
+      appendWatertightBanyanLeaf(
+        length,
+        width,
+        arch,
+        thickness,
+        mat4,
+        clusterCrown,
+        identityQ,
+        identityQ,
+        sprigTint,
+        positions,
+        normals,
+        uvs,
+        colors,
+        indices,
+      )
+      leafCount++
+    }
+  }
+
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.setIndex(indices)
+  geo.computeBoundingBox()
+  geo.computeBoundingSphere()
+  geo.userData.canopyKind = 'banyan-leaf-spray'
+  geo.userData.leafCount = leafCount
+  return geo
+}
+
+/**
  * Compact watertight 5-leaf molded replica banyan rosette tuft (60 vertices, 100
- * triangles). Placed around the crown silhouette and upper dome to break smooth
- * curves into lively stylized artificial banyan leaf clusters matching Komorebi's
- * tufted foliage language.
+ * triangles). Placed around the crown silhouette crest, side tips, and lower fringe
+ * to accent the layered banyan boughs with crisp Komorebi leaf fans.
  */
 export function createReplicaLeafRosetteGeometry(crown?: CrownShadingContext): THREE.BufferGeometry {
   const leafSpecs = [
-    { length: 0.145, width: 0.098, arch: 0.018, yaw: 0.05, pitch: -0.18, roll: 0.02, offset: [0, 0.006, 0.012] as const },
-    { length: 0.138, width: 0.092, arch: 0.016, yaw: 1.18, pitch: -0.24, roll: 0.14, offset: [0.012, 0.002, 0.005] as const },
-    { length: 0.136, width: 0.092, arch: 0.016, yaw: -1.12, pitch: -0.22, roll: -0.14, offset: [-0.012, 0.002, 0.005] as const },
-    { length: 0.128, width: 0.088, arch: 0.015, yaw: 2.42, pitch: -0.28, roll: 0.10, offset: [0.008, -0.004, -0.010] as const },
-    { length: 0.128, width: 0.088, arch: 0.015, yaw: -2.38, pitch: -0.26, roll: -0.10, offset: [-0.008, -0.004, -0.010] as const },
+    { length: 0.150, width: 0.100, arch: 0.018, yaw: 0.05, pitch: -0.18, roll: 0.02, offset: [0, 0.006, 0.012] as const },
+    { length: 0.142, width: 0.095, arch: 0.016, yaw: 1.18, pitch: -0.24, roll: 0.14, offset: [0.012, 0.002, 0.005] as const },
+    { length: 0.140, width: 0.095, arch: 0.016, yaw: -1.12, pitch: -0.22, roll: -0.14, offset: [-0.012, 0.002, 0.005] as const },
+    { length: 0.132, width: 0.090, arch: 0.015, yaw: 2.42, pitch: -0.28, roll: 0.10, offset: [0.008, -0.004, -0.010] as const },
+    { length: 0.132, width: 0.090, arch: 0.015, yaw: -2.38, pitch: -0.26, roll: -0.10, offset: [-0.008, -0.004, -0.010] as const },
   ]
 
   const positions: number[] = []
@@ -861,17 +831,17 @@ export function createReplicaLeafRosetteGeometry(crown?: CrownShadingContext): T
   for (const spec of leafSpecs) {
     mat4.makeRotationFromEuler(new THREE.Euler(spec.pitch, spec.yaw, spec.roll, 'YXZ'))
     mat4.setPosition(spec.offset[0], spec.offset[1], spec.offset[2])
-    // Apply per-rosette uniform scale into leaf dimensions if provided via crown.worldScale.
     const s = (sc.x + sc.y + sc.z) / 3
     appendWatertightBanyanLeaf(
       spec.length * (crown ? 1 : s),
       spec.width * (crown ? 1 : s),
       spec.arch,
-      0.014,
+      0.013,
       mat4,
       crown,
       rotQ,
       invRotQ,
+      0,
       positions,
       normals,
       uvs,
@@ -888,6 +858,8 @@ export function createReplicaLeafRosetteGeometry(crown?: CrownShadingContext): T
   geo.setIndex(indices)
   geo.computeBoundingBox()
   geo.computeBoundingSphere()
+  geo.userData.canopyKind = 'banyan-leaf-rosette'
+  geo.userData.leafCount = leafSpecs.length
   return geo
 }
 
@@ -901,44 +873,19 @@ type FoliagePalette = {
   hi: readonly [number, number, number]
   mid: readonly [number, number, number]
   lo: readonly [number, number, number]
+  vein: readonly [number, number, number]
   seed: number
 }
 
-// Close, harmonized Komorebi olive-banyan replica greens: rich sunlit warmth without harsh
-// band breaks between tiers, keeping a tidy satin-matte artificial foliage finish.
+// Harmonized Komorebi satin-matte artificial banyan greens aligned per leaf blade (u=0.5 midrib, v=0..1 base->apex).
 const FOLIAGE_PALETTES: Record<FoliageTier, FoliagePalette> = {
-  deep: { hi: [130, 168, 92], mid: [108, 148, 80], lo: [88, 126, 68], seed: 613 },
-  mid: { hi: [148, 186, 102], mid: [124, 164, 88], lo: [102, 140, 76], seed: 709 },
-  sun: { hi: [168, 202, 112], mid: [142, 178, 98], lo: [116, 152, 84], seed: 823 },
-}
-
-type LeafStamp = {
-  cx: number
-  cy: number
-  rx: number
-  ry: number
-  cosA: number
-  sinA: number
-  tint: number
-}
-
-function buildLeafStamps(seed: number): LeafStamp[] {
-  const stamps: LeafStamp[] = []
-  const count = 48
-  for (let i = 0; i < count; i++) {
-    const cx = hash2(i, 1, seed)
-    const cy = hash2(i, 2, seed)
-    const angle = hash2(i, 3, seed) * Math.PI * 2
-    const rx = 0.062 + hash2(i, 4, seed) * 0.036
-    const ry = rx * (0.58 + hash2(i, 5, seed) * 0.16)
-    const tint = (hash2(i, 6, seed) - 0.5) * 0.28
-    stamps.push({ cx, cy, rx, ry, cosA: Math.cos(angle), sinA: Math.sin(angle), tint })
-  }
-  return stamps
+  deep: { hi: [134, 174, 96], mid: [108, 150, 82], lo: [84, 124, 68], vein: [160, 194, 118], seed: 613 },
+  mid: { hi: [154, 192, 106], mid: [124, 166, 90], lo: [98, 138, 76], vein: [182, 212, 132], seed: 709 },
+  sun: { hi: [176, 208, 116], mid: [144, 182, 100], lo: [114, 152, 84], vein: [204, 224, 146], seed: 823 },
 }
 
 function buildReplicaCanopyPixels(tier: FoliageTier): PixelBuffers {
-  const key = `lamtsuen-replica-canopy-${tier}-v3`
+  const key = `lamtsuen-replica-leafblade-${tier}-v4`
   const existing = cachedPixels.get(key)
   if (existing) return existing
 
@@ -946,50 +893,37 @@ function buildReplicaCanopyPixels(tier: FoliageTier): PixelBuffers {
   const pal = FOLIAGE_PALETTES[tier]
   const color = new Uint8Array(size * size * 4)
   const bump = new Uint8Array(size * size * 4)
-  const stamps = buildLeafStamps(pal.seed + 91)
+  const lateralOrigins = [0.16, 0.34, 0.52, 0.70]
 
   for (let y = 0; y < size; y++) {
-    const v = y / size
+    const v = y / (size - 1) // 0 = base -> 1 = obtuse rounded apex
     for (let x = 0; x < size; x++) {
-      const u = x / size
+      const u = x / (size - 1) // 0 = left margin, 0.5 = midrib, 1 = right margin
+      const absS = Math.abs(u - 0.5) * 2
 
-      const bed = periodicNoise(u * 4, v * 4, 4, 4, pal.seed + 17)
-      const grain = periodicNoise(u * 10, v * 10, 10, 10, pal.seed + 43)
-      let tone = 0.34 + bed * 0.26 + grain * 0.10
-      let height = 0.36 + bed * 0.20
+      // Tidy molded central midrib + restrained satin lateral veins of a modern conservation replica banyan leaf.
+      const midribHalfW = THREE.MathUtils.lerp(0.056, 0.020, Math.pow(v, 0.75))
+      const midrib = Math.exp(-Math.pow(absS / midribHalfW, 2)) * (1 - v * 0.25)
 
-      for (const s of stamps) {
-        let dx = u - s.cx
-        let dy = v - s.cy
-        if (dx > 0.5) dx -= 1
-        else if (dx < -0.5) dx += 1
-        if (dy > 0.5) dy -= 1
-        else if (dy < -0.5) dy += 1
-
-        const lx = (dx * s.cosA + dy * s.sinA) / s.rx
-        const ly = (-dx * s.sinA + dy * s.cosA) / s.ry
-        const d2 = lx * lx + ly * ly
-        if (d2 < 1.35) {
-          if (d2 >= 0.86) {
-            const halo = 1 - (d2 - 0.86) / 0.49
-            tone -= halo * 0.09
-            height -= halo * 0.08
-          }
-          if (d2 < 1.0) {
-            const edge = THREE.MathUtils.smoothstep(1 - d2, 0.0, 0.36)
-            const midrib = Math.exp(-ly * ly * 26) * (1 - lx * lx) * 0.14
-            const tipGrad = (lx * 0.5 + 0.5) * 0.12
-            const leafTone = 0.55 + s.tint + tipGrad + midrib
-            const leafHeight = 0.58 + (1 - d2) * 0.24 + midrib * 0.45
-            tone = THREE.MathUtils.lerp(tone, leafTone, edge * 0.72)
-            height = THREE.MathUtils.lerp(height, leafHeight, edge * 0.70)
-          }
-        }
+      let lateral = 0
+      for (let k = 0; k < lateralOrigins.length; k++) {
+        const v0 = lateralOrigins[k]!
+        const vCurve = v0 + 0.14 * absS + 0.04 * absS * absS
+        const dist = Math.abs(v - vCurve)
+        const veinW = THREE.MathUtils.lerp(0.024, 0.012, absS)
+        const reach = (1 - THREE.MathUtils.smoothstep(absS, 0.72, 0.96)) * (1 - THREE.MathUtils.smoothstep(v, 0.80, 0.97))
+        lateral = Math.max(lateral, Math.exp(-Math.pow(dist / veinW, 2)) * 0.52 * reach)
       }
 
-      const t = THREE.MathUtils.clamp(tone, 0, 1)
-      const hiMix = THREE.MathUtils.smoothstep(t, 0.50, 0.90)
-      const loMix = (1 - THREE.MathUtils.smoothstep(t, 0.14, 0.50)) * 0.74
+      const veinMask = THREE.MathUtils.clamp(Math.max(midrib, lateral * 0.76), 0, 1)
+      const satinSoft = (periodicNoise(u * 4, v * 4, 4, 4, pal.seed + 17) - 0.5) * 0.14
+      const tipLift = THREE.MathUtils.smoothstep(v, 0.28, 0.96) * 0.54
+      const marginLift = THREE.MathUtils.smoothstep(absS, 0.55, 0.98) * 0.16
+      const baseDepth = (1 - THREE.MathUtils.smoothstep(v, 0.0, 0.34)) * 0.42
+      const t = THREE.MathUtils.clamp(0.40 + tipLift + marginLift + satinSoft - baseDepth, 0, 1)
+
+      const hiMix = THREE.MathUtils.smoothstep(t, 0.48, 0.92)
+      const loMix = (1 - THREE.MathUtils.smoothstep(t, 0.12, 0.48)) * 0.72
 
       let r = THREE.MathUtils.lerp(pal.mid[0], pal.hi[0], hiMix)
       let g = THREE.MathUtils.lerp(pal.mid[1], pal.hi[1], hiMix)
@@ -998,13 +932,17 @@ function buildReplicaCanopyPixels(tier: FoliageTier): PixelBuffers {
       g = THREE.MathUtils.lerp(g, pal.lo[1], loMix)
       b = THREE.MathUtils.lerp(b, pal.lo[2], loMix)
 
+      r = THREE.MathUtils.lerp(r, pal.vein[0], veinMask * 0.54)
+      g = THREE.MathUtils.lerp(g, pal.vein[1], veinMask * 0.54)
+      b = THREE.MathUtils.lerp(b, pal.vein[2], veinMask * 0.48)
+
       const idx = (y * size + x) * 4
-      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 208)
-      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 224)
-      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 148)
+      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 212)
+      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 226)
+      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 152)
       color[idx + 3] = 255
 
-      const bh = THREE.MathUtils.clamp(Math.round(128 + (THREE.MathUtils.clamp(height, 0, 1) - 0.5) * 60), 76, 186)
+      const bh = THREE.MathUtils.clamp(Math.round(124 + midrib * 54 + lateral * 28 + satinSoft * 24), 76, 200)
       bump[idx] = bump[idx + 1] = bump[idx + 2] = bh
       bump[idx + 3] = 255
     }
@@ -1022,19 +960,23 @@ export function createReplicaCanopyMaterials(): {
 } {
   const make = (tier: FoliageTier, roughness: number) => {
     const pixels = buildReplicaCanopyPixels(tier)
-    const map = makeTexture(pixels.color, pixels.size, THREE.SRGBColorSpace, 2.4, 2.4)
-    const bump = makeTexture(pixels.bump, pixels.size, THREE.NoColorSpace, 2.4, 2.4)
-    // Restrained satin-matte stylized artificial conservation canopy finish.
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map,
-      bumpMap: bump,
-      bumpScale: 0.0042,
-      roughness,
-      metalness: 0,
-      envMapIntensity: 0.34,
-      vertexColors: true,
-    })
+    const map = makeTexture(pixels.color, pixels.size, THREE.SRGBColorSpace, 1, 1, true)
+    const bump = makeTexture(pixels.bump, pixels.size, THREE.NoColorSpace, 1, 1, true)
+    // Restrained satin-matte stylized artificial conservation canopy finish with soft leaf optics.
+    const mat = createRitualMaterial(
+      {
+        color: 0xffffff,
+        map,
+        bumpMap: bump,
+        bumpScale: 0.0036,
+        roughness,
+        metalness: 0,
+        envMapIntensity: 0.34,
+        vertexColors: true,
+        side: THREE.FrontSide,
+      },
+      { kind: 'leaf', strength: 0.17, fiber: false },
+    )
     mat.userData.treeClusterNormals = true
     mat.userData.komorebiPigment = true
     bindTextureDisposal(mat, [map, bump])
@@ -1042,8 +984,8 @@ export function createReplicaCanopyMaterials(): {
   }
 
   return {
-    deepLeaf: make('deep', 0.78),
-    midLeaf: make('mid', 0.74),
-    sunLeaf: make('sun', 0.71),
+    deepLeaf: make('deep', 0.76),
+    midLeaf: make('mid', 0.72),
+    sunLeaf: make('sun', 0.68),
   }
 }

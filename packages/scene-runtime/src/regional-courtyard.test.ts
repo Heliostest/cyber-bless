@@ -94,6 +94,12 @@ describe('regional courtyard skins & layered garden paving', () => {
         if (world.kind === 'veranda' || world.kind === 'table') {
           expect(bounds.max.z, `${id} stays cleanly behind veranda/table`).toBeLessThan(-3.5);
         }
+        if (expectedSkin === 'warm-terracotta-arch') {
+          const structure = courtyard!.getObjectByName('regional-courtyard-structure') as THREE.Mesh;
+          const pos = structure.geometry.getAttribute('position') as THREE.BufferAttribute;
+          // Branched woody citrus trunks + layered pointed-oval leaf sprays stay merged in 1 draw call.
+          expect(pos.count, `${id} merged citrus foliage vertex detail`).toBeGreaterThan(8000);
+        }
         if (id === 'chinowa-kuguri') {
           expect(bounds.intersectsBox(chinowaCorridor), 'chinowa-kuguri corridor clearance').toBe(false);
           expect(bounds.max.z, 'chinowa-kuguri compact wing').toBeLessThan(-3.5);

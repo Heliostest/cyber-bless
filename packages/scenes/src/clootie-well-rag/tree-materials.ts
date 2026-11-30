@@ -1,3 +1,4 @@
+import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
 
 type PixelBuffers = {
@@ -49,10 +50,11 @@ function makeTexture(
   colorSpace: THREE.ColorSpace,
   repeat?: readonly [number, number],
   offset?: readonly [number, number],
+  clamp = false,
 ): THREE.DataTexture {
   const tex = new THREE.DataTexture(new Uint8Array(source), size, size)
   tex.colorSpace = colorSpace
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.wrapS = tex.wrapT = clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
   if (repeat) tex.repeat.set(repeat[0], repeat[1])
   if (offset) tex.offset.set(offset[0], offset[1])
   tex.magFilter = THREE.LinearFilter
@@ -408,9 +410,9 @@ export function createTaperedBranchGeometry(
 export interface CanopyClusterOptions {
   /** Cluster center in tree-group coordinates (used to compute cohesive whole-crown normals & gradients). */
   position: readonly [number, number, number]
-  /** Cluster half-extents `[rx, ry, rz]` baked into geometry so mesh scale stays `(1, 1, 1)`. */
+  /** Cluster half-extents `[rx, ry, rz]` guiding natural branching leaf-sprig spread (mesh scale stays `(1, 1, 1)`). */
   scale: readonly [number, number, number]
-  /** Deterministic seed for unique organic scalloped leaf-mass lobes. */
+  /** Deterministic seed for unique organic broadleaf twig-fan arrangement. */
   seed: number
   /** Whole-crown center in tree-group coordinates for unified Komorebi canopy lighting wrap. */
   crownCenter?: readonly [number, number, number]
@@ -418,193 +420,337 @@ export interface CanopyClusterOptions {
   crownYRange?: readonly [number, number]
   /** Optional subtle warmth shift (`-0.08..+0.08`) for sunlit top vs cool underside clusters. */
   warmth?: number
-  /** Number of directional leaf-tuft scallops around the cluster (default 9). */
+  /** Approximate number of radiating mini leaf-rosette sprigs inside this bough cluster (default 6). */
   lobeCount?: number
+  /** Optional world-space bounding envelope `[minX, maxX, minY, maxY, minZ, maxZ]` clamping outer leaf tips. */
+  envelope?: readonly [number, number, number, number, number, number]
 }
 
-interface ScallopLobe {
-  x: number
-  y: number
-  z: number
-  amp: number
-  spread: number
+const LEAF_BASE_TRIS: readonly [number, number, number][] = [
+  // Upper surface (+Y outward)
+  [0, 8, 1], [1, 8, 9], [1, 9, 2], [2, 9, 3], [3, 9, 4],
+  [4, 9, 5], [5, 9, 6], [6, 9, 8], [6, 8, 7], [7, 8, 0],
+  // Lower surface (-Y outward)
+  [0, 1, 10], [1, 11, 10], [1, 2, 11], [2, 3, 11], [3, 4, 11],
+  [4, 5, 11], [5, 6, 11], [6, 10, 11], [6, 7, 10], [7, 0, 10],
+]
+
+function signedVolumeFlat(pts: readonly THREE.Vector3[], tris: readonly number[]): number {
+  const cross = new THREE.Vector3()
+  let vol = 0
+  for (let i = 0; i < tris.length; i += 3) {
+    const a = pts[tris[i]!]!
+    const b = pts[tris[i + 1]!]!
+    const c = pts[tris[i + 2]!]!
+    cross.crossVectors(b, c)
+    vol += a.dot(cross) / 6
+  }
+  return vol
 }
 
 /**
- * Watertight FrontSide scalloped stylized leaf-mass cluster geometry.
- *
- * Uses a smooth-max of directional botanical lobes so silhouettes break up into
- * pillowy overlapping leaf tufts with crisp-yet-soft inward scallops instead of
- * smooth balloons, while strongly blending vertex normals with the whole-crown dome
- * so all 16–24 clusters merge cohesively under Komorebi wrapped lighting.
+ * Appends one strictly watertight, closed lenticular pointed-ovate woodland broadleaf
+ * blade (12 verts, 20 outward FrontSide tris) with clean blade UVs (`u = 0.5` midrib,
+ * `v ∈ [0, 1]` petiole -> pointed apex) and cohesive whole-crown Komorebi normal transfer.
  */
-export function createCanopyClusterGeometry(options?: CanopyClusterOptions): THREE.BufferGeometry {
-  const posWorld = options?.position ?? [0.76, 2.30, -0.22]
-  const scale = options?.scale ?? [1, 1, 1]
-  const seed = options?.seed ?? 17
-  const crownCenter = options?.crownCenter ?? [0.76, 2.22, -0.22]
-  const crownYRange = options?.crownYRange ?? [1.92, 2.72]
-  const warmth = options?.warmth ?? 0
-  const lobeCount = options?.lobeCount ?? 9
+function appendWoodlandBroadleaf(
+  length: number,
+  maxWidth: number,
+  arch: number,
+  droop: number,
+  thickness: number,
+  mat4: THREE.Matrix4,
+  posWorld: readonly [number, number, number],
+  crownCenter: readonly [number, number, number],
+  crownYRange: readonly [number, number],
+  sunDir: THREE.Vector3,
+  warmth: number,
+  sprigTint: number,
+  envelope: readonly [number, number, number, number, number, number],
+  outPos: number[],
+  outNorm: number[],
+  outUv: number[],
+  outCol: number[],
+  outIdx: number[],
+): void {
+  const hw = maxWidth * 0.5
+  const ht = thickness * 0.5
+  const fold = 0.14
+  const y1 = arch * 0.65 + hw * fold * 0.9
+  const y2 = arch * 0.94 + hw * fold * 1.25
+  const y3 = arch * 0.48 + hw * fold * 0.65
+  const y4 = -droop
 
-  const rand = seededRandom(seed * 97 + 31)
-  const lobes: ScallopLobe[] = []
+  const localPts: readonly [number, number, number, number, number][] = [
+    [0, 0, 0, 0.5, 0.0], // 0: petiole base
+    [0.74 * hw, y1, 0.25 * length, 0.88, 0.25], // 1: right lower margin
+    [0.98 * hw, y2, 0.48 * length, 0.99, 0.48], // 2: right widest belly
+    [0.54 * hw, y3, 0.77 * length, 0.77, 0.77], // 3: right upper taper
+    [0, y4, length, 0.5, 1.0], // 4: pointed ovate tip
+    [-0.54 * hw, y3, 0.77 * length, 0.23, 0.77], // 5: left upper taper
+    [-0.98 * hw, y2, 0.48 * length, 0.01, 0.48], // 6: left widest belly
+    [-0.74 * hw, y1, 0.25 * length, 0.12, 0.25], // 7: left lower margin
+    // Upper central midrib ridge (indices 8, 9)
+    [0, arch * 0.54 + ht * 1.1, 0.30 * length, 0.5, 0.30],
+    [0, arch * 0.78 + ht * 0.9, 0.64 * length, 0.5, 0.64],
+    // Lower central midrib ridge (indices 10, 11)
+    [0, arch * 0.54 - ht * 1.25, 0.30 * length, 0.5, 0.30],
+    [0, arch * 0.78 - ht * 1.05, 0.64 * length, 0.5, 0.64],
+  ]
 
-  // Equatorial + outer perimeter scallops (distinct overlapping leaf-tuft breakup along silhouettes).
-  const eqCount = Math.max(5, lobeCount - 3)
-  const baseAngle = rand() * Math.PI * 2
-  for (let k = 0; k < eqCount; k++) {
-    const theta = baseAngle + (k / eqCount) * Math.PI * 2 + (rand() - 0.5) * 0.44
-    const elev = -0.15 + rand() * 0.54
-    const ce = Math.cos(elev)
-    lobes.push({
-      x: Math.cos(theta) * ce,
-      y: Math.sin(elev),
-      z: Math.sin(theta) * ce,
-      amp: 0.30 + rand() * 0.09,
-      spread: 0.20 + rand() * 0.08,
-    })
+  const baseIdx = outPos.length / 3
+  const transformed: THREE.Vector3[] = []
+  for (const [lx, ly, lz] of localPts) {
+    const p = new THREE.Vector3(lx, ly, lz).applyMatrix4(mat4)
+    // Keep every leaf tip cleanly inside the framed canopy envelope (never intruding on well/branch/frame edge).
+    const wx = THREE.MathUtils.clamp(posWorld[0] + p.x, envelope[0], envelope[1])
+    const wy = THREE.MathUtils.clamp(posWorld[1] + p.y, envelope[2], envelope[3])
+    const wz = THREE.MathUtils.clamp(posWorld[2] + p.z, envelope[4], envelope[5])
+    p.set(wx - posWorld[0], wy - posWorld[1], wz - posWorld[2])
+    transformed.push(p)
   }
-  // Upper crown cushion lobes.
-  const topCount = Math.max(2, lobeCount - eqCount - 1)
-  for (let k = 0; k < topCount; k++) {
-    const theta = baseAngle + 0.55 + (k / topCount) * Math.PI * 2 + (rand() - 0.5) * 0.5
-    const elev = 0.72 + rand() * 0.42
-    const ce = Math.cos(elev)
-    lobes.push({
-      x: Math.cos(theta) * ce,
-      y: Math.sin(elev),
-      z: Math.sin(theta) * ce,
-      amp: 0.28 + rand() * 0.07,
-      spread: 0.24 + rand() * 0.08,
-    })
-  }
-  // Soft terraced underside lobe so bough pads sit naturally over twigs.
-  lobes.push({
-    x: (rand() - 0.5) * 0.35,
-    y: -0.92,
-    z: (rand() - 0.5) * 0.35,
-    amp: 0.14,
-    spread: 0.42,
-  })
-  for (const lobe of lobes) {
-    const l = Math.hypot(lobe.x, lobe.y, lobe.z) || 1
-    lobe.x /= l
-    lobe.y /= l
-    lobe.z /= l
-  }
 
-  const geo = new THREE.SphereGeometry(1, 22, 16)
-  const pos = geo.getAttribute('position') as THREE.BufferAttribute
-  const reliefs = new Float32Array(pos.count)
-  const phaseA = seed * 0.73
-  const phaseB = seed * 1.19
-  const beta = 15.0
-
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i)
-    const vy = pos.getY(i)
-    const vz = pos.getZ(i)
-    const len = Math.hypot(vx, vy, vz) || 1
-    const nx = vx / len
-    const ny = vy / len
-    const nz = vz / len
-
-    // Smooth-max across directional leaf-tuft lobes (convex puffs + crisp-soft inward scallops).
-    let maxVal = -Infinity
-    const vals: number[] = []
-    for (let k = 0; k < lobes.length; k++) {
-      const lobe = lobes[k]!
-      const dot = THREE.MathUtils.clamp(nx * lobe.x + ny * lobe.y + nz * lobe.z, -1, 1)
-      const val = lobe.amp * Math.exp(-(1 - dot) / lobe.spread)
-      vals.push(val)
-      if (val > maxVal) maxVal = val
+  const flatTris: number[] = []
+  for (const t of LEAF_BASE_TRIS) flatTris.push(t[0], t[1], t[2])
+  if (signedVolumeFlat(transformed, flatTris) < 0) {
+    for (let i = 0; i < flatTris.length; i += 3) {
+      const tmp = flatTris[i + 1]!
+      flatTris[i + 1] = flatTris[i + 2]!
+      flatTris[i + 2] = tmp
     }
-    let expSum = 0
-    for (let k = 0; k < vals.length; k++) {
-      expSum += Math.exp(beta * (vals[k]! - maxVal))
-    }
-    const smax = maxVal + Math.log(expSum) / beta
-
-    // Secondary 3D leaf-edge ruffle (purely direction-based -> zero pole pinch or UV seam crack).
-    const ruffle = 0.042 * Math.sin(nx * 6.2 + nz * 5.2 + phaseA) * Math.cos(ny * 4.6 - nx * 2.5 + phaseB)
-    // Gently terrace underside like horizontal woodland boughs rather than round spheres.
-    const bottomFlatten = ny < -0.15
-      ? 1 - 0.16 * Math.pow((-ny - 0.15) / 0.85, 1.3)
-      : 1
-    const r = THREE.MathUtils.clamp((0.60 + smax + ruffle) * bottomFlatten, 0.56, 0.992)
-    reliefs[i] = THREE.MathUtils.clamp((r - 0.62) / 0.36, 0, 1)
-
-    pos.setXYZ(i, nx * r * scale[0], ny * r * scale[1], nz * r * scale[2])
   }
-  pos.needsUpdate = true
-  geo.computeVertexNormals()
-  weldCoincidentNormals(geo)
 
-  const norm = geo.getAttribute('normal') as THREE.BufferAttribute
-  const colors = new Float32Array(pos.count * 3)
-  const localN = new THREE.Vector3()
+  const accNormals = transformed.map(() => new THREE.Vector3())
+  const e1 = new THREE.Vector3()
+  const e2 = new THREE.Vector3()
+  const fn = new THREE.Vector3()
+  for (let i = 0; i < flatTris.length; i += 3) {
+    const ia = flatTris[i]!
+    const ib = flatTris[i + 1]!
+    const ic = flatTris[i + 2]!
+    e1.subVectors(transformed[ib]!, transformed[ia]!)
+    e2.subVectors(transformed[ic]!, transformed[ia]!)
+    fn.crossVectors(e1, e2)
+    accNormals[ia]!.add(fn)
+    accNormals[ib]!.add(fn)
+    accNormals[ic]!.add(fn)
+  }
+
   const crownN = new THREE.Vector3()
-  // Key light direction (warm top-left front: [-2.8, 4.5, 3.5]).
-  const sunDir = new THREE.Vector3(-2.8, 4.5, 3.5).normalize()
   const dirFromCrown = new THREE.Vector3()
+  const ySpan = Math.max(0.1, crownYRange[1] - crownYRange[0])
 
-  for (let i = 0; i < pos.count; i++) {
-    const lx = pos.getX(i)
-    const ly = pos.getY(i)
-    const lz = pos.getZ(i)
-    const wx = posWorld[0] + lx
-    const wy = posWorld[1] + ly
-    const wz = posWorld[2] + lz
+  for (let i = 0; i < transformed.length; i++) {
+    const p = transformed[i]!
+    const n = accNormals[i]!
+    if (n.lengthSq() > 1e-12) n.normalize()
+    else n.set(0, 1, 0)
 
-    // Strong whole-crown outward dome normal blend (74% crown dome + 26% local scallop) so overlapping
-    // clusters merge into one sunlit painterly Komorebi canopy without dark seam halos around each ball.
+    const wx = posWorld[0] + p.x
+    const wy = posWorld[1] + p.y
+    const wz = posWorld[2] + p.z
+
+    // Blend local folded blade normal (28%) with whole-crown outward dome normal (72%)
+    // so hundreds of crisp individual broadleaf blades share painterly Komorebi light wrap.
     crownN.set(
       (wx - crownCenter[0]) * 0.86,
-      (wy - crownCenter[1]) * 1.24 + 0.30,
-      (wz - crownCenter[2]) * 1.05,
+      (wy - crownCenter[1]) * 1.24 + 0.34,
+      (wz - crownCenter[2]) * 1.04,
     ).normalize()
-    localN.fromBufferAttribute(norm, i)
-    localN.lerp(crownN, 0.74).normalize()
-    norm.setXYZ(i, localN.x, localN.y, localN.z)
+    n.multiplyScalar(0.28).addScaledVector(crownN, 0.72).normalize()
 
-    // Crown-space warm-sunlit-top to cool-woodland-underside pigment ramp + soft inner-crown AO.
-    const crownH = THREE.MathUtils.clamp((wy - crownYRange[0]) / Math.max(0.1, crownYRange[1] - crownYRange[0]), 0, 1)
+    const crownH = THREE.MathUtils.clamp((wy - crownYRange[0]) / ySpan, 0, 1)
     dirFromCrown.set(wx - crownCenter[0], wy - crownCenter[1], wz - crownCenter[2])
     const radialDist = dirFromCrown.length()
     if (radialDist > 1e-4) dirFromCrown.divideScalar(radialDist)
     const sunDot = THREE.MathUtils.clamp(dirFromCrown.dot(sunDir) * 0.5 + 0.5, 0, 1)
-    const outerAir = THREE.MathUtils.smoothstep(radialDist, 0.14, 0.56)
-    const relief = reliefs[i]!
-    const localTop = THREE.MathUtils.clamp(ly / Math.max(0.05, scale[1]) * 0.5 + 0.5, 0, 1)
+    const outerAir = THREE.MathUtils.smoothstep(radialDist, 0.12, 0.56)
 
-    // Drive tonal massing primarily in whole-crown space so front clusters stay luminous and unified.
+    const lu = localPts[i]![3]
+    const lv = localPts[i]![4]
+    const isUnderside = i >= 10
+
     const lightFactor = THREE.MathUtils.clamp(
-      crownH * 0.54 + sunDot * 0.26 + outerAir * 0.15 + localTop * 0.05 + warmth,
+      crownH * 0.50 + sunDot * 0.28 + outerAir * 0.16 + lv * 0.08 + warmth + sprigTint,
       0,
       1,
     )
-    const pocketAO = THREE.MathUtils.lerp(0.92, 1.03, relief)
     const innerAO = THREE.MathUtils.lerp(0.84, 1.03, outerAir)
-    const ao = pocketAO * innerAO
+    const tipWarm = THREE.MathUtils.lerp(0.93, 1.07, lv) * (isUnderside ? 0.94 : 1.0)
+    const ao = innerAO * tipWarm
 
-    // Warm sunlit pistachio-gold crest -> balanced matcha pastel -> airy soft sage underside.
-    const r = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.84, 1.13, Math.pow(lightFactor, 0.86)) * ao, 0.78, 1.15)
-    const g = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.90, 1.11, Math.pow(lightFactor, 0.82)) * ao, 0.82, 1.13)
-    const b = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.90, 0.90, Math.pow(lightFactor, 1.08)) * ao, 0.78, 0.99)
-    colors[i * 3] = r
-    colors[i * 3 + 1] = g
-    colors[i * 3 + 2] = b
+    const r = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.83, 1.12, Math.pow(lightFactor, 0.86)) * ao, 0.74, 1.15)
+    const g = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.90, 1.11, Math.pow(lightFactor, 0.82)) * ao, 0.80, 1.13)
+    const b = THREE.MathUtils.clamp(THREE.MathUtils.lerp(0.89, 0.89, Math.pow(lightFactor, 1.08)) * ao, 0.75, 0.98)
+
+    outPos.push(p.x, p.y, p.z)
+    outNorm.push(n.x, n.y, n.z)
+    outUv.push(lu, lv)
+    outCol.push(r, g, b)
   }
-  norm.needsUpdate = true
+
+  for (const idx of flatTris) {
+    outIdx.push(baseIdx + idx)
+  }
+}
+
+/**
+ * Watertight FrontSide layered broadleaf foliage-spray cluster geometry (ZERO spheres).
+ *
+ * Composes 6–7 staggered botanical twiglet rosettes (~32–42 individually arched,
+ * midrib-folded pointed-ovate woodland leaves per cluster) with whole-crown outward
+ * normal transfer and sunlit-crest to cool-sage-underside Komorebi shading.
+ */
+export function createCanopyClusterGeometry(options?: CanopyClusterOptions): THREE.BufferGeometry {
+  const posWorld = options?.position ?? [0.76, 2.30, -0.22]
+  const scale = options?.scale ?? [0.20, 0.14, 0.17]
+  const seed = options?.seed ?? 17
+  const crownCenter = options?.crownCenter ?? [0.74, 2.24, -0.21]
+  const crownYRange = options?.crownYRange ?? [1.92, 2.71]
+  const warmth = options?.warmth ?? 0
+  const sprigCount = THREE.MathUtils.clamp(Math.round((options?.lobeCount ?? 9) * 0.84), 6, 9)
+  const envelope = options?.envelope ?? ([0.055, 1.445, 1.88, 2.71, -0.58, 0.04] as const)
+
+  const rand = seededRandom(seed * 97 + 31)
+  const sunDir = new THREE.Vector3(-2.8, 4.5, 3.5).normalize()
+
+  const positions: number[] = []
+  const normals: number[] = []
+  const uvs: number[] = []
+  const colors: number[] = []
+  const indices: number[] = []
+
+  const clusterOut = new THREE.Vector3(
+    posWorld[0] - crownCenter[0],
+    (posWorld[1] - crownCenter[1]) * 1.15 + 0.16,
+    posWorld[2] - crownCenter[2],
+  )
+  if (clusterOut.lengthSq() < 1e-5) clusterOut.set(0, 1, 0)
+  else clusterOut.normalize()
+
+  const hubPos = new THREE.Vector3()
+  const sprigOut = new THREE.Vector3()
+  const leafDir = new THREE.Vector3()
+  const refUp = new THREE.Vector3()
+  const tangU = new THREE.Vector3()
+  const tangV = new THREE.Vector3()
+  const xAxis = new THREE.Vector3()
+  const yAxis = new THREE.Vector3()
+  const basisMat = new THREE.Matrix4()
+  const rollQ = new THREE.Quaternion()
+  const rotQ = new THREE.Quaternion()
+  const leafMat = new THREE.Matrix4()
+  const oneVec = new THREE.Vector3(1, 1, 1)
+  const zAxisUnit = new THREE.Vector3(0, 0, 1)
+
+  const baseSpin = rand() * Math.PI * 2
+  const avgExt = (scale[0] + scale[1] + scale[2]) / 3
+  const sizeGain = THREE.MathUtils.clamp(avgExt / 0.17, 0.78, 1.12)
+  let leafCount = 0
+
+  for (let s = 0; s < sprigCount; s++) {
+    const isCenter = s === 0
+    const az = baseSpin + (s / Math.max(1, sprigCount - 1)) * Math.PI * 2 + (rand() - 0.5) * 0.55
+    const rFrac = isCenter ? 0.16 * rand() : 0.42 + rand() * 0.44
+    const elev = isCenter ? 0.24 + rand() * 0.28 : -0.34 + rand() * 0.88
+
+    hubPos.set(
+      Math.cos(az) * Math.cos(elev) * scale[0] * rFrac,
+      Math.sin(elev) * scale[1] * (isCenter ? 0.45 : 0.68),
+      Math.sin(az) * Math.cos(elev) * scale[2] * rFrac,
+    )
+
+    sprigOut.copy(hubPos).normalize()
+    if (sprigOut.lengthSq() < 1e-4) sprigOut.copy(clusterOut)
+    sprigOut.lerp(clusterOut, 0.52).normalize()
+
+    refUp.set(Math.abs(sprigOut.y) < 0.9 ? 0 : 1, Math.abs(sprigOut.y) < 0.9 ? 1 : 0, 0)
+    tangU.crossVectors(refUp, sprigOut).normalize()
+    tangV.crossVectors(sprigOut, tangU).normalize()
+
+    const leavesInSprig = isCenter ? 7 : (s % 2 === 0 ? 6 : 6)
+    const sprigSpin = rand() * Math.PI * 2
+    const sprigTint = (rand() - 0.5) * 0.08
+
+    for (let k = 0; k < leavesInSprig; k++) {
+      const isLeader = k === 0
+      const fanAz = sprigSpin + (k / leavesInSprig) * Math.PI * 2 + (rand() - 0.5) * 0.36
+      const fanSpread = isLeader ? 0.28 : 0.76 + rand() * 0.44
+      const fanLift = isLeader ? 0.92 : 0.28 + rand() * 0.42
+
+      leafDir
+        .copy(sprigOut)
+        .multiplyScalar(fanLift)
+        .addScaledVector(tangU, Math.cos(fanAz) * fanSpread)
+        .addScaledVector(tangV, Math.sin(fanAz) * fanSpread)
+      // Gentle woodland frond layering: slightly flatter horizontal spread with soft outer droop.
+      leafDir.y = leafDir.y * 0.74 + (isCenter ? 0.16 : -0.10) + (rand() - 0.5) * 0.24
+      if (leafDir.lengthSq() < 1e-6) leafDir.set(0, 1, 0)
+      else leafDir.normalize()
+
+      refUp.set(Math.abs(leafDir.y) < 0.92 ? 0 : 1, Math.abs(leafDir.y) < 0.92 ? 1 : 0, 0)
+      xAxis.crossVectors(refUp, leafDir).normalize()
+      yAxis.crossVectors(leafDir, xAxis).normalize()
+      basisMat.makeBasis(xAxis, yAxis, leafDir)
+      rotQ.setFromRotationMatrix(basisMat)
+      const roll = (rand() - 0.5) * 0.76
+      rollQ.setFromAxisAngle(zAxisUnit, roll)
+      rotQ.multiply(rollQ)
+
+      const petioleOffset = hubPos.clone().add(new THREE.Vector3(
+        (rand() - 0.5) * 0.022,
+        (rand() - 0.5) * 0.016,
+        (rand() - 0.5) * 0.022,
+      ))
+      leafMat.compose(petioleOffset, rotQ, oneVec)
+
+      const length = (0.132 + rand() * 0.058) * sizeGain
+      const width = length * (0.58 + rand() * 0.12)
+      const arch = length * (0.11 + rand() * 0.05)
+      const droop = length * (0.08 + rand() * 0.09)
+      const thickness = 0.0088 * sizeGain
+
+      appendWoodlandBroadleaf(
+        length,
+        width,
+        arch,
+        droop,
+        thickness,
+        leafMat,
+        posWorld,
+        crownCenter,
+        crownYRange,
+        sunDir,
+        warmth,
+        sprigTint,
+        envelope,
+        positions,
+        normals,
+        uvs,
+        colors,
+        indices,
+      )
+      leafCount++
+    }
+  }
+
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.setIndex(indices)
+  geo.computeBoundingBox()
+  geo.computeBoundingSphere()
+  geo.userData.canopyKind = 'broadleaf-spray'
+  geo.userData.leafCount = leafCount
   return geo
 }
 
 type CanopyVariant = 'olive' | 'sage' | 'warmCrest'
 
 function buildCanopyPixels(variant: CanopyVariant): PixelBuffers {
-  const key = `clootie-canopy-${variant}-v3`
+  const key = `clootie-broadleaf-${variant}-v4`
   const existing = cachedPixels.get(key)
   if (existing) return existing
 
@@ -613,88 +759,71 @@ function buildCanopyPixels(variant: CanopyVariant): PixelBuffers {
   const bump = new Uint8Array(size * size * 4)
   const roughness = new Uint8Array(size * size * 4)
 
-  // Warm Komorebi pastel pistachio / matcha / sage canopy palette (sunlit lemon-matcha crests -> airy mint-sage shade).
+  // Warm Komorebi woodland broadleaf palettes aligned to each blade's [u, v] (u=0.5 midrib, v=0..1 base->tip).
   const pal = variant === 'olive'
-    ? { sun: [182, 212, 132], mid: [144, 182, 116], shade: [106, 146, 108], seed: 307 }
+    ? { deep: [104, 146, 98], mid: [142, 182, 114], sun: [184, 214, 130], vein: [208, 226, 152], seed: 307 }
     : variant === 'sage'
-      ? { sun: [170, 204, 138], mid: [134, 174, 124], shade: [98, 140, 114], seed: 431 }
-      : { sun: [198, 222, 136], mid: [158, 194, 120], shade: [118, 156, 108], seed: 547 }
+      ? { deep: [94, 138, 108], mid: [130, 172, 122], sun: [170, 204, 136], vein: [196, 218, 156], seed: 431 }
+      : { deep: [118, 158, 104], mid: [158, 196, 118], sun: [200, 224, 136], vein: [222, 234, 162], seed: 547 }
 
-  // Soft gouache underpainting base.
-  const heightField = new Float32Array(size * size)
-  const toneField = new Float32Array(size * size)
+  const lateralOrigins = [0.12, 0.25, 0.39, 0.54, 0.69]
+
   for (let y = 0; y < size; y++) {
-    const v = y / size
+    const v = y / (size - 1) // 0 = petiole base -> 1 = pointed tip
     for (let x = 0; x < size; x++) {
-      const u = x / size
-      const macro = periodicNoise(u * 4, v * 4, 4, 4, pal.seed + 11)
-      const mid = periodicNoise(u * 8, v * 8, 8, 8, pal.seed + 37)
-      const idx = y * size + x
-      toneField[idx] = THREE.MathUtils.clamp(macro * 0.54 + mid * 0.46, 0, 1)
-      heightField[idx] = 0.46 + (mid - 0.5) * 0.22
-    }
-  }
+      const u = x / (size - 1) // 0 = left margin, 0.5 = midrib, 1 = right margin
+      const absS = Math.abs(u - 0.5) * 2
 
-  // Stamp layered stylized gouache leaf-tuft strokes (crisper, cohesive brushwork, zero noisy photorealism).
-  const rand = seededRandom(pal.seed * 29 + 13)
-  const dabCount = 340
-  for (let d = 0; d < dabCount; d++) {
-    const cx = rand() * size
-    const cy = rand() * size
-    const rx = 5.5 + rand() * 6.5
-    const ry = 3.0 + rand() * 3.8
-    const angle = (rand() - 0.5) * Math.PI * 0.75
-    const ca = Math.cos(angle)
-    const sa = Math.sin(angle)
-    const layerT = d / dabCount
-    const dabTone = THREE.MathUtils.clamp(0.22 + layerT * 0.66 + (rand() - 0.5) * 0.16, 0.10, 0.94)
-    const dabHeight = 0.30 + layerT * 0.50
-    const maxR = Math.ceil(Math.max(rx, ry)) + 1
+      // Central tapering midrib + 5 pairs of soft arching pinnate woodland leaf veins.
+      const midribHalfW = THREE.MathUtils.lerp(0.055, 0.018, Math.pow(v, 0.72))
+      const midrib = Math.exp(-Math.pow(absS / midribHalfW, 2)) * (1 - v * 0.22)
 
-    for (let dy = -maxR; dy <= maxR; dy++) {
-      const py = ((Math.round(cy) + dy) % size + size) % size
-      for (let dx = -maxR; dx <= maxR; dx++) {
-        const lx = dx * ca + dy * sa
-        const ly = -dx * sa + dy * ca
-        const nx = lx / rx
-        const ny = ly / (ry * (1 - 0.22 * Math.min(1, Math.abs(nx))))
-        const distSq = nx * nx + ny * ny
-        if (distSq >= 1) continue
-        const alpha = Math.pow(1 - distSq, 0.68) * 0.52
-        const px = ((Math.round(cx) + dx) % size + size) % size
-        const pIdx = py * size + px
-        toneField[pIdx] = THREE.MathUtils.lerp(toneField[pIdx]!, dabTone, alpha)
-        heightField[pIdx] = THREE.MathUtils.lerp(heightField[pIdx]!, dabHeight * (1 - distSq * 0.3), alpha * 0.68)
+      let lateral = 0
+      for (let k = 0; k < lateralOrigins.length; k++) {
+        const v0 = lateralOrigins[k]!
+        const vCurve = v0 + 0.16 * absS + 0.05 * absS * absS - 0.015 * Math.sin(absS * Math.PI)
+        const dist = Math.abs(v - vCurve)
+        const veinW = THREE.MathUtils.lerp(0.020, 0.010, absS)
+        const reach = (1 - THREE.MathUtils.smoothstep(absS, 0.76, 0.98)) * (1 - THREE.MathUtils.smoothstep(v, 0.80, 0.98))
+        lateral = Math.max(lateral, Math.exp(-Math.pow(dist / veinW, 2)) * 0.68 * reach)
       }
+
+      const veinMask = THREE.MathUtils.clamp(Math.max(midrib, lateral * 0.82), 0, 1)
+      const softMottle = periodicNoise(u * 4, v * 5, 4, 5, pal.seed + 19) - 0.5
+      const fineGrain = periodicNoise(u * 9, v * 11, 9, 11, pal.seed + 43) - 0.5
+
+      const tipGlow = THREE.MathUtils.smoothstep(v, 0.32, 0.96) * 0.58
+      const marginAir = THREE.MathUtils.smoothstep(absS, 0.52, 0.98) * 0.22
+      const baseDepth = (1 - THREE.MathUtils.smoothstep(v, 0.0, 0.34)) * 0.44
+      const sunMix = THREE.MathUtils.clamp(0.36 + tipGlow + marginAir + softMottle * 0.22 - baseDepth, 0, 1)
+
+      let r = THREE.MathUtils.lerp(pal.deep[0], pal.mid[0], THREE.MathUtils.clamp(sunMix * 1.4, 0, 1))
+      let g = THREE.MathUtils.lerp(pal.deep[1], pal.mid[1], THREE.MathUtils.clamp(sunMix * 1.4, 0, 1))
+      let b = THREE.MathUtils.lerp(pal.deep[2], pal.mid[2], THREE.MathUtils.clamp(sunMix * 1.4, 0, 1))
+
+      const hiMix = THREE.MathUtils.smoothstep(sunMix, 0.44, 0.96)
+      r = THREE.MathUtils.lerp(r, pal.sun[0], hiMix * 0.74)
+      g = THREE.MathUtils.lerp(g, pal.sun[1], hiMix * 0.74)
+      b = THREE.MathUtils.lerp(b, pal.sun[2], hiMix * 0.68)
+
+      r = THREE.MathUtils.lerp(r, pal.vein[0], veinMask * 0.62) + fineGrain * 5
+      g = THREE.MathUtils.lerp(g, pal.vein[1], veinMask * 0.62) + fineGrain * 6
+      b = THREE.MathUtils.lerp(b, pal.vein[2], veinMask * 0.56) + fineGrain * 4
+
+      const idx = (y * size + x) * 4
+      color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 224)
+      color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 232)
+      color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 174)
+      color[idx + 3] = 255
+
+      const h = THREE.MathUtils.clamp(Math.round(124 + midrib * 64 + lateral * 36 + softMottle * 12), 54, 220)
+      bump[idx] = bump[idx + 1] = bump[idx + 2] = h
+      bump[idx + 3] = 255
+
+      const rv = THREE.MathUtils.clamp(Math.round(188 + veinMask * 26 - tipGlow * 14 + softMottle * 14), 156, 236)
+      roughness[idx] = roughness[idx + 1] = roughness[idx + 2] = rv
+      roughness[idx + 3] = 255
     }
-  }
-
-  for (let i = 0; i < size * size; i++) {
-    const patch = toneField[i]!
-    const sunMix = THREE.MathUtils.smoothstep(patch, 0.48, 0.88)
-    const shadeMix = (1 - THREE.MathUtils.smoothstep(patch, 0.16, 0.54)) * 0.72
-
-    let r = THREE.MathUtils.lerp(pal.mid[0], pal.sun[0], sunMix)
-    let g = THREE.MathUtils.lerp(pal.mid[1], pal.sun[1], sunMix)
-    let b = THREE.MathUtils.lerp(pal.mid[2], pal.sun[2], sunMix)
-
-    r = THREE.MathUtils.lerp(r, pal.shade[0], shadeMix)
-    g = THREE.MathUtils.lerp(g, pal.shade[1], shadeMix)
-    b = THREE.MathUtils.lerp(b, pal.shade[2], shadeMix)
-
-    const idx = i * 4
-    color[idx] = THREE.MathUtils.clamp(Math.round(r), 0, 232)
-    color[idx + 1] = THREE.MathUtils.clamp(Math.round(g), 0, 236)
-    color[idx + 2] = THREE.MathUtils.clamp(Math.round(b), 0, 184)
-    color[idx + 3] = 255
-
-    const h = THREE.MathUtils.clamp(Math.round(76 + heightField[i]! * 124), 52, 206)
-    bump[idx] = bump[idx + 1] = bump[idx + 2] = h
-    bump[idx + 3] = 255
-
-    const rv = THREE.MathUtils.clamp(Math.round(234 - sunMix * 16 + shadeMix * 16), 210, 252)
-    roughness[idx] = roughness[idx + 1] = roughness[idx + 2] = rv
-    roughness[idx + 3] = 255
   }
 
   const buffers = { color, bump, roughness, size }
@@ -709,20 +838,24 @@ export function createCanopyMaterials(): {
 } {
   const make = (variant: CanopyVariant) => {
     const pixels = buildCanopyPixels(variant)
-    const map = makeTexture(pixels.color, pixels.size, THREE.SRGBColorSpace, [1.65, 1.35])
-    const bump = makeTexture(pixels.bump, pixels.size, THREE.NoColorSpace, [1.65, 1.35])
-    const rough = makeTexture(pixels.roughness, pixels.size, THREE.NoColorSpace, [1.65, 1.35])
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map,
-      bumpMap: bump,
-      bumpScale: 0.0044,
-      roughnessMap: rough,
-      roughness: 0.91,
-      metalness: 0,
-      envMapIntensity: 0.25,
-      vertexColors: true,
-    })
+    const map = makeTexture(pixels.color, pixels.size, THREE.SRGBColorSpace, [1, 1], undefined, true)
+    const bump = makeTexture(pixels.bump, pixels.size, THREE.NoColorSpace, [1, 1], undefined, true)
+    const rough = makeTexture(pixels.roughness, pixels.size, THREE.NoColorSpace, [1, 1], undefined, true)
+    const mat = createRitualMaterial(
+      {
+        color: 0xffffff,
+        map,
+        bumpMap: bump,
+        bumpScale: 0.0048,
+        roughnessMap: rough,
+        roughness: 0.78,
+        metalness: 0,
+        envMapIntensity: 0.30,
+        vertexColors: true,
+        side: THREE.FrontSide,
+      },
+      { kind: 'leaf', strength: 0.22, fiber: false },
+    )
     // Trigger shared tree-foliage wrapped diffuse in toon-soft for soft Komorebi canopy light.
     mat.userData.treeClusterNormals = true
     mat.userData.komorebiPigment = true

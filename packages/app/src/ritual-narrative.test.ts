@@ -214,6 +214,47 @@ describe("RitualNarrativeBlurb", () => {
     expect(css).toMatch(/overflow-y:\s*auto/); expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).not.toMatch(/scale\(/);
   });
+
+  it("auto-opens when the completion icon reveals without blocking favorite or completion buttons", () => {
+    const uiSound = vi.fn();
+    const favoriteClick = vi.fn(), doneClick = vi.fn();
+    function SceneShell({ autoOpen }: { autoOpen: number }) {
+      return createElement(Context.Provider, {
+        value: { state: createState(), uiSound } as unknown as AppContext,
+      }, createElement("div", { className: "scene-experience" },
+        createElement(RitualNarrativeBlurb, { sceneId: "woodfish", autoOpen }),
+        createElement("div", { className: "scene-experience-footer" },
+          createElement("button", { className: "favorite-chip", onClick: favoriteClick }, "收藏"),
+          createElement("button", { className: "button primary", onClick: doneClick }, "收下"))));
+    }
+    const ui = renderUI(createElement(SceneShell, { autoOpen: 0 }));
+    mounted.push(ui);
+    const toggle = ui.host.querySelector<HTMLButtonElement>(".ritual-narrative-toggle")!;
+    const body = ui.host.querySelector<HTMLElement>(".ritual-narrative-body")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    ui.rerender(createElement(SceneShell, { autoOpen: 1 }));
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(body.getAttribute("aria-hidden")).toBe("false");
+    expect(ui.host.querySelector(".ritual-narrative-backdrop")).toBeNull();
+    expect(uiSound).not.toHaveBeenCalled();
+
+    // Tapping 收藏 toggles favorite while keeping the narrative open for reading.
+    clickOn(ui.host.querySelector(".favorite-chip")!);
+    expect(favoriteClick).toHaveBeenCalledOnce();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    // Tapping the completion button fires on the first tap and dismisses the panel.
+    clickOn(ui.host.querySelector(".button.primary")!);
+    expect(doneClick).toHaveBeenCalledOnce();
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Replaying resets autoOpen to 0, then auto-opens again on the next completion.
+    ui.rerender(createElement(SceneShell, { autoOpen: 0 }));
+    ui.rerender(createElement(SceneShell, { autoOpen: 2 }));
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
 });
 
 describe("builtInScenes narratives", () => {

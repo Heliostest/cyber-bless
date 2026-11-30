@@ -121,7 +121,7 @@ export const SCENE_DISCARDED_COPY = "没有保存，只留此刻的心情。";
 export const SCENE_DAILY_CAPTION = "今日随机仪式 · 完成后收进小天地";
 /** Announced when the daily keepsake lands. */
 export const sceneDailyAnnounce = (title: string) => tr("{p0}\u5DF2\u653E\u8FDB\u5C0F\u5929\u5730", { p0: title });
-function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, feedbackSession, onRestart, }: {
+function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, feedbackSession, onRestart, onRevealReward, }: {
     entry: CatalogEntry;
     /** On a 还愿 visit: the realized wish the ritual is walked for. */
     wishId?: string;
@@ -135,6 +135,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
     feedbackSession?: boolean;
     failed(error?: unknown): void;
     onRestart(): void;
+    onRevealReward?(): void;
 }) {
     const { state, dispatch, active, feedback, prepareFeedback, go, launchReward, announce, back, internalToolsEnabled, uiSound, } = useApp();
     const [reporterOpen, setReporterOpen] = useState(false);
@@ -194,6 +195,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
         if (advanced && progress < steps && !revealedThisWalk.current) {
             revealedThisWalk.current = true;
             setRewardRevealed(true);
+            onRevealReward?.();
         }
         // A daily-set walk settles its keepsake once. So
         // does an unflagged walk of 今日's main scene: finishing the day's walk
@@ -473,9 +475,11 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
     const offeredId = offeredEntry?.id;
     const [attempt, setAttempt] = useState(0), [loaded, setLoaded] = useState(() => Boolean(ready && entry));
     const [replaying, setReplaying] = useState(false);
+    const [narrativeOpenCount, setNarrativeOpenCount] = useState(0);
     const restarting = useRef(false);
     const [error, setError] = useState("");
     const cancel = useRef<AbortController>(null);
+    useEffect(() => { setNarrativeOpenCount(0); }, [offeredId]);
     const fail = (error?: unknown) => {
         cancel.current?.abort();
         setLoaded(false);
@@ -489,6 +493,7 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
             dispatch({ type: 'scene.variant', id: entry.id, variant: 'bojagi-step-0' });
         dispatch({ type: 'scene.progress', id: entry.id, progress: 0 });
         setReplaying(true);
+        setNarrativeOpenCount(0);
         setAttempt(value => value + 1);
     };
     useEffect(() => {
@@ -523,9 +528,9 @@ export function SceneExperience({ entry: offeredEntry, wishId, daily, vessel, re
     if (!offeredEntry)
         return <p role="alert">{tr("\u573A\u666F\u4FE1\u606F\u7F3A\u5931\uFF0C\u8BF7\u8FD4\u56DE\u76EE\u5F55\u91CD\u8BD5\u3002")}</p>;
     return (<section className="scene-experience" data-stable-stage="" aria-label={localizedTitle(entry ?? offeredEntry)}>
-      <div className="scene-narrative-slot">{entry && <RitualNarrativeBlurb sceneId={entry.id}/>}</div>
+      <div className="scene-narrative-slot">{entry && <RitualNarrativeBlurb sceneId={entry.id} autoOpen={narrativeOpenCount}/>}</div>
       {error ? (<SceneLoadFailure message={error} onRetry={() => setAttempt(n => n + 1)}/>) : loaded && entry ? (<>
-          <LoadedScene key={attempt} entry={entry} wishId={replaying ? undefined : wishId} daily={replaying ? undefined : daily} vessel={replaying ? undefined : vessel} replay={replaying || replay} opening={opening} failed={fail} feedbackSession={feedbackSession} onRestart={restart}/>
+          <LoadedScene key={attempt} entry={entry} wishId={replaying ? undefined : wishId} daily={replaying ? undefined : daily} vessel={replaying ? undefined : vessel} replay={replaying || replay} opening={opening} failed={fail} feedbackSession={feedbackSession} onRestart={restart} onRevealReward={() => setNarrativeOpenCount(n => n + 1)}/>
         </>) : (<div className="scene-download" role="status">
           <p>
             {tr("\u6B63\u5728\u51C6\u5907\u573A\u666F\u2026")}

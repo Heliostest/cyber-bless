@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "Indicación de entonces: {p0}",
   "app.feedback-history.received": "Recibido el {p0}",
   "app.feedback-history.revision": "Revisión {p0}",
-  "app.feedback-history.shared": "El equipo de pruebas puede consultar las descripciones enviadas para volver a comprobar los problemas."
+  "app.feedback-history.shared": "El equipo de pruebas puede consultar las descripciones enviadas para volver a comprobar los problemas.",
+  "app.collection.favoriteRitual": "Guardar {p0} en favoritos",
+  "app.favorites.heading": "Rituales favoritos",
+  "app.favorites.emptyTitle": "Aún no tienes rituales favoritos",
+  "app.favorites.emptyBody": "Marca Favorito al terminar un ritual o en Pequeño Mundo y tus rituales preferidos se quedarán aquí."
 }

@@ -114,6 +114,11 @@ describe("the settle beat (P0)", () => {
     await openRitual(ui);
     await settleRitual(ui);
     expect(ui.host.querySelector(".scene-reward-reveal[data-scene='crane']")).not.toBeNull();
+    expect(ui.host.querySelector(".ritual-narrative-toggle")?.getAttribute("aria-expanded")).toBe("true");
+    expect(ui.host.querySelector(".completion .favorite-chip")?.getAttribute("aria-pressed")).toBe("false");
+    clickOn(ui.host.querySelector(".completion .favorite-chip")!);
+    await settle();
+    expect(ui.host.querySelector(".completion .favorite-chip")?.getAttribute("aria-pressed")).toBe("true");
     ui.unmount();
     const completed = reduce(withSession("crane", 4), { type: "ritual.finish", id: "s1", at: AT });
     const restored = renderUI(createElement(BlessingApp, {
@@ -123,6 +128,7 @@ describe("the settle beat (P0)", () => {
     await settle();
     expect(restored.host.querySelector(".completion")).not.toBeNull();
     expect(restored.host.querySelector(".scene-reward-reveal")).toBeNull();
+    expect(restored.host.querySelector(".ritual-narrative-toggle")?.getAttribute("aria-expanded")).toBe("false");
     restored.unmount();
   });
   it("settles the last 3D checkpoint once, with one reward card", async () => {

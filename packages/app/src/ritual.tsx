@@ -1,12 +1,13 @@
 import { translate as tr, message, translateScene, formatNumber } from '@wbr/i18n';
 import { useEffect, useRef, useState } from "react";
-import { localDay, rituals, sceneIntention, type RitualId } from "@wbr/core";
+import { isSceneFavorite, localDay, rituals, sceneIntention, type RitualId } from "@wbr/core";
 import { Icon } from "./art";
 import { SceneRestartButton } from './scene-restart';
 import { now, uid, useApp } from "./context";
 import { Empty } from "./pages";
 import { Woodfish } from "./woodfish";
 import { RitualNarrativeBlurb } from "./ritual-narrative";
+import { FavoriteChip } from "./scene-experience";
 import { rewardOriginOf } from "./reward-flight";
 import { SceneRewardReveal } from "./scene-reward-reveal";
 import { LegacySceneRitual } from "./legacy-scene-ritual";
@@ -197,6 +198,7 @@ export function Complete({ id, revealReward, shareSnapshot }: {
     }
     return (<div className="completion">
       {revealReward && <SceneRewardReveal sceneId={r.ritual} reducedMotion={state.settings.reducedMotion}/>}
+      <div className="scene-narrative-slot"><RitualNarrativeBlurb sceneId={r.ritual} autoOpen={revealReward ? 1 : 0}/></div>
       {!wish && activeWish && (<p className="reward-wish-note">{message('app.wish.linkedNote', { title: activeWish.title })}</p>)}
       <div className="completion-stats">
         <div>
@@ -214,9 +216,12 @@ export function Complete({ id, revealReward, shareSnapshot }: {
           </strong>
         </div>
       </div>
-      <button data-audio-cue={wish ? "navigate" : "collect"} className="button primary full" data-reward-origin={!wish || undefined} ref={collectCta} onClick={wish ? () => go({ page: "wish", id: wish.id }, { sound: 'navigate' }) : collect}>
-        {wish ? tr("去心愿看看") : tr("\u6536\u4E0B{p0}", { p0: tr(rituals[r.ritual].object) })}
-      </button>
+      <div className="scene-completion-actions">
+        <FavoriteChip id={r.ritual} favorite={isSceneFavorite(state, r.ritual)}/>
+        <button data-audio-cue={wish ? "navigate" : "collect"} className="button primary" data-reward-origin={!wish || undefined} ref={collectCta} onClick={wish ? () => go({ page: "wish", id: wish.id }, { sound: 'navigate' }) : collect}>
+          {wish ? tr("去心愿看看") : tr("\u6536\u4E0B{p0}", { p0: tr(rituals[r.ritual].object) })}
+        </button>
+      </div>
       <div className="scene-restart-actions">
         <SceneRestartButton onRestart={() => {
           const entry = builtInScenes.find(candidate => candidate.id === r.ritual);

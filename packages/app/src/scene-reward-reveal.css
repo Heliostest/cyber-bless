@@ -6,7 +6,7 @@
 .scene-reward-reveal {
   position: absolute;
   inset: 0;
-  z-index: 40;
+  z-index: 1020;
   overflow: hidden;
   border-radius: inherit;
   user-select: none;

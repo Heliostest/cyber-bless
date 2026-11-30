@@ -473,7 +473,8 @@ button:hover:not(:disabled) {
 .today-page > .daily-set {
   margin: 0 0 16px;
 }
-.daily-collected > .section-heading {
+.daily-collected > .section-heading,
+.daily-favorites > .section-heading {
   position: relative;
   justify-content: flex-start;
   gap: 4px;
@@ -1776,6 +1777,14 @@ button:hover:not(:disabled) {
 .completion {
   text-align: center;
 }
+.completion > .scene-narrative-slot {
+  text-align: start;
+}
+.completion > .scene-narrative-slot:has([data-narrative-present]) {
+  position: relative;
+  z-index: 1000;
+  animation: none;
+}
 .celebration {
   position: relative;
   isolation: isolate;
@@ -1852,6 +1861,10 @@ button:hover:not(:disabled) {
 }
 .completion > .button {
   margin-bottom: 16px;
+}
+.completion > .scene-completion-actions {
+  margin: 0 auto 16px;
+  animation-delay: 0.3s;
 }
 .completion .leaf-footer {
   margin-top: 13px;
@@ -2336,16 +2349,73 @@ button:hover:not(:disabled) {
 }
 .collection-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+.collection-slot {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
 .collection-card {
+  width: 100%;
   border: 3px solid var(--rim);
   border-radius: var(--radius-tile);
   background: var(--sand);
   padding: 9px 6px 13px;
   min-width: 0;
   box-shadow: var(--panel-shadow);
+}
+.collection-favorite {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: end;
+  align-items: start;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.collection-favorite > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--rim);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-soft);
+  box-shadow: 0 2px 0 var(--edge);
+  transition: transform 0.15s var(--ease), background 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.collection-favorite > span svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.3;
+}
+.collection-favorite[aria-pressed="true"] > span {
+  background: linear-gradient(180deg, var(--bubblegum-hi), var(--bubblegum));
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--bubblegum-ledge);
+}
+.collection-favorite[aria-pressed="true"] > span svg {
+  fill: currentColor;
+}
+.collection-favorite:active > span {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+.collection-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
 }
 .collection-card strong,
 .collection-card small {
@@ -4555,6 +4625,41 @@ img.scene-icon {
 .daily-collected-grid > .daily-set-card small {
   font-size: 12px;
 }
+.daily-favorites-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.daily-favorites-grid > .daily-set-card {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  row-gap: 4px;
+  padding: 10px 4px 8px;
+  border-radius: var(--radius-tile);
+  text-align: center;
+}
+.daily-favorites-grid > .daily-set-card > * {
+  grid-column: 1;
+  grid-row: auto;
+}
+.daily-favorites-grid > .daily-set-card > .scene-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.daily-favorites-grid > .daily-set-card > .scene-badge .scene-icon {
+  width: 32px;
+  height: 32px;
+}
+.daily-favorites-grid > .daily-set-card strong {
+  font-size: 13px;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.daily-favorites-grid > .daily-set-card small {
+  font-size: 12px;
+}
 /* Nothing to pick yet: a calm dashed slot where the row will be. */
 .daily-collected-empty {
   display: grid;
@@ -4913,6 +5018,7 @@ img.scene-icon {
 .app-shell[data-immersive] .completion-stats { margin: 0; padding: 8px 0; }
 .app-shell[data-immersive] .completion-stats strong { font-size: 24px; }
 .app-shell[data-immersive] .completion > .button { margin: 0; min-height: 44px; padding-block: 6px; }
+.app-shell[data-immersive] .completion > .scene-completion-actions { margin: 0 auto; }
 .app-shell[data-immersive] .completion .leaf-footer { margin: 0; font-size: 12px; }
 .app-shell[data-immersive] .share-panel { position: absolute; z-index: 12; bottom: 0; width: 100%; max-height: 80%; overflow-y: auto; }
 @media (min-width: 1000px) {
@@ -5043,7 +5149,8 @@ img.scene-icon {
 }
 .app-shell[data-immersive] .scene-post-wish:has(form) { max-height: 100%; }
 .app-shell[data-immersive] .scene-post-wish form { max-height: inherit; }
-.app-shell[data-large-text] .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app-shell[data-large-text] .collection-grid,
+.app-shell[data-large-text] .daily-favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .scene-written-wish-reading { max-inline-size: 100%; padding: 10px 14px; border-radius: 14px; background: var(--paper); color: var(--ink); }
 .scene-written-wish-reading summary { min-height: 44px; cursor: pointer; line-height: 1.6; }
 .scene-written-wish-reading p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }

@@ -10,7 +10,7 @@ import { preloadSceneById } from "./scene-engines";
 import { useOpenScene, useSceneLibrary } from "./scene-library";
 import { SceneBadge } from "./scene-icons";
 import { PageHead } from "./page-heading";
-import { DAILY_COLLECTED_COPY, DAILY_SET_COPY, dailyCollectedPicks, dailyPrimaryScene, isWishScene, } from "./scene-placement";
+import { DAILY_COLLECTED_COPY, DAILY_FAVORITES_COPY, DAILY_SET_COPY, dailyCollectedPicks, dailyFavoriteScenes, dailyPrimaryScene, isWishScene, } from "./scene-placement";
 export const ritualTitle = {
     woodfish: "敲掉一点小烦恼",
     crane: "折一份小小的期待",
@@ -71,6 +71,7 @@ export function Today({ day }: {
     const openScene = useOpenScene();
     const primary = dailyPrimaryScene(entries, day, openingExclusions(state.opening, day));
     const picks = dailyCollectedPicks(entries, state.collectibles, day);
+    const favorites = dailyFavoriteScenes(entries, state.sceneRecords);
     const collected = !!primary &&
         state.collectibles.some((c) => c.id === dailyCollectibleId(day, primary.id));
     return (<div className="today-page">
@@ -125,6 +126,27 @@ export function Today({ day }: {
               </>) : (<div className="daily-collected-empty">
                 <strong>{tr(DAILY_COLLECTED_COPY.emptyTitle)}</strong>
                 <small>{tr(DAILY_COLLECTED_COPY.emptyBody)}</small>
+              </div>)}
+          </section>
+          <section className="daily-set daily-favorites" aria-label={tr(DAILY_FAVORITES_COPY.heading)}>
+            <div className="section-heading">
+              <h2>{tr(DAILY_FAVORITES_COPY.heading)}</h2>
+            </div>
+            {favorites.length ? (<div className="daily-set-grid daily-favorites-grid">
+                {favorites.map((entry) => {
+                    const warm = () => preloadSceneById(entry.id);
+                    return (<button data-audio-cue="navigate" key={entry.id} className="daily-set-card" data-scene={entry.id} data-type={isWishScene(entry.id) ? "wish" : "blessing"} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} onClick={() => openScene(entry, { replay: true, sound: 'navigate' })}>
+                    <SceneBadge id={entry.id}/>
+                    <strong>{localizedTitle(entry)}</strong>
+                    <small>
+                      {isWishScene(entry.id)
+                      ? tr(DAILY_FAVORITES_COPY.wishNote) : tr(DAILY_FAVORITES_COPY.blessingNote)}
+                    </small>
+                  </button>);
+                })}
+              </div>) : (<div className="daily-collected-empty">
+                <strong>{tr(DAILY_FAVORITES_COPY.emptyTitle)}</strong>
+                <small>{tr(DAILY_FAVORITES_COPY.emptyBody)}</small>
               </div>)}
           </section>
         </>)}

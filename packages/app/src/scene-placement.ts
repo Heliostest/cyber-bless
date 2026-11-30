@@ -4,6 +4,7 @@ import {
   sceneStepCount,
   type Collectible,
   type RitualId,
+  type SceneRecord,
 } from "@wbr/core";
 import type { CatalogEntry } from "@wbr/content/catalog";
 
@@ -80,6 +81,14 @@ export const DAILY_COLLECTED_COPY = {
   emptyBody: "每天收下的小物，第二天起会来这里，陪你再走一遍。",
 } as const;
 
+export const DAILY_FAVORITES_COPY = {
+  heading: "收藏的仪式",
+  blessingNote: "祈福 · 回看",
+  wishNote: "许愿 · 回看",
+  emptyTitle: "还没有收藏的仪式",
+  emptyBody: "完成仪式后或在小天地里点亮收藏，喜欢的仪式会留在这里。",
+} as const;
+
 /** The day's char-sum: one stable number a day, reused across every pick. */
 const dayNumber = (day: string) =>
   Array.from(day).reduce((n, c) => n + c.charCodeAt(0), 0);
@@ -118,4 +127,24 @@ export function dailyCollectedPicks(
     day,
   ).slice(0, 3 - wish.length);
   return [...blessings, ...wish];
+}
+
+/**
+ * 今日's bottom row of user-favorited rituals, deduplicated in saved record order.
+ */
+export function dailyFavoriteScenes(
+  entries: CatalogEntry[],
+  sceneRecords: readonly Pick<SceneRecord, "id" | "favorite">[],
+): CatalogEntry[] {
+  const seen = new Set<string>();
+  const result: CatalogEntry[] = [];
+  for (const record of sceneRecords) {
+    if (!record.favorite || seen.has(record.id)) continue;
+    const entry = findSceneEntry(entries, record.id);
+    if (entry && isSceneVisibleInApp(entry)) {
+      seen.add(entry.id);
+      result.push(entry);
+    }
+  }
+  return result;
 }

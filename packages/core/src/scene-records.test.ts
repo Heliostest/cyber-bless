@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createState, reduce, restore, sceneStepCount } from "./index";
+import { collectibleSceneId, createState, isSceneFavorite, reduce, restore, sceneStepCount } from "./index";
 
 const entry = {
   id: "spring",
@@ -129,5 +129,25 @@ describe("durable scene records", () => {
     ).toThrow();
     state.sceneRecords[0].progress = NaN;
     expect(() => restore(JSON.stringify(state))).toThrow();
+  });
+  it("favorites a built-in ritual directly before a visit, stays idempotent, and resolves collectible rituals", () => {
+    const at = "2026-10-12T08:00:00.000Z";
+    let state = createState();
+    state.collectibles.push(
+      { id: "daily:2026-10-12:tanzaku-tanabata", kind: "scene", sceneId: "tanzaku-tanabata", title: "短册系竹", at },
+      { id: "ritual:s1", kind: "crane", title: "千纸鹤", at },
+      { id: "wish:w1", kind: "badge", title: "如愿纪念章", at },
+    );
+    expect(collectibleSceneId(state.collectibles[0])).toBe("tanzaku-tanabata");
+    expect(collectibleSceneId(state.collectibles[1])).toBe("crane");
+    expect(collectibleSceneId(state.collectibles[2])).toBeUndefined();
+    expect(reduce(state, { type: "scene.favorite", id: "crane", favorite: false })).toBe(state);
+    state = reduce(state, { type: "scene.favorite", id: "crane", favorite: true });
+    expect(isSceneFavorite(state, "crane")).toBe(true);
+    expect(reduce(state, { type: "scene.favorite", id: "crane", favorite: true })).toBe(state);
+    state = restore(JSON.stringify({ ...state, wishes: [{ id: "w1", title: "平安", intention: "", status: "fulfilled", archived: false, createdAt: at, realizedAt: at, fulfilledAt: at, notes: [] }] }));
+    expect(isSceneFavorite(state, "crane")).toBe(true);
+    state = reduce(state, { type: "scene.favorite", id: "crane", favorite: false });
+    expect(isSceneFavorite(state, "crane")).toBe(false);
   });
 });

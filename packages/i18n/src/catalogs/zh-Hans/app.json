@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "当时的提示：{p0}",
   "app.feedback-history.received": "接收于 {p0}",
   "app.feedback-history.revision": "修订 {p0}",
-  "app.feedback-history.shared": "已上传的问题描述可供内测人员复测核对。"
+  "app.feedback-history.shared": "已上传的问题描述可供内测人员复测核对。",
+  "app.collection.favoriteRitual": "收藏{p0}",
+  "app.favorites.heading": "收藏的仪式",
+  "app.favorites.emptyTitle": "还没有收藏的仪式",
+  "app.favorites.emptyBody": "完成仪式后或在小天地里点亮收藏，喜欢的仪式会留在这里。"
 }

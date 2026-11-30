@@ -536,8 +536,8 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                         // The new setting is already live; muting therefore stays completely quiet.
                         uiSound(action.value ? 'toggleOn' : 'toggleOff');
                     } else if (action.type === 'scene.favorite') {
-                        if (before?.sceneRecords.find(record => record.id === action.id)?.favorite !==
-                            after?.sceneRecords.find(record => record.id === action.id)?.favorite)
+                        if (!!before?.sceneRecords.find(record => record.id === action.id)?.favorite !==
+                            !!after?.sceneRecords.find(record => record.id === action.id)?.favorite)
                             uiSound(action.favorite ? 'toggleOn' : 'toggleOff');
                     } else if (action.type === 'wish.archive') {
                         if (!!before?.wishes.find(wish => wish.id === action.id)?.archived !==

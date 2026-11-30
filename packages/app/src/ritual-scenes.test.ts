@@ -189,6 +189,7 @@ describe("今日's daily set", () => {
     await ui.walk();
     expect(ui.host.querySelectorAll('.scene-share-trigger')).toHaveLength(1);
     expect(ui.host.querySelectorAll(".scene-reward-reveal")).toHaveLength(1);
+    expect(ui.host.querySelector(".ritual-narrative-toggle")?.getAttribute("aria-expanded")).toBe("true");
     act(() => scene.context!.checkpoint!(3));
     await settle();
     expect(ui.host.querySelectorAll(".scene-reward-reveal")).toHaveLength(1);
@@ -202,6 +203,7 @@ describe("今日's daily set", () => {
     await settle();
     expect(restored.host.querySelector(".scene-done-row")).not.toBeNull();
     expect(restored.host.querySelector(".scene-reward-reveal")).toBeNull();
+    expect(restored.host.querySelector(".ritual-narrative-toggle")?.getAttribute("aria-expanded")).toBe("false");
     restored.unmount();
   });
 
@@ -1241,6 +1243,28 @@ describe("optional wishes after the ritual", () => {
     await ui.walk();
     expect(ui.host.querySelector(".scene-post-wish")).toBeNull();
     expect((await ui.saved()).wishes).toEqual([]);
+    ui.unmount();
+  });
+
+  it("lets you favorite directly from 小天地 and displays favorited rituals at the bottom of 今日", async () => {
+    const initial = createState();
+    initial.collectibles.push(keepsake("crane", "2026-10-01"));
+    const ui = await openApp(initial, { page: "world" });
+    const favButton = ui.host.querySelector<HTMLButtonElement>(".collection-favorite")!;
+    expect(favButton).not.toBeNull();
+    expect(favButton.getAttribute("aria-pressed")).toBe("false");
+    await ui.tap(favButton);
+    expect(favButton.getAttribute("aria-pressed")).toBe("true");
+    expect(ui.page()).toBe("world");
+    expect((await ui.saved()).sceneRecords.find(r => r.id === "crane")?.favorite).toBe(true);
+
+    await ui.tap(ui.host.querySelector('[data-tab="today"]')!);
+    expect(ui.page()).toBe("today");
+    const favCard = ui.host.querySelector<HTMLButtonElement>('.daily-favorites-grid [data-scene="crane"]')!;
+    expect(favCard).not.toBeNull();
+    await ui.tap(favCard);
+    expect(ui.page()).toBe("scene");
+    expect(ui.sceneTitle()).toBe(entryOf("crane").title);
     ui.unmount();
   });
 });

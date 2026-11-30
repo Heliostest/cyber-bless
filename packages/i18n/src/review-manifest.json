@@ -9,10 +9,10 @@
   "catalogs": {
     "zh-Hans": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.684Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.849Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -67,10 +67,10 @@
     },
     "zh-Hant": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "377555e765bd2618033cfc4c97f61d0897420451bc57c3c3fc5d448b230535dc",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.687Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "cb67917e48d5b856d820e79e689142a6a026cda27330d5ba02487eae9408d32d",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.853Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -125,10 +125,10 @@
     },
     "en": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "9986ec0d9f093a6e9672d4ffa734c4867f0e39e6106abc8577ff9869ce2cf3de",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.689Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "67abd8444f1705f7dc8d616d5d1398da975a566b2c948b58665ea5051bcbec7b",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.856Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -183,10 +183,10 @@
     },
     "ja": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "38e50926a32bad64a8a06349c2abfb3c555533ea72f3b5c1a6e6e96ab6d93c2d",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.692Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "ac25d0611ff6a6e221b08fa0ead63e7048a054199e24a7e5e2b05d2fe5a913f1",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.859Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -241,10 +241,10 @@
     },
     "ko": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "1be0bd4c8fc98d083d1180d03b8da50350bd3d92b33176d9977be6cecf22bbd8",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.694Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "3ab661a3469ab776e26781a116c5b4961d110d5d6d8b5cca57f2d93d8a856655",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.862Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -299,10 +299,10 @@
     },
     "es": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "d47a0685d7e30a988de4b588ce4647636f3efd1cd8ae82c4445887992ce935f5",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.697Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "756ace6aa3811f64ef01357ad42501e573d5d5f1573930c1dcb5b6b51dddc398",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.865Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -357,10 +357,10 @@
     },
     "pt": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "13a4a391e54ba50d86ce111749ec04efe5e69d0f8d98482a9c46322ec80a1bc2",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.700Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "703b6a506081565c6ca914516f730a1012c597c03f1f1894830f4dccc5522040",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.868Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },
@@ -415,10 +415,10 @@
     },
     "fr": {
       "app": {
-        "sourceHash": "f359c415a1523ecfbbbfa58ec3d59f65ab0a30a652ef64a6cdd7acc604f57fa0",
-        "targetHash": "41111868d4aec909de3b98d27b4caa0f3abb00266ea130ed531a7965ee570b09",
-        "messages": 597,
-        "reviewedAt": "2026-11-08T12:48:38.703Z",
+        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
+        "targetHash": "623577a50f250bf144c46094ff14d5b249463c9f59ff9289508532163a6ae36d",
+        "messages": 601,
+        "reviewedAt": "2026-11-30T07:46:50.871Z",
         "review": "agent-self-review",
         "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
       },

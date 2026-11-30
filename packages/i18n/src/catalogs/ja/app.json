@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "当時の案内：{p0}",
   "app.feedback-history.received": "受信日時 {p0}",
   "app.feedback-history.revision": "リビジョン {p0}",
-  "app.feedback-history.shared": "送信した問題の説明は、内部テスターが再テストの確認に利用できます。"
+  "app.feedback-history.shared": "送信した問題の説明は、内部テスターが再テストの確認に利用できます。",
+  "app.collection.favoriteRitual": "{p0}をコレクション",
+  "app.favorites.heading": "コレクションした儀式",
+  "app.favorites.emptyTitle": "コレクションした儀式はまだありません",
+  "app.favorites.emptyBody": "儀式の完了後や小さな世界でコレクションを押すと、お気に入りの儀式がここに残ります。"
 }

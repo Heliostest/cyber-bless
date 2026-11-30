@@ -18,9 +18,11 @@ import { clickOn, renderUI } from "./dom-test-utils";
 import {
   BLESSING_SCENE_IDS,
   DAILY_COLLECTED_COPY,
+  DAILY_FAVORITES_COPY,
   DAILY_SET_COPY,
   WISH_SCENE_IDS,
   dailyCollectedPicks,
+  dailyFavoriteScenes,
   dailyPrimaryScene,
   isWishScene,
   sceneStage,
@@ -51,10 +53,14 @@ const kept = [
   keepsake(primary.id, day),
 ];
 
-/** 今日 with the bundled scenes and `collectibles`. */
-function todayElement(collectibles: Collectible[] = kept, go = vi.fn(), dispatch = vi.fn(() => true)) {
+/** 今日 with the bundled scenes, `collectibles`, and optional `favoriteIds`. */
+function todayElement(collectibles: Collectible[] = kept, go = vi.fn(), dispatch = vi.fn(() => true), favoriteIds: string[] = []) {
   const state = createState();
   state.collectibles.push(...collectibles);
+  state.sceneRecords.push(...favoriteIds.map((id) => {
+    const entry = builtInScenes.find((e) => e.id === id)!;
+    return { ...entry, progress: 0, favorite: true, lastOpened: "2026-10-05T08:00:00.000Z" };
+  }));
   return createElement(
       Context.Provider,
       {
@@ -72,8 +78,8 @@ function todayElement(collectibles: Collectible[] = kept, go = vi.fn(), dispatch
     );
 }
 /** The static document keeps the preview's effects from starting WebGL. */
-function renderToday(collectibles: Collectible[] = kept) {
-  const html = renderToStaticMarkup(todayElement(collectibles));
+function renderToday(collectibles: Collectible[] = kept, favoriteIds: string[] = []) {
+  const html = renderToStaticMarkup(todayElement(collectibles, vi.fn(), vi.fn(() => true), favoriteIds));
   return new DOMParser().parseFromString(html, "text/html");
 }
 const scenesOf = (cards: Element[]) =>
@@ -85,15 +91,15 @@ describe("今日's daily set", () => {
   const row = doc.querySelector(".daily-collected")!;
   const picks = dailyCollectedPicks(builtInScenes, kept, day);
 
-  it("is all the page holds: the day's walk, then picks from 小天地", () => {
+  it("is all the page holds: the day's walk, picks from 小天地, then 收藏的仪式 at the bottom", () => {
     expect(
       [...doc.querySelector(".today-page")!.children].map((el) => el.className),
-    ).toEqual(["page-heading", "daily-set", "daily-set daily-collected"]);
+    ).toEqual(["page-heading", "daily-set", "daily-set daily-collected", "daily-set daily-favorites"]);
     expect(doc.querySelector(".wish-invitation")).toBeNull();
     expect(doc.querySelector('h1')?.textContent).toBe('今日仪式');
     expect(doc.body.textContent).not.toContain('功德');
     expect(doc.querySelector(".history-link")).toBeNull();
-    // The day's walk, the explanation trigger and three picks are its buttons.
+    // The day's walk, the explanation trigger and three picks are its buttons when no favorites exist yet.
     expect(
       [...doc.querySelectorAll("button")].map((b) => b.className),
     ).toEqual([
@@ -103,6 +109,11 @@ describe("今日's daily set", () => {
       "daily-set-card",
       "daily-set-card",
     ]);
+    const favRow = doc.querySelector(".daily-favorites")!;
+    expect(favRow.querySelector("h2")?.textContent).toBe(DAILY_FAVORITES_COPY.heading);
+    expect(favRow.querySelector(".daily-collected-empty")?.textContent).toBe(
+      DAILY_FAVORITES_COPY.emptyTitle + DAILY_FAVORITES_COPY.emptyBody,
+    );
   });
 
   it("leads with the day's one walk, checked once collected", () => {
@@ -195,10 +206,38 @@ describe("今日's daily set", () => {
     ]);
   });
 
+  it("displays favorited rituals in the bottom 收藏的仪式 section and opens them for replay", () => {
+    const favIds = ["crane", "woodfish", "tanzaku-tanabata"];
+    const withFavs = renderToday(kept, favIds);
+    const favRow = withFavs.querySelector(".daily-favorites")!;
+    expect(favRow.querySelector(".daily-collected-empty")).toBeNull();
+    const cards = [...favRow.querySelectorAll(".daily-favorites-grid .daily-set-card")];
+    expect(scenesOf(cards)).toEqual(favIds);
+    expect(dailyFavoriteScenes(builtInScenes, favIds.map(id => ({ id, favorite: true }))).map(e => e.id)).toEqual(favIds);
+    for (const card of cards) {
+      const id = card.getAttribute("data-scene")!;
+      expect(card.firstElementChild?.className).toBe("scene-badge");
+      expect(card.querySelector("small")?.textContent).toBe(
+        isWishScene(id) ? DAILY_FAVORITES_COPY.wishNote : DAILY_FAVORITES_COPY.blessingNote,
+      );
+    }
+    vi.stubGlobal("WebGL2RenderingContext", undefined);
+    const go = vi.fn();
+    const ui = renderUI(todayElement(kept, go, vi.fn(() => true), ["crane"]));
+    try {
+      clickOn(ui.host.querySelector('.daily-favorites-grid [data-scene="crane"]')!);
+      expect(go).toHaveBeenCalledWith(expect.objectContaining({ page: "scene", id: "crane", replay: true }), { sound: "navigate" });
+    } finally {
+      ui.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("keeps its copy safe", () => {
     for (const text of [
       ...Object.values(DAILY_SET_COPY),
       ...Object.values(DAILY_COLLECTED_COPY),
+      ...Object.values(DAILY_FAVORITES_COPY),
     ])
       expect(() => assertSafeCopy(text)).not.toThrow();
   });

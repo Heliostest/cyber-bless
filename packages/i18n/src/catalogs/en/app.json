@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "Prompt at the time: {p0}",
   "app.feedback-history.received": "Received {p0}",
   "app.feedback-history.revision": "Revision {p0}",
-  "app.feedback-history.shared": "Uploaded issue descriptions are available to internal testers for retesting."
+  "app.feedback-history.shared": "Uploaded issue descriptions are available to internal testers for retesting.",
+  "app.collection.favoriteRitual": "Favourite {p0}",
+  "app.favorites.heading": "Favourite rituals",
+  "app.favorites.emptyTitle": "No favourite rituals yet",
+  "app.favorites.emptyBody": "Tap Favourite after finishing a ritual or in Little World to keep the rituals you love here."
 }

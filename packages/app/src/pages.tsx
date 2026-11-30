@@ -3,11 +3,12 @@ import { translate as tr, message } from '@wbr/i18n';
 import { LanguageSetting } from './language-setting';
 import { InternalUpdatesPanel } from './internal-updates-panel';
 import { useState } from "react";
-import { rituals, type Collectible } from "@wbr/core";
+import { collectibleSceneId, isSceneFavorite, rituals, type Collectible } from "@wbr/core";
 import { isSceneVisibleInApp } from '@wbr/core/daily-scenes';
 import { Art, Icon } from "./art";
 import { formatDate, statusText, useApp } from "./context";
 import { ritualTitle } from "./home";
+import { FavoriteChip } from "./scene-experience";
 import { SceneCard, useOpenRitual, useOpenScene, useSceneLibrary, } from "./scene-library";
 import { SceneArt, hasSceneIcon } from "./scene-icons";
 import { PageHead } from "./page-heading";
@@ -83,7 +84,8 @@ function CollectibleArt({ item, small, }: {
     return <SceneArt id={item.kind}/>;
 }
 export function World() {
-    const { state, go, arrival } = useApp();
+    const { state, dispatch, go, arrival } = useApp();
+    const { entries } = useSceneLibrary();
     // This room's landing states: the newest slot is hidden while its sticker
     // flies, then pops in with a 新 ring, and the count pill bumps.
     const slotState = (id: string) => arrival?.collectibleId === id
@@ -131,11 +133,19 @@ export function World() {
       {state.collectibles.length ? (<div className="collection-grid">
           {[...state.collectibles].reverse().map((c) => {
                 const slot = slotState(c.id);
-                return (<button data-audio-cue="navigate" key={c.id} className={`collection-card${slot === "landed" ? " reward-landed" : ""}`} data-collectible-id={c.id} data-arriving={slot === "flying" ? "" : undefined} onClick={() => openItem(c)}>
-                <CollectibleArt item={c} small/>
-                <strong>{localizedTitle(c)}</strong>
-                <small>{formatDate(c.at)}</small>
-              </button>);
+                const sceneId = collectibleSceneId(c);
+                const sceneEntry = sceneId ? entries.find((e) => e.id === sceneId) : undefined;
+                const favorite = sceneEntry ? isSceneFavorite(state, sceneEntry.id) : false;
+                return (<div key={c.id} className="collection-slot" data-arriving={slot === "flying" ? "" : undefined}>
+                <button data-audio-cue="navigate" type="button" className={`collection-card${slot === "landed" ? " reward-landed" : ""}`} data-collectible-id={c.id} onClick={() => openItem(c)}>
+                  <CollectibleArt item={c} small/>
+                  <strong>{localizedTitle(c)}</strong>
+                  <small>{formatDate(c.at)}</small>
+                </button>
+                {sceneEntry && (<button data-audio-cue={favorite ? "toggleOff" : "toggleOn"} type="button" className="collection-favorite" aria-label={tr("\u6536\u85CF{p0}", { p0: localizedTitle(sceneEntry) })} aria-pressed={favorite} onClick={() => dispatch({ type: "scene.favorite", id: sceneEntry.id, favorite: !favorite })}>
+                  <span aria-hidden="true"><Icon name="heart"/></span>
+                </button>)}
+              </div>);
             })}
         </div>) : (<Empty soundCue="navigate" title={tr("\u5C0F\u5929\u5730\uFF0C\u7B49\u4F60\u6162\u6162\u586B\u6EE1")} body={tr("\u5B8C\u6210\u4E00\u4E2A\u5C0F\u4EEA\u5F0F\uFF0C\u628A\u7B2C\u4E00\u4EF6\u6536\u85CF\u5E26\u56DE\u5BB6\u3002")} action={tr("\u53BB\u505A\u4E2A\u5C0F\u4EEA\u5F0F")} onClick={() => go({ page: "today" }, { sound: 'navigate' })}/>)}
     </>);
@@ -150,8 +160,9 @@ export function CollectionDetail({ id }: {
     if (!item)
         return <Empty title={tr("\u8FD9\u4EF6\u6536\u85CF\u8FD8\u6CA1\u5230\u5BB6")} body={tr("\u5148\u53BB\u5B8C\u6210\u4E00\u4E2A\u5C0F\u4EEA\u5F0F\u5427\u3002")}/>;
     const wish = state.wishes.find((w) => w.id === item.wishId);
-    const sceneEntry = item.kind === "scene" && item.sceneId
-        ? entries.find((e) => e.id === item.sceneId)
+    const sceneId = collectibleSceneId(item);
+    const sceneEntry = sceneId
+        ? entries.find((e) => e.id === sceneId)
         : undefined;
     // A spent vessel remembers the wish it 还愿-ed for through its note.
     const spentFor = item.spentAt
@@ -180,8 +191,11 @@ export function CollectionDetail({ id }: {
         {item.kind === "scene" && item.wishScene && item.spentAt && (<p className="quiet vessel-spent-line">
             {spentFor ? tr("\u5DF2\u66FF\u300C{p0}\u300D\u8FD8\u8FC7\u613F", { p0: spentFor.title }) : tr("\u5DF2\u62FF\u53BB\u8BB8\u8FC7\u613F")}
           </p>)}
-        {sceneEntry && (<button data-audio-cue="navigate" className="button secondary" onClick={() => openScene(sceneEntry, { replay: true, sound: 'navigate' })}>{tr("\u56DE\u770B\u8FD9\u573A\u4EEA\u5F0F")}<Icon name="arrow"/>
-          </button>)}
+        {sceneEntry && (<div className="collection-detail-actions">
+            <FavoriteChip id={sceneEntry.id} favorite={isSceneFavorite(state, sceneEntry.id)}/>
+            <button data-audio-cue="navigate" className="button secondary" onClick={() => openScene(sceneEntry, { replay: true, sound: 'navigate' })}>{tr("\u56DE\u770B\u8FD9\u573A\u4EEA\u5F0F")}<Icon name="arrow"/>
+            </button>
+          </div>)}
         {wish && (<button data-audio-cue="navigate" className="button secondary" onClick={() => go({ page: "wish", id: wish.id }, { sound: 'navigate' })}>{tr("\u770B\u770B\u5173\u8054\u7684\u5FC3\u613F")}<Icon name="arrow"/>
           </button>)}
       </div>

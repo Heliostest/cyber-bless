@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "當時的提示：{p0}",
   "app.feedback-history.received": "接收於 {p0}",
   "app.feedback-history.revision": "修訂 {p0}",
-  "app.feedback-history.shared": "已上傳的問題描述可供內測人員複測核對。"
+  "app.feedback-history.shared": "已上傳的問題描述可供內測人員複測核對。",
+  "app.collection.favoriteRitual": "收藏{p0}",
+  "app.favorites.heading": "收藏的儀式",
+  "app.favorites.emptyTitle": "還沒有收藏的儀式",
+  "app.favorites.emptyBody": "完成儀式後或在小天地裡點亮收藏，喜歡的儀式會留在這裡。"
 }

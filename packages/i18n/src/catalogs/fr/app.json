@@ -595,5 +595,9 @@
   "app.feedback-history.instruction": "Consigne à ce moment : {p0}",
   "app.feedback-history.received": "Reçu le {p0}",
   "app.feedback-history.revision": "Révision {p0}",
-  "app.feedback-history.shared": "Les testeurs internes peuvent consulter les descriptions envoyées pour vérifier les problèmes."
+  "app.feedback-history.shared": "Les testeurs internes peuvent consulter les descriptions envoyées pour vérifier les problèmes.",
+  "app.collection.favoriteRitual": "Mettre {p0} en favori",
+  "app.favorites.heading": "Rituels favoris",
+  "app.favorites.emptyTitle": "Aucun rituel favori pour le moment",
+  "app.favorites.emptyBody": "Touchez Favori après un rituel ou dans Petit Monde pour garder ici les rituels que vous aimez."
 }

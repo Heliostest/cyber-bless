@@ -197,6 +197,7 @@ export type Action = ({
     type: "scene.favorite";
     id: string;
     favorite: boolean;
+    at?: string;
 } | {
     type: "scene.variant";
     id: string;
@@ -343,6 +344,16 @@ function completedSceneIds(state: State): string[] {
 export function isSceneUnlocked(state: State, sceneId: string): boolean {
     return !!state.unlockedSceneIds?.includes(sceneId) || completedSceneIds(state).includes(sceneId);
 }
+export function isSceneFavorite(state: State, sceneId: string): boolean {
+    return !!state.sceneRecords.find(record => record.id === sceneId)?.favorite;
+}
+/** Resolves the ritual scene ID behind a keepsake in 小天地; badges are wish keepsakes, not rituals. */
+export function collectibleSceneId(item: Collectible): string | undefined {
+    if (item.kind === "badge")
+        return undefined;
+    const sceneId = item.kind === "scene" ? item.sceneId : item.kind;
+    return sceneId && builtInScenes.some(entry => entry.id === sceneId) ? sceneId : undefined;
+}
 /** Preserve previous completion before replacing a record with replay progress. */
 function rememberSceneUnlocks(next: State, previous = next): State {
     const ids = new Set([
@@ -438,8 +449,36 @@ export function reduce(s: State, a: Action): State {
             return rememberSceneUnlocks({ ...s, sceneRecords: s.sceneRecords.map(r => r.id === a.id ? { ...r, progress: a.progress, steps: sceneStepCount(r),
                     ...(r.engine === 'woodfish@1' && (a.strikes !== undefined || r.strikes !== undefined)
                         ? { strikes: a.progress === 0 ? 0 : a.strikes ?? r.strikes } : {}) } : r) }, s);
-        case "scene.favorite":
-            return { ...s, sceneRecords: s.sceneRecords.map(r => r.id === a.id ? { ...r, favorite: a.favorite } : r) };
+        case "scene.favorite": {
+            const existing = s.sceneRecords.find(r => r.id === a.id);
+            if (existing) {
+                if (existing.favorite === a.favorite)
+                    return s;
+                return { ...s, sceneRecords: s.sceneRecords.map(r => r.id === a.id ? { ...r, favorite: a.favorite } : r) };
+            }
+            if (!a.favorite)
+                return s;
+            const entry = builtInScenes.find(e => e.id === a.id);
+            if (!entry)
+                return s;
+            const fallbackAt = a.at && date(a.at)
+                ? a.at
+                : [...s.collectibles].reverse().find(c => (c.kind === "scene" ? c.sceneId : c.kind) === a.id)?.at
+                    ?? [...s.sessions].reverse().find(r => r.ritual === a.id && r.completedAt)?.completedAt
+                    ?? new Date().toISOString();
+            const record: SceneRecord = {
+                id: entry.id,
+                title: entry.title,
+                engine: entry.engine,
+                revision: entry.revision,
+                manifestUrl: entry.manifestUrl,
+                progress: 0,
+                steps: sceneStepCount(entry),
+                favorite: true,
+                lastOpened: fallbackAt,
+            };
+            return { ...s, sceneRecords: [record, ...s.sceneRecords] };
+        }
         case "scene.variant":
             if (!sceneVariant(a.variant))
                 throw productError("\u573A\u666F\u9009\u9879\u65E0\u6548");

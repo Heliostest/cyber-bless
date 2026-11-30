@@ -597,6 +597,10 @@ export interface MessageArguments {
   "app.feedback-history.received": { "p0": string | number | boolean | Date | null | undefined };
   "app.feedback-history.revision": { "p0": string | number | boolean | Date | null | undefined };
   "app.feedback-history.shared": {  };
+  "app.collection.favoriteRitual": { "p0": string | number | boolean | Date | null | undefined };
+  "app.favorites.heading": {  };
+  "app.favorites.emptyTitle": {  };
+  "app.favorites.emptyBody": {  };
   "app.woodfish.progress": { "n": number; "min": number };
   "app.wish.returnSummary": { "status": string | number | boolean | Date | null | undefined; "method": string | number | boolean | Date | null | undefined };
   "app.wish.effortPast": {  };

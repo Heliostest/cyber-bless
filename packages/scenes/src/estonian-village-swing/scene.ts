@@ -69,7 +69,7 @@ export function createEstonianVillageSwing(ctx: SceneContext): SceneInstance {
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // A held short drag previews part of the swing; release continues smoothly to the held checkpoint.
       pose(phase, THREE.MathUtils.clamp(along / 60, 0, 1) * .6)
-      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
+      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[phase]!, safe)
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
@@ -85,6 +85,7 @@ export function createEstonianVillageSwing(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     setSafeText(ui.actionBtn, ACTIONS[phase]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : at === 3 ? HINTS[3]! : readyToFinish ? sceneJoin(HINTS[phase]!, ' 可以继续操作，想收尾时点「结束仪式」。') : HINTS[phase]!, safe)
     finishBtn.hidden = !readyToFinish || at === 3; finishBtn.disabled = !inputActive() || !!motion || controlsBusy || at === 3; finishBtn.setAttribute('aria-disabled', String(finishBtn.disabled))
+    if (!finishBtn.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }

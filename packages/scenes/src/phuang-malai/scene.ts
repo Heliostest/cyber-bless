@@ -813,13 +813,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z)
   const point = new THREE.Vector3(), grabOffset = new THREE.Vector3()
-  const ringFlowers = () => {
-    const meshes: THREE.Object3D[] = []
-    garland.traverse((object) => {
-      if (object instanceof THREE.InstancedMesh && object !== clusters[assembled]?.flowers) meshes.push(object)
-    })
-    return meshes
-  }
   const active = () => !disposed && started && focused && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const cueActive = () => active() && !motion && !completed && !placed && pointers.size <= 1
@@ -846,7 +839,9 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   const onFlowers = (x: number, y: number) => {
     if (!active() || motion || completed || placed) return false
     updateMatrices()
-    return touch.hit(x, y, checkpoint === 0 ? [clusters[assembled].flowers] : ringFlowers())
+    return checkpoint === 0
+      ? touch.hit(x, y, clusters[assembled].group, { radius: 22, ignore: tray })
+      : touch.hit(x, y, garland, { radius: 22 })
   }
   const nearNextSegment = (x: number, y: number) => {
     updateMatrices()
@@ -866,6 +861,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     actionBtn.hidden = completed
     actionBtn.disabled = Boolean(motion)
     actionBtn.setAttribute('aria-disabled', String(Boolean(motion)))
+    actionBtn.classList.toggle('scene-step-action', placed && !completed)
     wishSlot.hidden = checkpoint !== 2 || completed
     wishHandle?.setEnabled(checkpoint === 2 && !completed && !motion)
     hitLayer.style.pointerEvents = completed || placed ? 'none' : 'auto'
@@ -1005,8 +1001,13 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       const contact=projectTouchPoint(canvas,camera,clusters[assembled].flowers,[0,0,.095]),goal=project(nextSegment.getWorldPosition(new THREE.Vector3()))
       return !!contact && Math.hypot(contact.x-goal.x,contact.y-goal.y)<=arrivalRadius && touch.hit(contact.x,contact.y,nextSegment,{ignore:clusters[assembled].group})
     }
-    const contact=drag.kind==='tie'?firstRing.flowers.localToWorld(new THREE.Vector3(0,0,.095)):garland.getWorldPosition(new THREE.Vector3()),goal=drag.kind==='tie'?tieGoal.clone():REST.clone()
-    return project(contact).distanceTo(project(goal))<=arrivalRadius
+    if(drag.kind==='tie'){
+      const goal=project(tieGoal.clone())
+      const ringContact=firstRing.flowers.localToWorld(new THREE.Vector3(0,0,.095))
+      const topContact=garland.localToWorld(new THREE.Vector3(0,0.24,0.02))
+      return project(ringContact).distanceTo(goal)<=arrivalRadius || project(topContact).distanceTo(goal)<=arrivalRadius
+    }
+    return project(garland.getWorldPosition(new THREE.Vector3())).distanceTo(project(REST.clone()))<=arrivalRadius
   }
   const acceptHeld = () => {
     if(!drag)return
@@ -1021,7 +1022,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     if (drag.kind === 'cluster') {
       clusters[assembled].group.position.copy(garland.worldToLocal(point))
     } else {
-      garland.position.set(THREE.MathUtils.clamp(point.x, -0.6, 0.6), THREE.MathUtils.clamp(point.y, 0.85, 1.65), point.z)
+      garland.position.set(THREE.MathUtils.clamp(point.x, -0.6, 0.6), THREE.MathUtils.clamp(point.y, 0.85, drag.kind === 'tie' ? 1.8 : 1.65), point.z)
     }
     updateMatrices(); dropFeedback.setReady(readyAt(x, y))
   }

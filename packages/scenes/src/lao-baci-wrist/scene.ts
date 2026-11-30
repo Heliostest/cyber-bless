@@ -5,7 +5,8 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
 import { completesDirectionalDrag, updateDirectionalDragHint } from '../directional-drag'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { createTouchTarget } from '../touch-target'
 import { createBaciModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -40,12 +41,8 @@ export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
   const restore = () => pose(at, 0)
   const directions: [number,number][] = [[0,-1],[1,0],[0,-1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', label: ACTIONS[i]!, anchor: model.anchors[i], ...(spatialSteps.has(i) ? { destination: () => placement.destination(i), targetLabel: '挪到这里' } : { direction: directions[i] }), priority: 3, enabled: () => inputActive() && !motion && at === i }))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]
-  }
+  const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const matSupport = model.subject.children.filter(o => o.name.startsWith('baci-woven-mat') || o.name.startsWith('baci-mat-'))
   const axes = (dx: number, dy: number) => [dx*directions[at]![0]+dy*directions[at]![1],-dx*directions[at]![1]+dy*directions[at]![0]]
   const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -55,13 +52,8 @@ export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
     isActive: inputActive,
     canStart(x, y) {
       if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
-      matrices(); const target = model.roots[at]!
-      // Thin cotton remains selectable when screen coordinates round by a pixel.
-      // Every sample still has to strike a visible, unoccluded cotton mesh.
-      return [[0,0],[-1,0],[1,0],[0,-1],[0,1],[-3,0],[3,0],[0,-3],[0,3],[-3,-3],[-3,3],[3,-3],[3,3]].some(([dx,dy])=>{
-        const hit=nearest(x+dx!,y+dy!)
-        return !!hit && (hit.object===target || target.getObjectById(hit.object.id)===hit.object)
-      })
+      matrices()
+      return touch.hit(x, y, model.roots[at]!, { radius: 22, ignore: matSupport })
     },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (spatialSteps.has(at) && !placement.begin(at, x, y)) pointer.cancel() },
     onMove(x, y) {

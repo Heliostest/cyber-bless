@@ -365,4 +365,15 @@ describe('khata soft-body WASM gating & reduced-motion stillness', () => {
     expect(rendered.render.mock.calls.length).toBe(callsAfterSettle)
     quiet.instance.dispose()
   })
+
+  it('accepts a 22px touch halo around the narrow khata scarf and fringe gaps on a phone canvas', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), scarf = s.scene.getObjectByName('khata-scarf')!
+    const p = s.point('khata-scarf', [0, .025, 0]), near: [number, number] = [p[0] + 22, p[1]], [dx, dy] = spatialDelta(s, 0)
+    const rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(new THREE.Vector2((near[0] - rect.left) / rect.width * 2 - 1, 1 - (near[1] - rect.top) / rect.height * 2), s.camera)
+    expect(ray.intersectObject(scarf, true)).toHaveLength(0)
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([2])
+  })
 })

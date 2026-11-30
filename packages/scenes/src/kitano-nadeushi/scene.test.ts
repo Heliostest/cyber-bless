@@ -93,6 +93,18 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Kitano forehead-stroking prayer', () => {
+  it('accepts 22px touch tolerance around the hand and lets visitor-hand or ox-muzzle stroke in step 1', () => {
+    for (const at of [0, 2]) {
+      const s = mount(at, { isReducedMotion: () => true }), p = s.point(targetName(at), anchor(at)), [dx, dy] = delta(at, s), near: [number, number] = [p[0] + 18, p[1]]
+      event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+      expect(s.progress).toEqual([at + 1]); s.instance.dispose()
+    }
+    for (const part of ['visitor-hand', 'ox-muzzle']) {
+      const s = mount(1, { isReducedMotion: () => true }), start = s.point(part), [dx, dy] = delta(1, s)
+      event(s.hit, 'pointerdown', start); event(s.hit, 'pointermove', [start[0] + dx, start[1] + dy]); event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy])
+      expect(s.progress, part).toEqual([2]); s.instance.dispose()
+    }
+  })
   it('exposes a real destination for carried objects and keeps non-placement directions',()=>{
     for(const at of[0,1,2]){const s=mount(at);const cue=cues(s)[0]!.cue;if(cue.destination)expect(cue.direction).toBeUndefined();else if(cue.destination)expect(cue.direction).toBeUndefined();else expect(cue.direction).toEqual(originalDelta(at).map(n=>n/60));s.instance.dispose()}
   })

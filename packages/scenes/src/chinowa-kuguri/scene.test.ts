@@ -86,6 +86,19 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Kasai summer purification ring walking fragment', () => {
+  it.each([0, 1, 2])('accepts starting inside the projected茅环 opening when unoccluded at %i', at => {
+    const s = mount(at, { isReducedMotion: () => true }, 390), [dx, dy] = delta(at)
+    const openingCenter = s.point('chinowa-hoop', [0, 0, 0])
+    expect(first(s, new THREE.Vector3(0, 1.55, 0)).object).toBeUndefined()
+    const blocker = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    blocker.position.lerpVectors(new THREE.Vector3(0, 1.55, 0), s.camera.position, .2)
+    blocker.quaternion.copy(s.camera.quaternion); s.scene.add(blocker); s.scene.updateMatrixWorld(true)
+    event(s.hit, 'pointerdown', openingCenter); event(s.hit, 'pointermove', [openingCenter[0] + dx, openingCenter[1] + dy]); event(s.hit, 'pointerup', [openingCenter[0] + dx, openingCenter[1] + dy]); s.run()
+    expect(s.progress).toEqual([])
+    blocker.removeFromParent(); blocker.geometry.dispose(); blocker.material.dispose(); s.scene.updateMatrixWorld(true)
+    event(s.hit, 'pointerdown', openingCenter); event(s.hit, 'pointermove', [openingCenter[0] + dx, openingCenter[1] + dy]); event(s.hit, 'pointerup', [openingCenter[0] + dx, openingCenter[1] + dy]); s.run()
+    expect(s.progress).toEqual([at + 1])
+  })
   it('uses chinowa identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('茅环祈安')

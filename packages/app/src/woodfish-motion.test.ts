@@ -15,13 +15,14 @@ it("tells a strike from a drag, cancellation and secondary touch; a long still p
   // A quick still tap strikes through the click that follows.
   expect(press(5, 120)).toBe("tap");
   expect(press(8, QUICK_PRESS_MS)).toBe("tap");
+  expect(press(12, QUICK_PRESS_MS)).toBe("tap");
   // Held longer but still: it strikes on release (no click may follow).
   expect(press(0, QUICK_PRESS_MS + 1)).toBe("long");
   expect(press(0, 700)).toBe("long");
   expect(press(3, 5000)).toBe("long");
   // Moving the mallet is no strike, however quick or slow.
   expect(press(20, 120)).toBe("none");
-  expect(press(9, 700)).toBe("none");
+  expect(press(13, 700)).toBe("none");
   // A second finger or a pointercancel calls it off.
   expect(press(0, 50, true)).toBe("none");
   expect(press(0, 700, true)).toBe("none");

@@ -207,7 +207,7 @@ describe('Shichi Go San child longevity gift', () => {
       const visibility=()=>{const names:string[]=[];s.scene.getObjectByName('chitose-subject')!.traverseVisible(o=>names.push(o.name));return names}
       const visibleBefore=visibility()
       // Every action moves the actual candy bag.
-      const fraction=.5
+      const fraction = at === 2 ? .25 : .5
       event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', [p[0] + dx * fraction, p[1] + dy * fraction]); const frames = rendered.render.mock.calls.length
       expect(pivot.position.distanceTo(home)+pivot.quaternion.angleTo(rotation)).toBeGreaterThan(.005)
       if (kind === 'pause') { active = false; s.instance.update(.05); s.instance.update(.05); expect(rendered.render.mock.calls.length).toBe(frames) }
@@ -406,5 +406,46 @@ describe('close inspection before placement', () => {
     active = true; window.dispatchEvent(new Event('focus')); s.instance.update(.025)
     expect(s.overlay.getAttribute('data-close-inspection')).toBe('ready')
     s.button.click(); s.run(1); expect(s.progress).toEqual([])
+  })
+
+  it('accepts pickup through the hollow top cord loop and completes when the top handle drifts past y=0 on a 224px canvas', () => {
+    const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
+    host.append(canvas, overlay); document.body.append(host)
+    Object.defineProperties(canvas, { clientWidth: { value: 339 }, clientHeight: { value: 224 } })
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 339, height: 224 }) as DOMRect
+    const progress: number[] = [], complete = vi.fn()
+    overlay.addEventListener('scene:complete', complete)
+    const instance = mod.create({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress: 0,
+      isReducedMotion: () => true, isSoundEnabled: () => false, onProgress: n => progress.push(n) })
+    instances.push(instance); instance.start(); instance.update(.025)
+    const hit = overlay.querySelector<HTMLElement>('.scene-hit-layer')!, button = overlay.querySelector<HTMLButtonElement>('button')!
+    hit.setPointerCapture = () => {}; hit.releasePointerCapture = () => {}
+    button.click(); instance.update(.7); button.click(); instance.update(.6)
+    const scene = rendered.scene as THREE.Scene, camera = rendered.camera as THREE.Camera
+    const proj = (name: string, local: [number, number, number] = [0, 0, 0]): [number, number] => {
+      scene.updateMatrixWorld(true); camera.updateMatrixWorld(true)
+      const q = scene.getObjectByName(name)!.localToWorld(new THREE.Vector3(...local)).project(camera)
+      return [(q.x + 1) * 339 / 2, (1 - q.y) * 224 / 2]
+    }
+    // Hollow cord loop center misses bare raycast on chitose-handle/grip, yet 22px touch halo picks up the bag.
+    const loopCenter = proj('chitose-handle', [0, 0, 0])
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(new THREE.Vector2(loopCenter[0] / 339 * 2 - 1, 1 - loopCenter[1] / 224 * 2), camera)
+    const bag = scene.getObjectByName('chitose-bag-root')!
+    expect(ray.intersectObject(bag, true).some(h => h.object.name === 'chitose-handle' || h.object.name === 'chitose-grip')).toBe(false)
+    event(hit, 'pointerdown', loopCenter); event(hit, 'pointermove', [loopCenter[0] + 18, loopCenter[1]])
+    expect(bag.position.x).toBeGreaterThan(-.55)
+    event(hit, 'pointercancel', loopCenter)
+
+    // Grabbing the lower bag body and lifting inside the 224px canvas so chitose-grip drifts above y = 0 still lets action() complete.
+    const lowerBody = proj('chitose-bag-front', [0, .12, .09])
+    event(hit, 'pointerdown', lowerBody)
+    event(hit, 'pointermove', [lowerBody[0] + 30, 18])
+    event(hit, 'pointerup', [lowerBody[0] + 30, 18])
+    expect(proj('chitose-grip', [0, 0, .025])[1]).toBeLessThan(0)
+    expect(progress).toEqual([])
+    button.click()
+    expect(progress).toEqual([3])
+    expect(complete).toHaveBeenCalledOnce()
   })
 })

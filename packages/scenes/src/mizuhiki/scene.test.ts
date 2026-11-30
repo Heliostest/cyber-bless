@@ -479,4 +479,55 @@ describe('mizuhiki paper-cord craft geometry and continuity', () => {
     expect(tray.getObjectByName('mizuhiki-stand-lip-rail')).toBeDefined()
     s.instance.dispose()
   })
+
+  it('toggles scene-step-action at checkpoint 2 and tolerates slight vertical drift and endpoint offset on a compact phone canvas', () => {
+    const canvas = document.createElement('canvas'), overlay = document.createElement('div')
+    document.body.append(canvas, overlay)
+    Object.defineProperties(canvas, { clientWidth: { value: 339 }, clientHeight: { value: 224 } })
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 339, height: 224, right: 339, bottom: 224 }) as DOMRect
+    const progress: number[] = []
+    const instance = createMizuhiki({
+      canvas, overlay, gestures: Gestures, shared: Shared,
+      onProgress: (n) => progress.push(n), isReducedMotion: () => true, isSoundEnabled: () => false,
+    })
+    live.push(instance)
+    instance.start()
+    instance.update(0.05)
+    const button = overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!
+    const hit = overlay.querySelector<HTMLElement>('.scene-hit-layer')!
+    hit.setPointerCapture = vi.fn(); hit.releasePointerCapture = vi.fn()
+    const fire = (type: string, [x, y]: Point) => {
+      const e = new Event(type, { cancelable: true })
+      Object.assign(e, { clientX: x, clientY: y, pointerId: 1, buttons: type === 'pointerup' ? 0 : 1, button: 0 })
+      hit.dispatchEvent(e)
+    }
+    const proj = (o: THREE.Object3D): Point => {
+      drawn.scene!.updateMatrixWorld(true); drawn.camera!.updateMatrixWorld(true)
+      const p = o.getWorldPosition(new THREE.Vector3()).project(drawn.camera!)
+      return [(p.x + 1) * 339 / 2, (1 - p.y) * 224 / 2]
+    }
+
+    for (const expectedStep of [1, 2]) {
+      expect(button.classList.contains('scene-step-action')).toBe(false)
+      expect(button.querySelector('.scene-helper-label')).not.toBeNull()
+      const pts = drawn.scene!.getObjectByName('mizuhiki-path-guide')!.children
+        .filter(o => o.visible && o.name.startsWith('mizuhiki-waypoint-'))
+        .map(proj)
+      // Start 14px beside the cord end, drift vertically ±10px along gates, and release 10px off the endpoint.
+      fire('pointerdown', [pts[0]![0] - 14, pts[0]![1]])
+      pts.slice(1, -1).forEach((p, i) => fire('pointermove', [p[0], p[1] + (i % 2 === 0 ? 10 : -10)]))
+      const last = pts.at(-1)!
+      fire('pointermove', last)
+      fire('pointerup', [last[0] + 10, last[1] + 8])
+      expect(progress).toEqual([1, 2].slice(0, expectedStep))
+    }
+
+    expect(button.classList.contains('scene-step-action')).toBe(true)
+    expect(button.querySelector('.scene-helper-label')).toBeNull()
+    expect(button.textContent).toBe('静放赠礼心意')
+    button.click()
+    expect(progress).toEqual([1, 2, 3])
+    expect(button.hidden).toBe(true)
+    expect(button.classList.contains('scene-step-action')).toBe(false)
+  })
 })

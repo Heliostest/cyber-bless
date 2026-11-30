@@ -5,6 +5,7 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import { createBonfimModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -38,10 +39,29 @@ export function createBonfimRibbon(ctx: SceneContext): SceneInstance {
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[1,0],[-1,0],[1,0]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const touch = createTouchTarget(canvas, camera, scene), ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const knotGeo = new THREE.BufferGeometry(), knotTarget = new THREE.Mesh(knotGeo, model.ribbon.material)
+  const syncKnotTarget = (step: 0 | 1 | 2) => {
+    const [begin, end] = model.knotRanges[step]!
+    const segs = end! - begin!, floats = (segs + 1) * 12
+    const src = model.ribbon.geometry.getAttribute('position').array as Float32Array
+    let posAttr = knotGeo.getAttribute('position') as THREE.BufferAttribute | undefined
+    if (!posAttr || posAttr.array.length !== floats) {
+      posAttr = new THREE.BufferAttribute(new Float32Array(floats), 3)
+      knotGeo.setAttribute('position', posAttr)
+      const idx: number[] = []
+      for (let i = 0; i < segs; i++) for (let j = 0; j < 4; j++) {
+        const a = i * 4 + j, b = i * 4 + (j + 1) % 4, c = (i + 1) * 4 + (j + 1) % 4, d = (i + 1) * 4 + j
+        idx.push(a, b, c, a, c, d)
+      }
+      knotGeo.setIndex(idx)
+    }
+    ;(posAttr.array as Float32Array).set(src.subarray(begin! * 12, (end! + 1) * 12))
+    posAttr.needsUpdate = true; knotGeo.computeBoundingBox(); knotGeo.computeBoundingSphere()
+  }
   const nearest = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
+    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= .5))) meshes.push(o) })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]
   }
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
@@ -51,7 +71,21 @@ export function createBonfimRibbon(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return hit?.object === model.ribbon && model.isKnotFace(at,hit.faceIndex ?? undefined) },
+    canStart(x, y) {
+      if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y) || !insideCanvas(canvas, x, y)) return false
+      matrices()
+      const hit = nearest(x, y)
+      if (hit?.object === model.ribbon && [0, 1, 2].some(k => k !== at && model.isKnotFace(k, hit.faceIndex ?? undefined))) return false
+      syncKnotTarget(at)
+      model.ribbon.add(knotTarget)
+      try {
+        if (touch.hit(x, y, knotTarget, { radius: 22, ignore: model.ribbon })) return true
+        const cuePoint = projectTouchPoint(canvas, camera, model.targets[at]!, model.anchors[at])
+        return !!cuePoint && Math.hypot(x - cuePoint.x, y - cuePoint.y) <= 22 && !touch.occluded(x, y, knotTarget, { ignore: model.ribbon })
+      } finally {
+        knotTarget.removeFromParent()
+      }
+    },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
@@ -124,7 +158,7 @@ export function createBonfimRibbon(ctx: SceneContext): SceneInstance {
       if (disposed) return
       disposed = true; lifecycleVersion++; pointer.dispose(); stopResize(); feedback.dispose(); removeCues.forEach(remove => remove()); ui.actionBtn.removeEventListener('click', action)
       guardedEvents.forEach(type => { window.removeEventListener(type, guardCallbackInput, true); ui.hitLayer.removeEventListener(type, guardCallbackInput, true) })
-      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); model.dispose(); disposeTree(model.root); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
+      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); knotGeo.dispose(); model.dispose(); disposeTree(model.root); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
     },
   }
 }

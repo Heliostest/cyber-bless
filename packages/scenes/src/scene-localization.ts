@@ -49,7 +49,12 @@ function register(el: HTMLElement, key: string, copy: Copy, render: Binding['ren
   entries.set(key, { copy, render }); render(renderCopy(copy))
 }
 function explicitAction(el: HTMLElement) {
-  return el.classList.contains('scene-inspection-action') || Array.from(el.classList).some(name => name.includes('finish'))
+  return el.classList.contains('scene-inspection-action')
+    || el.classList.contains('scene-step-action')
+    || el.classList.contains('scene-toy-repeat')
+    || el.classList.contains('scene-hanging-flick')
+    || el.dataset.explicitAction === 'true'
+    || Array.from(el.classList).some(name => name.includes('finish') || name.includes('repeat') || name.includes('stop'))
 }
 function renderText(el: HTMLElement, value: string) {
   if (el.classList.contains('scene-bow-tap') && !explicitAction(el)) {

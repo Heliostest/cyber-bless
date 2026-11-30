@@ -1128,12 +1128,14 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
     weave.add(warpMesh)
   }
   const bottom = add(new THREE.CylinderGeometry(0.58, 0.56, 0.045, 48), willow.bottom, [0, 0.025, 0], basket); bottom.scale.z = 0.58
+  const rimMeshes: THREE.Object3D[] = []
   for (const [rimIdx, y] of ([0.405, 0.433] as const).entries()) {
     const points = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 0.77, y, Math.sin(a) * 0.51) })
     const rimMesh = tube(points, 0.027, willow.rim[rimIdx]!, true)
     rimMesh.userData.toonSurface = { outline: true }
     applyRimGrooveShading(rimMesh.geometry, rimIdx === 1)
     basket.add(rimMesh)
+    rimMeshes.push(rimMesh)
   }
   const handle = new THREE.Group(); handle.name = 'basket-handle'; basket.add(handle)
   for (const offset of [-0.023, 0.023]) {
@@ -1619,9 +1621,11 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   writeCalmFlapDrape()
   const breadRest = pebble([0.12, 1.1325, 0.05], [0.33, 0.035, 0.30], cream, world); breadRest.name = 'basket-bread-rest'
   const nest = pebble([0.85, 1.1625, 0.13], [0.23, 0.038, 0.21], cream, world); nest.name = 'basket-egg-nest'
+  const nestRings: THREE.Object3D[] = []
   for (let i = 0; i < 3; i++) {
     const ring = add(new THREE.TorusGeometry(0.18 + i * 0.012, 0.014, 12, 48), cream, [0.85, 1.1675 + i * 0.012, 0.13])
     ring.rotation.x = -Math.PI / 2; ring.scale.y = 0.9
+    nestRings.push(ring)
   }
   const medallion = pebble([0.23, 0.23, 0.481], [0.115, 0.103, 0.027], willow.medallion, basket); medallion.name = 'basket-quiet-medallion'
   for (let i = 0; i < 5; i++) {
@@ -1725,8 +1729,7 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   }
   const source = () => checkpoint === 0 ? breadBody : checkpoint === 1 ? eggBody : medallion
   const movingFood = () => checkpoint === 0 ? bread : egg
-  const finishPickables: THREE.Object3D[] = [breadBody, eggBody]
-  basket.traverse(object => { if ((object as THREE.Mesh).isMesh) finishPickables.push(object) })
+  const finishPickables: THREE.Object3D[] = [bread, egg, basket]
   const cueActive = (at: number) => () => active() && !placement && checkpoint === at
   addInteractionCue(breadBody, { kind: 'drag', label: '拖面包入篮', priority: 3, enabled: cueActive(0), destination: breadRest, targetLabel: '篮内衬布' })
   addInteractionCue(eggBody, { kind: 'drag', label: '拖彩蛋入窝', priority: 3, enabled: cueActive(1), destination: nest, targetLabel: '彩蛋蛋窝' })
@@ -1734,15 +1737,22 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   const ray = createPointerRay(canvas, camera), dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3()
   const down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
-  const placementReady = (x: number, y: number) => checkpoint < 2
-    && !touch.occluded(x, y, checkpoint === 0 ? breadRest : nest, { ignore: movingFood() })
-    && placementHit(canvas, camera, source(), x, y, (px, py) => touch.hit(px, py, checkpoint === 0 ? breadRest : nest, { ignore: movingFood() }))
+  const placementReady = (x: number, y: number) => {
+    if (checkpoint >= 2 || maxTravel === 0) return false
+    const target = checkpoint === 0 ? breadRest : nest
+    const ignore = [movingFood(), weave, cloth, ...rimMeshes, ...nestRings]
+    return placementHit(canvas, camera, source(), x, y, (cx, cy) =>
+      !touch.occluded(cx, cy, target, { ignore }) && touch.hit(cx, cy, target, { radius: 22, ignore }))
+  }
   const resetDrag = () => { dropFeedback.clear(); dragging = false; maxTravel = 0; if (!placement) restorePose() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) {
       if (placement || checkpoint === 3) return false
-      matrices(); return checkpoint === 2 ? touch.hit(x, y, finishPickables) : ray.hits(x, y, [source()])
+      matrices()
+      if (checkpoint === 0 && touch.hit(x, y, [egg, saucer], { radius: 0 })) return false
+      if (checkpoint === 1 && touch.hit(x, y, [bread, board], { radius: 0 })) return false
+      return touch.hit(x, y, checkpoint === 0 ? bread : checkpoint === 1 ? egg : finishPickables, { radius: 22 })
     },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()

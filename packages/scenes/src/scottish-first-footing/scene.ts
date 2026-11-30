@@ -6,9 +6,9 @@ import { createSoftPlume } from '@wbr/scene-runtime/soft-plume'
 import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createFirstFootingModel } from './model'
-import { insideCanvas } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { createFirstFootingCarry } from './carry'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -57,12 +57,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   const restore = () => { model.pose(at,0); placement.reset(at); matrices() }
   const carryHint = sceneJoin(HINTS[0]!,HINTS[2]!)
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', label: ACTIONS[2]!, anchor: model.anchors[i], destination: () => placement.destination(i), targetLabel: '当前安放位置', priority: 3, enabled: () => !!inspection?.canPlace() && i === 2 && inputActive() && !motion && at < 3 }))
-  const ray = createPointerRay(canvas, camera)
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]
-  }
+  const touch = createTouchTarget(canvas, camera, scene)
   const reset = () => { placement.cancel(); invalid = false; if (!motion && !disposed) { restore(); setPlacementHint(ui.hintEl,at === 3 ? HINTS[3]! : carryHint,!motion&&at<3,safe) } }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -70,7 +65,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   const inspectRotate=(dx:number,dy:number)=>{ placement.rotate(dx*.012,dy*.012) }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: () => inputActive() && !!inspection?.canPlace(),
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); const target = model.roots[at]!; return !!hit && (hit.object === target || target.getObjectById(hit.object.id) === hit.object) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; invalid = false; if (!placement.begin(at,x,y)) pointer.cancel(); else feedback.sound('stone', { duration: 0.16, strength: 0.45 }) },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }

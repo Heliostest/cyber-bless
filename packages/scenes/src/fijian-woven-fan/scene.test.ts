@@ -276,6 +276,14 @@ describe('an original woven pandanus fan', () => {
     replay = () => s.button.dispatchEvent(new Event('click')); s.button.click()
     expect(s.progress).toEqual([1]); expect(s.complete).not.toHaveBeenCalled()
   })
+  it('accepts placing the fan on the upper seat without self-occlusion from the display back rest', () => {
+    const s = mount(1, { isReducedMotion: () => true }), from = s.point('fan-handle-grip')
+    s.scene.updateMatrixWorld(true); s.camera.updateMatrixWorld(true)
+    const upperSeat = s.scene.getObjectByName('fan-display-seat')!.localToWorld(new THREE.Vector3(0, .03, -.12)).project(s.camera)
+    const to: [number, number] = [17 + (upperSeat.x + 1) * 390 / 2, 89 + (1 - upperSeat.y) * 390 / 2]
+    pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', to); pointer(s.hit, 'pointerup', to); s.run()
+    expect(s.progress).toEqual([2])
+  })
   it('ignores reentrant completion and disposes all owned resources, cues and window listeners once', () => {
     let repeat = () => {}
     const added = vi.spyOn(window, 'addEventListener'), removed = vi.spyOn(window, 'removeEventListener')

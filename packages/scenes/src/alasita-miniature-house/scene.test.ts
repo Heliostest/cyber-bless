@@ -409,4 +409,28 @@ describe('close inspection before placement', () => {
     expect(s.overlay.getAttribute('data-close-inspection')).toBe('ready')
     s.button.click(); s.run(1); expect(s.progress).toEqual([])
   })
+
+  it('keeps two-finger rotation active when the second finger lands within the 22px halo beside the house', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), house = s.scene.getObjectByName('wish-house')!
+    const box = new THREE.Box3().setFromObject(house), rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    let maxX = -Infinity
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const q = new THREE.Vector3(x, y, z).project(s.camera)
+      maxX = Math.max(maxX, rect.left + (q.x + 1) * rect.width / 2)
+    }
+    const p = s.point(targetName(0), anchor(0)), second: [number, number] = [maxX + 14, p[1]]
+    const touch = (type: string, [clientX, clientY]: [number, number], pointerId: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX, clientY, pointerId, isPrimary: pointerId === 1, pointerType: 'touch', button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+      s.hit.dispatchEvent(e)
+    }
+    const before = house.getWorldQuaternion(new THREE.Quaternion())
+    touch('pointerdown', p, 1)
+    touch('pointerdown', second, 2)
+    touch('pointermove', [second[0] + 60, second[1] + 15], 2)
+    touch('pointerup', [second[0] + 60, second[1] + 15], 2)
+    touch('pointerup', p, 1)
+    expect(house.getWorldQuaternion(new THREE.Quaternion()).angleTo(before)).toBeGreaterThan(.1)
+    expect(s.progress).toEqual([])
+  })
 })

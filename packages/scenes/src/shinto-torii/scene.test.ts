@@ -108,4 +108,23 @@ describe('shinto-torii lacquered timber finish', () => {
     })
     expect(approachStones).toBe(0)
   })
+
+  it('points the bow interaction cue arrow downward to match the downward bow gesture', () => {
+    const canvas = document.createElement('canvas'), overlay = document.createElement('div')
+    document.body.append(canvas, overlay)
+    Object.defineProperties(canvas, { clientWidth: { value: 360 }, clientHeight: { value: 360 } })
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 360, height: 360 }) as DOMRect
+    const instance = createShintoTorii({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress: 1, isSoundEnabled: () => false })
+    instances.push(instance)
+    instance.start()
+    const activeCues: Array<{ kind: string; direction?: [number, number]; label: string }> = []
+    rendered.scene!.traverse(obj => {
+      for (const cue of (obj.userData.interactionCues as Array<{ kind: string; direction?: [number, number]; label: string; enabled(): boolean }> | undefined) ?? []) {
+        if (cue.enabled()) activeCues.push(cue)
+      }
+    })
+    expect(activeCues).toHaveLength(1)
+    expect(activeCues[0]!.kind).toBe('drag')
+    expect(activeCues[0]!.direction).toEqual([0, 1])
+  })
 })

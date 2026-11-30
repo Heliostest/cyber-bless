@@ -92,6 +92,18 @@ describe('Valencian artisan folding fan', () => {
     expect(s.overlay.querySelector('[aria-label="折扇步骤"]')).not.toBeNull()
     expect(rendered.metadata).toEqual({id:'valencian-folding-fan',label:'折扇轻风'})
   })
+  it('accepts a 22px touch margin on the outer guard rib despite leaf overlap and around the rivet cap', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const rib = s.point('fan-guard-right', [0, 2.0, 0])
+    event(s.hit, 'pointerdown', rib); event(s.hit, 'pointermove', [rib[0] + 60, rib[1]]); event(s.hit, 'pointerup', [rib[0] + 60, rib[1]]); s.run()
+    expect(s.progress).toEqual([1])
+    const cap = s.point('fan-front-cap', anchor(1)), start1: [number, number] = [cap[0], cap[1] + 18]
+    event(s.hit, 'pointerdown', start1); event(s.hit, 'pointermove', [start1[0] - 60, start1[1]]); event(s.hit, 'pointerup', [start1[0] - 60, start1[1]]); s.run()
+    expect(s.progress).toEqual([1, 2])
+    const tip = s.point('fan-guard-right', anchor(2)), start2: [number, number] = [tip[0] + 16, tip[1] - 10]
+    event(s.hit, 'pointerdown', start2); event(s.hit, 'pointermove', [start2[0] - 60, start2[1]]); event(s.hit, 'pointerup', [start2[0] - 60, start2[1]]); s.run()
+    expect(s.progress).toEqual([1, 2, 3])
+  })
   it.each([false,true])('spreads, wafts and gathers to half-open, reduced=%s', reduced => {
     const s=mount(0,{isReducedMotion:()=>reduced})
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}

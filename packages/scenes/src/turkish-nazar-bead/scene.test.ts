@@ -144,6 +144,40 @@ describe('Turkish nazar glass eye charm protective display', () => {
   it('exposes a real destination for carried objects and keeps non-placement directions',()=>{
     for(const at of[0,1]){const s=mount(at);const cue=cues(s)[0]!.cue;if(cue.destination)expect(cue.direction).toBeUndefined();else if(cue.destination)expect(cue.direction).toBeUndefined();else expect(cue.direction).toEqual(originalDelta(at).map(n=>n/60));s.instance.dispose()}
   })
+  it('keeps a steady 3 step dots across close inspection, placement, hanging play and completion', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390, false)
+    const states = () => Array.from(s.overlay.querySelectorAll<HTMLElement>('.scene-step-dot'), el => el.dataset.state)
+    expect(states()).toEqual(['active', 'todo', 'todo'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['active', 'todo', 'todo'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['done', 'active', 'todo'])
+    step(s, 0); s.run(.1)
+    expect(states()).toEqual(['done', 'done', 'active'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['done', 'done', 'done'])
+  })
+  it('accepts hollow bail loop pickup, two-finger rotation and 22px hanging flicks', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), charm = s.scene.getObjectByName('nazar-charm')!, initialRot = charm.quaternion.clone()
+    const eye = s.point('nazar-charm', [0, -.04, .11]), bailHole = s.point('nazar-charm', [0, .52, 0])
+    const touch = (type: string, [clientX, clientY]: [number, number], pointerId: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX, clientY, pointerId, isPrimary: pointerId === 1, pointerType: 'touch', button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+      s.hit.dispatchEvent(e)
+    }
+    touch('pointerdown', eye, 1); touch('pointerdown', bailHole, 2)
+    touch('pointermove', [bailHole[0] + 36, bailHole[1] + 8], 2)
+    expect(charm.quaternion.angleTo(initialRot)).toBeGreaterThan(.05)
+    touch('pointerup', [bailHole[0] + 36, bailHole[1] + 8], 2); touch('pointerup', eye, 1)
+    window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); s.instance.update(.025)
+    const [dx, dy] = delta(0, s), loopPick = s.point('nazar-charm', [0, .52, 0])
+    event(s.hit, 'pointerdown', loopPick); event(s.hit, 'pointermove', [loopPick[0] + dx, loopPick[1] + dy]); event(s.hit, 'pointerup', [loopPick[0] + dx, loopPick[1] + dy]); s.run()
+    expect(s.progress).toEqual([2])
+    const hungLoop = s.point('nazar-charm', [0, .52, 0])
+    s.haptic.mockClear()
+    event(s.hit, 'pointerdown', hungLoop); event(s.hit, 'pointerup', hungLoop)
+    expect(s.haptic).toHaveBeenCalledOnce()
+  })
   it('uses turkish-nazar-bead identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('蓝珠祈安')

@@ -143,11 +143,17 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   })
   cauldronLiquid.mesh.position.set(0, .976, 0); kazan.add(cauldronLiquid.mesh)
   const sharingMat = add(new RoundedBoxGeometry(.86, .043, .9, 3, .06), weave, [.79, SURFACE_Y + .0215, -.62], world, 'navruz-sharing-mat')
+  const matStripes: THREE.Object3D[] = []
   for (let i = 0; i < 13; i++) {
     const stripe = add(new RoundedBoxGeometry(.76, .005, .013, 2, .0016), i % 3 ? matStripe : terracotta, [.79, SURFACE_Y + .0455, -.98 + i * .06])
     stripe.userData.toonSurface = { outline: false }
+    matStripes.push(stripe)
   }
-  for (const x of [.46, 1.12]) add(new RoundedBoxGeometry(.025, .006, .75, 2, .002), terracotta, [x, SURFACE_Y + .0465, -.62]).userData.toonSurface = { outline: false }
+  for (const x of [.46, 1.12]) {
+    const border = add(new RoundedBoxGeometry(.025, .006, .75, 2, .002), terracotta, [x, SURFACE_Y + .0465, -.62])
+    border.userData.toonSurface = { outline: false }
+    matStripes.push(border)
+  }
   function makeBowl(name: string, position: THREE.Vector3, scale = 1) {
     const bowl = new THREE.Group(); bowl.name = name; bowl.position.copy(position); bowl.scale.setScalar(scale); world.add(bowl)
     const profile = [[0, 0], [.12, 0], [.15, .04], [.23, .09], [.285, .20], [.278, .224], [.25, .215], [.2, .115], [.1, .065], [0, .065]].map(([x, y]) => new THREE.Vector2(x, y))
@@ -155,14 +161,16 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     bakeCreviceAO(bowlBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .255, cavityTopY: .224, strength: .14, tint: 0xb59aa4 })
     const edge = add(new THREE.TorusGeometry(.272, .013, 14, 48), bowlCream, [0, .215, 0], bowl); edge.rotation.x = Math.PI / 2
     const basin = add(new THREE.CylinderGeometry(.18, .11, .015, 36), bowlCream, [0, .09, 0], bowl, `${name}-basin`)
+    const shell: THREE.Object3D[] = [bowlBody, edge]
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2
       const dot = add(new THREE.SphereGeometry(.018, 12, 8), bowlCream, [Math.cos(a) * .253, .16, Math.sin(a) * .253], bowl)
       dot.scale.y = 1.6; dot.userData.toonSurface = { outline: false }
+      shell.push(dot)
     }
-    return { bowl, basin }
+    return { bowl, basin, shell }
   }
-  const { bowl, basin } = makeBowl('navruz-serving-bowl', BOWL); basin.name = 'navruz-empty-bowl-basin'
+  const { bowl, basin, shell: bowlShell } = makeBowl('navruz-serving-bowl', BOWL); basin.name = 'navruz-empty-bowl-basin'
   const bowlLiquid = createVesselLiquid({
     preset: 'sumalak', radius: .246, radialSegments: 12, angularSegments: 36, deformMode: 'gpu',
     color: 0xb67b3e, edgeColor: 0xdfa966, deepColor: 0x7d4e24, foamColor: 0xf2cc92, foamStrength: .34,
@@ -207,12 +215,19 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const stirPath = createPathSweep(Array.from({ length: 9 }, (_, i) => { const p = arcPoint(i / 8); return [p.x, p.z] as const }), .09)
-  const stirReady = (x: number, y: number) => stirPath.progress === 1 && touch.hit(x, y, beads[7]!, { ignore: spoon })
+  const stirReady = (x: number, y: number) => {
+    if (stirPath.progress !== 1 || !insideCanvas(canvas, x, y)) return false
+    if (touch.hit(x, y, beads[7]!, { ignore: spoon })) return true
+    const end = projectTouchPoint(canvas, camera, beads[7]!)
+    return !!end && Math.hypot(x - end.x, y - end.y) <= 44 && !touch.occluded(end.x, end.y, beads[7]!, { ignore: spoon })
+  }
   const carried = () => checkpoint === 2 ? bowl : spoon
   const automaticReady = (x: number, y: number) => {
     if (checkpoint<1 || checkpoint>2 || !insideCanvas(canvas,x,y)) return false
     const contact=projectTouchPoint(canvas,camera,checkpoint===1?head:bowl)
-    return !!contact && !touch.occluded(x,y,checkpoint===1?basin:sharingMat,{ignore:carried()}) && touch.hit(contact.x,contact.y,checkpoint===1?basin:sharingMat,{ignore:carried()})
+    const target = checkpoint === 1 ? basin : [sharingMat, ...matStripes]
+    const ignore = checkpoint === 1 ? [spoon, ...bowlShell] : [bowl]
+    return !!contact && !touch.occluded(contact.x,contact.y,target,{ignore}) && touch.hit(contact.x,contact.y,target,{radius:22,ignore})
   }
   let lastStirPos = new THREE.Vector2(PARKED.x, PARKED.z), stirWakeAccum = 0, serveFilled = false
   function injectStirWake(worldX: number, worldZ: number, boost = 1) {
@@ -285,7 +300,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart: (x, y) => !motion && checkpoint < 3 && touch.hit(x, y, checkpoint === 2 ? [food] : checkpoint === 0 ? [head, hollow] : [head, hollow, handle]),
+    canStart: (x, y) => !motion && checkpoint < 3 && touch.hit(x, y, checkpoint === 2 ? bowl : [head, hollow, handle], { radius: 22 }),
     onStart(x, y) {
       dragging = true; stirPath.reset(); nextBead = 1; feedback.prepare()
       if (checkpoint === 0) plane.set(new THREE.Vector3(0, 1, 0), -ARC_Y)

@@ -153,7 +153,7 @@ describe('Udo coastal clay-ball wishing practice', () => {
    for(const kind of['back','cross','nan']){
     const s=mount(at,{isReducedMotion:()=>true}),p=s.point(targetName(at),anchor(at)),[dx,dy]=delta(at,s)
     event(s.hit,'pointerdown',p);event(s.hit,'pointermove',[p[0]+dx*.25,p[1]+dy*.25])
-    const end:[number,number]=kind==='back'?p:kind==='cross'?[p[0]+dx-dy,p[1]+dy+dx]:[NaN,p[1]]
+    const end:[number,number]=kind==='back'?p:kind==='cross'?[p[0]+dx+(at===2?dy:-dy),p[1]+dy+(at===2?-dx:dx)]:[NaN,p[1]]
     event(s.hit,'pointerup',end);expect(s.progress,kind).toEqual([]);s.instance.dispose()
    }
   })
@@ -173,9 +173,18 @@ describe('Udo coastal clay-ball wishing practice', () => {
   })
   it('preserves reverse, short, cross-axis and deliberately withdrawn real throws',()=>{
     const s=mount(2,{isReducedMotion:()=>true}),p=s.point('undama-ball')
-    for(const [dx,dy] of [[0,-8],[0,60],[60,0],[-180,0]])drag(s,2,dx,dy)
+    for(const [dx,dy] of [[0,-8],[0,60],[-60,0],[-180,0]])drag(s,2,dx,dy)
     event(s.hit,'pointerdown',p);event(s.hit,'pointermove',[p[0],p[1]-60]);event(s.hit,'pointermove',p);event(s.hit,'pointerup',p)
     expect(s.progress).toEqual([]);step(s,2);expect(s.progress).toEqual([3])
+  })
+  it('accepts intuitive rightward and up-right throws aimed toward the turtle rock recess',()=>{
+    for(const mode of ['rock','up-right','right'] as const){
+      const s=mount(2,{isReducedMotion:()=>true})
+      const from=s.point('undama-ball'),rock=s.point('undama-rock',[.65,.38,-.45])
+      const [dx,dy]:[number,number]=mode==='rock'?[rock[0]-from[0],rock[1]-from[1]]:mode==='up-right'?[60,-45]:[70,0]
+      drag(s,2,dx,dy)
+      expect(s.progress,mode).toEqual([3]);expect(s.complete).toHaveBeenCalledOnce();s.instance.dispose()
+    }
   })
   it.each([false,true])('accepts a gentle zigzag path and remains ready after settlement, reduced=%s',reduced=>{
     for(const at of[0,1,2]){

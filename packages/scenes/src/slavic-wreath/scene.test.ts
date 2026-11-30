@@ -133,4 +133,27 @@ describe('Slavic Kupala wreath botanical craft', () => {
     s.instance.dispose()
     for (const spy of spies) expect(spy).toHaveBeenCalledTimes(1)
   })
+
+  it('renders drift step button as an explicit scene-step-action pill instead of assistive label', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const btn = s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!
+    expect(btn.classList.contains('scene-step-action')).toBe(false)
+    expect(btn.querySelector('.scene-helper-label')).not.toBeNull()
+
+    btn.click()
+    expect(s.progress).toEqual([1])
+    expect(btn.classList.contains('scene-step-action')).toBe(false)
+    expect(btn.querySelector('.scene-helper-label')).not.toBeNull()
+
+    btn.click()
+    expect(s.progress).toEqual([1, 2])
+    expect(btn.classList.contains('scene-step-action')).toBe(true)
+    expect(btn.querySelector('.scene-helper-label')).toBeNull()
+    expect(btn.textContent).toBe('目送远去')
+
+    btn.click()
+    expect(s.progress).toEqual([1, 2, 3])
+    expect(btn.hidden).toBe(true)
+    expect(btn.classList.contains('scene-step-action')).toBe(false)
+  })
 })

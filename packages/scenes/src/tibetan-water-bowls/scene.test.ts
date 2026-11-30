@@ -243,8 +243,8 @@ describe('Seven water bowl offering', () => {
     for (const at of [0, 1, 4, 7, 8]) {
       let active = true; const s = mount(at, { isActive: () => active }), pivot = s.scene.getObjectByName(targetName(at))!, home = pivot.position.clone(), scale = pivot.scale.clone(), rotation = pivot.quaternion.clone(), p = s.point(targetName(at), anchor(at)), [dx, dy] = delta(at)
       // Sample a small held displacement of the jug before release.
-      const fraction=.5
-      event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', [p[0] + dx * fraction, p[1] + dy * fraction]); const frames = rendered.render.mock.calls.length
+      const sample: [number, number] = at > 0 && at < 8 ? [p[0] - 18, p[1] - 12] : [p[0] + dx * .25, p[1] + dy * .25]
+      event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', sample); const frames = rendered.render.mock.calls.length
       expect(pivot.position.distanceTo(home)+pivot.quaternion.angleTo(rotation)).toBeGreaterThan(.002)
       if (kind === 'pause') { active = false; s.instance.update(.05); s.instance.update(.05); expect(rendered.render.mock.calls.length).toBe(frames) }
       else if (kind === 'blur') window.dispatchEvent(new Event('blur')); else event(s.hit, kind, p)
@@ -370,5 +370,19 @@ describe('Seven water bowl offering', () => {
     quiet.button.click()
     quiet.instance.update(.025)
     expect(quiet.scene.getObjectByName('surface-ripple')!.children.some(c => c.visible)).toBe(false)
+  })
+  it('accepts a 22px touch halo around the copper jug on a phone canvas', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), jug = s.scene.getObjectByName('water-jug')!
+    const box = new THREE.Box3().setFromObject(jug), rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    let minX = Infinity, maxX = -Infinity, minY = Infinity
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const q = new THREE.Vector3(x, y, z).project(s.camera)
+      const px = rect.left + (q.x + 1) * rect.width / 2
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px)
+      minY = Math.min(minY, rect.top + (1 - q.y) * rect.height / 2)
+    }
+    const near: [number, number] = [(minX + maxX) / 2, minY - 14], [dx, dy] = targetDelta(s, 0)
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([1])
   })
 })

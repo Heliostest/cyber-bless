@@ -136,16 +136,35 @@ describe('Loy Krathong leaf float', () => {
     const s = mount(1)
     const wick = object(sourceNames[1]) as THREE.Mesh, mat = wick.material as THREE.Material
     expect(mat.visible && mat.opacity > .5).toBe(true)
-    const point = project(s, wick), empty: Point = [point[0] + 6, point[1] - 7]
+    const point = project(s, wick), near: Point = [point[0] + 6, point[1] - 7], empty: Point = [point[0] + 28, point[1] - 28]
+    const wickRay = new THREE.Raycaster()
+    wickRay.setFromCamera(new THREE.Vector2(near[0] / s.canvas.clientWidth * 2 - 1, 1 - near[1] / 260), drawn.camera!)
+    expect(wickRay.intersectObjects([wick, object('krathong-candle')], false)).toHaveLength(0)
     pointer(s.hit, 'pointerdown', empty); pointer(s.hit, 'pointerup', point); s.run()
     expect(s.progress).toEqual([])
-    gesture(s, 1)
+    pointer(s.hit, 'pointerdown', near); pointer(s.hit, 'pointerup', near); s.run()
+    expect(s.progress).toEqual([2])
     const binding = object(sourceNames[2]) as THREE.Mesh
     expect((binding.material as THREE.Material).opacity).toBe(1)
     const p = binding.getWorldPosition(new THREE.Vector3()).project(drawn.camera!), ray = new THREE.Raycaster()
     ray.setFromCamera(new THREE.Vector2(p.x, p.y), drawn.camera!)
     expect(ray.intersectObject(object('krathong-boat'), true)[0].object).toBe(binding)
     gesture(s, 2); expect(s.progress).toEqual([2, 3])
+  })
+  it('allows picking up the full lotus flower by its petals and the full krathong boat by its folded leaves', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const flower = object('krathong-flower'), petal = flower.children.find(o => o.name === 'krathong-flower-petal')!
+    const petalStart = project(s, petal), flowerAnchor = project(s, object(sourceNames[0])), seat = project(s, object(targetNames[0]))
+    const flowerEnd: Point = [petalStart[0] + seat[0] - flowerAnchor[0], petalStart[1] + seat[1] - flowerAnchor[1]]
+    pointer(s.hit, 'pointerdown', petalStart); pointer(s.hit, 'pointermove', flowerEnd); pointer(s.hit, 'pointerup', flowerEnd); s.run()
+    expect(s.progress).toEqual([1])
+    gesture(s, 1)
+    expect(s.progress).toEqual([1, 2])
+    const leaf = object('krathong-folded-leaf-0')
+    const leafStart = project(s, leaf), boatAnchor = project(s, object(sourceNames[2])), water = project(s, object(targetNames[2]))
+    const boatEnd: Point = [leafStart[0] + water[0] - boatAnchor[0], leafStart[1] + water[1] - boatAnchor[1]]
+    pointer(s.hit, 'pointerdown', leafStart); pointer(s.hit, 'pointermove', boatEnd); pointer(s.hit, 'pointerup', boatEnd); s.run()
+    expect(s.progress).toEqual([1, 2, 3])
   })
   it.each(['pointercancel', 'lostpointercapture', 'blur'])('cancels %s without advancing and requires a fresh pointer', event => {
     const s = mount(), from = project(s, object(sourceNames[0])), to = project(s, object(targetNames[0]))

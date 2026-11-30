@@ -225,6 +225,18 @@ describe('an original contemporary cloth banner', () => {
     }
     expect(s.progress).toEqual([1, 2, 3])
   })
+  it('accepts nearby hem-tab touches and sibling torus rings on the pole grip', () => {
+    const s = mount(0, { isReducedMotion: () => true }), a = s.point('banner-hem-tab'), b = s.point('banner-crossbar-clip')
+    pointer(s.hit, 'pointerdown', [a[0] + 10, a[1]]); pointer(s.hit, 'pointermove', [b[0] + 10, b[1]]); pointer(s.hit, 'pointerup', [b[0] + 10, b[1]]); s.run()
+    expect(s.progress).toEqual([1])
+    const ring = s.scene.getObjectByName('banner-assembly')!.children.find(o => (o as THREE.Mesh).geometry instanceof THREE.TorusGeometry)!
+    s.scene.updateMatrixWorld(true); s.camera.updateMatrixWorld(true)
+    const rp = ring.getWorldPosition(new THREE.Vector3()).project(s.camera)
+    const from: [number, number] = [17 + (rp.x + 1) * 390 / 2, 89 + (1 - rp.y) * 390 / 2], gp = s.point('banner-staff-grip'), sp = s.point('banner-stand-socket')
+    const to: [number, number] = [sp[0] + (from[0] - gp[0]), sp[1] + (from[1] - gp[1])]
+    pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', to); pointer(s.hit, 'pointerup', to); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it('disposes meshes, shadows, cues, listeners and renderer exactly once', () => {
     const added = vi.spyOn(window, 'addEventListener'), removed = vi.spyOn(window, 'removeEventListener'), s = mount()
     const resources = new Set<THREE.BufferGeometry | THREE.Material>(), freed = new Map<unknown, number>(), shadows: number[] = []

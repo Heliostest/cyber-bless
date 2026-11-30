@@ -29,7 +29,10 @@ export function createUdoUndama(ctx: SceneContext): SceneInstance {
   let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1 | 2; time: number; from: number; arrived?: boolean; launchRippled?: boolean; landRippled?: boolean } | null = null
-  let amount = 0, moved = false, invalid = false, pathTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
+  const THROW_DIRECTIONS: readonly [number, number][] = [[0, -1], [0.71, -0.71], [0.95, -0.31]]
+  type DragAxisState = { along: number; maxAlong: number; minAlong: number; backtrack: number; maxCross: number }
+  const makeAxisState = (): DragAxisState => ({ along: 0, maxAlong: 0, minAlong: 0, backtrack: 0, maxCross: 0 })
+  let amount = 0, moved = false, invalid = false, pathTravel = 0, throwAxes = THROW_DIRECTIONS.map(makeAxisState)
   let coastalBreathTimer = 0.8, coastalBreathPhase = 0
   const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
@@ -82,29 +85,40 @@ export function createUdoUndama(ctx: SceneContext): SceneInstance {
   const directions: [number, number][] = [[0,-1],[1,0],[0,-1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(i<2?{destination:()=>placement.destination(1),targetLabel:'当前安放位置'}:{direction:directions[i]}), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && placementStep() === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); delete ui.hintEl.dataset.ready;sync() }
+  const resetAxes = () => { pathTravel = 0; throwAxes = THROW_DIRECTIONS.map(makeAxisState) }
+  const throwCompletes = (dx: number, dy: number, travel: number) => THROW_DIRECTIONS.some((dir, i) => {
+    const state = throwAxes[i]!, [end, cross] = directionalAxes(dir, dx, dy)
+    if (i > 0 && state.maxCross > Math.max(24, Math.max(state.maxAlong, end!) * .5) + 1e-6) return false
+    return completesDirectionalDrag({ ...state, end: end!, cross: cross!, travel })
+  })
+  const reset = () => { placement.cancel(); moved = invalid = false; resetAxes(); if (!motion && !disposed) restore(); delete ui.hintEl.dataset.ready;sync() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if(freePlacementStep()) placement.begin(1,x,y) },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; resetAxes(); if(freePlacementStep()) placement.begin(1,x,y) },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
       if(freePlacementStep()){previous.set(x,y);if(!invalid&&placement.move(x,y)&&pointer.finish()){placement.capture();advance(true)};return}
       pathTravel += Math.hypot(x - previous.x, y - previous.y); previous.set(x, y)
-      const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
-      maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
+      const dx = x - down.x, dy = y - down.y; moved = true
+      let bestAlong = 0
+      THROW_DIRECTIONS.forEach((dir, i) => {
+        const state = throwAxes[i]!, [a, cross] = directionalAxes(dir, dx, dy)
+        state.along = a!; state.maxAlong = Math.max(state.maxAlong, a!); state.minAlong = Math.min(state.minAlong, a!)
+        state.backtrack = Math.max(state.backtrack, state.maxAlong - a!); state.maxCross = Math.max(state.maxCross, Math.abs(cross!))
+        bestAlong = Math.max(bestAlong, a!)
+      })
       // Held input only winds the ball back; flight begins after an accepted release.
-      pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * (at === 2 ? .25 : .6))
-      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
+      pose(at, THREE.MathUtils.clamp(bestAlong / 60, 0, 1) * (at === 2 ? .25 : .6))
+      updateDirectionalDragHint(ui.hintEl, !invalid && throwCompletes(dx, dy, pathTravel), HINTS[at]!, safe)
     },
     onRelease(x, y) {
       if(freePlacementStep()){if(!invalid&&insideCanvas(canvas,x,y)&&placement.move(x,y)){placement.capture();advance(true)}else if(!invalid&&insideCanvas(canvas,x,y))placement.release();else reset();return}
-      const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
-      const valid = !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel })
+      const travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
+      const valid = !invalid && moved && throwCompletes(x - down.x, y - down.y, travel)
       if (valid) advance(); else reset()
     }, onRotate(dx,dy) { previous.x+=dx;previous.y+=dy;if(freePlacementStep())placement.rotate(dx*.012,dy*.012) },
     onRebase(x,y) { previous.set(x,y);if(freePlacementStep())placement.rebase(x,y);else reset() },

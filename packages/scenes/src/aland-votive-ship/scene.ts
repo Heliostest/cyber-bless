@@ -10,6 +10,7 @@ import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
@@ -697,10 +698,13 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   box('ship-work-rest', [1.30, .035, .42], [-.12, .755, .38], felt)
   const cradle = new THREE.Group(); cradle.name = 'ship-two-post-cradle'; world.add(cradle)
   box('ship-cradle-base', [1.76, .065, .62], [.42, .777, -.35], cradleBaseWood, cradle)
+  const cradleSupports: THREE.Object3D[] = []
   for (const x of [-.06, .90]) {
-    box('ship-cradle-post', [.16, .12, .22], [x, .87, -.35], cradlePostWood, cradle)
-    line('ship-cradle-saddle', [[x, 1.089, -.57], [x, .963, -.46], [x, .929, -.35], [x, .963, -.24], [x, 1.089, -.13]], .035, cradleSaddleWood, cradle)
-    line('ship-cradle-felt', [[x, 1.105, -.57], [x, .979, -.46], [x, .945, -.35], [x, .979, -.24], [x, 1.105, -.13]], .019, felt, cradle)
+    cradleSupports.push(
+      box('ship-cradle-post', [.16, .12, .22], [x, .87, -.35], cradlePostWood, cradle),
+      line('ship-cradle-saddle', [[x, 1.089, -.57], [x, .963, -.46], [x, .929, -.35], [x, .963, -.24], [x, 1.089, -.13]], .035, cradleSaddleWood, cradle),
+      line('ship-cradle-felt', [[x, 1.105, -.57], [x, .979, -.46], [x, .945, -.35], [x, .979, -.24], [x, 1.105, -.13]], .019, felt, cradle),
+    )
   }
   const cradleTarget = oval('ship-cradle-target', [1.15, .836, -.09], [.115, .026, .10], brass, cradle)
   box('ship-loose-mast-rest', [.27, .055, .27], [-1.4, .773, .45], felt)
@@ -739,7 +743,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   const socket = add('ship-mast-socket', new THREE.CylinderGeometry(.090, .090, .012, 32), cradleBaseWood, [0, .30, .19], ship)
   const collar = add('ship-mast-collar', new THREE.TorusGeometry(.110, .014, 14, 40), brass, [0, .315, .19], ship)
   collar.rotation.x = Math.PI / 2
-  add('ship-mast-socket-housing', new THREE.CylinderGeometry(.110, .110, .06, 36, 1, true), brass, [0, .285, .19], ship)
+  const socketHousing = add('ship-mast-socket-housing', new THREE.CylinderGeometry(.110, .110, .06, 36, 1, true), brass, [0, .285, .19], ship)
   const handle = oval('ship-deck-handle', [.48, .31, .27], [.13, .065, .075], trimWood, ship)
   for (const x of [.40, .56]) box('ship-handle-foot', [.045, .06, .055], [x, .275, .25], trimWood, ship)
   line('ship-bowsprit', [[.79, .30, 0], [1.16, .40, 0]], .023, sparWood, ship)
@@ -969,24 +973,19 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '握住桅杆下端', priority: 3, enabled: cueActive(0), destination: socket, targetLabel: '金色桅座' })
   addInteractionCue(handle, { kind: 'drag', label: '握住甲板木把手', priority: 3, enabled: cueActive(1), destination: cradleTarget, targetLabel: '船架前端木扣' })
   addInteractionCue(handle, { kind: 'tap', label: '轻点舟模细看', priority: 3, enabled: cueActive(2) })
-  const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
+  const plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const reset = () => { dragging = false; travel = 0; if (!motion) restore() }
-  const visibleHit = (x: number, y: number, targets: THREE.Object3D[], held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverse(object => {
-      if (!(object as THREE.Mesh).isMesh) return
-      for (let p: THREE.Object3D | null = object; p; p = p.parent) if (!p.visible || p === held || at === 1 && held === ship && p === mast) return
-      if (((object as THREE.Mesh).material as THREE.Material).transparent) return
-      meshes.push(object)
-    })
-    return targets.includes(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object)
+  const arrivedAtTarget = (x: number, y: number) => {
+    const gripObj = at === 0 ? grip : handle
+    const target = at === 0 ? socket : cradleTarget
+    const ignore = at === 0 ? [mast, collar, socketHousing] : [ship, mast, ...cradleSupports]
+    return placementHit(canvas, camera, gripObj, x, y, (cx, cy) =>
+      !touch.occluded(cx, cy, target, { ignore }) && touch.hit(cx, cy, target, { radius: 16, ignore }))
   }
-  const finishTargets: THREE.Object3D[] = []
-  ship.traverse(object => { if ((object as THREE.Mesh).isMesh) finishTargets.push(object) })
-  mast.traverse(object => { if ((object as THREE.Mesh).isMesh) finishTargets.push(object) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (motion || at === 3) return false; matrices(); return visibleHit(x, y, at === 0 ? [grip] : at === 1 ? [handle] : finishTargets) },
+    canStart(x, y) { if (motion || at === 3) return false; matrices(); return touch.hit(x, y, at === 0 ? mast : at === 1 ? ship : [ship, mast], { radius: 22 }) },
     onStart(x, y) {
       feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2
       const moving = at === 0 ? mast : ship
@@ -999,7 +998,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       const moving = at === 0 ? mast : ship; moving.position.copy(point).add(offset)
       moving.position.x = THREE.MathUtils.clamp(moving.position.x, -1.6, 1.4); moving.position.y = THREE.MathUtils.clamp(moving.position.y, .80, 2.0)
       if (at === 1) seatMast(); matrices()
-      if (at < 2 && placementHit(canvas, camera, at === 0 ? grip : handle, x, y, (px,py) => visibleHit(px,py,[at === 0 ? socket : cradleTarget],at === 0 ? mast : ship)) && pointer.finish()) { dragging = false; begin((at === 0 ? mast : ship).position.clone(),true) }
+      if (at < 2 && travel > 0 && arrivedAtTarget(x, y) && pointer.finish()) { dragging = false; begin((at === 0 ? mast : ship).position.clone(),true) }
     },
     onRelease(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
@@ -1010,8 +1009,8 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       }
       // Test the fixed, visible destination before the carried object can obscure it.
       const moved = (at === 0 ? mast : ship).position.clone()
-      const valid = at < 2 ? dragging && placementHit(canvas, camera, at === 0 ? grip : handle, x, y, (px, py) => visibleHit(px, py, [at === 0 ? socket : cradleTarget], at === 0 ? mast : ship))
-        : at === 2 && travel < 12 && visibleHit(x, y, finishTargets)
+      const valid = at < 2 ? dragging && travel > 0 && arrivedAtTarget(x, y)
+        : at === 2 && travel < 12 && touch.hit(x, y, [ship, mast], { radius: 22 })
       restore()
       dragging = false
       if (valid) { if (at < 2) begin(moved); else finish() } else reset()

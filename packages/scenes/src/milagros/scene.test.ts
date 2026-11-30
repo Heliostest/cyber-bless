@@ -212,4 +212,37 @@ describe('milagros craft', () => {
     const handPos = handMesh.geometry.getAttribute('position')
     for (const v of handPos.array) expect(Number.isFinite(v)).toBe(true)
   })
+
+  it('renders step 0 choose button as an explicit pill and accepts 22px touch-margin picks on tray and held charms', () => {
+    const onVariantChange = vi.fn()
+    const s = mount(0, { initialVariant: 'heart', onVariantChange })
+    const btn = s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!
+    expect(btn.classList.contains('scene-step-action')).toBe(true)
+    expect(btn.querySelector('.scene-helper-label')).toBeNull()
+    expect(btn.textContent).toBe('选好这枚')
+
+    const camera = rendered.camera as THREE.Camera
+    const handMesh = s.scene.getObjectByName('milagros-symbol-1')!
+    const handBox = new THREE.Box3().setFromObject(handMesh)
+    const belowHand = new THREE.Vector3((handBox.min.x + handBox.max.x) / 2, handBox.min.y, handBox.max.z).project(camera)
+    const nearHand: [number, number] = [(belowHand.x + 1) * 180, (1 - belowHand.y) * 180 + 8]
+    pointer(s.hit, 'pointerdown', nearHand)
+    pointer(s.hit, 'pointerup', nearHand)
+    expect(onVariantChange).toHaveBeenCalledExactlyOnceWith('hand')
+    expect(s.onProgress).toHaveBeenCalledExactlyOnceWith(1)
+
+    expect(btn.classList.contains('scene-step-action')).toBe(false)
+    expect(btn.querySelector('.scene-helper-label')).not.toBeNull()
+
+    s.scene.updateMatrixWorld(); camera.updateMatrixWorld()
+    const heldBox = new THREE.Box3().setFromObject(handMesh)
+    const rightHeld = new THREE.Vector3(heldBox.max.x, (heldBox.min.y + heldBox.max.y) / 2, heldBox.max.z).project(camera)
+    const nearHeld: [number, number] = [(rightHeld.x + 1) * 180 + 10, (1 - rightHeld.y) * 180]
+    const center = s.point('milagros-symbol-1'), pin = s.point('milagros-pin-target')
+    const alignedPin: [number, number] = [pin[0] + nearHeld[0] - center[0], pin[1] + nearHeld[1] - center[1]]
+    pointer(s.hit, 'pointerdown', nearHeld, 2)
+    pointer(s.hit, 'pointermove', alignedPin, 2)
+    pointer(s.hit, 'pointerup', alignedPin, 2)
+    expect(s.onProgress).toHaveBeenLastCalledWith(2)
+  })
 })

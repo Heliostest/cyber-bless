@@ -5,8 +5,8 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
 import { createPosePlacement } from '../pose-placement'
 import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
-import { insideCanvas } from '../touch-target'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { createTouchTarget, insideCanvas } from '../touch-target'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createKhataModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -82,12 +82,7 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
     priority: 3,
     enabled: () => inputActive() && !motion && (at < 2 ? i === 1 : at === i),
   }))
-  const ray = createPointerRay(canvas, camera)
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]
-  }
+  const touch = createTouchTarget(canvas, camera, scene)
   const reset = () => { placement.cancel(); invalid = false; clearCarryState(); if (!motion && !disposed) restore(); markDirty() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -138,7 +133,7 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
 
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); const target = model.roots[at]!; return !!hit && (hit.object === target || target.getObjectById(hit.object.id) === hit.object) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       invalid = false

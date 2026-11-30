@@ -1016,7 +1016,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
   tipTarget.name = 'mizuhiki-cord-end-target'
   tip.add(tipTarget)
   const routeCurves = ROUTES.map(curve)
-  const routeSweeps = ROUTES.map(points => createPathSweep(points.map(p => [p[0], p[2]] as const), .17))
+  const routeSweeps = ROUTES.map(points => createPathSweep(points.map(p => [p[0], p[2]] as const), .28))
 
   const pointer = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)
@@ -1077,6 +1077,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     actionBtn.hidden = checkpoint === 3
     actionBtn.disabled = !canAct() || moving()
     actionBtn.setAttribute('aria-disabled', String(actionBtn.disabled))
+    actionBtn.classList.toggle('scene-step-action', checkpoint === 2)
     wishSlot.hidden = checkpoint !== 2
     hitLayer.style.pointerEvents = canAct() && checkpoint < 2 ? 'auto' : 'none'
     wishHandle?.setEnabled(canAct() && checkpoint === 2)
@@ -1132,7 +1133,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     if (!canAct() || checkpoint >= 2 || moving() || blockedMulti) return false
     scene.updateMatrixWorld(true)
     camera.updateMatrixWorld(true)
-    return touch.hit(x, y, tip)
+    return touch.hit(x, y, tip, { radius: 22 })
   }
   // Track the whole pointer stream: a second finger on the page or action
   // button must cancel a cord drag just as a second finger on the canvas does.
@@ -1172,7 +1173,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     path.sample([pointerPoint.x, pointerPoint.z]); drag.next = path.next; drag.t = path.progress
     pose = checkpoint + drag.t * 0.76
     hintEl.dataset.progress = 'true'
-    setSafeText(hintEl, path.complete([pointerPoint.x, pointerPoint.z], .19) ? '这一段已绕好，松手即可。' : sceneTemplate('已沿金点前进 {p0}%，继续到下一处提示。', { p0: Math.round(path.progress * 100) }), shared.assertSafeCopy)
+    setSafeText(hintEl, path.complete([pointerPoint.x, pointerPoint.z], .33) ? '这一段已绕好，松手即可。' : sceneTemplate('已沿金点前进 {p0}%，继续到下一处提示。', { p0: Math.round(path.progress * 100) }), shared.assertSafeCopy)
     showTip(drag.t)
     poseCords(0)
   }
@@ -1189,7 +1190,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     // must already have been followed, so release alone cannot skip the path.
     if (current.next > 1 && canAct() && checkpoint === current.step) sampleGuide(e.clientX, e.clientY)
     const point = pointer.aim(e.clientX, e.clientY).ray.intersectPlane(guidePlane, pointerPoint)
-    const valid = canAct() && point !== null && routeSweeps[current.step]!.complete([pointerPoint.x, pointerPoint.z], .19)
+    const valid = canAct() && point !== null && routeSweeps[current.step]!.complete([pointerPoint.x, pointerPoint.z], .33)
     drag = null
     releaseCapture()
     if (valid) workCord()

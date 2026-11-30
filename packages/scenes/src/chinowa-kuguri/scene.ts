@@ -3,6 +3,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createChinowaModel, chinowaHomeDistance, chinowaView } from './model'
@@ -44,11 +45,26 @@ export function createChinowaKuguri(ctx: SceneContext): SceneInstance {
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[-1,0],[1,0],[-1,0]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const touch = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
+  const openingPlane = new THREE.Plane(), openingWorld = new THREE.Vector3(), openingLocal = new THREE.Vector3(), hoopNormal = new THREE.Vector3()
+  const hitsOpening = (x: number, y: number, hoop: THREE.Object3D) => {
+    if (!insideCanvas(canvas, x, y)) return false
+    hoop.getWorldPosition(openingWorld)
+    hoopNormal.set(0, 0, 1).transformDirection(hoop.matrixWorld)
+    openingPlane.setFromNormalAndCoplanarPoint(hoopNormal, openingWorld)
+    const caster = ray.aim(x, y)
+    if (!caster.ray.intersectPlane(openingPlane, openingWorld)) return false
+    openingLocal.copy(openingWorld); hoop.worldToLocal(openingLocal)
+    if (Math.hypot(openingLocal.x, openingLocal.y) > 1.38) return false
+    const planeDist = caster.ray.origin.distanceTo(openingWorld), meshes: THREE.Object3D[] = []
+    scene.traverseVisible(o => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return
+      const materials = Array.isArray(m.material) ? m.material : [m.material]
+      if (materials.some(mat => mat.visible && (!mat.transparent || mat.opacity >= .5))) meshes.push(o)
+    })
+    const first = caster.intersectObjects(meshes, false)[0]
+    return !first || first.object === hoop || hoop.getObjectById(first.object.id) === first.object || first.distance > planeDist + .002
   }
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
   const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
@@ -57,7 +73,12 @@ export function createChinowaKuguri(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return !!hit && (hit === model.roots[at] || model.roots[at]!.getObjectById(hit.id) === hit) },
+    canStart(x, y) {
+      if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
+      matrices()
+      const hoop = model.roots[at]!
+      return touch.hit(x, y, hoop, { radius: 22 }) || hitsOpening(x, y, hoop)
+    },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }

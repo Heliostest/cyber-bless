@@ -164,6 +164,15 @@ describe('German nutcracker jaw and rear lever', () => {
     expect(s.progress).toEqual([]); expect(s.haptic).not.toHaveBeenCalled(); expect(s.saveWish).not.toHaveBeenCalled()
     s.button.click(); expect(s.progress).toEqual([]); s.run(); expect(s.progress).toEqual([1])
   })
+  it('accepts a 22px touch margin on the rear lever and small walnut across the wooden base', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const lever = s.point('nutcracker-lever', anchor(0)), start0: [number, number] = [lever[0] - 16, lever[1]]
+    event(s.hit, 'pointerdown', start0); event(s.hit, 'pointermove', [start0[0], start0[1] - 60]); event(s.hit, 'pointerup', [start0[0], start0[1] - 60]); s.run()
+    expect(s.progress).toEqual([1])
+    const walnut = s.point('nutcracker-walnut', anchor(1)), start1: [number, number] = [walnut[0], walnut[1] + 16], [dx, dy] = spatialDelta(s, 1)
+    event(s.hit, 'pointerdown', start1); event(s.hit, 'pointermove', [start1[0] + dx, start1[1] + dy]); event(s.hit, 'pointerup', [start1[0] + dx, start1[1] + dy]); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it('plays a quiet optional acceptance tone only after settlement and closes audio once', () => {
     const frequencies: number[] = [], peaks: number[] = []; let closed = 0, soundEnabled = false
     class AudioBoundary {

@@ -467,15 +467,15 @@ export function createClothSmoothing(
       if (rapierReady) syncParticlesFromSurface()
       write(surfaceView)
     },
-    stroke(from: THREE.Vector2, to: THREE.Vector2) {
+    stroke(from: THREE.Vector2, to: THREE.Vector2): boolean {
       if (
         ![...from, ...to].every(Number.isFinite) ||
         Math.hypot(to.x - from.x, to.y - from.y) < 0.001 ||
         Math.abs(to.x - from.x) < Math.abs(to.y - from.y) * 0.6
       ) {
-        return
+        return false
       }
-      if ([from, to].some((p) => Math.abs(p.x) > 0.86 || Math.abs(p.y) > 0.41)) return
+      if ([from, to].some((p) => Math.abs(p.x) > 0.86 || Math.abs(p.y) > 0.41)) return false
       const dx = to.x - from.x
       const dz = to.y - from.y
       const length2 = dx * dx + dz * dz
@@ -531,6 +531,7 @@ export function createClothSmoothing(
           }
         }
       }
+      return true
     },
     progress() {
       let sum = 0

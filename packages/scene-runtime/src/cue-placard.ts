@@ -166,7 +166,8 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
       view: { width: number; height: number }; occupied: CueBox[]; font: string; locale: string; fontVersion?: number; motion?: boolean; now?: number; entranceDelay?: number
     }, camera: THREE.Camera): CueBox {
       sample(now, motion)
-      const maxWidth = Math.max(76, Math.min(248, view.width - 24)), ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const compactView = view.height < 280
+      const maxWidth = Math.max(76, Math.min(compactView ? 212 : 248, view.width - 24)), ratio = Math.min(window.devicePixelRatio || 1, 2)
       let heading = lastHeading
       if (kind !== 'drag') {
         heading = 0
@@ -262,7 +263,7 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
       sample(now, motion)
       // Keep the board well away from the manipulation point. Short canvases
       // use the farthest feasible candidate without pushing text offscreen.
-      const gap = Math.max(76, Math.min(110, view.height * .16)), inset = 10
+      const gap = Math.max(view.height < 280 ? 52 : 76, Math.min(110, view.height * .16)), inset = 10
       const options = [
         { x: from.x - width - gap, y: from.y - height - gap },
         { x: from.x + gap, y: from.y - height - gap },

@@ -468,4 +468,27 @@ describe('six spatial cloth operations', () => {
     for (let i = 0; i < 10; i++) s.instance.update(1 / 60)
     expect(Array.from(bufRef)).toEqual(beforeDispose)
   })
+
+  it('toggles scene-step-action only at step 6 and accepts 22px touch-target pickups off small corner and ribbon tips', () => {
+    for (const stage of [0, 4, 5]) {
+      const s = mount(stage, { isReducedMotion: () => true }, 339)
+      expect(s.button.classList.contains('scene-step-action')).toBe(false)
+      expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
+      const { from, to } = points(s)
+      const dirX = from[0] - to[0], dirY = from[1] - to[1], len = Math.hypot(dirX, dirY)
+      const outerPick: [number, number] = [from[0] + dirX / len * 12, from[1] + dirY / len * 12]
+      move(s, outerPick, to)
+      event(s.hit, 'pointerup', to)
+      expect(s.variants).toEqual([`bojagi-step-${stage + 1}`])
+      s.instance.dispose()
+    }
+
+    const s6 = mount(6, { isReducedMotion: () => true }, 339)
+    expect(s6.button.classList.contains('scene-step-action')).toBe(true)
+    expect(s6.button.querySelector('.scene-helper-label')).toBeNull()
+    expect(s6.button.textContent).toBe('完成裹礼')
+    s6.button.click()
+    expect(s6.button.hidden).toBe(true)
+    expect(s6.button.classList.contains('scene-step-action')).toBe(false)
+  })
 })

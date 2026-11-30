@@ -17,6 +17,6 @@ export function pressOutcome({
   elapsed: number;
   cancelled: boolean;
 }): "tap" | "long" | "none" {
-  if (cancelled || distance > 8) return "none";
+  if (cancelled || distance > 12) return "none";
   return elapsed <= QUICK_PRESS_MS ? "tap" : "long";
 }

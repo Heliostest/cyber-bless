@@ -96,6 +96,15 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Horseshoe doorway placement', () => {
+  it.each([0, 1, 2])('accepts picking up horseshoe %i through its hollow U-center on a phone canvas', at => {
+    const s = mount(at, { isReducedMotion: () => true }, 390), [dx, dy] = spatialDelta(s, at)
+    const center = s.point(targetName(at), [0, .34, .03])
+    expect(first(s, s.scene.getObjectByName(targetName(at))!.localToWorld(new THREE.Vector3(0, .34, .03))).object?.name).not.toBe(targetName(at))
+    event(s.hit, 'pointerdown', center)
+    event(s.hit, 'pointermove', [center[0] + dx, center[1] + dy])
+    event(s.hit, 'pointerup', [center[0] + dx, center[1] + dy]); s.run()
+    expect(s.progress).toEqual([at + 1])
+  })
   it('uses horseshoe-doorway-luck identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('蹄铁护家')

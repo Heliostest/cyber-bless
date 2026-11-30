@@ -6,6 +6,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
+import { createTouchTarget } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { createBalanceMotion } from './balance-motion'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
@@ -86,11 +87,13 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
   }
   marker('dragonfly-support-tip', [0, 1.58, .10], subject)
   marker('dragonfly-beak-contact', [0, 0, 0], pivot)
-  rod('dragonfly-beak', [0, 0, 0], [0, .125, -.065], 0, .055, beakBamboo, pivot)
+  const beak = rod('dragonfly-beak', [0, 0, 0], [0, .125, -.065], 0, .055, beakBamboo, pivot)
   const head = add('dragonfly-head', new THREE.SphereGeometry(.145, 28, 20), coral, [0, .145, -.067]); head.scale.set(1, .77, 1)
+  const headParts: THREE.Object3D[] = [head, beak]
   for (const side of [-1, 1]) {
     const eye = add(`dragonfly-eye-${side < 0 ? 'left' : 'right'}`, sphere, ink, [side * .105, .205, .015]); eye.scale.set(.052, .048, .050)
     const glint = add(`dragonfly-eye-glint-${side}`, sphere, glintMat, [side * .11, .226, .052]); glint.scale.setScalar(.013); glint.userData.toonSurface = { outline: false }
+    headParts.push(eye, glint)
   }
   const thorax = add('dragonfly-thorax', sphere, teal, [0, .155, -.34]); thorax.scale.set(.104, .066, .25)
   const tailPositions: number[] = [], tailIndices: number[] = [], rings = 30, sides = 18
@@ -170,7 +173,8 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     addInteractionCue(head, { kind: 'drag', destination: () => carried.destination(0), targetLabel: '枝尖支点', label: '拿住竹蜓头，移到枝尖', anchor: [0, .035, .13], priority: 3, enabled: enabled(0) }),
     addInteractionCue(rightWing, { kind: 'drag', direction: [1, 0], label: '轻拨任意竹翼或身体，可反复拨弄', anchor: [1.18, -.14, .545], priority: 3, enabled: () => inputActive() && !motion && (at === 1 || at === 2) }),
   ]
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2()
+  const nonHeadPivot = pivot.children.filter(o => !headParts.includes(o))
   const grabPoint = new THREE.Vector3(), grabWorld = new THREE.Vector3(), grabAngle = new THREE.Vector3(), dragOrigin = new THREE.Vector3(), grabVelocity = new THREE.Vector3(), hand = new THREE.Vector3(), grabPlane = new THREE.Plane(), lastPointer = new THREE.Vector2(), grabInverse = new THREE.Quaternion()
   let lastMoveTime = 0
   const belongs = (object: THREE.Object3D | undefined, target: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === target) return true; return false }
@@ -204,7 +208,14 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return belongs(nearestHit(x, y)?.object, at === 0 ? head : pivot) },
+    canStart(x, y) {
+      if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
+      matrices()
+      const hit = nearestHit(x, y)?.object
+      return at === 0
+        ? (!!hit && headParts.some(part => belongs(hit, part))) || touch.hit(x, y, headParts, { ignore: nonHeadPivot })
+        : belongs(hit, pivot)
+    },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       down.set(x, y); dragging = true; moved = false; maxTravel = maxCross = maxAlong = minAlong = backtrack = along = 0
@@ -243,6 +254,7 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.classList.toggle('scene-dragonfly-finish', at === 2)
+    if (!ui.actionBtn.hidden && at === 2) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     bindSceneAttribute(ui.actionBtn, "title", at === 2 ? '结束仪式' : '辅助操作：也可以直接操作场景里的物品')
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     setSafeText(ui.actionBtn, at === 0 ? '拿住竹蜓头，移到枝尖' : at === 1 ? '轻拨竹蜻蜓' : '结束仪式', safe)

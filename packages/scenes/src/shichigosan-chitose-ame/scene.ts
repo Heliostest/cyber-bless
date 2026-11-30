@@ -6,9 +6,9 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
 import { createPosePlacement } from '../pose-placement'
 import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
-import { insideCanvas } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createChitoseAmeModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -51,30 +51,36 @@ export function createChitoseAme(ctx: SceneContext): SceneInstance {
   const carrying = () => at < 3
   const directions: [number, number][] = [[0,-1],[1,0],[0,1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', destination: () => placement.destination(carryStep()), targetLabel: '当前安放位置', label: ACTIONS[i]!, anchor: model.anchors[i]!.toArray(), priority: 3, enabled: () => !!inspection?.canPlace() && inputActive() && !motion && at < 3 && i === 2 }))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
-  }
+  const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
   const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const inspectRotate = (dx:number,dy:number) => { if (!carrying()) return; placement.rotate(dx*.012,dy*.012);  matrices() }
+  const topEdgeArrival = (x: number, y: number) => {
+    if (!insideCanvas(canvas, x, y) || Math.hypot(x - down.x, y - down.y) < 16 || touch.occluded(x, y, model.bag)) return false
+    matrices()
+    const index = carryStep(), rect = canvas.getBoundingClientRect()
+    const contact = model.targets[index]!.localToWorld(model.anchors[index]!.clone()).project(camera)
+    const goal = placement.destination(index).project(camera)
+    if (![contact.x, contact.y, contact.z, goal.x, goal.y, goal.z].every(Number.isFinite) || Math.abs(contact.z) > 1 || Math.abs(goal.z) > 1) return false
+    const cx = rect.left + (contact.x + 1) * rect.width / 2, cy = rect.top + (1 - contact.y) * rect.height / 2
+    const gx = rect.left + (goal.x + 1) * rect.width / 2, gy = rect.top + (1 - goal.y) * rect.height / 2
+    return cy < rect.top && Math.hypot(cx - gx, cy - gy) <= 20
+  }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: () => inputActive() && !!inspection?.canPlace(),
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return !!hit && (hit === model.roots[at] || model.roots[at]!.getObjectById(hit.id) === hit) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; placement.begin(carryStep(),x,y) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!placement.begin(carryStep(),x,y)) pointer.cancel() },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (!invalid && placement.move(x,y) && pointer.finish()) { placement.capture(); advance(true) };
+      if (!invalid && (placement.move(x,y) || topEdgeArrival(x,y)) && pointer.finish()) { placement.capture(); advance(true) };
 
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
-      const valid = !invalid && placement.move(x,y)
+      const valid = !invalid && (placement.move(x,y) || topEdgeArrival(x,y))
       if (valid) { placement.capture(); advance(true) } else if (!invalid && insideCanvas(canvas,x,y)) placement.release(); else reset()
     }, onRotate: inspectRotate,
     onRebase(x,y) { if (carrying()) placement.rebase(x,y) },
@@ -93,7 +99,7 @@ export function createChitoseAme(ctx: SceneContext): SceneInstance {
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }
   function settle() {
     if (!inputActive() || !motion) return
-    at = (motion.step + 1) as Checkpoint; motion = null; restore()
+    placement.settle(1); placement.cancel(); at = (motion.step + 1) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => {
       ctx.onProgress?.(at); if (!callbackActive()) return
       feedback.impact({ freqs: [[329.63,392,440][at-1] ?? 329.63], duration: .09, gain: .003, type: 'sine' })
@@ -101,7 +107,7 @@ export function createChitoseAme(ctx: SceneContext): SceneInstance {
     })
   }
   function advance(placed = false) { if (!inspection?.canPlace() || !inputActive() || (pointer.isBusy() && !placed) || motion || at === 3) return; motion = { step: carryStep(), time: 0, from: amount, arrived: placed }; sync(); if (ctx.isReducedMotion?.()) settle() }
-  const action = () => { if (!inspection?.canPlace() || !inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (carrying()) { matrices(); const index=carryStep(), contact=model.targets[index]!.localToWorld(new THREE.Vector3(...model.anchors[index]!.toArray() as [number,number,number])).project(camera), rect=canvas.getBoundingClientRect(); if (!placement.begin(index,rect.left+(contact.x+1)*rect.width/2,rect.top+(1-contact.y)*rect.height/2)) return; placement.capture(); advance(true) } else advance() }
+  const action = () => { if (!inspection?.canPlace() || !inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (carrying()) { matrices(); placement.capture(carryStep()); advance(true) } else advance() }
   const blur = () => { focused = false; lifecycleVersion++; inspection?.cancel(); pointer.cancel(); if (!motion) { placement.cancel(); restore() }; sync() }, focus = () => { focused = true; if (!disposed) sync() }
   const resize = () => {
     inspection?.cancel()

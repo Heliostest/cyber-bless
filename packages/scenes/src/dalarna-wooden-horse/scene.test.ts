@@ -222,6 +222,25 @@ describe('a carved horse kept as a cultural craft', () => {
     expect(saddle.clearcoat).toBeGreaterThan(beforeClearcoat)
     expect(saddle.clearcoat).toBeLessThanOrEqual(.38)
   })
+  it('accepts child cloth stripes and painted saddle motifs without self-occlusion', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const project = (obj: THREE.Object3D): [number, number] => {
+      s.scene.updateMatrixWorld(true); s.camera.updateMatrixWorld(true)
+      const p = obj.getWorldPosition(new THREE.Vector3()).project(s.camera)
+      return [17 + (p.x + 1) * 390 / 2, 89 + (1 - p.y) * 390 / 2]
+    }
+    const stripe = s.scene.getObjectByName('horse-polishing-cloth')!.children[0]!
+    const horse = s.scene.getObjectByName('dalarna-horse')!
+    const leaf = horse.children.find(o => o.position.x < -.2 && o.position.z > .24)!
+    pointer(s.hit, 'pointerdown', project(stripe))
+    const saddleTarget = s.point('horse-painted-saddle')
+    pointer(s.hit, 'pointermove', saddleTarget); pointer(s.hit, 'pointerup', saddleTarget); s.run()
+    expect(s.progress).toEqual([1])
+    const leafPt = project(leaf), goal = destinationPoint(s, 'horse-painted-saddle', 'horse-plinth-inset'), saddlePt = s.point('horse-painted-saddle')
+    const placeGoal: [number, number] = [goal[0] + (leafPt[0] - saddlePt[0]), goal[1] + (leafPt[1] - saddlePt[1])]
+    pointer(s.hit, 'pointerdown', leafPt); pointer(s.hit, 'pointermove', placeGoal); pointer(s.hit, 'pointerup', placeGoal); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it('disposes all mesh resources and owned window listeners once', () => {
     const added = vi.spyOn(window, 'addEventListener'), removed = vi.spyOn(window, 'removeEventListener'), s = mount()
     const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>(), freed = new Map<unknown, number>()

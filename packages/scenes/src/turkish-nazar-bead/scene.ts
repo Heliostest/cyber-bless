@@ -1,4 +1,4 @@
-import { insideCanvas } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue, bindSceneAttribute } from '../scene-localization'
@@ -7,7 +7,7 @@ import { createFreePlacementPointer } from '../free-placement-pointer'
 import { createCloseInspection } from '../close-inspection'
 import { createPosePlacement } from '../pose-placement'
 import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createTurkishNazarBeadModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -63,12 +63,7 @@ export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
   }
   const restore = () => { const step = at >= 2 ? 3 : at; pose(step, 0); placement.restoreCheckpoint(step); if (at === 2) hangingPose(); matrices() }
   const removeCues = [addInteractionCue(model.targets[2]!, { kind: 'drag', destination: () => placement.destination(2), targetLabel: '当前安放位置', label: ACTIONS[2]!, anchor: model.anchors[2], priority: 3, enabled: () => inputActive() && canPlace() && !motion && at < 2 })]
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const nearest = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
-  }
+  const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const reset = () => { placement.cancel(); invalid = false; heldHanging = false; yaw = committedYaw; sway = speed = 0; if (!motion && !disposed) restore(); if (!disposed) sync() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -80,7 +75,7 @@ export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
   }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: () => inputActive() && canPlace() && !handoffPending,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return !!hit && (hit === model.roots[Math.min(at,2)] || model.roots[Math.min(at,2)]!.getObjectById(hit.id) === hit) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[Math.min(at, 2)]!, { radius: 22 }) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       down.set(x,y); previous.copy(down); invalid = gestureMoved = false
@@ -121,7 +116,8 @@ export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
     setSafeText(ui.actionBtn, at === 2 ? '结束欣赏' : ACTIONS[2]!, safe)
     setPlacementHint(ui.hintEl, motion ? MOVING[2]! : at === 3 ? HINTS[3]! : at === 2 ? PLAY_HINT : CARRY_HINT, !motion && at < 2, safe)
     closeInspection?.decorate(at >= 2)
-    if (at >= 2) { ui.renderDots(at === 3 ? 3 : 2, 3); bindSceneAttribute(ui.actionBtn, 'title', PLAY_HELP) }
+    ui.renderDots(at === 3 ? 3 : at === 2 ? 2 : overlay.getAttribute('data-close-inspection') === 'placement' || canPlace() ? 1 : 0, 3)
+    if (at >= 2) bindSceneAttribute(ui.actionBtn, 'title', PLAY_HELP)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }

@@ -447,6 +447,7 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   })
   addInteractionCue(toriiZone, {
     kind: 'drag',
+    direction: [0, 1],
     label: COPY.cueBow,
     enabled: () => started && !disposed && !restoring && canAct() &&
       step === 'bow' && !bowing,

@@ -86,6 +86,11 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Communal Lunar New Year yusheng toss', () => {
+  it.each([0, 1, 2])('accepts 22px touch tolerance around the narrow chopsticks and holding hand at %i', at => {
+    const s = mount(at, { isReducedMotion: () => true }), p = s.point(targetName(at), anchor(at)), [dx, dy] = delta(at), near: [number, number] = [p[0] + 18, p[1]]
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([at + 1])
+  })
   it('points every drag guide along the accepted screen gesture',()=>{
     for(const at of[0,1,2]){const s=mount(at);expect(cues(s).map(x=>x.cue.direction)).toEqual([delta(at).map(n=>n/60)]);s.instance.dispose()}
   })

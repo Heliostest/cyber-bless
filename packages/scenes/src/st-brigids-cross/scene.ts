@@ -14,6 +14,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -122,7 +123,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   addInteractionCue(crossHit,{kind:'drag',label:'把草编挂上门楣',enabled:()=>canCue()&&step===1,destination:hangTarget,targetLabel:'门楣挂点'})
   addInteractionCue(crossHit,{kind:'tap',label:'轻点草编静看',enabled:()=>canCue()&&step===2})
   const ui=createStepOverlay(overlay,{title:COPY.title,stepsAria:'步骤',action:COPY.weave},shared.assertSafeCopy)
-  const feedback=createSceneFeedback(ctx), ray=createPointerRay(canvas,camera)
+  const feedback=createSceneFeedback(ctx), ray=createPointerRay(canvas,camera), touch=createTouchTarget(canvas,camera,scene)
   const plane=new THREE.Plane(), dragPoint=new THREE.Vector3(), offset=new THREE.Vector3()
   const carried=()=>step===0?loose:cross
   function pose() {
@@ -159,9 +160,22 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
     feedback.impact({freqs:step===3?[264,396]:[220,330],duration:.18,gain:.025})
     if(step===3&&!completed) { completed=true; if (active()) overlay.dispatchEvent(new CustomEvent('scene:complete',{bubbles:true})) }
   }
+  const arrivedAtTarget = (x: number, y: number) => {
+    if (step === 0) {
+      return placementHit(canvas, camera, looseHit, x, y, (cx, cy) =>
+        !touch.occluded(cx, cy, guide, { ignore: loose })
+        && (touch.hit(cx, cy, guide, { radius: 18, ignore: loose }) || ray.hits(cx, cy, [weaveTarget])))
+    }
+    return placementHit(canvas, camera, crossHit, x, y, (cx, cy) =>
+      !touch.occluded(cx, cy, [peg, pegTip, hookRing], { ignore: cross })
+      && (touch.hit(cx, cy, [peg, pegTip, hookRing], { radius: 18, ignore: cross }) || ray.hits(cx, cy, [hangTarget])))
+      || placementHit(canvas, camera, cross, x, y, (cx, cy) =>
+        !touch.occluded(cx, cy, [peg, pegTip], { ignore: cross })
+        && touch.hit(cx, cy, [peg, pegTip], { radius: 18, ignore: cross }), [0, .98, .02])
+  }
   const pointer=createObjectPointer(ui.hitLayer,{
     isActive:active,
-    canStart:(x,y)=>!settling&&step<3&&ray.hits(x,y,[step===0?looseHit:crossHit]),
+    canStart:(x,y)=>!settling&&step<3&&touch.hit(x,y,step===0?loose:cross,{radius:22}),
     onStart(x,y) {
       dragging=true; pressX=x; pressY=y; feedback.prepare()
       const object=carried(); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),(step===0?looseHit:crossHit).getWorldPosition(new THREE.Vector3()))
@@ -174,7 +188,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
         carried().position.x=THREE.MathUtils.clamp(carried().position.x,-1.15,1.15)
         carried().position.y=THREE.MathUtils.clamp(carried().position.y,.4,2.12)
         world.updateMatrixWorld(true)
-        if ((x!==pressX||y!==pressY) && placementHit(canvas,camera,step===0?looseHit:crossHit,x,y,(px,py)=>ray.hits(px,py,[step===0?weaveTarget:hangTarget])) && pointer.finish()) { dragging=false; advance() }
+        if ((x!==pressX||y!==pressY) && arrivedAtTarget(x,y) && pointer.finish()) { dragging=false; advance() }
       }
     },
     onRelease(x,y) {
@@ -183,7 +197,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
         carried().position.x=THREE.MathUtils.clamp(carried().position.x,-1.15,1.15)
         carried().position.y=THREE.MathUtils.clamp(carried().position.y,.4,2.12);world.updateMatrixWorld(true)
       }
-      const valid=dragging&&(step===2?Math.hypot(x-pressX,y-pressY)<12&&ray.hits(x,y,[crossHit]):(x!==pressX||y!==pressY)&&placementHit(canvas,camera,step===0?looseHit:crossHit,x,y,(px,py)=>ray.hits(px,py,[step===0?weaveTarget:hangTarget])))
+      const valid=dragging&&(step===2?Math.hypot(x-pressX,y-pressY)<12&&touch.hit(x,y,cross,{radius:22}):(x!==pressX||y!==pressY)&&arrivedAtTarget(x,y))
       dragging=false
       if(valid) advance(); else pose()
     },

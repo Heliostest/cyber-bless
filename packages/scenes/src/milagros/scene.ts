@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import type { SceneContext, SceneInstance } from '../contract'
 import {
   addStageLights, CEL_STYLE, claimObjectTouches, createPointerRay, createSceneFeedback,
@@ -164,7 +165,8 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   for (const x of [-0.71, 0.71]) {
     add(new RoundedBoxGeometry(0.16, footH, 0.28, 3, 0.03), darkWood, x, (groundY + footTop) / 2, -0.04).name = 'milagros-board-foot'
   }
-  add(new RoundedBoxGeometry(2.35, trayH, 0.86, 3, 0.045), wood, 0, (groundY + trayTop) / 2, 0.43).name = 'milagros-tray-base'
+  const trayBase = add(new RoundedBoxGeometry(2.35, trayH, 0.86, 3, 0.045), wood, 0, (groundY + trayTop) / 2, 0.43)
+  trayBase.name = 'milagros-tray-base'
   const liner = add(new RoundedBoxGeometry(2.17, 0.027, 0.71, 3, 0.02), paper, 0, 0.24, 0.45)
   liner.name = 'milagros-tray-liner'
   liner.userData.toonSurface = { outline: false }
@@ -284,10 +286,33 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   if (input) { bindSceneAttribute(input, 'aria-label', COPY.wishLabel); bindSceneAttribute(input, "placeholder", COPY.wishPlaceholder) }
   const feedback = createSceneFeedback(ctx)
   const ray = createPointerRay(canvas, camera)
+  const touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.62), point = new THREE.Vector3()
   const dragOffset = new THREE.Vector3()
-  const selectedHits = (x: number, y: number) => ray.hits(x, y, [charmMeshes[selected]])
-  const onObject = (x: number, y: number) => canAct() && (step === 0 ? ray.hits(x, y, charmMeshes) : (step === 1 || step === 2 && ctx.returning === true) && selectedHits(x, y))
+  const selectedHits = (x: number, y: number) => touch.hit(x, y, charmGroups[selected], {
+    radius: 22,
+    ignore: step === 2 ? [pin, pinShaft, pinCollar] : undefined,
+  })
+  const pickCharmAt = (x: number, y: number) => {
+    scene.updateMatrixWorld(); camera.updateMatrixWorld()
+    const direct = ray.aim(x, y).intersectObjects(charmGroups, true)[0]
+    if (direct) {
+      const idx = charmGroups.findIndex(g => {
+        for (let p: THREE.Object3D | null = direct.object; p; p = p.parent) if (p === g) return true
+        return false
+      })
+      if (idx >= 0) return idx
+    }
+    let best = -1, bestDist = Infinity
+    for (let i = 0; i < charmGroups.length; i++) {
+      if (!touch.hit(x, y, charmGroups[i], { radius: 22, ignore: [trayBase, liner] })) continue
+      const pt = projectTouchPoint(canvas, camera, charmMeshes[i])
+      const d = pt ? Math.hypot(x - pt.x, y - pt.y) : Infinity
+      if (d < bestDist || best < 0) { best = i; bestDist = d }
+    }
+    return best
+  }
+  const onObject = (x: number, y: number) => canAct() && (step === 0 ? pickCharmAt(x, y) >= 0 : (step === 1 || step === 2 && ctx.returning === true) && selectedHits(x, y))
   const stopClaim = claimObjectTouches(ui.hitLayer, onObject)
   let unobserve = () => {}
   function select(index: number, remember = false) {
@@ -302,6 +327,7 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   function sync() {
     ui.renderDots(step, 3); choices.hidden = step !== 0; wish.hidden = step !== 2 || Boolean(ctx.returning)
     ui.actionBtn.hidden = step === 3
+    ui.actionBtn.classList.toggle('scene-step-action', step === 0)
     setSafeText(ui.hintEl, step === 2 && ctx.returning ? COPY.returning : COPY.hints[step], safe)
     setSafeText(ui.actionBtn, step === 0 ? COPY.choose : step === 1 ? COPY.hang : COPY.leave, safe)
     guide.visible = step === 1
@@ -343,8 +369,8 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     if (pointers.size > 1 || event.isPrimary === false) { blocked = true; resetDrag(); return }
     if (blocked || !onObject(event.clientX, event.clientY)) return
     if (step === 0) {
-      const hit = ray.aim(event.clientX, event.clientY).intersectObjects(charmMeshes, false)[0]
-      if (hit) select(hit.object.userData.choice, true)
+      const choice = pickCharmAt(event.clientX, event.clientY)
+      if (choice >= 0) select(choice, true)
     }
     feedback.prepare(); drag = { id: event.pointerId, stage: step, x: event.clientX, y: event.clientY }
     if (step === 1) {

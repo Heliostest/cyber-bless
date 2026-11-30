@@ -426,12 +426,12 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   // Fingertip-sized margins around the real doll, brush and blank eye; a nearer
   // surface under the finger still wins, so the margin never reaches through it.
   const touch = createTouchTarget(canvas, camera, scene)
-  const onDoll = (x: number, y: number) => touch.hit(x, y, doll)
-  const onBrush = (x: number, y: number) => brush.visible && touch.hit(x, y, brush)
+  const onDoll = (x: number, y: number) => touch.hit(x, y, doll, { radius: 22 })
+  const onBrush = (x: number, y: number) => brush.visible && touch.hit(x, y, brush, { ignore: rest, radius: 22 })
   const onObject = (x: number, y: number) => canAct() && !settling && !blockedMulti && (
     step === 0 ? onBrush(x, y) || onDoll(x, y) : (step === 2 || returning && step === 1) && onDoll(x, y)
   )
-  const onEye = (x: number, y: number) => touch.hit(x, y, eyes[returning ? 1 : 0])
+  const onEye = (x: number, y: number) => touch.hit(x, y, eyes[returning ? 1 : 0], { ignore: brush, radius: 22 })
   const onStand = (x: number, y: number) => hits(x, y, [stand])
   const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.66)
   const hitPoint = new THREE.Vector3()
@@ -467,6 +467,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     actionBtn.hidden = step === 3
     actionBtn.disabled = settling
     actionBtn.setAttribute('aria-disabled', String(settling))
+    actionBtn.classList.toggle('scene-step-action', step === 1)
     wishSlot.hidden = returning || step !== 1
     wishHandle?.setEnabled(step === 1 && !returning && canAct())
     hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !settling ? 'auto' : 'none'

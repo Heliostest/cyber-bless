@@ -5,6 +5,7 @@ import { addInteractionCue, type InteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
+import { createTouchTarget } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createYutnoriModel } from './model'
@@ -68,7 +69,8 @@ export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
     ...(i === 2 ? { destination: () => tokenPlacement!.destination(0), targetLabel: '本次掷数的落点' } : { direction: (i === 0 ? [1, 0] : [0, -1]) as [number, number] }),
     label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && actionStep() === i }))
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, cueSpecs[i]!))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const boardSurface = model.subject.children.filter(o => o !== model.roots[0] && o !== model.roots[2])
   const nearest = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
     scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
@@ -81,7 +83,12 @@ export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y), root = model.roots[actionStep()]!; return !!hit && (hit === root || root.getObjectById(hit.id) === hit) },
+    canStart(x, y) {
+      if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
+      matrices()
+      const hit = nearest(x, y), root = model.roots[actionStep()]!
+      return (!!hit && (hit === root || root.getObjectById(hit.id) === hit)) || touch.hit(x, y, root, { ignore: boardSurface })
+    },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (actionStep() === 2 && !tokenPlacement?.begin(0, x, y)) pointer.cancel() },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
@@ -105,6 +112,7 @@ export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     finishBtn.hidden = at === 3 || play.phase !== 'again'
     finishBtn.disabled = !inputActive() || !!motion
+    if (!finishBtn.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     const steps = yutSteps(play.mask), flats = play.mask.toString(2).replace(/0/g, '').length
     cueSpecs[2]!.label = sceneTemplate("移到前行 {p0} 格的落点", { p0: steps })
     const hint = at === 3 ? sceneTemplate("已完成 {p0} 次抛掷。{p1}", { p0: play.turns, p1: sceneProductCopy(HINTS[3]!) })

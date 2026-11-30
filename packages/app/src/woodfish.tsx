@@ -203,7 +203,7 @@ export function Woodfish({ active, reducedMotion, view, disabled, onStrike, onIm
                 return;
             strike();
         }}/>
-    <p id="woodfish-instruction" className="scene-hint" lang={status === "ready" && !disabled && active && !canFinish && !hasProductCopy(instruction) ? "und" : undefined} aria-live="polite" data-ready={canFinish ? "true" : undefined} data-progress={status === "loading" || !active || disabled ? "true" : undefined}>{hint}</p>
+    <p id="woodfish-instruction" className="scene-hint" lang={status === "ready" && !disabled && active && !canFinish && !hasProductCopy(instruction) ? "und" : undefined} aria-live="polite" data-notice={canFinish ? "true" : undefined} data-progress={status === "loading" || !active || disabled ? "true" : undefined}>{hint}</p>
     <div className="scene-step-dots woodfish-count" aria-hidden="true">
       {strikes < minimumStrikes ? tr("{p0} / {p1} \u6B21", { p0: strikes, p1: minimumStrikes }) : tr("\u5DF2\u6572 {p0} \u6B21", { p0: strikes })}
     </div>

@@ -98,6 +98,17 @@ describe('Bai contemporary indigo cloth', () => {
     drag(s, 'indigo-cloth-body', 'indigo-drying-rail'); expect(s.progress).toEqual([1, 2])
     tap(s); tap(s); expect(s.progress).toEqual([1, 2, 3]); expect(s.complete).toHaveBeenCalledOnce(); expect(s.saveWish).not.toHaveBeenCalled()
   })
+  it('accepts off-center bundle and cloth pinches when the offset finger passes over basin or rack props', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const bundlePick = s.point('indigo-bundle-body', [0, -.12, .22]), bundleCenter = s.point('indigo-bundle-body'), water = s.point('indigo-rinse-water')
+    const rinseDrop: [number, number] = [water[0] + bundlePick[0] - bundleCenter[0], water[1] + bundlePick[1] - bundleCenter[1]]
+    event(s.hit, 'pointerdown', bundlePick); event(s.hit, 'pointermove', rinseDrop); event(s.hit, 'pointerup', rinseDrop); s.run()
+    expect(s.progress).toEqual([1])
+    const clothPick = s.point('indigo-cloth-body', [.20, -.55, .085]), clothAnchor = s.point('indigo-cloth-body'), rail = s.point('indigo-drying-rail')
+    const railDrop: [number, number] = [rail[0] + clothPick[0] - clothAnchor[0], rail[1] + clothPick[1] - clothAnchor[1]]
+    event(s.hit, 'pointerdown', clothPick); event(s.hit, 'pointermove', railDrop); event(s.hit, 'pointerup', railDrop); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
 })
 
 describe('an optional explicit cloth wish', () => {

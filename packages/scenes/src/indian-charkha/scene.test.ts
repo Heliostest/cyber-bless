@@ -90,6 +90,15 @@ describe('Indian charkha drafting and driven spindle', () => {
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}
     s.button.click(); s.run(); expect(s.complete).toHaveBeenCalledOnce(); expect(s.saveWish).not.toHaveBeenCalled()
   })
+  it('accepts a 22px touch margin around the cotton sliver and wooden crank', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const cotton = s.point('charkha-cotton', anchor(0)), start0: [number, number] = [cotton[0], cotton[1] + 18]
+    event(s.hit, 'pointerdown', start0); event(s.hit, 'pointermove', [start0[0] - 60, start0[1]]); event(s.hit, 'pointerup', [start0[0] - 60, start0[1]]); s.run()
+    expect(s.progress).toEqual([1])
+    const crank = s.point('charkha-crank', anchor(1)), start1: [number, number] = [crank[0] + 16, crank[1] + 10]
+    event(s.hit, 'pointerdown', start1); event(s.hit, 'pointermove', [start1[0] + 60, start1[1]]); event(s.hit, 'pointerup', [start1[0] + 60, start1[1]]); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it('links wheel and spindle, visibly drafts cotton, and restores every cancelled partial gesture',()=>{
     for(const at of [0,1,2]){
       const s=mount(at),wheel=s.scene.getObjectByName('charkha-wheel')!,spindle=s.scene.getObjectByName('charkha-spindle')!,cotton=s.scene.getObjectByName('charkha-cotton')!,p=s.point(targetName(at),anchor(at)),[dx,dy]=delta(at),home=cotton.position.clone(),angle=wheel.rotation.z

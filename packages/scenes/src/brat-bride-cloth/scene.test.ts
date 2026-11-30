@@ -259,4 +259,51 @@ describe('Outdoor windowsill cloth placement and smoothing',()=>{
     s.instance.dispose();s.instance.dispose();s.button.click();s.instance.start();s.instance.update(1)
     expect(release).toHaveBeenCalledExactlyOnceWith(1);expect(s.progress).toEqual([]);expect(freed.size).toBe(resources.size);expect([...freed.values()].every(n=>n===1)).toBe(true);expect(s.overlay.childElementCount).toBe(0)
   })
+  it('starts smoothing within 22px of the cloth and commits coverage when releasing past the cloth edge inside the canvas, while rolling back outside-canvas releases',()=>{
+    const s=mount(0,{isReducedMotion:()=>true});step(s,0)
+    const rect=s.host.querySelector('canvas')!.getBoundingClientRect()
+    const cloth=s.scene.getObjectByName('brat-cloth') as THREE.Mesh
+    const rowEndpoints=(targetZ:number):[[number,number],[number,number]]=>{
+      s.scene.updateMatrixWorld(true);s.camera.updateMatrixWorld(true)
+      const attr=cloth.geometry.getAttribute('position'),v=new THREE.Vector3()
+      let minX=Infinity,minY=0,maxX=-Infinity,maxY=0
+      for(let i=0;i<attr.count;i++){
+        v.fromBufferAttribute(attr,i)
+        if(Math.abs(v.z-targetZ)>.06)continue
+        const p=v.applyMatrix4(cloth.matrixWorld).project(s.camera)
+        const sx=rect.left+(p.x+1)*rect.width/2,sy=rect.top+(1-p.y)*rect.height/2
+        if(sx<minX){minX=sx;minY=sy}
+        if(sx>maxX){maxX=sx;maxY=sy}
+      }
+      return [[minX,minY],[maxX,maxY]]
+    }
+    const before=positions(s)
+    // Start 14px outside the actual gathered left hem, sweep across, and release 28px past the right hem (inside canvas).
+    const [leftHem,rightHem]=rowEndpoints(-.24)
+    const nearStart:[number,number]=[Math.max(rect.left+2,leftHem[0]-14),leftHem[1]]
+    const pastEdgeInside:[number,number]=[Math.min(rect.left+rect.width-2,rightHem[0]+28),rightHem[1]]
+    event(s.hit,'pointerdown',nearStart)
+    for(let i=1;i<=16;i++){
+      event(s.hit,'pointermove',[nearStart[0]+(pastEdgeInside[0]-nearStart[0])*i/16,nearStart[1]+(pastEdgeInside[1]-nearStart[1])*i/16])
+      s.instance.update(.016)
+    }
+    event(s.hit,'pointerup',pastEdgeInside);s.instance.update(.05)
+    const afterFirstPass=positions(s)
+    expect(afterFirstPass).not.toEqual(before)
+    // Releasing outside the canvas rolls back that unfinished stroke to the prior snapshot.
+    const midA=s.point('brat-cloth',[-.70,.015,0]),midB=s.point('brat-cloth',[.70,.015,0])
+    event(s.hit,'pointerdown',midA);event(s.hit,'pointermove',midB);s.instance.update(.016)
+    expect(positions(s)).not.toEqual(afterFirstPass)
+    event(s.hit,'pointerup',[rect.left-1000,midB[1]]);s.instance.update(.05)
+    expect(positions(s)).toEqual(afterFirstPass);expect(s.progress).toEqual([])
+    // Complete remaining passes even when starting within 22px outside left hem and releasing past right hem inside canvas.
+    for(const z of[0,.24]){
+      const [a,b]=rowEndpoints(z)
+      const s0:[number,number]=[Math.max(rect.left+2,a[0]-14),a[1]],e0:[number,number]=[Math.min(rect.left+rect.width-2,b[0]+28),b[1]]
+      event(s.hit,'pointerdown',s0)
+      for(let i=1;i<=16;i++){event(s.hit,'pointermove',[s0[0]+(e0[0]-s0[0])*i/16,s0[1]+(e0[1]-s0[1])*i/16]);s.instance.update(.016)}
+      event(s.hit,'pointerup',e0);s.instance.update(.05)
+    }
+    expect(s.progress).toEqual([3]);expect(s.complete).toHaveBeenCalledOnce()
+  })
 })

@@ -12,6 +12,7 @@ import {
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage,
 } from '../procedural-kit'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { createWoodGrainTexture, projectCylinderWoodUVs, projectWoodUVs, type WoodGrainOptions } from './wood-grain'
 
 const COPY = {
@@ -239,6 +240,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   }
 
   const ray = createPointerRay(canvas, camera)
+  const touch = createTouchTarget(canvas, camera, scene)
   const matrices = () => { scene.updateMatrixWorld(); camera.updateMatrixWorld() }
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z), point = new THREE.Vector3()
   const resetDrag = () => {
@@ -250,7 +252,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     && placementHit(canvas, camera, body, x, y, (px, py) => ray.hits(px, py, [target]))
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: canAct,
-    canStart(x, y) { matrices(); return !hanging && (step === 0 || step === 2 || returning && step === 1) && ray.hits(x, y, [body]) },
+    canStart(x, y) { matrices(); return !hanging && (step === 0 || step === 2 || returning && step === 1) && touch.hit(x, y, plaque, { radius: 22 }) },
     onStart(x, y) {
       dragging = true; downX = x; downY = y; feedback.prepare()
       if (step === 2 && ray.aim(x, y).ray.intersectPlane(plane, point)) dragOffset.copy(plaque.position).sub(point)
@@ -270,7 +272,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
         flip(x < downX ? -1 : 1)
       } else if (step === 1 && returning && Math.hypot(x - downX, y - downY) < 12) {
         matrices()
-        if (ray.hits(x, y, [body])) leave(); else resetDrag()
+        if (touch.hit(x, y, plaque, { radius: 22 })) leave(); else resetDrag()
       } else if (step === 2) {
         matrices()
         if (placementReady(x, y)) hang(); else resetDrag()
@@ -281,6 +283,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   const sync = () => {
     ui.renderDots(step, 3); ui.actionBtn.hidden = step === 3
     ui.actionBtn.disabled = hanging; ui.actionBtn.setAttribute('aria-disabled', String(hanging))
+    ui.actionBtn.classList.toggle('scene-step-action', step === 1)
     wishSlot.hidden = step !== 1 || returning; guide.visible = step === 2 && !hanging
     writer?.setEnabled(step === 1 && !returning && canAct())
     ui.hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !hanging ? 'auto' : 'none'

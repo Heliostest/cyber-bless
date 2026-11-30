@@ -121,19 +121,6 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const touchTarget = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -HOME.y)
   const point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
-  // A target must be the nearest visible opaque surface. Only the held bead
-  // and its moving cord/knot are excluded when testing the board drop destination.
-  const visibleHit = (x: number, y: number, target: THREE.Object3D, dropping = false) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      const mesh = object as THREE.Mesh
-      if (!mesh.isMesh || (dropping && (object === bead || object === cord || object === beadKnot))) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (!materials.some(material => material.visible && !material.transparent && material.opacity > 0)) return
-      meshes.push(object)
-    })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object === target
-  }
   const automaticReady = (x: number, y: number) => {
     const contact = projectTouchPoint(canvas, camera, bead)
     return checkpoint === 0 && insideCanvas(canvas, x, y) && !!contact && !touchTarget.occluded(x, y, anchor, { ignore: [bead, cord, beadKnot] }) && touchTarget.hit(contact.x, contact.y, anchor, { ignore: [bead, cord, beadKnot] })
@@ -159,7 +146,9 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
     },
     onRelease(x, y) {
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = checkpoint === 0 ? dragging && automaticReady(x, y) : maxTravel < 12 && visibleHit(x, y, cap)
+      const valid = checkpoint === 0
+        ? dragging && automaticReady(x, y)
+        : maxTravel < 12 && touchTarget.hit(x, y, cap) && !touchTarget.occluded(x, y, cap)
       dragging = false
       if (!valid) { resetDrag(); return }
       if (checkpoint < 2) begin(); else finish()

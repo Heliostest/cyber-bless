@@ -6,6 +6,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import { createFijianFanMaterials, writePandanusStripVertexColor } from './fan-materials'
@@ -63,15 +64,15 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), closed, 'centripetal'), segments, radius, outlined ? 12 : 10, closed), mat, [0, 0, 0], parent)
     if (!outlined) mesh.userData.toonSurface = { outline: false }; return mesh
   }
-  addCraftTable(world, { name: 'fan-table', topName: 'fan-table', width: 3.58, depth: 1.64, surfaceY: .76, thickness: .12, center: [0,.03], support: 'trestle', finish: 'honey' })
+  const table = addCraftTable(world, { name: 'fan-table', topName: 'fan-table', width: 3.58, depth: 1.64, surfaceY: .76, thickness: .12, center: [0,.03], support: 'trestle', finish: 'honey' })
   const shadow = add('fan-contact-shadow', new THREE.PlaneGeometry(4, 2.2), new THREE.ShadowMaterial({ opacity: .11 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
-  box('fan-home-seat', [.67, .04, .45], [-.64, .78, 0], sage)
-  box('fan-home-back-rest', [.17, .57, .09], [-.64, 1.085, -.088], walnutVertical)
-  box('fan-binding-pad', [.40, .04, .35], [-.90, .78, .64], sage)
-  box('fan-display-base', [.90, .06, .58], [.69, .79, 0], walnutHorizontal)
-  box('fan-display-post', [.54, .11, .38], [.69, .875, 0], walnutHorizontal)
+  const homeSeat = box('fan-home-seat', [.67, .04, .45], [-.64, .78, 0], sage)
+  const homeBackRest = box('fan-home-back-rest', [.17, .57, .09], [-.64, 1.085, -.088], walnutVertical)
+  const bindingPad = box('fan-binding-pad', [.40, .04, .35], [-.90, .78, .64], sage)
+  const displayBase = box('fan-display-base', [.90, .06, .58], [.69, .79, 0], walnutHorizontal)
+  const displayPost = box('fan-display-post', [.54, .11, .38], [.69, .875, 0], walnutHorizontal)
   const seat = box('fan-display-seat', [.78, .06, .48], [.69, .96, 0], sage)
-  box('fan-display-back-rest', [.17, .59, .09], [.69, 1.285, -.088], walnutVertical)
+  const backRest = box('fan-display-back-rest', [.17, .59, .09], [.69, 1.285, -.088], walnutVertical)
   const fan = new THREE.Group(); fan.name = 'fan-body'; world.add(fan)
   const grip = box('fan-handle-grip', [.15, .70, .14], [0, .35, .028], handleWood, fan)
   box('fan-handle-upper', [.14, .33, .14], [0, .76, .028], handleWood, fan)
@@ -155,24 +156,25 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     addInteractionCue(grip, { kind: 'drag', label: '把叶扇放上展座', priority: 3, enabled: enabled(1), destination: seat, targetLabel: '木展座' }),
     addInteractionCue(grip, { kind: 'tap', label: '轻点扇柄静看', priority: 3, enabled: enabled(2) }),
   ]
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? binding : fan
-  const belongsTo = (object: THREE.Object3D | undefined, target: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === target) return true; return false }
-  const visibleHit = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      const mesh = object as THREE.Mesh
-      if (!mesh.isMesh || (held && belongsTo(object, held))) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (!materials.some(mat => mat.visible && (!mat.transparent || mat.opacity >= 1))) return
-      meshes.push(object)
-    })
-    return belongsTo(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object, target)
-  }
+  const fanNonJoint = fan.children.filter(o => o !== joint)
+  const standParts: THREE.Object3D[] = [table.root, homeSeat, homeBackRest, bindingPad, displayBase, displayPost, seat, backRest]
+  const dropTarget = () => checkpoint === 0 ? joint : seat
+  const dropIgnore = (): THREE.Object3D[] => checkpoint === 0
+    ? [binding, ...fanNonJoint, ...standParts]
+    : [fan, backRest, displayPost, displayBase, table.root, homeSeat, homeBackRest, bindingPad]
+  const placementReady = (x: number, y: number) => checkpoint < 2 && maxTravel > 0
+    && !touch.occluded(x, y, dropTarget(), { ignore: dropIgnore() })
+    && placementHit(canvas, camera, checkpoint === 0 ? bindingGrip : grip, x, y, (px, py) => touch.hit(px, py, dropTarget(), { ignore: dropIgnore(), radius: 16 }))
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: () => active() && !notifying,
-    canStart(x, y) { if (notifying || transition || checkpoint === 3) return false; matrices(); return visibleHit(x, y, checkpoint === 0 ? binding : fan) },
+    canStart(x, y) {
+      if (notifying || transition || checkpoint === 3) return false
+      matrices()
+      return touch.hit(x, y, checkpoint === 0 ? binding : fan, { ignore: standParts })
+    },
     onStart(x, y) {
       withHostCallbacks(() => feedback.prepare()); if (!active()) { pointer.cancel(); return }
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2
@@ -183,13 +185,13 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y))
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset)
       matrices()
-      if (checkpoint < 2 && placementHit(canvas, camera, checkpoint === 0 ? bindingGrip : grip, x, y, (px, py) => visibleHit(px, py, checkpoint === 0 ? joint : seat, moving())) && pointer.finish()) { dragging = false; advance(true) }
+      if (dragging && placementReady(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset)
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = checkpoint < 2 ? dragging && placementHit(canvas, camera, checkpoint === 0 ? bindingGrip : grip, x, y, (px, py) => visibleHit(px, py, checkpoint === 0 ? joint : seat, moving()))
-        : maxTravel < 12 && visibleHit(x, y, fan)
+      const valid = checkpoint < 2 ? dragging && placementReady(x, y)
+        : maxTravel < 12 && touch.hit(x, y, fan, { ignore: standParts }) && !touch.occluded(x, y, fan, { ignore: standParts })
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,
   })

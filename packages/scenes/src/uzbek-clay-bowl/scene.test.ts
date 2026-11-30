@@ -295,6 +295,15 @@ describe('a damp unfired clay bowl', () => {
   it.each([NaN, Infinity, -9])('sanitizes invalid checkpoint %s and remains silent on repeated start', initial => {
     const s = mount(initial, { isReducedMotion: () => true }); s.instance.start(); expect(s.progress).toEqual([]); s.button.click(); expect(s.progress).toEqual([1])
   })
+  it.each([
+    ['clay-wheel-mark', [0, 0, 0]],
+    ['clay-wheel-edge', [0, 1.052, 0]],
+    ['clay-wheel-mark-edge', [0, 0, 0]],
+  ] as [string, [number, number, number]][])('starts a wheel turn when grabbing sibling wheel detail %s', (detail, anchor) => {
+    const s = mount(0, { isReducedMotion: () => true }), p = s.point(detail, anchor), q: [number, number] = [p[0] + 70, p[1]]
+    pointer(s.hit, 'pointerdown', p); pointer(s.hit, 'pointermove', q); pointer(s.hit, 'pointerup', q)
+    expect(s.progress).toEqual([1])
+  })
   it('frees every owned geometry, material, cue, pointer guard and window listener exactly once', () => {
     const added = vi.spyOn(EventTarget.prototype, 'addEventListener'), removed = vi.spyOn(EventTarget.prototype, 'removeEventListener'), s = mount()
     const resources = new Set<THREE.BufferGeometry | THREE.Material>(), freed = new Map<unknown, number>(), cued: THREE.Object3D[] = []

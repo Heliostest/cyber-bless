@@ -292,3 +292,23 @@ it('accepts a nearby release after covering the window stroke',()=>{
  const s=mount(1,{isReducedMotion:()=>true}),a=s.point('exvoto-brush-tip'),b=s.point('exvoto-window-end')
  pointer(s.hit,'pointerdown',a);pointer(s.hit,'pointermove',b);pointer(s.hit,'pointerup',[b[0]+18,b[1]]);expect(s.progress).toEqual([2])
 })
+
+it('accepts an offset brush grab over the foreground palette and a forgiving window trace on a 339x224 mobile stage',()=>{
+ const s=mount(0,{isReducedMotion:()=>true},339,224)
+ const tip=s.point('exvoto-brush-tip'),origin=s.point('exvoto-route-origin')
+ const grab:[number,number]=[tip[0],tip[1]+16]
+ pointer(s.hit,'pointerdown',grab)
+ let finger=grab
+ for(let n=0;n<4&&s.progress.length===0;n++){
+   const cur=s.point('exvoto-brush-tip')
+   finger=[finger[0]+origin[0]-cur[0],finger[1]+origin[1]-cur[1]]
+   pointer(s.hit,'pointermove',finger)
+ }
+ pointer(s.hit,'pointerup',finger);s.run()
+ expect(s.progress).toEqual([1])
+ const a=s.point('exvoto-brush-tip'),b=s.point('exvoto-window-end')
+ pointer(s.hit,'pointerdown',[a[0]-8,a[1]+8])
+ for(let i=1;i<=6;i++)pointer(s.hit,'pointermove',[a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6+(i%2?6:-6)])
+ pointer(s.hit,'pointerup',[b[0]+12,b[1]-6]);s.run()
+ expect(s.progress).toEqual([1,2])
+})

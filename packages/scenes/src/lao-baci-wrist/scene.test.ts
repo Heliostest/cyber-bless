@@ -95,11 +95,15 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Baci wrist blessing', () => {
-  it('allows a small pixel margin around visible cotton without selecting the mat',()=>{
-    const s=mount(0,{isReducedMotion:()=>true}),p=s.point(targetName(0),anchor(0)),start:[number,number]=[p[0]+3,p[1]]
-    const [dx,dy] = spatialDelta(s,0)
-    event(s.hit,'pointerdown',start);event(s.hit,'pointermove',[start[0]+dx,start[1]+dy]);event(s.hit,'pointerup',[start[0]+dx,start[1]+dy])
-    expect(s.progress).toEqual([1])
+  it('allows a 22px touch margin and hollow-loop center taps without selecting the distant mat',()=>{
+    for (const pick of [
+      (s: ReturnType<typeof mount>) => { const p = s.point(targetName(0), anchor(0)); return [p[0] + 18, p[1]] as [number, number] },
+      (s: ReturnType<typeof mount>) => s.point('baci-thread', [0, .024, 0]),
+    ]) {
+      const s = mount(0, { isReducedMotion: () => true }), start = pick(s), [dx, dy] = spatialDelta(s, 0)
+      event(s.hit, 'pointerdown', start); event(s.hit, 'pointermove', [start[0] + dx, start[1] + dy]); event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy])
+      expect(s.progress).toEqual([1]); s.instance.dispose()
+    }
   })
   it('uses Baci identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()

@@ -416,4 +416,30 @@ describe('close inspection before placement', () => {
     expect(s.overlay.getAttribute('data-close-inspection')).toBe('ready')
     s.button.click(); s.run(1); expect(s.progress).toEqual([])
   })
+
+  it('accepts a 22px touch halo around the coal lump for pickup and two-finger rotation without resetting', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), coal = s.scene.getObjectByName('first-foot-coal')!
+    const box = new THREE.Box3().setFromObject(coal), rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    let maxX = -Infinity, minY = Infinity
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const q = new THREE.Vector3(x, y, z).project(s.camera)
+      maxX = Math.max(maxX, rect.left + (q.x + 1) * rect.width / 2)
+      minY = Math.min(minY, rect.top + (1 - q.y) * rect.height / 2)
+    }
+    const center = s.point('first-foot-coal', [0, .23, .16])
+    const halo: [number, number] = [maxX + 12, center[1]]
+    const touch = (type: string, [clientX, clientY]: [number, number], pointerId: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX, clientY, pointerId, isPrimary: pointerId === 1, pointerType: 'touch', button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+      s.hit.dispatchEvent(e)
+    }
+    const before = coal.quaternion.clone()
+    touch('pointerdown', halo, 1)
+    touch('pointerdown', [center[0], minY - 12], 2)
+    touch('pointermove', [center[0] + 40, minY - 12], 2)
+    expect(coal.quaternion.angleTo(before)).toBeGreaterThan(.08)
+    touch('pointerup', [center[0] + 40, minY - 12], 2)
+    touch('pointerup', halo, 1)
+    expect(s.progress).toEqual([])
+  })
 })

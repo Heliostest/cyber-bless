@@ -353,3 +353,25 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', [p[0] + dx, p[1] + dy]);
   expect(s.progress).toEqual([nextCheckpoint(at)]);
 });
+
+it.each([0, 1, 2])('does not shrink peg acceptance radius across mid-way releases and checks occlusion at the loop contact, phase=%i', at => {
+  const s = mount(at, { isReducedMotion: () => true })
+  let p = s.point(targetName(at), anchor(at))
+  let [dx, dy] = delta(at, s)
+  const goal: [number, number] = [p[0] + dx, p[1] + dy]
+  // Park 26px short of the peg, then 24px short, then nudge inside the canonical >=16px zone.
+  const len = Math.hypot(dx, dy)
+  const ux = dx / len, uy = dy / len
+  const stop1: [number, number] = [goal[0] - ux * 26, goal[1] - uy * 26]
+  event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', stop1); event(s.hit, 'pointerup', stop1)
+  expect(s.progress).toEqual([])
+  p = s.point(targetName(at), anchor(at)); [dx, dy] = delta(at, s)
+  const stop2: [number, number] = [p[0] + dx - ux * 23, p[1] + dy - uy * 23]
+  event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', stop2); event(s.hit, 'pointerup', stop2)
+  expect(s.progress).toEqual([])
+  // Even starting only ~23px from goal, canonical radius remains >=16px instead of shrinking to 23*0.42 = 9.6px.
+  p = s.point(targetName(at), anchor(at)); [dx, dy] = delta(at, s)
+  const inside14: [number, number] = [p[0] + dx - ux * 14, p[1] + dy - uy * 14]
+  event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', inside14); event(s.hit, 'pointerup', inside14)
+  expect(s.progress).toEqual([nextCheckpoint(at)])
+})

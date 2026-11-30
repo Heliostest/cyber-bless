@@ -7,6 +7,7 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
 import { setPlacementInspectionHelp } from '../placement-inspection'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -131,16 +132,8 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     addInteractionCue(center, { kind: 'rotate', label: COPY.rotate, priority: 3, enabled: () => inputActive() && !transition && checkpoint > 0 && checkpoint < 3 }),
   ]
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
-  const belongsTo = (object: THREE.Object3D | undefined, parent: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === parent) return true; return false }
-  const visibleHit = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(o => {
-      const mesh = o as THREE.Mesh; if (!mesh.isMesh || held && belongsTo(o, held)) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o)
-    })
-    return belongsTo(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object, target)
-  }
+  const touch = createTouchTarget(canvas, camera, scene)
+  const hitJoint = (x: number, y: number) => placementHit(canvas, camera, grip, x, y, (px, py) => touch.hit(px, py, joint, { radius: 18, ignore: loose }))
   const reset = () => {
     dragging = viewing = false; maxTravel = 0
     if (transition || disposed) return
@@ -160,7 +153,7 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => ui.hitLayer.addEventListener(type, guardCallbackInput, true))
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
-    canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return visibleHit(x, y, checkpoint === 0 ? loose : star) },
+    canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return touch.hit(x, y, checkpoint === 0 ? loose : star, { radius: 22 }) },
     onStart(x, y) {
       withHostCallbacks(() => feedback.prepare()); if (!inputActive()) { pointer.cancel(); return }
       down.set(x, y); previousX = x; maxTravel = 0; viewing = false; dragging = checkpoint === 0
@@ -173,14 +166,14 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
         loose.position.copy(point).add(offset); loose.position.x = THREE.MathUtils.clamp(loose.position.x, -1.20, 1.20); loose.position.y = THREE.MathUtils.clamp(loose.position.y, .424, 2.85)
       } else if (checkpoint > 0) { viewing = true; turnStar(x-previousX) }
       previousX = x; matrices()
-      if (dragging && checkpoint === 0 && maxTravel > 0 && placementHit(canvas, camera, grip, x, y, (px, py) => visibleHit(px, py, joint, loose)) && pointer.finish()) { dragging = false; advance(true) }
+      if (dragging && checkpoint === 0 && maxTravel > 0 && hitJoint(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
       matrices()
       if (checkpoint === 0) {
-        const valid = dragging && maxTravel > 0 && placementHit(canvas, camera, grip, x, y, (px, py) => visibleHit(px, py, joint, loose))
+        const valid = dragging && maxTravel > 0 && hitJoint(x, y)
         dragging = false; if (valid) advance(); else reset()
-      } else if (!viewing && maxTravel < 12 && visibleHit(x, y, star)) advance()
+      } else if (!viewing && maxTravel < 12 && touch.hit(x, y, star, { radius: 22 })) advance()
     },
     onRotate(dx) { if (checkpoint > 0) { viewing = true; turnStar(dx) } },
     onRebase(x, y) {

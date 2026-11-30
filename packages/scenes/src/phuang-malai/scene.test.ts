@@ -537,6 +537,38 @@ describe('Phuang Malai cord, bow and tassel craft', () => {
       cloned.dispose()
     }
   })
+
+  it('completes step 1 from a straight upward garland drag on a 339x224 phone canvas and shows explicit pill action after placing', () => {
+    const s0 = mount(0, { isReducedMotion: () => true }, 339, 224)
+    expect(s0.button.classList.contains('scene-step-action')).toBe(false)
+    // 14px below the first tray cluster over the tray rim still claims and picks up the buds.
+    const bud0 = s0.flowerPoint('tray-flowers-0')
+    expect(claims(s0.hit, [bud0[0], bud0[1] + 14])).toBe(true)
+    s0.instance.dispose()
+
+    const s1 = mount(1, { isReducedMotion: () => true }, 339, 224)
+    expect(s1.button.classList.contains('scene-step-action')).toBe(false)
+    // Grab near the bottom/side of the garland and drag straight upward (dx = 0).
+    const start = s1.flowerPoint('ring-flowers-2')
+    pointer(s1.hit, 'pointerdown', start)
+    for (let dy = 6; dy <= 30; dy += 6) pointer(s1.hit, 'pointermove', [start[0], start[1] - dy])
+    pointer(s1.hit, 'pointerup', [start[0], start[1] - 30])
+    s1.run()
+    expect(s1.progress).toEqual([2])
+
+    // Step 2a: before placing, actionBtn is still an assistive button; after placing, it turns into an explicit pill button.
+    expect(s1.button.classList.contains('scene-step-action')).toBe(false)
+    expect(s1.button.querySelector('.scene-helper-label')).not.toBeNull()
+    swipe(s1.hit, s1.flowerPoint('ring-flowers-0'), s1.target())
+    s1.run()
+    expect(s1.button.classList.contains('scene-step-action')).toBe(true)
+    expect(s1.button.querySelector('.scene-helper-label')).toBeNull()
+    expect(s1.button.textContent).toBe('留下致谢')
+    s1.button.click()
+    expect(s1.progress).toEqual([2, 3])
+    expect(s1.button.hidden).toBe(true)
+    expect(s1.button.classList.contains('scene-step-action')).toBe(false)
+  })
 })
 
 function midway(a:readonly number[],b:readonly number[]):[number,number]{return[a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2]}

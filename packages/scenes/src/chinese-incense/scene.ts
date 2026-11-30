@@ -762,7 +762,7 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   const body = lathe([[0, .015], [.20, .015], [.36, .045], [.47, .13], [.56, .29], [.574, .40], [.55, .48], [.49, .55],
     [.495, .60], [.52, .62], [.52, .65], [.47, .655], [.448, .62], [.45, .55], [.494, .45], [.51, .36], [.46, .20], [.33, .115], [0, .10]], jadeCenserBody, censer, 'incense-censer-body')
   bakeCreviceAO(body.geometry, { groundY: .015, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .51, cavityTopY: .655, strength: .14, tint: 0xb59aa4 })
-  ring(.505, .025, [0, .635, 0], jadeLight, censer)
+  const censerRim = ring(.505, .025, [0, .635, 0], jadeLight, censer)
   ring(.352, .012, [0, .085, 0], clay, censer)
   // Two restrained scroll ears are ceramic handles, not an inherited pot silhouette.
   for (const side of [-1, 1]) {
@@ -773,7 +773,7 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   for (let i = 0; i < 5; i++) ring(.18 + i * .041, .003, [0, .592, 0], cream, censer).userData.toonSurface = { outline: false }
   // A recessed, broad ceramic socket is visibly dark and physically hittable through its opening.
   const socket = add(new THREE.CylinderGeometry(.165, .165, .018, 48), dark, [0, .605, 0], censer, 'incense-socket')
-  ring(.182, .025, [0, .608, 0], jadeLight, censer)
+  const socketRim = ring(.182, .025, [0, .608, 0], jadeLight, censer)
 
   const lid = new THREE.Group(); lid.name = 'incense-lid'; world.add(lid)
   lathe([[0, .165], [.12, .155], [.29, .125], [.43, .065], [.52, .027], [.53, .006], [.51, 0], [.42, .035], [.28, .083], [.12, .119], [0, .125]], jade, lid, 'incense-lid-dome')
@@ -785,7 +785,7 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
     dot.rotation.y = -angle; dot.userData.toonSurface = { outline: false }
   }
   const rest = add(new THREE.CylinderGeometry(.58, .54, .06, 56), creamCeramic, [1.035, .58, .36], world, 'incense-lid-rest')
-  ring(.566, .012, [1.035, .605, .36], clay)
+  const restRim = ring(.566, .012, [1.035, .605, .36], clay)
 
   const paper = new THREE.Group(); paper.name = 'incense-paper-holder'; world.add(paper)
   // Hollow folded paper sleeve cradling the fine incense stick; front lap seam, cream top cuff,
@@ -846,13 +846,20 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   cup.traverse(object => { if ((object as THREE.Mesh).isMesh) quietObjects.push(object) })
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
-  const placementReady = (x: number, y: number) => checkpoint < 2
-    && !touch.occluded(x, y, checkpoint === 0 ? rest : socket, { ignore: checkpoint === 0 ? lid : [stick, paper] })
-    && placementHit(canvas, camera, source(), x, y, (px, py) => touch.hit(px, py, checkpoint === 0 ? rest : socket, { ignore: checkpoint === 0 ? lid : [stick, paper] }))
+  const placementReady = (x: number, y: number) => {
+    if (checkpoint >= 2 || maxTravel === 0) return false
+    const target = checkpoint === 0 ? rest : socket
+    const ignore = checkpoint === 0 ? [lid, restRim] : [stick, paper, body, censerRim, socketRim]
+    return placementHit(canvas, camera, source(), x, y, (cx, cy) =>
+      !touch.occluded(cx, cy, target, { ignore }) && touch.hit(cx, cy, target, { ignore }))
+  }
   const resetDrag = () => { dropFeedback.clear(); dragging = false; maxTravel = 0; if (!placement) pose() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { matrices(); return !placement && checkpoint < 3 && touch.hit(x, y, checkpoint === 2 ? quietObjects : [source()]) },
+    canStart(x, y) {
+      matrices()
+      return !placement && checkpoint < 3 && touch.hit(x, y, checkpoint === 0 ? lid : checkpoint === 1 ? [stick, paper] : quietObjects, { radius: 22 })
+    },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()
       if (dragging) {

@@ -10,7 +10,7 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
 import { createPathSweep } from '../path-sweep'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import {
@@ -232,12 +232,25 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   }
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene)
-  const windPath = createPathSweep(Array.from({ length: 13 }, (_, i) => { const p = arcPoint(i / 12); return [p.x, p.y] as const }), .075)
-  const windReady = (x: number, y: number) => windPath.progress === 1 && touch.hit(x, y, beads[11]!, { ignore: tip })
+  const braceletStrands = [...strands, ...twistStrands], windIgnore = [tip, feed, ring], claspIgnore = [claspHead, tail]
+  const windPath = createPathSweep(Array.from({ length: 13 }, (_, i) => { const p = arcPoint(i / 12); return [p.x, p.y] as const }), .18)
+  const windReady = (x: number, y: number) => insideCanvas(canvas, x, y)
+    && !touch.occluded(x, y, beads[11]!, { ignore: windIgnore })
+    && (windPath.complete(undefined, .32) || (windPath.progress === 1 && touch.hit(x, y, beads[11]!, { ignore: windIgnore })))
+  const claspReady = (x: number, y: number) => maxTravel > 0
+    && placementHit(canvas, camera, claspHead, x, y, (px, py) => !touch.occluded(px, py, claspSocket, { ignore: claspIgnore }) && touch.hit(px, py, claspSocket, { ignore: claspIgnore }))
   const resetDrag = () => { dragging = false; windPath.reset(); nextBead = 1; maxTravel = 0; beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xfcf0d6)); if (!motion) { pose(); sync() } }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { matrices(); return !motion && checkpoint < 3 && touch.hit(x, y, checkpoint === 0 ? [tip] : checkpoint === 1 ? [claspHead] : [...strands, ...twistStrands]) },
+    canStart(x, y) {
+      matrices()
+      return !motion && checkpoint < 3 && touch.hit(
+        x,
+        y,
+        checkpoint === 0 ? [tip] : checkpoint === 1 ? [claspHead] : braceletStrands,
+        { ignore: checkpoint === 0 ? feed : checkpoint === 1 ? tail : [] },
+      )
+    },
     onStart(x, y) {
       dragging = true; windPath.reset(); nextBead = 1; maxTravel = 0; down.set(x, y); feedback.prepare()
       if (checkpoint === 0) plane.set(new THREE.Vector3(0, 0, 1), -CENTER.z)
@@ -264,11 +277,13 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
         claspHead.position.y = THREE.MathUtils.clamp(claspHead.position.y, .25, 1.9)
         cordSim.update(0, { checkpoint, claspPos: claspHead.position, windProgress: currentWind, windingActive: false, claspMoving: true })
         matrices()
-        if (maxTravel > 0 && !touch.occluded(x,y,claspSocket,{ignore:claspHead}) && placementHit(canvas,camera,claspHead,x,y,(px,py)=>touch.hit(px,py,claspSocket,{ignore:claspHead})) && pointer.finish()) { dragging = false; begin(true,true) }
+        if (claspReady(x, y) && pointer.finish()) { dragging = false; begin(true, true) }
       }
     },
     onRelease(x, y) {
-      if (dragging && checkpoint === 1 && ray.aim(x,y).ray.intersectPlane(plane,dragPoint)) {
+      if (dragging && checkpoint === 0 && Number.isFinite(x) && Number.isFinite(y) && ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) {
+        windPath.sample([dragPoint.x, dragPoint.y]); nextBead = windPath.next
+      } else if (dragging && checkpoint === 1 && ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) {
         claspHead.position.copy(dragPoint).add(offset)
         claspHead.position.x = THREE.MathUtils.clamp(claspHead.position.x, -1.3, 1.3)
         claspHead.position.y = THREE.MathUtils.clamp(claspHead.position.y, .25, 1.9)
@@ -276,7 +291,8 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
       }
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
       const valid = Number.isFinite(x) && Number.isFinite(y) && dragging && !motion && (checkpoint === 0 ? windReady(x, y)
-        : checkpoint === 1 ? maxTravel > 0 && !touch.occluded(x,y,claspSocket,{ignore:claspHead}) && placementHit(canvas,camera,claspHead,x,y,(px,py)=>touch.hit(px,py,claspSocket,{ignore:claspHead})) : checkpoint === 2 && maxTravel < 12 && ray.hits(x, y, [...strands, ...twistStrands]))
+        : checkpoint === 1 ? claspReady(x, y)
+          : checkpoint === 2 && maxTravel < 12 && touch.hit(x, y, braceletStrands) && !touch.occluded(x, y, braceletStrands))
       dragging = false
       if (valid) { if (checkpoint < 2) begin(true); else finish() } else resetDrag()
     },

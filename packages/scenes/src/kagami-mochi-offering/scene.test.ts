@@ -280,4 +280,18 @@ describe('Kagami mochi offering', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+  it('accepts a 22px touch halo around the small daidai orange at step 2 on a phone canvas', () => {
+    const s = mount(2, { isReducedMotion: () => true }, 390), orange = s.scene.getObjectByName('kagami-orange')!
+    const box = new THREE.Box3().setFromObject(orange), rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    let minX = Infinity, maxX = -Infinity, minY = Infinity
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const q = new THREE.Vector3(x, y, z).project(s.camera)
+      const px = rect.left + (q.x + 1) * rect.width / 2
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px)
+      minY = Math.min(minY, rect.top + (1 - q.y) * rect.height / 2)
+    }
+    const near: [number, number] = [(minX + maxX) / 2, minY - 14], [dx, dy] = spatialDelta(s, 2)
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([3])
+  })
 })

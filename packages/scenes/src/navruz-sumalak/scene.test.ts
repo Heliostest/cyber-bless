@@ -215,7 +215,7 @@ describe('Navruz shared Sumalak practice', () => {
     }
   })
 
-  it('claims only the cue-bearing spoon head for the curved stir, not a high handle grab', () => {
+  it('claims the protruding wooden handle as well as the spoon head for the curved stir', () => {
     const s = mount(), spoon = object('navruz-wooden-spoon')
     const marker = new THREE.Object3D(); marker.position.copy(spoon.localToWorld(new THREE.Vector3(-.1, .55, -.27)))
     const p = project(s, marker), ray = new THREE.Raycaster()
@@ -223,11 +223,10 @@ describe('Navruz shared Sumalak practice', () => {
     expect(ray.intersectObject(object('navruz-long-wooden-handle'), false).length).toBeGreaterThan(0)
     const touch = new Event('touchstart', { cancelable: true })
     Object.assign(touch, { changedTouches: [{ clientX: p[0], clientY: p[1] }] }); s.hit.dispatchEvent(touch)
-    expect(touch.defaultPrevented).toBe(false)
+    expect(touch.defaultPrevented).toBe(true)
     pointer(s.hit, 'pointerdown', p)
     for (let i = 1; i <= 8; i++) pointer(s.hit, 'pointermove', project(s, object(`navruz-stir-bead-${i}`)))
-    pointer(s.hit, 'pointerup', project(s, object('navruz-stir-bead-8'))); s.run(); expect(s.progress).toEqual([])
-    stir(s); expect(s.progress).toEqual([1])
+    pointer(s.hit, 'pointerup', project(s, object('navruz-stir-bead-8'))); s.run(); expect(s.progress).toEqual([1])
   })
 
   it('hides idle cues on window blur and resumes an accepted motion only after focus', () => {

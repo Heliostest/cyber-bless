@@ -103,6 +103,16 @@ describe('an original articulated shadow bird in its theatre', () => {
   it('exposes an object input surface and real native action without progressing on entry', () => {
     const s = mount(); expect(s.hit).not.toBeNull(); expect(s.button?.type).toBe('button'); expect(s.progress).toEqual([])
   })
+  it('accepts a 22px touch margin on the control rods and ignores foreground mainGrip overlap during wing articulation', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const mainRod = s.point('shadow-main-rod'), start0: [number, number] = [mainRod[0] - 14, mainRod[1]]
+    event(s.hit, 'pointerdown', start0); event(s.hit, 'pointermove', [start0[0], start0[1] - 60]); event(s.hit, 'pointerup', [start0[0], start0[1] - 60]); s.run()
+    expect(s.progress).toEqual([1])
+    const wingGrip = s.point('shadow-wing-grip', gripAnchor), mainGrip = s.point('shadow-main-grip', gripAnchor)
+    const between: [number, number] = [(wingGrip[0] + mainGrip[0]) / 2, (wingGrip[1] + mainGrip[1]) / 2]
+    event(s.hit, 'pointerdown', between); event(s.hit, 'pointermove', [between[0] + 60, between[1]]); event(s.hit, 'pointerup', [between[0] + 60, between[1]]); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it.each([false, true])('lifts the bird, articulates its wing and finishes with actual touch, reduced=%s', reduced => {
     const s = mount(0, { isReducedMotion: () => reduced }), bird = s.scene.getObjectByName('shadow-bird')!, wing = s.scene.getObjectByName('shadow-wing')!
     const before = bird.position.clone(), angle = wing.rotation.z

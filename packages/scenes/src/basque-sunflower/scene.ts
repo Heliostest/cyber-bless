@@ -10,6 +10,7 @@ import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -150,27 +151,19 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   addInteractionCue(center, { kind: 'drag', label: '握住花心', priority: 3, enabled: cueActive(0), destination: seat, targetLabel: '尖瓣中央' })
   addInteractionCue(center, { kind: 'drag', label: '把太阳花挂上门钉', priority: 3, enabled: cueActive(1), destination: peg, targetLabel: '门框木钉' })
   addInteractionCue(center, { kind: 'tap', label: '轻点花心静看', priority: 3, enabled: cueActive(2) })
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
+  const down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? centerPiece : flower
-  const belongsTo = (object: THREE.Object3D | undefined, root: THREE.Object3D) => {
-    for (let p = object; p; p = p.parent ?? undefined) if (p === root) return true
-    return false
-  }
-  const hitsVisible = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      const mesh = object as THREE.Mesh
-      if (!mesh.isMesh || (held && belongsTo(object, held))) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (materials.every(mat => !mat.visible || mat.opacity === 0)) return
-      meshes.push(object)
-    })
-    return belongsTo(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object, target)
+  const arrivedAtTarget = (x: number, y: number) => {
+    const target = at === 0 ? seat : peg
+    const ignore = at === 0 ? [centerPiece, rim] : [flower, endGrain]
+    return placementHit(canvas, camera, center, x, y, (cx, cy) =>
+      !touch.occluded(cx, cy, target, { ignore }) && touch.hit(cx, cy, target, { radius: 18, ignore }))
   }
   const reset = () => { dragging = false; travel = 0; if (!motion) restore() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (motion || at === 3) return false; matrices(); return hitsVisible(x, y, centerPiece) },
+    canStart(x, y) { if (motion || at === 3) return false; matrices(); return touch.hit(x, y, at === 0 ? centerPiece : flower, { radius: 22 }) },
     onStart(x, y) {
       down.set(x, y); travel = 0; dragging = at < 2; feedback.prepare()
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), center.getWorldPosition(new THREE.Vector3()))
@@ -180,13 +173,13 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset)
       matrices();
-      if (dragging && at < 2 && travel > 0 && placementHit(canvas, camera, center, x, y, (px, py) => hitsVisible(px, py, at === 0 ? seat : peg, moving())) && pointer.finish()) { dragging = false; begin(true) }
+      if (dragging && at < 2 && travel > 0 && arrivedAtTarget(x, y) && pointer.finish()) { dragging = false; begin(true) }
     },
     onRelease(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y)); matrices()
       // Only the carried subtree is excluded; all external scene occluders remain authoritative.
-      const valid = at < 2 ? dragging && travel > 0 && placementHit(canvas, camera, center, x, y, (px, py) => hitsVisible(px, py, at === 0 ? seat : peg, moving()))
-        : at === 2 && travel < 12 && hitsVisible(x, y, centerPiece)
+      const valid = at < 2 ? dragging && travel > 0 && arrivedAtTarget(x, y)
+        : at === 2 && travel < 12 && touch.hit(x, y, flower, { radius: 22 })
       dragging = false; if (valid) { if (at < 2) begin(); else finish() } else reset()
     }, onCancel: reset,
   })

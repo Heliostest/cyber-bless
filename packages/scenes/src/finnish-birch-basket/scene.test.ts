@@ -229,6 +229,17 @@ describe('a woven birch basket kept as everyday craft', () => {
     }
     expect(s.progress).toEqual([1, 2, 3])
   })
+  it('accepts placing the basket onto border stitches of the display mat', () => {
+    const s = mount(1, { isReducedMotion: () => true })
+    const stitch = s.scene.getObjectByName('birch-display-mat')!.parent!.children.find(o => o.name === '' && Math.abs(o.position.y - .7565) < .002)!
+    s.scene.updateMatrixWorld(true); s.camera.updateMatrixWorld(true)
+    const sp = stitch.getWorldPosition(new THREE.Vector3()).project(s.camera), mp = s.point('birch-display-mat')
+    const stitchScreen: [number, number] = [17 + (sp.x + 1) * 390 / 2, 89 + (1 - sp.y) * 390 / 2]
+    const from = s.point('birch-rim-grip'), baseGoal = destinationPoint(s, 'birch-rim-grip', 'birch-display-mat')
+    const to: [number, number] = [baseGoal[0] + (stitchScreen[0] - mp[0]), baseGoal[1] + (stitchScreen[1] - mp[1])]
+    pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', to); pointer(s.hit, 'pointerup', to); s.run()
+    expect(s.progress).toEqual([2])
+  })
   it('disposes all mesh resources and owned window listeners once', () => {
     const added = vi.spyOn(window, 'addEventListener'), removed = vi.spyOn(window, 'removeEventListener'), s = mount()
     const resources = new Set<THREE.BufferGeometry | THREE.Material>(), freed = new Map<unknown, number>()

@@ -298,15 +298,19 @@ describe('Chinese toy rattle drum', () => {
 it.each([false, true])('keeps playing after the minimum and finishes only by explicit choice, reduced=%s', reduced => {
   const s = mount(0, { isReducedMotion: () => reduced });
   const finish = () => s.overlay.querySelector<HTMLButtonElement>('.scene-finish-ritual')!;
+  const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!;
   expect(finish().textContent).toBe('结束仪式');
-  expect(s.overlay.querySelector('.scene-hint')?.textContent).not.toContain('????');
+  expect(hint.textContent).not.toContain('????');
+  expect(hint.dataset.notice).toBeUndefined();
   expect(finish()?.hidden ?? true).toBe(true);
   for (let i = 0; i < 3; i++) { s.button.click(); s.run(); }
   expect(s.complete).not.toHaveBeenCalled(); expect(s.progress).toEqual([1, 1, 2]);
   expect(finish().hidden).toBe(false); expect(s.button.hidden).toBe(false);
+  expect(hint.dataset.notice).toBe('true');
   for (let i = 0; i < 5; i++) { s.button.click(); s.run(); }
   expect(s.complete).not.toHaveBeenCalled(); expect(s.progress).not.toContain(3);
   finish().click(); s.run(); expect(s.complete).toHaveBeenCalledOnce(); expect(s.progress.at(-1)).toBe(3);
+  expect(hint.dataset.notice).toBeUndefined();
   finish().click(); s.overlay.querySelector<HTMLButtonElement>('.scene-finish-ritual')!.click(); s.run(); expect(s.complete).toHaveBeenCalledOnce();
 });
 
@@ -364,4 +368,13 @@ it.each([0, 1, 2])('preserves every starting transform when closing from play ph
   s.overlay.querySelector<HTMLButtonElement>('.scene-finish-ritual')!.click(); s.instance.update(0);
   for (const [object, elements] of before) object.matrixWorld.elements.forEach((value, i) => expect(value, object.name).toBeCloseTo(elements[i]!, 9));
   expect(s.progress).not.toContain(3); expect(s.complete).not.toHaveBeenCalled();
+});
+
+it('prepares feedback and invalidates finish when prepareFeedback pauses the scene', () => {
+  let active = true; const prepareFeedback = vi.fn(() => { active = false; s.instance.update(0); active = true; s.instance.update(0) });
+  const s = mount(2, { isReducedMotion: () => true, isActive: () => active, prepareFeedback });
+  const finish = s.overlay.querySelector<HTMLButtonElement>('.scene-finish-ritual')!;
+  finish.click(); expect(prepareFeedback).toHaveBeenCalledOnce(); expect(s.complete).not.toHaveBeenCalled();
+  prepareFeedback.mockImplementation(() => {});
+  finish.click(); expect(prepareFeedback).toHaveBeenCalledTimes(2); expect(s.complete).toHaveBeenCalledOnce();
 });

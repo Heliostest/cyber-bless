@@ -127,6 +127,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       STEP_ORDER.length,
     )
     actionBtn.hidden = weaving || step === 'done'
+    actionBtn.classList.toggle('scene-step-action', step === 'drift')
     wishSlot.hidden = step !== 'drift'
     hitLayer.style.pointerEvents =
       (step === 'weave' && !weaving) || step === 'place' ? 'auto' : 'none'

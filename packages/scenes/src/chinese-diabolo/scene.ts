@@ -3,6 +3,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createDiaboloModel } from './model'
@@ -57,7 +58,7 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
   const restore = () => pose(at, 0)
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: i === 1 ? [-1, 0] : [0, i === 2 ? 1 : -1], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   removeCues.push(addInteractionCue(model.targets[1]!, { kind: 'drag', direction: [-1, 0], label: ACTIONS[1]!, anchor: model.anchors[1], priority: 3, enabled: () => inputActive() && !motion && at === 2 }))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const nearest = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
     scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
@@ -73,9 +74,9 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
     canStart(x, y) {
       if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
       matrices(); const hit = nearest(x, y)
-      if (!hit) return false
       const steps = at === 2 ? [2, 1] as const : [at] as const
-      for (const step of steps) if (hit === model.roots[step] || model.roots[step]!.getObjectById(hit.id) === hit) { gestureStep = step; return true }
+      if (hit) for (const step of steps) if (hit === model.roots[step] || model.roots[step]!.getObjectById(hit.id) === hit) { gestureStep = step; return true }
+      for (const step of steps) if (touch.hit(x, y, model.roots[step]!)) { gestureStep = step; return true }
       return false
     },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 },
@@ -99,6 +100,7 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     repeatBtn.hidden = at !== 2; repeatBtn.disabled = !inputActive() || !!motion
     ui.actionBtn.classList.toggle('scene-diabolo-stop', at === 2)
+    if (!ui.actionBtn.hidden && at === 2) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     setSafeText(ui.actionBtn, at === 2 ? '收杆结束' : ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : HINTS[at]!, safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }

@@ -96,6 +96,24 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Bulgarian Survakane New Year blessing', () => {
+  it('accepts 22px touch tolerance across the branch loops and preserves two-finger touch rotation inside hollow loops', () => {
+    const s = mount(0, { isReducedMotion: () => true }), pivot = s.scene.getObjectByName('surva-branch-root')!, initialRot = pivot.quaternion.clone()
+    const gripPt = s.point('surva-grip', anchor(0)), loopHollowPt = s.point('surva-branch-root', [.12, .66, 0])
+    event(s.hit, 'pointerdown', gripPt, 1)
+    event(s.hit, 'pointerdown', loopHollowPt, 2)
+    event(s.hit, 'pointermove', [gripPt[0] + 40, gripPt[1] + 15], 1)
+    event(s.hit, 'pointermove', [loopHollowPt[0] + 40, loopHollowPt[1] + 15], 2)
+    event(s.hit, 'pointerup', [loopHollowPt[0] + 40, loopHollowPt[1] + 15], 2)
+    event(s.hit, 'pointerup', [gripPt[0] + 40, gripPt[1] + 15], 1)
+    expect(pivot.quaternion.angleTo(initialRot)).toBeGreaterThan(.05)
+    expect(s.progress).toEqual([])
+    s.instance.dispose()
+
+    const s2 = mount(0, { isReducedMotion: () => true }), nearGrip: [number, number] = [s2.point('surva-grip', anchor(0))[0] + 18, s2.point('surva-grip', anchor(0))[1]], [dx, dy] = spatialDelta(s2, 0)
+    event(s2.hit, 'pointerdown', nearGrip); event(s2.hit, 'pointermove', [nearGrip[0] + dx, nearGrip[1] + dy]); event(s2.hit, 'pointerup', [nearGrip[0] + dx, nearGrip[1] + dy])
+    expect(s2.progress).toEqual([2])
+    s2.instance.dispose()
+  })
   it('keeps optional inspection separate from progress and restores a released view on pause', () => {
     let active=true;const at=0,s=mount(at,{isActive:()=>active,isReducedMotion:()=>true}),pivot=s.scene.getObjectByName('surva-branch-root')!,home=pivot.position.clone(),rotation=pivot.quaternion.clone(),p=s.point(targetName(at),anchor(at))
     const homeBounds=new THREE.Box3().setFromObject(pivot,true),homeCenter=homeBounds.getCenter(new THREE.Vector3()),localCenter=pivot.worldToLocal(homeCenter.clone())

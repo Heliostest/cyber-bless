@@ -101,6 +101,15 @@ describe('Japanese wooden falling-block toy with a real striking mallet', () => 
     expect(s.overlay.querySelector('[aria-label="落片木玩步骤"]')).not.toBeNull()
     expect(rendered.metadata).toEqual({id:'japanese-daruma-otoshi',label:'木槌落片'})
   })
+  it('starts every step from the mallet head as well as within a 22px touch margin around the mallet', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    for (const at of [0, 1, 2]) {
+      const head = s.point('otoshi-mallet-head', [0, .18, 0]), start: [number, number] = [head[0] - (at === 2 ? 0 : 14), head[1] - 10]
+      const [dx, dy] = spatialDelta(s, at)
+      event(s.hit, 'pointerdown', start); event(s.hit, 'pointermove', [start[0] + dx, start[1] + dy]); event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy]); s.run()
+      expect(s.progress).toEqual([1, 2, 3].slice(0, at + 1))
+    }
+  })
   it.each([false,true])('aligns mallet then knocks only the bottom disc and raises the mallet, reduced=%s', reduced => {
     const s=mount(0,{isReducedMotion:()=>reduced})
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}

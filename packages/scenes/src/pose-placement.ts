@@ -28,7 +28,7 @@ const belongs = (object: THREE.Object3D, root: THREE.Object3D) => {
  * at the canonical initial pose; the end poses provide real target anchors. */
 export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Camera, model: PoseModel, scene?: THREE.Object3D,
   options: { destination?(step: number, defaultGoal: THREE.Vector3): THREE.Vector3; planeNormal?: THREE.Vector3; requireDeparture?: boolean | ((step: number) => boolean) } = {}) {
-  const goals: THREE.Vector3[] = [], ends: Transform[] = [], anchors: THREE.Vector3[] = []
+  const goals: THREE.Vector3[] = [], starts: THREE.Vector3[] = [], ends: Transform[] = [], anchors: THREE.Vector3[] = []
   const checkpointTransforms: Map<THREE.Object3D,Transform>[]=[]
   const objects=new Set<THREE.Object3D>()
   if(model.root)model.root.traverse(object=>objects.add(object))
@@ -38,6 +38,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     const root = model.roots[step]!, target = model.targets[step] ?? root
     model.pose(step, 0); root.updateWorldMatrix(true, true);snapshot(step)
     const contact = target.localToWorld(new THREE.Vector3(...(model.anchors?.[step] ?? [0, 0, 0])))
+    starts.push(contact.clone())
     anchors.push(root.worldToLocal(contact))
     model.pose(step, 1); root.updateWorldMatrix(true, true)
     const goal = target.localToWorld(new THREE.Vector3(...(model.anchors?.[step] ?? [0, 0, 0])))
@@ -56,7 +57,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
   const setWorldPosition=(root:THREE.Object3D,position:THREE.Vector3)=>{
     root.position.copy(root.parent?root.parent.worldToLocal(position.clone()):position);root.updateWorldMatrix(true,true)
   }
-  let held: { step: number; root: THREE.Object3D; home: Transform; radius: number; x: number; y: number; moved: boolean; departed: boolean } | null = null
+  let held: { step: number; root: THREE.Object3D; home: Transform; radius: number; requireDeparture: boolean; x: number; y: number; travel: number; moved: boolean; departed: boolean } | null = null
   let settling: { step: number; root: THREE.Object3D; from: Transform } | null = null
   function aim(x: number, y: number) {
     const rect = canvas.getBoundingClientRect()
@@ -69,7 +70,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     if (![projected.x, projected.y, projected.z].every(Number.isFinite) || Math.abs(projected.z) > 1) return null
     return { x: rect.left + (projected.x + 1) * rect.width / 2, y: rect.top + (1 - projected.y) * rect.height / 2 }
   }
-  function clearPath(x: number, y: number, root: THREE.Object3D, goal: THREE.Vector3) {
+  function clearPath(x: number, y: number, root: THREE.Object3D, goal: THREE.Vector3, margin = .08) {
     if (!scene) return true
     scene.updateWorldMatrix(true, true); camera.updateWorldMatrix(true, false)
     const meshes: THREE.Object3D[] = []
@@ -84,9 +85,9 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     if (!first) return true
     const goalDepth = world.copy(goal).applyMatrix4(camera.matrixWorldInverse).z
     const hitDepth = world.copy(first.point).applyMatrix4(camera.matrixWorldInverse).z
-    // Contact anchors can sit just inside a supporting surface. A distinct
-    // foreground object, rather than that contact skin, still blocks arrival.
-    return hitDepth <= goalDepth + .08
+    // Contact anchors can sit just inside a supporting surface; offset grips
+    // can hover over a receiving vessel's rim while foreground blockers still fail.
+    return hitDepth <= goalDepth + margin
   }
   function ready(x: number, y: number) {
     if (!held?.moved || !held.departed || !insideCanvas(canvas, x, y)) return false
@@ -94,8 +95,14 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     held.root.updateWorldMatrix(true, false)
     const contact = project(held.root.localToWorld(local.copy(anchors[held.step]!)))
     if (!target || !contact || !insideCanvas(canvas, contact.x, contact.y)) return false
-    return Math.hypot(contact.x - target.x, contact.y - target.y) <= held.radius
-      && clearPath(x, y, held.root, goal) && clearPath(contact.x, contact.y, held.root, goal)
+    const canonicalFrom = project(starts[held.step]!)
+    const span = canonicalFrom ? Math.hypot(target.x - canonicalFrom.x, target.y - canonicalFrom.y) : held.radius / .42
+    const dist = Math.hypot(contact.x - target.x, contact.y - target.y)
+    const towardGoal = !canonicalFrom || span < 6 || dist <= Math.hypot(contact.x - canonicalFrom.x, contact.y - canonicalFrom.y) + 1e-6
+    const radius = !held.requireDeparture && held.travel >= 16 && towardGoal
+      ? Math.max(held.radius, 12.5)
+      : held.radius
+    return dist <= radius && clearPath(x, y, held.root, goal, .42) && clearPath(contact.x, contact.y, held.root, goal, .08)
   }
   return {
     destination: (step: number) => goals[step]!.clone(),
@@ -113,9 +120,10 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       offset.subVectors(root.getWorldPosition(world), point)
       // A short final seating step must not start inside its own acceptance
       // circle. This is a destination tolerance, never a drag-distance test.
-      const requireDeparture = typeof options.requireDeparture === 'function' ? options.requireDeparture(step) : options.requireDeparture
-      const radius = requireDeparture ? 22 : Math.min(22, Math.hypot(to.x - from.x, to.y - from.y) * .42)
-      held = { step, root, home: transform(root), radius, x, y, moved: false, departed: !requireDeparture }; settling = null
+      const requireDeparture = !!(typeof options.requireDeparture === 'function' ? options.requireDeparture(step) : options.requireDeparture)
+      const canonicalFrom = project(starts[step]!) ?? from
+      const radius = requireDeparture ? 22 : Math.min(22, Math.hypot(to.x - canonicalFrom.x, to.y - canonicalFrom.y) * .42)
+      held = { step, root, home: transform(root), radius, requireDeparture, x, y, travel: 0, moved: false, departed: !requireDeparture }; settling = null
       return true
     },
     move(x: number, y: number) {
@@ -128,7 +136,9 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       const inspection=inspections.get(held.root)
       if(inspection){const position=held.root.getWorldPosition(new THREE.Vector3()),delta=position.clone().sub(inspection.lastPosition);inspection.pivot.add(delta);inspection.floor+=delta.y;inspection.lastPosition.copy(position)}
       held.moved ||= x !== held.x || y !== held.y
-      held.departed ||= Math.hypot(x-held.x,y-held.y) >= 24
+      const stepTravel = Math.hypot(x - held.x, y - held.y)
+      held.travel = Math.max(held.travel, stepTravel)
+      held.departed ||= stepTravel >= 24
       return ready(x, y)
     },
     /** Rotate the physical asset about its geometric center. A fixed per-view
@@ -175,7 +185,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       aim(x,y)
       if (!ray.ray.intersectPlane(plane, point)) return false
       offset.subVectors(root.getWorldPosition(world), point)
-      held.x = x; held.y = y; held.moved = false
+      held.x = x; held.y = y; held.travel = 0; held.moved = false
       return true
     },
     /** A deliberate inspection release keeps the current view available for

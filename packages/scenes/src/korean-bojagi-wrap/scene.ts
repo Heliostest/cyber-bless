@@ -12,6 +12,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue, type InteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 
 const COPY = {
@@ -845,7 +846,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   const enabled = (step: number) => () => inputActive() && !motion && at === step
   const cues: InteractionCue[] = targets.map((_, n) => ({ kind: 'drag', label: LABELS[n]!, targetLabel: DESTINATIONS[n], anchor: GRIP, destination: drops[n], priority: 3, enabled: enabled(n) }))
   const removeCues = targets.map((object, n) => addInteractionCue(object, cues[n]!))
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), from = new THREE.Vector2(), to = new THREE.Vector2(), plane = new THREE.Plane(), held = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), from = new THREE.Vector2(), to = new THREE.Vector2(), plane = new THREE.Plane(), held = new THREE.Vector3()
   const oppositeTail = new THREE.Vector3(), pullOrigin = new THREE.Vector3(), pullAxis = new THREE.Vector3()
   let restSpan = 0
   const project = (p: THREE.Vector3) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return new THREE.Vector2(r.left + (q.x + 1) * r.width / 2, r.top + (1 - q.y) * r.height / 2) }
@@ -911,10 +912,12 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
   const canPickUp = (x: number, y: number) => {
-    const object = nearestHit(x, y), target = targets[at]!
+    if (!inside(x, y)) return false
+    const target = targets[at]!, band = ribbons[at < 4 ? at : at === 4 ? 2 : 3]!.mesh
+    if (touch.hit(x, y, target, { radius: 22, ignore: [cloth, band] })) return true
+    const object = nearestHit(x, y)
     if (object === target) return true
     const anchor = project(target.localToWorld(new THREE.Vector3(...GRIP)))
-    const band = ribbons[at < 4 ? at : at === 4 ? 2 : 3]!.mesh
     // The 44px cue also accepts the visible adjoining cloth or sewn band.
     // An opaque object over it, another corner, or empty space still rejects.
     return Math.hypot(x - anchor.x, y - anchor.y) <= 22 && (object === cloth || object === band)
@@ -955,6 +958,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 6 ? 'auto' : 'none'
     drops.forEach((drop, n) => { drop.visible = active() && !motion && at === n; drop.material.color.setHex(0xf4c55b); coverageOutlines[n]?.material.color.setHex(0xc58a32) })
     cues.forEach((cue, n) => { cue.label = LABELS[n]!; cue.targetLabel = DESTINATIONS[n] })
+    ui.actionBtn.classList.toggle('scene-step-action', at === 6)
     setSafeText(ui.actionBtn, at < 6 ? LABELS[at]! : '完成裹礼', safe)
     setSafeText(ui.hintEl, motion ? COPY.settling : at < 6 ? HINTS[at]! : at === 6 ? COPY.finish : COPY.done, safe)
   }

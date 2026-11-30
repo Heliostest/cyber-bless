@@ -95,6 +95,13 @@ describe('an original Czech hollow bead star', () => {
   it('exposes a native accessible action without advancing on entry', () => {
     const s = mount(); expect(s.button).not.toBeNull(); expect(s.progress).toEqual([])
   })
+  it('accepts a 22px touch margin on the loose strand and an 18px arrival margin around the arm joint', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const g = s.point('bead-strand-grip'), j = s.point('bead-star-arm-joint')
+    const start: [number, number] = [g[0] - 15, g[1] - 10], end: [number, number] = [j[0] - 5, j[1] - 10]
+    pointer(s.hit, 'pointerdown', start); pointer(s.hit, 'pointermove', end); pointer(s.hit, 'pointerup', end); s.run()
+    expect(s.progress).toEqual([2])
+  })
   it('connects the loose wire strand, turns the whole star and quietly finishes once', () => {
     const s = mount(0, { isReducedMotion: () => true })
     assemble(s); expect(s.progress).toEqual([2])

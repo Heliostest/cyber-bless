@@ -88,6 +88,7 @@ export function createIrishBodhran(ctx: SceneContext): SceneInstance {
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(Math.min(acceptedActions, 3), 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); finishBtn.hidden = at === 3 || acceptedActions < 3; finishBtn.disabled = !inputActive() || pointer.isBusy() || !!motion || at === 3; finishBtn.setAttribute('aria-disabled', String(finishBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
+    if (!finishBtn.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     setSafeText(ui.actionBtn, ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, closing ? FINISHING : motion ? MOVING[motion.step]! : at === 3 ? HINTS[3]! : sceneJoin(HINTS[at]!, (acceptedActions < 3 ? sceneTemplate(" 先完成至少3次操作（{p0}/3），之后还可以继续。", { p0: acceptedActions }) : ' 可以继续操作，想停下时点「结束仪式」。')), safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }

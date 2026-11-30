@@ -86,6 +86,30 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Bonfim three preformed knots wishing fragment', () => {
+  it('accepts 22px touch tolerance around the active knot and cue dot even after Rapier sag', async () => {
+    const s = mount(0)
+    const ribbon = s.scene.getObjectByName('bonfim-ribbon') as THREE.Mesh
+    const before = Array.from(ribbon.geometry.getAttribute('position').array)
+    await vi.waitFor(() => {
+      s.instance.update(1 / 60)
+      expect(Array.from(ribbon.geometry.getAttribute('position').array)).not.toEqual(before)
+    }, { timeout: 3000 })
+    for (let i = 0; i < 30; i++) s.instance.update(1 / 60)
+    const cuePt = s.point(targetName(0), anchor(0)), [dx, dy] = delta(0)
+    event(s.hit, 'pointerdown', cuePt)
+    event(s.hit, 'pointermove', [cuePt[0] + dx, cuePt[1] + dy])
+    event(s.hit, 'pointerup', [cuePt[0] + dx, cuePt[1] + dy])
+    s.run()
+    expect(s.progress).toEqual([1])
+    const cuePt1 = s.point(targetName(1), anchor(1)), [dx1, dy1] = delta(1)
+    const near1: [number, number] = [cuePt1[0] + 18, cuePt1[1]]
+    event(s.hit, 'pointerdown', near1)
+    event(s.hit, 'pointermove', [near1[0] + dx1, near1[1] + dy1])
+    event(s.hit, 'pointerup', [near1[0] + dx1, near1[1] + dy1])
+    s.run()
+    expect(s.progress).toEqual([1, 2])
+    s.instance.dispose()
+  })
   it.each([0,1,2])('rejects another knot as the origin for current knot %i',at=>{
     const s=mount(at,{isReducedMotion:()=>true})
     for(const other of[0,1,2].filter(i=>i!==at)){

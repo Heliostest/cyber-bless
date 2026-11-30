@@ -45,6 +45,7 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
   const restore = () => { withdrawn=false;pose(at, 0) }
   const loopFor=(step:number)=>model.loops[step===0?0:1]!
   const bodyGoals:THREE.Vector3[]=[]
+  const loopStarts=model.targets.map((_,i)=>{model.pose(i,0);return loopFor(i).getWorldPosition(new THREE.Vector3())})
   const loopGoals=model.targets.map((_,i)=>{model.pose(i,1);bodyGoals.push(model.targets[i]!.localToWorld(model.anchors[i]!.clone()));return loopFor(i).getWorldPosition(new THREE.Vector3())});model.pose(0,0)
   const project=(point:THREE.Vector3)=>{const p=point.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2)}
   const guide=(step:number)=>bodyGoals[step]!.clone()
@@ -54,13 +55,13 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
   let withdrawn=false
   const aim=(x:number,y:number)=>{const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);camera.updateWorldMatrix(true,false);ray.setFromCamera(ndc,camera)}
   const prepareEnd=(x:number,y:number)=>{
-    const step=carryStep() as 0|2,index=step===0?0:1,loop=loopFor(step),from=project(loop.getWorldPosition(new THREE.Vector3())),goal=project(loopGoals[step]!.clone())
+    const step=carryStep() as 0|2,index=step===0?0:1,loop=loopFor(step),canonicalFrom=project(loopStarts[at]!.clone()),goal=project(loopGoals[step]!.clone())
     // Withdraw from the checkpoint's peg once; a parked end is already free.
     if(!withdrawn){const lifted=loop.position.clone();lifted.z+=.10;model.holdEnd(index,lifted);withdrawn=true;matrices()}
     const grip=model.targets[step]!.localToWorld(model.anchors[step]!.clone())
     plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),grip);aim(x,y)
     if(!ray.ray.intersectPlane(plane,point))return
-    offset.subVectors(grip,point);held={step,index,x,y,radius:Math.min(22,from.distanceTo(goal)*.42),moved:false}
+    offset.subVectors(grip,point);held={step,index,x,y,radius:Math.min(22,Math.max(16,canonicalFrom.distanceTo(goal)*.48)),moved:false}
   }
   const moveEnd=(x:number,y:number)=>{
     if(!held||!Number.isFinite(x)||!Number.isFinite(y)||!insideCanvas(canvas,x,y))return false
@@ -75,7 +76,7 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
     }
     held.moved ||= x!==held.x||y!==held.y
     const contact=project(loopFor(held.step).getWorldPosition(new THREE.Vector3())),goal=project(loopGoals[held.step]!.clone())
-    return held.moved&&contact.distanceTo(goal)<=held.radius&&!touch.occluded(x,y,target,{ignore:model.root})
+    return held.moved&&contact.distanceTo(goal)<=held.radius&&!touch.occluded(contact.x,contact.y,[target,loopFor(held.step)],{ignore:model.root})
   }
 
   const directions: [number, number][] = [[0,-1],[1,0],[0,-1]]
@@ -88,7 +89,7 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0;prepareEnd(x,y) },
     onMove(x,y){if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}if(!invalid&&moveEnd(x,y)&&pointer.finish())advance(true)},
     onRelease(x,y){if(!invalid&&moveEnd(x,y))advance();else if(invalid||!insideCanvas(canvas,x,y))reset();else held=null }, onCancel: reset,

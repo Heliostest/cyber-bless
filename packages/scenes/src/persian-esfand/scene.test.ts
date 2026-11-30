@@ -355,4 +355,26 @@ describe('free object inspection without forced route checkpoints',()=>{
       expect(s.scene.getObjectByName(shadow), shadow).toBeTruthy()
     }
   })
+
+  it('provides a 22px touch target for pickup and plays the full 0.85s natural wafting animation on manual drag', () => {
+    const s = mount(0, { isReducedMotion: () => false })
+    const grip = s.point(targetName(0), anchor(0)), [dx, dy] = delta(0, s)
+    event(s.hit, 'pointerdown', [grip[0], grip[1] + 16])
+    event(s.hit, 'pointermove', [grip[0] + dx, grip[1] + dy + 16])
+    event(s.hit, 'pointermove', [grip[0] + dx, grip[1] + dy])
+    event(s.hit, 'pointerup', [grip[0] + dx, grip[1] + dy])
+    s.run()
+    expect(s.progress).toEqual([2])
+    const clothPt = s.point(targetName(2), anchor(2))
+    event(s.hit, 'pointerdown', [clothPt[0], clothPt[1] + 16])
+    event(s.hit, 'pointermove', [clothPt[0], clothPt[1] + 76])
+    event(s.hit, 'pointerup', [clothPt[0], clothPt[1] + 76])
+    // Must not compress manual wafting to 0.32s fast-settle.
+    s.run(0.45)
+    expect(s.progress).toEqual([2])
+    expect(s.complete).not.toHaveBeenCalled()
+    s.run(0.55)
+    expect(s.progress).toEqual([2, 3])
+    expect(s.complete).toHaveBeenCalledOnce()
+  })
 });

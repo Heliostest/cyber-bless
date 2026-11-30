@@ -16,7 +16,7 @@ import {
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
 import { addObjectCradle, addOfferingTable } from '../cozy-furniture'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 
 const COPY = {
   title: '御守伴行', choose: '选一只小袋', carry: '别在包上', thank: '留一份感谢', quiet: '静候片刻', returnBag: '送到返还箱',
@@ -622,13 +622,13 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
   travelBag.add(cord([[0.3, 1.48, -0.07], [0.32, 1.88, -0.07], [0.62, 1.96, -0.07], [0.91, 1.87, -0.07], [0.93, 1.48, -0.07]], 0.042, bagEdge))
   const clasp = add(new RoundedBoxGeometry(0.17, 0.16, 0.085, 3, 0.025), gold, [0.58, 1.6, 0.235], travelBag)
   clasp.name = 'omamori-clasp'
-  add(new THREE.TorusGeometry(0.072, 0.012, 7, 24), gold, [0.58, 1.68, 0.25], travelBag)
+  const claspRing = add(new THREE.TorusGeometry(0.072, 0.012, 7, 24), gold, [0.58, 1.68, 0.25], travelBag)
   for (const x of [0.35, 0.87]) add(new THREE.SphereGeometry(0.022, 10, 8), gold, [x, 1.54, 0.205], travelBag)
 
   const returnBox = new THREE.Group(); returnBox.name = 'omamori-return-box'; returnBox.position.y = -0.02; returnBox.visible = returning; world.add(returnBox)
   const boxBody = add(new RoundedBoxGeometry(1.0, 0.56, 0.73, 3, 0.055), woodEdge, [0.6, 1.07, -0.03], returnBox)
   boxBody.name = 'omamori-return-box-body'
-  add(new RoundedBoxGeometry(1.07, 0.09, 0.79, 3, 0.035), wood, [0.6, 1.39, -0.03], returnBox)
+  const boxLid = add(new RoundedBoxGeometry(1.07, 0.09, 0.79, 3, 0.035), wood, [0.6, 1.39, -0.03], returnBox)
   const returnSlot = add(new RoundedBoxGeometry(0.6, 0.028, 0.28, 3, 0.018), cream, [0.58, 1.448, 0.12], returnBox)
   returnSlot.name = 'omamori-return-slot'
   for (const x of [0.21, 0.99]) add(new RoundedBoxGeometry(0.035, 0.43, 0.025, 2, 0.01), woodTrim, [x, 1.1, 0.345], returnBox).name = 'omamori-return-box-trim'
@@ -827,9 +827,20 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
   const destination = returning ? RETURNED : HUNG
   const matrices = () => { scene.updateMatrixWorld(); camera.updateMatrixWorld() }
   const touch = createTouchTarget(canvas,camera,scene)
-  const placementReady = (x:number,y:number) => Math.hypot(x-downX,y-downY)>0
-    && !touch.occluded(x,y,returning?returnSlot:clasp,{ignore:pouches[selected].root})
-    && placementHit(canvas,camera,pouches[selected].body,x,y,(px,py)=>touch.hit(px,py,returning?returnSlot:clasp,{ignore:pouches[selected].root}),[0,0,.1])
+  const placementReady = (x:number,y:number) => {
+    if (Math.hypot(x-downX,y-downY) === 0) return false
+    const held = pouches[selected].root
+    if (returning) {
+      const ignore = [held, boxLid]
+      return placementHit(canvas, camera, pouches[selected].body, x, y, (cx, cy) =>
+        !touch.occluded(cx, cy, returnSlot, { ignore }) && touch.hit(cx, cy, returnSlot, { radius: 22, ignore }), [0, 0, .1])
+    }
+    const claspTargets = [clasp, claspRing]
+    const hitClasp = (cx: number, cy: number) =>
+      !touch.occluded(cx, cy, claspTargets, { ignore: held }) && touch.hit(cx, cy, claspTargets, { radius: 22, ignore: held })
+    return placementHit(canvas, camera, pouches[selected].body, x, y, hitClasp, [0, 0, .1])
+      || placementHit(canvas, camera, held, x, y, hitClasp, [0, 0.64, -0.015])
+  }
   const physicalLayout = () => {
     pouches.forEach(({ root, suspension, tailPivot }, i) => {
       suspension.position.set(0, 0, 0); suspension.rotation.set(0, 0, 0)
@@ -847,17 +858,33 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
   }
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z), point = new THREE.Vector3()
   const resetDrag = () => { dragging = false; startIndex = -1; if (!placing) physicalLayout() }
-  const objectAt = (x: number, y: number, candidates: THREE.Object3D[]) => ray.aim(x, y).intersectObjects(candidates, false)[0]?.object
+  const pickPouchIndex = (x: number, y: number) => {
+    const direct = pouches.findIndex(p => touch.hit(x, y, p.root, { radius: 0 }))
+    if (direct >= 0) return direct
+    let best = -1, bestDist = Infinity
+    for (let i = 0; i < pouches.length; i++) {
+      if (!touch.hit(x, y, pouches[i].root, { radius: 22 })) continue
+      const center = projectTouchPoint(canvas, camera, pouches[i].body, [0, 0, .1])
+      const dist = center ? Math.hypot(x - center.x, y - center.y) : 0
+      if (dist < bestDist) { bestDist = dist; best = i }
+    }
+    return best
+  }
+  const hitsSelectedOrFinish = (x: number, y: number, allowReturnBox: boolean) => {
+    const others = pouches.filter((_, i) => i !== selected).map(p => p.root)
+    if (touch.hit(x, y, others, { radius: 0 })) return false
+    return touch.hit(x, y, allowReturnBox ? [pouches[selected].root, returnBox] : pouches[selected].root, { radius: 22 })
+  }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: canAct,
     canStart(x, y) {
       if (placing || step === 3) return false
       matrices()
-      return Boolean(objectAt(x, y, step === 0 ? pouches.map(p => p.body) : returning && step === 2 ? [pouches[selected].body, boxBody] : [pouches[selected].body]))
+      return step === 0 ? pickPouchIndex(x, y) >= 0 : hitsSelectedOrFinish(x, y, returning && step === 2)
     },
     onStart(x, y) {
       matrices(); downX = x; downY = y; feedback.prepare()
-      startIndex = step === 0 ? pouches.findIndex(p => p.body === objectAt(x, y, pouches.map(p => p.body))) : selected
+      startIndex = step === 0 ? pickPouchIndex(x, y) : selected
       dragging = step === 1
       if(dragging)plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),pouches[selected].body.localToWorld(new THREE.Vector3(0,0,.1)))
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) dragOffset.copy(pouches[selected].root.position).sub(point)
@@ -876,9 +903,9 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
         pouches[selected].root.position.copy(point);pouches[selected].root.position.x=THREE.MathUtils.clamp(point.x,-1.35,1.35);pouches[selected].root.position.y=THREE.MathUtils.clamp(point.y,.8,1.9)
       }
       const index = startIndex; dragging = false; startIndex = -1; matrices()
-      if (step === 0 && index >= 0 && Math.hypot(x - downX, y - downY) < 12 && ray.hits(x, y, [pouches[index].body])) choose(index)
+      if (step === 0 && index >= 0 && Math.hypot(x - downX, y - downY) < 12 && pickPouchIndex(x, y) === index) choose(index)
       else if (step === 1 && placementReady(x,y)) place()
-      else if (step === 2 && Math.hypot(x - downX, y - downY) < 12 && ray.hits(x, y, returning ? [pouches[selected].body, boxBody] : [pouches[selected].body])) finish()
+      else if (step === 2 && Math.hypot(x - downX, y - downY) < 12 && hitsSelectedOrFinish(x, y, returning)) finish()
       else resetDrag()
     },
     onCancel: resetDrag,

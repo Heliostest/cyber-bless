@@ -322,4 +322,18 @@ describe('Kagami biraki sake cask', () => {
     quiet.instance.update(.025)
     expect(quiet.scene.getObjectByName('surface-ripple')!.children.some(c => c.visible)).toBe(false)
   })
+  it('accepts a 22px touch halo around the wooden mallet on a phone canvas', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), mallet = s.scene.getObjectByName('wooden-mallet')!
+    const box = new THREE.Box3().setFromObject(mallet), rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    let minX = Infinity, maxX = -Infinity, minY = Infinity
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const q = new THREE.Vector3(x, y, z).project(s.camera)
+      const px = rect.left + (q.x + 1) * rect.width / 2
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px)
+      minY = Math.min(minY, rect.top + (1 - q.y) * rect.height / 2)
+    }
+    const near: [number, number] = [(minX + maxX) / 2, minY - 12], [dx, dy] = delta(0, s)
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([1])
+  })
 })

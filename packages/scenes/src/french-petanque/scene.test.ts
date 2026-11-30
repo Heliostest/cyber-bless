@@ -99,6 +99,15 @@ describe('French-context pétanque fragment', () => {
     expect(s.overlay.querySelector('[aria-label="滚球步骤"]')).not.toBeNull()
     expect(rendered.metadata).toEqual({id:'french-petanque',label:'银球近靶'})
   })
+  it('accepts a 22px touch margin around the small wooden jack and metal boules across the sand court', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const jack = s.point('petanque-jack'), start0: [number, number] = [jack[0], jack[1] + 18]
+    event(s.hit, 'pointerdown', start0); event(s.hit, 'pointermove', [start0[0], start0[1] - 60]); event(s.hit, 'pointerup', [start0[0], start0[1] - 60]); s.run()
+    expect(s.progress).toEqual([1])
+    const boule = s.point('petanque-boule-0'), start1: [number, number] = [boule[0], boule[1] + 24]
+    event(s.hit, 'pointerdown', start1); event(s.hit, 'pointermove', [start1[0], start1[1] - 60]); event(s.hit, 'pointerup', [start1[0], start1[1] - 60]); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it.each([false,true])('sends the wooden jack and rolls two metal boules, reduced=%s', reduced => {
     const s=mount(0,{isReducedMotion:()=>reduced})
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}

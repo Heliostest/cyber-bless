@@ -101,6 +101,14 @@ describe('Gesture-assisted bamboo tipping water feature', () => {
     expect(s.overlay.querySelector('[aria-label="叩石步骤"]')).not.toBeNull()
     expect(rendered.metadata).toEqual({id:'japanese-shishi-odoshi',label:'竹筒叩石'})
   })
+  it('accepts a 22px touch margin around the water sleeve and bamboo tube', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    for (const at of [0, 1, 2]) {
+      const p = s.point(targetName(at), anchor(at)), start: [number, number] = [p[0], p[1] - 16], [dx, dy] = spatialDelta(s, at)
+      event(s.hit, 'pointerdown', start); event(s.hit, 'pointermove', [start[0] + dx, start[1] + dy]); event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy]); s.run()
+      expect(s.progress).toEqual([1, 2, 3].slice(0, at + 1))
+    }
+  })
   it.each([false,true])('moves the feed, tips the bamboo and returns the tail to stone, reduced=%s', reduced => {
     const s=mount(0,{isReducedMotion:()=>reduced})
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}
@@ -179,7 +187,7 @@ describe('Gesture-assisted bamboo tipping water feature', () => {
     for (const at of [0, 1, 2]) {
       let active = true; const s = mount(at, { isActive: () => active }), pivot = s.scene.getObjectByName(at===0?'sozu-feed':'sozu-pivot')!, home = pivot.position.clone(), scale = pivot.scale.clone(), rotation = pivot.quaternion.clone(), p = s.point(targetName(at), anchor(at)), [dx, dy] = spatialDelta(s, at)
       // Sample a nonterminal held pose for each actual stick path.
-      const fraction=.5
+      const fraction = at === 0 ? .25 : .5
       event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', [p[0] + dx * fraction, p[1] + dy * fraction]); const frames = rendered.render.mock.calls.length
       expect(pivot.position.distanceTo(home)+pivot.quaternion.angleTo(rotation)).toBeGreaterThan(.04)
       if (kind === 'pause') { active = false; s.instance.update(.05); s.instance.update(.05); expect(rendered.render.mock.calls.length).toBe(frames) }

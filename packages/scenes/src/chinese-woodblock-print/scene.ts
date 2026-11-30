@@ -9,6 +9,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -431,18 +432,20 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     const mesh = add(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), Math.max(8, points.length * 8), radius, 5, false), material, [0, 0, 0], parent)
     mesh.userData.toonSurface = { outline: false }; return mesh
   }
-  addCraftTable(world, { name: 'woodblock-table', topName: 'woodblock-table', width: 3.55, depth: 2.45, surfaceY: .745, thickness: .13, center: [0,.08], support: 'trestle', finish: 'honey' })
+  const table = addCraftTable(world, { name: 'woodblock-table', topName: 'woodblock-table', width: 3.55, depth: 2.45, surfaceY: .745, thickness: .13, center: [0,.08], support: 'trestle', finish: 'honey' })
   const shadow = add('woodblock-contact-shadow', new THREE.PlaneGeometry(3.8, 2.75), new THREE.ShadowMaterial({ opacity: .10 }), [0, .003, .1]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   // Inner pearwood slab surrounded by four crisp butt-joined perimeter frame rails
   // with separated grain axes (X front/back, Z left/right), scales, tones, and local phases.
-  box('woodblock-carved-block', [1.976, .14, 1.796], [.1, .824, .08], blockWood, world, { offset: [-.24, .16, .31], radius: .012 })
-  box('woodblock-frame-rail', [2.12, .142, .072], [.1, .825, 1.014], railFrontWood, world, { offset: [.38, -.19, .24], radius: .011 })
-  box('woodblock-frame-rail', [2.12, .142, .072], [.1, .825, -.854], railBackWood, world, { offset: [-.52, .27, -.33], flipY: true, radius: .011 })
-  box('woodblock-frame-rail', [.072, .142, 1.796], [-.924, .825, .08], railLeftWood, world, { offset: [.19, .34, -.46], radius: .011 })
-  box('woodblock-frame-rail', [.072, .142, 1.796], [1.124, .825, .08], railRightWood, world, { offset: [-.27, -.28, .55], flipY: true, radius: .011 })
-  box('woodblock-cut-field', [1.99, .035, 1.81], [.1, .906, .08], cutWood, world, { offset: [.33, .21, -.44] })
-  for (const x of [-.91, 1.11]) box('woodblock-inked-border', [.028, .038, 1.82], [x, .93, .08], ink)
-  for (const z of [-.82, .98]) box('woodblock-inked-border', [2.02, .038, .028], [.1, .93, z], ink)
+  const blockFixtures: THREE.Object3D[] = [
+    box('woodblock-carved-block', [1.976, .14, 1.796], [.1, .824, .08], blockWood, world, { offset: [-.24, .16, .31], radius: .012 }),
+    box('woodblock-frame-rail', [2.12, .142, .072], [.1, .825, 1.014], railFrontWood, world, { offset: [.38, -.19, .24], radius: .011 }),
+    box('woodblock-frame-rail', [2.12, .142, .072], [.1, .825, -.854], railBackWood, world, { offset: [-.52, .27, -.33], flipY: true, radius: .011 }),
+    box('woodblock-frame-rail', [.072, .142, 1.796], [-.924, .825, .08], railLeftWood, world, { offset: [.19, .34, -.46], radius: .011 }),
+    box('woodblock-frame-rail', [.072, .142, 1.796], [1.124, .825, .08], railRightWood, world, { offset: [-.27, -.28, .55], flipY: true, radius: .011 }),
+    box('woodblock-cut-field', [1.99, .035, 1.81], [.1, .906, .08], cutWood, world, { offset: [.33, .21, -.44] }),
+  ]
+  for (const x of [-.91, 1.11]) blockFixtures.push(box('woodblock-inked-border', [.028, .038, 1.82], [x, .93, .08], ink))
+  for (const z of [-.82, .98]) blockFixtures.push(box('woodblock-inked-border', [2.02, .038, .028], [.1, .93, z], ink))
   // Staggered, shorter hand-chiseled clearing passes in the open pearwood margins
   // read as authentic relief carving without forming a uniform vertical grid.
   const gougePasses: readonly [x: number, z0: number, z1: number, w1: number, w2: number, w3: number, r: number][] = [
@@ -544,8 +547,8 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     geometry.rotateX(Math.PI / 2); geometry.rotateY(angle)
     const leaf = add('woodblock-relief-leaf', geometry, ink, [x, .009, z], carving); leaf.userData.toonSurface = { outline: false }
   }
-  box('woodblock-paper-hinge-clamp', [1.45, .045, .11], [.1, 1.0, -.77], clampWood, world, { offset: [-.36, .18, .22] })
-  box('woodblock-pad-rest', [.52, .025, .58], [-1.34, .761, .60], sage)
+  const clampBar = box('woodblock-paper-hinge-clamp', [1.45, .045, .11], [.1, 1.0, -.77], clampWood, world, { offset: [-.36, .18, .22] })
+  const padRest = box('woodblock-pad-rest', [.52, .025, .58], [-1.34, .761, .60], sage)
   const pad = new THREE.Group(); pad.name = 'woodblock-rubbing-pad'; world.add(pad)
   add('woodblock-rubbing-bristles', new THREE.CylinderGeometry(.205, .222, .11, 48), bristle, [0, -.043, 0], pad)
   const capGeom = new THREE.CylinderGeometry(.178, .201, .075, 48)
@@ -580,7 +583,9 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     addInteractionCue(corner, { kind: 'drag', direction: [0, -1], label: '捏纸角，向上揭开', priority: 3, enabled: enabled(1) }),
     addInteractionCue(face, { kind: 'tap', label: '轻点印纸静看', anchor: [.60, .04252, -.35], priority: 3, enabled: enabled(2) }),
   ]
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0), point = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0), point = new THREE.Vector3()
+  const paperIgnore: THREE.Object3D[] = [table.root, ...blockFixtures, carving, clampBar]
+  const cornerIgnore: THREE.Object3D[] = [back, face, ...edges, ...paperIgnore]
   const belongsTo = (object: THREE.Object3D | undefined, target: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === target) return true; return false }
   const visibleHit = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
     const meshes: THREE.Object3D[] = []
@@ -606,7 +611,13 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => ui.hitLayer.addEventListener(type, guardCallbackInput, true))
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3) return false; matrices(); return visibleHit(x, y, at === 0 ? pad : at === 1 ? corner : paper) },
+    canStart(x, y) {
+      if (motion || at === 3) return false
+      matrices()
+      return at === 0 ? touch.hit(x, y, pad, { ignore: [table.root, padRest] })
+        : at === 1 ? touch.hit(x, y, corner, { ignore: cornerIgnore })
+          : touch.hit(x, y, paper, { ignore: paperIgnore })
+    },
     onStart(x, y) { callbackBoundary(() => feedback.prepare()); if (!inputActive()) { pointer.cancel(); return }; down.set(x, y); dragging = at < 2; travel = upward = 0; lastContact = null },
     onMove(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
@@ -624,7 +635,7 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
       matrices()
       const valid = at === 0 ? dragging && travel >= 8 && rubComplete() && visibleHit(x, y, paper, pad)
         : at === 1 ? dragging && upward >= 42 && down.y - y >= 42 && Math.abs(x - down.x) < Math.max(70, upward * .8)
-          : travel < 12 && Math.hypot(x - down.x, y - down.y) < 12 && visibleHit(x, y, paper)
+          : travel < 12 && Math.hypot(x - down.x, y - down.y) < 12 && touch.hit(x, y, paper, { ignore: paperIgnore }) && !touch.occluded(x, y, paper, { ignore: paperIgnore })
       // A released contact stroke stays on the paper. Cancellation or a drop
       // away from it discards this stroke, preserving earlier accepted work.
       if (at === 0 && dragging && travel >= 8 && visibleHit(x, y, paper, pad)) {

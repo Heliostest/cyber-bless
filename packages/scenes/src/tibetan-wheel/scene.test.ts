@@ -131,4 +131,35 @@ describe('Continuous clockwise prayer wheel', () => {
       expect(box.min.y).toBeCloseTo(-0.03, 4)
     }
   })
+  it('marks reverse-swipe refusal with data-notice so the hint is not clipped by the active cue placard, and clears it on recovery or completion', () => {
+    const s = mount()
+    const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    const finish = s.overlay.querySelector<HTMLButtonElement>('.scene-continuous-finish')!
+    expect(hint.dataset.notice).toBeUndefined()
+    const fire = (type: string, x: number, y: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', button: 0, isPrimary: true })
+      s.hit.dispatchEvent(e)
+    }
+    const cx = 17 + 195, cy = 91 + 204
+    fire('pointerdown', cx - 30, cy)
+    for (let i = 1; i <= 6; i++) fire('pointermove', cx - 30 + i * 12, cy)
+    fire('pointerup', cx + 42, cy)
+    expect(hint.textContent).toContain('反向推不动')
+    expect(hint.dataset.notice).toBe('true')
+    // Timer expiry restores ready hint and clears data-notice.
+    s.run(2.8)
+    expect(hint.dataset.notice).toBeUndefined()
+    // Refusal while turning also sets data-notice, and pushing clockwise or finishing clears it.
+    s.button.click()
+    fire('pointerdown', cx - 30, cy)
+    for (let i = 1; i <= 6; i++) fire('pointermove', cx - 30 + i * 12, cy)
+    fire('pointerup', cx + 42, cy)
+    expect(hint.dataset.notice).toBe('true')
+    s.button.click()
+    expect(hint.dataset.notice).toBeUndefined()
+    finish.click(); s.run(4)
+    expect(s.complete).toHaveBeenCalledOnce()
+    expect(hint.dataset.notice).toBeUndefined()
+  })
 })

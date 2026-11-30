@@ -93,6 +93,16 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Espoo willow blessing and neighbour gift', () => {
+  it('accepts 22px touch tolerance and holding-hand grabs across willow and foil-egg steps', () => {
+    for (const [at, handName] of [[0, 'visitor-hand'], [1, 'visitor-hand'], [2, 'gift-hand']] as const) {
+      const s = mount(at, { isReducedMotion: () => true }), start = s.point(handName), [dx, dy] = delta(at, s)
+      event(s.hit, 'pointerdown', start); event(s.hit, 'pointermove', [start[0] + dx, start[1] + dy]); event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy])
+      expect(s.progress).toEqual([at + 1]); s.instance.dispose()
+      const s2 = mount(at, { isReducedMotion: () => true }), p = s2.point(targetName(at), anchor(at)), [dx2, dy2] = delta(at, s2), near: [number, number] = [p[0] + 18, p[1]]
+      event(s2.hit, 'pointerdown', near); event(s2.hit, 'pointermove', [near[0] + dx2, near[1] + dy2]); event(s2.hit, 'pointerup', [near[0] + dx2, near[1] + dy2])
+      expect(s2.progress).toEqual([at + 1]); s2.instance.dispose()
+    }
+  })
   it('exposes a real destination for carried objects and keeps non-placement directions',()=>{
     for(const at of[0,1,2]){const s=mount(at);const cue=cues(s)[0]!.cue;if(cue.destination)expect(cue.direction).toBeUndefined();else if(cue.destination)expect(cue.direction).toBeUndefined();else expect(cue.direction).toEqual(originalDelta(at).map(n=>n/60));s.instance.dispose()}
   })

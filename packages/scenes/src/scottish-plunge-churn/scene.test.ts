@@ -92,6 +92,15 @@ describe('Scottish plunge churn with sliding dasher and lifting lid', () => {
     expect(s.overlay.querySelector('[aria-label="搅乳桶步骤"]')).not.toBeNull()
     expect(rendered.metadata).toEqual({id:'scottish-plunge-churn',label:'木杆搅乳'})
   })
+  it('accepts drags started on the exposed dasher rod or within a 22px margin of the active grip', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const rod = s.point('churn-rod', [0, .65, .035])
+    event(s.hit, 'pointerdown', [rod[0] + 16, rod[1]]); event(s.hit, 'pointermove', [rod[0] + 16, rod[1] + 60]); event(s.hit, 'pointerup', [rod[0] + 16, rod[1] + 60]); s.run()
+    expect(s.progress).toEqual([1])
+    const grip = s.point('churn-grip', anchor(1))
+    event(s.hit, 'pointerdown', [grip[0] - 18, grip[1]]); event(s.hit, 'pointermove', [grip[0] - 18, grip[1] - 60]); event(s.hit, 'pointerup', [grip[0] - 18, grip[1] - 60]); s.run()
+    expect(s.progress).toEqual([1, 2])
+  })
   it.each([false,true])('lowers and raises the dasher then lifts the lid assembly, reduced=%s', reduced => {
     const s=mount(0,{isReducedMotion:()=>reduced})
     for(let i=0;i<3;i++){step(s,i,false); if(!reduced)expect(s.progress).toHaveLength(i); s.run(); expect(s.progress).toEqual([1,2,3].slice(0,i+1))}

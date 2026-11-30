@@ -159,4 +159,35 @@ describe('tanzaku-tanabata arched sasa bamboo & planter craftsmanship', () => {
     expect(Math.abs(hangNdc.x)).toBeLessThan(0.92)
     expect(Math.abs(hangNdc.y)).toBeLessThan(0.92)
   })
+
+  it.each([true, false])('lifts the upright strip clear of the wooden tray when tapped in pick phase, reduced=%s', reduced => {
+    const progress: number[] = []
+    const { instance, scene, camera } = mount(0, [346, 332], {
+      isReducedMotion: () => reduced,
+      onProgress: n => progress.push(n),
+    })
+    const hit = document.querySelector<HTMLElement>('.scene-hit-layer')!
+    hit.setPointerCapture = () => {}
+    hit.releasePointerCapture = () => {}
+    const loose = scene.getObjectByName('tanzaku-loose-strip')!
+    const pickNdc = loose.localToWorld(new THREE.Vector3(0, -0.21, 0)).project(camera)
+    const tapX = (pickNdc.x + 1) * 346 / 2
+    const tapY = (1 - pickNdc.y) * 332 / 2
+    const dispatch = (type: string) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX: tapX, clientY: tapY, pointerId: 1, pointerType: 'touch', button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+      hit.dispatchEvent(e)
+    }
+    dispatch('pointerdown')
+    dispatch('pointerup')
+    expect(progress).toEqual([1])
+    scene.updateMatrixWorld(true)
+    expect(new THREE.Box3().setFromObject(loose).min.y).toBeGreaterThan(0.058)
+    for (let i = 0; i < 30; i++) {
+      instance.update(0.025)
+      scene.updateMatrixWorld(true)
+      expect(new THREE.Box3().setFromObject(loose).min.y).toBeGreaterThan(0.058)
+    }
+    expect(loose.position.y).toBeCloseTo(0.88, 2)
+  })
 })

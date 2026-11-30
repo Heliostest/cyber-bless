@@ -218,7 +218,11 @@ export function Complete({ id, revealReward, shareSnapshot }: {
         {wish ? tr("去心愿看看") : tr("\u6536\u4E0B{p0}", { p0: tr(rituals[r.ritual].object) })}
       </button>
       <div className="scene-restart-actions">
-        <SceneRestartButton onRestart={() => openScene(builtInScenes.find(entry => entry.id === r.ritual)!, { replay: true })} disabled={!active}/>
+        <SceneRestartButton onRestart={() => {
+          const entry = builtInScenes.find(candidate => candidate.id === r.ritual);
+          if (entry) openScene(entry, { replay: true });
+          else go({ page: "ritual", id: r.ritual });
+        }} disabled={!active}/>
         <SceneShareButton sceneId={r.ritual} title={translateScene(rituals[r.ritual].name)} snapshot={shareSnapshot}/>
       </div>
       <p className="leaf-footer">

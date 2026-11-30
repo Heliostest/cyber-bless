@@ -125,6 +125,7 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     // duration of a synchronous callback would discard keyboard focus.
     for (const button of [ui.actionBtn,rightButton,finishButton]) { button.disabled = !active() || at === 3; button.setAttribute('aria-disabled',String(button.disabled)) }
     finishButton.hidden = at !== 2
+    if (!finishButton.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     ui.hitLayer.style.pointerEvents = inputActive() && at < 3 ? 'auto' : 'none'
     setSafeText(ui.actionBtn, ACTIONS[at === 1 ? 1 : 0]!, safe); setSafeText(ui.hintEl, HINTS[at]!, safe)
     delete ui.hintEl.dataset.ready

@@ -7,6 +7,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import { createWoodTextures, projectWoodBlockUVs, type WoodTextureSpec } from './wood-grain'
@@ -282,7 +283,7 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
     }
   }
   const shadow = add(new THREE.PlaneGeometry(3.8, 2.5), new THREE.ShadowMaterial({ opacity: .11 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
-  box(1.45, .10, .90, darkOak, [.72, .77, -.1], 'horse-plinth', world, 'x', .62)
+  const plinthBase = box(1.45, .10, .90, darkOak, [.72, .77, -.1], 'horse-plinth', world, 'x', .62)
   const plinth = box(1.39, .022, .84, plinthInset, [.72, .831, -.1], 'horse-plinth-inset', world, 'x', .28)
   // Four distinct legs and an extruded carved silhouette retain a wooden toy's broad planes.
   const horse = new THREE.Group(); horse.name = 'dalarna-horse'; world.add(horse)
@@ -305,13 +306,16 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
     box(.19, .07, .19, darkRed, [x, .05, z], '', horse, 'y', .35)
   }
   const saddle = box(.46, .28, .022, saddleCream, [-.12, .83, .229], 'horse-painted-saddle', horse, 'y', .24)
-  box(.46, .28, .022, saddleCream, [-.12, .83, -.229], '', horse, 'y', .24)
+  const saddleParts: THREE.Object3D[] = [saddle, box(.46, .28, .022, saddleCream, [-.12, .83, -.229], '', horse, 'y', .24)]
   // Simple invented leaf strokes avoid copying a maker's decorative pattern.
   for (const z of [-.247, .247]) {
     for (const x of [-.27, .03]) {
       const leaf = add(new THREE.SphereGeometry(1, 18, 12), blue, [x, .87, z], '', horse); leaf.scale.set(.035, .07, .008); leaf.rotation.z = x < 0 ? -.35 : .35; leaf.userData.toonSurface = { outline: false }
+      saddleParts.push(leaf)
     }
-    tube([[-.27, .75, z], [-.12, .73, z], [.03, .75, z]], .012, gold, horse).userData.toonSurface = { outline: false }
+    const trim = tube([[-.27, .75, z], [-.12, .73, z], [.03, .75, z]], .012, gold, horse)
+    trim.userData.toonSurface = { outline: false }
+    saddleParts.push(trim)
     const eye = add(new THREE.SphereGeometry(.017, 16, 12), ink, [.59, 1.27, z > 0 ? .218 : -.218], '', horse); eye.scale.z = .4; eye.userData.toonSurface = { outline: false }
   }
   tube([[.23, 1.05, -.21], [.29, 1.27, -.21], [.38, 1.39, -.21]], .035, darkRed, horse)
@@ -348,30 +352,38 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   addInteractionCue(cloth, { kind: 'drag', label: '轻拭木马彩鞍', priority: 3, enabled: enabled(0), destination: saddle, targetLabel: '彩鞍侧面' })
   addInteractionCue(saddle, { kind: 'drag', label: '安放木马', priority: 3, enabled: enabled(1), destination: seatGripGoal, targetLabel: '四蹄落在右侧木座' })
   addInteractionCue(saddle, { kind: 'tap', label: '轻点木马静看', priority: 3, enabled: enabled(2) })
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? cloth : horse
-  const hitsVisible = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
+  const belongsTo = (object: THREE.Object3D | undefined, targets: readonly THREE.Object3D[]) => {
+    for (let p = object; p; p = p.parent ?? undefined) if (targets.includes(p)) return true
+    return false
+  }
+  const hitsVisible = (x: number, y: number, targets: readonly THREE.Object3D[], held?: THREE.Object3D) => {
     const meshes: THREE.Object3D[] = []
     scene.traverseVisible(object => {
-      if (!(object as THREE.Mesh).isMesh) return
-      for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) if (parent === held) return
+      if (!(object as THREE.Mesh).isMesh || (held && belongsTo(object, [held]))) return
       meshes.push(object)
     })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object === target
+    return belongsTo(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object, targets)
   }
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }
   const placementReady = (x: number, y: number) => checkpoint < 2 && maxTravel > 0
-    && placementHit(canvas, camera, checkpoint === 0 ? cloth : horse, x, y, (px, py) => hitsVisible(px, py, checkpoint === 0 ? saddle : plinth, moving()))
+    && placementHit(canvas, camera, checkpoint === 0 ? cloth : horse, x, y, (px, py) => hitsVisible(px, py, checkpoint === 0 ? saddleParts : [plinth], moving()))
+  const restIgnore = [table.root, plinthBase, plinth]
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return hitsVisible(x, y, checkpoint === 0 ? cloth : saddle) },
+    canStart(x, y) {
+      if (transition || checkpoint === 3) return false
+      matrices()
+      return touch.hit(x, y, checkpoint === 0 ? cloth : checkpoint === 1 ? saddleParts : horse, { ignore: checkpoint === 2 ? restIgnore : table.root })
+    },
     onStart(x, y) { down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare(); const object = moving(); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), (checkpoint === 0 ? cloth : saddle).getWorldPosition(new THREE.Vector3())); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(object.position).sub(point) },
     onMove(x, y) { maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset); matrices();
       if (dragging && placementReady(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = checkpoint < 2 ? dragging && placementReady(x, y) : maxTravel < 12 && hitsVisible(x, y, saddle)
+      const valid = checkpoint < 2 ? dragging && placementReady(x, y) : maxTravel < 12 && touch.hit(x, y, horse, { ignore: restIgnore }) && !touch.occluded(x, y, horse, { ignore: restIgnore })
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,
   })

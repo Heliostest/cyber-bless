@@ -123,7 +123,9 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
     const waiting = settling
     actionBtn.disabled = waiting || !canAct()
     actionBtn.setAttribute('aria-disabled', String(waiting))
-    const refused = reverseHintT > 0
+    const refused = reverseHintT > 0 && !settling && (step === 'ready' || step === 'turn')
+    if (refused) hintEl.dataset.notice = 'true'
+    else delete hintEl.dataset.notice
     if (step === 'ready') {
       setHint(refused ? COPY.hintReverse : COPY.hintReady)
       setSafeText(actionBtn, COPY.pushTap, assertSafeCopy)
@@ -337,6 +339,7 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
     if (!restoring && !ending.completing && !finishRequested) return
     if (!canAct() || step === 'done') return
     step = 'done'
+    reverseHintT = 0
     spinHandle?.setEnabled(false)
     if (!restoring) { ctx.onProgress?.(3); if (disposed || !(canAct())) return }
     syncOverlayForStep()

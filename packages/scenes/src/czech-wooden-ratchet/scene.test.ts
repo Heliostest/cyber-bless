@@ -307,6 +307,17 @@ describe('Czech-context wooden ratchet', () => {
       expect(windowRemoved.mock.calls.filter(([t, l, o]) => t === type && l === listener && o === options)).toHaveLength(1)
     }
   })
+  it('exposes notice hints while finish is unlocked and keeps phase-specific drag hints after cycling', () => {
+    const s = mount(0, { isReducedMotion: () => true }), hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    expect(hint.dataset.notice).toBeUndefined()
+    for (let i = 0; i < 3; i++) step(s, i)
+    expect(s.finish.hidden).toBe(false); expect(hint.dataset.notice).toBe('true')
+    const p = s.point(targetName(0), anchor(0)), [dx, dy] = delta(0)
+    event(s.hit, 'pointerdown', p); event(s.hit, 'pointermove', [p[0] + dx * .3, p[1] + dy * .3])
+    expect(hint.textContent).toContain('向右短拖')
+    event(s.hit, 'pointercancel', p); s.instance.update(.025)
+    s.finish.click(); expect(hint.dataset.notice).toBeUndefined()
+  })
   it('releases capture, geometry, materials, cues and DOM once and rejects retained inputs after disposal', () => {
     const s = mount(2), resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>(), cued: THREE.Object3D[] = []
     s.scene.traverse(o => { if (o.userData.interactionCues?.length) cued.push(o); const m = o as THREE.Mesh; if (m.geometry) resources.add(m.geometry); for (const mat of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) { resources.add(mat); const std = mat as THREE.MeshStandardMaterial; if (std.map) resources.add(std.map); if (std.bumpMap) resources.add(std.bumpMap) } })

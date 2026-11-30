@@ -426,6 +426,40 @@ describe('omikuji original reflection practice', () => {
     expect(object('omikuji-stand-contact-ao').userData.effect).toBe(true)
     for (let i = 0; i < 4; i++) expect(object(`omikuji-stand-leg-contact-ao-${i}`).userData.effect).toBe(true)
   })
+
+  it('sets dataset.notice on hintEl only while reading the fortune slip at checkpoint 2 and grabs stick near box rim', () => {
+    const s = mount(0)
+    const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    expect(hint.dataset.notice).toBeUndefined()
+
+    s.button.click(); s.run()
+    expect(s.progress).toEqual([1])
+    expect(hint.dataset.notice).toBeUndefined()
+
+    // Touch near the lower part of the exposed stick over the cylinder top rim (where box has larger Z than stick).
+    const slotRim = project(s, object('omikuji-box-slot-rim'))
+    const target = project(s, object('omikuji-draw-target'))
+    const stickCenter = project(s, object('omikuji-draw-stick'))
+    const nearRim: Point = [slotRim[0], slotRim[1] - 4]
+    const touchEvt = new Event('touchstart', { cancelable: true })
+    Object.assign(touchEvt, { changedTouches: [{ clientX: nearRim[0], clientY: nearRim[1] }] })
+    s.hit.dispatchEvent(touchEvt)
+    expect(touchEvt.defaultPrevented).toBe(true)
+
+    const alignedTop: Point = [target[0], target[1] + nearRim[1] - stickCenter[1]]
+    pointer(s.hit, 'pointerdown', nearRim)
+    pointer(s.hit, 'pointermove', alignedTop)
+    pointer(s.hit, 'pointerup', alignedTop)
+    s.run()
+    expect(s.progress).toEqual([1, 2])
+    expect(hint.dataset.notice).toBe('true')
+
+    s.button.click()
+    expect(hint.dataset.notice).toBeUndefined()
+    s.run()
+    expect(s.progress).toEqual([1, 2, 3])
+    expect(hint.dataset.notice).toBeUndefined()
+  })
 })
 
 // Cancellation happens before arrival; a completed placement already owns its result.

@@ -189,11 +189,13 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   addInteractionCue(plaque, { kind: 'tap', label: '轻点陶牌静看', priority: 3, enabled: cueActive(2), anchor: [0, 0, .101] })
   const finishPickables: THREE.Object3D[] = [plaque]
   painted.traverse(object => { if ((object as THREE.Mesh).isMesh) finishPickables.push(object) })
-  const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), point = new THREE.Vector3(), probe = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const down = new THREE.Vector2()
-  const windowPath = createPathSweep(Array.from({ length: 5 }, (_, i) => { const p = WINDOW_START.clone().lerp(WINDOW_END, i / 4); return [p.x, p.y] as const }), .055)
-  const windowReady = (x: number, y: number) => windowPath.progress === 1 && touch.hit(x, y, windowEnd, { ignore: [brush, windowLight] })
+  const windowPath = createPathSweep(Array.from({ length: 5 }, (_, i) => { const p = WINDOW_START.clone().lerp(WINDOW_END, i / 4); return [p.x, p.y] as const }), .20)
+  const windowReady = (x: number, y: number) => (ray.aim(x, y).ray.intersectPlane(plane, probe) !== null && windowPath.complete([probe.x, probe.y], .30))
+    || (windowPath.progress === 1 && touch.hit(x, y, windowEnd, { ignore: [brush, windowLight] }))
+  const routeHit = (px: number, py: number) => !touch.occluded(px, py, routeOrigin, { ignore: brush }) && touch.hit(px, py, routeOrigin, { ignore: brush })
   const resetDrag = () => { dragging = false; maxTravel = 0; traceMoved = false; windowPath.reset(); if (!motion) { restorePose(); sync() } }
   const traceAt = (x: number, y: number) => {
     if (!ray.aim(x, y).ray.intersectPlane(plane, point)) return
@@ -206,7 +208,11 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (motion || checkpoint === 3) return false; matrices(); return touch.hit(x, y, checkpoint === 2 ? finishPickables : [tip]) },
+    canStart(x, y) {
+      if (motion || checkpoint === 3) return false
+      matrices()
+      return touch.hit(x, y, checkpoint === 2 ? finishPickables : [tip], checkpoint === 0 ? { ignore: [table, palette], radius: 22 } : { radius: 22 })
+    },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; traceMoved = false; windowPath.reset(); feedback.prepare()
       if (checkpoint === 1) plane.set(new THREE.Vector3(0, 0, 1), -WINDOW_START.z)
@@ -222,7 +228,7 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
       else if (ray.aim(x, y).ray.intersectPlane(plane, point)) {
         brush.position.copy(point).add(offset); brush.position.x = THREE.MathUtils.clamp(brush.position.x, -1.35, 1.1)
         brush.position.y = THREE.MathUtils.clamp(brush.position.y, .76, 2.3); matrices()
-        if (maxTravel > 0 && !touch.occluded(x,y,routeOrigin,{ignore:brush}) && placementHit(canvas,camera,tip,x,y,(px,py)=>touch.hit(px,py,routeOrigin,{ignore:brush})) && pointer.finish()) { dragging = false; begin(true,true) }
+        if (maxTravel > 0 && placementHit(canvas, camera, tip, x, y, routeHit) && pointer.finish()) { dragging = false; begin(true, true) }
       }
     },
     onRelease(x, y) {
@@ -231,9 +237,9 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
         brush.position.y = THREE.MathUtils.clamp(brush.position.y, .76, 2.3)
       }
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = Number.isFinite(x) && Number.isFinite(y) && (checkpoint === 0 ? dragging && maxTravel > 0 && !touch.occluded(x,y,routeOrigin,{ignore:brush}) && placementHit(canvas,camera,tip,x,y,(px,py)=>touch.hit(px,py,routeOrigin,{ignore:brush}))
+      const valid = Number.isFinite(x) && Number.isFinite(y) && (checkpoint === 0 ? dragging && maxTravel > 0 && placementHit(canvas, camera, tip, x, y, routeHit)
         : checkpoint === 1 ? dragging && traceMoved && windowReady(x, y)
-        : checkpoint === 2 && maxTravel < 12 && ray.hits(x, y, finishPickables))
+        : checkpoint === 2 && maxTravel < 12 && touch.hit(x, y, finishPickables))
       dragging = false
       if (valid) { if (checkpoint < 2) begin(true); else finish() } else resetDrag()
     },

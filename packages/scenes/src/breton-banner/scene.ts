@@ -11,6 +11,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -96,9 +97,9 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
     const mesh = new THREE.Mesh(geo, material); mesh.position.set(...xyz); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh
   }
   const box = (w: number, h: number, d: number, material: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.03, h / 3, d / 3)), material, xyz, name, parent)
-  addCraftTable(world, { name: 'banner-table', topName: 'banner-workbench', width: 3.1, depth: 1.6, surfaceY: .7, thickness: .12, center: [0, 0], support: 'joined', finish: 'honey' })
+  const table = addCraftTable(world, { name: 'banner-table', topName: 'banner-workbench', width: 3.1, depth: 1.6, surfaceY: .7, thickness: .12, center: [0, 0], support: 'joined', finish: 'honey' })
   const shadow = add(new THREE.PlaneGeometry(3.7, 2.4), new THREE.ShadowMaterial({ opacity: .10 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
-  add(new THREE.CylinderGeometry(.43, .46, .10, 48), wood, [.84, .75, .23], 'banner-stand-base')
+  const standBase = add(new THREE.CylinderGeometry(.43, .46, .10, 48), wood, [.84, .75, .23], 'banner-stand-base')
   const socket = add(new THREE.CylinderGeometry(.17, .17, .012, 40), socketMat, [.84, .814, .23], 'banner-stand-socket')
   const collar = add(new THREE.TorusGeometry(.19, .020, 14, 48), endgrain, [.84, .842, .23], 'banner-stand-collar'); collar.rotation.x = Math.PI / 2
   // A small spool and folded offcut read as a workbench, without ceremonial props.
@@ -106,13 +107,15 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   for (const y of [.713, .817]) add(new THREE.CylinderGeometry(.115, .115, .015, 28), wood, [-1.21, y, .53])
   box(.40, .016, .26, clothMat, [-.67, .710, .53], 'banner-offcut')
   const assembly = new THREE.Group(); assembly.name = 'banner-assembly'; world.add(assembly)
-  add(new THREE.CylinderGeometry(.043, .043, 1.89, 28), wood, [0, .945, 0], 'banner-staff', assembly)
+  const staff = add(new THREE.CylinderGeometry(.043, .043, 1.89, 28), wood, [0, .945, 0], 'banner-staff', assembly)
   const crossbar = add(new THREE.CylinderGeometry(.038, .038, 1.39, 24), wood, [.045, 1.84, .06], 'banner-crossbar', assembly); crossbar.rotation.z = Math.PI / 2
-  for (const x of [-.66, .75]) add(new THREE.SphereGeometry(.059, 20, 14), endgrain, [x, 1.84, .06], '', assembly)
+  const finials = [-.66, .75].map(x => add(new THREE.SphereGeometry(.059, 20, 14), endgrain, [x, 1.84, .06], '', assembly))
   const clip = box(.16, .13, .10, border, [.64, TOP + .035, .11], 'banner-crossbar-clip', assembly)
   const grip = add(new THREE.CylinderGeometry(.078, .078, .30, 32), thread, [0, .43, .018], 'banner-staff-grip', assembly)
+  const gripRings: THREE.Mesh[] = []
   for (let y = .30; y <= .57; y += .045) {
     const ring = add(new THREE.TorusGeometry(.079, .005, 12, 36), border, [0, y, .018], '', assembly); ring.rotation.x = Math.PI / 2
+    gripRings.push(ring)
   }
   // Accordion folds carry the paint, seams and tassels with the actual cloth vertices.
   const cloth = new THREE.Group(); cloth.name = 'banner-cloth-assembly'; assembly.add(cloth)
@@ -500,26 +503,29 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   addInteractionCue(tab, { kind: 'drag', label: '展开布旗', priority: 3, enabled: enabled(0), destination: clip, targetLabel: '横杆右端夹头' })
   addInteractionCue(grip, { kind: 'drag', label: '握住木杆', priority: 3, enabled: enabled(1), destination: socket, targetLabel: '木座圆孔' })
   addInteractionCue(grip, { kind: 'tap', label: '轻触静看', priority: 3, enabled: enabled(2) })
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
-  const firstVisible = (x: number, y: number, held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      if (!(object as THREE.Mesh).isMesh) return
-      for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) if (parent === held) return
-      meshes.push(object)
-    })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
-  }
-  const tappable = (hit: THREE.Object3D | undefined) => {
-    if (!hit) return false
-    if (hit === grip || hit.name === 'banner-staff') return true
-    for (let parent: THREE.Object3D | null = hit; parent; parent = parent.parent) if (parent === cloth) return true
-    return false
-  }
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const poleParts: THREE.Object3D[] = [grip, staff, ...gripRings]
+  const tappableParts: THREE.Object3D[] = [cloth, ...poleParts]
+  const clothMeshes = patches.map(p => p.mesh)
+  const restIgnore: THREE.Object3D[] = [table.root, standBase, socket, collar]
+  const startIgnore = (): THREE.Object3D[] => checkpoint === 0
+    ? [...clothMeshes, fixed, staff, crossbar, ...finials, table.root]
+    : restIgnore
+  const dropTarget = () => checkpoint === 0 ? clip : socket
+  const dropIgnore = (): THREE.Object3D[] => checkpoint === 0
+    ? [cloth, staff, crossbar, ...finials, table.root]
+    : [assembly, collar, standBase, table.root]
+  const placementReady = (x: number, y: number) => checkpoint < 2 && maxTravel > 0
+    && !touch.occluded(x, y, dropTarget(), { ignore: dropIgnore() })
+    && placementHit(canvas, camera, checkpoint === 0 ? tab : grip, x, y, (px, py) => touch.hit(px, py, dropTarget(), { ignore: dropIgnore(), radius: 16 }))
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore(false) }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); const hit = firstVisible(x, y); return checkpoint === 2 ? tappable(hit) : hit === (checkpoint === 0 ? tab : grip) },
+    canStart(x, y) {
+      if (transition || checkpoint === 3) return false
+      matrices()
+      return touch.hit(x, y, checkpoint === 0 ? tab : checkpoint === 1 ? poleParts : tappableParts, { ignore: startIgnore() })
+    },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()
       const origin = checkpoint === 0 ? tab.getWorldPosition(new THREE.Vector3()) : assembly.position
@@ -534,7 +540,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
         else assembly.position.copy(point)
       }
       matrices()
-      if (checkpoint < 2 && placementHit(canvas, camera, checkpoint === 0 ? tab : grip, x, y, (px, py) => firstVisible(px, py, checkpoint === 0 ? cloth : assembly) === (checkpoint === 0 ? clip : socket)) && pointer.finish()) { dragging = false; advance(true) }
+      if (dragging && placementReady(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) {
@@ -543,7 +549,8 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
         else assembly.position.copy(point)
       }
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = checkpoint < 2 ? dragging && placementHit(canvas, camera, checkpoint === 0 ? tab : grip, x, y, (px, py) => firstVisible(px, py, checkpoint === 0 ? cloth : assembly) === (checkpoint === 0 ? clip : socket)) : maxTravel < 12 && tappable(firstVisible(x, y))
+      const valid = checkpoint < 2 ? dragging && placementReady(x, y)
+        : maxTravel < 12 && touch.hit(x, y, tappableParts, { ignore: restIgnore }) && !touch.occluded(x, y, tappableParts, { ignore: restIgnore })
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,
   })

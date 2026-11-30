@@ -523,4 +523,31 @@ describe('Daruma eye painting', () => {
     const ray = new THREE.Raycaster(new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, -1, 0))
     expect(ray.intersectObject(contactShadow, false)).toHaveLength(0)
   })
+
+  it('ignores self-occlusion by the carried brush after frame updates and toggles scene-step-action at step 1', async () => {
+    const s = await mount()
+    expect(s.button.classList.contains('scene-step-action')).toBe(false)
+    expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
+
+    const rest = s.point('daruma-brush-rest')
+    const eye = s.point('daruma-eye-target-first')
+    pointer(s.hit, 'pointerdown', rest)
+    // Step 5px at 60fps so the carried brush tip continuously lerps under the finger in front of the eye plane.
+    for (let dx = 50; dx >= 0 && s.progress.length === 0; dx -= 5) {
+      pointer(s.hit, 'pointermove', [eye[0] + dx, eye[1]])
+      s.run(0.05)
+    }
+    expect(s.progress).toEqual([1])
+    expect(s.eye('daruma-pupil-first')).toBe(true)
+    pointer(s.hit, 'pointerup', eye)
+
+    expect(s.button.classList.contains('scene-step-action')).toBe(true)
+    expect(s.button.querySelector('.scene-helper-label')).toBeNull()
+    expect(s.button.textContent).toBe('暂留心意')
+
+    s.button.click()
+    expect(s.progress).toEqual([1, 2])
+    expect(s.button.classList.contains('scene-step-action')).toBe(false)
+    expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
+  })
 })

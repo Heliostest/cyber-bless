@@ -10,6 +10,7 @@ import { addInteractionCue } from '../scene-localization'
 import { createStylizedWater } from '@wbr/scene-runtime/stylized-water'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createLampHalo, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import {
@@ -278,6 +279,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   const wishSlot = document.createElement('div'); wishSlot.className = 'scene-wish-slot'; overlay.append(wishSlot)
   bindSceneAttribute(ui.titleEl, "title", note)
   let writer: ReturnType<typeof gestures.createWishWrite> | undefined
+  const touch = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas,camera), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const matrices = () => { world.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const resetPose = () => {
@@ -323,7 +325,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     && placementHit(canvas, camera, step === 0 ? flowerSource : boatSource, x, y, (px, py) => ray.hits(px, py, [step === 0 ? flowerSeat : waterTarget]))
   const pointer = createObjectPointer(ui.hitLayer,{
     isActive:active,
-    canStart(x,y) { matrices(); return ready() && step<3 && ray.hits(x,y,step===1?[wickSource,candle]:[step===0?flowerSource:boatSource]) },
+    canStart(x,y) { matrices(); return ready() && step<3 && touch.hit(x,y,step===0?flower:step===1?[wickSource,candle]:[boat,flower],{radius:22}) },
     onStart(x,y) {
       dragging=true; maxTravel=0; down.set(x,y); feedback.prepare()
       const item = step===0?flower:boat
@@ -341,7 +343,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     },
     onRelease(x,y) {
       trackTravel(x,y); matrices()
-      const valid=dragging && (step===1 ? maxTravel<12 && ray.hits(x,y,[wickSource,candle]) : placementReady(x,y))
+      const valid=dragging && (step===1 ? maxTravel<12 && touch.hit(x,y,[wickSource,candle],{radius:22}) : placementReady(x,y))
       dragging=false; if(valid)begin(); else resetPose()
     },
     onCancel() { dragging=false; if(!motion)resetPose() },

@@ -235,6 +235,7 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   const sync = () => {
     if (cueLayer) cueLayer.hidden = !active()
     controlsBusy = pointer.isBusy(); ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; finishButton.hidden = at === 0 || at === 3
+    if (!finishButton.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     ui.actionBtn.disabled = !inputActive() || controlsBusy || at === 3
     finishButton.disabled = !inputActive() || controlsBusy || at === 0 || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); finishButton.setAttribute('aria-disabled', String(finishButton.disabled))

@@ -221,6 +221,11 @@ describe('original tabletop spinning-top toy', () => {
     const s = mount(0, { isReducedMotion: () => true }, width, width === 1280 ? 600 : 560)
     drag(s, 'top-pull-bead', 'top-pull-anchor'); tap(s); tap(s); expect(s.progress).toEqual([1, 2, 3])
   })
+  it.each([1, 2])('accepts an outer-halo tap on the cap at checkpoint %i', at => {
+    const s = mount(at, { isReducedMotion: () => true }), p = s.point('top-cap'), halo: [number, number] = [p[0] + 14, p[1]]
+    pointer(s.hit, 'pointerdown', halo); pointer(s.hit, 'pointerup', halo); s.run()
+    expect(s.progress).toEqual([at + 1])
+  })
   it('disposes geometry, materials, shadow maps, DOM, cues and window listeners once', () => {
     const added = vi.spyOn(window, 'addEventListener'), removed = vi.spyOn(window, 'removeEventListener'), s = mount()
     const resources = new Set<THREE.BufferGeometry | THREE.Material>(), shadows: number[] = []

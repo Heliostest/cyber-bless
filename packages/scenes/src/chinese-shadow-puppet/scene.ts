@@ -5,9 +5,10 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { createQuietEnding } from '../quiet-ending'
 import { completesDirectionalDrag } from '../directional-drag'
-import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { addCrescentHole, addLeafHole, createCutPaperGeometry, createPaperCraftTextures, createPiercedPaperMaterial, type CutPaperGeometryOptions } from './paper-craft'
 
 const COPY = {
@@ -290,19 +291,8 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     addInteractionCue(wingGrip, { kind: 'drag', direction: [1, 0], label: '向右移动翼杆', anchor: GRIP_ANCHOR, priority: 3, enabled: enabled(1) }),
     addInteractionCue(body, { kind: 'tap', label: '轻点小鸟静看', anchor: QUIET_ANCHOR, priority: 3, enabled: enabled(2) }),
   ]
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2()
-  const belongsTo = (object: THREE.Object3D | undefined, target: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === target) return true; return false }
-  const nearestHit = (x: number, y: number) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      const mesh = object as THREE.Mesh; if (!mesh.isMesh) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(object)
-    })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]
-  }
-  const visibleHit = (x: number, y: number, target: THREE.Object3D) => belongsTo(nearestHit(x, y)?.object, target)
-  const birdHit = (x: number, y: number) => { const hit = nearestHit(x, y)?.object; return belongsTo(hit, bird) }
+  const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2()
+  const birdHit = (x: number, y: number) => touch.hit(x, y, bird, { radius: 22 })
   const reset = () => { dragging = false; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0; if (!motion && !disposed) restore() }
   // Guard before the pointer controller: its inactive move path would otherwise
   // cancel the original owner during synchronous prepareFeedback reentry.
@@ -313,7 +303,9 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     isActive: inputActive,
     canStart(x, y) {
       if (motion || at === 3) return false; matrices()
-      return at === 0 ? visibleHit(x, y, mainGrip) : at === 1 ? visibleHit(x, y, wingGrip) : birdHit(x, y)
+      return at === 0 ? touch.hit(x, y, [mainGrip, mainRod], { radius: 22 })
+        : at === 1 ? touch.hit(x, y, [wingGrip, wingRod], { radius: 22, ignore: [mainGrip, mainRod] })
+        : birdHit(x, y)
     },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }

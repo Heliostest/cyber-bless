@@ -132,6 +132,19 @@ describe('Greek Orthodox family Vasilopita sharing', () => {
     for(const axis of[0,1])expect(Math.max(...hits.map(p=>p[axis]!))-Math.min(...hits.map(p=>p[axis]!))).toBeGreaterThanOrEqual(44)
     expect(hits.length*4).toBeGreaterThan(1800);s.instance.dispose()
   })
+  it('accepts starting on the family slice above the server blade and within a 22px touch margin', () => {
+    const s = mount(0, { isReducedMotion: () => true }), [dx, dy] = spatialDelta(s, 0)
+    const slicePick = s.point('vasilopita-slice-top', [0, .23, .22])
+    event(s.hit, 'pointerdown', slicePick)
+    event(s.hit, 'pointermove', [slicePick[0] + dx, slicePick[1] + dy])
+    event(s.hit, 'pointerup', [slicePick[0] + dx, slicePick[1] + dy]); s.run()
+    expect(s.progress).toEqual([2])
+    const [cdx, cdy] = spatialDelta(s, 2), coinPos = s.point('vasilopita-coin', [0, .004, 0]), nearCoin: [number, number] = [coinPos[0] + 16, coinPos[1]]
+    event(s.hit, 'pointerdown', nearCoin)
+    event(s.hit, 'pointermove', [nearCoin[0] + cdx, nearCoin[1] + cdy])
+    event(s.hit, 'pointerup', [nearCoin[0] + cdx, nearCoin[1] + cdy]); s.run()
+    expect(s.progress).toEqual([2, 3])
+  })
   it('uses Vasilopita identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('新岁分糕')

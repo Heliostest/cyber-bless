@@ -96,6 +96,14 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Neapolitan cornicello gift part placement', () => {
+  it.each([0, 1, 2])('accepts a 22px touch halo around gift part %i on a phone canvas', at => {
+    const s = mount(at, { isReducedMotion: () => true }, 390), p = s.point(targetName(at), anchor(at)), [dx, dy] = spatialDelta(s, at)
+    const near: [number, number] = [p[0], p[1] - 14]
+    event(s.hit, 'pointerdown', near)
+    event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy])
+    event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy]); s.run()
+    expect(s.progress).toEqual([at + 1])
+  })
   it('uses neapolitan-cornicello identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('红角赠福')

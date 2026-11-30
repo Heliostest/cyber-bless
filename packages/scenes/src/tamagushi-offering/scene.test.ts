@@ -304,4 +304,16 @@ describe('Sakaki branch offering with prayer', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+  it.each([0, 1, 2])('accepts a 22px touch halo on the tamagushi without being blocked by the holding hands at %i', at => {
+    const s = mount(at, { isReducedMotion: () => true }, 390), p = s.point(targetName(at), anchor(at)), [dx, dy] = delta(at, s)
+    // Touch over the palm holding the stem where bare raycast hits tamagushi-palm-0 instead of the branch.
+    const palmPoint = s.point('tamagushi-palm-0', [0, 0, 0])
+    event(s.hit, 'pointerdown', palmPoint); event(s.hit, 'pointermove', [palmPoint[0] + dx, palmPoint[1] + dy]); event(s.hit, 'pointerup', [palmPoint[0] + dx, palmPoint[1] + dy])
+    expect(s.progress).toEqual([at + 1])
+    s.instance.dispose()
+    const s2 = mount(at, { isReducedMotion: () => true }, 390), [dx2, dy2] = delta(at, s2)
+    const halo: [number, number] = [p[0], p[1] - 14]
+    event(s2.hit, 'pointerdown', halo); event(s2.hit, 'pointermove', [halo[0] + dx2, halo[1] + dy2]); event(s2.hit, 'pointerup', [halo[0] + dx2, halo[1] + dy2])
+    expect(s2.progress).toEqual([at + 1])
+  })
 })

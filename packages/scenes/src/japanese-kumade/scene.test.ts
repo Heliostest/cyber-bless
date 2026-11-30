@@ -97,6 +97,14 @@ describe('Japanese kumade ornament placement', () => {
   it('exposes a real destination for carried objects and keeps non-placement directions',()=>{
     for(const at of[0,1,2]){const s=mount(at);const cue=cues(s)[0]!.cue;if(cue.destination)expect(cue.direction).toBeUndefined();else if(cue.destination)expect(cue.direction).toBeUndefined();else expect(cue.direction).toEqual(originalDelta(at).map(n=>n/60));s.instance.dispose()}
   })
+  it.each([0, 1, 2])('accepts a 22px touch halo around small active charm %i on a phone canvas', at => {
+    const s = mount(at, { isReducedMotion: () => true }, 390), p = s.point(targetName(at), anchor(at)), [dx, dy] = delta(at, s)
+    const near: [number, number] = [p[0], p[1] - 16]
+    event(s.hit, 'pointerdown', near)
+    event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy])
+    event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([at + 1])
+  })
   it('uses japanese-kumade identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('熊手纳福')

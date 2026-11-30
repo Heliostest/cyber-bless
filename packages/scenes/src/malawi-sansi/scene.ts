@@ -4,6 +4,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createChimeAudio, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createSansiModel, SANSI_KEYS } from './model'
@@ -45,11 +46,31 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
     model.pose(values);matrices()
   }
   const removeCues=model.targets.map((target,key)=>addInteractionCue(target,{kind:'tap',label:key===4?'点按或下拨铁舌，自由演奏':SANSI_KEYS[key]!.name,anchor:model.anchors[key],compact:key!==4,keepVisible:true,priority:3,enabled:()=>inputActive()}))
-  const ray=createPointerRay(canvas,camera),down=new THREE.Vector2(),previous=new THREE.Vector2()
+  const ray=createPointerRay(canvas,camera),touch=createTouchTarget(canvas,camera,scene),down=new THREE.Vector2(),previous=new THREE.Vector2()
+  const boardParts=model.subject.children.filter(o=>!model.targets.some(t=>t===o)&&!o.name.startsWith('sansi-brass-pressure-bar')&&!o.name.startsWith('sansi-clamp-'))
   const nearest=(x:number,y:number)=>{
     const meshes:THREE.Object3D[]=[]
     scene.traverseVisible(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;const materials=Array.isArray(m.material)?m.material:[m.material];if(materials.some(m=>m.visible&&(!m.transparent||m.opacity>=1)))meshes.push(o)})
     return ray.aim(x,y).intersectObjects(meshes,false)[0]?.object
+  }
+  const proj=(target:THREE.Object3D,z:number)=>{
+    const r=canvas.getBoundingClientRect(),p=target.localToWorld(new THREE.Vector3(0,0,z)).project(camera)
+    return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2}
+  }
+  const pickTine=(x:number,y:number)=>{
+    const hit=nearest(x,y),exact=model.targets.findIndex(target=>target===hit)
+    if(exact>=0)return exact
+    let best=-1,bestDist=Infinity
+    for(let key=0;key<model.targets.length;key++){
+      const target=model.targets[key]!
+      if(!touch.hit(x,y,target,{radius:14,ignore:boardParts}))continue
+      const a=proj(target,0),b=proj(target,-(target.position.z+1.11))
+      const dx=b.x-a.x,dy=b.y-a.y,lenSq=dx*dx+dy*dy
+      const t=lenSq>0?THREE.MathUtils.clamp(((x-a.x)*dx+(y-a.y)*dy)/lenSq,0,1):0
+      const d2=(x-(a.x+dx*t))**2+(y-(a.y+dy*t))**2
+      if(d2<bestDist){bestDist=d2;best=key}
+    }
+    return best
   }
   const reset=()=>{held=-1;amount=0;moved=invalid=false;pathTravel=maxCross=maxAlong=minAlong=backtrack=along=0;if(!disposed){paint();sync()}}
   const guardedEvents=['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']
@@ -57,7 +78,7 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type=>{window.addEventListener(type,guardCallbackInput,true);ui.hitLayer.addEventListener(type,guardCallbackInput,true)})
   const pointer=createObjectPointer(ui.hitLayer,{
     isActive:inputActive,
-    canStart(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return false;matrices();const hit=nearest(x,y);candidate=model.targets.findIndex(target=>target===hit);return candidate>=0},
+    canStart(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return false;matrices();candidate=pickTine(x,y);return candidate>=0},
     onStart(x,y){const key=candidate;if(!prepareInput()){pointer.cancel();return};held=key;amount=0;down.set(x,y);previous.copy(down);moved=invalid=false;pathTravel=maxCross=maxAlong=minAlong=backtrack=along=0;sync()},
     onMove(x,y){
       if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}
@@ -77,6 +98,7 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
     const controlsActive=active()&&at<3;controlsBusy=pointer.isBusy()
     if(cueLayer)cueLayer.hidden=!active()
     ui.actionBtn.hidden=at===0||at===3;ui.actionBtn.disabled=!controlsActive||controlsBusy||at===0
+    if(!ui.actionBtn.hidden&&at<3)ui.hintEl.dataset.notice='true';else delete ui.hintEl.dataset.notice
     ui.actionBtn.setAttribute('aria-disabled',String(ui.actionBtn.disabled));ui.hitLayer.style.pointerEvents=inputActive()?'auto':'none'
     keyboard.hidden=at===3;noteButtons.forEach(button=>button.disabled=!controlsActive||controlsBusy)
     setSafeText(ui.hintEl,at===3?'指尖停下，余音轻轻散去。': '点按或向下轻拨任意铁舌，试着奏出自己的旋律。想收尾时点「结束仪式」。',safe)

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { createObjectPointer } from './object-pointer'
 import { addInteractionCue, bindSceneAttribute } from './scene-localization'
 import { setSafeText, type StepOverlay } from './procedural-kit'
-import { insideCanvas } from './touch-target'
+import { createTouchTarget, insideCanvas } from './touch-target'
 
 const COPY = {
   pickup: '拿近看看',
@@ -53,7 +53,8 @@ export function createCloseInspection(options: Options) {
   } | undefined
   const focus = new THREE.Vector3(), raisedPosition = new THREE.Vector3(), homeFocus = new THREE.Vector3()
   const homeWorld = new THREE.Vector3(), cameraGoal = new THREE.Vector3(), cameraRotation = new THREE.Quaternion()
-  const bbox = new THREE.Box3(), sphere = new THREE.Sphere(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
+  const bbox = new THREE.Box3(), sphere = new THREE.Sphere()
+  const touch = createTouchTarget(canvas, camera, scene)
   const viewLight = new THREE.PointLight(0xfff6ec, .25, 0, 0)
   viewLight.name = 'close-inspection-fill'; viewLight.visible = false; scene.add(viewLight)
   const showing = () => phase === 'approaching' || phase === 'viewing' || phase === 'returning'
@@ -132,17 +133,7 @@ export function createCloseInspection(options: Options) {
   function hit(x: number, y: number) {
     if (!insideCanvas(canvas, x, y) || !Number.isFinite(x) || !Number.isFinite(y)) return false
     matrices()
-    const rect = canvas.getBoundingClientRect(), meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      const mesh = object as THREE.Mesh
-      if (!mesh.isMesh) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      if (materials.some(material => material.visible && (belongs(object, actor) || !material.transparent || material.opacity >= .5))) meshes.push(object)
-    })
-    ndc.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2)
-    ray.setFromCamera(ndc, camera)
-    const first = ray.intersectObjects(meshes, false)[0]
-    return !!first && belongs(first.object, actor)
+    return touch.hit(x, y, actor, { radius: 22 })
   }
   function turn(dx: number, dy: number) {
     if (!interactive() || phase !== 'viewing' || !Number.isFinite(dx) || !Number.isFinite(dy)) return

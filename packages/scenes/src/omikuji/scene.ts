@@ -301,6 +301,8 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   const matrix = () => { world.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const sync = () => {
     ui.renderDots(checkpoint, 3); ui.actionBtn.hidden = checkpoint === 3; ui.actionBtn.disabled = !active() || !!motion || checkpoint === 3
+    if (checkpoint === 2 && !motion) ui.hintEl.dataset.notice = 'true'
+    else delete ui.hintEl.dataset.notice
     setSafeText(ui.actionBtn, [COPY.shake, COPY.draw, COPY.keep, COPY.keep][checkpoint], safe)
     setSafeText(ui.hintEl, motion ? [COPY.shaking, COPY.drawing, COPY.keeping][motion.step] : [COPY.ready, COPY.stick, COPY.read, COPY.done][checkpoint], safe)
   }
@@ -351,7 +353,13 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     // A fingertip-sized margin around the whole held object (badge, grain, stick
     // marks and slip folds included): thin parts stay easy to take without
     // accepting empty courtyard space.
-    canStart(x, y) { matrix(); return !motion && checkpoint < 3 && touch.hit(x, y, carried()) },
+    canStart(x, y) {
+      matrix()
+      return !motion && checkpoint < 3 && touch.hit(x, y, carried(), {
+        radius: 22,
+        ignore: checkpoint === 1 ? box : undefined,
+      })
+    },
     onStart(x, y) {
       dragging = true; travel = 0; start.set(x, y); feedback.prepare()
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), carried().position)

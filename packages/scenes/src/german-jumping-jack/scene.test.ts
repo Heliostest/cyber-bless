@@ -100,16 +100,18 @@ describe('German-context original string-linked jumping jack', () => {
     s.run();expect(s.progress).toEqual(at === 2 ? [] : [at+1]);expect(pivot.quaternion.angleTo(neutral)).toBeLessThan(1e-7)
   })
   it('keeps playing after a full round and completes only through the explicit finish button', () => {
-    const s=mount(0,{isReducedMotion:()=>true})
-    expect(s.finish.hidden).toBe(true)
+    const s=mount(0,{isReducedMotion:()=>true}), hint=s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    expect(s.finish.hidden).toBe(true); expect(hint.dataset.notice).toBeUndefined()
     for(let round=0;round<4;round++)for(let at=0;at<3;at++){
       step(s,at);expect(s.progress).toEqual(at===0&&round===0?[1]:[1,2]);expect(s.complete).not.toHaveBeenCalled()
-      if(round===0&&at<2)expect(s.finish.hidden).toBe(true)
+      if(round===0&&at<2){expect(s.finish.hidden).toBe(true);expect(hint.dataset.notice).toBeUndefined()}
     }
-    expect(s.finish.hidden).toBe(false)
+    expect(s.finish.hidden).toBe(false); expect(hint.dataset.notice).toBe('true')
+    const cord=s.point('jack-cord-4'); event(s.hit,'pointerdown',[cord[0]+16,cord[1]]); event(s.hit,'pointermove',[cord[0]+16,cord[1]+60]); event(s.hit,'pointerup',[cord[0]+16,cord[1]+60]); s.run()
+    expect(hint.dataset.notice).toBe('true')
     const p=s.point(targetName(0),anchor(0));event(s.hit,'pointerdown',p);event(s.hit,'pointercancel',p);s.instance.update(.025);expect(s.finish.disabled).toBe(false)
     drag(s,0,-delta(0)[0],-delta(0)[1]);expect(s.finish.disabled).toBe(false)
-    s.finish.click();s.finish.click();expect(s.progress).toEqual([1,2,3]);expect(s.complete).toHaveBeenCalledOnce()
+    s.finish.click();s.finish.click();expect(s.progress).toEqual([1,2,3]);expect(s.complete).toHaveBeenCalledOnce();expect(hint.dataset.notice).toBeUndefined()
   })
   it('uses jumping jack identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()

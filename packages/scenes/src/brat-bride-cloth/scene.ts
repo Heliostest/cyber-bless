@@ -136,7 +136,7 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
 
   const carryPointer = createObjectPointer(ui.hitLayer, {
     isActive: canPlace,
-    canStart(x, y) { matrices(); return touch.hit(x, y, model.cloth) },
+    canStart(x, y) { matrices(); return touch.hit(x, y, model.cloth, { ignore: model.bench, radius: 22 }) },
     onStart(x, y) {
       if (!prepare() || !placement.begin(2, x, y)) { carryPointer.cancel(); return }
       const [gx, gz] = pickLocalGrab(x, y)
@@ -192,22 +192,25 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
     matrices(); sync()
   }
 
-  function surfacePoint(x: number, y: number) {
+  function surfacePoint(x: number, y: number, clampNear = false) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !insideCanvas(canvas, x, y)) return undefined
     matrices(); const rect = canvas.getBoundingClientRect()
     ndc.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2); ray.setFromCamera(ndc, camera)
     const world = ray.ray.intersectPlane(plane, new THREE.Vector3()); if (!world) return undefined
     const local = model.cloth.worldToLocal(world)
-    return Math.abs(local.x) <= .86 && Math.abs(local.z) <= .41
+    if (Math.abs(local.x) <= .86 && Math.abs(local.z) <= .41) {
+      return new THREE.Vector2(THREE.MathUtils.clamp(local.x, -.825, .825), THREE.MathUtils.clamp(local.z, -.37, .37))
+    }
+    return clampNear && touch.hit(x, y, model.cloth, { ignore: model.sill, radius: 22 })
       ? new THREE.Vector2(THREE.MathUtils.clamp(local.x, -.825, .825), THREE.MathUtils.clamp(local.z, -.37, .37))
       : undefined
   }
-  let stroke: { saved: ReturnType<typeof model.smoothing.snapshot>; last: THREE.Vector2 | undefined } | undefined
+  let stroke: { saved: ReturnType<typeof model.smoothing.snapshot>; last: THREE.Vector2 | undefined; painted: boolean } | undefined
   const cancelStroke = () => { if (stroke) { model.smoothing.restore(stroke.saved); stroke = undefined; markDirty() } }
   function sample(x: number, y: number) {
     if (!stroke) return
-    const next = surfacePoint(x, y)
-    if (next && stroke.last) { model.smoothing.stroke(stroke.last, next); markDirty() }
+    const next = surfacePoint(x, y, true)
+    if (next && stroke.last && model.smoothing.stroke(stroke.last, next)) { stroke.painted = true; markDirty() }
     stroke.last = next
   }
   function finishSmoothing() {
@@ -216,10 +219,16 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   }
   const smoothPointer = createObjectPointer(ui.hitLayer, {
     isActive: canSmooth,
-    canStart(x, y) { return !!surfacePoint(x, y) && touch.hit(x, y, model.cloth) },
-    onStart(x, y) { if (!prepare()) { smoothPointer.cancel(); return } stroke = { saved: model.smoothing.snapshot(), last: surfacePoint(x, y) } },
+    canStart(x, y) { return touch.hit(x, y, model.cloth, { ignore: model.sill, radius: 22 }) && !!surfacePoint(x, y, true) },
+    onStart(x, y) { if (!prepare()) { smoothPointer.cancel(); return } stroke = { saved: model.smoothing.snapshot(), last: surfacePoint(x, y, true), painted: false } },
     onMove: sample,
-    onRelease(x, y) { if (!surfacePoint(x, y)) { cancelStroke(); return } sample(x, y); stroke = undefined; if (model.smoothing.progress() >= .82) finishSmoothing() },
+    onRelease(x, y) {
+      if (!insideCanvas(canvas, x, y)) { cancelStroke(); return }
+      sample(x, y)
+      if (!stroke?.painted) { cancelStroke(); return }
+      stroke = undefined
+      if (model.smoothing.progress() >= .82) finishSmoothing()
+    },
     onCancel: cancelStroke,
   })
   function complete() {

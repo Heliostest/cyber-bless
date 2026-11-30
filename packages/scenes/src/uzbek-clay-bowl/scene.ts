@@ -5,6 +5,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue, type InteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -122,14 +123,38 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     pullCue.anchor = anchor; quietCue.anchor = anchor
   }
   const restore = () => { wheel.rotation.y = checkpoint >= 1 ? FINAL_TURN : 0; shape(checkpoint >= 2 ? 1 : 0); matrices() }
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), camDepth = new THREE.Vector3()
+  const rimTargets: THREE.Object3D[] = [rim, band, mark, markEnd]
   const visibleHit = (x: number, y: number) => {
+    if (!insideCanvas(canvas, x, y)) return undefined
     const meshes: THREE.Object3D[] = []
     scene.traverseVisible(o => { const mesh = o as THREE.Mesh; if (!mesh.isMesh) return
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o)
     })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]
+  }
+  const validWheelHit = (hit: THREE.Intersection) => {
+    if (hit.object === band || hit.object === mark || hit.object === markEnd) return true
+    if (hit.object !== rim) return false
+    const p = wheel.worldToLocal(hit.point.clone())
+    return Math.hypot(p.x, p.z) >= .98
+  }
+  const validClayWallHit = (hit: THREE.Intersection) => {
+    if (hit.object !== clay) return false
+    const p = clay.worldToLocal(hit.point.clone()), n = hit.face?.normal
+    return !!n && p.y > .04 && p.y < heightAt(formed) - .06 && n.x * p.x + n.z * p.z > .2
+  }
+  const haloHit = (x: number, y: number, direct: THREE.Intersection | undefined, check: (hit: THREE.Intersection) => boolean) => {
+    if (!insideCanvas(canvas, x, y)) return false
+    const fingerDepth = direct ? camDepth.copy(direct.point).applyMatrix4(camera.matrixWorldInverse).z : -Infinity
+    for (const scale of [.36, .72, 1]) for (let n = 0; n < 16; n++) {
+      const a = n * Math.PI / 8, hit = visibleHit(x + Math.cos(a) * 22 * scale, y + Math.sin(a) * 22 * scale)
+      if (!hit || !check(hit)) continue
+      const targetDepth = camDepth.copy(hit.point).applyMatrix4(camera.matrixWorldInverse).z
+      if (!direct || fingerDepth <= targetDepth + .002) return true
+    }
+    return false
   }
   const reset = () => { dragging = moved = false; maxTravel = crossTravel = 0; if (transition || disposed) return; restore(); sync() }
   // prepareFeedback can synchronously dispatch input while the original down
@@ -144,14 +169,20 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     isActive: inputActive,
     canStart(x, y) {
       if (transition || checkpoint === 3) return false
-      matrices(); const hit = visibleHit(x, y)
-      if (!hit || hit.object !== (checkpoint === 0 ? rim : clay)) return false
-      if (checkpoint === 0) { const p = rim.worldToLocal(hit.point.clone()); return Math.hypot(p.x, p.z) >= 1.0 }
-      if (checkpoint === 1) {
-        const p = clay.worldToLocal(hit.point.clone()), n = hit.face?.normal
-        return !!n && p.y > .04 && p.y < heightAt(formed) - .06 && n.x * p.x + n.z * p.z > .2
+      matrices()
+      if (checkpoint === 0) {
+        const direct = visibleHit(x, y)
+        if (direct && validWheelHit(direct)) return true
+        if (direct && (direct.object === rim || direct.object.name === 'clay-wheel-grain' || direct.object === clay)) return false
+        return !touch.occluded(x, y, rimTargets) && haloHit(x, y, direct, validWheelHit)
       }
-      return true
+      if (checkpoint === 1) {
+        const direct = visibleHit(x, y)
+        if (direct && validClayWallHit(direct)) return true
+        if (direct && direct.object === clay) return false
+        return !touch.occluded(x, y, clay) && haloHit(x, y, direct, validClayWallHit)
+      }
+      return touch.hit(x, y, clay, { ignore: wheel })
     },
     onStart(x, y) {
       const version = lifecycleVersion
@@ -168,10 +199,11 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
       matrices()
     },
     onRelease(x, y) {
+      matrices()
       const dx = x - down.x, dy = y - down.y
       const valid = checkpoint === 0 ? dragging && moved && dx >= 45 && Math.abs(dy) <= Math.max(18, dx * .4) && (wheel.rotation.y >= .95 || crossTravel <= Math.max(22, dx * .5)) && wheel.rotation.y >= .45
         : checkpoint === 1 ? dragging && moved && -dy >= 45 && Math.abs(dx) <= Math.max(18, -dy * .4) && (formed >= 1 || crossTravel <= Math.max(22, -dy * .5)) && formed >= .5
-          : checkpoint === 2 && maxTravel < 12 && Math.hypot(dx, dy) < 12 && visibleHit(x, y)?.object === clay
+          : checkpoint === 2 && maxTravel < 12 && Math.hypot(dx, dy) < 12 && touch.hit(x, y, clay, { ignore: wheel }) && !touch.occluded(x, y, clay, { ignore: wheel })
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,
   })

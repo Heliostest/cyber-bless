@@ -7,6 +7,7 @@ import { createLivingPourStream } from '@wbr/scene-runtime/vessel-liquid'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { CEL_STYLE, claimObjectTouches } from '../procedural-kit'
+import { createTouchTarget } from '../touch-target'
 
 type Step = 'tilt' | 'drag' | 'anjali' | 'done'
 
@@ -106,6 +107,7 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   const syncOverlayForStep = () => {
     renderDots()
     anjaliBtn.hidden = step === 'done'
+    anjaliBtn.classList.toggle('scene-step-action', step === 'anjali')
     setSafeText(anjaliBtn, step === 'tilt' ? COPY.pourTap : step === 'drag' ? COPY.dropTap : COPY.anjaliTap, assertSafeCopy)
     hitLayer.style.pointerEvents =
       step === 'tilt' || step === 'drag' || step === 'anjali' ? 'auto' : 'none'
@@ -360,14 +362,15 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
     return hit !== null && hit.x * hit.x + hit.y * hit.y <= radius * radius
   }
 
+  const touch = createTouchTarget(canvas, camera, scene)
   const hitsObject = (object: THREE.Object3D, clientX: number, clientY: number) => {
     clientToNdc(clientX, clientY)
     raycaster.setFromCamera(pointerNdc, camera)
     object.updateWorldMatrix(true, true)
     return raycaster.intersectObject(object, true).length > 0
   }
-  const onPitcher = (x: number, y: number) => hitsObject(pitcherGroup, x, y)
-  const onPetal = (x: number, y: number) => hitsObject(petal, x, y)
+  const onPitcher = (x: number, y: number) => hitsObject(pitcherGroup, x, y) || touch.hit(x, y, pitcherGroup)
+  const onPetal = (x: number, y: number) => hitsObject(petal, x, y) || touch.hit(x, y, petal)
   const onOffering = (x: number, y: number) => waterHitTest(x, y) || hitsObject(basin, x, y)
   const onInteractiveObject = (x: number, y: number) => !disposed && canAct() &&
     (step === 'tilt' ? onPitcher(x, y) : step === 'drag' ? onPetal(x, y) :
@@ -515,7 +518,7 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
         if (!canAct() || step !== 'tilt') return
         const t = Math.min(1, Math.abs(deg) / 40)
         pourProgress = t
-        pitcherGroup.rotation.z = THREE.MathUtils.degToRad(Math.min(Math.abs(deg), 70) * Math.sign(deg || 1) * -0.7)
+        pitcherGroup.rotation.z = -THREE.MathUtils.degToRad(Math.min(Math.abs(deg), 70) * 0.7)
         pourFlow = t > 0.45 ? THREE.MathUtils.clamp((t - 0.45) / 0.55, 0, 1) : 0
         if (t > 0.6) setHint(COPY.hintPouring)
       },

@@ -533,7 +533,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     halo.sprite.name = `diya-halo-${i}`
     halo.sprite.position.set(0, 0.32, 0.405)
     group.add(halo.sprite)
-    return { group, target, wick, tip, flame, glow, halo, oilLiquid, lit: false, glowT: 0 }
+    return { group, dish, rim, target, wick, tip, flame, glow, halo, oilLiquid, lit: false, glowT: 0 }
   })
   const heldLamp = lamps[2]
   const prevHeldPos = heldLamp.group.position.clone()
@@ -585,15 +585,26 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   returnGuide.rotation.x = -Math.PI / 2
   world.add(returnGuide)
 
-  const orbitSweeps = [1, -1].map(direction => createPathSweep(Array.from({ length: 17 }, (_, i) => { const a = ORBIT_START + direction * i / 16 * Math.PI * 2; return [Math.cos(a) * ORBIT_RADIUS, Math.sin(a) * ORBIT_RADIUS] as const }), .12))
+  const ORBIT_GATE_RADIUS = 0.23
+  const ORBIT_COMPLETE_TOLERANCE = 0.40
+  const orbitSweeps = [1, -1].map(direction => createPathSweep(Array.from({ length: 17 }, (_, i) => { const a = ORBIT_START + direction * i / 16 * Math.PI * 2; return [Math.cos(a) * ORBIT_RADIUS, Math.sin(a) * ORBIT_RADIUS] as const }), ORBIT_GATE_RADIUS))
   const ray = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)
+  const wickIgnore = [plate, ...lamps.flatMap(l => [l.dish, l.rim, l.oilLiquid.mesh])]
   const orbitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -ORBIT_Y)
   const placePlane = new THREE.Plane(), point = new THREE.Vector3(), placeOffset = new THREE.Vector3(), placeDown = new THREE.Vector2()
   const updateMatrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const wickAt = (x: number, y: number) => {
     updateMatrices()
-    return lamps.findIndex((lamp) => touch.hit(x, y, [lamp.wick, lamp.tip]))
+    const rect = canvas.getBoundingClientRect()
+    let best = -1, bestDist = Infinity
+    lamps.forEach((lamp, i) => {
+      if (!touch.hit(x, y, [lamp.wick, lamp.tip], { ignore: wickIgnore, radius: 22 })) return
+      const p = lamp.tip.getWorldPosition(new THREE.Vector3()).project(camera)
+      const dist = Math.hypot(rect.left + (p.x + 1) * rect.width / 2 - x, rect.top + (1 - p.y) * rect.height / 2 - y)
+      if (dist < bestDist) { bestDist = dist; best = i }
+    })
+    return best
   }
   const syncUI = () => {
     delete hintEl.dataset.progress
@@ -670,7 +681,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     canStart(x, y) {
       if (!active() || motion || checkpoint === 3) return false
       updateMatrices()
-      return checkpoint === 0 ? wickAt(x, y) >= 0 : touch.hit(x, y, heldLamp.group)
+      return checkpoint === 0 ? wickAt(x, y) >= 0 : touch.hit(x, y, heldLamp.group, { ignore: plate, radius: 22 })
     },
     onStart(x, y) {
       feedback.prepare()
@@ -700,7 +711,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
           ;((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(gate < path.next ? 0x9be2b0 : 0xffdfa0)
         })
         hintEl.dataset.progress = 'true'
-        setSafeText(hintEl, path.complete() ? '圆弧已走完，松手即可。' : sceneTemplate("已沿圆弧行进 {p0}%，沿浅金圆弧继续。", { p0: Math.round(path.progress * 100) }), assertSafeCopy)
+        setSafeText(hintEl, path.complete(undefined, ORBIT_COMPLETE_TOLERANCE) ? '圆弧已走完，松手即可。' : sceneTemplate("已沿圆弧行进 {p0}%，沿浅金圆弧继续。", { p0: Math.round(path.progress * 100) }), assertSafeCopy)
         heldLamp.group.position.set(Math.cos(angle) * ORBIT_RADIUS, HELD.y, Math.sin(angle) * ORBIT_RADIUS)
         heldLamp.group.rotation.y = ORBIT_START - angle
         updateMatrices()
@@ -720,7 +731,7 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
         restorePose()
       } else if (current.kind === 'spin') {
         const end = ray.aim(x, y).ray.intersectPlane(orbitPlane, point)
-        const closed = end && orbitSweeps.some(path => path.complete([point.x, point.z]))
+        const closed = end && orbitSweeps.some(path => path.complete([point.x, point.z], ORBIT_COMPLETE_TOLERANCE))
         if (closed) advance(2)
         else restorePose()
       } else {

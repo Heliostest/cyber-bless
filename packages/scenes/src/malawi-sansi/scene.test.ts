@@ -99,6 +99,17 @@ describe('Sansi free performance', () => {
     const s=mount();expect(s.host.querySelectorAll('[data-cue-role="source"]')).toHaveLength(9)
     tap(s,0);s.instance.update(.025);expect(s.host.querySelectorAll('[data-cue-role="source"]')).toHaveLength(9)
   })
+  it('prefers exact tine hits, falls back to the nearest tine within 14px, and marks the finish hint notice',()=>{
+    const s=mount(),hint=s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    expect(hint.dataset.notice).toBeUndefined()
+    const tip0=s.point('sansi-tine-0',[0,0,0])
+    event(s.hit,'pointerdown',[tip0[0],tip0[1]+10]);event(s.hit,'pointerup',[tip0[0],tip0[1]+10])
+    expect(keys(s)[0]!.dataset.ringing).toBe('true');expect(keys(s)[1]!.dataset.ringing).toBe('false');expect(hint.dataset.notice).toBe('true')
+    const p3=s.point('sansi-tine-3',[0,0,0]),p4=s.point('sansi-tine-4',[0,0,-.17])
+    event(s.hit,'pointerdown',[p3[0]*.25+p4[0]*.75,p3[1]*.25+p4[1]*.75]);event(s.hit,'pointerup',[p3[0]*.25+p4[0]*.75,p3[1]*.25+p4[1]*.75])
+    expect(keys(s)[4]!.dataset.ringing).toBe('true');expect(keys(s)[3]!.dataset.ringing).toBe('false')
+    s.button.click();expect(hint.dataset.notice).toBeUndefined()
+  })
   it.each([false,true])('plays every tine repeatedly in any order and completes only on manual finish, reduced=%s',reduced=>{
     const s=mount(0,{isReducedMotion:()=>reduced}),order=[8,0,4,2,7,1,6,5,3,4,4]
     for(const key of order)tap(s,key)

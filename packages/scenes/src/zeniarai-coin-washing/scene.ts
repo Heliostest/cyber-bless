@@ -48,7 +48,7 @@ export function createZeniaraiCoinWashing(ctx: SceneContext): SceneInstance {
   for(let k=0;k<waterSides;k++)waterIndices.push(0,1+(k+1)%waterSides,1+k)
   for(let j=1;j<waterRings;j++)for(let k=0;k<waterSides;k++){const a=1+(j-1)*waterSides+k,b=1+(j-1)*waterSides+(k+1)%waterSides,c=1+j*waterSides+k,d=1+j*waterSides+(k+1)%waterSides;waterIndices.push(a,b,d,a,d,c)}
   const waterGeometry=new THREE.BufferGeometry();waterGeometry.setAttribute('position',new THREE.Float32BufferAttribute(waterPositions,3));waterGeometry.setIndex(waterIndices);waterGeometry.computeVertexNormals()
-  const water=createStylizedWater({geometry:waterGeometry,normal:'y',depth:.38,radius:1.475,color:0x86d2d3,shallowColor:0xb6efe8,deepColor:0x488d96,bedColor:0xc2c0aa,foamColor:0xf8fbf2,opacity:.50,causticScale:2.9,waveScale:.65,waveAmplitude:.006,flowDirection:[.28,-.96],flowSpeed:.22,rippleSpeed:.86,rippleWavelength:.24});water.surface.position.set(0,.50,0);scene.add(water.surface)
+  const water=createStylizedWater({geometry:waterGeometry,normal:'y',depth:.38,radius:1.475,color:0x86d2d3,shallowColor:0xb6efe8,deepColor:0x488d96,bedColor:0xc2c0aa,foamColor:0xf8fbf2,opacity:.45,causticScale:2.9,waveScale:.65,waveAmplitude:.006,flowDirection:[.28,-.96],flowSpeed:.22,rippleSpeed:.86,rippleWavelength:.24});water.surface.position.set(0,.50,0);scene.add(water.surface)
   const ripple=createSurfaceRipple({radius:.44,maxRings:5,color:0xeaf9f7,opacity:.48,duration:1.45});ripple.root.position.set(0,.503,0);scene.add(ripple.root)
   let sieveDripTimer = 0.14
   let sieveDripIndex = 0

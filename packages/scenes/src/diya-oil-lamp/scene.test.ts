@@ -412,3 +412,39 @@ it('does not start the lamp orbit through a nearer opaque surface',()=>{
  circle(s);expect(s.progress).toEqual([])
  block.removeFromParent();block.geometry.dispose();block.material.dispose();circle(s);expect(s.progress).toEqual([2])
 })
+
+it('provides generous 22px wick and lamp touch targets and forgiving circular trace closure on a 339x224 stage',()=>{
+ const canvas=document.createElement('canvas'),overlay=document.createElement('div')
+ document.body.append(canvas,overlay)
+ Object.defineProperties(canvas,{clientWidth:{value:339},clientHeight:{value:224}})
+ canvas.getBoundingClientRect=()=>({left:0,top:0,width:339,height:224,right:339,bottom:224}) as DOMRect
+ const progress:number[]=[]
+ const instance=createDiyaOilLamp({canvas,overlay,gestures:Gestures,shared:Shared,onProgress:n=>progress.push(n),isReducedMotion:()=>true,stage:'night',isSoundEnabled:()=>false})
+ live.push(instance);instance.start();instance.update(.05)
+ const hit=overlay.querySelector<HTMLElement>('.scene-hit-layer')!
+ hit.setPointerCapture=()=>{};hit.releasePointerCapture=()=>{}
+ const proj=(o:THREE.Object3D):Point=>{drawn.scene!.updateMatrixWorld(true);drawn.camera!.updateMatrixWorld(true);const p=o.getWorldPosition(new THREE.Vector3()).project(drawn.camera!);return[(p.x+1)*339/2,(1-p.y)*224/2]}
+ const fire=(type:string,[x,y]:Point)=>{const e=new Event(type,{bubbles:true,cancelable:true});Object.assign(e,{clientX:x,clientY:y,pointerId:1,button:0,buttons:type==='pointerup'?0:1});hit.dispatchEvent(e)}
+ for(let i=0;i<3;i++){
+   const w=proj(object(`diya-wick-target-${i}`))
+   fire('pointerdown',[w[0],w[1]+16]);fire('pointerup',[w[0],w[1]+16])
+ }
+ expect(progress).toEqual([1])
+ const pts=object('diya-orbit-guide').children.filter(o=>o.name.startsWith('diya-orbit-waypoint-')).map(proj)
+ const start=proj(object('diya-held-target'))
+ fire('pointerdown',[start[0],start[1]+16])
+ pts.slice(0,-1).forEach((p,idx)=>fire('pointermove',[p[0],p[1]+(idx%2?6:-6)]))
+ const end=pts.at(-1)!
+ fire('pointerup',[end[0]+14,end[1]+8])
+ expect(progress).toEqual([1,2])
+ const held=proj(object('diya-held-target')),dest=proj(object('diya-plate-target'))
+ fire('pointerdown',[held[0],held[1]+16])
+ let finger:[number,number]=[held[0],held[1]+16]
+ for(let n=0;n<4&&progress.length<3;n++){
+   const cur=proj(object('diya-held-target'))
+   finger=[finger[0]+dest[0]-cur[0],finger[1]+dest[1]-cur[1]]
+   fire('pointermove',finger)
+ }
+ fire('pointerup',finger)
+ expect(progress).toEqual([1,2,3])
+})

@@ -141,6 +141,41 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Romanian Martisor blossom branch', () => {
+  it('keeps a steady 3 step dots across close inspection, placement, hanging play and completion', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390, false)
+    const states = () => Array.from(s.overlay.querySelectorAll<HTMLElement>('.scene-step-dot'), el => el.dataset.state)
+    expect(states()).toEqual(['active', 'todo', 'todo'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['active', 'todo', 'todo'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['done', 'active', 'todo'])
+    step(s, 0); s.run(.1)
+    expect(states()).toEqual(['done', 'done', 'active'])
+    s.button.click(); s.run(.1)
+    expect(states()).toEqual(['done', 'done', 'done'])
+  })
+  it('accepts hollow cord loop pickup, two-finger rotation across the loop and 22px tassel flicks', () => {
+    const s = mount(0, { isReducedMotion: () => true }, 390), cord = s.scene.getObjectByName('martisor-cord')!, initialRot = cord.quaternion.clone()
+    const tassel = s.point('martisor-red-head', [0, 0, 0]), loopHole = s.point('martisor-cord', [0, 0, 0])
+    expect(first(s, cord.localToWorld(new THREE.Vector3(0, 0, 0))).object?.name).not.toMatch(/^martisor-.*strand$/)
+    const touch = (type: string, [clientX, clientY]: [number, number], pointerId: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true })
+      Object.assign(e, { clientX, clientY, pointerId, isPrimary: pointerId === 1, pointerType: 'touch', button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+      s.hit.dispatchEvent(e)
+    }
+    touch('pointerdown', tassel, 1); touch('pointerdown', loopHole, 2)
+    touch('pointermove', [loopHole[0] + 36, loopHole[1] + 8], 2)
+    expect(cord.quaternion.angleTo(initialRot)).toBeGreaterThan(.05)
+    touch('pointerup', [loopHole[0] + 36, loopHole[1] + 8], 2); touch('pointerup', tassel, 1)
+    window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); s.instance.update(.025)
+    const [dx, dy] = delta(0, s), center = s.point('martisor-cord', [0, 0, 0])
+    event(s.hit, 'pointerdown', center); event(s.hit, 'pointermove', [center[0] + dx, center[1] + dy]); event(s.hit, 'pointerup', [center[0] + dx, center[1] + dy]); s.run()
+    expect(s.progress).toEqual([2])
+    const hungTassel = s.point('martisor-red-head', [0, 0, 0]), nearTassel: [number, number] = [hungTassel[0] - 14, hungTassel[1]]
+    s.haptic.mockClear()
+    event(s.hit, 'pointerdown', nearTassel); event(s.hit, 'pointerup', nearTassel)
+    expect(s.haptic).toHaveBeenCalledOnce()
+  })
   it('uses Martisor identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('红白寄春')

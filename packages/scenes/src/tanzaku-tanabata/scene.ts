@@ -883,6 +883,8 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     if (!canAct() || step !== 'pick') return
     step = 'hang'
     dragTarget.set(looseHome.x - 0.16, 0.88, 0.56)
+    grabHome.copy(dragTarget)
+    grabRotation.identity()
     dragHandle?.setEnabled(true)
     if (!restoring) {
       // Light paper lift: haptic tick + a soft high note.
@@ -935,24 +937,36 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   // Registered before the drag handle so a press on the strip picks it up and
   // the same pointer keeps dragging (drag's pointerdown sees it enabled).
   let interactionPointerId: number | null = null
+  let pickedFromTray = false
+  let pointerMoved = false
+  let downX = 0
+  let downY = 0
   const onHitDown = (e: PointerEvent) => {
     if (!canAct() || interactionPointerId !== null || (step !== 'pick' && step !== 'hang')) return
     fx.prepare()
     if (!onStrip(e.clientX, e.clientY)) return
     interactionPointerId = e.pointerId
-    if (step === 'pick') goHang()
+    pickedFromTray = step === 'pick'
+    pointerMoved = false
+    downX = e.clientX
+    downY = e.clientY
+    if (pickedFromTray) {
+      goHang()
+    } else {
+      grabHome.copy(loose.position)
+      grabRotation.copy(loose.quaternion)
+    }
     grabbed = true
-    grabHome.copy(loose.position)
-    grabRotation.copy(loose.quaternion)
     const origin = loose.getWorldPosition(new THREE.Vector3())
     dragPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), loose.localToWorld(new THREE.Vector3(0, -.21, 0)))
     raycastAt(e.clientX, e.clientY)
     if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) dragOffset.copy(origin).sub(hitPoint)
-    moveStripTo(e.clientX, e.clientY)
+    if (!pickedFromTray) moveStripTo(e.clientX, e.clientY)
   }
 
   const onHitMove = (e: PointerEvent) => {
     if (!canAct() || e.pointerId !== interactionPointerId || step !== 'hang' || !grabbed || e.buttons === 0) return
+    if (e.clientX !== downX || e.clientY !== downY) pointerMoved = true
     moveStripTo(e.clientX, e.clientY)
     if (bambooHitTest(e.clientX, e.clientY)) goWish()
   }
@@ -960,11 +974,15 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   const onHitUp = (e?: PointerEvent) => {
     if (e && e.pointerId !== interactionPointerId) return
     if (step === 'hang' && grabbed) {
-      loose.position.copy(grabHome); loose.quaternion.copy(grabRotation); dragTarget.copy(grabHome)
+      loose.position.copy(grabHome)
+      loose.quaternion.copy(grabRotation)
+      dragTarget.copy(grabHome)
       pickZone.position.set(loose.position.x, loose.position.y - .2, loose.position.z)
       world.updateMatrixWorld(true)
     }
     interactionPointerId = null
+    pickedFromTray = false
+    pointerMoved = false
     grabbed = false
   }
   const onInputBlur = () => onHitUp()
@@ -974,11 +992,17 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     stopClaim = claimObjectTouches(hitLayer, onStrip)
     dragHandle = gestures.createDrag({
       startsOn: (x, y) => canAct() && onStrip(x, y),
-      hitTest: (x, y) => { moveStripTo(x, y); return bambooHitTest(x, y) },
+      hitTest: (x, y) => {
+        if (x !== downX || y !== downY) pointerMoved = true
+        if (!pickedFromTray || pointerMoved) moveStripTo(x, y)
+        return bambooHitTest(x, y)
+      },
       onDrop: (hit) => {
         if (step !== 'hang') return
-        grabbed = false
-        if (hit) goWish()
+        if (hit) {
+          grabbed = false
+          goWish()
+        }
       },
     })
     dragHandle.mount(hitLayer, {})

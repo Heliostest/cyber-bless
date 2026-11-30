@@ -193,11 +193,10 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const acceptsDrop = (x: number, y: number) => {
     if(at===1)return carry.move(x,y)
-    if (!insideCanvas(canvas, x, y)) return false
+    if (!insideCanvas(canvas, x, y) || travel < 12 || Math.hypot(x - down.x, y - down.y) < 12) return false
     const targets = at === 0 ? [paintSurface, shell] : [cupTarget, rim], ignore = moving()
-    if (touch.occluded(x, y, targets, { ignore })) return false
     const contact = projectTouchPoint(canvas, camera, at === 0 ? tip : egg)
-    return !!contact && touch.hit(contact.x, contact.y, targets, { ignore })
+    return !!contact && !touch.occluded(contact.x, contact.y, targets, { ignore }) && touch.hit(contact.x, contact.y, targets, { ignore })
   }
   const reset = () => { carry.cancel(); dragging = false; travel = 0; dropFeedback.clear(); if (!motion) restore(true) }
   const pointer = createObjectPointer(ui.hitLayer, {
@@ -217,6 +216,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
       if (at < 2 && acceptsDrop(x,y) && pointer.finish()) { dragging = false; dropFeedback.clear(); begin(true) }
     },
     onRelease(x, y) {
+      travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
       if (dragging && at === 0 && ray.aim(x, y).ray.intersectPlane(plane, point)) {
         moving().position.copy(point).add(offset); moving().position.x = THREE.MathUtils.clamp(moving().position.x, -1.5, 1.5); moving().position.y = THREE.MathUtils.clamp(moving().position.y, .78, 2.0)
       }

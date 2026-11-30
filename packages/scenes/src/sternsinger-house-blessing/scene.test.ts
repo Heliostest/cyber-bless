@@ -95,6 +95,11 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Sternsinger house blessing inscription', () => {
+  it.each([0, 1, 2])('accepts 22px touch tolerance around the small chalk at %i', at => {
+    const s = mount(at, { isReducedMotion: () => true }), p = s.point(targetName(at), anchor(at)), [dx, dy] = spatialDelta(s, at), near: [number, number] = [p[0] + 18, p[1]]
+    event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
+    expect(s.progress).toEqual([at + 1])
+  })
   it('uses chalk-door identity for the visible title, accessible steps and default style registration',()=>{
     const s=mount()
     expect(s.overlay.querySelector('.scene-title')?.textContent).toBe('门楣祝家')

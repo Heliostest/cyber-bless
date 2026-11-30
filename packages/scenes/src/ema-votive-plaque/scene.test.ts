@@ -301,6 +301,44 @@ describe('ema plaque', () => {
     for (const foot of feet) expect(foot.min.y).toBeCloseTo(-0.035, 4)
     expect(s.scene.getObjectByName('ema-hang-target')!.getWorldPosition(new THREE.Vector3()).toArray()).toEqual([0, 1.84, 0.09])
   })
+
+  it('toggles scene-step-action only at step 1 and accepts 22px touch-margin grabs around the plaque', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    expect(s.button.classList.contains('scene-step-action')).toBe(false)
+    expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
+
+    const body = s.scene.getObjectByName('ema-plaque-body')!
+    const box = new THREE.Box3().setFromObject(body)
+    const rightEdge = new THREE.Vector3(box.max.x, (box.min.y + box.max.y) / 2, box.max.z).project(s.camera)
+    const nearEdge: [number, number] = [(rightEdge.x + 1) * 180 + 10, (1 - rightEdge.y) * 180]
+    expect(touch(s.hit, nearEdge)).toBe(true)
+    pointer(s.hit, 'pointerdown', nearEdge)
+    pointer(s.hit, 'pointermove', [nearEdge[0] - 110, nearEdge[1]])
+    pointer(s.hit, 'pointerup', [nearEdge[0] - 110, nearEdge[1]])
+    expect(s.progress).toEqual([1])
+
+    expect(s.button.classList.contains('scene-step-action')).toBe(true)
+    expect(s.button.querySelector('.scene-helper-label')).toBeNull()
+    expect(s.button.textContent).toBe('先留白')
+
+    s.button.click()
+    expect(s.progress).toEqual([1, 2])
+    expect(s.button.classList.contains('scene-step-action')).toBe(false)
+    expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
+
+    s.scene.updateMatrixWorld(); s.camera.updateMatrixWorld()
+    const box2 = new THREE.Box3().setFromObject(body)
+    const edge2 = new THREE.Vector3(box2.max.x, (box2.min.y + box2.max.y) / 2, box2.max.z).project(s.camera)
+    const grab2: [number, number] = [(edge2.x + 1) * 180 + 10, (1 - edge2.y) * 180]
+    const center2 = s.point('ema-plaque-body'), target = s.point('ema-hang-target')
+    const alignedEnd: [number, number] = [target[0] + grab2[0] - center2[0], target[1] + grab2[1] - center2[1]]
+    pointer(s.hit, 'pointerdown', grab2)
+    pointer(s.hit, 'pointermove', alignedEnd)
+    pointer(s.hit, 'pointerup', alignedEnd)
+    expect(s.progress).toEqual([1, 2, 3])
+    expect(s.button.hidden).toBe(true)
+    expect(s.button.classList.contains('scene-step-action')).toBe(false)
+  })
 })
 
 // Cancellation happens before arrival; a completed placement already owns its result.

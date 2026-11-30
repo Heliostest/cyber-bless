@@ -12,6 +12,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
+import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createLampHalo, createPointerRay, createSceneFeedback,
   createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -107,8 +108,8 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   function candle(parent: THREE.Object3D, scale: number, lit: boolean) {
     const group = new THREE.Group(); group.scale.setScalar(scale); parent.add(group)
     add(candleBodyGeo, waxBody, [0, .47, 0], group)
-    add(new THREE.TorusGeometry(.074, .022, 14, 36), waxTop, [0, .941, 0], group).rotation.x = Math.PI / 2
-    add(new THREE.CylinderGeometry(.071, .071, .018, 32), waxPool, [0, .943, 0], group)
+    const topRim = add(new THREE.TorusGeometry(.074, .022, 14, 36), waxTop, [0, .941, 0], group); topRim.rotation.x = Math.PI / 2
+    const pool = add(new THREE.CylinderGeometry(.071, .071, .018, 32), waxPool, [0, .943, 0], group)
     for (let i = 0; i < 7; i++) {
       const a = i * 2.4, y = .78 - (i % 3) * .11
       const drip = add(new THREE.CapsuleGeometry(.014 + i % 2 * .003, .07 + i % 3 * .035, 6, 14), wax,
@@ -123,7 +124,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     flame.visible = lit
     const halo = createLampHalo(0xffb85e, .58); halo.sprite.position.y = 1.12; halo.material.opacity = haloBaseOpacity
     halo.sprite.visible = lit; group.add(halo.sprite); halos.push(halo)
-    return { group, flame, wick, halo }
+    return { group, flame, wick, topRim, pool, halo }
   }
   const background: ReturnType<typeof candle>[] = []
   for (const [i, x] of [-.59, -.33, .34, .59].entries()) {
@@ -180,7 +181,14 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   archBounce.position.set(0, 1.18, -.28); world.add(archBounce)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.actions[0] }, safe)
   const wish = document.createElement('div'); wish.className = 'scene-wish-slot'; overlay.append(wish)
-  const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0,0,1), -.65), point = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
+  const wickHitTargets = [main.wick, main.topRim, main.pool]
+  const hitsWick = (x: number, y: number) =>
+    touch.hit(x, y, wickHitTargets, { radius: 22 })
+    || (!touch.occluded(x, y, wickHitTargets) && ray.hits(x, y, [wickTarget]))
+  const hitsCandle = (x: number, y: number) =>
+    touch.hit(x, y, main.group, { radius: 22 })
+    || (!touch.occluded(x, y, main.group) && ray.hits(x, y, [heldTarget]))
   const placement = createPosePlacement(canvas,camera,{
     roots:[main.group],targets:[main.group],anchors:[[0,0,0]],
     pose(_step,n){main.group.position.lerpVectors(start,placed,n);world.updateMatrixWorld(true)},
@@ -190,7 +198,12 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   const reset = () => { placement.cancel(); dragging = false; if (!step) main.group.position.copy(start) }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x,y) { matrices(); return (step < 2 || step === 2 && ctx.returning === true) && ray.hits(x,y,[step === 1 ? wickTarget : heldTarget]) },
+    canStart(x,y) {
+      matrices()
+      if (step === 0 || (step === 2 && ctx.returning === true)) return hitsCandle(x, y)
+      if (step === 1) return hitsWick(x, y)
+      return false
+    },
     onStart(x,y) { dragging = true; feedback.prepare(); if(step===0 && !placement.begin(0,x,y))pointer.cancel() },
     onMove(x,y) {
       if (step || !dragging) return
@@ -199,8 +212,8 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     onRelease(x,y) {
       dragging = false; matrices()
       if (!step && placement.move(x,y)) { placement.capture(); advance() }
-      else if (step === 1 && ray.hits(x,y,[wickTarget])) advance()
-      else if (step === 2 && ctx.returning && ray.hits(x,y,[heldTarget])) finish()
+      else if (step === 1 && hitsWick(x,y)) advance()
+      else if (step === 2 && ctx.returning && hitsCandle(x,y)) finish()
       else reset()
     },
     onCancel: reset,

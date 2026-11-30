@@ -1043,8 +1043,8 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const visibleHit = (x: number, y: number, targets: THREE.Object3D | THREE.Object3D[], held?: THREE.Object3D) => touch.hit(x, y, targets, { ignore: held })
   const placementReady = (x: number, y: number) => at < 2 && travel > 0
-    && !touch.occluded(x, y, at === 0 ? [water, basin, scene.getObjectByName('indigo-rinse-rest')!] : rail, { ignore: moving() })
-    && placementHit(canvas, camera, at === 0 ? tiedBody : body, x, y, (px, py) => visibleHit(px, py, at === 0 ? water : rail, moving()), at === 0 ? [0, 0, 0] : CLOTH_ANCHOR)
+    && !touch.occluded(x, y, at === 0 ? water : rail, { ignore: world })
+    && placementHit(canvas, camera, at === 0 ? tiedBody : body, x, y, (px, py) => !touch.occluded(px, py, at === 0 ? [water, basin, scene.getObjectByName('indigo-rinse-rest')!] : rail, { ignore: moving() }) && visibleHit(px, py, at === 0 ? water : rail, moving()), at === 0 ? [0, 0, 0] : CLOTH_ANCHOR)
 
   function pickClothGrabU(x: number, y: number): number {
     matrices()

@@ -7,6 +7,7 @@ import {
   type RapierSoftBodySession,
 } from '@wbr/scene-runtime/rapier-soft-body'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -694,7 +695,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     world.updateMatrixWorld(true)
   }
 
-  const ray = createPointerRay(canvas, camera)
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
   const dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3(), dragOrigin = new THREE.Vector3()
   const home = () => checkpoint === 0 ? DRY : checkpoint === 1 ? WET : TIED
   const ending = createQuietEnding(ctx, { ui: ui, isActive: () => started && !disposed && active(),
@@ -814,7 +815,11 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     && placementHit(canvas, camera, ragHandle, x, y, (px, py) => ray.hits(px, py, [checkpoint === 0 ? water : branchTarget]))
   const pointer = createObjectPointer(hitLayer, {
     isActive: active,
-    canStart(x, y) { return !motion && checkpoint < 3 && ray.hits(x, y, [ragHandle, cloth]) },
+    canStart(x, y) {
+      if (motion || checkpoint >= 3) return false
+      world.updateMatrixWorld(true); camera.updateMatrixWorld(true)
+      return touch.hit(x, y, rag, { radius: 22 })
+    },
     onStart(x, y) {
       dragging = true
       dragStart.set(x, y)

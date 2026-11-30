@@ -6,6 +6,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
+import { createTouchTarget } from '../touch-target'
 import { addCraftTable } from '../cozy-furniture'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import { applyBirchHandleArchUvs, createBirchBasketMaterials, writeBirchStripVertexColor } from './birch-materials'
@@ -50,14 +51,15 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   const tube = (points: THREE.Vector3[], radius: number, mat: THREE.Material, parent: THREE.Object3D, closed = false, name = '') => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), points.length * 3, radius, 12, closed), mat, [0, 0, 0], name, parent)
 
   // A broad, braced working bench belongs to the veranda; every loose piece rests on it.
-  addCraftTable(world, { name: 'birch-bench', topName: 'birch-bench-top', width: 3.5, depth: 2.24, surfaceY: .72, thickness: .14, center: [0,0], support: 'arched', finish: 'birch' })
+  const bench = addCraftTable(world, { name: 'birch-bench', topName: 'birch-bench-top', width: 3.5, depth: 2.24, surfaceY: .72, thickness: .14, center: [0,0], support: 'arched', finish: 'birch' })
   const shadow = add(new THREE.PlaneGeometry(4, 3), new THREE.ShadowMaterial({ opacity: .10 }), [0, .004, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   // A small rear rail locates the work outdoors without crowding the craft silhouette.
   for (const x of [-1.68, 1.68]) box(.09, .75, .09, linen, [x, 1.095, -1.015])
   box(3.4, .09, .09, linen, [0, 1.38, -1.015])
   const displayMat = box(1.38, .035, 1.00, linen, [.76, .7375, -.24], 'birch-display-mat')
-  for (const x of [.12, 1.4]) for (let i = 0; i < 13; i++) { const st = box(.03, .003, .018, stitch, [x, .7565, -.65 + i * .065]); st.userData.toonSurface = { outline: false } }
-  for (let i = 0; i < 17; i++) for (const z of [-.702, .222]) { const st = box(.034, .003, .012, stitch, [.18 + i * .072, .7565, z]); st.userData.toonSurface = { outline: false } }
+  const matTargets: THREE.Object3D[] = [displayMat]
+  for (const x of [.12, 1.4]) for (let i = 0; i < 13; i++) { const st = box(.03, .003, .018, stitch, [x, .7565, -.65 + i * .065]); st.userData.toonSurface = { outline: false }; matTargets.push(st) }
+  for (let i = 0; i < 17; i++) for (const z of [-.702, .222]) { const st = box(.034, .003, .012, stitch, [.18 + i * .072, .7565, z]); st.userData.toonSurface = { outline: false }; matTargets.push(st) }
 
   const basket = new THREE.Group(); basket.name = 'birch-basket'; world.add(basket)
   const bottom = new THREE.Shape(), bx = .53, bz = .315, br = .11
@@ -176,28 +178,31 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   addInteractionCue(handleGrip, { kind: 'drag', label: '装好提柄', priority: 3, enabled: enabled(0), destination: rimGrip, targetLabel: '桦篮前沿' })
   addInteractionCue(rimGrip, { kind: 'drag', label: '安放桦篮', priority: 3, enabled: enabled(1), destination: seatGripGoal, targetLabel: '篮底落在灰绿布垫' })
   addInteractionCue(rimGrip, { kind: 'tap', label: '轻点桦篮静看', priority: 3, enabled: enabled(2) })
-  const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
+  const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? handle : basket
-  const hitsVisible = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => {
-    const meshes: THREE.Object3D[] = []
-    scene.traverseVisible(object => {
-      if (!(object as THREE.Mesh).isMesh) return
-      for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) if (parent === held) return
-      meshes.push(object)
-    })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object === target
-  }
+  const rimSiblings = rim.children.filter(o => o !== rimGrip)
+  const basketBody = basket.children.filter(o => o !== rim)
+  const basketIgnore = [bench.root, ...matTargets]
+  const dropTarget = () => checkpoint === 0 ? rimGrip : matTargets
+  const dropIgnore = () => checkpoint === 0 ? [handle, ...rimSiblings, ...basketBody, bench.root] : [basket, bench.root]
+  const placementReady = (x: number, y: number) => checkpoint < 2 && maxTravel > 0
+    && !touch.occluded(x, y, dropTarget(), { ignore: dropIgnore() })
+    && placementHit(canvas, camera, checkpoint === 0 ? handleGrip : basket, x, y, (px, py) => touch.hit(px, py, dropTarget(), { ignore: dropIgnore(), radius: 16 }))
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
-    canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return hitsVisible(x, y, checkpoint === 0 ? handleGrip : rimGrip) },
+    canStart(x, y) {
+      if (transition || checkpoint === 3) return false
+      matrices()
+      return checkpoint === 0 ? touch.hit(x, y, handle, { ignore: bench.root }) : touch.hit(x, y, basket, { ignore: basketIgnore })
+    },
     onStart(x, y) { down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare(); const object = moving(); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), (checkpoint === 0 ? handleGrip : rimGrip).getWorldPosition(new THREE.Vector3())); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(object.position).sub(point) },
     onMove(x, y) { maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset); matrices();
-      if (dragging && checkpoint < 2 && maxTravel > 0 && placementHit(canvas, camera, checkpoint === 0 ? handleGrip : basket, x, y, (px, py) => hitsVisible(px, py, checkpoint === 0 ? rimGrip : displayMat, moving())) && pointer.finish()) { dragging = false; advance(true) }
+      if (dragging && placementReady(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); matrices()
-      const valid = checkpoint < 2 ? dragging && maxTravel > 0 && placementHit(canvas, camera, checkpoint === 0 ? handleGrip : basket, x, y, (px, py) => hitsVisible(px, py, checkpoint === 0 ? rimGrip : displayMat, moving())) : maxTravel < 12 && hitsVisible(x, y, rimGrip)
+      const valid = checkpoint < 2 ? dragging && placementReady(x, y) : maxTravel < 12 && touch.hit(x, y, basket, { ignore: basketIgnore }) && !touch.occluded(x, y, basket, { ignore: basketIgnore })
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,
   })

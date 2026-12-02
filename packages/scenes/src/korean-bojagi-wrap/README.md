@@ -1,5 +1,9 @@
 # 方巾裹礼 / Korean bojagi wrapping cloth
 
+## 2026-12-03 清理末尾空置「完成裹礼」按钮步骤
+
+移除第 6 次收紧布结之后的空置按钮步骤（原 `at === 6`「完成裹礼」及 `.scene-step-action`），步骤圆点由 7 个改为与实际三维操作一致的 6 个；第 6 步（`step === 5` 拉紧布结松手确认）落定后直接报告 `progress = 3` 并派发 `scene:complete`，模块与注册表 `gestures` 同步移除未使用的 `'wishWrite'`（保留 `['drag']`）。旧 `bojagi-step-7` variant 存档自动钳制恢复为完成态 `6`，整数检查点映射为 `0..3 -> [0, 4, 5, 6]`，宿主完成后仍按 `scene-intentions.ts` 提供可选赠礼祝愿。下方历史章节中「第六步后单独点击完成裹礼」为旧实现记录，当前以本节为准。本次仅为产品交互收尾清理，不改变器物、动作顺序、文案、来源绑定（`korean-bojagi`）、技术 ID 或引擎版本；文化外链未重读，详见[全场景空置按钮步骤清理记录](../../../../docs/research/2026-12-03-redundant-step-button-cleanup.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

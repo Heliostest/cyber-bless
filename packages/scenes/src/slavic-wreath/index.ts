@@ -8,7 +8,7 @@ export const meta: SceneMeta = {
   traditionSlug: "kupala-wreath",
   grade: 'C',
   sensitivity: '低',
-  gestures: ['drag', 'wishWrite'],
+  gestures: ['drag'],
 }
 
 export function create(ctx: SceneContext) {

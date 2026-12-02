@@ -5,6 +5,10 @@ import * as Gestures from '@wbr/gestures'
 import * as Shared from '@wbr/shared'
 import type { SceneContext, SceneInstance } from '../contract'
 
+// Real automatic endings are covered by quiet-ending-legacy-scenes.test.ts.
+vi.mock('../quiet-ending', () => ({
+  createQuietEnding: () => ({ running: false, completing: true, sync() {}, update() {}, dispose() {} }),
+}))
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal<typeof import('three')>()
   class WebGLRenderer {
@@ -134,9 +138,10 @@ describe('Slavic Kupala wreath botanical craft', () => {
     for (const spy of spies) expect(spy).toHaveBeenCalledTimes(1)
   })
 
-  it('renders drift step button as an explicit scene-step-action pill instead of assistive label', () => {
+  it('keeps assistive label without scene-step-action or wish slot across drift ending', () => {
     const s = mount(0, { isReducedMotion: () => true })
     const btn = s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!
+    expect(s.overlay.querySelector('.scene-wish-slot')).toBeNull()
     expect(btn.classList.contains('scene-step-action')).toBe(false)
     expect(btn.querySelector('.scene-helper-label')).not.toBeNull()
 
@@ -147,9 +152,7 @@ describe('Slavic Kupala wreath botanical craft', () => {
 
     btn.click()
     expect(s.progress).toEqual([1, 2])
-    expect(btn.classList.contains('scene-step-action')).toBe(true)
-    expect(btn.querySelector('.scene-helper-label')).toBeNull()
-    expect(btn.textContent).toBe('目送远去')
+    expect(btn.classList.contains('scene-step-action')).toBe(false)
 
     btn.click()
     expect(s.progress).toEqual([1, 2, 3])

@@ -8,6 +8,10 @@ import type { InteractionCue } from '@wbr/scene-runtime/interaction-cues'
 import { captureSceneFrame } from '../../../scene-runtime/src/scene-capture'
 
 // Keep the actual Three geometry/rays and DOM gestures; jsdom lacks a GPU.
+// Real automatic endings are covered by quiet-ending-legacy-scenes.test.ts.
+vi.mock('../quiet-ending', () => ({
+  createQuietEnding: () => ({ running: false, completing: true, sync() {}, update() {}, dispose() {} }),
+}))
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal<typeof import('three')>()
   class WebGLRenderer {
@@ -480,14 +484,14 @@ describe('mizuhiki paper-cord craft geometry and continuity', () => {
     s.instance.dispose()
   })
 
-  it('toggles scene-step-action at checkpoint 2 and tolerates slight vertical drift and endpoint offset on a compact phone canvas', () => {
+  it('keeps action button non-prominent across checkpoints and tolerates slight vertical drift on a compact phone canvas', () => {
     const canvas = document.createElement('canvas'), overlay = document.createElement('div')
     document.body.append(canvas, overlay)
     Object.defineProperties(canvas, { clientWidth: { value: 339 }, clientHeight: { value: 224 } })
     canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 339, height: 224, right: 339, bottom: 224 }) as DOMRect
     const progress: number[] = []
     const instance = createMizuhiki({
-      canvas, overlay, gestures: Gestures, shared: Shared,
+      canvas, overlay, gestures: Gestures, shared: Shared, deferWishWriting: true,
       onProgress: (n) => progress.push(n), isReducedMotion: () => true, isSoundEnabled: () => false,
     })
     live.push(instance)
@@ -522,9 +526,8 @@ describe('mizuhiki paper-cord craft geometry and continuity', () => {
       expect(progress).toEqual([1, 2].slice(0, expectedStep))
     }
 
-    expect(button.classList.contains('scene-step-action')).toBe(true)
-    expect(button.querySelector('.scene-helper-label')).toBeNull()
-    expect(button.textContent).toBe('静放赠礼心意')
+    expect(button.classList.contains('scene-step-action')).toBe(false)
+    expect(overlay.querySelector<HTMLElement>('.scene-wish-slot')?.hidden).toBe(true)
     button.click()
     expect(progress).toEqual([1, 2, 3])
     expect(button.hidden).toBe(true)

@@ -240,7 +240,7 @@ it.each(complexPlacements)('%s completes its full physical path at touch and mou
       } else if (id === 'mizuhiki' && at < 2) {
         const points = s.scene.getObjectByName('mizuhiki-path-guide')!.children.filter(o => o.visible && o.name.startsWith('mizuhiki-waypoint-')).map(o => point(o.name))
         stroke(points[0]!, points.slice(1))
-      } else if (id === 'mizuhiki' && at === 2 || id === 'phuang-malai' && at === 2) {
+      } else if (id === 'mizuhiki' && at === 2) {
         if (s.cues().length) operate(s)
         const input = s.overlay.querySelector<HTMLInputElement>('input')!
         input.value = '愿一路平安'
@@ -250,19 +250,17 @@ it.each(complexPlacements)('%s completes its full physical path at touch and mou
           const entry = s.cues()[0]!, flowers = entry.object as THREE.InstancedMesh, matrix = new THREE.Matrix4()
           flowers.getMatrixAt(0, matrix); s.scene.updateMatrixWorld(true)
           const a = s.project(new THREE.Vector3().setFromMatrixPosition(matrix).applyMatrix4(flowers.matrixWorld))
-          if (at < 2) {
-            // Pick a visible bud off-centre, but align the cluster's contact
-            // anchor rather than that fingertip with the empty ring segment.
-            const goal = destination(s, entry.cue)
-            let end = a
-            pointer(s.layer, 'pointerdown', a)
-            for (let n = 0; n < 5 && entry.cue.enabled(); n++) {
-              const contact = s.source(entry.object, entry.cue)
-              end = [end[0] + goal[0] - contact[0], end[1] + goal[1] - contact[1]]
-              pointer(s.layer, 'pointermove', end)
-            }
-            pointer(s.layer, 'pointerup', end); s.run()
-          } else stroke(a, [destination(s, entry.cue)])
+          // Pick a visible bud off-centre, but align the cluster or garland
+          // contact anchor rather than that fingertip with the destination.
+          const goal = destination(s, entry.cue)
+          let end = a
+          pointer(s.layer, 'pointerdown', a)
+          for (let n = 0; n < 5 && entry.cue.enabled(); n++) {
+            const contact = s.source(entry.object, entry.cue)
+            end = [end[0] + goal[0] - contact[0], end[1] + goal[1] - contact[1]]
+            pointer(s.layer, 'pointermove', end)
+          }
+          pointer(s.layer, 'pointerup', end); s.run()
         }
       } else if (id === 'chinese-woodblock-print' && at === 0) {
         stroke(point('woodblock-rubbing-grip'), [-.55, 0, .55, 0, -.55, 0, .55].map(x => point('woodblock-paper-back', [x, 0, 0])))

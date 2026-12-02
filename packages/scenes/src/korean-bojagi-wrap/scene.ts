@@ -18,7 +18,6 @@ import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, creat
 const COPY = {
   title: '方巾裹礼',
   done: '方巾已经包好，心意安稳地留在这份礼物里。',
-  finish: '布结已经收紧。可以再看看，准备好后轻点「完成裹礼」。',
   settling: '布料顺着盒沿落下，褶皱慢慢安定…',
 } as const
 const LABELS = ['折过近角', '覆上远角', '收拢左角', '收拢右角', '交叉打松结', '拉紧布结']
@@ -30,7 +29,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 const GRIP: XYZ = [0, .012, 0]
 const NAMES = ['near', 'far', 'left', 'right'] as const
 const CORNERS: [number, number][] = [[.94, .94], [-.94, -.94], [-.94, .94], [.94, -.94]]
-const checkpoint = (step: number) => step < 4 ? 0 : step < 6 ? 1 : step === 6 ? 2 : 3
+const checkpoint = (step: number) => step < 4 ? 0 : step === 4 ? 1 : step === 5 ? 2 : 3
 const CLOTH_SEGMENTS = 48
 // Coarse 13x13 Rapier cloth (169 particles) drives the 48x48 visual mesh smoothly;
 // 4 x 16 = 64 particles drive the four linen tying bands (233 particles total).
@@ -954,20 +953,19 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   })
   const sync = () => {
     if (cueLayer) cueLayer.hidden = !active()
-    ui.renderDots(at, 7); ui.actionBtn.hidden = at === 7; ui.actionBtn.disabled = !inputActive() || !!motion || at === 7
+    ui.renderDots(at, 6); ui.actionBtn.hidden = at >= 6; ui.actionBtn.disabled = !inputActive() || !!motion || at >= 6
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 6 ? 'auto' : 'none'
     drops.forEach((drop, n) => { drop.visible = active() && !motion && at === n; drop.material.color.setHex(0xf4c55b); coverageOutlines[n]?.material.color.setHex(0xc58a32) })
     cues.forEach((cue, n) => { cue.label = LABELS[n]!; cue.targetLabel = DESTINATIONS[n] })
-    ui.actionBtn.classList.toggle('scene-step-action', at === 6)
-    setSafeText(ui.actionBtn, at < 6 ? LABELS[at]! : '完成裹礼', safe)
-    setSafeText(ui.hintEl, motion ? COPY.settling : at < 6 ? HINTS[at]! : at === 6 ? COPY.finish : COPY.done, safe)
+    setSafeText(ui.actionBtn, LABELS[Math.min(at, 5)]!, safe)
+    setSafeText(ui.hintEl, motion ? COPY.settling : at < 6 ? HINTS[at]! : COPY.done, safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const revision = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && revision === lifecycleVersion }
   function reportStep() {
     ctx.onVariantChange?.(`bojagi-step-${at}`)
     if (disposed) return
-    if (at === 4 || at === 6 || at === 7) ctx.onProgress?.(checkpoint(at))
+    if (at === 4 || at === 5 || at === 6) ctx.onProgress?.(checkpoint(at))
   }
   function settle() {
     if (!inputActive() || !motion) return
@@ -984,6 +982,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
       reportStep(); if (!callbackActive()) return
       ctx.haptic?.(step === 5 ? 'heavy' : 'medium'); if (!callbackActive()) return
       feedback.impact({ freqs: step === 5 ? [294, 392] : step === 4 ? [329.63, 440] : [392, 523.25], duration: step === 5 ? .19 : step === 4 ? .14 : .10, gain: .009, type: 'sine' })
+      if (at === 6 && callbackActive()) overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
     })
   }
   function begin(arrived = false) {
@@ -993,16 +992,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     if (rapierReady && !reduced()) host.wakeUp()
     if (reduced()) settle()
   }
-  function finish() {
-    if (!inputActive() || pointer.isBusy() || motion || at !== 6) return
-    withHostCallbacks(() => {
-      at = 7; pose(at); setShape(); sync(); reportStep(); if (!callbackActive()) return
-      ctx.haptic?.('light'); if (!callbackActive()) return
-      feedback.impact({ freqs: [392, 587.33], duration: .20, gain: .008 }); if (!callbackActive()) return
-      overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
-    })
-  }
-  const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 7 || !prepareInput()) return; if (at < 6) begin(); else finish() }
+  const action = () => { if (!inputActive() || pointer.isBusy() || motion || at >= 6 || !prepareInput()) return; begin() }
   const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), targetPoint = new THREE.Vector3(0, .402, .25), direction = new THREE.Vector3(.16, 2.6, 1.2).normalize()
@@ -1034,8 +1024,8 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
       started = true
       lastReduced = reduced()
       const initial = ctx.initialProgress ?? 0, progress = Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0
-      const match = /^bojagi-step-([0-7])$/.exec(ctx.initialVariant ?? ''), saved = match ? Number(match[1]) : -1
-      at = saved >= 0 && checkpoint(saved) === progress ? saved : [0, 4, 6, 7][progress]!
+      const match = /^bojagi-step-([0-7])$/.exec(ctx.initialVariant ?? ''), saved = match ? Math.min(6, Number(match[1])) : -1
+      at = saved >= 0 && checkpoint(saved) === progress ? saved : [0, 4, 5, 6][progress]!
       restore(false); resize()
       if (!lastReduced) {
         rapierRequested = true

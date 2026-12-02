@@ -102,7 +102,7 @@ export const sceneRegistry: SceneMeta[] = [
   { id: 'mongolian-felt-ger', title: '毡屋向阳', traditionSlug: 'mongolian-ger-craft', grade: 'C', sensitivity: '中', gestures: ['drag'] },
   { id: 'peruvian-engraved-gourd', title: '葫芦刻光', traditionSlug: 'peruvian-mate-burilado', grade: 'C', sensitivity: '低', gestures: ['drag', 'wishWrite'] },
   { id: 'venetian-glass-bead', title: '玻珠凝彩', traditionSlug: "italian-glass-beads", grade: 'C', sensitivity: '低', gestures: ['drag'] },
-  { id: 'korean-bojagi-wrap', title: '方巾裹礼', traditionSlug: 'korean-bojagi', grade: 'C', sensitivity: '低', gestures: ['drag', 'wishWrite'] },
+  { id: 'korean-bojagi-wrap', title: '方巾裹礼', traditionSlug: 'korean-bojagi', grade: 'C', sensitivity: '低', gestures: ['drag'] },
   { id: 'vietnamese-bamboo-dragonfly', title: '竹蜓点风', traditionSlug: 'thach-xa-bamboo-dragonfly', grade: 'C', sensitivity: '低', gestures: ['drag'] },
   { id: 'turkish-ebru-paper', title: '浮彩成笺', traditionSlug: 'turkish-ebru', grade: 'C', sensitivity: '低', gestures: ['drag', 'wishWrite'] },
   { id: 'indonesian-angklung', title: '竹音轻摇', traditionSlug: 'indonesian-angklung', grade: 'C', sensitivity: '低', gestures: ['drag'] },
@@ -156,7 +156,7 @@ export const sceneRegistry: SceneMeta[] = [
   { id: 'daruma-eye-painting', title: '达摩点睛', traditionSlug: "daruma-eye-painting", grade: 'C', sensitivity: '低', gestures: ['drag', 'wishWrite'] },
   { id: 'mizuhiki', title: '水引结愿', traditionSlug: 'mizuhiki', grade: 'C', sensitivity: '低', gestures: ['drag', 'wishWrite'] },
   { id: 'milagros', title: '留一枚感谢', traditionSlug: 'milagros', grade: 'C', sensitivity: '中', gestures: ['drag', 'wishWrite'] },
-  { id: 'phuang-malai', title: '串花寄意', traditionSlug: "phuang-malai", grade: 'C', sensitivity: '中', gestures: ['drag', 'wishWrite'] },
+  { id: 'phuang-malai', title: '串花寄意', traditionSlug: "phuang-malai", grade: 'C', sensitivity: '中', gestures: ['drag'] },
   {
     id: 'celtic-folk-spring',
     title: '泉边一念',
@@ -195,7 +195,7 @@ export const sceneRegistry: SceneMeta[] = [
     traditionSlug: "kupala-wreath",
     grade: 'C',
     sensitivity: '低',
-    gestures: ['drag', 'wishWrite'],
+    gestures: ['drag'],
   },
   {
     id: 'tanzaku-tanabata',

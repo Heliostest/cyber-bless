@@ -1,9 +1,7 @@
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
-import { bindSceneAttribute } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
-import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
@@ -362,7 +360,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   let drag: Drag | null = null
   let motion: Motion | null = null
   const pointers = new Set<number>()
-  let wishHandle: GestureHandle | null = null
   let stopResize = () => {}
   let stopClaim = () => {}
   const fx = createSceneFeedback(ctx)
@@ -371,9 +368,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   }, assertSafeCopy)
   const { hitLayer, hintEl, actionBtn } = ui
   const dropFeedback = createDropFeedback(hintEl, assertSafeCopy)
-  const wishSlot = document.createElement('div')
-  wishSlot.className = 'scene-wish-slot'
-  overlay.append(wishSlot)
 
   const { renderer, scene } = createWarmStage(canvas)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60)
@@ -861,16 +855,13 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     actionBtn.hidden = completed
     actionBtn.disabled = Boolean(motion)
     actionBtn.setAttribute('aria-disabled', String(Boolean(motion)))
-    actionBtn.classList.toggle('scene-step-action', placed && !completed)
-    wishSlot.hidden = checkpoint !== 2 || completed
-    wishHandle?.setEnabled(checkpoint === 2 && !completed && !motion)
     hitLayer.style.pointerEvents = completed || placed ? 'none' : 'auto'
     tray.visible = checkpoint === 0
     nextSegment.visible = checkpoint === 0
     if (checkpoint === 0) nextSegment.position.copy(clusters[assembled].ring).setZ(0.13)
-    const label = checkpoint === 0 ? COPY.stringTap : checkpoint === 1 ? COPY.tieTap : placed ? COPY.thanksTap : COPY.placeTap
+    const label = checkpoint === 0 ? COPY.stringTap : checkpoint === 1 ? COPY.tieTap : COPY.placeTap
     const hint = motion ? motion.kind === 'cluster' ? COPY.stringing : motion.kind === 'tie' ? COPY.tying : COPY.placing
-      : completed ? COPY.done : checkpoint === 0 ? COPY.string : checkpoint === 1 ? COPY.tie : placed ? COPY.placed : COPY.place
+      : completed ? COPY.done : checkpoint === 0 ? COPY.string : checkpoint === 1 ? COPY.tie : COPY.place
     setSafeText(actionBtn, label, assertSafeCopy)
     setSafeText(hintEl, hint, assertSafeCopy)
   }
@@ -923,7 +914,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       placed = true
     }
     sync()
-    if (ended.complete) finish(ended.thanks)
+    if (ended.kind === 'place') finish()
   }
   const placeCluster = () => {
     if (!active() || motion || checkpoint !== 0 || assembled >= CLUSTERS) return
@@ -940,26 +931,19 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     sync()
     if (reduced()) finishMotion()
   }
-  const placeGarland = (thanks?: string, complete = false) => {
-    if (!active() || motion || checkpoint !== 2 || completed) return
-    if (placed) { if (complete) finish(thanks); return }
-    motion = { kind: 'place', elapsed: 0, duration: 0.7, from: garland.position.clone(), scale: 1, rotation: garland.rotation.x, thanks, complete }
+  const placeGarland = () => {
+    if (!active() || motion || checkpoint !== 2 || completed || placed) return
+    motion = { kind: 'place', elapsed: 0, duration: 0.7, from: garland.position.clone(), scale: 1, rotation: garland.rotation.x }
     fx.impact({ freqs: [523.25, 783.99], duration: 0.42, gain: 0.035 })
     sync()
     if (reduced()) finishMotion()
-  }
-  const submitThanks = (text: string) => {
-    const thanks = text.trim()
-    if (!active() || checkpoint !== 2 || motion || completed || !thanks || thanks.length > 40) return
-    fx.prepare()
-    placeGarland(thanks, true)
   }
   const onAction = () => {
     if (!active() || motion || completed || pointers.size > 0) return
     fx.prepare()
     if (checkpoint === 0) placeCluster()
     else if (checkpoint === 1) closeTie()
-    else placeGarland(undefined, true)
+    else placeGarland()
   }
   const releaseCapture = (id: number) => {
     try { if (hitLayer.hasPointerCapture?.(id)) hitLayer.releasePointerCapture(id) } catch { /* A canceled pointer already lost capture. */ }
@@ -1101,13 +1085,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       setTie()
       resize()
       stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
-      wishHandle = ctx.gestures.createWishWrite({ maxLen: 40, saves: ctx.saveWish !== undefined, onSubmit: submitThanks })
-      wishHandle.mount(wishSlot, {})
-      const input = wishSlot.querySelector('input')
-      if (input) {
-        bindSceneAttribute(input, 'aria-label', COPY.thanksLabel)
-        bindSceneAttribute(input, "placeholder", COPY.thanksPlaceholder)
-      }
       stopClaim = claimObjectTouches(hitLayer, onFlowers)
       hitLayer.addEventListener('pointerdown', onDown)
       hitLayer.addEventListener('pointermove', onMove)
@@ -1128,7 +1105,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       const delta = Math.max(0, Math.min(dt, 0.1))
       const less = reduced()
       clock += less ? 0 : delta
-      wishHandle?.update(delta)
       if (motion) {
         motion.elapsed += delta
         const t = less ? 1 : Math.min(1, motion.elapsed / motion.duration)
@@ -1186,8 +1162,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('focus', onFocus)
       actionBtn.removeEventListener('click', onAction)
-      wishHandle?.dispose()
-      wishHandle = null
       fx.dispose()
       styleRenderer.dispose()
       instances.forEach((mesh) => mesh.dispose())

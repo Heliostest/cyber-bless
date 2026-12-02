@@ -550,4 +550,45 @@ describe('Daruma eye painting', () => {
     expect(s.button.classList.contains('scene-step-action')).toBe(false)
     expect(s.button.querySelector('.scene-helper-label')).not.toBeNull()
   })
+
+  it('skips the empty wish-writing step when deferWishWriting is enabled while keeping returning 3D tap acknowledgement', async () => {
+    const first = await mount(0, { deferWishWriting: true, isReducedMotion: () => true })
+    expect(first.overlay.querySelector<HTMLElement>('.scene-wish-slot')?.hidden).toBe(true)
+    const brush = first.point('daruma-brush')
+    const eye = first.point('daruma-eye-target-first')
+    pointer(first.hit, 'pointerdown', brush)
+    pointer(first.hit, 'pointermove', eye)
+    pointer(first.hit, 'pointerup', eye)
+    expect(first.progress).toEqual([1, 2])
+    expect(first.button.classList.contains('scene-step-action')).toBe(false)
+    const doll = first.point('daruma-eye-target-first')
+    const shell = first.scene.getObjectByName('daruma-shell')!
+    const cue = (shell.userData.interactionCues as InteractionCue[]).find(c => c.enabled())!
+    const d = cue.destination!
+    const q = (typeof d === 'function' ? d() : d.getWorldPosition(new THREE.Vector3())).project(first.camera)
+    const a = shell.localToWorld(new THREE.Vector3(...(cue.anchor ?? [0, 0, 0]))).project(first.camera)
+    const stand: [number, number] = [doll[0] + (q.x - a.x) * 180, doll[1] - (q.y - a.y) * 180]
+    pointer(first.hit, 'pointerdown', doll)
+    pointer(first.hit, 'pointermove', stand)
+    pointer(first.hit, 'pointerup', stand)
+    first.run(0.05)
+    expect(first.progress).toEqual([1, 2, 3])
+    expect(first.complete).toHaveBeenCalledOnce()
+
+    const restored = await mount(1, { deferWishWriting: true, isReducedMotion: () => true })
+    expect(restored.progress).toEqual([])
+    expect(restored.button.classList.contains('scene-step-action')).toBe(false)
+    restored.button.click()
+    expect(restored.progress).toEqual([3])
+    expect(restored.complete).toHaveBeenCalledOnce()
+
+    const ret = await mount(0, { deferWishWriting: true, returning: true, isReducedMotion: () => true })
+    ret.button.click()
+    expect(ret.progress).toEqual([1])
+    expect(ret.button.classList.contains('scene-step-action')).toBe(false)
+    const secondEye = ret.point('daruma-eye-target-second')
+    pointer(ret.hit, 'pointerdown', secondEye)
+    pointer(ret.hit, 'pointerup', secondEye)
+    expect(ret.progress).toEqual([1, 2])
+  })
 })

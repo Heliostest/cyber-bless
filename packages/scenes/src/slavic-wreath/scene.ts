@@ -1,11 +1,11 @@
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
-import { bindSceneAttribute } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import { createStylizedWater } from '@wbr/scene-runtime/stylized-water'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
+import { createQuietEnding } from '../quiet-ending'
 import {
   addCelLights,
   CEL_STYLE,
@@ -104,7 +104,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
 
   const handles: GestureHandle[] = []
   let dragHandle: GestureHandle | null = null
-  let wishHandle: GestureHandle | null = null
+  let ending: ReturnType<typeof createQuietEnding> | null = null
   let stopResize = () => {}
   let stopClaim = () => {}
   const fx = createSceneFeedback(ctx)
@@ -115,9 +115,6 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     assertSafeCopy,
   )
   const { hitLayer, hintEl, actionBtn } = ui
-  const wishSlot = document.createElement('div')
-  wishSlot.className = 'scene-wish-slot'
-  overlay.append(wishSlot)
 
   const setHint = (text: string) => setSafeText(hintEl, text, assertSafeCopy)
 
@@ -127,8 +124,6 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       STEP_ORDER.length,
     )
     actionBtn.hidden = weaving || step === 'done'
-    actionBtn.classList.toggle('scene-step-action', step === 'drift')
-    wishSlot.hidden = step !== 'drift'
     hitLayer.style.pointerEvents =
       (step === 'weave' && !weaving) || step === 'place' ? 'auto' : 'none'
     if (step === 'weave') {
@@ -141,6 +136,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       setHint(COPY.hintDrift)
       setSafeText(actionBtn, COPY.driftTap, assertSafeCopy)
     } else setHint(COPY.done)
+    ending?.sync(started && !restoring && step === 'drift')
   }
 
   // Transparent over the island stage: midsummer dusk — amber key from the far
@@ -460,13 +456,28 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
 
   const completeScene = () => {
     if (!canAct() || step === 'done') return
+    if (!restoring && !ending?.completing) return
     step = 'done'
     dragHandle?.setEnabled(false)
-    wishHandle?.setEnabled(false)
-    if (!restoring) ctx.onProgress?.(3)
+    if (!restoring) {
+      ctx.onProgress?.(3)
+      if (disposed || !canAct()) return
+    }
     syncOverlayForStep()
-    overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
+    if (!restoring && !disposed && canAct()) {
+      overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
+    }
   }
+
+  ending = createQuietEnding(ctx, {
+    ui,
+    isActive: () => started && !disposed && canAct() && !weaving,
+    duration: 3,
+    motion: 'glow',
+    targets: () => [wreath],
+    cancelInput: () => onHitCancel(),
+    complete: () => completeScene(),
+  })
 
   const goDrift = () => {
     if (!canAct() || step !== 'place') return
@@ -474,7 +485,6 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     step = 'drift'
     grabbed = false
     dragHandle?.setEnabled(false)
-    wishHandle?.setEnabled(true)
     placeT = restoring || (ctx.isReducedMotion?.() ?? false) ? 1 : 0
     entryRippled = false
     wakeTimer = 0
@@ -575,21 +585,6 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     hitLayer.addEventListener('pointermove', onHitMove)
     hitLayer.addEventListener('pointerup', onHitUp)
     actionBtn.addEventListener('click', onActionTap)
-
-    wishHandle = gestures.createWishWrite({
-      maxLen: 40,
-      saves: ctx.saveWish !== undefined,
-      onSubmit: (text) => {
-        if (step !== 'drift' || !canAct()) return
-        ctx.saveWish?.(text)
-        completeScene()
-      },
-    })
-    wishHandle.mount(wishSlot, {})
-    const input = wishSlot.querySelector('input')
-    if (input) { bindSceneAttribute(input, 'aria-label', COPY.wishLabel); bindSceneAttribute(input, "placeholder", COPY.wishPlaceholder) }
-    wishHandle.setEnabled(false)
-    handles.push(wishHandle)
   }
 
   setWeave(LOOSE_STEMS)
@@ -607,7 +602,11 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       const initial = ctx.initialProgress ?? 0
       if (initial >= 1) goPlace()
       if (initial >= 2) goDrift()
-      if (initial >= 3) completeScene()
+      if (initial >= 3) {
+        step = 'done'
+        dragHandle?.setEnabled(false)
+        placeT = 1
+      }
       restoring = false
       syncOverlayForStep()
     },
@@ -645,7 +644,9 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
         wreath.rotation.z = 0
       } else {
         // Settle onto the water, then drift slowly downstream riding the live river swell.
+        const wasSettling = placeT < 1
         placeT = Math.min(1, placeT + dt / 1.1)
+        if (wasSettling && placeT >= 1) syncOverlayForStep()
         const e = placeT * placeT * (3 - 2 * placeT)
         drift += reduced ? 0 : dt * 0.22 * e
         const z = WATER_POS.z - drift
@@ -701,11 +702,14 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       )
       camera.lookAt(cameraLookAt)
 
+      ending?.update(dt)
+      if (disposed || !canAct()) return
       styleRenderer.render()
     },
     dispose() {
       if (disposed) return
       disposed = true
+      ending?.dispose()
       stopResize()
       stopClaim()
       hitLayer.removeEventListener('pointerdown', onHitDown)

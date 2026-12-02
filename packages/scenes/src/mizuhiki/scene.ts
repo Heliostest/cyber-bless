@@ -12,6 +12,7 @@ import type { GestureHandle } from '@wbr/gestures'
 import { addObjectCradle } from '../cozy-furniture'
 import { createPathSweep } from '../path-sweep'
 import { createTouchTarget } from '../touch-target'
+import { createQuietEnding } from '../quiet-ending'
 import type { SceneContext, SceneInstance } from '../contract'
 import {
   addStageLights, CEL_STYLE, claimObjectTouches, createPointerRay,
@@ -1071,21 +1072,31 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     showTip()
     world.updateMatrixWorld(true)
   }
+  const ending = createQuietEnding(ctx, {
+    ui: { hitLayer, actionBtn, hintEl },
+    isActive: () => canAct() && !moving(),
+    duration: 3,
+    motion: 'glow',
+    targets: () => [envelope],
+    cancelInput: resetDrag,
+    complete: () => complete(),
+  })
+
   const syncUI = () => {
     delete hintEl.dataset.progress
     ui.renderDots(checkpoint, 3)
     actionBtn.hidden = checkpoint === 3
     actionBtn.disabled = !canAct() || moving()
     actionBtn.setAttribute('aria-disabled', String(actionBtn.disabled))
-    actionBtn.classList.toggle('scene-step-action', checkpoint === 2)
-    wishSlot.hidden = checkpoint !== 2
+    wishSlot.hidden = checkpoint !== 2 || Boolean(ctx.deferWishWriting)
     hitLayer.style.pointerEvents = canAct() && checkpoint < 2 ? 'auto' : 'none'
-    wishHandle?.setEnabled(canAct() && checkpoint === 2)
+    wishHandle?.setEnabled(canAct() && checkpoint === 2 && !ctx.deferWishWriting)
     const hints = [COPY.loop, COPY.thread, COPY.wish, COPY.done]
     const actions = [COPY.loopAction, COPY.threadAction, COPY.wishAction]
     setSafeText(hintEl, moving() ? checkpoint === 0 ? COPY.movingLoop : COPY.movingThread : hints[checkpoint], shared.assertSafeCopy)
     if (checkpoint < 3) setSafeText(actionBtn, actions[checkpoint], shared.assertSafeCopy)
     updateGuide()
+    ending.sync(started && checkpoint === 2 && !moving())
   }
 
   const finishCord = () => {
@@ -1118,14 +1129,19 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
   }
   const complete = (text?: string) => {
     if (!canAct() || checkpoint !== 2) return
+    if (!text?.trim() && !ending.completing) return
     // Lock before calling the host, including saveWish, to prevent re-entry.
     checkpoint = 3
     resetDrag()
     paintWish(text || '赠你祝愿', !text)
     syncUI()
     feedback.impact({ freqs: [523.25, 784, 1046.5], duration: 0.5, gain: 0.05 })
-    if (text) ctx.saveWish?.(text)
+    if (text && !ctx.returning) {
+      ctx.saveWish?.(text)
+      if (disposed || !canAct()) return
+    }
     ctx.onProgress?.(3)
+    if (disposed || !canAct()) return
     overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
 
@@ -1294,11 +1310,14 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
       // A stable desk camera keeps both loops and every fold edge readable.
       tipRing.scale.setScalar(reduced ? 1 : 1 + Math.sin(performance.now() * 0.003) * 0.045)
       waypoints.forEach((marker, i) => { (marker.material as THREE.MeshBasicMaterial).opacity = drag && i < drag.next ? 0.22 : 0.58 })
+      ending.update(safeDt)
+      if (disposed || !canAct()) return
       styleRenderer.render()
     },
     dispose() {
       if (disposed) return
       disposed = true
+      ending.dispose()
       stopWishLocale()
       resetDrag()
       pressed.clear()

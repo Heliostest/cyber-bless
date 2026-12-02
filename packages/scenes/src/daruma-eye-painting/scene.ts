@@ -467,7 +467,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     actionBtn.hidden = step === 3
     actionBtn.disabled = settling
     actionBtn.setAttribute('aria-disabled', String(settling))
-    actionBtn.classList.toggle('scene-step-action', step === 1)
+    actionBtn.classList.toggle('scene-step-action', step === 1 && !returning)
     wishSlot.hidden = returning || step !== 1
     wishHandle?.setEnabled(step === 1 && !returning && canAct())
     hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !settling ? 'auto' : 'none'
@@ -504,17 +504,20 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   }
   const paintEye = () => {
     if (!canAct() || step !== 0) return
-    step = 1
+    const skipWrite = Boolean(ctx.deferWishWriting) && !returning
+    step = skipWrite ? 2 : 1
     pupils[returning ? 1 : 0].visible = true
     pupilBloom = reduced() ? 1 : 0
     pupils[returning ? 1 : 0].scale.setScalar(reduced() ? 1 : 0.35)
     brush.visible = false
     cancelDrag()
+    if (skipWrite && reduced()) doll.position.set(0, HELD_Y, 0)
     wobbleVelocity = reduced() ? 0 : 0.42
     triggerInkDip(-0.008, 0.006, 1.05)
     fx.sound('fabric', { duration: reduced() ? 0.12 : 0.28, strength: 0.45 })
     fx.impact({ freqs: [523.25, 783.99], duration: 0.23, gain: 0.025, type: 'triangle' })
     ctx.onProgress?.(1)
+    if (skipWrite && canAct()) ctx.onProgress?.(2)
     syncOverlay()
   }
   const leaveWish = (text?: string) => {
@@ -665,6 +668,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
       if (disposed || started) return
       started = true
       step = THREE.MathUtils.clamp(Math.floor(ctx.initialProgress ?? 0), 0, 3)
+      if (Boolean(ctx.deferWishWriting) && !returning && step === 1) step = 2
       pupils[0].visible = returning || step >= 1
       pupils[1].visible = returning && step >= 1
       brush.visible = step === 0

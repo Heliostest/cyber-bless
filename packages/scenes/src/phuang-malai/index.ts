@@ -8,7 +8,7 @@ export const meta: SceneMeta = {
   traditionSlug: "phuang-malai",
   grade: 'C',
   sensitivity: '中',
-  gestures: ['drag', 'wishWrite'],
+  gestures: ['drag'],
 }
 
 export function create(ctx: SceneContext) {

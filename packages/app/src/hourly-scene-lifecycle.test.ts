@@ -188,7 +188,7 @@ it.each([
   if (id === 'korean-bojagi-wrap') {
     const step = Number(initialVariant!.slice(-1))
     expect(variant).toHaveBeenCalledExactlyOnceWith(`bojagi-step-${step + 1}`)
-    if (step === 3 || step === 5) expect(checkpoint).toHaveBeenCalledExactlyOnceWith(step === 3 ? 1 : 2)
+    if (step === 3 || step === 4 || step === 5) expect(checkpoint).toHaveBeenCalledExactlyOnceWith(step - 2)
     else expect(checkpoint).not.toHaveBeenCalled()
   } else if (id === 'vietnamese-bamboo-dragonfly' && progress === 2) {
     expect(checkpoint).not.toHaveBeenCalled()

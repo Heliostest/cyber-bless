@@ -283,7 +283,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   const sync = () => {
     ui.renderDots(step, 3); ui.actionBtn.hidden = step === 3
     ui.actionBtn.disabled = hanging; ui.actionBtn.setAttribute('aria-disabled', String(hanging))
-    ui.actionBtn.classList.toggle('scene-step-action', step === 1)
+    ui.actionBtn.classList.toggle('scene-step-action', step === 1 && !returning)
     wishSlot.hidden = step !== 1 || returning; guide.visible = step === 2 && !hanging
     writer?.setEnabled(step === 1 && !returning && canAct())
     ui.hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !hanging ? 'auto' : 'none'
@@ -292,10 +292,12 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   }
   function flip(direction = 1) {
     if (!canAct() || pointer.isBusy() || step !== 0) return
-    step = 1; dragging = false; turnFrom = plaque.rotation.y
+    const skipWrite = Boolean(ctx.deferWishWriting) && !returning
+    step = skipWrite ? 2 : 1; dragging = false; turnFrom = plaque.rotation.y
     backAngle = direction * Math.PI; angleTarget = backAngle; turnT = reduced() ? 1 : 0
     if (reduced()) plaque.rotation.y = backAngle
     sync(); ctx.onProgress?.(1)
+    if (skipWrite && canAct()) ctx.onProgress?.(2)
     feedback.impact({ freqs: [523.25, 659.25], duration: 0.2, gain: 0.022, type: 'triangle' })
   }
   function leave(text = '') {
@@ -337,6 +339,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     start() {
       if (started || disposed) return
       started = true; step = THREE.MathUtils.clamp(Math.floor(ctx.initialProgress ?? 0), 0, 3)
+      if (Boolean(ctx.deferWishWriting) && !returning && step === 1) step = 2
       angleTarget = step === 0 ? 0 : Math.PI; plaque.rotation.y = angleTarget
       if (step === 3) suspend(); else plaque.position.copy(HELD)
       resize(); stopResize = observeCanvasResize(canvas, resize)

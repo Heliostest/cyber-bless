@@ -184,7 +184,7 @@ describe.each(SCRIPTS)('$id scene', ({ id, taps, gap = 0.1 }) => {
     s.run(0.5)
     expect(s.progress).toEqual([])
     // Automatic-ending scenes and the wheel restore terminal saves silently.
-    expect(s.complete).toHaveBeenCalledTimes(id === 'slavic-wreath' ? 1 : 0)
+    expect(s.complete).toHaveBeenCalledTimes(0)
     s.instance.dispose()
   })
 
@@ -520,14 +520,13 @@ describe('device motion', () => {
 })
 
 /**
- * The six scenes with a wish box: the progress that opens it (as restored
+ * The five legacy scenes with a wish box: the progress that opens it (as restored
  * progress) and the progress reported once a line is written.
  */
 const WISH_BOXES = [
   { id: 'crane', at: 2, after: 3 },
   { id: 'lantern', at: 1, after: 2 },
   { id: 'tanzaku-tanabata', at: 2, after: 3 },
-  { id: 'slavic-wreath', at: 2, after: 3 },
   { id: 'shinto-torii', at: 2, after: 3 },
   { id: 'celtic-folk-spring', at: 2, after: 3 },
 ]

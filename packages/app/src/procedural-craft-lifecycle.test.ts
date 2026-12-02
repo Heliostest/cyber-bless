@@ -76,7 +76,7 @@ it.each([
   ['korean-bojagi-wrap', 0, 'bojagi-left-corner', 'bojagi-drop-2', [0, 0, 0], [0, .012, 0], undefined, 'bojagi-step-2'],
   ['korean-bojagi-wrap', 0, 'bojagi-right-corner', 'bojagi-drop-3', [0, 0, 0], [0, .012, 0], undefined, 'bojagi-step-3'],
   ['korean-bojagi-wrap', 1, 'bojagi-band-left-tip', 'bojagi-drop-4', [0, 0, 0], [0, .012, 0], undefined, 'bojagi-step-4'],
-  ['korean-bojagi-wrap', 1, 'bojagi-band-right-tip', 'bojagi-drop-5', [0, 0, 0], [0, .012, 0], undefined, 'bojagi-step-5'],
+  ['korean-bojagi-wrap', 2, 'bojagi-band-right-tip', 'bojagi-drop-5', [0, 0, 0], [0, .012, 0], undefined, 'bojagi-step-5'],
   ['vietnamese-bamboo-dragonfly', 0, 'dragonfly-head', 'dragonfly-head', [0, .035, .13], [0, .035, .13], [0, -60]],
   ['vietnamese-bamboo-dragonfly', 1, 'dragonfly-wing-front-right', 'dragonfly-wing-front-right', [1.18, -.14, .545], [1.18, -.14, .545], [60, 0]],
   ['vietnamese-bamboo-dragonfly', 2, 'dragonfly-head', 'dragonfly-head', [0, .035, .13], [0, .035, .13]],
@@ -200,7 +200,7 @@ it.each([
   if (id === 'korean-bojagi-wrap') {
     const step = Number(initialVariant!.slice(-1))
     expect(variant).toHaveBeenCalledExactlyOnceWith(`bojagi-step-${step + 1}`)
-    if (step === 3 || step === 5) expect(checkpoint).toHaveBeenCalledExactlyOnceWith(step === 3 ? 1 : 2)
+    if (step === 3 || step === 4 || step === 5) expect(checkpoint).toHaveBeenCalledExactlyOnceWith(step - 2)
     else expect(checkpoint).not.toHaveBeenCalled()
   } else if (id === 'indonesian-angklung') {
     if (progress < 2) expect(checkpoint).toHaveBeenCalledExactlyOnceWith(2)

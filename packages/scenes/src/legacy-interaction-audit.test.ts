@@ -111,6 +111,7 @@ async function mount(id: string, initialProgress = 0, reduced = false, width = 3
   const action = (at: number) => {
     if (at === 2) {
       if (id === 'tibetan-wheel') { overlay.querySelector<HTMLButtonElement>('.scene-continuous-finish')!.click(); run(3) }
+      else if (id === 'slavic-wreath') { overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!.click(); run(3) }
       else if (['theravada-water', 'yeondeunghoe', 'furin-wind-chime', 'lantern'].includes(id)) tap('tap')
       else wish()
       return
@@ -301,9 +302,9 @@ it.each(IDS)('%s restores a completed ritual without replaying checkpoints', asy
   s.run(2)
   expect(s.progress).toEqual([])
   expect(s.cues()).toEqual([])
-  // The unchanged pour and wreath paths retain their existing restore event.
+  // The unchanged pour path retains its existing restore event.
   // Automatic-ending scenes and the wheel never issue a new completion here.
-  expect(s.complete).toHaveBeenCalledTimes(['theravada-water', 'slavic-wreath'].includes(id) ? 1 : 0)
+  expect(s.complete).toHaveBeenCalledTimes(id === 'theravada-water' ? 1 : 0)
 })
 
 it.each(['theravada-water', 'tibetan-wheel', 'furin-wind-chime', 'yeondeunghoe']

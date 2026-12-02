@@ -21,7 +21,7 @@ vi.mock('@wbr/scene-runtime/debug-render-style', () => ({
     return { setStyle() {}, resize() {}, render() { frames.count++; if (disposed) frames.late++; scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }, dispose() { disposed = true } }
   },
 }))
-const ids = ['tanzaku-tanabata','crane','lantern','yeondeunghoe','celtic-folk-spring','shinto-torii','furin-wind-chime','omamori-cycle','votive-candle-catholic','milagros','clootie-well-rag','tibetan-wheel'] as const
+const ids = ['tanzaku-tanabata','crane','lantern','yeondeunghoe','celtic-folk-spring','shinto-torii','furin-wind-chime','omamori-cycle','votive-candle-catholic','milagros','clootie-well-rag','tibetan-wheel','mizuhiki','slavic-wreath'] as const
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(value => value.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); frames.count = frames.late = 0 })
 async function mount(id: string, progress = 2, overrides: Partial<SceneContext> = {}) {
@@ -75,7 +75,7 @@ it('preserves a native short-slip draft until an explicit submission',async()=>{
 
 // Keep the real writer and quiet-ending helper: host callbacks may synchronously
 // unmount the scene or dispatch another submit before the first callback returns.
-describe.each(['tanzaku-tanabata','crane','celtic-folk-spring','shinto-torii','lantern'])('%s native writer lifecycle', id => {
+describe.each(['tanzaku-tanabata','crane','celtic-folk-spring','shinto-torii','lantern','mizuhiki'])('%s native writer lifecycle', id => {
   it('stops after a save callback synchronously disposes the scene',async()=>{
     let dispose=()=>{}
     const saveWish=vi.fn(()=>dispose())

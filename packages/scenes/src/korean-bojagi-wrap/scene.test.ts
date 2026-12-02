@@ -40,7 +40,7 @@ function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
   canvas.getBoundingClientRect = () => ({ left, top, width, height }) as DOMRect
   const variants: string[] = [], progress: number[] = [], saveWish = vi.fn(), complete = vi.fn(), haptic = vi.fn()
   overlay.addEventListener('scene:complete', complete)
-  const instance = mod.create({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress: at < 4 ? 0 : at < 6 ? 1 : at === 6 ? 2 : 3, initialVariant: `bojagi-step-${at}`, onVariantChange: v => variants.push(v),
+  const instance = mod.create({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress: at < 4 ? 0 : at === 4 ? 1 : at === 5 ? 2 : 3, initialVariant: `bojagi-step-${at}`, onVariantChange: v => variants.push(v),
     onProgress: n => progress.push(n), saveWish, haptic, isSoundEnabled: () => false, ...extra })
   instances.push(instance); instance.start(); instance.update(.025)
   const scene = rendered.scene as THREE.Scene, camera = rendered.camera as THREE.Camera
@@ -60,7 +60,7 @@ function event(el: HTMLElement, type: string, [clientX, clientY]: [number, numbe
 }
 
 const sources = ['bojagi-near-corner', 'bojagi-far-corner', 'bojagi-left-corner', 'bojagi-right-corner', 'bojagi-band-left-tip', 'bojagi-band-right-tip']
-const progressAfter = [[], [], [], [1], [1], [1, 2], [1, 2, 3]]
+const progressAfter = [[], [], [], [1], [1, 2], [1, 2, 3]]
 function cue(s: ReturnType<typeof mount>) {
   const list: { object: THREE.Object3D; cue: InteractionCue }[] = []
   s.scene.traverse(object => { for (const cue of object.userData.interactionCues ?? []) if (cue.enabled()) list.push({ object, cue }) })
@@ -123,18 +123,18 @@ describe('six spatial cloth operations', () => {
     move(s, from, outward); expect(positions(s, 'bojagi-band-left')).not.toEqual(loose)
     event(s.hit, 'pointerup', outward); expect(s.variants).toEqual(['bojagi-step-6']); expect(s.haptic).toHaveBeenCalledWith('heavy')
   })
-  it.each([false, true])('requires six distinct drops before a separate manual finish, reduced=%s', reduced => {
+  it.each([false, true])('completes directly after the sixth spatial operation settles without an extra finish button, reduced=%s', reduced => {
     const s = mount(0, { isReducedMotion: () => reduced })
     expect(s.progress).toEqual([]); expect(s.haptic).not.toHaveBeenCalled(); expect(s.overlay.querySelector('form')).toBeNull()
     for (let stage = 0; stage < 6; stage++) {
       expect(cue(s).object.name).toBe(sources[stage]); expect(cue(s).cue.destination).toBeDefined()
       const geometry = positions(s, stage < 4 ? 'bojagi-cloth' : 'bojagi-band-left'); drop(s)
       expect(s.progress).toEqual(progressAfter[stage]); expect(s.variants).toEqual(Array.from({ length: stage + 1 }, (_, n) => `bojagi-step-${n + 1}`))
-      expect(positions(s, stage < 4 ? 'bojagi-cloth' : 'bojagi-band-left')).not.toEqual(geometry); expect(s.complete).not.toHaveBeenCalled()
+      expect(positions(s, stage < 4 ? 'bojagi-cloth' : 'bojagi-band-left')).not.toEqual(geometry)
+      expect(s.complete).toHaveBeenCalledTimes(stage === 5 ? 1 : 0)
     }
     expect(s.haptic.mock.calls.map(([strength]) => strength)).toEqual(['medium', 'medium', 'medium', 'medium', 'medium', 'heavy'])
-    expect(s.button.textContent).toContain('完成'); expect(s.overlay.querySelector('input')).toBeNull()
-    s.button.click(); expect(s.progress).toEqual([1, 2, 3]); expect(s.complete).toHaveBeenCalledOnce()
+    expect(s.button.hidden).toBe(true); expect(s.overlay.querySelector('input')).toBeNull()
     s.button.click(); event(s.hit, 'pointerup', [0, 0]); expect(s.complete).toHaveBeenCalledOnce(); expect(s.saveWish).not.toHaveBeenCalled()
   })
   it.each([0, 1, 2, 3, 4, 5])('accepts a correctly picked up operation with only down and up samples %i', stage => {
@@ -197,11 +197,11 @@ describe('six spatial cloth operations', () => {
     }
   })
   it.each([0, 1, 2, 3, 4, 5, 6, 7])('silently restores operation state %i with integer checkpoint compatibility', stage => {
-    const s = mount(stage, { returning: true, isReducedMotion: () => true }), normal = mount(0, { isReducedMotion: () => true }); for (let n = 0; n < stage; n++) normal.button.click()
+    const s = mount(stage, { returning: true, isReducedMotion: () => true }), normal = mount(0, { isReducedMotion: () => true }); for (let n = 0; n < Math.min(stage, 6); n++) normal.button.click()
     expect(positions(s)).toEqual(positions(normal)); expect(positions(s, 'bojagi-band-right')).toEqual(positions(normal, 'bojagi-band-right'))
-    expect(s.variants).toEqual([]); expect(s.progress).toEqual([]); expect(s.haptic).not.toHaveBeenCalled(); expect(s.overlay.querySelector('form')).toBeNull()
+    expect(s.variants).toEqual([]); expect(s.progress).toEqual([]); expect(s.complete).not.toHaveBeenCalled(); expect(s.haptic).not.toHaveBeenCalled(); expect(s.overlay.querySelector('form')).toBeNull()
   })
-  it.each([[0, 0], [1, 4], [2, 6], [3, 7]])('restores legacy progress %i without requiring a variant', (progress, stage) => {
+  it.each([[0, 0], [1, 4], [2, 5], [3, 6]])('restores legacy progress %i without requiring a variant', (progress, stage) => {
     const legacy = mount(0, { initialProgress: progress, initialVariant: undefined }), modern = mount(stage)
     expect(positions(legacy)).toEqual(positions(modern)); expect(positions(legacy, 'bojagi-band-left')).toEqual(positions(modern, 'bojagi-band-left'))
   })
@@ -217,7 +217,7 @@ describe('six spatial cloth operations', () => {
   it.each(['prepareFeedback', 'haptic', 'onProgress', 'onVariantChange'] as const)('blocks synchronous %s from skipping operations', callback => {
     let attack = () => {}; const variants: string[] = [], progress: number[] = []
     const s = mount(0, { isReducedMotion: () => true, [callback]: () => attack(), onProgress: n => { progress.push(n); if (callback === 'onProgress') attack() }, onVariantChange: v => { variants.push(v); if (callback === 'onVariantChange') attack() } }); attack = () => { s.button.click(); s.instance.update(100) }
-    for (let stage = 0; stage < 7; stage++) { s.button.click(); expect(variants).toEqual(Array.from({ length: stage + 1 }, (_, n) => `bojagi-step-${n + 1}`)); expect(progress).toEqual(progressAfter[stage]) }; expect(s.complete).toHaveBeenCalledOnce()
+    for (let stage = 0; stage < 6; stage++) { s.button.click(); expect(variants).toEqual(Array.from({ length: stage + 1 }, (_, n) => `bojagi-step-${n + 1}`)); expect(progress).toEqual(progressAfter[stage]) }; expect(s.complete).toHaveBeenCalledOnce()
   })
   it('plays real feedback tones only while the live sound setting is enabled and closes its audio context once', () => {
     const audio = { contexts: 0, starts: 0, closes: 0 }
@@ -469,7 +469,7 @@ describe('six spatial cloth operations', () => {
     expect(Array.from(bufRef)).toEqual(beforeDispose)
   })
 
-  it('toggles scene-step-action only at step 6 and accepts 22px touch-target pickups off small corner and ribbon tips', () => {
+  it('keeps assistive button styling across all six steps and hides the button once completed', () => {
     for (const stage of [0, 4, 5]) {
       const s = mount(stage, { isReducedMotion: () => true }, 339)
       expect(s.button.classList.contains('scene-step-action')).toBe(false)
@@ -480,14 +480,14 @@ describe('six spatial cloth operations', () => {
       move(s, outerPick, to)
       event(s.hit, 'pointerup', to)
       expect(s.variants).toEqual([`bojagi-step-${stage + 1}`])
+      if (stage === 5) {
+        expect(s.complete).toHaveBeenCalledOnce()
+        expect(s.button.hidden).toBe(true)
+      }
       s.instance.dispose()
     }
 
     const s6 = mount(6, { isReducedMotion: () => true }, 339)
-    expect(s6.button.classList.contains('scene-step-action')).toBe(true)
-    expect(s6.button.querySelector('.scene-helper-label')).toBeNull()
-    expect(s6.button.textContent).toBe('完成裹礼')
-    s6.button.click()
     expect(s6.button.hidden).toBe(true)
     expect(s6.button.classList.contains('scene-step-action')).toBe(false)
   })

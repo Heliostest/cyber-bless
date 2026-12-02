@@ -82,12 +82,7 @@ function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 3
   }
   const target = () => { const entries:{object:THREE.Object3D;cue:InteractionCue}[]=[];scene.traverse(object=>{for(const cue of object.userData.interactionCues??[])if(cue.kind==='drag')entries.push({object,cue})});const c=entries.find(c=>c.cue.enabled())??entries[0]!,d=c.cue.destination!,a=project(c.object.localToWorld(new THREE.Vector3(...(c.cue.anchor??[0,0,0])))),b=project(typeof d==='function'?d():d.getWorldPosition(new THREE.Vector3())),from=flowerPoint(c.object.name);return[b[0]+from[0]-a[0],b[1]+from[1]-a[1]] as const }
   const tap = () => { button.click(); run() }
-  const write = (text: string) => {
-    const input = overlay.querySelector<HTMLInputElement>('.scene-wish-slot input')!
-    input.value = text
-    input.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-  }
-  return { instance, overlay, canvas, progress, saveWish, complete, button, hit, run, tap, obj, project, flowerPoint, target, write }
+  return { instance, overlay, canvas, progress, saveWish, complete, button, hit, run, tap, obj, project, flowerPoint, target }
 }
 type Point = readonly [number, number]
 function pointer(el: HTMLElement, type: string, point: Point, id = 1) {
@@ -142,11 +137,13 @@ describe('Phuang Malai craft', () => {
     swipe(s.hit, s.flowerPoint('ring-flowers-0'), s.target())
     s.run()
     expect(enabled()).toEqual([])
-    expect(s.progress).toEqual([1, 2])
+    expect(s.progress).toEqual([1, 2, 3])
+    expect(s.complete).toHaveBeenCalledTimes(1)
   })
 
-  it('places several clusters before checkpoint one, ties, then places without saving an untyped wish', () => {
+  it('places several clusters before checkpoint one, ties, then places and completes directly without a wish slot', () => {
     const s = mount()
+    expect(s.overlay.querySelector('.scene-wish-slot')).toBeNull()
     for (let i = 0; i < 3; i++) { s.tap(); expect(s.progress).toEqual([]) }
     s.tap()
     expect(s.progress).toEqual([1])
@@ -156,18 +153,8 @@ describe('Phuang Malai craft', () => {
     expect(s.progress).toEqual([1, 2, 3])
     expect(s.saveWish).not.toHaveBeenCalled()
     expect(s.complete).toHaveBeenCalledTimes(1)
-    s.tap(); s.write('又一句')
+    s.tap()
     expect(s.saveWish).not.toHaveBeenCalled()
-    expect(s.complete).toHaveBeenCalledTimes(1)
-  })
-
-  it('finishes the final action without saving an unsubmitted draft', () => {
-    const s = mount(2)
-    const input = s.overlay.querySelector<HTMLInputElement>('.scene-wish-slot input')!
-    input.value = '  谢谢你的照顾  '
-    s.tap(); s.tap()
-    expect(s.saveWish).not.toHaveBeenCalled()
-    expect(s.progress).toEqual([3])
     expect(s.complete).toHaveBeenCalledTimes(1)
   })
 
@@ -237,7 +224,7 @@ describe('Phuang Malai craft', () => {
     }
   })
 
-  it('freezes an in-flight placement while paused and rejects clicks and wishes', () => {
+  it('freezes an in-flight placement while paused and rejects clicks until resumed', () => {
     let active = true
     const s = mount(0, { isActive: () => active })
     s.button.click(); s.run(0.1)
@@ -249,12 +236,13 @@ describe('Phuang Malai craft', () => {
     active = true; s.run()
     for (let i = 0; i < 3; i++) s.tap()
     s.tap()
-    active = false; s.write('谢谢陪伴'); s.button.click(); s.run()
-    expect(s.saveWish).not.toHaveBeenCalled()
+    active = false; s.button.click(); s.run()
+    expect(s.complete).not.toHaveBeenCalled()
     expect(s.progress).toEqual([1, 2])
-    active = true; s.write('  谢谢陪伴  '); s.run()
-    expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('谢谢陪伴')
+    active = true; s.tap()
     expect(s.progress).toEqual([1, 2, 3])
+    expect(s.complete).toHaveBeenCalledTimes(1)
+    expect(s.saveWish).not.toHaveBeenCalled()
   })
 
   it('does not accept a drag released after a pause and resume', () => {
@@ -273,22 +261,18 @@ describe('Phuang Malai craft', () => {
     expect(s.progress).toEqual([1])
     s.button.click()
     expect(s.progress).toEqual([1, 2])
-    s.write('谢谢你一直支持我')
+    s.button.click()
     expect(s.progress).toEqual([1, 2, 3])
     expect(s.complete).toHaveBeenCalledTimes(1)
-    expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('谢谢你一直支持我')
+    expect(s.saveWish).not.toHaveBeenCalled()
   })
 
-  it('moves the flower ring to the pedestal when dragged, then saves the written thanks once', () => {
+  it('moves the flower ring to the pedestal when dragged and completes immediately', () => {
     const s = mount(2)
     const destination = s.target()
     swipe(s.hit, s.flowerPoint('ring-flowers-0'), destination); s.run()
-    expect(s.progress).toEqual([])
     expect(s.obj('garland').position.y).toBeLessThan(1.25)
-    s.write('   ')
     expect(s.saveWish).not.toHaveBeenCalled()
-    s.write('  谢谢这一天  '); s.run(); s.write('再写一次')
-    expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('谢谢这一天')
     expect(s.progress).toEqual([3])
     expect(s.complete).toHaveBeenCalledTimes(1)
   })
@@ -305,7 +289,7 @@ describe('Phuang Malai craft', () => {
     expect(s.progress).toEqual([])
     swipe(s.hit, from(), knot); s.run()
     expect(s.progress).toEqual([2])
-    expect(s.overlay.querySelector('.scene-wish-slot')?.hasAttribute('hidden')).toBe(false)
+    expect(s.overlay.querySelector('.scene-wish-slot')).toBeNull()
   })
 
   it('does not place or save a canceled ring drag onto the pedestal', () => {
@@ -333,10 +317,10 @@ describe('Phuang Malai craft', () => {
     expect(s.complete).toHaveBeenCalledTimes(initial === 3 ? 0 : 1)
   })
 
-  it('lets a host without wish storage complete the handwritten gratitude step', () => {
+  it('lets a host without wish storage complete placement directly', () => {
     const s = mount(2, { saveWish: undefined })
-    expect(s.overlay.querySelector('.wish-write-meta')?.textContent).toContain('不会保存')
-    s.write('谢谢你'); s.run()
+    expect(s.overlay.querySelector('.scene-wish-slot')).toBeNull()
+    s.tap()
     expect(s.progress).toEqual([3])
     expect(s.complete).toHaveBeenCalledTimes(1)
   })
@@ -366,11 +350,10 @@ describe('Phuang Malai craft', () => {
     const instanceBuffers: THREE.InstancedMesh[] = []
     ;(built.scene as THREE.Scene).traverse((obj) => { if (obj instanceof THREE.InstancedMesh) instanceBuffers.push(obj) })
     const releases = [...geometries, ...materials, ...instanceBuffers].map((resource) => vi.spyOn(resource, 'dispose'))
-    const form = s.overlay.querySelector('form')!
-    const input = form.querySelector('input')!
     s.instance.dispose(); s.instance.dispose()
     for (const release of releases) expect(release).toHaveBeenCalledTimes(1)
-    s.button.click(); input.value = '谢谢'; form.dispatchEvent(new Event('submit', { cancelable: true }))
+    s.button.click()
+    pointer(s.hit, 'pointerdown', [195, 280]); pointer(s.hit, 'pointerup', [195, 280])
     s.run()
     expect(s.overlay.childElementCount).toBe(0)
     expect(s.progress).toEqual([])
@@ -538,7 +521,7 @@ describe('Phuang Malai cord, bow and tassel craft', () => {
     }
   })
 
-  it('completes step 1 from a straight upward garland drag on a 339x224 phone canvas and shows explicit pill action after placing', () => {
+  it('completes step 1 from a straight upward garland drag on a 339x224 phone canvas and finishes directly on pedestal placement', () => {
     const s0 = mount(0, { isReducedMotion: () => true }, 339, 224)
     expect(s0.button.classList.contains('scene-step-action')).toBe(false)
     // 14px below the first tray cluster over the tray rim still claims and picks up the buds.
@@ -556,16 +539,13 @@ describe('Phuang Malai cord, bow and tassel craft', () => {
     s1.run()
     expect(s1.progress).toEqual([2])
 
-    // Step 2a: before placing, actionBtn is still an assistive button; after placing, it turns into an explicit pill button.
+    // Step 2: actionBtn stays an assistive button, and placing onto the pedestal completes immediately without a redundant button step.
     expect(s1.button.classList.contains('scene-step-action')).toBe(false)
     expect(s1.button.querySelector('.scene-helper-label')).not.toBeNull()
     swipe(s1.hit, s1.flowerPoint('ring-flowers-0'), s1.target())
     s1.run()
-    expect(s1.button.classList.contains('scene-step-action')).toBe(true)
-    expect(s1.button.querySelector('.scene-helper-label')).toBeNull()
-    expect(s1.button.textContent).toBe('留下致谢')
-    s1.button.click()
     expect(s1.progress).toEqual([2, 3])
+    expect(s1.complete).toHaveBeenCalledTimes(1)
     expect(s1.button.hidden).toBe(true)
     expect(s1.button.classList.contains('scene-step-action')).toBe(false)
   })

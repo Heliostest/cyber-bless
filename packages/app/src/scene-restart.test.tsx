@@ -69,7 +69,7 @@ describe('restart a completed ritual', () => {
   });
   it('ignores old engine callbacks after restarting and clears saved cloth substeps', async () => {
     let state = stateFor('korean-bojagi-wrap');
-    state = reduce(state, { type: 'scene.variant', id: 'korean-bojagi-wrap', variant: 'bojagi-step-6' });
+    state = reduce(state, { type: 'scene.variant', id: 'korean-bojagi-wrap', variant: 'bojagi-step-3' });
     const s = await open('korean-bojagi-wrap', state), old = engines.mounts.at(-1)!.context;
     clickOn(s.restart()); await settle();
     act(() => { old.checkpoint?.(3); old.saveWish?.('stale line'); old.onVariantChange?.('bojagi-step-6'); });

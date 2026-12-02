@@ -1,5 +1,9 @@
 # 串花寄意
 
+## 2026-12-03 移除场内残留写愿槽与「留下致谢」空置按钮步骤
+
+本场在 `scene-intentions.ts` 中无祈愿输入（`optionalWish: false`），现移除场内未使用的 `wishSlot`／`createWishWrite` 及捧放小台后的 `.scene-step-action`「留下致谢」按钮等待，模块与注册表 `gestures` 同步收敛为 `['drag']`；将串好的茉莉花环捧放到小台落稳后直接报告 `progress = 3` 并完成体验。下方历史章节中关于场内可选谢意输入或另行点击致谢的说明为旧实现状态，当前以本节为准。本次仅为产品收尾清理，不改变器物、串花与收结动作、文化语境、来源绑定（`phuang-malai`）、技术 ID 或存档兼容；文化外链未重读，详见[全场景空置按钮步骤清理记录](../../../../docs/research/2026-12-03-redundant-step-button-cleanup.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

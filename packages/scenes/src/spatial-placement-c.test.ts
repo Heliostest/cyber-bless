@@ -236,9 +236,9 @@ describe('C group spatial object placement', () => {
       event(s.hit, 'pointerdown', source)
       event(s.hit, 'pointermove', [source[0] + 8, source[1] + 13])
       event(s.hit, 'pointermove', finger)
-      const expected=id==='phuang-malai'&&at!==1?[]:[at+1]
+      const expected=id==='phuang-malai'&&at===0?[]:[at+1]
       if(id==='phuang-malai'&&at===0)expect(c.cue.enabled(),JSON.stringify({source,goal,held:s.project(contactObject.localToWorld(new THREE.Vector3(...spec[1])))})).toBe(false)
-      if(id==='phuang-malai'&&at===2)expect(document.body.textContent).toContain('花环已放好')
+      if(id==='phuang-malai'&&at===2)expect(document.body.textContent).toContain('茉莉已串成一环')
       expect(s.progress).toEqual(expected)
       event(s.hit, 'pointerup', finger)
       expect(s.progress).toEqual(expected)

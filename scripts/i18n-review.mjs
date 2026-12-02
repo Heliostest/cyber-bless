@@ -21,11 +21,12 @@ let previous;
 try { previous = JSON.parse(await readFile(file, 'utf8')); } catch { /* Initial record. */ }
 const manifest = {
   version: 1,
-  reviewScope: 'Automated completeness/ICU/paragraph checks and agent self-review against existing Chinese source. Traditional UI terminology reviewed separately after OpenCC draft conversion. No native-speaker certification or blanket cultural re-audit.',
+  reviewScope: 'Automated completeness/ICU/paragraph/cross-reference checks and full-catalog line-by-line AI LQA polish across all 7 target locales (zh-Hant, en, ja, ko, es, pt, fr) against existing Chinese source and provenance rules. No human native-speaker certification or blanket cultural re-audit claimed.',
   evidence: [
     'docs/research/2026-10-27-i18n-scene-implementation.md',
     'docs/research/2026-10-27-i18n-ui-finalization.md',
     'docs/research/2026-10-27-i18n-acceptance.md',
+    'docs/research/2026-12-02-i18n-lqa-polish.md',
   ],
   catalogs: {},
 };
@@ -37,8 +38,8 @@ for (const locale of locales) {
     manifest.catalogs[locale][group] = {
       sourceHash, targetHash, messages: Object.keys(source).length,
       reviewedAt: old?.sourceHash === sourceHash && old?.targetHash === targetHash ? old.reviewedAt : new Date().toISOString(),
-      review: 'agent-self-review',
-      reviewer: 'Codex implementation agents (translation self-review); /root (integration review)',
+      review: 'agent-lqa-review',
+      reviewer: 'Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check',
     };
   }
 }

@@ -49,9 +49,9 @@
   "app.visual.vignetteStrength": "Vignette strength",
   "app.visual.grainStrength": "Grain strength",
   "app.visual.rimWidth": "Rim light width",
-  "app.visual.rimStrength": "Edge light strength",
+  "app.visual.rimStrength": "Rim light intensity",
   "app.visual.rimDirection": "Rim light direction",
-  "app.wishRack.tapHint": "Tap an object to hear its response",
-  "app.wishRack.previous": "Browse previous objects",
-  "app.wishRack.next": "Browse next objects"
+  "app.wishRack.tapHint": "Tap a keepsake to hear its response",
+  "app.wishRack.previous": "Browse previous keepsakes",
+  "app.wishRack.next": "Browse next keepsakes"
 }

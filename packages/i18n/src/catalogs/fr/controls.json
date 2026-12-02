@@ -49,9 +49,9 @@
   "app.visual.vignetteStrength": "Intensité du vignettage",
   "app.visual.grainStrength": "Intensité du grain",
   "app.visual.rimWidth": "Largeur de l’éclairage de contour",
-  "app.visual.rimStrength": "Intensité de la lumière des bords",
+  "app.visual.rimStrength": "Intensité de la lumière de contour",
   "app.visual.rimDirection": "Direction de l’éclairage de contour",
-  "app.wishRack.tapHint": "Touchez un objet pour entendre sa réponse",
-  "app.wishRack.previous": "Voir les objets précédents",
-  "app.wishRack.next": "Voir les objets suivants"
+  "app.wishRack.tapHint": "Touchez un souvenir pour entendre sa réponse",
+  "app.wishRack.previous": "Voir les souvenirs précédents",
+  "app.wishRack.next": "Voir les souvenirs suivants"
 }

@@ -49,9 +49,9 @@
   "app.visual.vignetteStrength": "周辺減光の強さ",
   "app.visual.grainStrength": "粒子の強さ",
   "app.visual.rimWidth": "リムライトの幅",
-  "app.visual.rimStrength": "エッジライトの強さ",
+  "app.visual.rimStrength": "リムライトの強さ",
   "app.visual.rimDirection": "リムライトの方向",
-  "app.wishRack.tapHint": "小物をタップして、反応を聞いてみよう",
+  "app.wishRack.tapHint": "小物をタップして、反応を聞いてみましょう",
   "app.wishRack.previous": "前の小物を見る",
   "app.wishRack.next": "次の小物を見る"
 }

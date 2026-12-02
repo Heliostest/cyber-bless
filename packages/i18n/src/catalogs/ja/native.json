@@ -20,6 +20,6 @@
   "native.update.network": "修復用の更新を取得できません。通信状態を確認して再試行してください。",
   "native.update.missing": "先に利用可能な更新をダウンロードして検証してください。",
   "native.update.unsafe": "アプリを前面に戻して再試行してください。",
-  "native.update.save": "記録を保存できていないため、修復は適用されていません。",
-  "native.update.reload": "修復は適用されませんでした。もう一度お試しください。"
+  "native.update.save": "記録を保存できていないため、修復用の更新は適用されていません。",
+  "native.update.reload": "修復用の更新は適用されませんでした。もう一度お試しください。"
 }

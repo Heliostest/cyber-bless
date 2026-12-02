@@ -60,7 +60,7 @@
   "developer.audio.scope": "Covers UI controls and wish-shelf objects, excluding actions inside 3D scenes.",
   "developer.audio.count": "{count} actions marked",
   "developer.audio.preview": "Preview {name} · {cue}",
-  "developer.audio.muted": "Sound is off. Enable it in Me first.",
+  "developer.audio.muted": "Sound is off. Turn it on in “Me” first.",
   "developer.audio.unready": "Preparing the sound. Tap again.",
   "developer.audio.unavailable": "This sound is currently unavailable.",
   "developer.audio.busy": "Wait a moment before previewing again.",

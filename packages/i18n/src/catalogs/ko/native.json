@@ -1,6 +1,6 @@
 {
   "native.app.name": "하루 한 생각",
-  "native.failure.message": "화면을 열 수 없습니다. 저장한 기록은 이 기기에 그대로 있습니다.",
+  "native.failure.message": "지금 화면을 열 수 없습니다. 저장한 기록은 이 기기에 그대로 남아 있습니다.",
   "native.failure.retry": "다시 열기",
   "native.widget.name": "오늘의 작은 의식",
   "native.widget.description": "오늘을 위한 작은 다정함",
@@ -19,7 +19,7 @@
   "native.update.incompatible": "이 복구에는 새 테스트 앱 빌드가 필요합니다.",
   "native.update.network": "복구 업데이트를 받을 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "native.update.missing": "먼저 사용 가능한 업데이트를 다운로드하고 검증하세요.",
-  "native.update.unsafe": "앱을 화면에 다시 연 뒤 시도하세요.",
+  "native.update.unsafe": "앱 화면으로 돌아온 뒤 다시 시도하세요.",
   "native.update.save": "기록이 저장되지 않아 복구를 적용하지 않았습니다.",
   "native.update.reload": "복구를 적용하지 못했습니다. 다시 시도하세요."
 }

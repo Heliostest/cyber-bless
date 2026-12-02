@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "reviewScope": "Automated completeness/ICU/paragraph checks and agent self-review against existing Chinese source. Traditional UI terminology reviewed separately after OpenCC draft conversion. No native-speaker certification or blanket cultural re-audit.",
+  "reviewScope": "Automated completeness/ICU/paragraph/cross-reference checks and full-catalog line-by-line AI LQA polish across all 7 target locales (zh-Hant, en, ja, ko, es, pt, fr) against existing Chinese source and provenance rules. No human native-speaker certification or blanket cultural re-audit claimed.",
   "evidence": [
     "docs/research/2026-10-27-i18n-scene-implementation.md",
     "docs/research/2026-10-27-i18n-ui-finalization.md",
-    "docs/research/2026-10-27-i18n-acceptance.md"
+    "docs/research/2026-10-27-i18n-acceptance.md",
+    "docs/research/2026-12-02-i18n-lqa-polish.md"
   ],
   "catalogs": {
     "zh-Hans": {
@@ -13,462 +14,462 @@
         "targetHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
         "messages": 601,
         "reviewedAt": "2026-11-30T07:46:50.849Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
         "targetHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
         "messages": 27,
         "reviewedAt": "2026-11-02T14:53:49.718Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
         "targetHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
         "messages": 55,
         "reviewedAt": "2026-11-02T05:13:30.608Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
         "targetHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
         "messages": 116,
         "reviewedAt": "2026-11-06T12:38:48.851Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "targetHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "messages": 158,
         "reviewedAt": "2026-11-08T09:32:01.641Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
         "targetHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
         "messages": 23,
         "reviewedAt": "2026-11-08T11:27:56.066Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
         "targetHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
         "messages": 2315,
         "reviewedAt": "2026-11-08T09:32:01.644Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "zh-Hant": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "cb67917e48d5b856d820e79e689142a6a026cda27330d5ba02487eae9408d32d",
+        "targetHash": "d2e0270cbaa9829ec9dd83580a4b8e894ebfe176196a653b3e5f8f48844856da",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.853Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.316Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "46f03ab652cb59b50669cb0e94e3d8c72c65b9073627dede4cf0f544ae50a7fd",
+        "targetHash": "3fa353cf6c8f0ffa5aa7d04a4eb2831c911aad546bb6fdc7b6a956857196b6c9",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.721Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.316Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
         "targetHash": "d412ab21a10aa821b6dbb2e2b432e178fd40c293b6c247e7259e8110320a4e51",
         "messages": 55,
         "reviewedAt": "2026-11-02T05:13:30.611Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "2e98313f1985bf3def072b3a82d13c64562bb3a6c6b527bf5a15f85871689553",
+        "targetHash": "a29c2cf4315254169720f74cb92be98b0871a3ebee597f83738733bdd6d7af31",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.854Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.317Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "049e7bbe5b638a4c333e27e3490fc8d17242426f1244ace4cde5395db411baaa",
+        "targetHash": "199f5367f567ce9ed9656405ffd4f75557d5573fdcbed94140df7111da4cd498",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.644Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.317Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "dc792472405886e0a01e51f36d107b5ee9ddf755496f5632a7a7aa44da35a2e7",
+        "targetHash": "06c4eecd82edf429ca07fcffc3e2f2951570d586b64d0c6998c7d8539bd89325",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.069Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.317Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "4f63d5326695e40a9f453f7b1be96e85b61932968c8449f63d3d98ccd6523235",
+        "targetHash": "d09c300d4b257e9f0e32c3322086e5cc9e67ac14122e64d2f35474b8a21e52e8",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.646Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.319Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "en": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "67abd8444f1705f7dc8d616d5d1398da975a566b2c948b58665ea5051bcbec7b",
+        "targetHash": "a4840cd36ec6144e0559ad693d7b0a319eafc689e50624b0723dc50a33c1855c",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.856Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.319Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "4357c2aff6fa83164e7f29918964cdea330bf573e761ead7bc806c55c98e567c",
+        "targetHash": "98f0a97af24782d5cc25e01c44b911df6ba28ad4ba4e72fc7b81a2cee56c4a28",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.724Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.319Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
-        "targetHash": "7a3e8813d243ffa107444ce62d238583b0608849b23ee9b7d878956652f79f03",
+        "targetHash": "3b3ab4f2e5bd4c26706a4a0c8d9c21afe0984e56c64a376b46ea845ce5a2666b",
         "messages": 55,
-        "reviewedAt": "2026-11-02T05:13:30.613Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.320Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "c7e72ce55604430e702132a1dc8d37086916998067048caf8a6b08508c693b4d",
+        "targetHash": "29fe22da014893aa913eb2cc81a99bca3bc72898dd7fa660d307d9b03e3d0761",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.856Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.320Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "922b80cb83a398a3cdecd926beadb2bc6c359d8f1091b4cb2111b1dbbdf8f988",
+        "targetHash": "72ca2840c663fc98990aa9e5a0827bdfe1fd57fc7a07a56a74e48b406480062a",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.647Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.320Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "bce41c6a59facab9ff90aa9db0767ca9188e4e3ed6a2b7fb1b22aafb78adf12c",
+        "targetHash": "1b10f64df3abc361c2920ec61bdf878ba56b973b020192dc335eca1930c4da95",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.073Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.320Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "922ab39c9e284f4c1fb6596eb05e2d5ffd4d9a7bffbb6cf752cd1ba08e3f21a5",
+        "targetHash": "feaf8dc216c0922bcd032342f88aff288ff6b13b31b23fd826312bc31c5742c4",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.648Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.322Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "ja": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "ac25d0611ff6a6e221b08fa0ead63e7048a054199e24a7e5e2b05d2fe5a913f1",
+        "targetHash": "49733e0279022051a620f2eb57518c6245dc7033260888702bccb235ff13692b",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.859Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.323Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "c8fc8d921fb684882fac390e03880163733350312757db7b2f32b368feff1489",
+        "targetHash": "c426f7c859323ca314afb928c314d7eebd6e1eceacd185737e0099c60d247a4b",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.727Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.323Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
-        "targetHash": "94801cbedffaac3b517830589c997ebc1696fd8658d62ac4bf0a5e51c2dc4a7c",
+        "targetHash": "2beb215072550b5a323a80d28a527b660eaee88a533345284ad18de7a140ec56",
         "messages": 55,
-        "reviewedAt": "2026-11-02T05:13:30.616Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.323Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "2d611020f6a25e8465aa5b935a990b79e07f21755e272351f7877ceca0ee49df",
+        "targetHash": "b17b4cab00933261058aa97965d84f3089f83479f208012954b071a99179d975",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.858Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.323Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "6b228221418ec1f46d6680b0a17c33a1c4bcb388edb87eaa9a4aa526e783239c",
+        "targetHash": "fb5333bfeb5a758189822910eea42475ff5ec32041151176b8a6d42958eb0ba6",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.649Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.324Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "66c6fe40069cff0bea0396d1adc97e4b7df57a31c47a21352ee644f5eb2c7a14",
+        "targetHash": "e323e56c1bc67576498d7909d94d97f0f2f3a0352e9e95d4e1c2928ff652d15f",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.076Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.324Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "a020c6bf09b15d45583d38e117a616be6e0c8aaabc825cc17dd5ecc4b19d0c68",
+        "targetHash": "c1481a522d80707bb02f68148ab23d53d5a0bc36658f480b93868c01cba2b3fe",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.651Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "ko": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "3ab661a3469ab776e26781a116c5b4961d110d5d6d8b5cca57f2d93d8a856655",
+        "targetHash": "ef510daa66c575925d23258fd7edacfa28c8ffc73b1221fcf137ad18482a056e",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.862Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "8c5d5f47a10d2dc60005da9701a4ab8a8d1eb70662fcbec2e0456110e41bcd75",
+        "targetHash": "0168b854259785ee3ec9f3f166e0d562d6a4b27f35704ebdd598d85ce555b54e",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.729Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
-        "targetHash": "8dc0cc0eb52a16d770700c170659da17b2a279f43f991380b074a13867a5a065",
+        "targetHash": "138658e5741a2f7de1da1ffa12d2593197be881271e91a5ef25d4758673bd652",
         "messages": 55,
-        "reviewedAt": "2026-11-02T05:13:30.618Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "3dc1a749522b5ff968c3eb2e5dfd598da2b001b0ce15b7b6844a6cc3cac4df6a",
+        "targetHash": "e72a220a7047aff62934a93ec1f7ae8912027da78f194042b19c60c3bc7764d7",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.861Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "78e71388ce282d5e35e06df7e4585e691441faac93f98a99fd9296f7b9fc5257",
+        "targetHash": "a58bf1bf95c25f2a47a3a4fa8a482191aea021148686a08af018fe483bc179dd",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.652Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.327Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "7d6e3f45b332d440dcd3777c0b996e5c67c93521cc80732951b58c37481541a1",
+        "targetHash": "1cac06cbc2f8ff95189af750aefd6be23097c6a8b3d2dbe276093d739c08f419",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.079Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.327Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "bf138617ef410e81d891f036739905fc20bc16bff89754f544f39495b610330c",
+        "targetHash": "d92fffb05266ee6ad76b1263b8abb3d1ba79f41baa07973e6d7f8968c4eedaf6",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.653Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.329Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "es": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "756ace6aa3811f64ef01357ad42501e573d5d5f1573930c1dcb5b6b51dddc398",
+        "targetHash": "26e0f1360be42acbdf1b94f03e680dbf47b594af03fef482c95202bc73799103",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.865Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.329Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "89c9c10380494bf3a511018f02f0d6ddd8412298a545f071c35c62e8ac99feb5",
+        "targetHash": "b906c6e97099cb2eca3a4a4ffdc9e03f4f7e08184a87ed1906270a992b34c6bb",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.732Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.329Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
         "targetHash": "f140d210486c15e036d18cccce746f77eae63a27f5772883572b047bf9f353ca",
         "messages": 55,
         "reviewedAt": "2026-11-02T05:13:30.621Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
         "targetHash": "8b9a81ace5f47eb9f4feb0e4f43c32ee9ab8d2854bd6d4717c66ab97c907db16",
         "messages": 116,
         "reviewedAt": "2026-11-06T12:38:48.863Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "85a25d26808ddcc3c3fcf33be0ac1a65d151ad50e332cedd3095721d263f98ef",
+        "targetHash": "260a7b2f7fe7f3e49d51ac31907192e3e5d004c29a2801164edf5f77128a7a5a",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.654Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.330Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
         "targetHash": "0616e85c824dc5dd8b8f709daaf1fcc07a46191ab76f54b21a980b0dde2efb96",
         "messages": 23,
         "reviewedAt": "2026-11-08T11:27:56.081Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "420d00b3dc0a6d80f73f7a008e08e71e27ea92220402b3229d702be944bc78ed",
+        "targetHash": "d31a26cf955bd893b1744953f5e0455a06d1563b9c7e43c1c0565696cac61dd7",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.656Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.332Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "pt": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "703b6a506081565c6ca914516f730a1012c597c03f1f1894830f4dccc5522040",
+        "targetHash": "9ee66af71c9cfa96ab5a76bb2404373ce10274e05a7faf3934c5efbb93e51eaa",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.868Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
         "targetHash": "d5518d97bfaf3eee03ee1532152d5200dbaccb049f1ce1f505b426ed57e59aea",
         "messages": 27,
         "reviewedAt": "2026-11-02T14:53:49.735Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
         "targetHash": "538d2ead901cfcff019a5c9e0aaf5272308434a40483e6755c3ec231f739c784",
         "messages": 55,
         "reviewedAt": "2026-11-02T05:13:30.623Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "f20d5f4025c6b820f97772f6747d153505110ee1a0fa1aa19f57014d210e103b",
+        "targetHash": "1a618435183512ffc0064890b3085397111447684b0ca42d4984f0b7c19c81fa",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.866Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "c68f592ce14147bf18b05efd560e3ec1ad95315c34325e788e5634cb1428d279",
+        "targetHash": "2e0bc0c22da6c406f141f4d9e004ab0944c1a9f569966d823a54cdc735be9123",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.657Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "68a276d7f4e4b61c961cec68ddea6370233b17b24f0f9569ab20323cd7aceb13",
+        "targetHash": "cab693bf2b91dbe08445f7c88dea614001368b1d7eecbec920899c3e29f244bc",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.084Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "2e9295d7ce4715252b29b151fec6b666aef8520b1b7faa61a3819b584271fd8e",
+        "targetHash": "6ba334e247cae3e4893e2c58a43cdb0947ebdcff66c1bc806657310d66a674ef",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.659Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "fr": {
       "app": {
         "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "623577a50f250bf144c46094ff14d5b249463c9f59ff9289508532163a6ae36d",
+        "targetHash": "4ee9886609ec8118bff6a5eac948b0480587c2c7af080461a2585564257aab76",
         "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.871Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "b6239a5b9501df0a1fd2239702649f869dba521850a60ddffb6187fcf4e8949f",
-        "targetHash": "be2df38cbb149af03097f90bfedd5d149fa8d1f4f946595642df2c87527b3dce",
+        "targetHash": "05c1534d41401c7c57193223e79f10c2af8b4b819a997c16dd626d8e9cc4823b",
         "messages": 27,
-        "reviewedAt": "2026-11-02T14:53:49.738Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
-        "targetHash": "ebc9d62d050bcabb1ba0812fbd3d8d7bc5649f43311282969a73328662d1bc47",
+        "targetHash": "1010978be8935dcbc9b9205233da491793728cd444be6ec9f63c0efddeb824b1",
         "messages": 55,
-        "reviewedAt": "2026-11-02T05:13:30.626Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "developer": {
         "sourceHash": "1ace670ecc3377bbdf7dc3b85dce5d3ff4132eb8d65710bd6e6b37d9200ef65d",
-        "targetHash": "d45b19649414ce1457475f175dcc8444800253f37502ef36ea7139456ba64606",
+        "targetHash": "1c55b084a816771060a910684bd0d8c03d8b80b7ee85de4a4800fb0cc03d40d3",
         "messages": 116,
-        "reviewedAt": "2026-11-06T12:38:48.869Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "1c8bc9f57564af98283690c620745f75851782200804cc397cb232160ea07595",
+        "targetHash": "04186ab65902230f83cf0df38c857dffd39379c757b5f1484741dca6326c445f",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.660Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.337Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "native": {
         "sourceHash": "ea87c6834c4795b52493cba9c21ee70ed6d786dd2df099861f7f09e1dad505a4",
-        "targetHash": "1278f42c0cb453f19adba68cb19bf43210edb23fad9ec9e96f1eb172f1e2b5e2",
+        "targetHash": "b269b7cea7dcb24dc2f0a7cc90c382329f41129d4e8cd89764b22279da697592",
         "messages": 23,
-        "reviewedAt": "2026-11-08T11:27:56.087Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.337Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "abb36fc3953fc57c1815de23a80794bc8909674a9072570fbb985d14d0f49a05",
-        "targetHash": "86c5f4d7f2cb52dfb43d05cfb2dfd640a67b351bbf3c4303b2b2958d10d161ab",
+        "targetHash": "a037fcb09d34694143c899c67eb10703078890630b0592b31380e1c8c0fcc264",
         "messages": 2315,
-        "reviewedAt": "2026-11-08T09:32:01.662Z",
-        "review": "agent-self-review",
-        "reviewer": "Codex implementation agents (translation self-review); /root (integration review)"
+        "reviewedAt": "2026-12-02T09:54:44.340Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     }
   }

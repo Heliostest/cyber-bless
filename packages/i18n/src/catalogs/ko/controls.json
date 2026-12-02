@@ -49,9 +49,9 @@
   "app.visual.vignetteStrength": "비네트 강도",
   "app.visual.grainStrength": "입자 강도",
   "app.visual.rimWidth": "림 라이트 폭",
-  "app.visual.rimStrength": "가장자리 빛 강도",
+  "app.visual.rimStrength": "림 라이트 강도",
   "app.visual.rimDirection": "림 라이트 방향",
-  "app.wishRack.tapHint": "소품을 눌러 반응을 들어보세요",
+  "app.wishRack.tapHint": "소품을 눌러 반응을 들어 보세요",
   "app.wishRack.previous": "이전 소품 보기",
   "app.wishRack.next": "다음 소품 보기"
 }

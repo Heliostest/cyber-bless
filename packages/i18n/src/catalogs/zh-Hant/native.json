@@ -20,6 +20,6 @@
   "native.update.network": "無法取得修復更新，請檢查網路後重試。",
   "native.update.missing": "請先下載並驗證可用更新。",
   "native.update.unsafe": "請回到前景後重試。",
-  "native.update.save": "記錄尚未儲存成功，修復更新沒有套用。",
+  "native.update.save": "紀錄尚未儲存成功，修復更新沒有套用。",
   "native.update.reload": "修復暫時沒有套用，請重試。"
 }

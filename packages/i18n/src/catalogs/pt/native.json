@@ -1,6 +1,6 @@
 {
   "native.app.name": "Um dia, um pensamento",
-  "native.failure.message": "Não foi possível abrir a imagem. Os registos guardados continuam neste dispositivo.",
+  "native.failure.message": "Não foi possível abrir o ecrã. Os registos guardados continuam neste dispositivo.",
   "native.failure.retry": "Abrir novamente",
   "native.widget.name": "Ritual de hoje",
   "native.widget.description": "Um pouco de carinho para hoje",

@@ -466,4 +466,10 @@ describe("scene overlay", () => {
     for (const control of [".scene-hit-layer", ".scene-bow-tap", ".scene-wish-slot"])
       expect(events(control), control).toBe("auto");
   });
+
+  it("aligns the stage curtain sky and tray 1:1 with the immersive stable stage so unveil never shifts height", () => {
+    const rule = declared(".app-shell[data-immersive] [data-stable-stage] .scene-stage-card > .scene-stage-curtain");
+    expect(rule).toMatch(/--stage-tray:\s*var\(--scene-tray-space\)/);
+    expect(rule).toMatch(/--stage-canvas-h:\s*var\(--scene-canvas-size\)/);
+  });
 });

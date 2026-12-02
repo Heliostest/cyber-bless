@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react';
 import { chooseOpeningScenes, localDay } from '@wbr/core';
 import type { CatalogEntry } from '@wbr/content/catalog';
 import { builtInScenes, useOpenScene } from './scene-library';
+import { preloadSceneById } from './scene-engines';
 import { SceneArt, SceneBadge } from './scene-icons';
 import { Icon } from './art';
 import { now, useApp } from './context';
@@ -21,6 +22,12 @@ export function Opening() {
         if (opening?.status === 'new')
             dispatch({ type: 'opening.start', sceneIds: chooseOpeningScenes(builtInScenes) });
     }, [opening?.status]);
+    const activeOpeningSceneId = opening && opening.status !== 'complete' && opening.status !== 'new' && opening.completed < 3
+        ? opening.sceneIds[opening.completed]
+        : undefined;
+    useEffect(() => {
+        if (activeOpeningSceneId) preloadSceneById(activeOpeningSceneId);
+    }, [activeOpeningSceneId]);
     if (!opening || opening.status === 'complete')
         return null;
     if (opening.status === 'new')
@@ -51,7 +58,7 @@ export function Opening() {
       <p className="opening-step">{message('app.opening.step', { n: opening.completed + 1, lesson: tr(lessons[opening.completed].title) })}</p>
       <SceneArt id={current.id}/>
       <h2>{localizedTitle(current)}</h2>
-      <button data-audio-cue="navigate" className="button primary full opening-start" onClick={() => openScene(current, { opening: true, sound: 'navigate' })}>
+      <button data-audio-cue="navigate" className="button primary full opening-start" onPointerEnter={() => preloadSceneById(current.id)} onPointerDown={() => preloadSceneById(current.id)} onFocus={() => preloadSceneById(current.id)} onClick={() => openScene(current, { opening: true, sound: 'navigate' })}>
         {progress ? tr("\u7EE7\u7EED\u8FD9\u4E00\u573A") : tr('开始尝试')}<Icon name="arrow"/>
       </button>
     </section>}

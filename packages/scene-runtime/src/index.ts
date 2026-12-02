@@ -15,10 +15,12 @@ export {
 export {
   acquirePooledStageCanvas,
   acquireWarmWebGLRenderer,
+  releasePooledStageCanvas,
 } from "./renderer-pool";
+export { getStageWarmup } from "./stage-warmup";
 
 /** Pre-fetch and parse shared HDR sky and default tree prototypes when WebGL2 is available. */
-export function warmSharedEnvironmentAssets(options?: { night?: boolean }): void {
+export function warmSharedEnvironmentAssets(options?: { night?: boolean; sceneId?: string }): void {
   if (typeof WebGL2RenderingContext === "undefined") return;
   void import("./cozy-environment")
     .then(m => m.warmCozyEnvironmentCache(options))

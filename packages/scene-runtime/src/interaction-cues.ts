@@ -83,7 +83,9 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
   observer.observe(host, { subtree: true, attributes: true, attributeFilter: ['hidden', 'inert', 'data-quiet-ending'] })
   const refreshFont = () => { if (!disposed) { fontVersion++; fontLocale = ''; redraw() } }
   document.fonts?.addEventListener('loadingdone', refreshFont)
-  void document.fonts?.ready.then(refreshFont)
+  if (document.fonts && document.fonts.status !== 'loaded') {
+    void document.fonts.ready.then(refreshFont)
+  }
   function visible(object: THREE.Object3D) {
     for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) if (!parent.visible) return false
     return true

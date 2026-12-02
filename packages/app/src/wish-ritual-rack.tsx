@@ -3,6 +3,7 @@ import { translate as tr, message } from '@wbr/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { sceneIntention } from "@wbr/core";
 import { formatDate, useApp } from "./context";
+import { preloadSceneById } from "./scene-engines";
 import { supportsScene, useOpenScene, useSceneLibrary } from "./scene-library";
 import { WishObjectPreview, type WishObjectPreviewHandle } from "./wish-object-preview";
 import { wishObjectFeedback } from "./wish-object-feedback";
@@ -171,6 +172,9 @@ export function WishRitualRack() {
                 </span>
               </button>
               <button data-audio-cue="navigate" type="button" className="wish-rack-open" aria-label={tr("{p0}，{p1}，{p2}收下，{p3}", { p0: localizedTitle(entry), p1: label, p2: formatDate(item.at), p3: canOpen ? tr("进入仪式") : tr("查看收藏") })}
+                onPointerEnter={() => { if (canOpen) preloadSceneById(entry.id); }}
+                onPointerDown={() => { if (canOpen) preloadSceneById(entry.id); }}
+                onFocus={() => { if (canOpen) preloadSceneById(entry.id); }}
                 onClick={() => canOpen ? openScene(entry, { vessel: item.id, sound: 'navigate' }) : go({ page: "collection", id: item.id }, { sound: 'navigate' })}>
                 <strong>{localizedTitle(entry)}</strong>
                 <span className="wish-rack-status">{label}<Icon name="arrow"/></span>

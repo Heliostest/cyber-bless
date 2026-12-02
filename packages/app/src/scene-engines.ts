@@ -192,5 +192,8 @@ export function preloadSceneById(id?: string): void {
   const entry = builtInScenes.find(scene => scene.id === id);
   if (!entry) return;
   preloadSceneEngine(entry.engine);
-  warmSharedEnvironmentAssets({ night: sceneStage(entry.id) === "night" || Boolean(getEnvironmentProfile(entry.id)?.night) });
+  warmSharedEnvironmentAssets({
+    sceneId: entry.id,
+    night: sceneStage(entry.id) === "night" || Boolean(getEnvironmentProfile(entry.id)?.night),
+  });
 }

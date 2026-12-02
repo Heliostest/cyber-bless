@@ -3,6 +3,7 @@ import { translate as tr } from '@wbr/i18n';
 import { sceneIntention } from "@wbr/core";
 import { Icon } from "./art";
 import { useApp } from "./context";
+import { preloadSceneById } from "./scene-engines";
 import { useOpenScene, useSceneLibrary } from "./scene-library";
 import { SceneBadge } from "./scene-icons";
 import { isWishCollectionScene, isWishSceneUnlocked, pendingVessels, usableVessels, VESSEL_COPY } from "./vessels";
@@ -24,7 +25,8 @@ export function WishRitualPicker() {
     const vesselRows = (items: typeof vessels, pendingChoice = false) => (<div className="wish-practice-grid">
       {items.map(item => {
             const entry = entries.find(e => e.id === item.sceneId)!;
-            return <button data-audio-cue="navigate" key={item.id} type="button" className="wish-practice-card vessel-card" data-scene={entry.id} onClick={() => openScene(entry, { vessel: item.id, sound: 'navigate' })}>
+            const warm = () => preloadSceneById(entry.id);
+            return <button data-audio-cue="navigate" key={item.id} type="button" className="wish-practice-card vessel-card" data-scene={entry.id} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} onClick={() => openScene(entry, { vessel: item.id, sound: 'navigate' })}>
           <SceneBadge id={entry.id}/>
           <strong>{localizedTitle(entry)}</strong>
           <small>{tr(pendingChoice ? VESSEL_COPY.pending : VESSEL_COPY.use)}</small>
@@ -33,12 +35,15 @@ export function WishRitualPicker() {
         })}
     </div>);
     const sceneRows = (items: typeof scenes, unlocked: boolean) => (<div className="wish-practice-grid">
-      {items.map(entry => <button data-audio-cue="navigate" key={entry.id} type="button" className="wish-practice-card wish-scene-choice" data-scene={entry.id}
-        data-unlocked={unlocked} disabled={!unlocked} onClick={() => openScene(entry, { wishPicker: true, sound: 'navigate' })}>
+      {items.map(entry => {
+            const warm = () => { if (unlocked) preloadSceneById(entry.id); };
+            return <button data-audio-cue="navigate" key={entry.id} type="button" className="wish-practice-card wish-scene-choice" data-scene={entry.id}
+        data-unlocked={unlocked} disabled={!unlocked} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} onClick={() => openScene(entry, { wishPicker: true, sound: 'navigate' })}>
         <SceneBadge id={entry.id}/>
         <strong>{localizedTitle(entry)}</strong>
         <small className="wish-scene-access"><Icon name={unlocked ? 'check' : 'lock'}/>{tr(unlocked ? '已解锁' : '未解锁')}</small>
-      </button>)}
+      </button>;
+        })}
     </div>);
     return <div id="vessel-picker" className="wish-ritual-picker">
     {unlockedScenes.length > 0 && <section aria-label={tr('已解锁')}>

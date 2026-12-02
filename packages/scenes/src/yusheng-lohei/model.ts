@@ -88,12 +88,17 @@ export function createYushengModel() {
     piece('coriander-leaf-'+i,leafGeo,green,190+i,i%5)
   }
   for(let i=0;i<16;i++){const sGroup=piece('sesame-'+i,new THREE.SphereGeometry(.017,12,8).scale(.6,.35,1),sesame,200+i,i%5);sGroup.children[0]!.userData.toonSurface={outline:false}}
-  const downRay=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0)),sample=new THREE.Vector3()
+  const downRay=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0)),sample=new THREE.Vector3(),boundsBox=new THREE.Box3()
   function stack(layout:THREE.Vector3[],yawOffset:number,key:string) {
-    const cached=layoutCache.get(key),placed:THREE.Object3D[]=[plate]
+    const cached=layoutCache.get(key)
+    root.updateMatrixWorld(true)
+    boundsBox.setFromObject(plate)
+    const placed:{object:THREE.Object3D;minX:number;maxX:number;minZ:number;maxZ:number;maxY:number}[]=[
+      {object:plate,minX:boundsBox.min.x,maxX:boundsBox.max.x,minZ:boundsBox.min.z,maxZ:boundsBox.max.z,maxY:boundsBox.max.y},
+    ]
     for(let i=0;i<food.length;i++){
       const group=food[i]!,location=layout[i]!
-      group.position.set(location.x,0,location.z);group.rotation.y=group.userData.turn+yawOffset;root.updateMatrixWorld(true)
+      group.position.set(location.x,0,location.z);group.rotation.y=group.userData.turn+yawOffset;group.updateMatrixWorld(true)
       let height=cached?.[i]??-Infinity
       if(!cached){
         // Every unique ingredient vertex samples real surfaces beneath it. Taking the
@@ -101,12 +106,27 @@ export function createYushengModel() {
         const samples=new Map<string,THREE.Vector3>()
         group.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;const p=m.geometry.getAttribute('position');for(let n=0;n<p.count;n++){sample.fromBufferAttribute(p,n).applyMatrix4(m.matrixWorld);samples.set(sample.toArray().map(v=>Math.round(v*1e6)).join(','),sample.clone())}})
         const bottom=Math.min(...[...samples.values()].map(v=>v.y))
+        const candidates:THREE.Object3D[]=[]
         for(const v of samples.values()){
-          downRay.ray.origin.set(v.x,5,v.z);const hit=downRay.intersectObjects(placed,true)[0]
+          candidates.length=0
+          let maxCandidateY=-Infinity
+          for(let pIdx=0;pIdx<placed.length;pIdx++){
+            const entry=placed[pIdx]!
+            if(v.x>=entry.minX-1e-5&&v.x<=entry.maxX+1e-5&&v.z>=entry.minZ-1e-5&&v.z<=entry.maxZ+1e-5){
+              candidates.push(entry.object)
+              if(entry.maxY>maxCandidateY)maxCandidateY=entry.maxY
+            }
+          }
+          if(candidates.length===0||maxCandidateY-bottom<=height)continue
+          downRay.ray.origin.set(v.x,5,v.z);const hit=downRay.intersectObjects(candidates,true)[0]
           if(hit)height=Math.max(height,hit.point.y-bottom)
         }
       }
-      location.y=Number.isFinite(height)?height:.238;group.position.y=location.y;root.updateMatrixWorld(true);placed.push(group)
+      location.y=Number.isFinite(height)?height:.238;group.position.y=location.y;group.updateMatrixWorld(true)
+      if(!cached){
+        boundsBox.setFromObject(group)
+        placed.push({object:group,minX:boundsBox.min.x,maxX:boundsBox.max.x,minZ:boundsBox.min.z,maxZ:boundsBox.max.z,maxY:boundsBox.max.y})
+      }
     }
     if(!cached)layoutCache.set(key,layout.map(p=>p.y))
   }

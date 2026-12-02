@@ -14,6 +14,8 @@ import { debugTrees, type TreeRenderReport } from './debug-trees';
 import { debugEnvironmentTone, type EnvironmentTone } from './debug-environment-tone';
 import { DEFAULT_ENVIRONMENT_TONE } from './environment-defaults';
 import { debugGrass } from './debug-grass';
+import { registerStageWarmup, getStageWarmup } from './stage-warmup';
+export { getStageWarmup };
 
 /** Content defaults remain independent of browser-local debug overrides. */
 export function createDebugRenderStyle(
@@ -131,7 +133,51 @@ export function createDebugRenderStyle(
     finally { camera.layers.mask = mask; frame.restore(); }
   });
   if (environment || objectPresentation) registration.setDefault("toon-soft");
+  async function warmupAsync(): Promise<void> {
+    if (disposed || typeof renderer.compileAsync !== "function") return;
+    if (environment && !environment.captureReady) {
+      await Promise.race([
+        environment.ready.catch(() => {}),
+        new Promise<void>(resolve => setTimeout(resolve, 220)),
+      ]);
+    }
+    if (disposed) return;
+    environment?.prepare(renderer, style.getStyle(), { advanceMotion: false });
+    cues.update();
+    const mask = camera.layers.mask;
+    const prevTarget = renderer.getRenderTarget();
+    const prevFace = renderer.getActiveCubeFace?.();
+    const prevMip = renderer.getActiveMipmapLevel?.();
+    const frame = waterMethod === 'original' && !debugWater.observed ? { surfaces: 0, restore() {} } : water.apply(waterMethod);
+    const tasks: Promise<unknown>[] = [];
+    try {
+      camera.layers.disable(CUE_LAYER);
+      if (!iconLook?.enabled) {
+        tasks.push(style.warmupAsync());
+      }
+      if (iconLook?.showCues !== false) {
+        const cueRoot = scene.getObjectByName("interaction-cue-presentations");
+        if (cueRoot && cueRoot.visible && cueRoot.children.length > 0) {
+          camera.layers.set(CUE_LAYER);
+          renderer.setRenderTarget(null);
+          tasks.push(renderer.compileAsync(cueRoot, camera, scene));
+        }
+      }
+    } catch {
+      /* Fall back cleanly to on-demand compile on first render. */
+    } finally {
+      camera.layers.mask = mask;
+      frame.restore();
+      if (prevFace !== undefined) renderer.setRenderTarget(prevTarget, prevFace, prevMip);
+      else renderer.setRenderTarget(prevTarget);
+    }
+    if (tasks.length) {
+      await Promise.all(tasks).catch(() => {});
+    }
+  }
+  const releaseWarmup = registerStageWarmup(renderer.domElement, warmupAsync);
   return {
+    warmupAsync,
     setStyle(selected: Parameters<typeof registration.setDefault>[0]) {
       // Content loaders also set their default after attaching a newly loaded model.
       needsPreviewRefresh = true;
@@ -162,6 +208,7 @@ export function createDebugRenderStyle(
     dispose() {
       if (disposed) return;
       disposed = true;
+      releaseWarmup();
       releaseCapture();
       waterRegistration.dispose();
       treeRegistration?.dispose();

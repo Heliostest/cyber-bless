@@ -248,6 +248,15 @@ type CalibratedWoodMaps = {
     ormMap: THREE.CanvasTexture;
     clearcoatMap: THREE.CanvasTexture;
 };
+type CachedWoodBuffers = {
+    width: number;
+    height: number;
+    color: Uint8ClampedArray;
+    orm: Uint8ClampedArray;
+    coat: Uint8ClampedArray;
+};
+const WOODFISH_CALIBRATED_CACHE = new Map<string, CachedWoodBuffers>();
+const MAX_WOODFISH_CACHE_ENTRIES = 6;
 /**
  * Recolors the GLB's baked wood grain into a creamy honey-apricot cel-wood palette while
  * calming heavy streaks, lifting mouth/eye cavities to warm cocoa-apricot colored shadows,
@@ -269,12 +278,56 @@ function calibrateWoodfishMaps(
     const scale = Math.min(1, 1024 / Math.max(rawW, rawH));
     const width = Math.max(1, Math.round(rawW * scale));
     const height = Math.max(1, Math.round(rawH * scale));
+    const configure = (canvas: HTMLCanvasElement, colorSpace: THREE.Texture["colorSpace"]) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = colorSpace;
+        tex.flipY = source.flipY;
+        tex.wrapS = source.wrapS;
+        tex.wrapT = source.wrapT;
+        tex.minFilter = source.minFilter;
+        tex.magFilter = source.magFilter;
+        tex.generateMipmaps = source.generateMipmaps;
+        tex.anisotropy = Math.min(maxAnisotropy, 4);
+        tex.needsUpdate = true;
+        return tex;
+    };
+    const posCount = geometry.getAttribute("position")?.count ?? 0;
+    const cacheKey = `${part}:${width}x${height}:${posCount}:${source.flipY ? 1 : 0}:${palette.base.join(",")}:${palette.grainContrast}`;
+    const cachedBuffers = WOODFISH_CALIBRATED_CACHE.get(cacheKey);
     const colorCanvas = document.createElement("canvas");
     colorCanvas.width = width;
     colorCanvas.height = height;
-    const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+    const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: !cachedBuffers });
     if (!colorCtx)
         return null;
+    const ormCanvas = document.createElement("canvas");
+    ormCanvas.width = width;
+    ormCanvas.height = height;
+    const ormCtx = ormCanvas.getContext("2d", { willReadFrequently: !cachedBuffers });
+    if (!ormCtx)
+        return null;
+    const coatCanvas = document.createElement("canvas");
+    coatCanvas.width = width;
+    coatCanvas.height = height;
+    const coatCtx = coatCanvas.getContext("2d");
+    if (!coatCtx)
+        return null;
+    if (cachedBuffers) {
+        const cImg = colorCtx.createImageData(width, height);
+        cImg.data.set(cachedBuffers.color);
+        colorCtx.putImageData(cImg, 0, 0);
+        const oImg = ormCtx.createImageData(width, height);
+        oImg.data.set(cachedBuffers.orm);
+        ormCtx.putImageData(oImg, 0, 0);
+        const kImg = coatCtx.createImageData(width, height);
+        kImg.data.set(cachedBuffers.coat);
+        coatCtx.putImageData(kImg, 0, 0);
+        return {
+            colorMap: configure(colorCanvas, source.colorSpace),
+            ormMap: configure(ormCanvas, THREE.NoColorSpace),
+            clearcoatMap: configure(coatCanvas, THREE.NoColorSpace),
+        };
+    }
     colorCtx.drawImage(image, 0, 0, width, height);
     const frame = colorCtx.getImageData(0, 0, width, height);
     const data = frame.data;
@@ -282,24 +335,12 @@ function calibrateWoodfishMaps(
     const ormSource = material.roughnessMap ?? material.aoMap;
     const ormImg = ormSource?.image as (CanvasImageSource & { width?: number; height?: number }) | undefined;
     let rawOrm: Uint8ClampedArray | null = null;
-    const ormCanvas = document.createElement("canvas");
-    ormCanvas.width = width;
-    ormCanvas.height = height;
-    const ormCtx = ormCanvas.getContext("2d", { willReadFrequently: true });
-    if (!ormCtx)
-        return null;
     if (ormImg && (ormImg.width ?? 0) > 0 && (ormImg.height ?? 0) > 0) {
         ormCtx.drawImage(ormImg, 0, 0, width, height);
         rawOrm = ormCtx.getImageData(0, 0, width, height).data;
     }
     const ormFrame = ormCtx.createImageData(width, height);
     const ormData = ormFrame.data;
-    const coatCanvas = document.createElement("canvas");
-    coatCanvas.width = width;
-    coatCanvas.height = height;
-    const coatCtx = coatCanvas.getContext("2d");
-    if (!coatCtx)
-        return null;
     const coatFrame = coatCtx.createImageData(width, height);
     const coatData = coatFrame.data;
     let sumR = 0, sumG = 0, sumB = 0, sumL = 0, count = 0;
@@ -416,22 +457,21 @@ function calibrateWoodfishMaps(
             coatData[i + 3] = 255;
         }
     }
+    if (WOODFISH_CALIBRATED_CACHE.size >= MAX_WOODFISH_CACHE_ENTRIES) {
+        const oldest = WOODFISH_CALIBRATED_CACHE.keys().next().value;
+        if (oldest !== undefined)
+            WOODFISH_CALIBRATED_CACHE.delete(oldest);
+    }
+    WOODFISH_CALIBRATED_CACHE.set(cacheKey, {
+        width,
+        height,
+        color: new Uint8ClampedArray(data),
+        orm: new Uint8ClampedArray(ormData),
+        coat: new Uint8ClampedArray(coatData),
+    });
     colorCtx.putImageData(frame, 0, 0);
     ormCtx.putImageData(ormFrame, 0, 0);
     coatCtx.putImageData(coatFrame, 0, 0);
-    const configure = (canvas: HTMLCanvasElement, colorSpace: THREE.Texture["colorSpace"]) => {
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.colorSpace = colorSpace;
-        tex.flipY = source.flipY;
-        tex.wrapS = source.wrapS;
-        tex.wrapT = source.wrapT;
-        tex.minFilter = source.minFilter;
-        tex.magFilter = source.magFilter;
-        tex.generateMipmaps = source.generateMipmaps;
-        tex.anisotropy = Math.min(maxAnisotropy, 4);
-        tex.needsUpdate = true;
-        return tex;
-    };
     return {
         colorMap: configure(colorCanvas, source.colorSpace),
         ormMap: configure(ormCanvas, THREE.NoColorSpace),
@@ -855,7 +895,14 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             asset.body.position.y = 0.91;
             mallet.add(asset.mallet);
             shaderFailed = false;
-            renderer.compile(scene, camera);
+            if (typeof renderer.compileAsync === "function") {
+                await renderer.compileAsync(scene, camera);
+                if (disposed)
+                    throw Error("Scene disposed");
+            }
+            else {
+                renderer.compile(scene, camera);
+            }
             // Three reports linking failures on first use, not necessarily compile().
             // Exercise a real frame inside candidate initialization so a bad remote
             // material can still fall back to the last known good 3D pack.
@@ -865,6 +912,11 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             styleRenderer.setStyle("toon-soft");
             selectedStyle = resolveStyle();
             syncWoodfishSurfaceStyle(selectedStyle);
+            if (typeof renderer.compileAsync === "function") {
+                await styleRenderer.warmupAsync();
+                if (disposed)
+                    throw Error("Scene disposed");
+            }
             styleRenderer.render();
             if (shaderFailed)
                 throw Error("Scene shader failed");

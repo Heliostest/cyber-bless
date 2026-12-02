@@ -44,6 +44,18 @@ const GOVERNOR_RECOVER_MS = 17;
 const GOVERNOR_RECOVER_FRAMES = 45;
 const GOVERNOR_RAMP_STEP = 0.12;
 
+let warmupQuadGeo: THREE.BufferGeometry | undefined;
+let warmupQuadCam: THREE.OrthographicCamera | undefined;
+function getWarmupQuad(material: THREE.Material) {
+  if (!warmupQuadGeo) {
+    warmupQuadGeo = new THREE.BufferGeometry();
+    warmupQuadGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    warmupQuadGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  }
+  warmupQuadCam ??= new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  return { mesh: new THREE.Mesh(warmupQuadGeo, material), camera: warmupQuadCam };
+}
+
 /** Shared material styling, color treatment and restrained contours. */
 export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, { sceneId = '' }: { sceneId?: string } = {}) {
   let active: RenderStyleId = "original";
@@ -377,8 +389,100 @@ export function createRenderStyle(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     }
   }
 
+  function warmupAsync(): Promise<void> {
+    if (typeof renderer.compileAsync !== "function") return Promise.resolve();
+    const previous = {
+      target: renderer.getRenderTarget(),
+      face: renderer.getActiveCubeFace?.(),
+      level: renderer.getActiveMipmapLevel?.(),
+      toneMapping: renderer.toneMapping,
+      background: scene.background,
+      override: scene.overrideMaterial,
+      cameraMask: camera.layers.mask,
+    };
+    const objects: [THREE.Object3D, boolean, number][] = [];
+    scene.traverse((object) => objects.push([object, object.visible, object.layers.mask]));
+    let frame: ReturnType<ReturnType<typeof createToonSurfaces>["apply"]> | undefined;
+    let galleryFrame: ReturnType<ReturnType<typeof createGallerySurfaces>["apply"]> | undefined;
+    let lights: ReturnType<typeof softenObjectLighting> | undefined;
+    const tasks: Promise<unknown>[] = [];
+    try {
+      if (active === "original" && environmentTone !== 'komorebi') {
+        renderer.setRenderTarget(null);
+        tasks.push(renderer.compileAsync(scene, camera));
+      } else {
+        renderer.toneMapping = THREE.NoToneMapping;
+        prepare();
+        if (gallerySurfaces) {
+          gallerySurfaces.setParameters(parameters);
+          galleryFrame = gallerySurfaces.apply(scene);
+        }
+        if (galleryEffect) {
+          galleryEffect.update(parameters, renderer.getPixelRatio());
+          normals?.selection.set(gallerySubjects(scene));
+        }
+        if (active === "toon-outline") {
+          surfaces?.setColorLevels(parameters.toonLevels);
+          outline!.uniforms.get("lineWidth")!.value = parameters.toonWidth;
+        }
+        frame = surfaces?.apply(scene);
+        if (active === 'toon-soft' && (environmentTone !== 'komorebi' || scene.userData.environmentNight)) {
+          lights = softenObjectLighting(scene, sceneId);
+        }
+        if (frame) {
+          outline?.selection.set(frame.outlined);
+          normals?.selection.set(frame.outlined);
+        }
+        if (composer) {
+          renderer.setRenderTarget(composer.inputBuffer);
+          tasks.push(renderer.compileAsync(scene, camera));
+          if (normals) {
+            tasks.push(normals.warmupAsync(renderer, scene, camera));
+          }
+          // Precompile custom shadow depth materials (e.g. swaying trees) and fullscreen post passes in parallel.
+          const depthProxyGroup = new THREE.Group();
+          scene.traverse(obj => {
+            if (!(obj instanceof THREE.Mesh) || !obj.visible || !obj.castShadow || !obj.customDepthMaterial) return;
+            const proxy = obj instanceof THREE.InstancedMesh
+              ? new THREE.InstancedMesh(obj.geometry, obj.customDepthMaterial, 1)
+              : new THREE.Mesh(obj.geometry, obj.customDepthMaterial);
+            depthProxyGroup.add(proxy);
+          });
+          if (depthProxyGroup.children.length > 0) {
+            const prevBg = scene.background;
+            scene.background = null;
+            tasks.push(renderer.compileAsync(depthProxyGroup, camera, scene));
+            scene.background = prevBg;
+          }
+          for (const pass of composer.passes ?? []) {
+            const fsMat = (pass as unknown as { fullscreenMaterial?: THREE.Material | null }).fullscreenMaterial;
+            if (fsMat) {
+              renderer.setRenderTarget(pass.renderToScreen ? null : composer.outputBuffer);
+              const { mesh, camera: ortho } = getWarmupQuad(fsMat);
+              tasks.push(renderer.compileAsync(mesh, ortho));
+            }
+          }
+        }
+      }
+    } catch {
+      /* Ignore warmup errors; render() handles real shader fallback. */
+    } finally {
+      frame?.restore();
+      lights?.restore();
+      galleryFrame?.restore();
+      scene.background = previous.background;
+      scene.overrideMaterial = previous.override;
+      camera.layers.mask = previous.cameraMask;
+      objects.forEach(([object, visible, mask]) => { object.visible = visible; object.layers.mask = mask; });
+      if (previous.face !== undefined) renderer.setRenderTarget(previous.target, previous.face, previous.level);
+      else renderer.setRenderTarget(previous.target);
+      renderer.toneMapping = previous.toneMapping;
+    }
+    return tasks.length ? Promise.all(tasks).then(() => {}) : Promise.resolve();
+  }
+
   return { setStyle, getStyle: () => active,
     setEnvironmentTone(tone: EnvironmentTone) { if (tone === environmentTone) return; release(); environmentTone = tone; },
     setParameters(patch: Partial<RenderStyleParameters>) { parameters = normalizeStyleParameters(patch, parameters); },
-    resize, render, dispose: release };
+    warmupAsync, resize, render, dispose: release };
 }

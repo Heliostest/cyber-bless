@@ -9,13 +9,23 @@ const icons: Record<SceneVisualFeature, string> = {
   toona: '🌿', acer: '🍃', maple: '🍁', bamboo: '🎋', bodhi: '🌳', 'wish-tree': '🌳',
 };
 
+export const SCENE_VISUAL_FEATURE_LIST = Object.keys(icons) as SceneVisualFeature[];
+
+export function sceneVisualFeatureIcon(feature: SceneVisualFeature): string {
+  return icons[feature];
+}
+
+export function sceneVisualFeatureLabel(feature: SceneVisualFeature): string {
+  return message(`app.sceneVisual.${feature}`);
+}
+
 export function sceneVisualLabels(id: string) {
-  return getSceneVisualFeatures(id).map(feature => message(`app.sceneVisual.${feature}`));
+  return getSceneVisualFeatures(id).map(sceneVisualFeatureLabel);
 }
 
 /** Native select options cannot contain styled markup. Keep their icons and accessible text aligned. */
 export function sceneVisualOptionSuffix(id: string) {
-  return getSceneVisualFeatures(id).map(feature => `${icons[feature]} ${message(`app.sceneVisual.${feature}`)}`).join(' · ');
+  return getSceneVisualFeatures(id).map(feature => `${icons[feature]} ${sceneVisualFeatureLabel(feature)}`).join(' · ');
 }
 
 function Feature({ feature }: { feature: SceneVisualFeature }) {

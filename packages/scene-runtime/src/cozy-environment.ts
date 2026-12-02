@@ -45,15 +45,19 @@ import { assetUrl } from './asset-urls';
 import { getEnvironmentProfile, getEnvironmentSurfaceY } from './environment-profiles';
 
 const SHARED_HDR_SKY_CACHE = new Map<string, Promise<THREE.DataTexture>>();
+const RESOLVED_HDR_SKY_CACHE = new Map<string, THREE.DataTexture>();
 let sharedHdrLoader: HDRLoader | undefined;
 
 function loadCachedHdrSky(url: string): Promise<THREE.DataTexture> {
+  const resolved = RESOLVED_HDR_SKY_CACHE.get(url);
+  if (resolved) return Promise.resolve(resolved);
   let cached = SHARED_HDR_SKY_CACHE.get(url);
   if (!cached) {
     sharedHdrLoader ??= new HDRLoader();
     cached = sharedHdrLoader.loadAsync(url).then(texture => {
       texture.mapping = THREE.EquirectangularReflectionMapping;
       texture.userData.sharedHdrSky = true;
+      RESOLVED_HDR_SKY_CACHE.set(url, texture);
       return texture;
     }).catch(err => {
       SHARED_HDR_SKY_CACHE.delete(url);
@@ -671,11 +675,19 @@ function snapFocusToShadowTexels(
     .addScaledVector(dir, along);
 }
 
-export function warmCozyEnvironmentCache(options?: { night?: boolean }): void {
-  const file = options?.night ? "kloppenheim-02-night-1k.hdr" : "kloppenheim-06-sky-1k.hdr";
-  void loadCachedHdrSky(assetUrl(`environments/${file}`)).catch(() => {});
-  if (!options?.night) {
+export function warmCozyEnvironmentCache(options?: { night?: boolean; sceneId?: string }): void {
+  if (options?.night === undefined && !options?.sceneId) {
+    void loadCachedHdrSky(assetUrl("environments/kloppenheim-06-sky-1k.hdr")).catch(() => {});
+    void loadCachedHdrSky(assetUrl("environments/kloppenheim-02-night-1k.hdr")).catch(() => {});
     warmCachedTreeModels();
+    return;
+  }
+  const night = options?.night ?? Boolean(options?.sceneId && getEnvironmentProfile(options.sceneId)?.night);
+  const file = night ? "kloppenheim-02-night-1k.hdr" : "kloppenheim-06-sky-1k.hdr";
+  void loadCachedHdrSky(assetUrl(`environments/${file}`)).catch(() => {});
+  const profile = options?.sceneId ? getEnvironmentProfile(options.sceneId) : undefined;
+  if (!profile?.coastal) {
+    warmCachedTreeModels(options?.sceneId ? getSceneTreeDefault(options.sceneId) : 'oak');
   }
 }
 
@@ -1353,16 +1365,26 @@ export function createCozyEnvironment(
   }
 
   const file = night ? "kloppenheim-02-night-1k.hdr" : "kloppenheim-06-sky-1k.hdr";
-  const skyReady = resolveSky(assetUrl(`environments/${file}`))
-    .then(texture => {
-      if (disposed) { if (!texture.userData.sharedHdrSky) texture.dispose(); return; }
-      sky = texture;
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = texture;
-      if (night && !backdrop && tone === 'original') scene.background = texture;
-      invalidate();
-    })
-    .catch(() => { /* Local sky unavailable: the fully built garden still renders. */ });
+  const skyUrl = assetUrl(`environments/${file}`);
+  const cachedSky = !loadSky ? RESOLVED_HDR_SKY_CACHE.get(skyUrl) : undefined;
+  let skyReady: Promise<void>;
+  if (cachedSky) {
+    sky = cachedSky;
+    cachedSky.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = cachedSky;
+    skyReady = Promise.resolve();
+  } else {
+    skyReady = resolveSky(skyUrl)
+      .then(texture => {
+        if (disposed) { if (!texture.userData.sharedHdrSky) texture.dispose(); return; }
+        sky = texture;
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = texture;
+        if (night && !backdrop && tone === 'original') scene.background = texture;
+        invalidate();
+      })
+      .catch(() => { /* Local sky unavailable: the fully built garden still renders. */ });
+  }
 
   const lights = new WeakSet<THREE.Light>();
   const hemiDirections = new Map<THREE.HemisphereLight,THREE.Vector3>();

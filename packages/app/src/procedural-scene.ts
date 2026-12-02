@@ -1,7 +1,13 @@
 import * as Gestures from "@wbr/gestures";
 import * as Shared from "@wbr/shared";
 import { loadScene, localizeSceneOverlay, type SceneContext } from "@wbr/scenes";
-import { acquirePooledStageCanvas, type SceneController, type SceneEngine } from "@wbr/scene-runtime";
+import {
+  acquirePooledStageCanvas,
+  getStageWarmup,
+  releasePooledStageCanvas,
+  type SceneController,
+  type SceneEngine,
+} from "@wbr/scene-runtime";
 export type ProceduralContext = {
   progress: number;
   checkpoint(progress: number): void;
@@ -21,6 +27,53 @@ export type ProceduralContext = {
   stage?: "day" | "night";
 };
 
+function canStageAsyncMount(host: HTMLElement): boolean {
+  if (typeof WebGL2RenderingContext === "undefined") return false;
+  if (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent ?? "")) return false;
+  if (host.closest?.('[data-scene-presentation="object"]')) return false;
+  return typeof requestAnimationFrame === "function";
+}
+
+function afterNextPaint(): Promise<void> {
+  if (typeof document !== "undefined" && document.hidden) {
+    return new Promise(resolve => setTimeout(resolve, 16));
+  }
+  return new Promise(resolve => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const fallback = setTimeout(done, 80);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        clearTimeout(fallback);
+        done();
+      }, 0);
+    });
+  });
+}
+
+function nextAnimationFrame(): Promise<void> {
+  if (typeof document !== "undefined" && document.hidden) {
+    return new Promise(resolve => setTimeout(resolve, 16));
+  }
+  return new Promise(resolve => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const fallback = setTimeout(done, 80);
+    requestAnimationFrame(() => {
+      clearTimeout(fallback);
+      done();
+    });
+  });
+}
+
 /** Adapts two independent interaction implementations to the shared lifecycle. */
 export async function proceduralEngine(
   id: string,
@@ -36,8 +89,12 @@ export async function proceduralEngine(
       let active = options.active,
         reduced = options.reducedMotion,
         disposed = false,
+        readyDone = false,
         frame = 0;
-      const instance = module.create({
+      let instance: ReturnType<typeof module.create> | null = null;
+      let stopLocale: (() => void) | null = null;
+
+      const buildSceneContext = (): SceneContext => ({
         canvas,
         overlay,
         gestures: context.deferWishWriting ? {
@@ -65,25 +122,34 @@ export async function proceduralEngine(
         onVariantChange: context.onVariantChange,
         stage: context.stage,
       });
-      const stopLocale = localizeSceneOverlay(overlay);
-      const dispose = () => {
-        if (disposed) return;
-        disposed = true;
-        cancelAnimationFrame(frame);
-        canvas.removeEventListener("webglcontextlost", lost);
-        stopLocale();
-        instance.dispose();
-        host.replaceChildren();
-      };
+
       const lost = (event: Event) => {
         event.preventDefault();
         options.failed(Error("Graphics context lost"));
       };
       canvas.addEventListener("webglcontextlost", lost);
+
+      const dispose = () => {
+        if (disposed) return;
+        disposed = true;
+        cancelAnimationFrame(frame);
+        frame = 0;
+        canvas.removeEventListener("webglcontextlost", lost);
+        stopLocale?.();
+        stopLocale = null;
+        if (instance) {
+          instance.dispose();
+          instance = null;
+        } else {
+          releasePooledStageCanvas(canvas);
+        }
+        host.replaceChildren();
+      };
+
       let last = performance.now();
       function tick(now: number) {
         frame = 0;
-        if (disposed || !active) return;
+        if (disposed || !active || !instance || !readyDone) return;
         try {
           instance.update(Math.min((now - last) / 1000, 0.05));
           last = now;
@@ -93,13 +159,15 @@ export async function proceduralEngine(
         }
         frame = requestAnimationFrame(tick);
       }
+
       function setActive(value: boolean) {
         if (disposed) return;
         const wasActive = active;
         active = value;
-        overlay.inert = !value;
+        overlay.inert = !value || !readyDone;
         cancelAnimationFrame(frame);
         frame = 0;
+        if (!instance || !readyDone) return;
         // RAF stops while inactive; give the scene one zero-time update so
         // its pending pointer ownership is cleared before a later resume.
         if (wasActive && !value) {
@@ -111,20 +179,61 @@ export async function proceduralEngine(
           frame = requestAnimationFrame(tick);
         }
       }
-      try {
-        instance.start();
-        instance.update(0);
-        setActive(active);
-        options.ready();
-      } catch (error) {
-        dispose();
-        throw error;
+
+      if (!canStageAsyncMount(host)) {
+        try {
+          instance = module.create(buildSceneContext());
+          stopLocale = localizeSceneOverlay(overlay);
+          instance.start();
+          instance.update(0);
+          readyDone = true;
+          setActive(active);
+          options.ready();
+        } catch (error) {
+          dispose();
+          throw error;
+        }
+      } else {
+        overlay.inert = true;
+        void (async () => {
+          try {
+            // Frame 1: let the browser paint the route shell and stage curtain immediately (<16ms).
+            await afterNextPaint();
+            if (disposed || options.signal.aborted) return;
+
+            // Frame 2: construct scene meshes and start overlay controls behind the curtain.
+            instance = module.create(buildSceneContext());
+            stopLocale = localizeSceneOverlay(overlay);
+            instance.start();
+            if (disposed || options.signal.aborted) return;
+
+            // Frame 3: let the curtain paint a fresh animation frame, then run parallel background GPU shader warmup.
+            await afterNextPaint();
+            if (disposed || options.signal.aborted) return;
+            await getStageWarmup(canvas)?.();
+            if (disposed || options.signal.aborted) return;
+
+            // Frame 4: render the complete precompiled first frame and unveil smoothly.
+            await nextAnimationFrame();
+            if (disposed || options.signal.aborted || !instance) return;
+            instance.update(0);
+            readyDone = true;
+            setActive(active);
+            options.ready();
+          } catch (error) {
+            if (!disposed) {
+              dispose();
+              options.failed(error);
+            }
+          }
+        })();
       }
+
       return {
         dispose,
         setActive,
         tapPreview() {
-          if (disposed || !active || !host.closest('[data-scene-presentation="object"]')) return false;
+          if (disposed || !readyDone || !active || !instance || !host.closest('[data-scene-presentation="object"]')) return false;
           return instance.tapPreview?.() ?? false;
         },
         setReducedMotion(value) {

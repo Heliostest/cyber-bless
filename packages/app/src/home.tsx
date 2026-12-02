@@ -85,7 +85,7 @@ export function Today({ day }: {
         </button>)}
       {primary && (<>
           <section className="daily-set" aria-label={tr("\u4ECA\u65E5\u4EEA\u5F0F\u5361\u7247")}>
-            <button data-audio-cue="navigate" className="daily-set-card daily-set-primary" data-scene={primary.id} data-type={isWishScene(primary.id) ? "wish" : "blessing"} onClick={() => openScene(primary, { daily: day, sound: 'navigate' })}>
+            <button data-audio-cue="navigate" className="daily-set-card daily-set-primary" data-scene={primary.id} data-type={isWishScene(primary.id) ? "wish" : "blessing"} onPointerEnter={() => preloadSceneById(primary.id)} onPointerDown={() => preloadSceneById(primary.id)} onFocus={() => preloadSceneById(primary.id)} onClick={() => openScene(primary, { daily: day, sound: 'navigate' })}>
               {/* The day's scene, live above its row; the whole card opens
               the walk. The picks below stay pictures: one canvas a page. */}
               <DailyScenePreview key={`${primary.id}:${primary.engine}`} entry={primary}/>

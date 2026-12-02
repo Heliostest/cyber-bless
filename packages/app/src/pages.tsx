@@ -9,6 +9,7 @@ import { Art, Icon } from "./art";
 import { formatDate, statusText, useApp } from "./context";
 import { ritualTitle } from "./home";
 import { FavoriteChip } from "./scene-experience";
+import { preloadSceneById } from "./scene-engines";
 import { SceneCard, useOpenRitual, useOpenScene, useSceneLibrary, } from "./scene-library";
 import { SceneArt, hasSceneIcon } from "./scene-icons";
 import { PageHead } from "./page-heading";
@@ -193,7 +194,7 @@ export function CollectionDetail({ id }: {
           </p>)}
         {sceneEntry && (<div className="collection-detail-actions">
             <FavoriteChip id={sceneEntry.id} favorite={isSceneFavorite(state, sceneEntry.id)}/>
-            <button data-audio-cue="navigate" className="button secondary" onClick={() => openScene(sceneEntry, { replay: true, sound: 'navigate' })}>{tr("\u56DE\u770B\u8FD9\u573A\u4EEA\u5F0F")}<Icon name="arrow"/>
+            <button data-audio-cue="navigate" className="button secondary" onPointerEnter={() => preloadSceneById(sceneEntry.id)} onPointerDown={() => preloadSceneById(sceneEntry.id)} onFocus={() => preloadSceneById(sceneEntry.id)} onClick={() => openScene(sceneEntry, { replay: true, sound: 'navigate' })}>{tr("\u56DE\u770B\u8FD9\u573A\u4EEA\u5F0F")}<Icon name="arrow"/>
             </button>
           </div>)}
         {wish && (<button data-audio-cue="navigate" className="button secondary" onClick={() => go({ page: "wish", id: wish.id }, { sound: 'navigate' })}>{tr("\u770B\u770B\u5173\u8054\u7684\u5FC3\u613F")}<Icon name="arrow"/>
@@ -259,7 +260,7 @@ export function History() {
                         ? tr("\u6536\u85CF\u4E86{p0}", { p0: tr(rituals[s.ritual].object) }) : wish
                         ? tr("{p0} \u00B7 \u4E3A\u300C{p1}\u300D\u8BB0\u4E86\u4E00\u7B14", { p0: tr(HISTORY_SCENE_LINE), p1: wish.title }) : tr(HISTORY_SCENE_LINE)}
                 </p>
-                {isSceneVisibleInApp({ id: s.ritual }) && <button data-audio-cue="navigate" className="text-button" onClick={() => openRitual(s.ritual, undefined, { sound: 'navigate' })}>{tr("\u518D\u6B21\u4F53\u9A8C")}</button>}
+                {isSceneVisibleInApp({ id: s.ritual }) && <button data-audio-cue="navigate" className="text-button" onPointerEnter={() => preloadSceneById(s.ritual)} onPointerDown={() => preloadSceneById(s.ritual)} onFocus={() => preloadSceneById(s.ritual)} onClick={() => openRitual(s.ritual, undefined, { sound: 'navigate' })}>{tr("\u518D\u6B21\u4F53\u9A8C")}</button>}
               </li>);
             })}
         </ol>) : records.length ? null : (<Empty title={state.sceneRecords.length ? tr("\u6682\u65E0\u53EF\u56DE\u770B\u7684\u573A\u666F") : tr("\u6545\u4E8B\u624D\u521A\u521A\u5F00\u59CB")} body={tr("\u5B8C\u6210\u7684\u5C0F\u4EEA\u5F0F\uFF0C\u4F1A\u4E00\u4E00\u8BB0\u5728\u8FD9\u91CC\u3002")}/>)}

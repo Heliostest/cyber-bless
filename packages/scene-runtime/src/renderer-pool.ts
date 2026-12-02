@@ -154,6 +154,20 @@ export function acquirePooledStageCanvas(): HTMLCanvasElement {
 }
 
 /**
+ * Releases a `<canvas>` acquired from `acquirePooledStageCanvas()` back to the warm pool
+ * when a staged mount is cancelled before `acquireWarmWebGLRenderer()` / `renderer.dispose()` runs.
+ */
+export function releasePooledStageCanvas(canvas: HTMLCanvasElement): void {
+  const existing = entryByCanvas.get(canvas);
+  if (existing) {
+    releasePooledEntry(existing);
+    return;
+  }
+  canvas.remove();
+  resetCanvasDomState(canvas);
+}
+
+/**
  * Binds or reuses a warm `THREE.WebGLRenderer` for `canvas`.
  * - If `canvas` was NOT created via `acquirePooledStageCanvas()` OR `THREE.WebGLRenderer` is
  *   a unit-test mock (no `.capabilities` / `.getContext`), constructs a standard unpooled

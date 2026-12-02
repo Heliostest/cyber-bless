@@ -120,7 +120,7 @@ export function Ritual({ id, wishId: linkedWishId, whenIdleRef, }: {
       <div className="scene-caption-slot" />
       <p className="scene-progress sr-only" role="status">{message('app.woodfish.progress', { n: woodfishTotal, min: meta.steps })}</p>
       <div className="sr-only" role="progressbar" aria-label={kind === "woodfish" ? tr("\u8F7B\u6572\u8FDB\u5EA6") : tr("\u4EEA\u5F0F\u8FDB\u5EA6")} aria-valuemin={0} aria-valuemax={meta.steps} aria-valuenow={progress}/>
-      <SceneStageCard intention={intention && <aside className="scene-intention" data-kind={intention.kind} aria-label={tr("\u8FD9\u4E00\u573A\u7684\u5FC3\u610F")}>
+      <SceneStageCard sceneId="woodfish" stage="day" reducedMotion={state.settings.reducedMotion} intention={intention && <aside className="scene-intention" data-kind={intention.kind} aria-label={tr("\u8FD9\u4E00\u573A\u7684\u5FC3\u610F")}>
         <strong>{translateScene(intention.label)}</strong><p>{translateScene(intention.action)}</p>
       </aside>}>
           <Woodfish active={active && !paused} reducedMotion={state.settings.reducedMotion} view={view} disabled={ending} strikes={woodfishTotal} minimumStrikes={meta.steps} instruction={instruction} onFinish={ready ? () => {

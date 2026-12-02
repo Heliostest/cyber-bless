@@ -7,6 +7,7 @@ import { softenTreeFoliage } from './tree-foliage';
 import { applyKomorebiTreeWind } from './komorebi-tree-wind';
 import { adaptKomorebiModel } from './komorebi-surface';
 import { assetUrl } from './asset-urls';
+import { DEFAULT_TREE_METHOD } from './environment-defaults';
 
 type Options = {
   load?: (url: string) => Promise<THREE.Group>;
@@ -49,8 +50,75 @@ function clonedMaterialsOnly(objects: THREE.Object3D[]) {
   };
 }
 
-const SHARED_TREE_PROTOTYPE_CACHE = new Map<string, Promise<THREE.Group>>();
+type CachedTreePrototype = {
+  proto: THREE.Group;
+  normalize: THREE.Matrix4;
+  anchor: THREE.Vector3;
+  canopyBase: number;
+  previewPoints?: { points: Float32Array; woodPoints: Float32Array };
+};
+
+const SHARED_TREE_PROTOTYPE_CACHE = new Map<string, Promise<CachedTreePrototype>>();
+const RESOLVED_TREE_PROTOTYPE_CACHE = new Map<string, CachedTreePrototype>();
 let sharedGltfLoader: GLTFLoader | undefined;
+
+function analyzeTreePrototype(model: THREE.Group, includePoints = false): Omit<CachedTreePrototype, 'proto'> {
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model), height = bounds.max.y - bounds.min.y;
+  if (!Number.isFinite(height) || height <= 0) throw Error('Invalid tree bounds');
+  const center = bounds.getCenter(new THREE.Vector3());
+  const normalize = new THREE.Matrix4().makeScale(1 / height, 1 / height, 1 / height)
+    .multiply(new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z));
+  const anchor = new THREE.Vector3(), points: number[] = [], woodPoints: number[] = [];
+  let rootVertices = 0, leafLow = Infinity, leafHigh = -Infinity;
+  const point = new THREE.Vector3();
+  model.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    const foliage = materials.some(item => item.alphaTest > 0 || /lea[fv]|foliage/i.test(item.name));
+    const vertices = object.geometry.getAttribute('position');
+    if (!vertices) return;
+    for (let index = 0; index < vertices.count; index++) {
+      point.fromBufferAttribute(vertices, index).applyMatrix4(object.matrixWorld);
+      if (!foliage && point.y <= bounds.min.y + height * .025) { anchor.add(point); rootVertices++; }
+      point.applyMatrix4(normalize);
+      if (includePoints) {
+        points.push(point.x, point.y, point.z);
+        if (!foliage) woodPoints.push(point.x, point.y, point.z);
+      }
+      if (foliage) { leafLow = Math.min(leafLow, point.y); leafHigh = Math.max(leafHigh, point.y); }
+    }
+  });
+  if (rootVertices) anchor.divideScalar(rootVertices).applyMatrix4(normalize);
+  const canopyBase = Number.isFinite(leafLow) ? THREE.MathUtils.clamp(leafLow + (leafHigh - leafLow) * .2, .30, .65) : .42;
+  return {
+    normalize,
+    anchor,
+    canopyBase,
+    ...(includePoints ? { previewPoints: { points: new Float32Array(points), woodPoints: new Float32Array(woodPoints) } } : {}),
+  };
+}
+
+function ensurePreviewPoints(entry: CachedTreePrototype): { points: Float32Array; woodPoints: Float32Array } {
+  if (!entry.previewPoints) {
+    const points: number[] = [], woodPoints: number[] = [];
+    const point = new THREE.Vector3();
+    entry.proto.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      const foliage = materials.some(item => item.alphaTest > 0 || /lea[fv]|foliage/i.test(item.name));
+      const vertices = object.geometry.getAttribute('position');
+      if (!vertices) return;
+      for (let index = 0; index < vertices.count; index++) {
+        point.fromBufferAttribute(vertices, index).applyMatrix4(object.matrixWorld).applyMatrix4(entry.normalize);
+        points.push(point.x, point.y, point.z);
+        if (!foliage) woodPoints.push(point.x, point.y, point.z);
+      }
+    });
+    entry.previewPoints = { points: new Float32Array(points), woodPoints: new Float32Array(woodPoints) };
+  }
+  return entry.previewPoints;
+}
 
 function cloneTreeWithFreshMaterials(proto: THREE.Group): THREE.Group {
   const cloned = proto.clone(true);
@@ -63,44 +131,39 @@ function cloneTreeWithFreshMaterials(proto: THREE.Group): THREE.Group {
   return cloned;
 }
 
-function loadCachedTreeModel(url: string, adaptKomorebi: boolean): Promise<THREE.Group> {
-  const key = `${adaptKomorebi ? 'km:' : ''}${url}`;
+function cacheKeyForTreeUrl(url: string, adaptKomorebi: boolean): string {
+  return `${adaptKomorebi ? 'km:' : ''}${url}`;
+}
+
+function fetchCachedTreePrototype(url: string, adaptKomorebi: boolean): Promise<CachedTreePrototype> {
+  const key = cacheKeyForTreeUrl(url, adaptKomorebi);
+  const resolved = RESOLVED_TREE_PROTOTYPE_CACHE.get(key);
+  if (resolved) return Promise.resolve(resolved);
   let pending = SHARED_TREE_PROTOTYPE_CACHE.get(key);
   if (!pending) {
     sharedGltfLoader ??= new GLTFLoader();
     pending = sharedGltfLoader.loadAsync(url).then(gltf => {
       const proto = gltf.scene;
       if (adaptKomorebi) adaptKomorebiModel(proto);
-      proto.updateMatrixWorld(true);
-      return proto;
+      const analyzed = analyzeTreePrototype(proto, false);
+      const entry: CachedTreePrototype = { proto, ...analyzed };
+      RESOLVED_TREE_PROTOTYPE_CACHE.set(key, entry);
+      return entry;
     }).catch(err => {
       SHARED_TREE_PROTOTYPE_CACHE.delete(key);
       throw err;
     });
     SHARED_TREE_PROTOTYPE_CACHE.set(key, pending);
   }
-  return pending.then(cloneTreeWithFreshMaterials);
+  return pending;
 }
 
-export function warmCachedTreeModels(): void {
-  const defaults = resolveTreeModelSet('komorebi', 'oak');
+export function warmCachedTreeModels(species: TreeSpecies = 'oak'): void {
+  const adaptKomorebi = (DEFAULT_TREE_METHOD as TreeRenderMethod) === 'komorebi';
+  const defaults = resolveTreeModelSet(DEFAULT_TREE_METHOD, species);
   for (const file of new Set([defaults.round, defaults.cluster])) {
     const url = assetUrl(`environments/trees/${file}`);
-    const key = `km:${url}`;
-    if (!SHARED_TREE_PROTOTYPE_CACHE.has(key)) {
-      sharedGltfLoader ??= new GLTFLoader();
-      const pending = sharedGltfLoader.loadAsync(url).then(gltf => {
-        const proto = gltf.scene;
-        adaptKomorebiModel(proto);
-        proto.updateMatrixWorld(true);
-        return proto;
-      }).catch(err => {
-        SHARED_TREE_PROTOTYPE_CACHE.delete(key);
-        throw err;
-      });
-      SHARED_TREE_PROTOTYPE_CACHE.set(key, pending);
-      void pending.catch(() => {});
-    }
+    void fetchCachedTreePrototype(url, adaptKomorebi).catch(() => {});
   }
 }
 
@@ -171,62 +234,25 @@ export function createTreeRendering(placements: readonly TreePlacement[], ground
         clear(); actual = 'none'; status = 'ready'; report(); options.invalidate?.(); return;
       }
       const models = resolveTreeModelSet(method, options.recommendation);
-      status = 'loading'; report();
       const variants = [...new Set(placements.map((item, index) => item.variant ?? (index % 2 ? 'round' : 'cluster')))];
       const request: Request = { cancelled: false, owned: new Map() }; pending = request;
       const next: typeof batches = [];
-      try {
-        const loading = new Map<string, Promise<THREE.Group>>();
-        const loaded = await Promise.all(variants.map(variant => {
-          const url = assetUrl(`environments/trees/${models[variant]}`);
-          if (!loading.has(url)) {
-            const promise = customLoad
-              ? customLoad(url).then(model => {
-                  if (method === 'komorebi') adaptKomorebiModel(model);
-                  return { model, dispose: resources([model]) };
-                })
-              : loadCachedTreeModel(url, method === 'komorebi').then(model => ({
-                  model,
-                  dispose: clonedMaterialsOnly([model]),
-                }));
-            loading.set(url, promise.then(({ model, dispose }) => {
-              if (disposed || request.cancelled || token !== generation) dispose();
-              else request.owned.set(model, dispose);
-              return model;
-            }));
-          }
-          return loading.get(url)!;
-        }));
-        if (disposed || request.cancelled || token !== generation) return;
+      const adaptKomorebi = method === 'komorebi';
+      const needPreviewPoints = !!(options.previewLayout && options.camera);
+
+      const buildBatches = (
+        loaded: { model: THREE.Group; meta: Omit<CachedTreePrototype, 'proto'> }[],
+      ) => {
         const group = new THREE.Group();
         const isSimpleTree = models.round.startsWith('simple-tree/');
-        loaded.forEach((model, variantIndex) => {
+        loaded.forEach(({ model, meta }, variantIndex) => {
           model.updateMatrixWorld(true);
-          const bounds = new THREE.Box3().setFromObject(model), height = bounds.max.y - bounds.min.y;
-          if (!Number.isFinite(height) || height <= 0) throw Error('Invalid tree bounds');
-          const center = bounds.getCenter(new THREE.Vector3());
-          const normalize = new THREE.Matrix4().makeScale(1 / height, 1 / height, 1 / height)
-            .multiply(new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z));
+          const { normalize, anchor, canopyBase } = meta;
+          const previewPts = meta.previewPoints ?? { points: new Float32Array(0), woodPoints: new Float32Array(0) };
           const indices = placements.map((item, index) => (item.variant ?? (index % 2 ? 'round' : 'cluster')) === variants[variantIndex] ? index : -1).filter(index => index >= 0);
           const trees = indices.map(index => placements[index]);
-          const anchor = new THREE.Vector3(), points: number[] = [], woodPoints: number[] = []; let rootVertices = 0, leafLow = Infinity, leafHigh = -Infinity;
-          model.traverse(object => {
-            if (!(object instanceof THREE.Mesh)) return;
-            const materials = Array.isArray(object.material) ? object.material : [object.material];
-            const foliage = materials.some(item => item.alphaTest > 0 || /lea[fv]|foliage/i.test(item.name));
-            const vertices = object.geometry.getAttribute('position'), point = new THREE.Vector3();
-            for (let index = 0; index < vertices.count; index++) {
-              point.fromBufferAttribute(vertices, index).applyMatrix4(object.matrixWorld);
-              if (!foliage && point.y <= bounds.min.y + height * .025) { anchor.add(point); rootVertices++; }
-              point.applyMatrix4(normalize); points.push(point.x, point.y, point.z);
-              if (!foliage) woodPoints.push(point.x, point.y, point.z);
-              if (foliage) { leafLow = Math.min(leafLow, point.y); leafHigh = Math.max(leafHigh, point.y); }
-            }
-          });
-          if (rootVertices) anchor.divideScalar(rootVertices).applyMatrix4(normalize);
-          const canopyBase = Number.isFinite(leafLow) ? THREE.MathUtils.clamp(leafLow + (leafHigh - leafLow) * .2, .30, .65) : .42;
           const selected = method === 'scene' ? (options.recommendation ?? 'oak') : method;
-          const shape = { anchor, points: new Float32Array(points), woodPoints: new Float32Array(woodPoints), canopyBase, lean: selected === 'cypress' || selected === 'conifer' ? 0 : .24 };
+          const shape = { anchor: anchor.clone(), points: previewPts.points, woodPoints: previewPts.woodPoints, canopyBase, lean: selected === 'cypress' || selected === 'conifer' ? 0 : .24 };
           model.traverse(object => {
             if (!(object instanceof THREE.Mesh)) return;
             const material = object.material;
@@ -274,6 +300,54 @@ export function createTreeRendering(placements: readonly TreePlacement[], ground
         reframe(true);
         root.add(...group.children.slice());
         actual = method; status = 'ready';
+      };
+
+      // Fast synchronous path when all variants are already warm in RESOLVED_TREE_PROTOTYPE_CACHE.
+      if (!customLoad && variants.every(variant => RESOLVED_TREE_PROTOTYPE_CACHE.has(cacheKeyForTreeUrl(assetUrl(`environments/trees/${models[variant]}`), adaptKomorebi)))) {
+        try {
+          const loaded = variants.map(variant => {
+            const url = assetUrl(`environments/trees/${models[variant]}`);
+            const entry = RESOLVED_TREE_PROTOTYPE_CACHE.get(cacheKeyForTreeUrl(url, adaptKomorebi))!;
+            if (needPreviewPoints) ensurePreviewPoints(entry);
+            const cloned = cloneTreeWithFreshMaterials(entry.proto);
+            request.owned.set(cloned, clonedMaterialsOnly([cloned]));
+            return { model: cloned, meta: entry };
+          });
+          buildBatches(loaded);
+        } catch {
+          cancelPending(); next.forEach(disposeBatch);
+          clear(); actual = 'none'; requested = 'none'; status = 'error';
+        }
+        report(); options.invalidate?.();
+        return;
+      }
+
+      status = 'loading'; report();
+      try {
+        const loading = new Map<string, Promise<{ model: THREE.Group; meta: Omit<CachedTreePrototype, 'proto'> }>>();
+        const loaded = await Promise.all(variants.map(variant => {
+          const url = assetUrl(`environments/trees/${models[variant]}`);
+          if (!loading.has(url)) {
+            const promise = customLoad
+              ? customLoad(url).then(model => {
+                  if (adaptKomorebi) adaptKomorebiModel(model);
+                  return { model, meta: analyzeTreePrototype(model, needPreviewPoints), dispose: resources([model]) };
+                })
+              : fetchCachedTreePrototype(url, adaptKomorebi).then(entry => {
+                  if (needPreviewPoints) ensurePreviewPoints(entry);
+                  const model = cloneTreeWithFreshMaterials(entry.proto);
+                  return { model, meta: entry, dispose: clonedMaterialsOnly([model]) };
+                });
+            loading.set(url, promise.then(({ model, meta, dispose }) => {
+              if (disposed || request.cancelled || token !== generation) dispose();
+              else request.owned.set(model, dispose);
+              return { model, meta };
+            }));
+          }
+          return loading.get(url)!;
+        }));
+        if (disposed || request.cancelled || token !== generation) return;
+        buildBatches(loaded);
       } catch {
         if (disposed || token !== generation) return;
         cancelPending(); next.forEach(disposeBatch);

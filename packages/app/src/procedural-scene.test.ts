@@ -200,3 +200,64 @@ it("passes an explicit returning visit to the scene without creating a second wi
   expect(fixture.context.saveWish).toBeUndefined();
   controller.dispose();
 });
+
+it("stages browser WebGL mounts across frames so the curtain paints first and aborts cleanly if closed early", async () => {
+  vi.useFakeTimers();
+  const rafQueue: FrameRequestCallback[] = [];
+  vi.stubGlobal("WebGL2RenderingContext", class WebGL2RenderingContext {});
+  vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" });
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+    rafQueue.push(cb);
+    return rafQueue.length;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+
+  const flushFrame = async () => {
+    const batch = rafQueue.splice(0);
+    batch.forEach(fn => fn(performance.now()));
+    await vi.advanceTimersByTimeAsync(1);
+  };
+
+  fixture.instance = undefined;
+  const ready = vi.fn();
+  const engine = await proceduralEngine("daruma-eye-painting");
+  const host = document.createElement("div");
+  const controller = engine.create(
+    host,
+    { progress: 0, sceneId: "daruma-eye-painting", checkpoint: () => {} },
+    { active: true, reducedMotion: false, signal: new AbortController().signal, ready, failed() {} },
+  );
+
+  // Immediately after create(): canvas + inert overlay are in DOM for curtain layout, but heavy create() hasn't blocked paint.
+  expect(host.querySelector(".scene-canvas")).not.toBeNull();
+  expect((host.querySelector(".scene-overlay-host") as HTMLElement).inert).toBe(true);
+  expect(fixture.instance).toBeUndefined();
+  expect(ready).not.toHaveBeenCalled();
+
+  // Step through staged frames until ready.
+  await flushFrame();
+  expect(fixture.instance).toBeDefined();
+  expect(ready).not.toHaveBeenCalled();
+
+  await flushFrame();
+  await flushFrame();
+  expect(ready).toHaveBeenCalledOnce();
+  expect((host.querySelector(".scene-overlay-host") as HTMLElement).inert).toBe(false);
+  controller.dispose();
+
+  // Early disposal before Frame 1 completes must skip scene construction entirely.
+  fixture.instance = undefined;
+  const earlyReady = vi.fn();
+  const earlyHost = document.createElement("div");
+  const earlyCtrl = engine.create(
+    earlyHost,
+    { progress: 0, sceneId: "daruma-eye-painting", checkpoint: () => {} },
+    { active: true, reducedMotion: false, signal: new AbortController().signal, ready: earlyReady, failed() {} },
+  );
+  earlyCtrl.dispose();
+  await flushFrame();
+  await flushFrame();
+  expect(fixture.instance).toBeUndefined();
+  expect(earlyReady).not.toHaveBeenCalled();
+  vi.useRealTimers();
+});

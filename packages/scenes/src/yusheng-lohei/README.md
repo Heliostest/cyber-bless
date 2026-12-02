@@ -37,3 +37,7 @@
 ## 2026-11-28 风格化手部与衣袖细分曲面升级
 
 接入共享 `@wbr/scene-runtime/stylized-human` 组件，使用 `three-subdivide` Loop 细分曲面升级围桌三位食客执筷手部与节庆衣袖（`diner-palm-*`、`diner-finger-*`、`diner-thumb-*`、`diner-wrist-*`、`diner-cuff-*`、`diner-sleeve-*`）造型与暖调 Komorebi 肤质/织物材质，呈现自然轻握长筷的弯曲手指、虎口与翻边袖口。共享大盘、食材、竹筷、圆桌、三步动作、文案、来源身份（`yusheng-lohei`）、引擎版本与存档兼容性不变；仅属产品美术表现优化，不新增传统礼俗规制或文化主张，沿用本 README 既有核查记录，外链未重读。
+
+## 2026-12-02 首次打开食材堆叠射线剔除加速
+
+在 `model.ts` 的 `stack()` 首次高度采样中，按已落位盘面与食材的世界 `XZ` 包围盒及 `maxY` 上界对垂直向下射线做等价预筛，并将循环内整树 `root.updateMatrixWorld(true)` 收敛为当前食材组 `group.updateMatrixWorld(true)`，保持每块食材采样顶点与落点高度一致，消除首次打开场景时的主线程长耗时阻塞。属纯技术性能优化，器物、材料、造型、动作、完成条件、文案、来源身份（`yusheng-lohei`）、引擎版本与存档兼容性均未改变，沿用本 README 既有来源核查记录，外链未重读。

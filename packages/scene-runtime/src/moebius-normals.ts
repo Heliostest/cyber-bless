@@ -24,6 +24,64 @@ export class MoebiusNormals extends Pass {
   }
 
   setSize(width: number, height: number) { this.target.setSize(width, height); }
+  warmupAsync(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): Promise<unknown> {
+    if (typeof renderer.compileAsync !== "function" || !this.selection.size) return Promise.resolve();
+    const prevTarget = renderer.getRenderTarget();
+    const prevFace = renderer.getActiveCubeFace?.();
+    const prevMip = renderer.getActiveMipmapLevel?.();
+    const prevBg = scene.background;
+    const normalFor = (source: THREE.Material) => {
+      let normal = this.materials.get(source);
+      const surface = source as THREE.MeshStandardMaterial;
+      if (!normal) {
+        normal = new THREE.MeshNormalMaterial({
+          side: source.side,
+          flatShading: surface.flatShading ?? false,
+          displacementMap: surface.displacementMap ?? null,
+          displacementScale: surface.displacementScale ?? 1,
+          displacementBias: surface.displacementBias ?? 0,
+          polygonOffset: source.polygonOffset,
+          polygonOffsetFactor: source.polygonOffsetFactor,
+          polygonOffsetUnits: source.polygonOffsetUnits,
+        });
+        this.materials.set(source, normal);
+      }
+      if (normal.side !== source.side) { normal.side = source.side; normal.needsUpdate = true; }
+      normal.visible = source.visible && !source.transparent;
+      return normal;
+    };
+    try {
+      const proxyGroup = new THREE.Group();
+      const seenPairs = new Set<string>();
+      for (const object of this.selection) {
+        if (!(object instanceof THREE.Mesh) || !object.visible) continue;
+        const source = object.material;
+        const normalMat = Array.isArray(source) ? source.map(normalFor) : normalFor(source);
+        const isInstanced = object instanceof THREE.InstancedMesh;
+        const mats = Array.isArray(normalMat) ? normalMat : [normalMat];
+        for (const m of mats) {
+          if (!m.visible) continue;
+          const sig = `${m.uuid}:${isInstanced ? 1 : 0}:${!!object.geometry.getAttribute("normal")}:${!!object.geometry.getAttribute("uv")}`;
+          if (seenPairs.has(sig)) continue;
+          seenPairs.add(sig);
+          const proxy = isInstanced
+            ? new THREE.InstancedMesh(object.geometry, m, 1)
+            : new THREE.Mesh(object.geometry, m);
+          proxyGroup.add(proxy);
+        }
+      }
+      if (!proxyGroup.children.length) return Promise.resolve();
+      scene.background = null;
+      renderer.setRenderTarget(this.target);
+      return renderer.compileAsync(proxyGroup, camera, scene);
+    } catch {
+      return Promise.resolve();
+    } finally {
+      scene.background = prevBg;
+      if (prevFace !== undefined) renderer.setRenderTarget(prevTarget, prevFace, prevMip);
+      else renderer.setRenderTarget(prevTarget);
+    }
+  }
   render(renderer: THREE.WebGLRenderer) {
     const swaps: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
     const live = new Set<THREE.Material>();

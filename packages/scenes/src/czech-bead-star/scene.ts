@@ -27,10 +27,10 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, checkpoint: Checkpoint = 0
   let dragging = false, viewing = false, maxTravel = 0, previousX = 0, stopResize = () => {}
   let transition: { step: 0; time: number; from: THREE.Vector3; angle: number; turn: number } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.assembleAction }, safe)
@@ -232,7 +232,7 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     event.preventDefault(); withHostCallbacks(() => feedback.prepare())
     if (inputActive()) turnStar(event.key === 'ArrowLeft' ? -20 : 20)
   }
-  const blur = () => { focused = false; pointer.cancel(); if (!transition) reset(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); if (!transition) reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { pointer.cancel(); if (!transition) reset(); const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 7); camera.position.set(0, 2.72 + boost * .2, 6.45 + boost); camera.lookAt(0, 1.68, 0); matrices() }
   restore(); sync()
   return {

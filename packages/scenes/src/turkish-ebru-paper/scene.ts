@@ -30,13 +30,13 @@ const W = 2.94, D = 1.9, WATER_Y = .45
 export function createTurkishEbruPaper(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let stopResize = () => {}, writer: GestureHandle | null = null, lifecycleVersion = 0, callbackVersion = 0
   let motion: { step: 0 | 1; time: number; comb: number; peel: number } | null = null
   let dragging = false, maxTravel = 0, maxCross = 0, moved = 0, maxAlong = 0, minAlong = 0, backtrack = 0
   let combAmount = 0, contactAmount = 0, peelAmount = 0, patternAmount = -1
   const peelAnchor: XYZ = [0, WATER_Y, D * (.5 - .125)]
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
@@ -653,7 +653,7 @@ uniform vec3 wbrEbruFoamColor;
     })
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), targetPoint = new THREE.Vector3(.13, 1.12, 0), direction = new THREE.Vector3(.12, .75, 1.3).normalize()
     camera.position.copy(targetPoint).add(direction); camera.lookAt(targetPoint); camera.updateMatrixWorld(true)

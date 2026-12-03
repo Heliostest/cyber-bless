@@ -160,16 +160,19 @@ describe('an original contemporary cloth banner', () => {
     s.button.click(); pointer(s.hit, 'pointermove', b); pointer(s.hit, 'pointerup', b); pointer(document.body, 'pointerup', [1, 1], 2)
     expect(s.progress).toEqual([]); drag(s); expect(s.progress).toEqual([1])
   })
-  it('freezes accepted unfolding and placement through host pause or blur', () => {
+  it('freezes accepted unfolding and placement through host pause while keeping cues visible on blur', () => {
     let active = true; const s = mount(0, { isActive: () => active })
     s.button.click(); s.run(.15); const width = clothWidth(s)
     active = false; s.run(2); expect(clothWidth(s)).toBe(width); expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true); expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull()
-    active = true; s.run(2); expect(s.progress).toEqual([1]); s.button.click(); s.run(.15)
+    active = true; s.run(2); expect(s.progress).toEqual([1])
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
+    s.button.click(); s.run(.15)
     const pose = s.scene.getObjectByName('banner-assembly')!.position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(2)
+    active = false; s.run(2)
     expect(s.scene.getObjectByName('banner-assembly')!.position.equals(pose)).toBe(true); expect(s.progress).toEqual([1])
-    window.dispatchEvent(new Event('focus')); s.run(2); expect(s.progress).toEqual([1, 2])
+    active = true; s.run(2); expect(s.progress).toEqual([1, 2])
   })
   it('deforms real cloth vertices while its fixed hem remains attached to the crossbar', () => {
     const s = mount(), mesh = s.scene.getObjectByName('banner-cloth') as THREE.Mesh

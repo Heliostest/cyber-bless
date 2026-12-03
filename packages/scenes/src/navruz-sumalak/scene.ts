@@ -42,9 +42,9 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx
   Object.values(COPY).forEach(shared.assertSafeCopy)
-  let started = false, disposed = false, focused = true, completed = false, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, completed = false, checkpoint: Checkpoint = 0
   let motion: Motion | null = null, dragging = false, nextBead = 1, elapsed = 0, stopResize = () => {}
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.stirAction }, shared.assertSafeCopy)
@@ -330,8 +330,8 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     },
     onCancel() { dragging = false; if (!motion) { pose(); sync() } },
   })
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const action = () => { if (!active() || pointer.isBusy() || motion || checkpoint === 3) return; feedback.prepare(); begin() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)

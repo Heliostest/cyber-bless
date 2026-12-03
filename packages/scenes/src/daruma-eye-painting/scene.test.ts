@@ -316,16 +316,22 @@ describe('Daruma eye painting', () => {
     expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('继续练习')
   })
 
-  it('disables the writer on window blur until focus returns', async () => {
-    const s = await mount(1)
+  it('keeps the writer enabled on window blur and disables it during host pause', async () => {
+    let active = true
+    const s = await mount(1, { isActive: () => active })
     const input = s.overlay.querySelector<HTMLInputElement>('.scene-wish-slot input')!
     window.dispatchEvent(new Event('blur'))
+    s.run(0.025)
+    expect(input.disabled).toBe(false)
+    active = false
+    s.run(0.025)
     expect(input.disabled).toBe(true)
     s.write('继续练习')
     s.button.click()
     expect(s.progress).toEqual([])
     expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus'))
+    active = true
+    s.run(0.025)
     expect(input.disabled).toBe(false)
     s.write('继续练习')
     expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('继续练习')

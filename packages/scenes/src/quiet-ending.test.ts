@@ -25,10 +25,14 @@ it('animates the quiet phase and completes once after active time, without anoth
   s.run(.6); expect(s.complete).toHaveBeenCalledOnce(); s.run(4); expect(s.complete).toHaveBeenCalledOnce()
   expect(s.object.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0)
 })
-it('freezes while inactive and cancels disposal without issuing a late completion', () => {
+it('freezes while inactive and keeps running through window blur while visible', () => {
   const s = setup(); s.ending.sync(true); s.run(1); s.pause(); s.run(10)
-  expect(s.complete).not.toHaveBeenCalled(); s.resume(); s.run(1)
-  expect(s.complete).not.toHaveBeenCalled(); s.ending.dispose(); s.run(10); expect(s.complete).not.toHaveBeenCalled()
+  expect(s.complete).not.toHaveBeenCalled(); s.resume()
+  window.dispatchEvent(new Event('blur')); s.run(1)
+  expect(s.complete).not.toHaveBeenCalled(); s.run(1.1); expect(s.complete).toHaveBeenCalledOnce()
+})
+it('cancels disposal without issuing a late completion', () => {
+  const s = setup(); s.ending.sync(true); s.run(1); s.ending.dispose(); s.run(10); expect(s.complete).not.toHaveBeenCalled()
 })
 it('uses a brief, still confirmation for reduced motion', () => {
   const s = setup(); s.reduce(); s.ending.sync(true); s.run(.4)

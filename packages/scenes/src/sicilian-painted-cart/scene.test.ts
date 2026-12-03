@@ -153,16 +153,18 @@ describe('a painted cart lifecycle', () => {
     s.button.click(); pointer(s.hit, 'pointerup', b); pointer(document.body, 'pointerup', [1, 1], 2)
     expect(s.progress).toEqual([]); drag(s, 'cart-wheel-hub', 'cart-axle-end'); expect(s.progress).toEqual([1])
   })
-  it('cancels pending input on host pause and freezes accepted motion while blurred', () => {
+  it('cancels pending input and freezes accepted motion on host pause while keeping cues visible on blur', () => {
     let active = true
     const s = mount(0, { isActive: () => active }), a = s.point('cart-wheel-hub'), b = s.point('cart-axle-end')
     pointer(s.hit, 'pointerdown', a); pointer(s.hit, 'pointermove', beforeArrival(s, b)); active = false; s.run(); active = true; pointer(s.hit, 'pointerup', b); s.run()
     expect(s.progress).toEqual([])
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
     s.button.click(); s.run(.1); const pose = s.scene.getObjectByName('cart-detached-wheel')!.position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(2)
+    active = false; s.run(2)
     expect(s.scene.getObjectByName('cart-detached-wheel')!.position.equals(pose)).toBe(true); expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true); expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull()
-    window.dispatchEvent(new Event('focus')); s.run(2); expect(s.progress).toEqual([1])
+    active = true; s.run(2); expect(s.progress).toEqual([1])
   })
   it.each([320, 390, 1280])('hits the first visible source and destination at %ipx', width => {
     const s = mount(0, { isReducedMotion: () => true }, width)

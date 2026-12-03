@@ -39,12 +39,12 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, checkpoint: Checkpoint = 0
   let motion: Motion | null = null, dragging = false, maxTravel = 0, inactiveRendered = false
   let traceMoved = false
   let writer: GestureHandle | null = null, stopResize = () => {}
   const returning = ctx.returning === true
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.pathAction }, safe)
@@ -277,8 +277,8 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
     if (!active()) return; overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   const action = () => { if (!active() || pointer.isBusy() || motion || checkpoint === 3) return; feedback.prepare(); if (checkpoint < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     camera.position.set(0, 3.15, 5.6 + portraitBoost(aspect, 6.6)); camera.lookAt(0, 1.45, 0); matrices()

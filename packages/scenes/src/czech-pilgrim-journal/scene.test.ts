@@ -138,11 +138,13 @@ describe('a contemporary journal inspired by Moravian pilgrimage', () => {
     pointer(s.hit,'pointerdown',from); pointer(s.hit,'pointermove',to)
     active=false;s.run();active=true;pointer(s.hit,'pointerup',to);s.run()
     expect(s.progress).toEqual([])
+    window.dispatchEvent(new Event('blur'));s.run(.05)
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull();expect(s.button.disabled).toBe(false)
     s.button.click();s.run(.1);const angle=s.scene.getObjectByName('journal-hinge')!.rotation.z
-    window.dispatchEvent(new Event('blur'));s.run(2)
+    active=false;s.run(2)
     expect(s.scene.getObjectByName('journal-hinge')!.rotation.z).toBe(angle); expect(s.progress).toEqual([])
     expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull();expect(s.button.disabled).toBe(true)
-    window.dispatchEvent(new Event('focus'));s.run(2);expect(s.progress).toEqual([1])
+    active=true;s.run(2);expect(s.progress).toEqual([1])
   })
   it.each([320,390,1280])('projects visible geometry and completes actual cue gestures at %ipx',width=>{
     const s=mount(0,{isReducedMotion:()=>true},width,width===1280?600:560)

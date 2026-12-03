@@ -280,11 +280,13 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         entry.placard ??= createCuePlacard(presentations, backdrop)
         const text = feedback?.textContent || entry.guide.lastElementChild?.textContent || entry.cue.label
         const from = point(entry.object, entry.cue.anchor)!
+        const dest = entry.cue.destination
+        const to = typeof dest === 'function' ? project(dest()) : dest && visible(dest) ? point(dest) : undefined
         const angle = Number.parseFloat((entry.guide.firstElementChild as HTMLElement).style.getPropertyValue('--cue-angle')) || 0
         // Live percentages/counts must remain readable through every input frame.
         // First mount keeps entranceDelay = 0 so interactive affordance appears immediately on mobile;
         // only step handovers with an active retiring placard defer briefly for crossfade clarity.
-        occupied.push(entry.placard.update({ text, detail: helpText, kind: entry.cue.kind, angle, from, view: rect, occupied, font, locale, fontVersion,
+        occupied.push(entry.placard.update({ text, detail: helpText, kind: entry.cue.kind, hasTarget: !!to, angle, from, view: rect, occupied, font, locale, fontVersion,
           motion: motion && feedback?.dataset.progress !== 'true', now, entranceDelay: retiring.size ? 120 : 0 }, camera))
       }
       for (const entry of active) showPoint(entry)

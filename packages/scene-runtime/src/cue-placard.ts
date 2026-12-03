@@ -9,7 +9,7 @@ import { applyCueGlass, type CueBackdrop } from './cue-backdrop'
 /** Reserved for annotations: the main camera never includes this layer. */
 export const CUE_LAYER = 31
 /** Screen-space standoff before the prop anchor so leaders point cleanly at the marker dot without covering it. */
-export const CUE_LEADER_STANDOFF_PX = 14
+export const CUE_LEADER_STANDOFF_PX = 10
 const CUE_LEADER_MIN_SPAN_PX = 20
 const CUE_LEADER_HIDE_SPAN_PX = 18
 export type CuePoint = { x: number; y: number; z: number }
@@ -161,8 +161,8 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
     },
     advance(now: number, from: CuePoint) { sample(now, true); if (pose) { pose.from = { ...from }; draw(pose) } },
     settle,
-    update({ text, detail, kind, angle, from, view, occupied, font, locale, fontVersion = 0, motion = false, now = performance.now(), entranceDelay = 0 }: {
-      text: string; detail?: string; kind: 'tap' | 'drag' | 'rotate'; angle: number; from: CuePoint;
+    update({ text, detail, kind, hasTarget = false, angle, from, view, occupied, font, locale, fontVersion = 0, motion = false, now = performance.now(), entranceDelay = 0 }: {
+      text: string; detail?: string; kind: 'tap' | 'drag' | 'rotate'; hasTarget?: boolean; angle: number; from: CuePoint;
       view: { width: number; height: number }; occupied: CueBox[]; font: string; locale: string; fontVersion?: number; motion?: boolean; now?: number; entranceDelay?: number
     }, camera: THREE.Camera): CueBox {
       sample(now, motion)
@@ -179,7 +179,7 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
         }
       }
       lastHeading = heading
-      const next = JSON.stringify([text, detail, kind, heading, maxWidth, font, locale, ratio, fontVersion])
+      const next = JSON.stringify([text, detail, kind, hasTarget, heading, maxWidth, font, locale, ratio, fontVersion])
       const nextContent = JSON.stringify([text, detail, kind, locale])
       if (next !== key) {
         if (nextContent !== contentKey) {
@@ -232,17 +232,27 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
           const edge = ink.createLinearGradient(0, 4, width * .25, height - 4)
           edge.addColorStop(0, '#fffdf8cc'); edge.addColorStop(.5, '#f9eedc85'); edge.addColorStop(1, '#d8bc8e5c')
           ink.lineWidth = .95; ink.strokeStyle = edge; ink.stroke()
-          ink.save(); ink.translate(28, mainCenter); ink.strokeStyle = '#6e5148'; ink.lineWidth = 1.5
-          ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.beginPath()
-          if (kind === 'drag') {
-            ink.rotate(heading * Math.PI / 180); ink.moveTo(-8, 0); ink.lineTo(8, 0); ink.moveTo(3, -5); ink.lineTo(8, 0); ink.lineTo(3, 5)
-          } else if (kind === 'tap') {
-            ink.arc(0, 0, 4, 0, Math.PI * 2)
-            for (const [x, y] of [[0,-10],[10,0],[0,10],[-10,0]]) { ink.moveTo(x*.7, y*.7); ink.lineTo(x, y) }
+          ink.save(); ink.translate(28, mainCenter); ink.lineCap = 'round'; ink.lineJoin = 'round'
+          if (kind === 'drag' && hasTarget) {
+            ink.rotate(heading * Math.PI / 180)
+            ink.strokeStyle = '#0b8779'; ink.lineWidth = 1.65; ink.beginPath()
+            ink.moveTo(-4.2, 0); ink.lineTo(8.5, 0); ink.moveTo(3.5, -4.8); ink.lineTo(8.5, 0); ink.lineTo(3.5, 4.8); ink.stroke()
+            ink.beginPath(); ink.arc(-6.8, 0, 2.7, 0, Math.PI * 2)
+            ink.fillStyle = '#f47e42'; ink.fill()
+            ink.lineWidth = 1.0; ink.strokeStyle = '#4a2410cc'; ink.stroke()
           } else {
-            ink.arc(0, 0, 8, .3, Math.PI*1.85); ink.moveTo(8, -7); ink.lineTo(8, -1); ink.lineTo(2, -2)
+            ink.strokeStyle = '#6e5148'; ink.lineWidth = 1.5; ink.beginPath()
+            if (kind === 'drag') {
+              ink.rotate(heading * Math.PI / 180); ink.moveTo(-8, 0); ink.lineTo(8, 0); ink.moveTo(3, -5); ink.lineTo(8, 0); ink.lineTo(3, 5)
+            } else if (kind === 'tap') {
+              ink.arc(0, 0, 4, 0, Math.PI * 2)
+              for (const [x, y] of [[0,-10],[10,0],[0,10],[-10,0]]) { ink.moveTo(x*.7, y*.7); ink.lineTo(x, y) }
+            } else {
+              ink.arc(0, 0, 8, .3, Math.PI*1.85); ink.moveTo(8, -7); ink.lineTo(8, -1); ink.lineTo(2, -2)
+            }
+            ink.stroke()
           }
-          ink.stroke(); ink.restore()
+          ink.restore()
           // Canvas 'top' includes font leading. Center the visible glyph bounds,
           // not the font em box, on the same row center as the gesture symbol.
           const centeredText = (line: string, x: number, center: number) => {

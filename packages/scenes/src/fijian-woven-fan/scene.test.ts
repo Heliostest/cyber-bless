@@ -219,14 +219,17 @@ describe('an original woven pandanus fan', () => {
       window.dispatchEvent(new Event('focus'))
     }
   })
-  it.each(['blur', 'pause'])('freezes accepted animation on %s and resumes once', event => {
+  it('keeps cues visible on blur and freezes accepted animation on pause before resuming once', () => {
     let active = true
-    const s = mount(0, { isActive: () => active }); s.button.click(); s.run(.15)
+    const s = mount(0, { isActive: () => active })
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(false)
+    s.button.click(); s.run(.15)
     const binding = s.scene.getObjectByName('fan-loose-binding')!, pose = binding.position.clone()
-    if (event === 'blur') window.dispatchEvent(new Event('blur')); else active = false
+    active = false
     s.run(2); expect(binding.position.equals(pose)).toBe(true); expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(true)
-    active = true; window.dispatchEvent(new Event('focus')); s.run(2); expect(s.progress).toEqual([1])
+    active = true; s.run(2); expect(s.progress).toEqual([1])
   })
   it.each([[1, 'dispose'], [3, 'dispose'], [1, 'pause'], [3, 'pause']] as const)('stops after progress %i synchronously triggers %s', (at, effect) => {
     let active = true, frames = -1

@@ -26,11 +26,11 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { time: number; from: number } | null = null
   let dragging = false, moved = false, maxTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, haptic: undefined, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const balance = createBalanceMotion()
@@ -290,7 +290,7 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     if (at === 1) { balance.impulse(new THREE.Vector3(1.18, -.14, .545), new THREE.Vector3(0, -.9, 0)); maxTravel = 0; poke() }
     else advance()
   }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0, 1.08, .20), direction = new THREE.Vector3(.04, .94, 1.25).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)

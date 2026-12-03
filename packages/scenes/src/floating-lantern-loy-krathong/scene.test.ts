@@ -169,7 +169,7 @@ describe('Loy Krathong leaf float', () => {
   it.each(['pointercancel', 'lostpointercapture', 'blur'])('cancels %s without advancing and requires a fresh pointer', event => {
     const s = mount(), from = project(s, object(sourceNames[0])), to = project(s, object(targetNames[0]))
     pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', pendingPoint(s.hit, to))
-    if (event === 'blur') { window.dispatchEvent(new Event('blur')); s.run(); expect(enabledCues()).toEqual([]); window.dispatchEvent(new Event('focus')) }
+    if (event === 'blur') { window.dispatchEvent(new Event('blur')); s.run(); expect(enabledCues()).toHaveLength(1) }
     else pointer(s.hit, event, to)
     pointer(s.hit, 'pointerup', to); s.run(); expect(s.progress).toEqual([])
     gesture(s, 0); expect(s.progress).toEqual([1])

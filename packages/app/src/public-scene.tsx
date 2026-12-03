@@ -53,7 +53,7 @@ function PublicSceneVisit({ request }: { request: ShareRequest }) {
   const activeNow = useRef(active), soundNow = useRef(sound);
   activeNow.current = active; soundNow.current = sound;
   const audio = useRef<AudioContext | null>(null), sources = useRef(new Set<AudioBufferSourceNode>());
-  const audioEnabled = () => mounted.current && activeNow.current && soundNow.current && !document.hidden;
+  const audioEnabled = () => mounted.current && activeNow.current && focused.current && soundNow.current && !document.hidden;
   const ensureAudio = () => {
     const Ctor = window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
@@ -87,14 +87,17 @@ function PublicSceneVisit({ request }: { request: ShareRequest }) {
 
   useEffect(() => {
     mounted.current = true;
-    const visibility = () => setActive(!document.hidden && focused.current);
-    const blur = () => { focused.current = false; visibility(); };
-    const focus = () => { focused.current = true; visibility(); };
+    const visibility = () => setActive(!document.hidden);
+    const blur = () => { focused.current = false; stopSound(); };
+    const focus = () => { focused.current = true; };
+    const recoverEvents = ['pointerdown', 'touchstart', 'keydown'] as const;
     document.addEventListener('visibilitychange', visibility);
+    for (const event of recoverEvents) window.addEventListener(event, focus, { capture: true, passive: true });
     window.addEventListener('blur', blur); window.addEventListener('focus', focus);
     return () => {
       mounted.current = false;
       document.removeEventListener('visibilitychange', visibility);
+      for (const event of recoverEvents) window.removeEventListener(event, focus, true);
       window.removeEventListener('blur', blur); window.removeEventListener('focus', focus);
       stopSound(); void audio.current?.close().catch(() => {}); audio.current = null;
     };

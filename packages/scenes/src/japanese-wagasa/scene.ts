@@ -22,11 +22,11 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createJapaneseWagasa(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1 | 2; time: number; from: number } | null = null
   let amount = 0, invalid = false, heldRail = false
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '纸伞舒晴', stepsAria: '纸伞步骤', action: ACTIONS[0]! }, safe)
@@ -109,7 +109,7 @@ export function createJapaneseWagasa(ctx: SceneContext): SceneInstance {
   }
   function advance(accepted=false) { if (!inputActive() || (pointer.isBusy() && !accepted) || motion || at === 3) return; motion = { step: mechanismStep(), time: 0, from: amount }; sync(); if (ctx.isReducedMotion?.()) settle() }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); if(!motion)reset(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); if(!motion)reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     if(started&&!motion){pointer.cancel();reset()}
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0, 1.45, 0), direction = new THREE.Vector3(2.6, 1.75, 6.4).normalize()

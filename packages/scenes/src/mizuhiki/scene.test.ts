@@ -377,13 +377,12 @@ describe('continuous cord path tolerance',()=>{
 })
 
 
-  it('cancels a completed cord path on blur and requires fresh focused input',()=>{
+  it('cancels an un-released cord path on blur and accepts a fresh gesture without waiting for focus',()=>{
     const s=mount(0,{isReducedMotion:()=>true}),r=route(s)
     pointer(s,'pointerdown',r[0]);r.slice(1).forEach(p=>pointer(s,'pointermove',p))
-    window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'))
+    window.dispatchEvent(new Event('blur'))
     pointer(s,'pointerup',r.at(-1)!);expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('blur'));follow(s);expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus'));follow(s);expect(s.progress).toEqual([1])
+    follow(s);expect(s.progress).toEqual([1])
   })
 
 

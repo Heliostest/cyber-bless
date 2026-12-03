@@ -75,10 +75,10 @@ function sampleClothGrid(
 export function createBretonBanner(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, inactiveRendered = false, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, inactiveRendered = false, checkpoint: Checkpoint = 0
   let dragging = false, maxTravel = 0, open = 0, lift = 0, flutter = 0, simClock = 0, stopResize = () => {}
   let transition: { step: 0 | 1; time: number; from: THREE.Vector3; open: number; lift: number } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => !!ctx.isReducedMotion?.()
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '展开布旗' }, safe)
@@ -582,7 +582,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
     transition = { step: checkpoint, time: 0, from: assembly.position.clone(), open, lift }; sync(); if (reduced()) settle()
   }
   const action = () => { if (!active() || pointer.isBusy() || transition || checkpoint === 3) return; feedback.prepare(); advance() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 7); camera.position.set(0, 3.5 + boost * .4, 5.9 + boost); camera.lookAt(0, 1.3, 0); matrices() }
   restore(false); sync()
   return {

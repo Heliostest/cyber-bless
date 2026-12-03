@@ -328,6 +328,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     useEffect(() => {
         const blur = () => { focused.current = false; stopFeedback(); };
         const focus = () => { focused.current = true; };
+        const recoverFocusEvents = ["pointerdown", "touchstart", "keydown"] as const;
         const hidden = () => {
             if (document.hidden) {
                 stopFeedback();
@@ -343,11 +344,15 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             }
         };
         document.addEventListener("visibilitychange", hidden);
+        for (const event of recoverFocusEvents)
+            window.addEventListener(event, focus, { capture: true, passive: true });
         window.addEventListener("blur", blur);
         window.addEventListener("focus", focus);
         window.addEventListener("beforeunload", beforeUnload);
         return () => {
             document.removeEventListener("visibilitychange", hidden);
+            for (const event of recoverFocusEvents)
+                window.removeEventListener(event, focus, true);
             window.removeEventListener("blur", blur);
             window.removeEventListener("focus", focus);
             window.removeEventListener("beforeunload", beforeUnload);

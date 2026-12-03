@@ -23,11 +23,11 @@ export function createTibetanWaterBowls(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   const ACTIONS = Array.from({ length: TOTAL_STEPS }, (_, i) => actionCopy(i))
   ;[...ACTIONS, ...Array.from({ length: TOTAL_STEPS + 1 }, (_, i) => hintCopy(i)), ...Array.from({ length: TOTAL_STEPS }, (_, i) => movingCopy(i))].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: number; time: number; from: number; placed: boolean; sounded?: boolean; flowing?: boolean } | null = null
   let amount = 0, invalid = false
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '清水七供', stepsAria: '清水七供步骤', action: ACTIONS[0]! }, safe)
@@ -121,7 +121,7 @@ export function createTibetanWaterBowls(ctx: SceneContext): SceneInstance {
   }
   function advance(placed = false) { if (!inputActive() || (pointer.isBusy() && !placed) || motion || at === TOTAL_STEPS) return; motion = { step: at, time: 0, from: amount, placed }; sync(); if (ctx.isReducedMotion?.()) { soundWater(true); settle() } }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === TOTAL_STEPS || !prepareInput()) return; advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0,1.2,0), direction = new THREE.Vector3(.6,4.6,7).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target);camera.updateMatrixWorld(true)

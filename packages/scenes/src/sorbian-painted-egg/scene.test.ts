@@ -198,14 +198,14 @@ describe('visible object input and recoverable progress', () => {
     s.button.click(); event(s.hit, 'pointermove', to); event(s.hit, 'pointerup', to); event(document.body, 'pointerup', [1, 1], 2)
     expect(s.progress).toEqual([]); drag(s); expect(s.progress).toEqual([1])
   })
-  it('freezes accepted motion on blur and pause, disables wish submission and resumes cleanly', () => {
+  it('keeps cues visible on blur, freezes accepted motion on pause, disables paused wish submission and resumes cleanly', () => {
     let active = true; const s = mount(1, { isActive: () => active })
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
     s.button.click(); s.run(.15); const pose = s.scene.getObjectByName('sorbian-painted-egg')!.position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(2)
+    active = false; s.run(2)
     expect(s.scene.getObjectByName('sorbian-painted-egg')!.position.equals(pose)).toBe(true); expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true); expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull()
-    window.dispatchEvent(new Event('focus')); active = false; s.run(2)
-    expect(s.scene.getObjectByName('sorbian-painted-egg')!.position.equals(pose)).toBe(true)
     active = true; s.run(2); expect(s.progress).toEqual([2])
     active = false; s.run(); s.write('暂停'); s.button.click(); expect(s.progress).toEqual([2]); expect(s.saveWish).not.toHaveBeenCalled()
     active = true; s.run(); s.write('春日'); expect(s.progress).toEqual([2, 3]); expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('春日')

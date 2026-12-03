@@ -54,9 +54,9 @@ function hexagon(radius: number, height: number, bevel = 0.012) {
 export function createOmikuji(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let checkpoint: Checkpoint = 0, started = false, disposed = false, completed = false, dragging = false, focused = true
+  let checkpoint: Checkpoint = 0, started = false, disposed = false, completed = false, dragging = false
   let motion: Motion | null = null, stopResize = () => {}
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const { renderer, scene } = createWarmStage(canvas)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
@@ -395,8 +395,8 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     if (!active() || motion || pointer.isBusy() || checkpoint === 3) return
     feedback.prepare(); begin()
   }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     camera.position.set(0, 2.02, 4.62 + portraitBoost(aspect, 4.6)); camera.lookAt(0, 1.3, 0.1); matrix()

@@ -4171,61 +4171,86 @@ button:hover:not(:disabled) {
 .scene-object-cues[data-suspended='true'] { visibility: hidden; }
 .scene-object-cue {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   transform: translate(-50%, -50%) scale(var(--cue-scale, 1));
   filter: opacity(var(--cue-reveal, 1));
-  transition: opacity 180ms ease-out;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  --cue-dot-bg: radial-gradient(circle at 34% 30%, #fffdf6 0%, #ffd275 36%, #f47e42 82%, #d85b24 100%);
+  --cue-dot-shadow: 0 0 0 1.1px #fffdf8f5, 0 0 0 2.1px #4a2410c2, 0 1.5px 5px #26140a59, 0 0 7px #ff9d5c80;
+  --cue-ring-border: #ffb36bf0;
+  --cue-ring-bg: #ff9e5224;
+  --cue-ring-shadow: 0 0 0 0.8px #4a24104d, inset 0 0 0 0.8px #fffdf880;
+}
+.scene-object-cue[data-cue-role='target'] {
+  width: 8.5px;
+  height: 8.5px;
+  --cue-dot-bg: radial-gradient(circle, #ffffff 0% 26%, #2ed4c2 32% 72%, #0d9485 100%);
+  --cue-dot-shadow: 0 0 0 1.1px #fffdf8f5, 0 0 0 2.1px #063e38c7, 0 1.5px 5px #07292559, 0 0 7px #3be0ce80;
+  --cue-ring-border: #52e8d6f2;
+  --cue-ring-bg: #2ed4c226;
+  --cue-ring-shadow: 0 0 0 0.8px #063e3859, inset 0 0 0 0.8px #fffdf880;
 }
 .scene-object-cue[data-compact='true'] {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
 }
 .scene-object-cue-dot {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 34%, #ffffff 0%, #fffbf2 64%, #f7e3b8 100%);
-  box-shadow: 0 0 0 1.75px #3d2b21a8, 0 0 0 3.5px #fff9ec70, 0 2px 8px #261a1366, 0 0 12px #fffdf6cc;
+  background: var(--cue-dot-bg);
+  box-shadow: var(--cue-dot-shadow);
   animation: scene-cue-dot 2.8s ease-in-out var(--cue-delay, 0ms) infinite;
 }
 .scene-object-cue-ring {
   position: absolute;
-  width: 32px;
-  height: 32px;
-  left: -10px;
-  top: -10px;
-  border: 1.75px solid #fffaf0e6;
-  box-shadow: 0 0 0 1px #3d2b214d, inset 0 0 0 1px #3d2b2126;
+  width: 20px;
+  height: 20px;
+  left: -6px;
+  top: -6px;
+  border: 1.35px solid var(--cue-ring-border);
+  box-shadow: var(--cue-ring-shadow);
   border-radius: 50%;
-  background: #fffaf014;
+  background: var(--cue-ring-bg);
   animation: scene-cue-ripple 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) var(--cue-delay, 0ms) infinite;
 }
-.scene-object-cue[data-compact='true'] .scene-object-cue-ring {
-  width: 23px;
-  height: 23px;
-  top: -7px;
-  left: -7px;
+.scene-object-cue[data-cue-role='target'] .scene-object-cue-ring {
+  width: 20.5px;
+  height: 20.5px;
+  left: -6px;
+  top: -6px;
+  animation-delay: 180ms;
 }
-.scene-object-cue[data-cue-role='target'] { opacity: 0.86; }
-.scene-object-cue[data-dragging='true'] { opacity: 0.32; }
+.scene-object-cue[data-compact='true'] .scene-object-cue-ring {
+  width: 14px;
+  height: 14px;
+  top: -4px;
+  left: -4px;
+}
+.scene-object-cue[data-dragging='true'] { opacity: 0.36; }
 .scene-object-cue[data-dragging='true'] .scene-object-cue-ring { animation-play-state: paused; }
 .scene-object-cue[data-presenting='true'] :is(.scene-object-cue-ring, .scene-object-cue-dot) { animation: none; }
 .scene-object-cue[data-presenting='true'] .scene-object-cue-ring { opacity: 0; }
 .scene-object-cue[data-presenting='true'] .scene-object-cue-dot { opacity: .94; }
-.scene-object-cue[data-cue-role='target'] .scene-object-cue-ring { animation-delay: 180ms; }
 .library-scene-stage:has(.scene-hint[data-drop-ready='true']) .scene-object-cue[data-cue-role='target'],
 .library-scene-stage:has(.scene-hint[data-ready='true']) .scene-object-cue[data-cue-role='source'] {
   opacity: 1;
 }
-.library-scene-stage:has(.scene-hint[data-drop-ready='true']) .scene-object-cue[data-cue-role='target'] .scene-object-cue-ring,
+.library-scene-stage:has(.scene-hint[data-drop-ready='true']) .scene-object-cue[data-cue-role='target'] .scene-object-cue-ring {
+  animation: none;
+  border: 1.6px solid var(--mint-ink);
+  background: #52e8d666;
+  outline: 2px solid #ffffffcc;
+  outline-offset: 2px;
+}
 .library-scene-stage:has(.scene-hint[data-ready='true']) .scene-object-cue[data-cue-role='source'] .scene-object-cue-ring {
   animation: none;
-  border: 2px solid var(--mint-ink);
-  background: #8ee3bf55;
-  outline: 3px solid #ffffffaa;
-  outline-offset: 3px;
+  border: 1.6px solid #8a3a12;
+  background: #ffb36b66;
+  outline: 2px solid #ffffffcc;
+  outline-offset: 2px;
 }
 .scene-cue-guides,
 .scene-cue-guides * { pointer-events: none; }

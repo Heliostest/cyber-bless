@@ -320,11 +320,11 @@ function makePaperDataTexture(pixels: Uint8Array<ArrayBuffer>): THREE.DataTextur
 export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, locked = false, suspended = false, at: Checkpoint = 0
+  let started = false, disposed = false, locked = false, suspended = false, at: Checkpoint = 0
   let stopResize = () => {}, writer: GestureHandle | null = null
   let motion: { step: 0 | 1; time: number; from: number } | null = null
   let dragging = false, travel = 0, rubTravel = 0, minRubX = Infinity, maxRubX = -Infinity, upward = 0, lastContact: THREE.Vector3 | null = null
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !locked, reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '用棕擦刷印纸背' }, safe)
@@ -682,7 +682,7 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     })
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3) return; callbackBoundary(() => feedback.prepare()); if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera); camera.position.set(0, 4.8, 6.4 + portraitBoost(aspect, 8)); camera.lookAt(0, 1.05, .04); matrices() }
   restore(); sync()
   return {

@@ -518,13 +518,13 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   const returning = ctx.returning === true
-  let step = 0, started = false, disposed = false, focused = true, dragging = false, placing = false, saved = false
+  let step = 0, started = false, disposed = false, dragging = false, placing = false, saved = false
   let inactiveRendered = false
   let selected = Math.max(0, VARIANTS.findIndex(variant => variant === ctx.initialVariant))
   let startIndex = -1, downX = 0, downY = 0, placeT = 0, clock = 0
   const dragOffset = new THREE.Vector3(), placeFrom = new THREE.Vector3()
   let writer: GestureHandle | null = null, stopResize = () => {}
-  const canAct = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const canAct = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.choose }, safe)
@@ -957,8 +957,8 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
     feedback.prepare()
     if (step === 0) choose(selected); else if (step === 1) place(); else if (step === 2) finish()
   }
-  const blur = () => { focused = false; pointer.cancel(); writer?.setEnabled(false); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); if (!disposed) sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     home.z = 5.2 + portraitBoost(aspect, 2.8); camera.position.copy(home); camera.lookAt(look)

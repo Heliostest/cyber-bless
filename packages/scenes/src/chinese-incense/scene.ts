@@ -526,10 +526,10 @@ function createIncenseSleeveGeometry(): THREE.BufferGeometry {
 export function createChineseIncense(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, checkpoint: Checkpoint = 0
   let dragging = false, maxTravel = 0, placement: Placement | null = null, inactiveRendered = false, elapsed = 0
   let stopResize = () => {}
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.lidAction }, safe)
@@ -942,8 +942,8 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
     if (!active()) return; overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   const action = () => { if (!active() || pointer.isBusy() || placement || checkpoint === 3) return; feedback.prepare(); if (checkpoint < 2) beginPlacement(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 9)
     camera.position.set(0, 3.40 + boost * .34, 6.15 + boost); camera.lookAt(0, 1.18, 0); matrices()

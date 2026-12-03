@@ -182,7 +182,7 @@ function clothGeometry() {
 export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, at: Checkpoint = 0, inactiveRendered = false
+  let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
   let dragging = false, travel = 0, stopResize = () => {}, writer: GestureHandle | null = null
   let motion: {
     step: 0 | 1
@@ -213,7 +213,7 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   let lastCamFov = -1
   const markDirty = () => { renderDirty = true }
 
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false, feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.rinseAction }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
@@ -1240,7 +1240,7 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     if (active()) overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   const action = () => { if (!active() || pointer.isBusy() || motion || at === 3) return; feedback.prepare(); if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera); camera.position.set(0, 3.20, 6.05 + portraitBoost(aspect, 9)); camera.lookAt(0, 1.0, .08); matrices(); markDirty() }
   writeAuthoredCloth(true); restore(false); sync()
   return {

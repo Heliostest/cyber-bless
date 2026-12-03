@@ -221,10 +221,10 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
 
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0, inactiveRendered = false
+  let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
   let stopResize = () => {}, dragging = false, maxTravel = 0, elapsed = 0, pourSoundPlayed = false
   let transition: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '添入茶叶' }, safe)
@@ -672,8 +672,8 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   }
 
   const action = () => { if (!active() || pointer.isBusy() || transition || checkpoint === 3) return; feedback.prepare(); advance() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
 
   // Fixed 28 deg anime telephoto low-elevation (24 deg) hero camera framing (no follow-cam).
   const teleScale = Math.tan(THREE.MathUtils.degToRad(19)) / Math.tan(THREE.MathUtils.degToRad(14))

@@ -23,7 +23,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: {
     step: 0 | 1 | 2
@@ -47,7 +47,7 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
   let lastCamFov = -1
   const markDirty = () => { renderDirty = true }
 
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '白绢迎客', stepsAria: '白绢迎客步骤', action: ACTIONS[0]! }, safe)
@@ -228,8 +228,8 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
     if (carrying()) { placement.capture(carryStep()); advance(true) }
     else advance(false)
   }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); if (!motion) { placement.cancel(); restore() }; sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); if (!motion) { placement.cancel(); restore() }; sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     if (!motion) { pointer.cancel(); placement.cancel(); restore() }
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0, .78, 0), direction = new THREE.Vector3(2.5, 5.6, 7).normalize()

@@ -350,7 +350,6 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   Object.values(COPY).forEach(assertSafeCopy)
   let disposed = false
   let started = false
-  let focused = true
   let checkpoint = 0
   let assembled = 0
   let tied = 0
@@ -807,7 +806,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z)
   const point = new THREE.Vector3(), grabOffset = new THREE.Vector3()
-  const active = () => !disposed && started && focused && (ctx.isActive?.() ?? true)
+  const active = () => !disposed && started && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const cueActive = () => active() && !motion && !completed && !placed && pointers.size <= 1
   clusters.forEach((cluster, index) => addInteractionCue(cluster.flowers, {
@@ -1050,8 +1049,8 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
     if (!hitLayer.contains(event.target as Node) && drag?.id === event.pointerId) cancelDrag()
     pointers.delete(event.pointerId)
   }
-  const onBlur = () => { focused = false; cancelDrag(); pointers.clear(); sync() }
-  const onFocus = () => { focused = true; if (!disposed) sync() }
+  const onBlur = () => { cancelDrag(); pointers.clear(); sync() }
+  const onFocus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, styleRenderer, camera)
     cameraHome.z = 3.35 + portraitBoost(aspect, 3.1)

@@ -20,12 +20,12 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { time: number; arrived: boolean } | null = null
   let invalid = false
   let inspection: ReturnType<typeof createCloseInspection> | undefined
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '煤火迎年', stepsAria: '煤火迎年步骤', action: ACTIONS[0]! }, safe)
@@ -101,7 +101,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   }
   function advance(placed = false) { if (!inspection?.canPlace() || !inputActive() || (pointer.isBusy() && !placed) || motion || at === 3) return; motion = { time: 0, arrived: placed }; sync(); if (ctx.isReducedMotion?.()) settle() }
   const action = () => { if (!inspection?.canPlace() || !inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (placement.assist()) advance() }
-  const blur = () => { focused = false; lifecycleVersion++; inspection?.cancel(); pointer.cancel(); if (!motion) reset(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; inspection?.cancel(); pointer.cancel(); if (!motion) reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     inspection?.cancel()
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0,.9,.15), direction = new THREE.Vector3(.40,3.0,6.8).normalize()

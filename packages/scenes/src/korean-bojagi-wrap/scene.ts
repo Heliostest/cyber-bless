@@ -80,13 +80,13 @@ function sampleDeltaGrid(
 export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...Object.values(COPY), ...LABELS, ...HINTS, ...READY, ...DESTINATIONS].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at = 0
   let stopResize = () => {}, lifecycleVersion = 0, callbackVersion = 0
   let motion: { step: number; time: number; amount: number; offset: THREE.Vector3 } | null = null
   let dragging = false, moved = false, invalid = false
   const amounts = [0, 0, 0, 0], heldOffset = new THREE.Vector3()
   let looseAmount = 0, tieAmount = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, haptic: undefined, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
@@ -993,7 +993,7 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     if (reduced()) settle()
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at >= 6 || !prepareInput()) return; begin() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), targetPoint = new THREE.Vector3(0, .402, .25), direction = new THREE.Vector3(.16, 2.6, 1.2).normalize()
     camera.position.copy(targetPoint).add(direction); camera.lookAt(targetPoint); camera.updateMatrixWorld(true)

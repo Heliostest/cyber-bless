@@ -33,12 +33,12 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, at: Checkpoint = 0, inactiveRendered = false
+  let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
   let dragging = false, travel = 0, stopResize = () => {}
   let writer: GestureHandle | null = null
   const returning = ctx.returning === true
   let motion: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.paintAction }, safe)
@@ -267,7 +267,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
     if (active()) overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   const action = () => { if (!active() || pointer.isBusy() || motion || at === 3) return; feedback.prepare(); if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera); camera.position.set(0, 3.45, 5.55 + portraitBoost(aspect, 7)); camera.lookAt(0, 1.20, 0); matrices() }
   restore(); sync()
   return {

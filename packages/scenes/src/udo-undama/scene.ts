@@ -26,7 +26,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createUdoUndama(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1 | 2; time: number; from: number; arrived?: boolean; launchRippled?: boolean; landRippled?: boolean } | null = null
   const THROW_DIRECTIONS: readonly [number, number][] = [[0, -1], [0.71, -0.71], [0.95, -0.31]]
@@ -34,7 +34,7 @@ export function createUdoUndama(ctx: SceneContext): SceneInstance {
   const makeAxisState = (): DragAxisState => ({ along: 0, maxAlong: 0, minAlong: 0, backtrack: 0, maxCross: 0 })
   let amount = 0, moved = false, invalid = false, pathTravel = 0, throwAxes = THROW_DIRECTIONS.map(makeAxisState)
   let coastalBreathTimer = 0.8, coastalBreathPhase = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '龟岩投愿', stepsAria: '海边投愿步骤', action: ACTIONS[0]! }, safe)
@@ -149,7 +149,7 @@ export function createUdoUndama(ctx: SceneContext): SceneInstance {
   }
   function advance(arrived=false) { if (!inputActive() || (pointer.isBusy()&&!arrived) || motion || at === 3) return; motion = { step: placementStep(), time: 0, from: amount, arrived }; sync(); if (ctx.isReducedMotion?.()) settle() }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if(freePlacementStep()){placement.capture(1);advance(true)}else advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); if(!motion)reset(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); if(!motion)reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     if(started&&!motion){pointer.cancel();reset()}
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(.05, .80, .25), direction = new THREE.Vector3(2.1, 7.5, 7).normalize()

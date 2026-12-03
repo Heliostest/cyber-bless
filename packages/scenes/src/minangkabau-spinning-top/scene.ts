@@ -29,10 +29,10 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let checkpoint: Checkpoint = 0, started = false, disposed = false, focused = true, inactiveRendered = false
+  let checkpoint: Checkpoint = 0, started = false, disposed = false, inactiveRendered = false
   let motion: Motion | null = null, dragging = false, maxTravel = 0, spinTime = 0
   let writer: GestureHandle | null = null, stopResize = () => {}
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false, feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.pullAction }, safe)
   const context = document.createElement('div'); context.className = 'top-cultural-context'
@@ -188,8 +188,8 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
     if (!active()) return; overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   const action = () => { if (!active() || pointer.isBusy() || motion || checkpoint === 3) return; feedback.prepare(); if (checkpoint < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     camera.position.set(0, 3.3, 5.4 + portraitBoost(aspect, 9)); camera.lookAt(0, .55, 0); matrices()

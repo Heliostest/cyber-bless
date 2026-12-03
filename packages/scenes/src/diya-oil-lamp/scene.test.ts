@@ -395,13 +395,12 @@ describe('continuous lamp orbit tolerance',()=>{
 })
 
 
-  it('cancels a completed orbit on blur and requires fresh focused input',()=>{
+  it('cancels an un-released orbit on blur and accepts a fresh gesture without waiting for focus',()=>{
     const s=mount(1,{isReducedMotion:()=>true}),r=route(s)
     pointer(s,'pointerdown',project(s,object('diya-held-target')));r.forEach(p=>pointer(s,'pointermove',p))
-    window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'))
+    window.dispatchEvent(new Event('blur'))
     pointer(s,'pointerup',r.at(-1)!);expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('blur'));circle(s);expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus'));circle(s);expect(s.progress).toEqual([2])
+    circle(s);expect(s.progress).toEqual([2])
   })
 
 

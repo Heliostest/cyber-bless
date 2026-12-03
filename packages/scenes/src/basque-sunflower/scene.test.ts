@@ -175,8 +175,9 @@ describe('Basque original paper and wood sun-thistle ornament', () => {
     active = true
     for (let i = 0; i < 30; i++) { s.instance.update(.025); expect(s.scene.getObjectByName('sunflower-center-piece')!.parent).toBe(flower) }
     expect(s.progress).toEqual([2]); active = false; s.run(); s.write('暂停'); s.button.click(); expect(s.progress).toEqual([2])
-    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.run(); s.write('失焦'); expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(); s.write('欢迎回家'); expect(s.progress).toEqual([2, 3])
+    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.run()
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
+    s.write('欢迎回家'); expect(s.progress).toEqual([2, 3])
   })
   it('hangs its open loop on the solid peg and rests the backing directly against the door mount', () => {
     const s = mount(2), flower = s.scene.getObjectByName('sunflower-ornament')!

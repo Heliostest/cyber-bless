@@ -229,35 +229,33 @@ describe('omikuji original reflection practice', () => {
     active = true; s.run(); expect(s.progress).toEqual([1])
   })
 
-  it('hides real cue markers immediately on blur and rejects old releases after focus', () => {
+  it('keeps real cue markers visible on blur while rejecting old in-flight releases', () => {
     const s = mount(1), from = project(s, object(sources[1])), to = project(s, object(targets[1]))
     const view = createInteractionCues(s.canvas, drawn.scene!, drawn.camera!)
     view.update(); expect(s.host.querySelectorAll('.scene-object-cue')).toHaveLength(2)
     pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', pendingPoint(s.hit, to))
     window.dispatchEvent(new Event('blur'))
-    expect(enabledCues()).toEqual([]); expect(s.button.disabled).toBe(true)
-    view.update(); expect(s.host.querySelectorAll('.scene-object-cue')).toHaveLength(0)
-    s.button.click(); s.run(4); expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus'))
     expect(enabledCues()).toHaveLength(1); expect(s.button.disabled).toBe(false)
+    view.update(); expect(s.host.querySelectorAll('.scene-object-cue')).toHaveLength(2)
     pointer(s.hit, 'pointerup', to); s.run(); expect(s.progress).toEqual([])
     drag(s, 1); expect(s.progress).toEqual([2]); view.dispose()
   })
 
-  it.each([0, 1, 2])('freezes the accepted real gesture at checkpoint %i on blur and settles once after focus', step => {
-    const s = mount(step), from = project(s, object(sources[step])), to = project(s, object(targets[step]))
+  it.each([0, 1, 2])('freezes the accepted real gesture at checkpoint %i on host pause and settles once after resume', step => {
+    let active = true
+    const s = mount(step, { isActive: () => active }), from = project(s, object(sources[step])), to = project(s, object(targets[step]))
     pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', to); pointer(s.hit, 'pointerup', to)
     s.run(0.55)
     const poses = new Map<THREE.Object3D, THREE.Matrix4>()
     drawn.scene!.traverse(o => poses.set(o, o.matrixWorld.clone()))
-    window.dispatchEvent(new Event('blur')); s.run(4)
+    active = false; s.run(4)
     poses.forEach((pose, o) => expect(o.matrixWorld.equals(pose)).toBe(true))
     expect(enabledCues()).toEqual([]); expect(s.progress).toEqual([])
     expect(s.complete).not.toHaveBeenCalled(); expect(s.haptic).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(4)
+    active = true; window.dispatchEvent(new Event('blur')); s.run(4)
     expect(s.progress).toEqual([step + 1]); expect(s.haptic).toHaveBeenCalledOnce()
     expect(s.complete).toHaveBeenCalledTimes(step === 2 ? 1 : 0)
-    window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); s.run(4)
+    active = false; active = true; s.run(4)
     expect(s.progress).toEqual([step + 1]); expect(s.haptic).toHaveBeenCalledOnce()
     expect(s.saveWish).not.toHaveBeenCalled()
   })

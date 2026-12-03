@@ -171,8 +171,8 @@ describe('炉前一炷: an open household incense tribute', () => {
     active = true; pointer(s.hit, 'pointerup', target); expect(s.progress).toEqual([])
     s.run(.025); drag(s, 'incense-paper-grip', 'incense-socket'); expect(s.progress).toEqual([2])
     window.dispatchEvent(new Event('blur')); s.run(.025)
-    expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull(); s.button.click(); tap(s); expect(s.progress).toEqual([2])
-    window.dispatchEvent(new Event('focus')); s.run(.025); tap(s); expect(s.progress).toEqual([2, 3])
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
+    tap(s); expect(s.progress).toEqual([2, 3])
   })
 
   it('freezes a settling lid while inactive and reports only settled checkpoints', () => {

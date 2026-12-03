@@ -114,7 +114,6 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   let step = 0
   let started = false
   let disposed = false
-  let focused = true
   let settling = false
   let settleK = 0
   let saved = false
@@ -126,7 +125,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   let stopResize = () => {}
   let stopClaim = () => {}
   const fx = createSceneFeedback(ctx)
-  const canAct = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const canAct = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
 
   const ui = createStepOverlay(overlay, {
@@ -645,14 +644,12 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     if (dragId === e.pointerId) cancelDrag()
   }
   const onBlur = () => {
-    focused = false
     pointers.clear()
     blockedMulti = false
     cancelDrag()
-    wishHandle?.setEnabled(false)
+    if (!disposed) syncOverlay()
   }
   const onFocus = () => {
-    focused = true
     if (!disposed) syncOverlay()
   }
   const resize = () => {

@@ -254,10 +254,10 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx
   const { assertSafeCopy } = shared
   Object.values(COPY).forEach(assertSafeCopy)
-  let started = false, disposed = false, focused = true, suspended = false, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, checkpoint: Checkpoint = 0
   let drag: Drag | null = null, motion: Motion | null = null
   let clock = 0, stopResize = () => {}
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.lightAction }, assertSafeCopy)
   const { hitLayer, hintEl, actionBtn } = ui
@@ -753,8 +753,8 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     if (checkpoint === 0) light([lamps.findIndex((lamp) => !lamp.lit)])
     else beginMotion(checkpoint === 1 ? 'spin' : 'place')
   }
-  const blur = () => { focused = false; pointer.cancel(); syncUI() }
-  const focus = () => { focused = true; if (!disposed) syncUI() }
+  const blur = () => { pointer.cancel(); syncUI() }
+  const focus = () => { if (!disposed) syncUI() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, styleRenderer, camera)
     const boost = portraitBoost(aspect, 3.2)

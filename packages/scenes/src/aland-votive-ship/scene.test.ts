@@ -167,8 +167,9 @@ describe('Åland original wooden sailing model', () => {
     active = false; s.run(2); expect(s.scene.getObjectByName('ship-model')!.position.equals(position)).toBe(true); expect(s.progress).toEqual([])
     active = true; s.run(2); expect(s.progress).toEqual([2])
     active = false; s.run(); s.write('暂停'); s.button.click(); expect(s.progress).toEqual([2])
-    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.run(); s.write('失焦'); expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(); s.write('谢谢'); expect(s.progress).toEqual([2, 3])
+    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.run()
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
+    s.write('谢谢'); expect(s.progress).toEqual([2, 3])
   })
   it('seats the curved hull on both padded cradle posts instead of hovering above them', () => {
     const s = mount(2), hull = s.scene.getObjectByName('ship-curved-wooden-hull')!

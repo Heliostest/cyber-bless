@@ -157,7 +157,14 @@ describe('semantic UI sound integration', () => {
     act(() => app().uiSound?.('select'));
     expect(boundary.stop).toHaveBeenCalled();
     expect(boundary.play).not.toHaveBeenCalled();
-    act(() => window.dispatchEvent(new Event('focus')));
+    // In mobile WebViews that do not re-emit window focus before first touch,
+    // a capture-phase pointerdown immediately restores focus so the first tap plays.
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+      app().uiSound?.('select');
+    });
+    expect(boundary.play).toHaveBeenLastCalledWith('select');
+    boundary.play.mockClear();
     ui.rerender(createElement(BlessingApp, { ...ui.props, active: false }));
     act(() => app().uiSound?.('select'));
     expect(boundary.play).not.toHaveBeenCalled();

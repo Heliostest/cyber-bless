@@ -143,14 +143,14 @@ describe('an original painted bamboo balancing dragonfly', () => {
     }
     for (const pose of poses) expect(pose.angleTo(poses[0]!)).toBeLessThan(.001)
   })
-  it.each(['pause', 'blur'])('freezes a released free wobble through %s and continues with its existing momentum', boundary => {
+  it('freezes a released free wobble through pause and continues momentum through both resume and blur', () => {
     let active = true
     const s = mount(1, { isActive: () => active }), p = s.point('dragonfly-wing-front-left', [-1.18, -.14, .545]), pivot = s.scene.getObjectByName('dragonfly-balance-pivot')!
     event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', p); s.run(.15)
-    if (boundary === 'pause') active = false; else window.dispatchEvent(new Event('blur'))
+    active = false
     const frozen = pivot.quaternion.clone(); s.run(2)
     expect(pivot.quaternion.toArray()).toEqual(frozen.toArray()); expect(s.progress).toEqual([2])
-    if (boundary === 'pause') active = true; else window.dispatchEvent(new Event('focus'))
+    active = true; window.dispatchEvent(new Event('blur'))
     s.run(.15); expect(pivot.quaternion.angleTo(frozen)).toBeGreaterThan(.001)
     expect(s.progress).toEqual([2]); expect(s.haptic).toHaveBeenCalledOnce(); expect(s.complete).not.toHaveBeenCalled()
   })

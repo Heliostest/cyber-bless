@@ -26,12 +26,12 @@ const SHELL_ANCHOR: XYZ = [.0125, 0, .07848191718467962]
 export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let stopResize = () => {}, writer: GestureHandle | null = null
   let lifecycleVersion = 0
   let motion: { step: 0 | 1; time: number; thread: number; gather: number } | null = null
   let dragging = false, maxTravel = 0, maxCross = 0, moved = 0, maxAlong = 0, minAlong = 0, backtrack = 0, threadAmount = 0, gatherAmount = 0
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '向左穿入最后一枚螺壳' }, safe)
@@ -255,7 +255,7 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     })
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), distance = Math.max(4.55, 5.4 / aspect)
     camera.position.set(0, .82 + distance * .93, distance * .37); camera.lookAt(0, .82, 0); matrices()

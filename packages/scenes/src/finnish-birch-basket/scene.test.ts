@@ -203,16 +203,18 @@ describe('a woven birch basket kept as everyday craft', () => {
     s.button.click(); pointer(s.hit, 'pointerup', b); pointer(document.body, 'pointerup', [1, 1], 2)
     expect(s.progress).toEqual([]); drag(s, 'birch-handle-grip', 'birch-rim-grip'); expect(s.progress).toEqual([1])
   })
-  it('cancels pending input on host pause and freezes accepted motion while blurred', () => {
+  it('cancels pending input and freezes accepted motion on host pause while keeping cues visible on blur', () => {
     let active = true
     const s = mount(0, { isActive: () => active }), a = s.point('birch-handle-grip'), b = s.point('birch-rim-grip')
     pointer(s.hit, 'pointerdown', a); pointer(s.hit, 'pointermove', pendingPoint(s.hit, b)); active = false; s.run(); active = true; pointer(s.hit, 'pointerup', b); s.run()
     expect(s.progress).toEqual([])
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
     s.button.click(); s.run(.1); const pose = s.scene.getObjectByName('birch-handle')!.position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(2)
+    active = false; s.run(2)
     expect(s.scene.getObjectByName('birch-handle')!.position.equals(pose)).toBe(true); expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true); expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull()
-    window.dispatchEvent(new Event('focus')); s.run(2); expect(s.progress).toEqual([1])
+    active = true; s.run(2); expect(s.progress).toEqual([1])
   })
   it.each([320, 390, 1280])('hits the first visible source and destination at %ipx', width => {
     const s = mount(0, { isReducedMotion: () => true }, width)

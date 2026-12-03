@@ -20,13 +20,13 @@ const HINTS = [
 export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let guidedClickOwner: EventTarget | null = null
   const closures: [number, number] = [0, 0], rebounds: [number, number] = [0, 0]
   let held: Side | null = null, candidate: Side | null = null
   let invalid = false, pathTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
@@ -164,8 +164,8 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
   }
   const action = (event: MouseEvent) => buttonBeat(at === 1 ? 1 : 0,event)
   const rightAction = (event: MouseEvent) => buttonBeat(1,event)
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); restore(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); restore(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0,.55,0), direction = new THREE.Vector3(1.5,4.6,6.2).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)

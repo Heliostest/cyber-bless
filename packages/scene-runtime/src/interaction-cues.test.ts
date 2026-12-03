@@ -9,7 +9,7 @@ import { bindSceneMotion } from './scene-motion'
 const handles: ReturnType<typeof createInteractionCues>[]=[]
 // Geometry and lifecycle tests do not rasterize fonts; the browser verifies the actual texture.
 beforeEach(()=>{ vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null) })
-afterEach(()=>{ handles.splice(0).forEach(h=>h.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
+afterEach(()=>{ handles.splice(0).forEach(h=>h.dispose()); document.body.replaceChildren(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 function mount(motion?: { active: boolean; reducedMotion: boolean }, redraw: () => void = () => {}) {
   const host=document.createElement('div'), canvas=document.createElement('canvas'), hit=document.createElement('div'), overlay=document.createElement('div')
   overlay.className='scene-overlay-host'; hit.className='scene-hit-layer'; overlay.append(hit); host.append(canvas,overlay); document.body.append(host)
@@ -434,4 +434,29 @@ it('starts first-mount affordance immediately on mobile (entranceDelay = 0) with
   expect(nextBoard.material.opacity).toBe(0)
   clock.mockReturnValue(900); s.update()
   expect(nextBoard.material.opacity).toBeGreaterThan(0)
+})
+
+it('paints a coral-source to mint-target arrow glyph when a drag cue has a destination',()=>{
+  vi.stubGlobal('CanvasRenderingContext2D', class {})
+  const strokes: string[]=[], fills: string[]=[]
+  const ctx={
+    font:'', textBaseline:'', lineWidth:1, lineCap:'', lineJoin:'', shadowColor:'', shadowBlur:0, shadowOffsetY:0,
+    set fillStyle(v: string | CanvasGradient){ if(typeof v==='string') fills.push(v) },
+    set strokeStyle(v: string | CanvasGradient){ if(typeof v==='string') strokes.push(v) },
+    setTransform(){}, clearRect(){}, createLinearGradient(){ return { addColorStop(){} } as unknown as CanvasGradient },
+    beginPath(){}, roundRect(){}, fill(){}, stroke(){}, save(){}, restore(){}, translate(){}, rotate(){},
+    moveTo(){}, lineTo(){}, arc(){}, fillText(){},
+    measureText(t: string){ return { width: t.length*12, actualBoundingBoxAscent:9, actualBoundingBoxDescent:3 } as TextMetrics },
+  } as unknown as CanvasRenderingContext2D
+  vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(ctx as never)
+  const s=mount()
+  expect(fills).toContain('#f47e42')
+  expect(strokes).toContain('#0b8779')
+
+  fills.length=0; strokes.length=0
+  s.source.userData.interactionCues[0].destination=undefined
+  s.source.userData.interactionCues[0].direction=[0, 1]
+  s.update()
+  expect(fills).not.toContain('#f47e42')
+  expect(strokes).toContain('#6e5148')
 })

@@ -719,12 +719,12 @@ function createOffcutShadowTexture(): THREE.DataTexture {
 export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let stopResize = () => {}, writer: GestureHandle | null = null
   let lifecycleRevision = 0
   let motion: { step: 0 | 1; time: number; cut: number; fold: number } | null = null
   let dragging = false, maxTravel = 0, maxCross = 0, moved = 0, cutAmount = 0, foldAmount = 0
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '向上剪开最后一道纸边' }, safe)
@@ -952,7 +952,7 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
     })
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; lifecycleRevision++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleRevision++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), distance = Math.max(4.45, 5.4 / aspect)
     camera.position.set(0, .78 + distance * .93, distance * .37); camera.lookAt(0, .78, 0); matrices()

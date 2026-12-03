@@ -321,7 +321,7 @@ describe('shrine suzu object actions', () => {
     const s = mount(0, { isActive: () => active }), from = s.point('suzu-rope-grip'), to: Point = [from[0], from[1] + 70]
     pointer(s.hit, 'pointerdown', from); pointer(s.hit, 'pointermove', to)
     if (reason === 'pause') { active = false; s.run(0.05) } else window.dispatchEvent(new Event('blur'))
-    expect(cues(s)).toEqual([])
+    expect(cues(s)).toHaveLength(reason === 'pause' ? 0 : 1)
     active = true; window.dispatchEvent(new Event('focus')); pointer(s.hit, 'pointerup', to); s.run()
     expect(s.progress).toEqual([]); pull(s); expect(s.progress).toEqual([1])
   })

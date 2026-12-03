@@ -27,12 +27,12 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING,CARRY_HINT].forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1 | 2; time: number; from: number; arrived?: boolean } | null = null
   let amount = 0, invalid = false, heldHanging = false, gestureMoved = false, handoffPending = false
   let yaw = 0, committedYaw = 0, sway = 0, speed = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: '蓝珠祈安', stepsAria: '蓝珠祈安步骤', action: ACTIONS[0]! }, safe)
@@ -159,7 +159,7 @@ export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
     turnHanging(...turn); committedYaw = yaw
     if (ctx.isReducedMotion?.()) { sway = speed = 0; hangingPose() }
   }
-  const blur = () => { focused = false; lifecycleVersion++; closeInspection?.cancel(); pointer.cancel(); if (!motion) reset(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; closeInspection?.cancel(); pointer.cancel(); if (!motion) reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     closeInspection?.cancel()
     heldHanging = false; yaw = committedYaw; sway = speed = 0

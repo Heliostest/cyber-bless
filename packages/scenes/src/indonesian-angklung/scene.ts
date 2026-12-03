@@ -19,14 +19,14 @@ const COPY = {
 export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}, controlsBusy = false, dragging = false
   let lastMove = 0, lastBeat = -Infinity
   let reducedMode = ctx.isReducedMotion?.() ?? false
   const beatOrigin = new THREE.Vector2(), strokeDirection = new THREE.Vector2()
   const offset = new THREE.Vector2(), velocity = new THREE.Vector2(), sway = new THREE.Vector2(), swayVelocity = new THREE.Vector2()
   const dragOrigin = new THREE.Vector2(), savedOffset = new THREE.Vector2(), savedVelocity = new THREE.Vector2(), savedSway = new THREE.Vector2(), savedSwayVelocity = new THREE.Vector2()
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, haptic: undefined, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '自由摇动', action: '轻摇一下' }, safe)
@@ -267,7 +267,7 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
     offset.x = offset.x > 0 ? -.10 : .10; velocity.x = 0; sway.x = offset.x > 0 ? -.065 : .065; pose(); beat(.5)
     if (inputActive() && ctx.isReducedMotion?.()) restore()
   }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), distance = Math.max(5.4, 3.85 / aspect)
     camera.position.set(0, 1.67 + distance * .035, distance); camera.lookAt(0, 1.67, 0); matrices()

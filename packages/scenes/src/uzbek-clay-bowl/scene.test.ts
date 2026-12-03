@@ -212,14 +212,17 @@ describe('a damp unfired clay bowl', () => {
       active = true; window.dispatchEvent(new Event('focus')); s.instance.update(.025); drag(s, at); expect(s.progress).toEqual([at + 1]); s.instance.dispose()
     }
   })
-  it.each(['blur', 'pause'])('freezes accepted material motion without rendering during %s', kind => {
+  it('keeps cues visible on blur and freezes accepted material motion without rendering during pause', () => {
     for (const at of [0, 1]) {
-      let active = true; const s = mount(at, { isActive: () => active }); drag(s, at, at ? 0 : 48, at ? -48 : 0, false); s.run(.1)
+      let active = true; const s = mount(at, { isActive: () => active })
+      window.dispatchEvent(new Event('blur')); s.run(.05)
+      expect(s.button.disabled).toBe(false); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(false)
+      drag(s, at, at ? 0 : 48, at ? -48 : 0, false); s.run(.1)
       const home = positions(s), wheel = s.scene.getObjectByName('clay-wheel')!, angle = wheel.rotation.y, frames = rendered.frames
-      if (kind === 'blur') window.dispatchEvent(new Event('blur')); else active = false
+      active = false
       s.run(2); expect(positions(s)).toEqual(home); expect(wheel.rotation.y).toBe(angle); expect(s.progress).toEqual([]); expect(rendered.frames).toBe(frames)
       expect(s.button.disabled).toBe(true); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(true)
-      active = true; window.dispatchEvent(new Event('focus')); s.run(1); expect(s.progress).toEqual([at + 1]); s.instance.dispose()
+      active = true; s.run(1); expect(s.progress).toEqual([at + 1]); s.instance.dispose()
     }
   })
   it.each([false, true])('preserves the real pointer owner through prepareFeedback input reentry; reduced=%s', reduced => {

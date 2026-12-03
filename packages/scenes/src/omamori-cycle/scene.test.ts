@@ -225,15 +225,18 @@ describe('omamori companion', () => {
     active = true; s.run(0.025); s.write('慢慢来'); expect(s.progress).toEqual([2, 3])
   })
 
-  it('removes rendered object hints on blur and leaves them hidden until focus returns', () => {
-    const s = mount(2)
+  it('keeps rendered object hints on blur and hides them during host pause until resumed', () => {
+    let active = true
+    const s = mount(2, { isActive: () => active })
     const sources = () => s.host.querySelectorAll('[data-cue-role="source"]').length
     expect(sources()).toBe(1)
     window.dispatchEvent(new Event('blur')); s.run(0.025)
+    expect(sources()).toBe(1)
+    active = false; s.run(0.025)
     expect(sources()).toBe(0)
-    s.button.click(); tap(s, 'omamori-pouch-body-coral'); s.write('尚未恢复焦点'); s.run(1)
+    s.button.click(); tap(s, 'omamori-pouch-body-coral'); s.write('暂停中'); s.run(1)
     expect(sources()).toBe(0); expect(s.progress).toEqual([]); expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(0.025)
+    active = true; s.run(0.025)
     expect(sources()).toBe(1)
     tap(s, 'omamori-pouch-body-coral'); expect(s.progress).toEqual([3])
   })

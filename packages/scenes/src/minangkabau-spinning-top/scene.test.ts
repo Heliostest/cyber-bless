@@ -173,14 +173,15 @@ describe('original tabletop spinning-top toy', () => {
     pointer(s.hit, 'pointermove', target); s.button.click(); pointer(s.hit, 'pointerup', target); pointer(document.body, 'pointerup', [1, 1], 2)
     expect(s.progress).toEqual([]); drag(s, 'top-pull-bead', 'top-pull-anchor'); expect(s.progress).toEqual([1])
   })
-  it('blocks pointer-owned, blurred and inactive wishes and hides inactive cues', () => {
+  it('blocks pointer-owned and inactive wishes, hides inactive cues and stays responsive on blur', () => {
     let active = true; const s = mount(2, { isActive: () => active })
     pointer(document.body, 'pointerdown', [1, 1]); s.write('旅途'); s.button.click(); expect(s.progress).toEqual([])
-    pointer(document.body, 'pointerup', [1, 1]); active = false; s.run(); s.write('暂停'); tap(s); expect(s.progress).toEqual([])
-    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.run()
+    pointer(document.body, 'pointerup', [1, 1]); active = false; s.run()
     expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull(); expect(s.overlay.querySelector<HTMLInputElement>('input')!.disabled).toBe(true)
-    s.write('失焦'); s.button.click(); expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(); s.write('回家'); expect(s.progress).toEqual([3])
+    s.write('暂停'); s.button.click(); tap(s); expect(s.progress).toEqual([]); expect(s.saveWish).not.toHaveBeenCalled()
+    active = true; window.dispatchEvent(new Event('blur')); s.run()
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull(); expect(s.overlay.querySelector<HTMLInputElement>('input')!.disabled).toBe(false)
+    s.write('回家'); expect(s.progress).toEqual([3])
   })
   it('cancels unfinished input and freezes accepted motion and axle rotation while paused', () => {
     let active = true; const s = mount(0, { isActive: () => active }), target = s.point('top-pull-anchor')

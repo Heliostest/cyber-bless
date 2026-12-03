@@ -180,11 +180,13 @@ describe('red string self-care handwork', () => {
       if (returning && initial === 2) { tap(s); expect(s.progress).toEqual([3]); expect(s.saveWish).not.toHaveBeenCalled() }
     }
   })
-  it('uses each native keyboard action once and freezes accepted motion while unfocused', () => {
-    const s = mount(); expect(s.button.type).toBe('button'); s.button.focus(); expect(document.activeElement).toBe(s.button)
+  it('uses each native keyboard action once, keeps cues on blur and freezes accepted motion while paused', () => {
+    let active = true
+    const s = mount(0, { isActive: () => active }); expect(s.button.type).toBe('button'); s.button.focus(); expect(document.activeElement).toBe(s.button)
+    window.dispatchEvent(new Event('blur')); s.run(.05); expect(cues(s)).toHaveLength(1)
     s.button.click(); s.button.click(); s.run(.2); const before = s.object('red-string-tip').position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(3); expect(s.object('red-string-tip').position.equals(before)).toBe(true); expect(cues(s)).toEqual([])
-    window.dispatchEvent(new Event('focus')); s.run(); expect(s.progress).toEqual([1])
+    active = false; s.run(3); expect(s.object('red-string-tip').position.equals(before)).toBe(true); expect(cues(s)).toEqual([])
+    active = true; s.run(); expect(s.progress).toEqual([1])
     s.button.click(); s.button.click(); s.run(); expect(s.progress).toEqual([1, 2]); s.button.click(); s.button.click(); expect(s.progress).toEqual([1, 2, 3])
     expect(s.saveWish).not.toHaveBeenCalled(); expect(s.complete).toHaveBeenCalledOnce()
   })
@@ -192,13 +194,13 @@ describe('red string self-care handwork', () => {
     const s = mount(0, { isReducedMotion: () => true }); wind(s); clasp(s); tap(s); expect(s.progress).toEqual([1, 2, 3])
     const keys = mount(0, { isReducedMotion: () => true }); keys.button.click(); keys.button.click(); keys.button.click(); expect(keys.progress).toEqual([1, 2, 3])
   })
-  it('blocks the wish form and buttons during owned pointers, pause and blur', () => {
+  it('blocks the wish form and buttons during owned pointers and pause while staying responsive on blur', () => {
     let active = true
     const s = mount(2, { isActive: () => active })
     pointer(document.body, 'pointerdown', [1, 1]); s.write('占用中'); s.button.click(); expect(s.progress).toEqual([]); pointer(document.body, 'pointerup', [1, 1])
     active = false; s.run(); s.write('暂停中'); s.button.click(); expect(s.progress).toEqual([])
-    active = true; s.run(); window.dispatchEvent(new Event('blur')); s.write('失焦中'); s.button.click(); expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus')); s.write('回来照看自己'); expect(s.progress).toEqual([3]); expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('回来照看自己')
+    active = true; window.dispatchEvent(new Event('blur')); s.run(); expect(cues(s)).toHaveLength(1)
+    s.write('回来照看自己'); expect(s.progress).toEqual([3]); expect(s.saveWish).toHaveBeenCalledExactlyOnceWith('回来照看自己')
   })
   it('restores a cancelled clasp and does not let another finger release the owned strand', () => {
     const s = mount(1), initial = s.point('red-string-clasp-head'); clasp(s, 'red-string-clasp-socket', 'pointercancel')

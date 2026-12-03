@@ -188,13 +188,13 @@ function buildInterlacedWeftPoints(
 export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, at: Checkpoint = 0, inactiveRendered = false, callbackLocked = false
+  let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false, callbackLocked = false
   let dragging = false, travel = 0, stopResize = () => {}, writer: GestureHandle | null = null
   let motion: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
   // Responsive damped-pendulum wool fringe state (analytical, zero WASM).
   let fringeAngle = 0, fringeVel = 0, fringePhase = 0
   let prevRugX = HOME.x, prevRugVx = 0
-  const returning = ctx.returning === true, active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !callbackLocked
   const reduced = () => ctx.isReducedMotion?.() ?? false
   // A feedback callback can deactivate its host; audio must observe that immediately.
@@ -684,7 +684,7 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
     })
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3) return; callbackBoundary(() => feedback.prepare()); if (at < 2) begin(); else finish() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera); camera.position.set(0, 3.1, 6.3 + portraitBoost(aspect, 7)); camera.lookAt(0, 1.34, 0); matrices() }
   restore(); sync()
   return {

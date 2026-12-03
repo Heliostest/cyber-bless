@@ -42,7 +42,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   const returnHint = '把叶舟拖向涟漪，以这一点光留下感谢。'
   const note = '现实漂放请遵守当地水域与清理要求。'
   ;[TITLE, ...HINTS, ...ACTIONS, returnHint, note].forEach(safe)
-  let started = false, disposed = false, focused = true, step = 0, motion: Motion | null = null
+  let started = false, disposed = false, step = 0, motion: Motion | null = null
   let dragging = false, maxTravel = 0, inactiveRendered = false, clock = 0, stopResize = () => {}
   const night = ctx.stage !== 'day'
   const haloPeak = night ? .26 : .11
@@ -50,7 +50,7 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   const candleWaxPeak = night ? .26 : .12
   const dockLanternGlowBase = night ? .92 : 0
   const dockLanternHaloBase = night ? .28 : .05
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const { renderer, scene } = createWarmStage(canvas)
@@ -349,8 +349,8 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     onCancel() { dragging=false; if(!motion)resetPose() },
   })
   const action = () => begin()
-  const blur = () => { focused=false; pointer.cancel(); sync() }
-  const focus = () => { focused=true; if(!disposed)sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if(!disposed)sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     const boost = portraitBoost(aspect, 4.8)

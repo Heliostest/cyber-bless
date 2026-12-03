@@ -537,7 +537,7 @@ function writeMizuhikiStrandInPlace(
 export function createMizuhiki(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, gestures, shared } = ctx
   Object.values(COPY).forEach(shared.assertSafeCopy)
-  let started = false, disposed = false, focused = true, suspended = false
+  let started = false, disposed = false, suspended = false
   let checkpoint: Checkpoint = 0
   let pose = 0, motionFrom = 0, motionTarget = 0, motionT = 1
   let settle = 0, sparkle = 0
@@ -546,7 +546,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
   let stopResize = () => {}, stopClaim = () => {}
   let wishHandle: GestureHandle | null = null
   const feedback = createSceneFeedback(ctx)
-  const canAct = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const canAct = () => started && !disposed && (ctx.isActive?.() ?? true)
   const moving = () => motionT < 1
 
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.loopAction }, shared.assertSafeCopy)
@@ -1226,8 +1226,8 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     if (checkpoint < 2) workCord()
     else complete()
   }
-  const blur = () => { focused = false; resetDrag(); pressed.clear(); blockedMulti = false; poseCords(0); syncUI() }
-  const focus = () => { focused = true; if (!disposed) syncUI() }
+  const blur = () => { resetDrag(); pressed.clear(); blockedMulti = false; poseCords(0); syncUI() }
+  const focus = () => { if (!disposed) syncUI() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, styleRenderer, camera)
     cameraHome.z = 3.8 + portraitBoost(aspect, 4)

@@ -51,10 +51,10 @@ function clayProfile(formed: number) {
 export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, checkpoint: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, checkpoint: Checkpoint = 0
   let dragging = false, moved = false, maxTravel = 0, crossTravel = 0, formed = 0, lifecycleVersion = 0, stopResize = () => {}
   let transition: { step: 0 | 1; time: number; turn: number; formed: number } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.turnAction }, safe)
@@ -245,7 +245,7 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     const version = lifecycleVersion
     withHostCallbacks(() => feedback.prepare()); if (version === lifecycleVersion) advance()
   }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 4.0)
     camera.position.set(0, 3.6 + boost * .28, 5.0 + boost); camera.lookAt(0, 1.0, 0); matrices()

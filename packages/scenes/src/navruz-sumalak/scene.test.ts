@@ -229,15 +229,17 @@ describe('Navruz shared Sumalak practice', () => {
     pointer(s.hit, 'pointerup', project(s, object('navruz-stir-bead-8'))); s.run(); expect(s.progress).toEqual([1])
   })
 
-  it('hides idle cues on window blur and resumes an accepted motion only after focus', () => {
-    const s = mount()
-    window.dispatchEvent(new Event('blur')); expect(allCues().filter(c => c.enabled())).toEqual([])
+  it('keeps idle cues visible on window blur and freezes accepted motion only during host pause', () => {
+    let active = true
+    const s = mount(0, { isActive: () => active })
+    window.dispatchEvent(new Event('blur')); expect(allCues().filter(c => c.enabled())).toHaveLength(1)
+    active = false; s.run(.05); expect(allCues().filter(c => c.enabled())).toEqual([])
     s.button.click(); s.run(); expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus')); expect(allCues().filter(c => c.enabled())).toHaveLength(1)
+    active = true; s.run(.05); expect(allCues().filter(c => c.enabled())).toHaveLength(1)
     s.button.click(); s.run(.2); const position = object('navruz-wooden-spoon').position.clone()
-    window.dispatchEvent(new Event('blur')); s.run(3)
+    active = false; s.run(3)
     expect(object('navruz-wooden-spoon').position.equals(position)).toBe(true); expect(s.progress).toEqual([])
-    window.dispatchEvent(new Event('focus')); s.run(); expect(s.progress).toEqual([1])
+    active = true; s.run(); expect(s.progress).toEqual([1])
   })
 
   it('offers native auxiliary button activation for all three reduced-motion actions', () => {

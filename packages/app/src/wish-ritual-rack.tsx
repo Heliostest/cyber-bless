@@ -53,8 +53,9 @@ export function WishRitualRack() {
         };
         const blur = () => { focused = false; restart(); };
         const focus = () => { focused = true; restart(); };
+        const interact = () => { focused = true; restart(); };
         const events = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'keydown', 'input', 'wheel', 'scroll'];
-        for (const event of events) document.addEventListener(event, restart, { capture: true, passive: true });
+        for (const event of events) document.addEventListener(event, interact, { capture: true, passive: true });
         document.addEventListener('visibilitychange', restart);
         window.addEventListener('blur', blur);
         window.addEventListener('focus', focus);
@@ -62,7 +63,7 @@ export function WishRitualRack() {
         return () => {
             alive = false;
             cancel();
-            for (const event of events) document.removeEventListener(event, restart, true);
+            for (const event of events) document.removeEventListener(event, interact, true);
             document.removeEventListener('visibilitychange', restart);
             window.removeEventListener('blur', blur);
             window.removeEventListener('focus', focus);

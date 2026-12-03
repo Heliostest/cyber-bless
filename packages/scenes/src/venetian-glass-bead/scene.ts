@@ -350,12 +350,12 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   Object.values(COPY).forEach(safe)
   const groundY = getEnvironmentSurfaceY('venetian-glass-bead')
 
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, callbackVersion = 0, stopResize = () => {}
   let motion: { step: 0 | 1; time: number; from: number } | null = null
   let winding = 0, transfer = 0, lowering = 0, warmth = 0, dragging = false, moved = false, invalid = false
   let maxTravel = 0, pathTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycleVersion
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
@@ -944,8 +944,8 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
     motion = { step: at, time: 0, from: at === 0 ? winding : transfer }; sync(); if (ctx.isReducedMotion?.()) settle()
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
 
   // Fixed 27 deg anime telephoto low-angle (~22 deg) hero framing covering all pose vertices cleanly.
   const resize = () => {

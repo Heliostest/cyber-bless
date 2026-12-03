@@ -11,10 +11,10 @@ import { createSansiModel, SANSI_KEYS } from './model'
 
 export function createMalawiSansi(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
-  let started=false,disposed=false,focused=true,suspended=false,notifying=false,controlsBusy=false,at=0,lifecycleVersion=0,callbackVersion=0
+  let started=false,disposed=false,suspended=false,notifying=false,controlsBusy=false,at=0,lifecycleVersion=0,callbackVersion=0
   let stopResize=()=>{},candidate=-1,held=-1,amount=0,invalid=false,moved=false,along=0,pathTravel=0,maxCross=0,maxAlong=0,minAlong=0,backtrack=0
   const motions:({time:number;force:number}|null)[]=Array(9).fill(null),values=Array<number>(9).fill(0)
-  const active=()=>started&&!disposed&&focused&&(ctx.isActive?.()??true),inputActive=()=>active()&&!notifying&&at<3
+  const active=()=>started&&!disposed&&(ctx.isActive?.()??true),inputActive=()=>active()&&!notifying&&at<3
   const callbackActive=()=>active()&&callbackVersion===lifecycleVersion
   const audio=createChimeAudio(),feedback=createSceneFeedback({...ctx,isSoundEnabled:()=>false})
   const ui=createStepOverlay(overlay,{title:'铁舌轻鸣',stepsAria:'自由演奏',action:'结束仪式'},safe)
@@ -127,7 +127,7 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
     at=3;motions.fill(null);held=-1;paint();audio.dispose()
     withHostCallbacks(()=>{ctx.onProgress?.(3);if(!callbackActive())return;ctx.haptic?.('medium');if(callbackActive())overlay.dispatchEvent(new CustomEvent('scene:complete',{bubbles:true}))})
   }
-  const blur=()=>{focused=false;lifecycleVersion++;pointer.cancel();sync()},focus=()=>{focused=true;if(!disposed)sync()}
+  const blur=()=>{lifecycleVersion++;pointer.cancel();sync()},focus=()=>{if(!disposed)sync()}
   const resize=()=>{
     const aspect=sizeStage(canvas,renderer,style,camera),target=new THREE.Vector3(0,.20,.02),direction=new THREE.Vector3(.12,1.8,1.5).normalize()
     camera.position.copy(target).add(direction);camera.lookAt(target);camera.updateMatrixWorld(true)

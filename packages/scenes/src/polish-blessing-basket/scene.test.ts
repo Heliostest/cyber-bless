@@ -177,10 +177,12 @@ describe('Polish seasonal family basket', () => {
     active = false; s.run(); expect(enabled(s)).toEqual([]); expect(s.button.disabled).toBe(true)
     active = true; pointer(s.hit, 'pointerup', to); expect(s.progress).toEqual([])
     s.run(0.025); drag(s, 'basket-egg-body', 'basket-egg-nest'); expect(s.progress).toEqual([2])
-    window.dispatchEvent(new Event('blur')); s.run(0.025)
+    active = false; s.run(0.025)
     expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull(); expect(s.overlay.querySelector<HTMLInputElement>('input')!.disabled).toBe(true)
     s.write('暂停中'); s.button.click(); tap(s); expect(s.progress).toEqual([2]); expect(s.saveWish).not.toHaveBeenCalled()
-    window.dispatchEvent(new Event('focus')); s.run(0.025); s.write('重新回来'); expect(s.progress).toEqual([2, 3])
+    active = true; window.dispatchEvent(new Event('blur')); s.run(0.025)
+    expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull(); expect(s.overlay.querySelector<HTMLInputElement>('input')!.disabled).toBe(false)
+    s.write('重新回来'); expect(s.progress).toEqual([2, 3])
   })
 
   it('freezes an in-flight placement while inactive, and restores only settled progress', () => {

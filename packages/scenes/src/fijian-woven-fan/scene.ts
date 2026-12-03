@@ -27,10 +27,10 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0, suspended = false
+  let started = false, disposed = false, checkpoint: Checkpoint = 0, suspended = false
   let dragging = false, maxTravel = 0, notifying = false, stopResize = () => {}
   let transition: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback({ prepareFeedback: ctx.prepareFeedback, haptic: ctx.haptic,
     isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
@@ -236,7 +236,7 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     transition = { step: checkpoint, time: 0, from: moving().position.clone() }; sync(); if (reduced()) settle()
   }
   const action = () => { if (!active() || notifying || pointer.isBusy() || transition || checkpoint === 3) return; withHostCallbacks(() => feedback.prepare()); advance() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 8); camera.position.set(0, 3.48 + boost * .35, 6.7 + boost); camera.lookAt(0, 1.55, 0); matrices() }
   restore(); sync()
   return {

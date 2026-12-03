@@ -44,10 +44,10 @@ function bowlGeometry() {
 export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0, inactiveRendered = false
+  let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
   let dragging = false, maxTravel = 0, stopResize = () => {}
   let transition: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '轻拭铜碗' }, safe)
   const { scene, renderer } = createWarmStage(canvas)
@@ -159,7 +159,7 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
     transition = { step: checkpoint, time: 0, from: moving().position.clone() }; sync(); if (ctx.isReducedMotion?.()) settle()
   }
   const action = () => { if (!active() || pointer.isBusy() || transition || checkpoint === 3) return; feedback.prepare(); advance() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => { const aspect = sizeStage(canvas, renderer, style, camera), boost = portraitBoost(aspect, 7); camera.position.set(0, 3.2 + boost * .2, 6.3 + boost); camera.lookAt(0, 1.22, 0); matrices() }
   restore(); sync()
   return {

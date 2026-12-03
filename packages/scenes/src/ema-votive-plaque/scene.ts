@@ -55,14 +55,14 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   const returning = ctx.returning === true
-  let step = 0, started = false, disposed = false, focused = true
+  let step = 0, started = false, disposed = false
   let saved = false, dragging = false, hanging = false, hangT = 0
   let turnT = 1, turnFrom = 0, backAngle = Math.PI, angleTarget = 0
   let downX = 0, downY = 0, clock = 0
   const hangFrom = HELD.clone(), dragOffset = new THREE.Vector3()
   let writer: GestureHandle | null = null
   let stopResize = () => {}
-  const canAct = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const canAct = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: COPY.flip }, safe)
@@ -328,8 +328,8 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     feedback.prepare()
     if (step === 0) flip(); else if (step === 1) leave(); else if (step === 2) hang()
   }
-  const blur = () => { focused = false; pointer.cancel(); writer?.setEnabled(false) }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); if (!disposed) sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     home.z = 4.55 + portraitBoost(aspect, 3); camera.position.copy(home); camera.lookAt(look)

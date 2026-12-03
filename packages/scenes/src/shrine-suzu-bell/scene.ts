@@ -206,12 +206,12 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, completed = false
+  let started = false, disposed = false, completed = false
   let checkpoint: Checkpoint = 0, motion: Motion | null = null
   let wasActive = false, wasReduced = false
   let downX = 0, downY = 0, pullAmount = 0, pullSide = 0, pullSlideSounded = false
   let stopResize = () => {}
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const feedback = createSceneFeedback(ctx)
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.pull }, safe)
@@ -936,8 +936,8 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
     if (!active() || pointer.isBusy() || motion || checkpoint === 3) return
     feedback.prepare(); perform()
   }
-  const blur = () => { focused = false; pointer.cancel(); sync() }
-  const focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }
+  const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
     camera.position.set(0.08, 1.88, 4.85 + portraitBoost(aspect, 3.5))

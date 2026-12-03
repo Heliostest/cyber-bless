@@ -161,16 +161,18 @@ describe('a contemporary tea break inspired by Blang tea ecology',()=>{
     pointer(s.hit,'pointerup',b);pointer(document.body,'pointerup',[1,1],2)
     expect(s.progress).toEqual([]);drag(s,'tea-scoop-grip','tea-pot-mouth');expect(s.progress).toEqual([1])
   })
-  it.each(['pause','blur'])('freezes an accepted pour including liquid and stream during %s',event=>{
+  it('freezes an accepted pour including liquid and stream during pause while continuing across blur',()=>{
     let active=true;const s=mount(1,{isActive:()=>active})
+    window.dispatchEvent(new Event('blur'));s.run(.05)
+    expect(s.button.disabled).toBe(false);expect(s.host.querySelector('[data-cue-role="source"]')).not.toBeNull()
     s.button.click();s.run(.3)
     const pot=s.scene.getObjectByName('tea-pot-pivot')!,stream=s.scene.getObjectByName('tea-stream')!,liquid=s.scene.getObjectByName('tea-liquid')!
     expect(Math.abs(pot.rotation.z)).toBeGreaterThan(.1);expect(stream.visible).toBe(true)
     const angle=pot.rotation.z,pos=pot.position.clone(),scale=liquid.scale.clone()
-    if(event==='pause')active=false;else window.dispatchEvent(new Event('blur'))
+    active=false
     s.run(3);expect(pot.rotation.z).toBe(angle);expect(pot.position.equals(pos)).toBe(true);expect(liquid.scale.equals(scale)).toBe(true);expect(s.progress).toEqual([])
     expect(s.button.disabled).toBe(true);expect(s.host.querySelector('[data-cue-role="source"]')).toBeNull()
-    if(event==='pause')active=true;else window.dispatchEvent(new Event('focus'))
+    active=true
     s.run(3);expect(s.progress).toEqual([2]);expect(stream.visible).toBe(false);expect(pot.rotation.z).toBe(0)
   })
   it('native keyboard action shares the same animated settlement and completes once',()=>{

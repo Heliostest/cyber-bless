@@ -28,12 +28,12 @@ export function createQuietEnding(ctx: Context, options: Options) {
   status.className = 'scene-ending-status'; status.setAttribute('aria-hidden', 'true'); status.hidden = true
   progress.max = 1; progress.value = 0; bindSceneAttribute(progress, 'aria-label', COPY.progress)
   status.append(progress); overlay.append(status)
-  let phase: 'idle' | 'running' | 'finished' = 'idle', elapsed = 0, disposed = false, initialized = false, completing = false, focused = true
+  let phase: 'idle' | 'running' | 'finished' = 'idle', elapsed = 0, disposed = false, initialized = false, completing = false
   const composing = new Set<EventTarget>()
   const poses: { object: THREE.Object3D; y: number; quaternion: THREE.Quaternion }[] = []
   const materials = new Map<EmissiveMaterial, { color: THREE.Color; intensity: number }>()
   const warm = new THREE.Color(0xffe3ba), turn = new THREE.Quaternion(), axis = new THREE.Vector3(0, 0, 1)
-  const active = () => !disposed && focused && document.visibilityState !== 'hidden' && (ctx.isActive?.() ?? true) && (options.isActive?.() ?? true)
+  const active = () => !disposed && document.visibilityState !== 'hidden' && (ctx.isActive?.() ?? true) && (options.isActive?.() ?? true)
   function restore() {
     for (const pose of poses) {
       if (options.motion === 'sway') pose.object.quaternion.copy(pose.quaternion)
@@ -81,12 +81,9 @@ export function createQuietEnding(ctx: Context, options: Options) {
   }
   const startComposition = (event: Event) => { if (isEditor(event.target) && event.target) composing.add(event.target) }
   const endComposition = (event: Event) => { if (event.target) composing.delete(event.target) }
-  const blur = () => { focused = false }
-  const focus = () => { focused = true }
   const events = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'keydown']
   for (const event of events) overlay.addEventListener(event, block, true)
   overlay.addEventListener('compositionstart', startComposition, true); overlay.addEventListener('compositionend', endComposition, true)
-  window.addEventListener('blur', blur); window.addEventListener('focus', focus)
   return {
     get running() { return phase === 'running' },
     get completing() { return completing },

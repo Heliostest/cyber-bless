@@ -25,7 +25,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at = 0
   let lifecycle = 0, callbackVersion = 0, phase: Phase = 'placement', elapsed = 0, handoff = false
   let stopResize = () => {}
   // Interactive carry/drape state (pure product choreography; never alters canonical checkpoints).
@@ -39,7 +39,7 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   let lastCamFov = -1
   const markDirty = () => { renderDirty = true }
 
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying
   const callbackActive = () => active() && callbackVersion === lifecycle
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => callbackActive() && (ctx.isSoundEnabled?.() ?? true) })
@@ -245,7 +245,7 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   }
   const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.isComposing && inputActive()) { event.preventDefault(); carryPointer.cancel(); smoothPointer.cancel(); if (phase === 'placement') resetPlacement() } }
   function cancelInput() { carryPointer.cancel(); smoothPointer.cancel(); cancelStroke(); if (phase === 'placement') resetPlacement() }
-  const blur = () => { focused = false; lifecycle++; cancelInput(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycle++; cancelInput(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     cancelInput(); const aspect = sizeStage(canvas, renderer, style, camera)
     if (['focusing', 'smoothing', 'finishing', 'done'].includes(phase)) {

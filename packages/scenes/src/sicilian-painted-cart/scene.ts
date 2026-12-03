@@ -25,10 +25,10 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, checkpoint: Checkpoint = 0, inactiveRendered = false
+  let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
   let dragging = false, maxTravel = 0, stopResize = () => {}
   let transition: { step: 0 | 1; time: number; from: THREE.Vector3 } | null = null
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true)
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true)
   // Host callbacks may synchronously dispatch input or call update again.
   let notifying = false
   function notifyHost(callback: () => void) {
@@ -185,7 +185,7 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
     transition = { step: checkpoint, time: 0, from: moving().position.clone() }; sync(); if (ctx.isReducedMotion?.()) settle()
   }
   const action = () => { if (notifying || !active() || pointer.isBusy() || transition || checkpoint === 3) return; notifyHost(() => feedback.prepare()); advance() }
-  const blur = () => { focused = false; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), distance = Math.max(1, 1 / aspect)
     // Preserve the whole loose wheel and completed draw shafts inside narrow host canvases.

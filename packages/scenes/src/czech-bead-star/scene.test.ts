@@ -249,14 +249,17 @@ describe('an original Czech hollow bead star', () => {
       expect(s.progress).toEqual([]); expect(group.matrixWorld.elements).toEqual(pose.elements); window.dispatchEvent(new Event('focus'))
     }
   })
-  it.each(['blur', 'pause'])('freezes accepted motion without rendering while %s is active', effect => {
+  it('keeps cues visible on blur and freezes accepted motion without rendering while pause is active', () => {
     let active = true
-    const s = mount(0, { isActive: () => active }); s.button.click(); s.run(.15)
+    const s = mount(0, { isActive: () => active })
+    window.dispatchEvent(new Event('blur')); s.run(.05)
+    expect(s.button.disabled).toBe(false); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(false)
+    s.button.click(); s.run(.15)
     const group = s.scene.getObjectByName('bead-loose-strand')!, pose = group.position.clone(), frames = rendered.frames
-    if (effect === 'blur') window.dispatchEvent(new Event('blur')); else active = false
+    active = false
     s.run(2); expect(group.position.equals(pose)).toBe(true); expect(s.progress).toEqual([]); expect(rendered.frames).toBe(frames)
     expect(s.button.disabled).toBe(true); expect((s.host.querySelector('.scene-object-cues') as HTMLElement).hidden).toBe(true)
-    active = true; window.dispatchEvent(new Event('focus')); s.run(2); expect(s.progress).toEqual([2])
+    active = true; s.run(2); expect(s.progress).toEqual([2])
   })
   it('shows material-turning motion while held and restores a cancelled turn without acceptance', () => {
     const s = mount(1), star = s.scene.getObjectByName('bead-star-body')!, p = s.point('bead-star-center'), q: [number, number] = [p[0] + 75, p[1]]

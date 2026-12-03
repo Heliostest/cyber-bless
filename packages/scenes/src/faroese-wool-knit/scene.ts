@@ -156,11 +156,11 @@ function updatePliedTubeInPlace(mesh: THREE.Mesh<THREE.TubeGeometry>, points: XY
 export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
-  let started = false, disposed = false, focused = true, suspended = false, notifying = false, at: Checkpoint = 0
+  let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let lifecycleVersion = 0, stopResize = () => {}, insertAmount = 0, pullAmount = 0
   let motion: { step: 0 | 1; time: number; from: number } | null = null
   let dragging = false, moved = false, maxTravel = 0, maxCross = 0, maxAlong = 0, minAlong = 0, backtrack = 0, along = 0
-  const active = () => started && !disposed && focused && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
+  const active = () => started && !disposed && (ctx.isActive?.() ?? true), inputActive = () => active() && !notifying
   const feedback = createSceneFeedback({ ...ctx, isSoundEnabled: () => active() && (ctx.isSoundEnabled?.() ?? true) })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: '步骤', action: '向左上穿入线圈' }, safe)
   ui.actionBtn.style.minWidth = '44px'; ui.actionBtn.style.minHeight = '44px'
@@ -534,7 +534,7 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
     motion = { step: at, time: 0, from: at === 0 ? insertAmount : pullAmount }; sync(); if (ctx.isReducedMotion?.()) settle()
   }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
-  const blur = () => { focused = false; lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { focused = true; if (!disposed) sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), distance = Math.max(4.35, 4.95 / aspect)
     camera.position.set(0, .80 + distance * .93, distance * .37); camera.lookAt(0, .80, 0); matrices()

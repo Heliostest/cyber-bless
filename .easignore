@@ -48,6 +48,8 @@ assets/scene-icons/soft3d/*
 !assets/environments/**
 !assets/widgets
 !assets/widgets/**
+!assets/world-villa
+!assets/world-villa/*.webp
 !assets/woodfish
 assets/woodfish/*
 !assets/woodfish/blender-v2

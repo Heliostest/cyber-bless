@@ -4,12 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundledWoodfishModel, prepareBundledContent } from "./publish-scene-content.mjs";
 import { SCENE_ICON_IDS } from "../packages/app/src/scene-icon-assets.ts";
+import { VILLA_FLOORS } from "../packages/core/src/villa-layout.ts";
 import { UI_SOUND_FILES } from "../packages/app/src/ui-sound-assets.ts";
 import { generateSceneTestingRevisions } from './scene-testing-revisions.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const assetFiles = [
   "reference-ui/wishes.png",
   ...SCENE_ICON_IDS.map(id => `scene-icons/soft3d/${id}.webp`),
+  ...['house', ...VILLA_FLOORS.flat()].map(id => `world-villa/${id}.webp`),
   "fonts/noto-sans-sc.woff2",
   "fonts/OFL.txt",
   "fonts/nunito-latin-500-normal.woff2",

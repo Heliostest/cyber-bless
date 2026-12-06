@@ -19,6 +19,8 @@ export type Route = {
     | "today"
     | "wishes"
     | "world"
+    | "villa-room"
+    | "villa-edit"
     | "me"
     | "new"
     | "wish"

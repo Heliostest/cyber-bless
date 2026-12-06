@@ -7,6 +7,7 @@ import { Art } from './art';
 import { Context, type AppContext } from './context';
 import { clickOn, renderUI } from './dom-test-utils';
 import { CollectionDetail, World } from './pages';
+import { VillaRoom } from './world-villa';
 import { FulfillWish } from './wishes';
 import { SceneLibraryContext, builtInScenes } from './scene-library';
 import { SCENE_ICON_IDS } from './scene-icon-assets';
@@ -31,10 +32,12 @@ function render(node: ReactNode, state: State) {
 }
 
 describe('ritual-specific wish badges', () => {
-  it('opens the complete wish record from both shelf and collection-grid badges', () => {
-    const go = vi.fn(), ui = renderUI(provider(<World />, badgeState('tanzaku-tanabata'), go));
+  it('opens the complete wish record from both the room and collection-grid badge', () => {
+    const state = badgeState('tanzaku-tanabata');
+    state.villaLayout = { version: 1, placements: [{ roomId: 'wishes', slotId: 'center', collectibleId: 'wish:wish' }] };
+    const go = vi.fn(), ui = renderUI(provider(<><World /><VillaRoom id="wishes" editing={false} /></>, state, go));
     try {
-      const buttons = ui.host.querySelectorAll<HTMLButtonElement>('[data-collectible-id="wish:wish"]');
+      const buttons = ui.host.querySelectorAll<HTMLButtonElement>('[data-collectible-id="wish:wish"], [data-villa-placed="wish:wish"]');
       expect(buttons).toHaveLength(2);
       buttons.forEach(button => clickOn(button));
       expect(go).toHaveBeenCalledTimes(2);
@@ -51,9 +54,11 @@ describe('ritual-specific wish badges', () => {
   });
 
   it.each(['tanzaku-tanabata', 'daruma-eye-painting'])(
-    'uses the original %s icon in the shelf, collection and detail after restoring a save', sceneId => {
-      const state = restore(JSON.stringify(badgeState(sceneId))), before = JSON.stringify(state);
-      const world = render(<World />, state), detail = render(<CollectionDetail id="wish:wish" />, state);
+    'uses the original %s icon in the room, collection and detail after restoring a save', sceneId => {
+      const initial = badgeState(sceneId);
+      initial.villaLayout = { version: 1, placements: [{ roomId: 'wishes', slotId: 'center', collectibleId: 'wish:wish' }] };
+      const state = restore(JSON.stringify(initial)), before = JSON.stringify(state);
+      const world = render(<><World /><VillaRoom id="wishes" editing={false} /></>, state), detail = render(<CollectionDetail id="wish:wish" />, state);
       const badges = [...world.querySelectorAll('.art-badge'), ...detail.querySelectorAll('.art-badge')];
       expect(badges).toHaveLength(3);
       for (const badge of badges) {

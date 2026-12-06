@@ -6,6 +6,9 @@ import { sceneProgress, sceneStepCount } from './scene-steps';
 export { sceneProgress, sceneStepCount } from './scene-steps';
 import { isVisualSceneId, isVisualStyle, normalizeStyleParameters, normalizeVisualPreference, restoreVisualStyles, type VisualStylePreference, type VisualPreferenceInput } from "./visual-style";
 import { openingCollectibleId, replaceHiddenOpeningScenes, validOpeningSceneIds, validOpeningState, validOpeningDay, type OpeningState } from './opening';
+import { placeVillaCollectible, restoreVillaLayout, type VillaLayout, type VillaPlacement } from './villa-layout';
+export { VILLA_FLOORS, VILLA_SLOTS, VILLA_COLLECTIBLE_PROFILES, villaCollectibleProfile, villaSlotFits,
+    type VillaRoomId, type VillaSlot, type VillaPlacement } from './villa-layout';
 export { chooseOpeningScenes, openingCollectibleId, openingExclusions } from './opening';
 export type { OpeningState } from './opening';
 export { sceneIntention } from './scene-intentions';
@@ -140,6 +143,7 @@ export type State = {
     activeSession: Session | null;
     sessions: Session[];
     collectibles: Collectible[];
+    villaLayout?: VillaLayout;
     /** Legacy score data retained for save compatibility; new rituals do not add entries. */
     ledger: {
         id: string;
@@ -297,6 +301,12 @@ export type Action = ({
  | {
     type: "vessel.clear";
     id: string;
+} | ({
+    type: 'villa.place';
+    replaces?: string;
+} & VillaPlacement) | {
+    type: 'villa.remove';
+    collectibleId: string;
 } | {
     type: 'settings.locale';
     value: LocalePreference;
@@ -391,6 +401,15 @@ function ritualNote(sessionId: string, ritual: RitualId, at: string): Note {
 }
 export function reduce(s: State, a: Action): State {
     switch (a.type) {
+        case 'villa.place': {
+            const villaLayout = placeVillaCollectible(s.villaLayout, s.collectibles, a, a.replaces);
+            return villaLayout === s.villaLayout ? s : { ...s, villaLayout };
+        }
+        case 'villa.remove': {
+            const layout = s.villaLayout;
+            if (!layout?.placements.some(entry => entry.collectibleId === a.collectibleId)) return s;
+            return { ...s, villaLayout: { ...layout, placements: layout.placements.filter(entry => entry.collectibleId !== a.collectibleId) } };
+        }
         case 'opening.start': {
             if (s.opening?.status !== 'new')
                 return s;
@@ -924,6 +943,11 @@ export function restore(raw: string | null, initialSettings?: Partial<State["set
     if (!valid)
         throw productError("\u5B58\u6863\u683C\u5F0F\u4E0D\u53D7\u652F\u6301\u6216\u5DF2\u635F\u574F\uFF0C\u539F\u6570\u636E\u5DF2\u4FDD\u7559");
     const s = v as State;
+    if (s.villaLayout !== undefined) {
+        const layout = restoreVillaLayout(s.villaLayout, s.collectibles);
+        if (layout) s.villaLayout = layout;
+        else delete s.villaLayout;
+    }
     if (s.settings.locale !== undefined)
         s.settings.locale = normalizeLocalePreference(s.settings.locale);
     if (s.visualStyles !== undefined)

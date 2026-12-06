@@ -10,6 +10,7 @@ import { Today } from "./home";
 import { CollectionDetail, Wishes, World } from "./pages";
 import { SceneLibraryContext, builtInScenes } from "./scene-library";
 import { SceneArt, SceneBadge, SceneIcon, hasSceneIcon } from "./scene-icons";
+import { VillaRoom } from "./world-villa";
 import {
   BLESSING_SCENE_IDS,
   DAILY_COLLECTED_COPY,
@@ -298,16 +299,22 @@ describe("scene badges", () => {
 });
 
 describe("historical ritual keepsake illustrations", () => {
-  it.each(["woodfish", "crane", "lantern"] as const)("uses the current %s illustration in the room, grid and detail", kind => {
+  it.each([
+    ["woodfish", "collection", "center"],
+    ["crane", "gallery", "case"],
+    ["lantern", "wishes", "center"],
+  ] as const)("uses the current %s illustration in the room, grid and detail", (kind, roomId, slotId) => {
     const state = createState();
     const id = `legacy:${kind}`;
     state.collectibles.push({ id, kind, title: kind, at: "2026-10-01T08:00:00.000Z" });
+    state.villaLayout = { version: 1, placements: [{ collectibleId: id, roomId, slotId }] };
+    const src = `/scene-icons/soft3d/${kind}.webp`;
     const world = render(createElement(World), state);
-    const images = world.querySelectorAll(`[data-collectible-id="${id}"] img.scene-icon`);
-    expect(images).toHaveLength(2);
-    for (const art of images) expect(art.getAttribute("src")).toBe(`/scene-icons/soft3d/${kind}.webp`);
+    expect(world.querySelector(`[data-collectible-id="${id}"] img.scene-icon`)?.getAttribute("src")).toBe(src);
+    const room = render(createElement(VillaRoom, { id: roomId, editing: false }), state);
+    expect(room.querySelector(`[data-villa-placed="${id}"] .collectible-cutout > img`)?.getAttribute("src")).toBe(src);
     const detail = render(createElement(CollectionDetail, { id }), state);
-    expect(detail.querySelector("img.scene-icon")?.getAttribute("src")).toBe(`/scene-icons/soft3d/${kind}.webp`);
+    expect(detail.querySelector("img.scene-icon")?.getAttribute("src")).toBe(src);
   });
 
   it("keeps an unlinked historical commemorative badge neutral", () => {

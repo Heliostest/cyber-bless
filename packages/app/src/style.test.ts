@@ -191,27 +191,21 @@ describe("polka dots", () => {
     },
   );
 
-  it("leave 小天地's room: warm striped wallpaper, its line still AA", () => {
-    const room = declared(".room");
-    expect(dotted(room)).toBe(false);
-    expect(room).not.toMatch(/#dcf6ef|#c3ecdf/); // the page's mint
-    const stripes = room.match(/repeating-linear-gradient\(\s*90deg,((?:[^()]|\([^()]*\))*)\)/);
-    expect(stripes).not.toBeNull();
-    const colours = [...stripes![1].matchAll(/var\((--[a-z-]+)\)|(#[0-9a-f]{6})\b/g)].map(
-      (m) => (m[1] ? token(m[1]) : m[2]),
-    );
-    expect(colours).toContain(token("--butter-tint"));
-    // 留个位置… sits on the wall in --ink-soft.
-    expect(declared(".empty-shelf")).toMatch(/color: var\(--ink-soft\)/);
-    for (const colour of colours)
-      expect(ratio(token("--ink-soft"), colour), colour).toBeGreaterThanOrEqual(4.5);
+  it("uses a separate picture surface and readable controls in the villa", () => {
+    expect(dotted(declared(".villa-cutaway, .villa-stage"))).toBe(false);
+    expect(declared(".villa-floor-buttons button")).toContain("min-inline-size: 44px");
+    expect(declared(".villa-target")).toContain("min-height: 44px");
+    expect(ratio(token("--ink-soft"), token("--sand"))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe("type size", () => {
   it("sets no text below 12px, so CJK stays legible; only the desktop note's Latin caps are 11px", () => {
     const small = rules
-      .filter((r) => parseFloat(r.style.getPropertyValue("font-size")) < 12)
+      .filter((r) => {
+        const size = r.style.getPropertyValue("font-size");
+        return parseFloat(size) * (size.endsWith("rem") ? 16 : 1) < 12;
+      })
       .map((r) => r.selectorText);
     expect(small).toEqual([".desktop-note > span:last-child"]);
   });

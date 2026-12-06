@@ -10,10 +10,10 @@
   "catalogs": {
     "zh-Hans": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "messages": 601,
-        "reviewedAt": "2026-11-30T07:46:50.849Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.481Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -63,15 +63,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.389Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "zh-Hant": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "d2e0270cbaa9829ec9dd83580a4b8e894ebfe176196a653b3e5f8f48844856da",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.316Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "750898765141ef5314b9413504fd9282efa490fd0d472d6c194de481b57d9e1b",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.485Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -121,15 +121,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.393Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "en": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "a4840cd36ec6144e0559ad693d7b0a319eafc689e50624b0723dc50a33c1855c",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.319Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "e8c5c2cbfb4edd1b9ff7f9a5673a6f9dfca7bdb87eadcd41df6d9541b7f3a95e",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.488Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -179,15 +179,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.396Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "ja": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "49733e0279022051a620f2eb57518c6245dc7033260888702bccb235ff13692b",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.323Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "0fcc7001b70a0652d4ec45019e36ba771b09b61b99319be48e0dfadf1ab5ac71",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.491Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -237,15 +237,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.399Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "ko": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "ef510daa66c575925d23258fd7edacfa28c8ffc73b1221fcf137ad18482a056e",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.326Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "b9c5df87873540d5787ef90a09d2dfa97641d054e9192effdbd0115286bb6d8d",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.494Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -295,15 +295,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.402Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "es": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "26e0f1360be42acbdf1b94f03e680dbf47b594af03fef482c95202bc73799103",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.329Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "620797c85ee042e609cb69d02366bc8207c46aba02f72225d00cdb8bcbd9d10c",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.497Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -353,15 +353,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.405Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "pt": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "9ee66af71c9cfa96ab5a76bb2404373ce10274e05a7faf3934c5efbb93e51eaa",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "9d742fba0eda49f9e3d9b1f4e11056ff4c7111f03e288637d5e7744faf23efca",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.500Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -411,15 +411,15 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.409Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     },
     "fr": {
       "app": {
-        "sourceHash": "ea1cfda17882e65daca786e156462e92c284a95001919bc3d32497813bbb1ea3",
-        "targetHash": "4ee9886609ec8118bff6a5eac948b0480587c2c7af080461a2585564257aab76",
-        "messages": 601,
-        "reviewedAt": "2026-12-02T09:54:44.336Z",
+        "sourceHash": "5184efeb9113d3ec52aad349034374ce6fe501f38413a22cf72e6b8cb7e5ed88",
+        "targetHash": "2029e0e1486802d78be308eadde697d8ffe90662c8cc8ff848350393fbe3c58f",
+        "messages": 636,
+        "reviewedAt": "2026-12-06T17:08:05.504Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -469,7 +469,7 @@
         "messages": 2315,
         "reviewedAt": "2026-12-05T00:40:32.412Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of the revised close inspection hint in each locale"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       }
     }
   }

@@ -7,7 +7,7 @@ import { configureHour12, getHour12 } from '@wbr/i18n';
 import { IntlProvider } from 'react-intl';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, } from "react";
 import { createStore, type Host, type HapticStrength, type InternalUpdateState } from "@wbr/runtime";
-import { rituals, sceneProgress, sceneStepCount } from "@wbr/core";
+import { rituals, sceneProgress, sceneStepCount, VILLA_FLOORS, type VillaRoomId } from "@wbr/core";
 import { createSoftSoundPlayer, type SoftSound } from "@wbr/shared";
 import { createUiSoundPlayer, type UiSound } from './ui-sounds';
 import { UI_SOUND_FILES, RESULT_SOUND_DURATIONS } from './ui-sound-assets';
@@ -15,6 +15,7 @@ import type { AudioInspector } from './context';
 import { Context, type Route, type FulfillmentDraft } from "./context";
 import { Icon } from "./art";
 import { CollectionDetail, History, Me, Wishes, World } from "./pages";
+import { VillaRoom } from "./world-villa";
 import { Today, ritualTitle } from "./home";
 import { NewWish, WishDetail, WishNote, FulfillWish } from "./wishes";
 import { fontStyles } from "./assets";
@@ -94,6 +95,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         document.title = tr('一日一念');
     }, [locale]);
     const [routes, setRoutes] = useState<Route[]>(() => [permittedRoute(initialRoute ?? { page: "today" }, internalToolsEnabled)]);
+    const [villaFloor, setVillaFloor] = useState(1);
     useEffect(() => {
         if (!internalToolsEnabled)
             setRoutes(old => old.some(isInternalRoute) ? [permittedRoute(old.at(-1)!, false)] : old);
@@ -446,7 +448,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
       </div>);
     const section = route.page === "wish" || route.page === "new"
         ? "wishes"
-        : route.page === "collection"
+        : route.page === "collection" || route.page === "villa-room" || route.page === "villa-edit"
             ? "world"
             : route.page === "history"
                 ? "world"
@@ -495,8 +497,13 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             ? "+1"
             : "";
     };
-    const page = route.page === 'privacy' || route.page === 'support' ? <LegalInformation kind={route.page}/> :
-        route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? (<World />) : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
+    const world = <World floor={villaFloor} onFloor={setVillaFloor} />;
+    const villaId = route.id as VillaRoomId;
+    const villaRoute = route.page === 'villa-room' || route.page === 'villa-edit';
+    const page = villaRoute ? VILLA_FLOORS.flat().includes(villaId)
+        ? <VillaRoom key={routeKey} id={villaId} editing={route.page === 'villa-edit'} /> : world
+        : route.page === 'privacy' || route.page === 'support' ? <LegalInformation kind={route.page}/> :
+        route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? world : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
     return (<IntlProvider locale={formatLocale} defaultLocale="zh-Hans" messages={catalogData[locale]}><ContentContext.Provider value={content ?? {}}>
       <Context.Provider value={{
             state,

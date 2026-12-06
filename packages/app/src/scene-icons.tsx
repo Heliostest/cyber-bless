@@ -9,12 +9,12 @@ export function hasSceneIcon(id: string): boolean {
 }
 
 /** The scene's decorative illustration, or nothing for an unknown scene. */
-export function SceneIcon({ id }: { id: string }) {
+export function SceneIcon({ id, lazy }: { id: string; lazy?: boolean }) {
   const file = sceneIconFile(id);
-  return file ? <SceneImage key={id} file={file} /> : null;
+  return file ? <SceneImage key={id} file={file} lazy={lazy} /> : null;
 }
 
-function SceneImage({ file }: { file: string }) {
+function SceneImage({ file, lazy }: { file: string; lazy?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <Icon name="leaf" />;
   return (
@@ -27,6 +27,7 @@ function SceneImage({ file }: { file: string }) {
       aria-hidden="true"
       draggable={false}
       decoding="async"
+      loading={lazy ? "lazy" : undefined}
       onError={() => setFailed(true)}
     />
   );
@@ -42,10 +43,10 @@ export function SceneBadge({ id }: { id: string }) {
 }
 
 /** A scene illustration in the existing small item slot. */
-export function SceneArt({ id }: { id: string }) {
+export function SceneArt({ id, lazy }: { id: string; lazy?: boolean }) {
   return (
     <div className="art art-small scene-art" data-scene={id} aria-hidden="true">
-      {hasSceneIcon(id) ? <SceneIcon id={id} /> : <Icon name="leaf" />}
+      {hasSceneIcon(id) ? <SceneIcon id={id} lazy={lazy} /> : <Icon name="leaf" />}
     </div>
   );
 }

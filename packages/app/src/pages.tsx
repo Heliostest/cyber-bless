@@ -3,9 +3,9 @@ import { translate as tr, message } from '@wbr/i18n';
 import { LanguageSetting } from './language-setting';
 import { InternalUpdatesPanel } from './internal-updates-panel';
 import { useState } from "react";
-import { collectibleSceneId, isSceneFavorite, rituals, type Collectible } from "@wbr/core";
+import { collectibleSceneId, isSceneFavorite, rituals, villaCollectibleProfile } from "@wbr/core";
 import { isSceneVisibleInApp } from '@wbr/core/daily-scenes';
-import { Art, Icon } from "./art";
+import { Icon } from "./art";
 import { formatDate, statusText, useApp } from "./context";
 import { ritualTitle } from "./home";
 import { FavoriteChip } from "./scene-experience";
@@ -15,6 +15,8 @@ import { SceneArt, hasSceneIcon } from "./scene-icons";
 import { PageHead } from "./page-heading";
 import { WishRitualRack } from "./wish-ritual-rack";
 import { WishDetail } from "./wishes";
+import { CollectibleArt, collectibleRoute } from "./collectible-art";
+import { VillaOverview, villaRoomName } from "./world-villa";
 export function Empty({ title, body, action, onClick, soundCue, }: {
     title: string;
     body: string;
@@ -70,85 +72,48 @@ export function Wishes() {
       <p className="privacy-note">{tr("\u5FC3\u613F\u4EC5\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002")}</p>
     </div>);
 }
-/** Historical ritual kinds share their matching scene's current illustration. */
-function CollectibleArt({ item, small, }: {
-    item: Collectible;
-    small?: boolean;
-}) {
-    const { state } = useApp();
-    if (item.kind === "scene")
-        return <SceneArt id={item.sceneId ?? ""}/>;
-    if (item.kind === "badge") {
-        const wish = state.wishes.find(w => w.id === item.wishId);
-        return <Art kind="badge" sceneId={wish?.sourceSceneId} small={small}/>;
-    }
-    return <SceneArt id={item.kind}/>;
-}
-export function World() {
+export function World({ floor, onFloor }: { floor?: number; onFloor?: (next: number) => void } = {}) {
+    const [localFloor, setLocalFloor] = useState(1);
+    const [search, setSearch] = useState('');
     const { state, dispatch, go, arrival } = useApp();
     const { entries } = useSceneLibrary();
-    // This room's landing states: the newest slot is hidden while its sticker
-    // flies, then pops in with a 新 ring, and the count pill bumps.
     const slotState = (id: string) => arrival?.collectibleId === id
         ? arrival.phase === "flying"
             ? "flying"
             : "landed"
         : null;
-    const bumped = arrival?.collectibleId && arrival.phase === "landed";
-    const openItem = (item: Collectible) => {
-        const wish = item.kind === "badge" && state.wishes.find(w => w.id === item.wishId && w.status === "fulfilled");
-        go(wish ? { page: "wish", id: wish.id } : { page: "collection", id: item.id }, { sound: 'navigate' });
-    };
+    const query = search.trim().toLocaleLowerCase();
+    const items = [...state.collectibles].reverse().filter(item => localizedTitle(item).toLocaleLowerCase().includes(query));
     return (<>
       <PageHead eyebrow={tr("\u628A\u6BCF\u4E00\u4EFD\u5C0F\u7F8E\u597D\uFF0C\u90FD\u7559\u5728\u8FD9\u91CC")} title={tr("\u6211\u7684\u5C0F\u5929\u5730")}/>
-      <div className="room">
-        <span className={`count-pill room-count${bumped ? " pill-bump" : ""}`} key={bumped ? arrival!.key : "count"}>
-          {message('app.collection.count', { n: state.collectibles.length })}
-        </span>
-        <div className="room-window">
-          <span />
-          <span />
-        </div>
-        <div className="room-shelf">
-          {state.collectibles.slice(-3).map((c) => {
-            const slot = slotState(c.id);
-            return (<button data-audio-cue="navigate" key={c.id} aria-label={tr("\u67E5\u770B{p0}", { p0: localizedTitle(c) })} data-collectible-id={c.id} data-arriving={slot === "flying" ? "" : undefined} className={slot === "landed" ? "reward-landed" : undefined} onClick={() => openItem(c)}>
-                <CollectibleArt item={c} small/>
-                {slot === "landed" && (<>
-                    <span className="new-mark">{tr("\u65B0")}</span>
-                    <span className="reward-sparks" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  </>)}
-              </button>);
-        })}
-          {!state.collectibles.length && (<span className="empty-shelf">{tr("\u7559\u4E2A\u4F4D\u7F6E\uFF0C\u7ED9\u5373\u5C06\u5230\u6765\u7684\u7F8E\u597D")}</span>)}
-        </div>
-        <div className="room-floor"/>
-      </div>
+      <VillaOverview floor={floor ?? localFloor} onFloor={onFloor ?? setLocalFloor} />
+      <section id="villa-archive" className="villa-archive">
       <div className="section-heading">
         <h2>{tr("\u65F6\u5149\u91CC\u7684\u5C0F\u6536\u85CF")}</h2>
       </div>
-      {state.collectibles.length ? (<div className="collection-grid">
-          {[...state.collectibles].reverse().map((c) => {
+      {state.collectibles.length > 0 && <input className="villa-search" type="search" aria-label={message('app.villa.search')}
+        placeholder={message('app.villa.search')} value={search} onChange={event => setSearch(event.target.value)} />}
+      {items.length ? (<div className="collection-grid">
+          {items.map((c) => {
                 const slot = slotState(c.id);
                 const sceneId = collectibleSceneId(c);
                 const sceneEntry = sceneId ? entries.find((e) => e.id === sceneId) : undefined;
                 const favorite = sceneEntry ? isSceneFavorite(state, sceneEntry.id) : false;
                 return (<div key={c.id} className="collection-slot" data-arriving={slot === "flying" ? "" : undefined}>
-                <button data-audio-cue="navigate" type="button" className={`collection-card${slot === "landed" ? " reward-landed" : ""}`} data-collectible-id={c.id} onClick={() => openItem(c)}>
-                  <CollectibleArt item={c} small/>
+                <button data-audio-cue="navigate" type="button" className={`collection-card${slot === "landed" ? " reward-landed" : ""}`} data-collectible-id={c.id} onClick={() => go(collectibleRoute(c, state), { sound: 'navigate' })}>
+                  <CollectibleArt item={c} small lazy/>
                   <strong>{localizedTitle(c)}</strong>
+                  <span className="villa-collection-room">{villaRoomName(villaCollectibleProfile(c).roomId)}</span>
                   <small>{formatDate(c.at)}</small>
+                  {slot === 'landed' && <span className="new-mark">{tr("新")}</span>}
                 </button>
                 {sceneEntry && (<button data-audio-cue={favorite ? "toggleOff" : "toggleOn"} type="button" className="collection-favorite" aria-label={tr("\u6536\u85CF{p0}", { p0: localizedTitle(sceneEntry) })} aria-pressed={favorite} onClick={() => dispatch({ type: "scene.favorite", id: sceneEntry.id, favorite: !favorite })}>
                   <span aria-hidden="true"><Icon name="heart"/></span>
                 </button>)}
               </div>);
             })}
-        </div>) : (<Empty soundCue="navigate" title={tr("\u5C0F\u5929\u5730\uFF0C\u7B49\u4F60\u6162\u6162\u586B\u6EE1")} body={tr("\u5B8C\u6210\u4E00\u4E2A\u5C0F\u4EEA\u5F0F\uFF0C\u628A\u7B2C\u4E00\u4EF6\u6536\u85CF\u5E26\u56DE\u5BB6\u3002")} action={tr("\u53BB\u505A\u4E2A\u5C0F\u4EEA\u5F0F")} onClick={() => go({ page: "today" }, { sound: 'navigate' })}/>)}
+        </div>) : query ? <p className="quiet">{message('app.villa.noMatches')}</p> : (<Empty soundCue="navigate" title={tr("\u5C0F\u5929\u5730\uFF0C\u7B49\u4F60\u6162\u6162\u586B\u6EE1")} body={tr("\u5B8C\u6210\u4E00\u4E2A\u5C0F\u4EEA\u5F0F\uFF0C\u628A\u7B2C\u4E00\u4EF6\u6536\u85CF\u5E26\u56DE\u5BB6\u3002")} action={tr("\u53BB\u505A\u4E2A\u5C0F\u4EEA\u5F0F")} onClick={() => go({ page: "today" }, { sound: 'navigate' })}/>)}
+      </section>
     </>);
 }
 export function CollectionDetail({ id }: {

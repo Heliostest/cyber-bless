@@ -78,8 +78,8 @@ export function resolveTarget(flight: RewardFlight): {
 } {
   if (flight.collectibleId) {
     const el = document.querySelector(
-      `[data-collectible-id="${flight.collectibleId}"]`,
-    );
+      `[data-reward-collectible="${flight.collectibleId}"]`,
+    ) ?? document.querySelector(`[data-collectible-id="${flight.collectibleId}"]`);
     if (el) return { el, kind: "shelf" };
   }
   if (flight.wishId) {

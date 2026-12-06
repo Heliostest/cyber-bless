@@ -693,8 +693,7 @@ describe("小天地's 回看", () => {
     );
     const ui = await openApp(state);
     await ui.tap(ui.host.querySelector('[data-tab="world"]')!);
-    // A collected scene shows its drawn icon, in the shelf and the grid.
-    expect(ui.host.querySelectorAll(".room-shelf .scene-art")).toHaveLength(2);
+    expect(ui.host.querySelectorAll("[data-villa-floor]")).toHaveLength(4);
     expect(ui.host.querySelectorAll(".collection-grid .scene-art")).toHaveLength(2);
     await ui.tap(
       ui.host.querySelector(
@@ -741,7 +740,7 @@ describe("小天地's collection records", () => {
     expect(ui.button('场景目录', '.settings-card')).toBeDefined();
     expect(ui.host.textContent).not.toContain('功德');
     await ui.tap(ui.host.querySelector('[data-tab="world"]')!);
-    expect(ui.host.querySelector('.room .count-pill')?.textContent).toBe('2 件珍藏');
+    expect(ui.host.querySelector('.villa-album-link .count-pill')?.textContent).toBe('2 件珍藏');
     expect(ui.host.querySelectorAll('.collection-card')).toHaveLength(2);
     expect(ui.button('仪式时光', '.settings-card')).toBeUndefined();
     await ui.tap(ui.host.querySelector(`.collection-card[data-collectible-id="${kept.id}"]`)!);
@@ -759,18 +758,20 @@ describe("小天地's collection records", () => {
     ui.unmount();
   });
 
-  it("reopens a finished collected scene from the shelf after returning from its detail", async () => {
+  it("reopens a finished collected scene from its room after returning from the album detail", async () => {
     const state = withRecords({ crane: 3 });
     const kept = keepsake("crane", "2026-10-05");
     state.collectibles.push(kept);
+    state.villaLayout = { version: 1, placements: [{ roomId: "gallery", slotId: "case", collectibleId: kept.id }] };
     const ui = await openApp(state);
     await ui.tap(ui.host.querySelector('[data-tab="world"]')!);
     await ui.tap(ui.host.querySelector(`.collection-card[data-collectible-id="${kept.id}"]`)!);
     expect(ui.page()).toBe('collection');
     await ui.tap(ui.host.querySelector('.back-button')!);
     expect(ui.page()).toBe('world');
+    await ui.tap(ui.host.querySelector('[data-villa-room-link="gallery"]')!);
     await ui.tap(
-      ui.host.querySelector(`.room-shelf [data-collectible-id="${kept.id}"]`)!,
+      ui.host.querySelector(`[data-villa-placed="${kept.id}"]`)!,
     );
     expect(ui.page()).toBe('collection');
     await ui.tap(ui.button("回看这场仪式", ".form-card"));

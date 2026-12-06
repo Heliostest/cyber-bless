@@ -6,6 +6,7 @@
 @import "./wishes.css";
 @import "./wish-badges.css";
 @import "./test-feedback-overlay.css";
+@import "./world-villa.css";
 /*
  * Cozy-island shell, the App's UI. Tokens and patterns are ported from
  * animal-island-ui: mint primary, candy accents, chunky press buttons on a
@@ -2169,89 +2170,6 @@ button:hover:not(:disabled) {
   width: 15px;
   height: 15px;
 }
-/* 小天地 as an island room: warm striped wallpaper, sky window, plank floor.
-   The wall is butter, not the page's dotted mint, so the room reads as an
-   interior rather than a hole cut in the page. */
-.room {
-  height: 260px;
-  border: 4px solid var(--rim);
-  border-radius: var(--radius-panel);
-  background:
-    linear-gradient(180deg, #fffaf00d, #c9a0531a),
-    repeating-linear-gradient(
-      90deg,
-      var(--butter-tint) 0 18px,
-      #fdeab0 18px 26px
-    );
-  position: relative;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 2px var(--edge),
-    var(--soft-drop);
-}
-.room-window {
-  position: absolute;
-  top: 22px;
-  left: 24px;
-  width: 78px;
-  height: 92px;
-  border: 6px solid var(--rim);
-  border-radius: 40px 40px 8px 8px;
-  background:
-    radial-gradient(ellipse 16px 8px at 30% 66%, #ffffffe6 92%, transparent),
-    radial-gradient(ellipse 11px 6px at 44% 60%, #ffffffe6 92%, transparent),
-    linear-gradient(180deg, #9fd7f5, #d8f0fb);
-  box-shadow:
-    0 0 0 2px var(--edge),
-    0 4px 0 2px #efd49a;
-}
-.room-window:before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  height: 100%;
-  width: 5px;
-  margin-left: -2.5px;
-  background: var(--rim);
-}
-.room-window:after {
-  content: "";
-  position: absolute;
-  top: 55%;
-  width: 100%;
-  height: 5px;
-  background: var(--rim);
-}
-/* The collection total belongs inside the room, clear of the window and shelf. */
-.room-count {
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  z-index: 2;
-  max-width: calc(100% - 140px);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.room-shelf {
-  position: absolute;
-  bottom: 56px;
-  left: 15px;
-  right: 15px;
-  height: 90px;
-  border-bottom: 10px solid #c98f5a;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  z-index: 1;
-  box-shadow: 0 4px 0 #9c6a3d;
-}
-.room-shelf button {
-  width: 30%;
-  background: transparent;
-  padding: 0;
-}
-.room-shelf button,
 .collection-card,
 .wish-card,
 .linked-ritual p {
@@ -2313,39 +2231,6 @@ button:hover:not(:disabled) {
   --spark-x: 24px;
   --spark-y: -14px;
   animation-delay: 0.19s;
-}
-.empty-shelf {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  margin-bottom: 18px;
-  text-align: center;
-}
-.room-floor {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 52px;
-  border-top: 4px solid #c98f5a;
-  background: repeating-linear-gradient(
-    90deg,
-    #e8b783 0 46px,
-    #d9a26c 46px 49px
-  );
-}
-/* A round rug on the planks. */
-.room-floor::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  width: 168px;
-  height: 28px;
-  margin-left: -84px;
-  border-radius: 50%;
-  border: 3px dashed var(--bubblegum-ledge);
-  background: var(--bubblegum-tint);
-  box-shadow: 0 0 0 4px var(--bubblegum-tint);
 }
 .collection-grid {
   display: grid;
@@ -4415,7 +4300,6 @@ img.scene-icon {
   object-fit: contain;
 }
 /* Transparent keepsakes sit directly on the room, card and detail page. */
-.room-shelf .scene-art,
 .collection-card .scene-art,
 .app-shell[data-page="collection"] .app-content > .scene-art {
   padding: 0;

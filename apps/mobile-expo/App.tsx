@@ -26,8 +26,7 @@ import { SafeAreaBackground } from './SafeAreaBackground';
 import { shareImage } from './share-image';
 import { shareLink } from './share-link';
 import { readUiSound } from './ui-sound';
-import { detectInternalToolsEnabled } from './internal-tools';
-import { INTERNAL_TOOLS_ENABLED } from '@wbr/app/internal-tools-config';
+import { internalToolsEnabled, internalUpdatesEnabled } from './internal-tools';
 import { readTestFeedback, writeTestFeedback, flushTestFeedbackWrites, submitTestFeedback, fetchTestFeedbackStatus, testFeedbackInfo } from './test-feedback';
 import {createNativeUpdateHost} from './internal-updates';
 import {resolveBundledAssetUris} from './bundled-assets';
@@ -70,15 +69,13 @@ export default function App() {
 function Shell() {
   const [active, setActive] = useState(AppState.currentState === "active");
   const activeRef=useRef(active);activeRef.current=active;
-  const [internalToolsEnabled, setInternalToolsEnabled] = useState(INTERNAL_TOOLS_ENABLED);
   const [feedbackInfo, setFeedbackInfo] = useState<TestFeedbackInfo>({ platform: Platform.OS === 'ios' ? 'ios' : 'android', appVersion: 'unknown', buildNumber: 'unknown', osVersion: String(Platform.Version) });
-  useEffect(() => { let disposed = false; void testFeedbackInfo().then(info => { if (!disposed) setFeedbackInfo(info); }); return () => { disposed = true; }; }, []);
   useEffect(() => {
-    if (!active) return;
+    if (!internalToolsEnabled) return;
     let disposed = false;
-    void detectInternalToolsEnabled().then(enabled => { if (!disposed) setInternalToolsEnabled(enabled); });
+    void testFeedbackInfo().then(info => { if (!disposed) setFeedbackInfo(info); });
     return () => { disposed = true; };
-  }, [active]);
+  }, []);
   const [backRequest, setBackRequest] = useState(0);
   const [generation, setGeneration] = useState(0);
   const domGeneration=useRef(0);
@@ -106,10 +103,18 @@ function Shell() {
     read: () => AsyncStorage.getItem(SAVE_KEY),
     write: (raw) => AsyncStorage.setItem(SAVE_KEY, raw),
   }, synchronizeWidgets, () => console.warn('[Widgets] Cache update failed; retrying on the next foreground refresh.')));
-  const [updateHost]=useState(()=>createNativeUpdateHost({isActive:()=>activeRef.current,flushWrites:async()=>{await storage.flushWrites();await flushTestFeedbackWrites();await storage.flushProjection()}}));
+  const [updateHost] = useState(() => internalUpdatesEnabled ? createNativeUpdateHost({
+    isActive: () => activeRef.current,
+    flushWrites: async () => {
+      await storage.flushWrites();
+      await flushTestFeedbackWrites();
+      await storage.flushProjection();
+    },
+  }) : undefined);
   const updates=Updates.useUpdates();
-  useEffect(()=>{updateHost.updateProgress(updates.downloadProgress??0)},[updateHost,updates.downloadProgress]);
+  useEffect(()=>{updateHost?.updateProgress(updates.downloadProgress??0)},[updateHost,updates.downloadProgress]);
   const requestInternalUpdate=useCallback(async(action:InternalUpdateAction)=>{
+    if (!updateHost) throw Error('Internal updates are disabled');
     if(action==='apply'){applyingRef.current=true;setNativeApplying(true)}
     try{const result=await updateHost.request(action);if(action==='apply'&&result.phase!=='applying'){applyingRef.current=false;setNativeApplying(false)}return result}
     catch(error){if(action==='apply'){applyingRef.current=false;setNativeApplying(false)}throw error}
@@ -216,7 +221,7 @@ function Shell() {
         onDomReady={onDomReady}
         onDomFailure={onDomFailure}
         assetMap={assetMap}
-        requestInternalUpdate={requestInternalUpdate}
+        requestInternalUpdate={internalUpdatesEnabled ? requestInternalUpdate : undefined}
         readSave={readSave}
         readContentHistory={readContentHistory}
         readSceneAsset={readSceneAsset}
@@ -227,11 +232,11 @@ function Shell() {
         releaseSceneAssets={releaseSceneAssets}
         maintainSceneCache={maintainSceneCache}
         internalToolsEnabled={internalToolsEnabled}
-        feedbackInfo={feedbackInfo}
-        readTestFeedback={readTestFeedback}
-        writeTestFeedback={writeTestFeedback}
-        submitTestFeedback={submitTestFeedback}
-        fetchTestFeedbackStatus={fetchTestFeedbackStatus}
+        feedbackInfo={internalToolsEnabled ? feedbackInfo : undefined}
+        readTestFeedback={internalToolsEnabled ? readTestFeedback : undefined}
+        writeTestFeedback={internalToolsEnabled ? writeTestFeedback : undefined}
+        submitTestFeedback={internalToolsEnabled ? submitTestFeedback : undefined}
+        fetchTestFeedbackStatus={internalToolsEnabled ? fetchTestFeedbackStatus : undefined}
         writeSave={writeSave}
         haptic={haptic}
         shareImage={shareImage}
@@ -286,7 +291,7 @@ function Shell() {
           >
             <Text style={styles.retryLabel}>{copy['native.failure.retry']}</Text>
           </Pressable>
-          {internalToolsEnabled&&Updates.isEnabled&&<InternalUpdateRecovery host={recoveryHost} copy={copy}/>}
+          {internalUpdatesEnabled&&<InternalUpdateRecovery host={recoveryHost} copy={copy}/>}
         </ScrollView>
       )}
     </SafeAreaView>

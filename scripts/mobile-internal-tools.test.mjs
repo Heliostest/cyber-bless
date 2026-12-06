@@ -8,37 +8,56 @@ const require = createRequire(import.meta.url);
 const { transformSync } = require('@babel/core');
 const filename = new URL('../apps/mobile-expo/internal-tools.ts', import.meta.url);
 
-function detector({ enabled = true, dev = false, platform = 'ios' } = {}) {
+function mobileTools({ enabled = true, updatesEnabled = false, dev = false, platform = 'ios' } = {}) {
   const { code } = transformSync(readFileSync(filename, 'utf8'), { filename: filename.pathname, babelrc: false, configFile: false,
     presets: [require.resolve('babel-preset-expo')], caller: { name: 'metro', platform, isDev: dev, isServer: false, bundler: 'metro', supportsStaticESM: false } });
   const module = { exports: {} };
   const context = { module, exports: module.exports, __DEV__: dev, require: name => {
     if (name === '@wbr/app/internal-tools-config') return { INTERNAL_TOOLS_ENABLED: enabled };
     if (name === 'react-native') return { Platform: { OS: platform } };
+    if (name === 'expo-updates') return { isEnabled: updatesEnabled };
     if (name === 'expo') return { requireOptionalNativeModule: () => { throw Error('Build access must not depend on a store receipt'); } };
     if (name.startsWith('@babel/runtime/')) return require(name);
     throw Error(`Unexpected import ${name}`);
   } };
   vm.runInNewContext(code, context);
-  return module.exports.detectInternalToolsEnabled;
+  return module.exports;
 }
 
-test('enabled builds open tools on iOS and Android without native receipt detection', async () => {
-  for (const platform of ['ios', 'android']) for (const dev of [true, false]) {
-    assert.equal(await detector({ platform, dev })(), true);
+test('iOS distribution uses its native build setting for both internal tools and manual updates', () => {
+  for (const updatesEnabled of [false, true]) {
+    const tools = mobileTools({ updatesEnabled });
+    assert.equal(tools.internalToolsEnabled, updatesEnabled);
+    assert.equal(tools.internalUpdatesEnabled, updatesEnabled);
   }
 });
 
-test('the build switch closes tools consistently when internal testing is finished', async () => {
-  for (const platform of ['ios', 'android']) for (const dev of [true, false]) {
-    assert.equal(await detector({ enabled: false, platform, dev })(), false);
+test('development and Android retain feedback access independently of update transport', () => {
+  for (const options of [{ dev: true }, { platform: 'android' }]) {
+    const tools = mobileTools(options);
+    assert.equal(tools.internalToolsEnabled, true);
+    assert.equal(tools.internalUpdatesEnabled, false);
   }
 });
 
-test('native startup and the browser host use the same small build configuration', () => {
+test('the shared kill switch still closes both tools on every platform', () => {
+  for (const platform of ['ios', 'android']) for (const dev of [true, false]) {
+    const tools = mobileTools({ enabled: false, updatesEnabled: true, platform, dev });
+    assert.equal(tools.internalToolsEnabled, false);
+    assert.equal(tools.internalUpdatesEnabled, false);
+  }
+});
+
+test('the native bridge exposes internal actions only while enabled, and web keeps its own gate', () => {
   const native = readFileSync(new URL('../apps/mobile-expo/App.tsx', import.meta.url), 'utf8');
+  const dom = readFileSync(new URL('../apps/mobile-expo/BlessingDom.tsx', import.meta.url), 'utf8');
   const browser = readFileSync(new URL('../apps/cyber-bless/src/App.tsx', import.meta.url), 'utf8');
-  assert.match(native, /useState\(INTERNAL_TOOLS_ENABLED\)/);
+  assert.match(native, /internalToolsEnabled=\{internalToolsEnabled\}/);
+  for (const action of ['readTestFeedback', 'writeTestFeedback', 'submitTestFeedback', 'fetchTestFeedbackStatus']) {
+    assert.ok(native.includes(`${action}={internalToolsEnabled ? ${action} : undefined}`), action);
+  }
+  assert.match(native, /requestInternalUpdate=\{internalUpdatesEnabled \? requestInternalUpdate : undefined\}/);
+  assert.match(dom, /testFeedback: internalToolsEnabled \? feedbackHost : undefined/);
   assert.match(browser, /if \(INTERNAL_TOOLS_ENABLED\) host\.testFeedback/);
   assert.match(browser, /internalToolsEnabled=\{INTERNAL_TOOLS_ENABLED\}/);
 });

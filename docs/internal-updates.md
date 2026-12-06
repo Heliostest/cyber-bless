@@ -6,6 +6,8 @@
 
 旧安装包没有 `expo-updates`，必须先安装一次新内测包。新包需要正确的原生依赖锁、更新地址、公钥证书、平台 runtime，以及所有离线资产。普通/default 与正式构建关闭更新；指定内测构建必须同时满足共享 `INTERNAL_TOOLS_ENABLED` 和 `EXPO_INTERNAL_UPDATES=1`。EAS `preview` 已明确开启，`production` 没有开启。Mac 构建由已冻结的 `store/ios/release-input.json` 中 `internalUpdates` 布尔值决定，缺省为 false；指定内测接入包改为 true，连同真实新编号审阅、提交和冻结。仍按[发布入口](../scripts/ios-release/README.md)操作，不能把环境变量临时加到旧 tag 上冒充冻结输入。
 
+iOS 分发包的手动更新、邀请码反馈和内测场景目录共用这个打包决定。关闭时，原生包禁用在线更新，应用页面也无法调用反馈或手动更新接口。iOS 开发调试仍可使用反馈和场景目录。
+
 原生依赖、权限、桥接口或公钥根改变时，需要新安装包。不能用命令参数把不兼容更新伪装成旧 runtime。每个平台分别准备，fingerprint 可能不同。
 
 先在发布机执行 `npm run updates:setup`。默认私钥位于 `%LOCALAPPDATA%/CyberBless/internal-updates/private-key.pem`，只把公钥证书 `apps/mobile-expo/certs/internal-updates.pem` 纳入 Git。已有证书不能随意替换；备份私钥时沿用本机凭据保管方式，不复制到仓库、日志或更新包。

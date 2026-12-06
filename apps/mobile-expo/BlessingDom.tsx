@@ -51,7 +51,7 @@ export default function BlessingDom({
   domSession:number;
   onDomReady(session:number):Promise<void>;
   onDomFailure(session:number):Promise<void>;
-  requestInternalUpdate(action:InternalUpdateAction):Promise<InternalUpdateState>;
+  requestInternalUpdate?(action:InternalUpdateAction):Promise<InternalUpdateState>;
   readSave(): Promise<string | null>;
   writeSave(raw: string): Promise<void>;
   haptic(strength?: HapticStrength): Promise<void>;
@@ -66,11 +66,11 @@ export default function BlessingDom({
   systemHour12?: boolean;
   backRequest: number;
   internalToolsEnabled: boolean;
-  feedbackInfo: TestFeedbackInfo;
-  readTestFeedback(): Promise<string | null>;
-  writeTestFeedback(raw: string): Promise<void>;
-  submitTestFeedback(endpoint: string, token: string, reportJSON: string): Promise<string>;
-  fetchTestFeedbackStatus(endpoint: string, token: string, queryJSON: string): Promise<string>;
+  feedbackInfo?: TestFeedbackInfo;
+  readTestFeedback?(): Promise<string | null>;
+  writeTestFeedback?(raw: string): Promise<void>;
+  submitTestFeedback?(endpoint: string, token: string, reportJSON: string): Promise<string>;
+  fetchTestFeedbackStatus?(endpoint: string, token: string, queryJSON: string): Promise<string>;
   navigationRequest?: WidgetNavigationRequest;
   onNavigationConsumed(requestId: number): Promise<void>;
   dom?: import("expo/dom").DOMProps;
@@ -94,13 +94,16 @@ export default function BlessingDom({
   actions.shareLink = shareLink;
   actions.readUiSound = readUiSound;
   actions.requestInternalUpdate=requestInternalUpdate;
+  const internalUpdates = useMemo(() => ({
+    request: (action: InternalUpdateAction) => actions.requestInternalUpdate!(action),
+  }), [actions]);
   const feedbackActions = useMemo(() => ({ readTestFeedback, writeTestFeedback, submitTestFeedback, fetchTestFeedbackStatus }), []);
   Object.assign(feedbackActions, { readTestFeedback, writeTestFeedback, submitTestFeedback, fetchTestFeedbackStatus });
   const feedbackHost = useMemo(() => ({
-    read: () => feedbackActions.readTestFeedback(),
-    write: (raw: string) => feedbackActions.writeTestFeedback(raw),
-    send: (endpoint: string, token: string, raw: string) => feedbackActions.submitTestFeedback(endpoint, token, raw),
-    readStatus: (endpoint: string, token: string, raw: string) => feedbackActions.fetchTestFeedbackStatus(endpoint, token, raw),
+    read: () => feedbackActions.readTestFeedback!(),
+    write: (raw: string) => feedbackActions.writeTestFeedback!(raw),
+    send: (endpoint: string, token: string, raw: string) => feedbackActions.submitTestFeedback!(endpoint, token, raw),
+    readStatus: (endpoint: string, token: string, raw: string) => feedbackActions.fetchTestFeedbackStatus!(endpoint, token, raw),
     info: feedbackInfo,
   }), [feedbackActions]);
   feedbackHost.info = feedbackInfo;
@@ -139,12 +142,16 @@ export default function BlessingDom({
       shareImage: (image: ShareImageRequest) => actions.shareImage(image),
       shareLink: (request: ShareLinkRequest) => actions.shareLink(request),
       readUiSound: readUiSound ? (file: string) => actions.readUiSound!(file) : undefined,
-      internalUpdates:{request:(action:InternalUpdateAction)=>actions.requestInternalUpdate(action)},
     }),
     [actions],
   );
   // The native shell already read this same save before mounting the WebView.
-  Object.assign(host, { initialLocalePreference: localePreference, publicShareBaseUrl, testFeedback: feedbackHost });
+  Object.assign(host, {
+    initialLocalePreference: localePreference,
+    publicShareBaseUrl,
+    testFeedback: internalToolsEnabled ? feedbackHost : undefined,
+    internalUpdates: requestInternalUpdate ? internalUpdates : undefined,
+  });
   return (
     <DomHealthBoundary onFailure={()=>{void onDomFailure(domSession).catch(()=>{})}}><BlessingApp
       host={host}

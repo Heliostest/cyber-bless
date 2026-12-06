@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { createObjectPointer } from './object-pointer'
 import { addInteractionCue, bindSceneAttribute } from './scene-localization'
-import { setSafeText, type StepOverlay } from './procedural-kit'
+import { createPointerRay, setSafeText, type StepOverlay } from './procedural-kit'
 import { createTouchTarget, insideCanvas } from './touch-target'
 
 const COPY = {
@@ -9,10 +9,11 @@ const COPY = {
   continue: '继续安放',
   ready: '拿起物品，靠近看看它的细节。',
   approaching: '正在拿近……',
-  viewing: '左右拖动转看，准备好后继续安放。',
+  viewing: '拖动转看，轻点画面空白处继续安放。',
   returning: '正在回到安放视角……',
   pickupHelp: '点按物品或辅助按钮拿近查看。',
 }
+const BACKGROUND_TAP_SLOP = 6 // CSS pixels
 type Phase = 'ready' | 'approaching' | 'viewing' | 'returning' | 'placement'
 type Options = {
   canvas: HTMLCanvasElement
@@ -41,6 +42,7 @@ export function createCloseInspection(options: Options) {
   Object.values(COPY).forEach(options.safe)
   let phase: Phase = 'ready', completed = false, disposed = false, elapsed = 0, handoffPending = false
   let manual = false, yaw = 0, elevation = .55, radius = 1, lastX = 0, lastY = 0
+  let backgroundTap = false
   let snapshot: {
     actorPosition: THREE.Vector3
     actorQuaternion: THREE.Quaternion
@@ -55,6 +57,7 @@ export function createCloseInspection(options: Options) {
   const homeWorld = new THREE.Vector3(), cameraGoal = new THREE.Vector3(), cameraRotation = new THREE.Quaternion()
   const bbox = new THREE.Box3(), sphere = new THREE.Sphere()
   const touch = createTouchTarget(canvas, camera, scene)
+  const viewRay = createPointerRay(canvas, camera)
   const viewLight = new THREE.PointLight(0xfff6ec, .25, 0, 0)
   viewLight.name = 'close-inspection-fill'; viewLight.visible = false; scene.add(viewLight)
   const showing = () => phase === 'approaching' || phase === 'viewing' || phase === 'returning'
@@ -135,6 +138,18 @@ export function createCloseInspection(options: Options) {
     matrices()
     return touch.hit(x, y, actor, { radius: 22 })
   }
+  function hitsViewedObject(x: number, y: number) {
+    // Translucent parts (such as glass) still belong to the viewed object.
+    const meshes: THREE.Mesh[] = []
+    actor.updateWorldMatrix(true, true)
+    actor.traverseVisible(node => {
+      const mesh = node as THREE.Mesh
+      if (!mesh.isMesh) return
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      if (materials.some(material => material.visible && material.opacity > 0)) meshes.push(mesh)
+    })
+    return viewRay.hits(x, y, meshes)
+  }
   function turn(dx: number, dy: number) {
     if (!interactive() || phase !== 'viewing' || !Number.isFinite(dx) || !Number.isFinite(dy)) return
     // Orbiting the camera needs the opposite horizontal turn to rotating the
@@ -144,10 +159,23 @@ export function createCloseInspection(options: Options) {
   }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: () => interactive() && (phase === 'ready' || phase === 'viewing'),
-    canStart: (x,y) => phase === 'viewing' ? Number.isFinite(x) && Number.isFinite(y) && insideCanvas(canvas,x,y) : hit(x,y),
-    onStart(x,y) { lastX = x; lastY = y },
-    onMove(x,y) { if (phase === 'viewing') turn((x-lastX)*.008,(y-lastY)*.005); lastX=x; lastY=y },
-    onRelease(x,y) { if (phase === 'ready' && insideCanvas(canvas,x,y)) begin() },
+    canStart: (x,y) => phase === 'viewing' ? insideCanvas(canvas,x,y) : hit(x,y),
+    onStart(x,y) {
+      lastX = x; lastY = y
+      backgroundTap = phase === 'viewing' && !hitsViewedObject(x,y)
+    },
+    onMove(x,y) {
+      if (phase !== 'viewing') return
+      if (backgroundTap && Math.hypot(x - lastX, y - lastY) <= BACKGROUND_TAP_SLOP) return
+      backgroundTap = false
+      turn((x-lastX)*.008,(y-lastY)*.005)
+      lastX = x; lastY = y
+    },
+    onRelease(x,y) {
+      if (!insideCanvas(canvas,x,y)) return
+      if (phase === 'ready') begin()
+      else if (phase === 'viewing' && backgroundTap && !hitsViewedObject(x,y)) leave()
+    },
     onCancel: cancel,
   })
   const click = (event: MouseEvent) => {

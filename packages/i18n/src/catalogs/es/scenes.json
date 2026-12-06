@@ -2274,7 +2274,7 @@
   "scene.close-inspection.continue.5d8d1eea": "Continuar con la colocación",
   "scene.close-inspection.ready.254d7742": "Levanta el objeto y acércalo para ver sus detalles.",
   "scene.close-inspection.approaching.fc350845": "Acercando…",
-  "scene.close-inspection.viewing.43c5ff52": "Arrastra a izquierda o derecha para observarlo y continúa con la colocación cuando quieras.",
+  "scene.close-inspection.viewing.43c5ff52": "Arrastra para mirar el objeto. Toca un espacio vacío para pasar a colocarlo.",
   "scene.close-inspection.returning.521a1a9b": "Volviendo a la vista de colocación…",
   "scene.close-inspection.keyboard.110bad5e": "Toca el objeto o el botón de ayuda para verlo de cerca.",
   "scene.autoEnding.status": "Terminando. Se completará en un momento.",

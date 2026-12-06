@@ -2274,7 +2274,7 @@
   "scene.close-inspection.continue.5d8d1eea": "Continue to placement",
   "scene.close-inspection.ready.254d7742": "Pick up the object and bring it closer to see the details.",
   "scene.close-inspection.approaching.fc350845": "Bringing it closer…",
-  "scene.close-inspection.viewing.43c5ff52": "Drag left or right to look around, then continue to placement when ready.",
+  "scene.close-inspection.viewing.43c5ff52": "Drag to look around. Tap an empty area to continue to placement.",
   "scene.close-inspection.returning.521a1a9b": "Returning to the placement view…",
   "scene.close-inspection.keyboard.110bad5e": "Tap the object or the Assist button to bring it closer.",
   "scene.autoEnding.status": "Finishing up. This will complete shortly.",

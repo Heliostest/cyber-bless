@@ -2274,7 +2274,7 @@
   "scene.close-inspection.continue.5d8d1eea": "Passer à la mise en place",
   "scene.close-inspection.ready.254d7742": "Soulevez l’objet et approchez-le pour voir ses détails.",
   "scene.close-inspection.approaching.fc350845": "Rapprochement en cours…",
-  "scene.close-inspection.viewing.43c5ff52": "Faites glisser à gauche ou à droite pour observer, puis passez à la mise en place quand vous le souhaitez.",
+  "scene.close-inspection.viewing.43c5ff52": "Faites glisser pour observer l’objet. Touchez une zone vide pour passer à sa mise en place.",
   "scene.close-inspection.returning.521a1a9b": "Retour à la vue de mise en place…",
   "scene.close-inspection.keyboard.110bad5e": "Touchez l’objet ou le bouton d’aide pour le voir de plus près.",
   "scene.autoEnding.status": "La scène se termine. Elle sera bientôt achevée.",

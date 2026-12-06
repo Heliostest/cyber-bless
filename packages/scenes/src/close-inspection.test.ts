@@ -33,7 +33,7 @@ function mount(width = 390, height = 408, reduced = false, autoReturn?: boolean)
   sync()
   const run = (seconds: number) => { for (let elapsed = 0; elapsed < seconds; elapsed += .025) inspection.update(.025) }
   const point = () => { scene.updateMatrixWorld(true); const p = new THREE.Box3().setFromObject(actor, true).getCenter(new THREE.Vector3()).project(camera); return [(.5 + p.x / 2) * width, (.5 - p.y / 2) * height] as [number, number] }
-  const pointer = (type: string, [x,y]: [number,number]) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch' }); ui.hitLayer.dispatchEvent(e) }
+  const pointer = (type: string, [x,y]: [number,number], pointerType = 'touch') => { const e = new Event(type, { bubbles: true }); Object.assign(e, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, pointerType }); ui.hitLayer.dispatchEvent(e) }
   return { scene, actor, solid, detail, furniture, hidden, camera, initial, ui, inspection, prepare, originalPlace, run, point, pointer, pause() { active = false; inspection.update(.025); sync() }, resume() { active = true; sync() } }
 }
 
@@ -123,6 +123,35 @@ describe('close object inspection', () => {
     const s = mount(); s.ui.actionBtn.click(); s.ui.actionBtn.click(); s.run(.7)
     s.ui.actionBtn.click(); s.ui.actionBtn.click(); s.run(.6)
     expect(s.inspection.canPlace()).toBe(true); expect(s.originalPlace).not.toHaveBeenCalled()
+  })
+  it.each(['mouse', 'touch'])('returns to placement on a background tap with %s', pointerType => {
+    const s = mount(); s.ui.actionBtn.click(); s.run(.7)
+    s.pointer('pointerdown', [12, 12], pointerType)
+    s.pointer('pointerup', [15, 14], pointerType)
+    expect(s.ui.hitLayer.parentElement?.getAttribute('data-close-inspection')).toBe('returning')
+    expect(s.inspection.canPlace()).toBe(false)
+    s.run(.6)
+    expect(s.inspection.canPlace()).toBe(true)
+    expect(s.camera.position.distanceTo(s.initial.camera)).toBeLessThan(1e-7)
+    expect(s.originalPlace).not.toHaveBeenCalled()
+  })
+  it('keeps inspecting when a translucent part is tapped or a background drag returns to its start', () => {
+    const s = mount(390, 408, true); s.ui.actionBtn.click()
+    s.solid.material.transparent = true; s.solid.material.opacity = .25
+    const solid = s.solid.getWorldPosition(new THREE.Vector3()).project(s.camera)
+    const objectPoint: [number, number] = [(1 + solid.x) * 195, (1 - solid.y) * 204]
+    s.pointer('pointerdown', objectPoint); s.pointer('pointerup', objectPoint)
+    expect(s.ui.hitLayer.parentElement?.getAttribute('data-close-inspection')).toBe('viewing')
+    const camera = s.camera.position.clone()
+    s.pointer('pointerdown', [12, 12]); s.pointer('pointermove', [52, 26])
+    expect(s.camera.position.distanceTo(camera)).toBeGreaterThan(.1)
+    s.pointer('pointerup', [12, 12]); s.run(.05)
+    expect(s.ui.hitLayer.parentElement?.getAttribute('data-close-inspection')).toBe('viewing')
+  })
+  it('does not treat a release just outside the canvas as a background tap', () => {
+    const s = mount(390, 408, true); s.ui.actionBtn.click()
+    s.pointer('pointerdown', [2, 12]); s.pointer('pointerup', [-2, 12]); s.run(.05)
+    expect(s.ui.hitLayer.parentElement?.getAttribute('data-close-inspection')).toBe('viewing')
   })
   it('offers stable manual inspection with reduced motion and keeps the completed object untouched', () => {
     const s = mount(390,408,true); s.ui.actionBtn.click()

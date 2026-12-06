@@ -2274,7 +2274,7 @@
   "scene.close-inspection.continue.5d8d1eea": "置く操作へ進む",
   "scene.close-inspection.ready.254d7742": "物を持ち上げ、近くで細部を見てみましょう。",
   "scene.close-inspection.approaching.fc350845": "近くへ移動中……",
-  "scene.close-inspection.viewing.43c5ff52": "左右にドラッグして眺め、準備ができたら置く操作へ進みましょう。",
+  "scene.close-inspection.viewing.43c5ff52": "ドラッグして見回し、画面の何もないところをタップして置く操作へ進みます。",
   "scene.close-inspection.returning.521a1a9b": "置くときの視点に戻っています……",
   "scene.close-inspection.keyboard.110bad5e": "物または補助ボタンをタップして、近くで見ます。",
   "scene.autoEnding.status": "まもなく自動で完了します。",

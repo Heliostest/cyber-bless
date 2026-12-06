@@ -3083,7 +3083,7 @@ export const sourceIndex: Record<string, string> = {
   "继续安放": "scene.close-inspection.continue.5d8d1eea",
   "拿起物品，靠近看看它的细节。": "scene.close-inspection.ready.254d7742",
   "正在拿近……": "scene.close-inspection.approaching.fc350845",
-  "左右拖动转看，准备好后继续安放。": "scene.close-inspection.viewing.43c5ff52",
+  "拖动转看，轻点画面空白处继续安放。": "scene.close-inspection.viewing.43c5ff52",
   "正在回到安放视角……": "scene.close-inspection.returning.521a1a9b",
   "正在收尾，片刻后自动完成。": "scene.autoEnding.status",
   "写好后点「写好了」继续。": "scene.autoEnding.writing",

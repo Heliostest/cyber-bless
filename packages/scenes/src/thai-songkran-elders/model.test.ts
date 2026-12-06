@@ -57,13 +57,18 @@ describe('Songkran water and seated recipient geometry',()=>{
    for(const key of['water','handFlow'] as const){expect(Array.from(reused[key].geometry.getAttribute('position').array)).toEqual(Array.from(fresh[key].geometry.getAttribute('position').array));expect(reused[key].geometry.drawRange).toEqual(fresh[key].geometry.drawRange)}
   }
  })
- it('sculpts a Loop-subdivided elder figure and triggers live catch-basin ripples while pouring',()=>{
+ it('fits the large head to the seated figure and triggers live catch-basin ripples while pouring',()=>{
   const m=createSongkranModel()
   const palm=m.root.getObjectByName('songkran-palm--1') as THREE.Mesh
   const torso=m.root.getObjectByName('songkran-torso') as THREE.Mesh
   expect(palm.geometry.getAttribute('color')).toBeDefined()
   expect(torso.geometry.getAttribute('color')).toBeDefined()
-  expect(m.head.userData.toonSurface?.outline).toBe(false)
+  const head = new THREE.Box3().setFromObject(m.head, true)
+  const elder = new THREE.Box3().setFromObject(m.elder, true)
+  const bodyHeightInHeads = (elder.max.y - elder.min.y) / (head.max.y - head.min.y)
+  expect(bodyHeightInHeads).toBeGreaterThan(2.35)
+  expect(bodyHeightInHeads).toBeLessThan(3.05)
+  expect(head.min.y).toBeLessThanOrEqual(new THREE.Box3().setFromObject(torso,true).max.y)
   m.pose(2,.36)
   m.updateLiquid(.04,false)
   expect(m.caughtLiquid.state.activeRipples).toBeGreaterThan(0)

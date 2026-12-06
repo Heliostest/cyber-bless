@@ -1,5 +1,9 @@
 # 敖包祈护 · mongolian-ovoo
 
+## 2026-12-06 绕行来访者的 Q 版造型
+
+来访者采用 Kenney Mini Characters 的头部网格，搭配宽下摆短身外衣、腰带、行囊和软靴。镜头朝向起步时的来访者，画幅按绕行一整圈所需的空间取景。人物比例、衣着和镜位属于本应用的美术设计。顺时针三圈与添石所依据的田野记录见[原有实践核查](../../../../docs/research/2026-10-20-mongolian-ovoo.md)。模型来源和授权见[本轮人物记录](../../../../docs/research/2026-12-06-chibi-ritual-characters.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

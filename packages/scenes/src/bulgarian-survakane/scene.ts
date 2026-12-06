@@ -103,15 +103,24 @@ export function createBulgarianSurvakane(ctx: SceneContext): SceneInstance {
   const blur = () => { lifecycleVersion++; pointer.cancel(); if (!motion) reset(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     if (started && !motion) { pointer.cancel(); reset() }
-    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0, .95, 0), direction = new THREE.Vector3(3.0, 2.8, 7).normalize()
+    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(.08, 1.06, .02), direction = new THREE.Vector3(6.15, 2.25, 4.75).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)
     const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), p = new THREE.Vector3(); let distance = 3.4
     const saved = amount
-    for (const [step, n] of [0,1,2].flatMap(step=>Array.from({length:61},(_,i)=>[step,i/60])).concat([[3,0]])) {
-      pose(step!, n!)
-      model.subject.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; const vertices = m.geometry.getAttribute('position')
-        for (let i = 0; i < vertices.count; i++) { p.fromBufferAttribute(vertices, i).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .86), p.z + Math.abs(p.y) / (tangent * .86)) }
-      })
+    const fit = (root: THREE.Object3D) => root.traverse(o => {
+      const vertices = (o as THREE.Mesh).geometry?.getAttribute('position')
+      if (!vertices) return
+      for (let i = 0; i < vertices.count; i++) {
+        p.fromBufferAttribute(vertices, i).applyMatrix4(o.matrixWorld).sub(target).applyQuaternion(inverse)
+        distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .86), p.z + Math.abs(p.y) / (tangent * .86))
+      }
+    })
+    pose(0, 0)
+    fit(model.subject)
+    // Between these stops the rigid branch only translates along straight segments.
+    for (const [step, progress] of [[1, 0], [2, 0], [2, .5]] as const) {
+      pose(step, progress)
+      fit(model.branch)
     }
     pose(at, saved); camera.position.copy(target).addScaledVector(direction, distance); camera.lookAt(target); matrices()
   }

@@ -116,9 +116,16 @@ export function createChitoseAme(ctx: SceneContext): SceneInstance {
     camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)
     const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), p = new THREE.Vector3(); let distance = 3.4
     const saved = amount
+    const measured = new Map<THREE.Mesh, THREE.Matrix4>()
     for (const [step, n] of [0,1,2].flatMap(step=>Array.from({length:61},(_,i)=>[step,i/60])).concat([[3,0]])) {
       pose(step!, n!)
-      model.subject.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; const vertices = m.geometry.getAttribute('position')
+      model.subject.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return
+        // The head and clothes are rigid. Project their vertices again only when a pose moves them.
+        const last = measured.get(m)
+        if (last?.equals(m.matrixWorld)) return
+        if (last) last.copy(m.matrixWorld)
+        else measured.set(m, m.matrixWorld.clone())
+        const vertices = m.geometry.getAttribute('position')
         for (let i = 0; i < vertices.count; i++) { p.fromBufferAttribute(vertices, i).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .86), p.z + Math.abs(p.y) / (tangent * .86)) }
       })
     }

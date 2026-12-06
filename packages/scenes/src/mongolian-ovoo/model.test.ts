@@ -32,8 +32,24 @@ describe('Ovoo physical path',()=>{
   const m=createOvooModel()
   const sash=m.root.getObjectByName('ovoo-sash') as THREE.Mesh<THREE.TorusGeometry>;expect(sash.geometry.parameters.radius-sash.geometry.parameters.tube).toBeLessThanOrEqual(.022)
   for(const i of [0,1])expect(new THREE.Box3().setFromObject(m.root.getObjectByName('ovoo-shoe-'+i)!,true).min.y).toBeCloseTo(-.082,6)
-  for(const name of ['ovoo-jacket','ovoo-head','ovoo-hair','ovoo-neck','ovoo-hand-0','ovoo-hand-1','ovoo-forearm-0','ovoo-forearm-1','ovoo-shoe-0','ovoo-shoe-1']){
+  for(const name of ['ovoo-jacket','ovoo-neck','ovoo-hand-0','ovoo-hand-1','ovoo-wrist-0','ovoo-wrist-1','ovoo-forearm-0','ovoo-forearm-1','ovoo-shoe-0','ovoo-shoe-1']){
    expect(isClosedTwoManifold((m.root.getObjectByName(name) as THREE.Mesh).geometry),name).toBe(true)
+  }
+  disposeTree(m.root)
+ })
+ it('keeps the large head above the walking coat and one sole planted throughout each stride',()=>{
+  const m = createOvooModel()
+  const head = m.root.getObjectByName('ovoo-head')!
+  const feet = [0,1].map(i => m.root.getObjectByName(`ovoo-shoe-${i}`)!)
+  for (let i = 0; i <= 32; i++) {
+   m.pose(0, .15 + .63 * i / 32)
+   const bounds = new THREE.Box3().setFromObject(head, true)
+   const soles = feet.map(foot => new THREE.Box3().setFromObject(foot, true).min.y)
+   const floor = Math.min(...soles)
+   expect(floor).toBeCloseTo(-.082, 6)
+   const headHeights = (bounds.max.y - floor) / (bounds.max.y - bounds.min.y)
+   expect(headHeights).toBeGreaterThan(2.4)
+   expect(headHeights).toBeLessThan(3.15)
   }
   disposeTree(m.root)
  })

@@ -112,9 +112,15 @@ describe('Khata welcoming gift', () => {
       const normal = mount(), reduced = mount(0, { isReducedMotion: () => true }), restored = mount(checkpoint)
       step(normal, 0); step(reduced, 0); if(checkpoint===3){step(normal,2);step(reduced,2)}
       normal.scene.updateMatrixWorld(true); reduced.scene.updateMatrixWorld(true); restored.scene.updateMatrixWorld(true)
-      normal.scene.getObjectByName('khata-subject')!.traverse(o => {
-        for (const other of [reduced, restored]) {
-          const counterpart=other.scene.getObjectByName(o.name)!,m=counterpart.matrixWorld
+      const subjects = [normal, reduced, restored].map(scene => {
+        const objects: THREE.Object3D[] = []
+        scene.scene.getObjectByName('khata-subject')!.traverse(object => objects.push(object))
+        return objects
+      })
+      subjects[0]!.forEach((o, index) => {
+        for (const others of subjects.slice(1)) {
+          const counterpart = others[index]!, m = counterpart.matrixWorld
+          expect(counterpart.name).toBe(o.name)
           o.matrixWorld.elements.forEach((v, i) => expect(v, o.name).toBeCloseTo(m.elements[i], 9))
           const geometry=(o as THREE.Mesh).geometry,restoredGeometry=(counterpart as THREE.Mesh).geometry
           if(geometry?.attributes.position)expect(Array.from(geometry.attributes.position.array),o.name).toEqual(Array.from(restoredGeometry.attributes.position!.array))

@@ -35,6 +35,11 @@ describe('Chitose Ame gift geometry',()=>{
   m.pose(1,1);expect(m.bag.position.x).toBe(.4);expect(m.bag.position.y).toBe(.64)
   m.pose(2,1);expect(m.bag.position.y).toBe(.42)
   for(const i of [0,1]){const center=m.palms[i]!.getWorldPosition(new THREE.Vector3()),contact=m.contacts[i]!.clone().applyMatrix4(m.handle.matrixWorld);expect(center.distanceTo(contact)).toBeCloseTo(.047,7)}
+  for (const [i, fingers] of m.raisedFingers.entries()) {
+   const tip = fingers.localToWorld(new THREE.Vector3().fromBufferAttribute(fingers.geometry.getAttribute('position'), 0))
+   const innerCord = m.contacts[i]!.clone().setLength(.13 - .012).applyMatrix4(m.handle.matrixWorld)
+   expect(tip.distanceTo(innerCord)).toBeLessThan(1e-7)
+  }
   disposeTree(m.root)
  })
  it('keeps packaged red and white candy above the bag floor and inside all four walls',()=>{
@@ -43,7 +48,7 @@ describe('Chitose Ame gift geometry',()=>{
   disposeTree(m.root)
  })
  it('keeps wrapper seals and the cord clear of hands and forearms throughout the previously colliding handoff samples',()=>{
-  const m=createChitoseAmeModel(),names=['chitose-handle','chitose-wrapper-seal-0','chitose-wrapper-seal-1','chitose-palm-0','chitose-palm-1','chitose-forearm-0','chitose-forearm-1']
+  const m=createChitoseAmeModel(),names=['chitose-handle','chitose-wrapper-seal-0','chitose-wrapper-seal-1','chitose-palm-0','chitose-palm-1','chitose-forearm-0','chitose-forearm-1','chitose-sleeve-0','chitose-sleeve-1','chitose-curled-fingers-0','chitose-curled-fingers-1']
   for(const t of [.837,.910,.925,.937,.974,.99,1]){
    m.pose(2,t)
    const faces=new Map(names.map(name=>[name,worldFaces(m.root.getObjectByName(name) as THREE.Mesh)]))
@@ -57,8 +62,31 @@ describe('Chitose Ame gift geometry',()=>{
   for(let step=0;step<3;step++){for(let i=0;i<=100;i++){m.pose(step,i/100);m.subject.traverse(o=>expect(o.matrixWorld.elements.every(Number.isFinite),o.name).toBe(true))}const end=snapshot();m.pose(step+1,0);expect(snapshot()).toEqual(end)}
   const after:THREE.BufferGeometry[]=[];m.subject.traverse(o=>{if((o as THREE.Mesh).isMesh)after.push((o as THREE.Mesh).geometry)});expect(after).toEqual(geometries)
   for(const i of [0,1])expect(new THREE.Box3().setFromObject(m.root.getObjectByName('chitose-shoe-'+i)!,true).min.y).toBeCloseTo(-.0475,6)
-  for(const name of ['chitose-head','chitose-hair','chitose-coat','chitose-hips','chitose-palm-0','chitose-palm-1','chitose-forearm-0','chitose-forearm-1','chitose-sleeve-0','chitose-sleeve-1','chitose-shoe-0','chitose-shoe-1']){
+  for(const name of ['chitose-coat','chitose-hips','chitose-palm-0','chitose-palm-1','chitose-forearm-0','chitose-forearm-1','chitose-sleeve-0','chitose-sleeve-1','chitose-shoe-0','chitose-shoe-1']){
    expect(isClosedTwoManifold((m.root.getObjectByName(name) as THREE.Mesh).geometry),name).toBe(true)
+  }
+  disposeTree(m.root)
+ })
+ it('gives the child a large head seated on the collar and clears the gift throughout its path',()=>{
+  const m = createChitoseAmeModel()
+  const head = new THREE.Box3().setFromObject(m.head, true)
+  const child = new THREE.Box3().setFromObject(m.child, true)
+  const proportion = (child.max.y - child.min.y) / (head.max.y - head.min.y)
+  expect(proportion).toBeGreaterThan(2.4)
+  expect(proportion).toBeLessThan(3.05)
+  const collar = new THREE.Box3().setFromObject(m.child.getObjectByName('chitose-collar')!, true)
+  const neck = new THREE.Box3().setFromObject(m.child.getObjectByName('chitose-neck')!, true)
+  expect(neck.intersectsBox(collar)).toBe(true)
+  expect(neck.intersectsBox(head)).toBe(true)
+  const face = worldFaces(m.head.getObjectByName('chibi-face') as THREE.Mesh)
+  for (const step of [0, 1, 2]) for (let i = 0; i <= 40; i++) {
+   m.pose(step, i / 40)
+   for (const candy of m.candies) expect(head.intersectsBox(new THREE.Box3().setFromObject(candy, true))).toBe(false)
+   expect(head.intersectsBox(new THREE.Box3().setFromObject(m.handle, true))).toBe(false)
+   if (step === 2 && i >= 20) for (const limb of ['sleeve','forearm','palm']) for (const side of [0,1]) {
+    const arm = m.child.getObjectByName(`chitose-${limb}-${side}`) as THREE.Mesh
+    expect(meshesCross(face, worldFaces(arm)), `${arm.name} at ${i / 40}`).toBe(false)
+   }
   }
   disposeTree(m.root)
  })

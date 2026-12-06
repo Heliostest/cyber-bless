@@ -116,12 +116,18 @@ export function createSongkran(ctx: SceneContext): SceneInstance {
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(-.08,.86,.10), direction = new THREE.Vector3(.8,4.2,6).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target); camera.updateMatrixWorld(true)
     const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), p = new THREE.Vector3(); let distance = 1.3
-    const saved = amount, framed = [model.cup,model.elder,model.bench,model.basin,model.pad]
+    const saved = amount
+    const frame = (subject: THREE.Object3D) => subject.traverse(o => {
+      const m = o as THREE.Mesh
+      if (!m.geometry) return
+      const vertices = m.geometry.getAttribute('position')
+      for (let i=0;i<vertices.count;i++) { p.fromBufferAttribute(vertices,i).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.84),p.z+Math.abs(p.y)/(tangent*.84)) }
+    })
+    matrices()
+    for (const fixed of [model.elder, model.bench, model.basin, model.pad]) frame(fixed)
     for (const [step,n] of [0,1,2].flatMap(step=>Array.from({length:41},(_,i)=>[step,i/40]))) {
-      model.pose(step!,n!,false); matrices()
-      framed.forEach(subject=>subject.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; const vertices = m.geometry.getAttribute('position')
-        for (let i=0;i<vertices.count;i++) { p.fromBufferAttribute(vertices,i).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.84),p.z+Math.abs(p.y)/(tangent*.84)) }
-      }))
+      model.pose(step!,n!,false)
+      frame(model.cup)
     }
     pose(at,saved);camera.position.copy(target).addScaledVector(direction,distance);camera.lookAt(target);matrices()
   }

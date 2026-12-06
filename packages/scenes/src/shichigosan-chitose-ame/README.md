@@ -1,5 +1,8 @@
 # 千岁赠糖
 
+## 2026-12-06 接糖的孩子
+
+孩子采用 Kenney Mini Characters 的头部模型，配以短腿、交叠衣领和随前臂抬起的宽袖。脸型、衣裤配色与造型比例属于产品美术。孩子仍用双手接稳糖袋的红绳提手。相关赠礼语境见[七五三赠糖核查](../../../../docs/research/2026-10-20-shichigosan-chitose-ame.md)，模型来源与改编见[人物美术记录](../../../../docs/research/2026-12-06-chibi-ritual-characters.md)。
 
 ## 2026-11-06 Komorebi 默认画风
 

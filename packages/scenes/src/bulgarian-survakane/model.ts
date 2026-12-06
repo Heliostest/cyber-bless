@@ -4,8 +4,6 @@ import {
   applyStylizedHumanSurfaceHint,
   createStylizedFingerGeometry,
   createStylizedGarmentMaterial,
-  createStylizedHairGeometry,
-  createStylizedHeadGeometry,
   createStylizedLimbGeometry,
   createStylizedPalmGeometry,
   createStylizedShoeGeometry,
@@ -17,6 +15,7 @@ import {
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addSteppedPedestal } from '../cozy-furniture'
+import { createChibiHead } from '../chibi-head'
 
 function dedupeNames(root: THREE.Object3D) {
   const seen = new Map<string, number>()
@@ -39,12 +38,11 @@ export function createSurvakaneModel() {
   const GROUND_Y=getEnvironmentSurfaceY('bulgarian-survakane')
   const mat=(color:number,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness,envMapIntensity:.44})
   const bark=mat(0xb88660),wood=mat(0xdcb282),legWood=mat(0xc89a6c),sideWood=mat(0xd0a476),standWood=mat(0xd8ae80)
-  const coat=createStylizedGarmentMaterial({color:0x74b0ba,roughness:.92,fabricStrength:.28,name:'surva-coat'})
-  const vestTrim=createStylizedGarmentMaterial({color:0xd8766e,roughness:.92,fabricStrength:.28,name:'surva-vest-trim'})
-  const cloth=createStylizedGarmentMaterial({color:0x668a9c,roughness:.93,fabricStrength:.26,name:'surva-trousers'})
-  const skin=createStylizedSkinMaterial({color:0xf0c7a4,roughness:.86,scatterStrength:.12,name:'surva-skin'})
-  const hair=new THREE.MeshStandardMaterial({color:0xefeade,roughness:.85,vertexColors:true,envMapIntensity:.44})
-  const shoe=new THREE.MeshStandardMaterial({color:0x968070,roughness:.88,vertexColors:true,envMapIntensity:.44})
+  const coat=createStylizedGarmentMaterial({color:0x487e83,roughness:.92,fabricStrength:.28,name:'surva-coat'})
+  const vestTrim=createStylizedGarmentMaterial({color:0xcf7662,roughness:.92,fabricStrength:.28,name:'surva-vest-trim'})
+  const cloth=createStylizedGarmentMaterial({color:0x5c697b,roughness:.93,fabricStrength:.26,name:'surva-trousers'})
+  const skin=createStylizedSkinMaterial({color:0xeab491,roughness:.86,scatterStrength:.12,name:'surva-skin'})
+  const shoe=new THREE.MeshStandardMaterial({color:0x835644,roughness:.88,vertexColors:true,envMapIntensity:.44})
   const red=mat(0xe4746a),gold=mat(0xf5d07c),cream=mat(0xfcf2d6),green=mat(0x8ab888),thread=mat(0xdecba2)
   applyCraftSurface(wood,{kind:'wood',strength:.28,axis:'x'})
   applyCraftSurface(legWood,{kind:'wood',strength:.30,axis:'y'})
@@ -137,9 +135,9 @@ export function createSurvakaneModel() {
 
   // Warm stylized seated relative facing -Z, grounded in rounded winter boots on the courtyard stones.
   for(const [i,x] of [.33,.67].entries()){
-    stylizedLimb('surva-thigh-'+i,[x,.80,-.03],[x,.76,-.55],.114,.090,cloth,'garment',.03)
-    stylizedLimb('surva-lower-leg-'+i,[x,.76,-.55],[x,GROUND_Y+.09,-.57],.088,.066,cloth,'garment',.04)
-    const bootGeo=createStylizedShoeGeometry({length:.33,width:.18,height:.142,toeLift:.013,radialSegments:8,iterations:1})
+    stylizedLimb('surva-thigh-'+i,[x,.80,-.03],[x,.76,-.55],.125,.104,cloth,'garment',.03)
+    stylizedLimb('surva-lower-leg-'+i,[x,.76,-.55],[x,GROUND_Y+.09,-.57],.102,.080,cloth,'garment',.04)
+    const bootGeo=createStylizedShoeGeometry({length:.36,width:.205,height:.155,toeLift:.013,radialSegments:8,iterations:1})
     const boot=mesh(bootGeo,shoe,subject,'surva-shoe-'+i)
     boot.position.set(x,GROUND_Y,-.60)
     boot.rotation.y=Math.PI
@@ -231,57 +229,20 @@ export function createSurvakaneModel() {
   collar.position.set(.50,1.375,-.045)
   applyStylizedHumanSurfaceHint(collar,'garment')
 
-  stylizedLimb('surva-neck',[.50,1.61,-.04],[.50,1.45,-.04],.074,.082,skin,'skin',0)
+  stylizedLimb('surva-neck',[.50,1.55,-.13],[.50,1.43,-.055],.09,.10,skin,'skin',0)
 
-  const headGeo=createStylizedHeadGeometry({
-    width:.36,
-    height:.43,
-    depth:.36,
-    cheekFullness:.18,
-    noseProminence:.42,
-    chinTaper:.16,
-    radialSegments:10,
-    iterations:1,
-  })
-  const head=mesh(headGeo,skin,subject,'surva-head')
-  head.position.set(.50,1.73,-.04)
-  head.rotation.y=Math.PI
-  applyStylizedHumanSurfaceHint(head,'skin')
-
-  // Soft silver-cream gathered elder bun framing the face cleanly and staying clear of the branch plane.
-  const hairGeo=createStylizedHairGeometry({
-    style:'bun',
-    headWidth:.36,
-    headHeight:.43,
-    headDepth:.36,
-    volume:.028,
-    radialSegments:10,
-    iterations:1,
-  })
-  const hairMesh=mesh(hairGeo,hair,subject,'surva-hair')
-  hairMesh.position.set(.50,1.74,-.045)
-  hairMesh.rotation.y=Math.PI
-  applyStylizedHumanSurfaceHint(hairMesh,'hair')
-
-  // Soft sculpted ears & subtle nose bridge accent keeping all original node names.
-  const earGeo=new THREE.SphereGeometry(1,18,12)
-  earGeo.scale(.030,.052,.034)
-  for(const [i,x] of [.322,.678].entries()){
-    const ear=mesh(i===0?earGeo:earGeo.clone(),skin,subject,'surva-ear-'+i)
-    ear.position.set(x,1.72,-.045)
-    applyStylizedHumanSurfaceHint(ear,'skin')
-  }
-  const noseGeo=new THREE.SphereGeometry(1,18,12)
-  noseGeo.scale(.026,.034,.032)
-  const nose=mesh(noseGeo,skin,subject,'surva-nose')
-  nose.position.set(.50,1.715,-.224)
-  applyStylizedHumanSurfaceHint(nose,'skin')
+  // The seated relative looks over one shoulder. The back stays accessible to the branch.
+  const head = createChibiHead('relative', .84)
+  head.name = 'surva-head'
+  head.position.set(.50, 1.48, -.235)
+  head.rotation.set(.025, 1.71, -.045, 'YXZ')
+  subject.add(head)
 
   // Warm draped wool sleeves with rolled cuffs and soft resting hands on knees.
   for(const [i,x] of [.185,.815].entries()){
     const elbow=new THREE.Vector3(x,1.00,-.19)
     const wrist=new THREE.Vector3(x,.85,-.42)
-    stylizedLimb('surva-sleeve-'+i,[x,1.35,-.04],[x,1.00,-.19],.096,.082,coat,'garment',.05)
+    stylizedLimb('surva-sleeve-'+i,[x,1.35,-.04],[x,1.00,-.19],.114,.091,coat,'garment',.05)
 
     // Thick-walled forearm sleeve with rolled cuff opening toward wrist.
     const foreLen=elbow.distanceTo(wrist)
@@ -316,6 +277,7 @@ export function createSurvakaneModel() {
     })
     const hand=mesh(palmGeo,skin,subject,'surva-hand-'+i)
     hand.position.set(x,.835,-.47)
+    hand.scale.set(1.16,1.35,1.16)
     hand.rotation.set(-.12,i===0?-.14:.14,0)
     applyStylizedHumanSurfaceHint(hand,'skin')
 

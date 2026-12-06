@@ -208,6 +208,9 @@ describe('Bulgarian Survakane New Year blessing', () => {
   it.each([284, 350, 1280])('frames every subject vertex and exposes the first reachable material cue at width %i', width => {
     for (const at of [0, 1, 2, 3]) {
       const s = mount(at, { isReducedMotion: () => true }, width); s.scene.updateMatrixWorld(true)
+      const head = s.scene.getObjectByName('surva-head')!
+      const towardCamera = s.camera.position.clone().sub(head.getWorldPosition(new THREE.Vector3())).normalize()
+      expect(head.getWorldDirection(new THREE.Vector3()).dot(towardCamera)).toBeGreaterThan(.3)
       s.scene.getObjectByName('surva-subject')!.traverse(o => {
         const m = o as THREE.Mesh; if (!m.geometry) return
         const pos = m.geometry.getAttribute('position'), bounds = new THREE.Box3(), p = new THREE.Vector3()

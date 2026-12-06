@@ -6,17 +6,15 @@ import {
 import {
   applyStylizedHumanSurfaceHint,
   createStylizedGarmentMaterial,
-  createStylizedHairGeometry,
-  createStylizedHeadGeometry,
   createStylizedLimbGeometry,
   createStylizedPalmGeometry,
   createStylizedShoeGeometry,
   createStylizedSkinMaterial,
   createStylizedSleeveCuffGeometry,
   createStylizedTorsoGeometry,
-  subdivideClosedCage,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { createChibiHead } from '../chibi-head'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
 export interface KhataModelOptions {
@@ -153,9 +151,7 @@ export function createKhataModel(options: KhataModelOptions = {}) {
   const cream = new THREE.MeshStandardMaterial({ color: 0xfff6e2, roughness: .56, vertexColors: true })
   const edgeCream = createRitualMaterial({ color: 0xfff6e2, roughness: .56 }, { kind: 'cloth', strength: .10, fiber: false })
   const hem = createRitualMaterial({ color: 0xefe9d4, roughness: .64 }, { kind: 'cloth', strength: .14, fiber: false })
-  const skin = createStylizedSkinMaterial({ color: 0xecbe9c, roughness: .86, scatterStrength: .12, name: 'khata-skin' })
-  const hair = new THREE.MeshStandardMaterial({ color: 0x6b625a, roughness: .85, vertexColors: true })
-  const shoe = new THREE.MeshStandardMaterial({ color: 0x6e726e, roughness: .88, vertexColors: true })
+  const shoe = new THREE.MeshStandardMaterial({ color: 0x634e48, roughness: .88, vertexColors: true })
   applyCraftSurface(cream, { kind: 'fabric', strength: .18 })
 
   const mesh = (name: string, g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], parent: THREE.Object3D = subject) => {
@@ -807,55 +803,33 @@ export function createKhataModel(options: KhataModelOptions = {}) {
     return g
   }
 
-  // Helper: upturned-toe stylized boot normalized vertically to [-1, +1] so mesh.scale.y = 0.055 seats the
-  // sole flush on GROUND_Y (-0.072) while satisfying foot.position.y - foot.scale.y === -0.072 exactly.
-  const makeNormalizedBootGeo = () => {
-    const g = createStylizedShoeGeometry({
-      length: .255,
-      width: .158,
-      height: .110,
-      toeLift: .015,
-      radialSegments: 8,
-      iterations: 1,
+  const boots = () => createStylizedShoeGeometry({
+    length: .32, width: .22, height: .155, toeLift: .018, radialSegments: 10, iterations: 1,
+  })
+  const people = ([
+    { name: 'giver', x: -.83, dir: 1, color: 0xc67b58 },
+    { name: 'guest', x: .83, dir: -1, color: 0x52988c },
+  ] as const).map(({ name, x, dir, color }, personIdx) => {
+    const skin = createStylizedSkinMaterial({
+      color: name === 'giver' ? 0xc88767 : 0xe8ae87, roughness: .86, scatterStrength: .12, name: `khata-${name}-skin`,
     })
-    const normAttr = g.getAttribute('normal') as THREE.BufferAttribute
-    const posAttr = g.getAttribute('position') as THREE.BufferAttribute
-    const invH = 1 / .055
-    for (let i = 0; i < posAttr.count; i++) {
-      posAttr.setY(i, (posAttr.getY(i) - .055) * invH)
-      const nx = normAttr.getX(i), ny = normAttr.getY(i) * .055, nz = normAttr.getZ(i)
-      const len = Math.hypot(nx, ny, nz) || 1
-      normAttr.setXYZ(i, nx / len, ny / len, nz / len)
-    }
-    posAttr.needsUpdate = true
-    normAttr.needsUpdate = true
-    g.computeBoundingBox()
-    g.computeBoundingSphere()
-    return g
-  }
-
-  // Keep exact 17 indexed closed 2-manifold meshes per person (53 total meshes in root).
-  const people = [
-    { name: 'giver', x: -.83, dir: 1, color: 0xd8a370 },
-    { name: 'guest', x: .83, dir: -1, color: 0x7eb2a8 },
-  ].map(({ name, x, dir, color }, personIdx) => {
     const coat = createStylizedGarmentMaterial({ color, roughness: .91, fabricStrength: .26, name: `khata-${name}-coat` })
-    const pants = createStylizedGarmentMaterial({ color: name === 'giver' ? 0x7e96a0 : 0x9c9e8b, roughness: .92, fabricStrength: .26, name: `khata-${name}-pants` })
-    const faceYaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2
+    const pants = createStylizedGarmentMaterial({ color: name === 'giver' ? 0x4e7380 : 0x676579, roughness: .92, fabricStrength: .26, name: `khata-${name}-pants` })
+    const coatYaw = dir * 1.15
 
-    // Warm everyday Tibetan-inspired crossed-collar chuba robe with gentle cinched waist sash shading.
+    // A broad hem and short legs give both everyday coats a rounded silhouette.
     const bodyGeo = createStylizedTorsoGeometry({
-      shoulderWidth: .43,
-      waistWidth: .33,
-      hemWidth: .44,
-      depth: .33,
-      height: .62,
+      shoulderWidth: .54,
+      waistWidth: .47,
+      hemWidth: .64,
+      depth: .41,
+      height: .75,
       collarStyle: 'crossed',
       foldDepth: .012,
       radialSegments: 12,
       iterations: 1,
     })
-    bodyGeo.rotateY(faceYaw)
+    bodyGeo.rotateY(coatYaw)
     {
       const pos = bodyGeo.getAttribute('position') as THREE.BufferAttribute
       const col = bodyGeo.getAttribute('color') as THREE.BufferAttribute
@@ -891,64 +865,44 @@ export function createKhataModel(options: KhataModelOptions = {}) {
       col.needsUpdate = true
     }
     const body = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-jacket', bodyGeo, coat), 'garment')
-    body.position.set(x, .52, 0)
+    body.position.set(x, .36, 0)
 
-    const neck = limb('khata-' + name + '-neck', makeNormalizedLimb(.058, .066, 0, .001, 8), skin, 'skin')
-    neck.set(v(x, 1.07, 0), v(x, 1.21, 0))
+    const sash = mesh(`khata-${name}-sash`, createStylizedTorsoGeometry({
+      shoulderWidth: .52, waistWidth: .52, hemWidth: .52, depth: .435, height: .086,
+      radialSegments: 12, iterations: 1,
+    }), pants)
+    sash.position.set(x, .57, 0)
+    sash.rotation.y = coatYaw
 
-    const headGeo = createStylizedHeadGeometry({
-      width: .26,
-      height: .305,
-      depth: .25,
-      cheekFullness: .16,
-      noseProminence: .40,
-      chinTaper: .16,
-      radialSegments: 10,
-      iterations: 1,
-    })
-    const head = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-head', headGeo, skin), 'skin')
-    head.position.set(x, 1.31, 0)
-    head.rotation.y = faceYaw
+    const neck = limb('khata-' + name + '-neck', makeNormalizedLimb(.081, .082, 0, .001), skin, 'skin')
+    neck.set(v(x, 1.03, 0), v(x, 1.17, 0))
 
-    const hairGeo = createStylizedHairGeometry({
-      style: name === 'giver' ? 'bun' : 'short',
-      headWidth: .26,
-      headHeight: name === 'giver' ? .29 : .305,
-      headDepth: .25,
-      volume: .022,
-      radialSegments: 10,
-      iterations: 1,
-    })
-    const hairMesh = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-hair', hairGeo, hair), 'hair')
-    hairMesh.position.set(x, name === 'giver' ? 1.305 : 1.315, 0)
-    hairMesh.rotation.y = faceYaw
-
-    const noseCage = new THREE.IcosahedronGeometry(1, 0)
-    const noseGeo = subdivideClosedCage(noseCage, { iterations: 2 })
-    noseCage.dispose()
-    noseGeo.scale(.022, .026, .022)
-    const nose = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-nose', noseGeo, skin), 'skin')
-    nose.position.set(x + dir * .126, 1.304, 0)
+    const head = createChibiHead(name, name === 'giver' ? .72 : .70)
+    head.name = `khata-${name}-head`
+    head.position.set(x, 1.10, 0)
+    head.rotation.order = 'YXZ'
+    head.rotation.set(.055, dir * .75, dir * .025)
+    subject.add(head)
 
     const arms = [-1, 1].map((sign, i) => {
       // Facing +X (giver): +Z (i=1) is right hand, -Z (i=0) is left hand. Facing -X (guest): reversed.
       const handedness: 'left' | 'right' = (dir > 0 ? i === 1 : i === 0) ? 'right' : 'left'
       return {
         shoulder: v(x, 1.02, sign * .20),
-        upper: limb('khata-' + name + '-upper-' + i, makeNormalizedLimb(.064, .054, .04, .005, 8), coat, 'garment'),
-        lower: limb('khata-' + name + '-lower-' + i, makeNormalizedSleeveCuff(.044, .054), coat, 'garment'),
+        upper: limb('khata-' + name + '-upper-' + i, makeNormalizedLimb(.090, .072, .04, .005, 8), coat, 'garment'),
+        lower: limb('khata-' + name + '-lower-' + i, makeNormalizedSleeveCuff(.053, .075), coat, 'garment'),
+        wrist: limb('khata-' + name + '-wrist-' + i, makeNormalizedLimb(.036, .034, 0, 0), skin, 'skin'),
         hand: applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-hand-' + i, makeOfferingHandGeo(dir, handedness), skin), 'skin'),
       }
     })
     const feet = [-1, 1].map((sign, i) => {
-      const upper = limb('khata-' + name + '-thigh-' + i, makeNormalizedLimb(.078, .066, .03, .005, 8), pants, 'garment')
-      const lower = limb('khata-' + name + '-shin-' + i, makeNormalizedLimb(.065, .052, .03, .004, 8), pants, 'garment')
-      upper.set(v(x, .275, sign * .12), v(x, .58, sign * .12))
-      lower.set(v(x, GROUND_Y + .075, sign * .12), v(x, .275, sign * .12))
-      const foot = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-shoe-' + i, makeNormalizedBootGeo(), shoe), 'garment')
-      foot.position.set(x + dir * .035, GROUND_Y + .055, sign * .12)
-      foot.scale.set(1, .055, 1)
-      foot.rotation.y = faceYaw
+      const upper = limb('khata-' + name + '-thigh-' + i, makeNormalizedLimb(.105, .094, .03, .005, 8), pants, 'garment')
+      const lower = limb('khata-' + name + '-shin-' + i, makeNormalizedLimb(.096, .079, .03, .004, 8), pants, 'garment')
+      upper.set(v(x, .20, sign * .13), v(x, .45, sign * .13))
+      lower.set(v(x, GROUND_Y + .095, sign * .13), v(x, .20, sign * .13))
+      const foot = applyStylizedHumanSurfaceHint(mesh('khata-' + name + '-shoe-' + i, boots(), shoe), 'garment')
+      foot.position.set(x + dir * .025, GROUND_Y, sign * .13)
+      foot.rotation.y = coatYaw
       return foot
     })
     const setHands = (points: THREE.Vector3[]) => arms.forEach((arm, i) => {
@@ -966,12 +920,14 @@ export function createKhataModel(options: KhataModelOptions = {}) {
       elbow.z += (i ? 1 : -1) * THREE.MathUtils.lerp(.07, .042, ext * ext)
       // Upper arm: proximal shoulder at +Y, distal elbow at -Y -> set(elbow, shoulder).
       arm.upper.set(elbow, arm.shoulder)
-      // Lower sleeve cuff: elbow at -Y, open cuff lip at +Y -> set(elbow, end).
-      arm.lower.set(elbow, end)
+      // Stop the sleeve above the wrist so bare skin shows on the near edge of the scarf.
+      const cuff = end.clone().addScaledVector(elbow.clone().sub(end).normalize(), .115)
+      arm.lower.set(elbow, cuff)
+      arm.wrist.set(cuff, end.clone().add(v(-dir * .027, -.007, 0)))
       arm.hand.position.copy(end)
       trackedHandRootPos[personIdx * 2 + i]!.copy(end)
     })
-    return { name, x, dir, body, head, hair: hairMesh, nose, arms, feet, setHands }
+    return { name, x, dir, body, head, arms, feet, setHands }
   })
 
   const support = (x: number, y: number, z: number) => v(x, y + drape(z) - .055, z)

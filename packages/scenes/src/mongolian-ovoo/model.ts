@@ -2,8 +2,6 @@ import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
   applyStylizedHumanSurfaceHint,
   createStylizedGarmentMaterial,
-  createStylizedHairGeometry,
-  createStylizedHeadGeometry,
   createStylizedLimbGeometry,
   createStylizedPalmGeometry,
   createStylizedShoeGeometry,
@@ -12,6 +10,7 @@ import {
   createStylizedTorsoGeometry,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
+import { createChibiHead } from '../chibi-head'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** An illustrative stone ovoo and visitor. Three clockwise circuits are source-supported;
@@ -21,11 +20,10 @@ export function createOvooModel() {
   const subject=new THREE.Group();subject.name='ovoo-subject';root.add(subject)
   const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.88})
   const grey=[mat(0xb8c0ba),mat(0xa0afad),mat(0xcac7b6),mat(0x8ca2a5)],sand=mat(0xe6d8b8),blue=mat(0x89bad0),bark=mat(0x9e8b72)
-  const coat=createStylizedGarmentMaterial({color:0xdb9c68,roughness:.91,fabricStrength:.28,name:'ovoo-deel'})
-  const pants=createStylizedGarmentMaterial({color:0x628992,roughness:.92,fabricStrength:.26,name:'ovoo-trousers'})
-  const skin=createStylizedSkinMaterial({color:0xf0c5a0,roughness:.86,scatterStrength:.12,name:'ovoo-skin'})
-  const hair=new THREE.MeshStandardMaterial({color:0x685f56,roughness:.85,vertexColors:true})
-  const shoe=new THREE.MeshStandardMaterial({color:0x767066,roughness:.88,vertexColors:true})
+  const coat=createStylizedGarmentMaterial({color:0xcc8450,roughness:.91,fabricStrength:.28,name:'ovoo-deel'})
+  const pants=createStylizedGarmentMaterial({color:0x4c7381,roughness:.92,fabricStrength:.26,name:'ovoo-trousers'})
+  const skin=createStylizedSkinMaterial({color:0xd89a75,roughness:.86,scatterStrength:.12,name:'ovoo-skin'})
+  const shoe=new THREE.MeshStandardMaterial({color:0x614a42,roughness:.88,vertexColors:true})
   grey.forEach(stone=>applyCraftSurface(stone,{kind:'stone',strength:.45}))
   applyCraftSurface(bark,{kind:'wood',strength:.35,axis:'y'})
   applyCraftSurface(blue,{kind:'fabric',strength:.25})
@@ -121,13 +119,13 @@ export function createOvooModel() {
   const visitor=new THREE.Group();visitor.name='ovoo-visitor';subject.add(visitor)
   const body=new THREE.Group();body.name='ovoo-visitor-body';visitor.add(body)
 
-  // Warm stylized Mongolian deel-inspired coat with crossed front lapel (facing -Z) and cinched sash waist.
+  // The walking coat opens toward -Z. Its wide hem overlaps the animated thighs.
   const jacketGeo=createStylizedTorsoGeometry({
-    shoulderWidth:.37,
-    waistWidth:.285,
-    hemWidth:.42,
-    depth:.255,
-    height:.55,
+    shoulderWidth:.51,
+    waistWidth:.43,
+    hemWidth:.58,
+    depth:.39,
+    height:.64,
     collarStyle:'crossed',
     foldDepth:.011,
     radialSegments:10,
@@ -135,13 +133,13 @@ export function createOvooModel() {
   })
   jacketGeo.rotateY(Math.PI)
   const jacketMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-jacket',jacketGeo,coat,body),'garment')
-  jacketMesh.position.set(0,.44,0)
+  jacketMesh.position.set(0,.32,0)
 
   const sashBeltGeo=createStylizedTorsoGeometry({
-    shoulderWidth:.31,
-    waistWidth:.315,
-    hemWidth:.32,
-    depth:.25,
+    shoulderWidth:.49,
+    waistWidth:.49,
+    hemWidth:.49,
+    depth:.424,
     height:.082,
     collarStyle:'round',
     foldDepth:.004,
@@ -149,55 +147,32 @@ export function createOvooModel() {
     iterations:1,
   })
   const sashBeltMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-deel-sash',sashBeltGeo,pants,body),'garment')
-  sashBeltMesh.position.set(0,.62,0)
+  sashBeltMesh.position.set(0,.50,0)
 
-  limb('ovoo-neck',makeNormalizedLimb(.054,.062,0,.001,8),v(0,.93,0),v(0,1.06,0),skin,body,'skin')
+  limb('ovoo-neck',makeNormalizedLimb(.075,.080,0,.001),v(0,.88,0),v(0,1.00,0),skin,body,'skin')
 
-  const headGeo=createStylizedHeadGeometry({
-    width:.255,
-    height:.295,
-    depth:.245,
-    cheekFullness:.18,
-    noseProminence:.42,
-    chinTaper:.16,
-    radialSegments:10,
-    iterations:1,
-  })
-  const headMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-head',headGeo,skin,body),'skin')
-  headMesh.position.set(0,1.135,0)
-  headMesh.rotation.y=Math.PI
+  const head = createChibiHead('traveler', .62)
+  head.name = 'ovoo-head'
+  head.position.y = .935
+  head.rotation.y = Math.PI
+  body.add(head)
 
-  const hairGeo=createStylizedHairGeometry({
-    style:'short',
-    headWidth:.255,
-    headHeight:.295,
-    headDepth:.245,
-    volume:.024,
-    radialSegments:10,
-    iterations:1,
-  })
-  const hairMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-hair',hairGeo,hair,body),'hair')
-  hairMesh.position.set(0,1.145,0)
-  hairMesh.rotation.y=Math.PI
-
-  const noseGeo=new THREE.SphereGeometry(1,18,12)
-  noseGeo.scale(.022,.026,.024)
-  const noseMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-nose',noseGeo,skin,body),'skin')
-  noseMesh.position.set(0,1.125,-.126)
-
-  const packGeo=new RoundedBoxGeometry(.25,.32,.13,3,.036)
-  const packMesh=applyStylizedHumanSurfaceHint(mesh('ovoo-pack',packGeo,pants,body),'garment')
-  packMesh.position.set(0,.74,.152)
+  const packMaterial = mat(0x526d65)
+  applyCraftSurface(packMaterial, { kind: 'fabric', strength: .26 })
+  const packMesh = mesh('ovoo-pack', new RoundedBoxGeometry(.35,.34,.18,3,.05),packMaterial,body)
+  packMesh.position.set(0,.68,.208)
+  const flap = mesh('ovoo-pack-flap', new RoundedBoxGeometry(.355,.14,.17,3,.038),mat(0xa8704e),body)
+  flap.position.set(0,.785,.24)
 
   body.position.y=.48;for(const child of body.children)child.position.y-=.48
-  const legs=[-.10,.10].map((x,i)=>{
-    const bootGeo=createStylizedShoeGeometry({length:.24,width:.132,height:.102,toeLift:.017,radialSegments:8,iterations:1})
+  const legs=[-.126,.126].map((x,i)=>{
+    const bootGeo=createStylizedShoeGeometry({length:.31,width:.202,height:.14,toeLift:.020,radialSegments:8,iterations:1})
     const foot=applyStylizedHumanSurfaceHint(mesh('ovoo-shoe-'+i,bootGeo,shoe,visitor),'garment')
     foot.position.set(x,0,-.02)
     foot.rotation.y=Math.PI
     return {
-      thigh:limb('ovoo-thigh-'+i,makeNormalizedLimb(.074,.062,.04,.005,8),v(x,.28,0),v(x,.48,0),pants,visitor,'garment'),
-      shin:limb('ovoo-shin-'+i,makeNormalizedLimb(.062,.050,.03,.004,8),v(x,.07,0),v(x,.28,0),pants,visitor,'garment'),
+      thigh:limb('ovoo-thigh-'+i,makeNormalizedLimb(.103,.088,.04,.005,8),v(x,.28,0),v(x,.48,0),pants,visitor,'garment'),
+      shin:limb('ovoo-shin-'+i,makeNormalizedLimb(.090,.074,.03,.004,8),v(x,.07,0),v(x,.28,0),pants,visitor,'garment'),
       foot,
     }
   })
@@ -221,8 +196,9 @@ export function createOvooModel() {
   }
   // Facing -Z: left side is -X (i=0), right side is +X (i=1, stone-carrying hand).
   const arms=[-1,1].map((sign,i)=>({
-    upper:limb('ovoo-upper-arm-'+i,makeNormalizedLimb(.060,.052,.04,.004,8),v(sign*.25,.64,-.09),v(sign*.18,.86,0),coat,subject,'garment'),
-    lower:limb('ovoo-forearm-'+i,makeNormalizedCuff(.044,.052),v(sign*.25,.64,-.09),v(sign*.23,.51,-.2),coat,subject,'garment'),
+    upper:limb('ovoo-upper-arm-'+i,makeNormalizedLimb(.087,.067,.04,.004,8),v(sign*.25,.64,-.09),v(sign*.18,.86,0),coat,subject,'garment'),
+    lower:limb('ovoo-forearm-'+i,makeNormalizedCuff(.050,.068),v(sign*.25,.64,-.09),v(sign*.23,.51,-.2),coat,subject,'garment'),
+    wrist:limb('ovoo-wrist-'+i,makeNormalizedLimb(.035,.030,0,0),v(sign*.23,.54,-.18),v(sign*.23,.51,-.2),skin,subject,'skin'),
     hand:applyStylizedHumanSurfaceHint(mesh('ovoo-hand-'+i,makeVisitorHandGeo(i===0?'left':'right'),skin,subject),'skin'),
   }))
   const angle0=Math.atan2(-.8,1.65),radius=Math.hypot(-.8,1.65)
@@ -247,12 +223,16 @@ export function createOvooModel() {
   const setArms=(hand:THREE.Vector3)=>{
     visitor.updateMatrixWorld(true);body.updateMatrixWorld(true)
     arms.forEach((arm,i)=>{
-      const sign=i?1:-1,shoulder=body.localToWorld(v(sign*.18,.38,0))
+      const sign=i?1:-1,shoulder=body.localToWorld(v(sign*.21,.38,0))
       const end=i===1?hand.clone():visitor.localToWorld(v(-.24,.51,-.12))
       const mid=shoulder.clone().lerp(end,.5);mid.add(visitor.localToWorld(v(sign*.11,0,.09)).sub(visitor.position))
-      arm.upper.set(mid,shoulder);arm.lower.set(mid,end);arm.hand.position.copy(end)
       const aim=end.clone().sub(mid)
-      if(aim.lengthSq()>1e-8)arm.hand.quaternion.setFromUnitVectors(v(0,1,0),aim.normalize())
+      aim.normalize()
+      const cuff = end.clone().addScaledVector(aim, -.095)
+      arm.upper.set(mid,shoulder);arm.lower.set(mid,cuff)
+      arm.wrist.set(cuff,end.clone().addScaledVector(aim, -.018))
+      arm.hand.position.copy(end)
+      if(aim.lengthSq()>0)arm.hand.quaternion.setFromUnitVectors(v(0,1,0),aim)
     })
   }
   const pose=(step:number,amount:number)=>{
@@ -262,7 +242,7 @@ export function createOvooModel() {
     const ready=n===3?0:t<.15?1-t/.15:t>.92&&n<2?(t-.92)/.08:0
     visitor.position.set(Math.sin(theta)*radius,GROUND_Y,Math.cos(theta)*radius);visitor.rotation.y=theta+Math.PI/2
     const gait=walk>0&&walk<1?Math.sin(walk*Math.PI*16):0
-    legs.forEach((leg,i)=>{const x=i?.10:-.10,z=gait*(i?-.10:.10),lift=Math.max(0,gait*(i?-1:1))*.045;leg.foot.position.set(x,lift,z-.02);leg.thigh.set(v(x,.28,z*.5),v(x,.48,0));leg.shin.set(v(x,.07+lift,z),v(x,.28,z*.5))})
+    legs.forEach((leg,i)=>{const x=i?.126:-.126,z=gait*(i?-.10:.10),lift=Math.max(0,gait*(i?-1:1))*.045;leg.foot.position.set(x,lift,z-.02);leg.thigh.set(v(x,.28,z*.5),v(x,.48,0));leg.shin.set(v(x,.07+lift,z),v(x,.28,z*.5))})
     body.rotation.z=-.42*ready
     for(let i=0;i<3;i++)stones[i]!.position.copy(i<n?land[i]!:initial[i]!)
     const grip=v(-Math.sin(theta)*.07,-.04,-Math.cos(theta)*.07)

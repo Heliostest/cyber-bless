@@ -5,8 +5,6 @@ import {
   createStylizedFingerGeometry,
   createStylizedForearmGeometry,
   createStylizedGarmentMaterial,
-  createStylizedHairGeometry,
-  createStylizedHeadGeometry,
   createStylizedLimbGeometry,
   createStylizedPalmGeometry,
   createStylizedShoeGeometry,
@@ -14,7 +12,6 @@ import {
   createStylizedSleeveCuffGeometry,
   createStylizedThumbGeometry,
   createStylizedTorsoGeometry,
-  subdivideClosedCage,
 } from '@wbr/scene-runtime/stylized-human'
 import {
   createLivingPourStream,
@@ -24,50 +21,11 @@ import {
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+import { createChibiHead } from '../chibi-head'
+
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const smooth=(x:number)=>{const t=THREE.MathUtils.clamp(x,0,1);return t*t*(3-2*t)}
 const vessel=(profile:number[][])=>{const g=new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),96).toNonIndexed();g.computeVertexNormals();return g}
-
-/** Builds a softly sculpted rounded ear via Loop subdivision. */
-function createElderEarGeometry(): THREE.BufferGeometry {
-  const cage = new THREE.SphereGeometry(1, 8, 8)
-  const pos = cage.getAttribute('position') as THREE.BufferAttribute
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
-    pos.setXYZ(i, x * 0.032, y * 0.056, z * 0.028)
-  }
-  pos.needsUpdate = true
-  const geo = subdivideClosedCage(cage, {
-    iterations: 1,
-    colorGenerator: (_p, n) => {
-      const shade = THREE.MathUtils.clamp(0.96 - Math.max(0, -n.y) * 0.12, 0.80, 1.02)
-      return [shade * 1.02, shade * 0.97, shade * 0.93]
-    },
-  })
-  cage.dispose()
-  return geo
-}
-
-/** Builds a gentle curved facial feature arc snapped snugly onto the sculpted head surface. */
-function createFacialArcGeometry(
-  points: THREE.Vector3[],
-  radius: number,
-  headMesh: THREE.Mesh,
-  headOffset: THREE.Vector3,
-): THREE.BufferGeometry {
-  const ray = new THREE.Raycaster()
-  const snapped = points.map((pt) => {
-    const local = pt.clone().sub(headOffset)
-    ray.set(new THREE.Vector3(local.x, local.y, local.z + 0.40), new THREE.Vector3(0, 0, -1))
-    const hit = ray.intersectObject(headMesh, false)[0]
-    if (!hit) return pt.clone()
-    return new THREE.Vector3(pt.x, pt.y, headOffset.z + hit.point.z + radius * 0.25)
-  })
-  const curve = new THREE.CatmullRomCurve3(snapped, false, 'centripetal')
-  const geo = new THREE.TubeGeometry(curve, 10, radius, 12, false)
-  geo.computeVertexNormals()
-  return geo
-}
 
 /** Builds a curved pouring lip water tongue bridging inner rim x=0.244 to outer drop x=0.280. */
 function createPouringLipGeometry(): THREE.BufferGeometry {
@@ -160,14 +118,12 @@ export function createSongkranModel(){
  const root=new THREE.Group();root.name='songkran-subject'
  const make=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(g,m);o.name='songkran-'+name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const matte=(color:number,roughness=.86)=>new THREE.MeshStandardMaterial({color,roughness})
- // Warm Komorebi stylized skin, woven Thai blouse & sarong garments, silver-white elder hair.
- const skin=createStylizedSkinMaterial({color:0xebba94,tone:'honey-ochre',roughness:.84,scatterStrength:.14,name:'songkran-skin'})
- const shirt=createStylizedGarmentMaterial({color:0xfaf0ce,roughness:.90,fabricStrength:.24,name:'songkran-shirt'})
- const pants=createStylizedGarmentMaterial({color:0x66a8a7,roughness:.90,fabricStrength:.24,name:'songkran-pants'})
- const hair=new THREE.MeshStandardMaterial({color:0xf0eee4,roughness:.82,vertexColors:true})
- const shoeMat=new THREE.MeshStandardMaterial({color:0x7c7f82,roughness:.86,vertexColors:true})
- const featureMat=matte(0x68656a,.84)
- const browMat=matte(0xe6e3d8,.86)
+ // A warm cream buttoned shirt and jade trousers keep the hands distinct from the seated silhouette.
+ const skin=createStylizedSkinMaterial({color:0xe8ac89,tone:'honey-ochre',roughness:.84,scatterStrength:.14,name:'songkran-skin'})
+ const shirt=createStylizedGarmentMaterial({color:0xf1dcaf,roughness:.90,fabricStrength:.24,name:'songkran-shirt'})
+ const pants=createStylizedGarmentMaterial({color:0x70a49c,roughness:.90,fabricStrength:.24,name:'songkran-pants'})
+ const shoeMat=new THREE.MeshStandardMaterial({color:0x916f60,roughness:.86,vertexColors:true})
+ const buttonMaterial=matte(0xae8263)
  const wood=matte(0xc6986d),legWood=matte(0xb3855d),sideWood=matte(0xb98c63),stone=matte(0xe9e1d4),metal=new THREE.MeshStandardMaterial({color:0xbedbdd,metalness:.32,roughness:.44})
  applyCraftSurface(wood, { kind: 'wood', strength: .28, axis: 'x' })
  applyCraftSurface(legWood, { kind: 'wood', strength: .28, axis: 'y' })
@@ -192,30 +148,40 @@ export function createSongkranModel(){
 
  // Loop-subdivided warm storybook seated Thai elder & gently cupped receiving hands.
  const elder=new THREE.Group();elder.name='songkran-elder';root.add(elder)
- const addElderPart=(name:string,g:THREE.BufferGeometry,m:THREE.Material,role:'skin'|'garment'|'hair')=>{
+ const addElderPart=(name:string,g:THREE.BufferGeometry,m:THREE.Material,role:'skin'|'garment')=>{
   const o=make(name,g,m,elder)
   applyStylizedHumanSurfaceHint(o,role)
   return o
  }
 
  const torsoMesh=addElderPart('torso',createStylizedTorsoGeometry({
-  shoulderWidth:.60,
-  waistWidth:.50,
-  hemWidth:.57,
-  depth:.37,
-  height:.60,
+  shoulderWidth:.71,
+  waistWidth:.65,
+  hemWidth:.72,
+  depth:.47,
+  height:.56,
   collarStyle:'mandarin',
   foldDepth:.011,
   radialSegments:12,
   iterations:1,
  }),shirt,'garment')
- torsoMesh.position.set(0,.64,-.46)
+ torsoMesh.position.set(0,.65,-.46)
+ torsoMesh.updateMatrixWorld(true)
+ const frontRay = new THREE.Raycaster()
+ for (const [index, y] of [.83, .94, 1.05].entries()) {
+  frontRay.set(V(0, y, 0), V(0, 0, -1))
+  const contact = frontRay.intersectObject(torsoMesh, false)[0]!
+  const button = make('shirt-button-' + index, new THREE.SphereGeometry(1, 12, 8), buttonMaterial, elder)
+  button.position.copy(contact.point)
+  button.scale.set(.017, .017, .010)
+  button.userData.toonSurface = { outline: false }
+ }
 
  const hipsMesh=addElderPart('hips',createStylizedTorsoGeometry({
-  shoulderWidth:.52,
-  waistWidth:.56,
-  hemWidth:.59,
-  depth:.42,
+  shoulderWidth:.61,
+  waistWidth:.65,
+  hemWidth:.66,
+  depth:.47,
   height:.19,
   collarStyle:'round',
   foldDepth:.008,
@@ -224,15 +190,15 @@ export function createSongkranModel(){
  }),pants,'garment')
  hipsMesh.position.set(0,.595,-.42)
 
- const thighGeo=createStylizedLimbGeometry({length:.47,topRadius:.112,bottomRadius:.092,depthRatio:1.05,bend:.05,foldDepth:.006,radialSegments:8,iterations:1})
- const shinGeo=createStylizedLimbGeometry({length:.57,topRadius:.094,bottomRadius:.072,depthRatio:1.04,bend:.06,foldDepth:.006,radialSegments:8,iterations:1})
- const shoeGeo=createStylizedShoeGeometry({length:.30,width:.162,height:.112,toeLift:.010,radialSegments:8,iterations:1})
+ const thighGeo=createStylizedLimbGeometry({length:.47,topRadius:.143,bottomRadius:.126,depthRatio:1.05,bend:.05,foldDepth:.006,radialSegments:8,iterations:1})
+ const shinGeo=createStylizedLimbGeometry({length:.57,topRadius:.129,bottomRadius:.103,depthRatio:1.04,bend:.06,foldDepth:.006,radialSegments:8,iterations:1})
+ const shoeGeo=createStylizedShoeGeometry({length:.33,width:.21,height:.13,toeLift:.010,radialSegments:8,iterations:1})
  const sleeveGeo=createStylizedSleeveCuffGeometry({
   length:.40,
-  cuffRadiusX:.084,
-  cuffRadiusY:.078,
-  sleeveRadiusX:.118,
-  sleeveRadiusY:.110,
+  cuffRadiusX:.102,
+  cuffRadiusY:.093,
+  sleeveRadiusX:.14,
+  sleeveRadiusY:.132,
   wallThickness:.014,
   rolledLip:.009,
   foldDepth:.006,
@@ -241,10 +207,10 @@ export function createSongkranModel(){
  })
  const forearmGeo=createStylizedForearmGeometry({
   length:.50,
-  wristRadiusX:.048,
-  wristRadiusY:.042,
-  elbowRadiusX:.062,
-  elbowRadiusY:.056,
+  wristRadiusX:.055,
+  wristRadiusY:.048,
+  elbowRadiusX:.079,
+  elbowRadiusY:.072,
   fullness:.08,
   radialSegments:8,
   iterations:1,
@@ -252,7 +218,7 @@ export function createSongkranModel(){
 
  const negY=V(0,-1,0),posZ=V(0,0,1)
  for(const side of[-1,1] as const){
-  const x=side*.185
+  const x=side*.195
   const hipPt=V(x,.70,-.43),kneePt=V(x,.68,.045),anklePt=V(x,.10,.05)
   const thigh=addElderPart('thigh-'+side,side===-1?thighGeo:thighGeo.clone(),pants,'garment')
   thigh.position.copy(hipPt)
@@ -266,7 +232,7 @@ export function createSongkranModel(){
   const shoe=addElderPart('shoe-'+side,side===-1?shoeGeo:shoeGeo.clone(),shoeMat,'garment')
   shoe.position.set(x,GROUND_Y,.085)
 
-  const shoulderPt=V(side*.25,1.08,-.42),elbowPt=V(side*.36,.89,-.11),wristPt=V(side*.105,.916,.315)
+  const shoulderPt=V(side*.29,1.055,-.43),elbowPt=V(side*.36,.89,-.11),wristPt=V(side*.105,.916,.315)
   const sleeve=addElderPart('sleeve-'+side,side===-1?sleeveGeo:sleeveGeo.clone(),shirt,'garment')
   sleeve.position.copy(elbowPt)
   sleeve.quaternion.setFromUnitVectors(posZ,shoulderPt.clone().sub(elbowPt).normalize())
@@ -276,66 +242,11 @@ export function createSongkranModel(){
   forearm.quaternion.setFromUnitVectors(posZ,elbowPt.clone().sub(wristPt).normalize())
  }
 
- const neck=addElderPart('neck',createStylizedLimbGeometry({
-  length:.14,
-  topRadius:.082,
-  bottomRadius:.092,
-  depthRatio:1.0,
-  bend:0,
-  foldDepth:.001,
-  radialSegments:8,
-  iterations:1,
- }),skin,'skin')
- neck.position.set(0,1.32,-.46)
-
- const head=addElderPart('head',createStylizedHeadGeometry({
-  width:.41,
-  height:.46,
-  depth:.39,
-  cheekFullness:.14,
-  noseProminence:.52,
-  chinTaper:.20,
-  radialSegments:12,
-  iterations:1,
- }),skin,'skin')
- head.position.set(0,1.44,-.46)
-
- // Closed sculpted silver elder coiffure with neat low bun.
- const scalp=addElderPart('hair',createStylizedHairGeometry({
-  style:'bun',
-  headWidth:.41,
-  headHeight:.46,
-  headDepth:.39,
-  volume:.024,
-  radialSegments:12,
-  iterations:1,
- }),hair,'hair')
- scalp.position.set(0,1.44,-.46)
-
- const earGeo=createElderEarGeometry()
- const headPos=V(0,1.44,-.46)
- for(const side of[-1,1] as const){
-  const ear=addElderPart('ear-'+side,side===-1?earGeo:earGeo.clone(),skin,'skin')
-  ear.position.set(side*.205,1.425,-.46)
-  const eye=addElderPart('eye-'+side,createFacialArcGeometry([
-   V(side*.048,1.452,-.273),
-   V(side*.072,1.460,-.267),
-   V(side*.096,1.450,-.276),
-  ],.0068,head,headPos),featureMat,'hair')
-  eye.castShadow=false
-  const brow=addElderPart('brow-'+side,createFacialArcGeometry([
-   V(side*.042,1.490,-.274),
-   V(side*.072,1.498,-.270),
-   V(side*.102,1.488,-.280),
-  ],.0085,head,headPos),browMat,'hair')
-  brow.castShadow=false
- }
- const smile=addElderPart('smile',createFacialArcGeometry([
-  V(-.038,1.356,-.276),
-  V(0,1.344,-.269),
-  V(.038,1.356,-.276),
- ],.0068,head,headPos),featureMat,'hair')
- smile.castShadow=false
+ const head = createChibiHead('elder', .80)
+ head.name = 'songkran-head'
+ head.position.set(0, 1.16, -.44)
+ head.rotation.x = -.08
+ elder.add(head)
 
  // Joined cupped palms facing upward (+Y) with gentle forward fingers over the catch basin.
  const hands:THREE.Mesh[]=[]

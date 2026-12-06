@@ -40,7 +40,7 @@ export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
   const directions: [number, number][] = [[-1,0],[-1,0],[-1,0]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const stoneSupport = ['ovoo-offering-bed', 'ovoo-cairn-skirt', 'ovoo-hand-1', 'ovoo-forearm-1']
+  const stoneSupport = ['ovoo-offering-bed', 'ovoo-cairn-skirt', 'ovoo-hand-1', 'ovoo-wrist-1', 'ovoo-forearm-1']
     .map(name => model.root.getObjectByName(name))
     .filter((o): o is THREE.Object3D => !!o)
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
@@ -89,11 +89,20 @@ export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
   const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
-    const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0,.55,0), direction = new THREE.Vector3(2.5,5.6,7).normalize()
+    const aspect = sizeStage(canvas, renderer, style, camera)
+    const target = new THREE.Vector3(0,.62,0), direction = new THREE.Vector3(-6,3.8,1).normalize()
     camera.position.copy(target).add(direction); camera.lookAt(target);camera.updateMatrixWorld(true)
-    const inverse=camera.quaternion.clone().invert(),tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));let distance=3.4
-    // Framing covers the whole clockwise visitor path and all stone positions.
-    for(const x of[-2.35,2.35])for(const y of[-.10,1.65])for(const z of[-2.35,2.35]){const p=new THREE.Vector3(x,y,z).sub(target).applyQuaternion(inverse);distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.86),p.z+Math.abs(p.y)/(tangent*.86))}
+    const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    // Fit the circular path itself so empty corners outside the orbit do not shrink the traveler.
+    let distance = 3.4
+    const outerRadius = model.radius + .36
+    for (let i = 0; i < 48; i++) {
+      const theta = i * Math.PI / 24
+      for (const y of [-.09, 1.52]) {
+        const point = new THREE.Vector3(Math.sin(theta) * outerRadius, y, Math.cos(theta) * outerRadius).sub(target).applyQuaternion(inverse)
+        distance = Math.max(distance, point.z + Math.abs(point.x) / (tangent * aspect * .91), point.z + Math.abs(point.y) / (tangent * .91))
+      }
+    }
     camera.position.copy(target).addScaledVector(direction,distance);camera.lookAt(target);matrices()
   }
   restore(); sync()

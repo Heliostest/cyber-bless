@@ -1,5 +1,8 @@
 # 浇水敬老
 
+## 2026-12-06 坐在木凳上的长辈
+
+坐姿长辈采用 Kenney Mini Characters 的头部模型，配以宽松上衣、圆扣和短靴形软鞋。人物比例与配色属于产品美术。并拢的双掌承接清水，水沿指尖落入盆中。敬老求福的依据见[宋干浇水核查](../../../../docs/research/2026-10-20-thai-songkran-elders.md)，模型来源与改编见[人物美术记录](../../../../docs/research/2026-12-06-chibi-ritual-characters.md)。
 
 ## 2026-11-06 Komorebi 默认画风
 

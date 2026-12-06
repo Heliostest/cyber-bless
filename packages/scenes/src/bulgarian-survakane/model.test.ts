@@ -23,6 +23,10 @@ describe('Survakane physical contact and support',()=>{
     })
     expect(minY).toBeGreaterThan(.65)
     expect(minZ).toBeGreaterThan(.20)
+    const headBox = new THREE.Box3().setFromObject(m.head, true)
+    expect(headBox.max.z).toBeLessThan(minZ)
+    expect(headBox.getSize(new THREE.Vector3()).x).toBeGreaterThan(.60)
+    expect(m.head.getObjectByName('chibi-face')).toBeDefined()
     const contact=m.branch.position.z;m.pose(3,0);expect(m.branch.position.z-contact).toBeGreaterThan(.25)
     disposeTree(m.root)
   })
@@ -77,7 +81,7 @@ describe('Survakane physical contact and support',()=>{
       for(let i=0;i<positions.count;i++){p.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv);minimum=Math.min(minimum,p.lengthSq())}
     })
     expect(minimum).toBeGreaterThanOrEqual(1-1e-6)
-    for(const name of ['surva-relative-back','surva-hips','surva-head','surva-hair','surva-neck','surva-hand-0','surva-hand-1','surva-forearm-0','surva-forearm-1','surva-shoe-0','surva-shoe-1']){
+    for(const name of ['surva-relative-back','surva-hips','surva-neck','surva-hand-0','surva-hand-1','surva-forearm-0','surva-forearm-1','surva-shoe-0','surva-shoe-1']){
       const part=m.root.getObjectByName(name) as THREE.Mesh
       expect(part,name).toBeTruthy()
       expect(isClosedTwoManifold(part.geometry),name).toBe(true)

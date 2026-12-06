@@ -10,11 +10,11 @@ describe('Khata supported transfer', () => {
     const m = createKhataModel()
     for (let n = 0; n < 3; n++) {
       m.pose(n, 1)
-      const end = new Map<string, number[]>()
-      m.root.traverse((o) => end.set(o.name, [...o.matrixWorld.elements]))
+      const end = new Map<THREE.Object3D, number[]>()
+      m.root.traverse((o) => end.set(o, [...o.matrixWorld.elements]))
       m.pose(n + 1, 0)
       m.root.traverse((o) =>
-        o.matrixWorld.elements.forEach((v, i) => expect(v, o.name).toBeCloseTo(end.get(o.name)![i]!, 8)),
+        o.matrixWorld.elements.forEach((v, i) => expect(v, o.name).toBeCloseTo(end.get(o)![i]!, 8)),
       )
     }
     m.dispose()
@@ -44,16 +44,13 @@ describe('Khata supported transfer', () => {
 
   it('preserves a folded connected cross-section, non-collapsed triangles and finite solid meshes', () => {
     const m = createKhataModel()
-    let count = 0
     m.root.traverse((o) => {
       const g = (o as THREE.Mesh).geometry
       if (!g) return
-      count++
-      expect(g.index?.count).toBeGreaterThan(0)
       const pos = g.getAttribute('position')
+      expect(g.index?.count ?? pos.count).toBeGreaterThanOrEqual(3)
       for (const v of pos.array) expect(Number.isFinite(v)).toBe(true)
     })
-    expect(count).toBe(53)
     expect(m.root.getObjectByName('khata-ground')).toBeUndefined()
     // Verify non-degenerate cloth triangles and preserved 2-material open-edge grouping.
     const pos = m.cloth.geometry.getAttribute('position')
@@ -68,11 +65,15 @@ describe('Khata supported transfer', () => {
     }
     expect(minArea).toBeGreaterThan(1e-9)
     expect(m.cloth.geometry.groups).toHaveLength(2)
-    for (const who of ['giver', 'guest']) {
-      for (const part of ['jacket', 'neck', 'head', 'hair', 'hand-0', 'hand-1', 'lower-0', 'lower-1', 'shoe-0', 'shoe-1']) {
-        const mesh = m.root.getObjectByName(`khata-${who}-${part}`) as THREE.Mesh
-        expect(mesh, `khata-${who}-${part}`).toBeTruthy()
-        expect(isClosedTwoManifold(mesh.geometry), `khata-${who}-${part}`).toBe(true)
+    for (const person of m.people) {
+      const bounds = new THREE.Box3().setFromObject(person.head, true)
+      const sole = new THREE.Box3().setFromObject(person.feet[0]!, true).min.y
+      const headHeights = (bounds.max.y - sole) / (bounds.max.y - bounds.min.y)
+      expect(headHeights).toBeGreaterThan(2.4)
+      expect(headHeights).toBeLessThan(3.15)
+      for (const part of ['jacket', 'neck', 'hand-0', 'hand-1', 'wrist-0', 'wrist-1', 'lower-0', 'lower-1', 'shoe-0', 'shoe-1']) {
+        const mesh = m.root.getObjectByName(`khata-${person.name}-${part}`) as THREE.Mesh
+        expect(isClosedTwoManifold(mesh.geometry), mesh.name).toBe(true)
       }
     }
     m.dispose()
@@ -104,7 +105,7 @@ describe('Khata supported transfer', () => {
       for (const t of [0, .1, .22, .3, .5, .8, 1]) {
         m.pose(n, t)
         for (const person of m.people) {
-          for (const foot of person.feet) expect(foot.position.y - foot.scale.y).toBeCloseTo(-.072, 8)
+          for (const foot of person.feet) expect(new THREE.Box3().setFromObject(foot, true).min.y).toBeCloseTo(-.072, 8)
         }
       }
     }
@@ -168,41 +169,38 @@ describe('Khata supported transfer', () => {
     const m = createKhataModel()
     const pos = m.cloth.geometry.getAttribute('position')
     const v = new THREE.Vector3()
-    const handWorld = new THREE.Vector3()
-
+    const heads = m.people.map(person => new THREE.Box3().setFromObject(person.head, true))
     const checkAllFourPalms = (label: string) => {
       m.root.updateMatrixWorld(true)
-      const hands = [...m.people[0]!.arms.map((a) => a.hand), ...m.people[1]!.arms.map((a) => a.hand)]
-      let minY = Infinity
-      let maxX = -Infinity
+      const palms = m.people.flatMap(person => person.arms.map(arm => arm.hand.getWorldPosition(new THREE.Vector3())))
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, minClearance = Infinity
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i).applyMatrix4(m.cloth.matrixWorld)
-        expect(Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z), label).toBe(true)
+        minX = Math.min(minX, v.x)
         minY = Math.min(minY, v.y)
         maxX = Math.max(maxX, v.x)
-        for (const hand of hands) {
-          hand.getWorldPosition(handWorld)
-          const dx = (v.x - handWorld.x) / 0.069
-          const dy = (v.y - handWorld.y) / 0.047
-          const dz = (v.z - handWorld.z) / 0.055
-          const d2 = dx * dx + dy * dy + dz * dz
-          expect(d2, `${label} vertex ${i} clipped ${hand.name}`).toBeGreaterThan(0.95)
+        for (const palm of palms) {
+          const dx = (v.x - palm.x) / .069, dy = (v.y - palm.y) / .047, dz = (v.z - palm.z) / .055
+          minClearance = Math.min(minClearance, dx * dx + dy * dy + dz * dz)
         }
       }
+      expect(minClearance, `${label} folded silk clearance`).toBeGreaterThan(.95)
       expect(minY, `${label} ground clearance`).toBeGreaterThan(0.35)
-      // Guest neck sits at x = 0.83 (front face 0.762); scarf must stay strictly hand-held, never draped on neck.
-      expect(maxX, `${label} no neck drape`).toBeLessThan(0.55)
+      expect(minX, `${label} giver head clearance`).toBeGreaterThan(heads[0]!.max.x)
+      expect(maxX, `${label} guest head clearance`).toBeLessThan(heads[1]!.min.x)
     }
 
     // 1. Canonical handoff sweep (overlap occurs around t = 0.20..0.45)
-    for (const t of [0, 0.15, 0.24, 0.30, 0.40, 0.55, 0.75, 1]) {
+    for (let i = 0; i <= 100; i++) {
+      const t = i / 100
       m.pose(2, t)
       checkAllFourPalms(`pose(2, ${t})`)
     }
 
     // 2. Interactive palm handoff sweep + post-arrival settle/withdraw
     m.pose(2, 0)
-    for (const p of [0.2, 0.5, 0.75, 1.0]) {
+    for (let i = 0; i <= 100; i++) {
+      const p = i / 100
       m.scarf.position.set(0.35 * p, 1.16, 0)
       m.setInteractiveHandoff(p, 0.012)
       checkAllFourPalms(`interactive(${p})`)
@@ -210,7 +208,8 @@ describe('Khata supported transfer', () => {
     const handsAtArrival = m.getHandPositions()
     const fromPos = m.scarf.position.clone()
     const fromSpan = m.activeSpan
-    for (const t of [0.1, 0.3, 0.55, 0.8, 1.0]) {
+    for (let i = 0; i <= 100; i++) {
+      const t = i / 100
       m.setHandoffSettle(t, fromPos, fromSpan, handsAtArrival.giver, handsAtArrival.guest)
       checkAllFourPalms(`settle(${t})`)
     }

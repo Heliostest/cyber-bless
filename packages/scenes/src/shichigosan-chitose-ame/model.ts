@@ -4,17 +4,15 @@ import {
   applyStylizedHumanSurfaceHint,
   createStylizedForearmGeometry,
   createStylizedGarmentMaterial,
-  createStylizedHairGeometry,
-  createStylizedHeadGeometry,
   createStylizedLimbGeometry,
   createStylizedPalmGeometry,
   createStylizedShoeGeometry,
   createStylizedSkinMaterial,
-  createStylizedSleeveCuffGeometry,
   createStylizedTorsoGeometry,
 } from '@wbr/scene-runtime/stylized-human'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { createChibiHead } from '../chibi-head'
 import { addSteppedPedestal } from '../cozy-furniture'
 
 const BAG_BOTTOM_Y = 0.008
@@ -24,6 +22,8 @@ const BAG_HALF_W_BOT = 0.190
 const BAG_HALF_W_TOP = 0.184
 const BAG_HALF_D_BOT = 0.088
 const BAG_HALF_D_TOP = 0.084
+const HANDLE_RADIUS = .13
+const CORD_RADIUS = .012
 
 function hash2(ix: number, iy: number, seed: number): number {
   let h = (ix * 374761393 + iy * 668265263 + seed * 1442695041) | 0
@@ -286,20 +286,17 @@ export function createChitoseAmeModel(){
   paper: { layout: 'sheet', aspect: 1.4, grainScale: 3.0, grain: 0.88, fibers: 0.12, edge: 0.30, highlightGuard: 0.90 },
  })
  const coral=mat(0xe28a84)
- const skin=createStylizedSkinMaterial({color:0xf0c49f,roughness:.85,scatterStrength:.13,name:'chitose-skin'})
- const coat=createStylizedGarmentMaterial({color:0xe3ba6a,roughness:.92,fabricStrength:.26,name:'chitose-coat'})
+ const skin=createStylizedSkinMaterial({color:0xffd0a5,roughness:.85,scatterStrength:.13,name:'chitose-skin'})
+ const coat=createStylizedGarmentMaterial({color:0xebb46e,roughness:.92,fabricStrength:.26,name:'chitose-coat'})
  const collarCloth=createStylizedGarmentMaterial({color:0xfbf2dd,roughness:.93,fabricStrength:.20,name:'chitose-collar'})
- const obiCloth=createStylizedGarmentMaterial({color:0xd97870,roughness:.91,fabricStrength:.28,name:'chitose-obi'})
- const pants=createStylizedGarmentMaterial({color:0x70928b,roughness:.92,fabricStrength:.26,name:'chitose-pants'})
- const hair=new THREE.MeshStandardMaterial({color:0x7c5c4e,roughness:.85,vertexColors:true})
- const dark=mat(0x5c4c44,.65)
- const shoe=new THREE.MeshStandardMaterial({color:0x9c7b6b,roughness:.88,vertexColors:true})
+ const obiCloth=createStylizedGarmentMaterial({color:0xcf786c,roughness:.91,fabricStrength:.28,name:'chitose-obi'})
+ const pants=createStylizedGarmentMaterial({color:0x769990,roughness:.92,fabricStrength:.26,name:'chitose-pants'})
+ const shoe=new THREE.MeshStandardMaterial({color:0xa27961,roughness:.88,vertexColors:true})
  const cord=mat(0xd96c68),redCandy=mat(0xee9c9c,.34),whiteCandy=mat(0xfff4da,.34)
  applyCraftSurface(cord, { kind: 'cord', strength: .3 })
 
  const mesh=(g:THREE.BufferGeometry,m:THREE.Material,p:THREE.Object3D,name:string)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
  const box=(name:string,size:[number,number,number],pos:[number,number,number],m:THREE.Material,p:THREE.Object3D=subject)=>{const o=mesh(new RoundedBoxGeometry(size[0],size[1],size[2],2,Math.min(.003,size[0]/3,size[1]/3,size[2]/3)),m,p,name);o.position.set(...pos);return o}
- const ball=(name:string,pos:[number,number,number],scale:[number,number,number],m:THREE.Material,p:THREE.Object3D=subject)=>{const o=mesh(new THREE.SphereGeometry(1,24,24),m,p,name);o.position.set(...pos);o.scale.set(...scale);return o}
  const rod=(name:string,radius:number,m:THREE.Material,p:THREE.Object3D=subject)=>mesh(new THREE.CylinderGeometry(radius,radius,1,32),m,p,name)
  const place=(o:THREE.Mesh,a:THREE.Vector3,b:THREE.Vector3)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
  const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
@@ -409,7 +406,7 @@ export function createChitoseAmeModel(){
   side.userData.toonSurface = { shading: 'smooth' }
  }
 
- const handle=mesh(new THREE.TorusGeometry(.13,.012,16,96),cord,bag,'chitose-handle');handle.position.set(0,.75,.102)
+ const handle=mesh(new THREE.TorusGeometry(HANDLE_RADIUS,CORD_RADIUS,16,96),cord,bag,'chitose-handle');handle.position.set(0,.75,.102)
  const grip=rod('chitose-grip',.018,cord,bag);place(grip,v(-.045,.88,.102),v(.045,.88,.102))
  const candies=[-1,1].map((sign,i)=>{const c=mesh(new THREE.CylinderGeometry(.026,.026,.74,32),i===0?redCandy:whiteCandy,bag,'chitose-wrapped-candy-'+i);c.position.set(sign*.065,.388,0);return c})
  for(const [i,x]of [-.065,.065].entries()){
@@ -441,70 +438,71 @@ export function createChitoseAmeModel(){
   return g
  }
  // Warm storybook dressed child grounded directly on courtyard stones (GROUND_Y = -0.0475).
- for(const [i,x]of [.295,.505].entries()){
-  const shoeGeo=createStylizedShoeGeometry({length:.23,width:.13,height:.094,toeLift:.010,radialSegments:8,iterations:1})
+ for(const [i,x]of [.263,.537].entries()){
+  const shoeGeo=createStylizedShoeGeometry({length:.276,width:.185,height:.125,toeLift:.010,radialSegments:8,iterations:1})
   const shoeMesh=mesh(shoeGeo,shoe,child,'chitose-shoe-'+i)
   shoeMesh.position.set(x,GROUND_Y,.02)
   applyStylizedHumanSurfaceHint(shoeMesh,'garment')
 
   // Softly draped hakama/trouser leg (proximal hip at +0.5, ankle at -0.5 -> place(leg, ankle, hip)).
-  const legGeo=makeNormalizedLimb(.076,.058,.03,.005,8)
+  const legGeo=makeNormalizedLimb(.14,.105,.03,.005,10)
   const leg=mesh(legGeo,pants,child,'chitose-trouser-leg-'+i)
-  place(leg,v(x,.04,0),v(x,.65,0))
+  place(leg,v(x,.055,0),v(x,.63,0))
   applyStylizedHumanSurfaceHint(leg,'garment')
  }
 
- // Draped lower hakama/hip skirt & festive crossed-collar coat (haori feel) with waist obi and cream inner collar.
+ // Upper trousers sit under the flared coat. The wider hem opens directly onto two trouser legs.
  const hipsGeo=createStylizedTorsoGeometry({
-  shoulderWidth:.34,
-  waistWidth:.37,
-  hemWidth:.41,
-  depth:.23,
-  height:.26,
+  shoulderWidth:.46,
+  waistWidth:.47,
+  hemWidth:.43,
+  depth:.29,
+  height:.17,
   collarStyle:'round',
   foldDepth:.009,
   radialSegments:10,
   iterations:1,
  })
  const hipsMesh=mesh(hipsGeo,pants,child,'chitose-hips')
- hipsMesh.position.set(.4,.51,0)
+ hipsMesh.position.set(.4,.49,0)
  applyStylizedHumanSurfaceHint(hipsMesh,'garment')
 
  const coatGeo=createStylizedTorsoGeometry({
-  shoulderWidth:.44,
-  waistWidth:.34,
-  hemWidth:.41,
-  depth:.255,
-  height:.55,
+  shoulderWidth:.54,
+  waistWidth:.51,
+  hemWidth:.64,
+  depth:.40,
+  height:.65,
   collarStyle:'crossed',
   foldDepth:.011,
   radialSegments:10,
   iterations:1,
  })
  const coatMesh=mesh(coatGeo,coat,child,'chitose-coat')
- coatMesh.position.set(.4,.65,0)
+ coatMesh.position.set(.4,.49,0)
+ coatMesh.scale.y = 1.045
  applyStylizedHumanSurfaceHint(coatMesh,'garment')
 
  const obiGeo=createStylizedTorsoGeometry({
-  shoulderWidth:.375,
-  waistWidth:.38,
-  hemWidth:.385,
-  depth:.255,
-  height:.105,
+  shoulderWidth:.555,
+  waistWidth:.565,
+  hemWidth:.565,
+  depth:.452,
+  height:.132,
   collarStyle:'round',
   foldDepth:.004,
   radialSegments:10,
   iterations:1,
  })
  const obiMesh=mesh(obiGeo,obiCloth,child,'chitose-obi')
- obiMesh.position.set(.4,.73,0)
+ obiMesh.position.set(.4,.66,0)
  applyStylizedHumanSurfaceHint(obiMesh,'garment')
 
  const collarGeo=createStylizedTorsoGeometry({
-  shoulderWidth:.25,
-  waistWidth:.23,
-  hemWidth:.24,
-  depth:.195,
+  shoulderWidth:.29,
+  waistWidth:.29,
+  hemWidth:.30,
+  depth:.27,
   height:.095,
   collarStyle:'crossed',
   foldDepth:.003,
@@ -512,107 +510,64 @@ export function createChitoseAmeModel(){
   iterations:1,
  })
  const collarMesh=mesh(collarGeo,collarCloth,child,'chitose-collar')
- collarMesh.position.set(.4,1.125,.006)
+ collarMesh.position.set(.4,1.075,-.008)
  applyStylizedHumanSurfaceHint(collarMesh,'garment')
 
- const neckGeo=makeNormalizedLimb(.052,.060,0,.001,8)
- const neck=mesh(neckGeo,skin,child,'chitose-neck')
- place(neck,v(.4,1.15,0),v(.4,1.31,0))
- applyStylizedHumanSurfaceHint(neck,'skin')
+ // Lay the two cream collar edges directly against the front of the coat.
+ coatMesh.updateMatrixWorld(true)
+ const ray = new THREE.Raycaster()
+ const collarEdge = (name:string, from:THREE.Vector2, to:THREE.Vector2) => {
+  const vertices:number[] = [], indices:number[] = []
+  const rows = 24, columns = 4
+  for (let row = 0; row <= rows; row++) {
+   const center = from.clone().lerp(to, row / rows)
+   for (let column = 0; column <= columns; column++) {
+    const offset = (column / columns - .5) * .038
+    ray.set(v(center.x + offset, center.y, .4), v(0, 0, -1))
+    const contact = ray.intersectObject(coatMesh, false)[0]!
+    vertices.push(contact.point.x, contact.point.y, contact.point.z + .006)
+    if (row > 0 && column > 0) {
+     const d = row * (columns + 1) + column, a = d - columns - 2
+     indices.push(a, d - 1, a + 1, a + 1, d - 1, d)
+    }
+   }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(vertices.length).fill(1), 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  const edge = mesh(geometry, collarCloth, child, name)
+  edge.userData.toonSurface = { outline:false }
+ }
+ collarEdge('chitose-inner-lapel', new THREE.Vector2(.31, 1.12), new THREE.Vector2(.395, .945))
+ collarEdge('chitose-outer-lapel', new THREE.Vector2(.49, 1.12), new THREE.Vector2(.29, .765))
 
- // Adorable storybook child head with plump rosy cheeks & soft bob hair.
- const headGeo=createStylizedHeadGeometry({
-  width:.32,
-  height:.365,
-  depth:.295,
-  cheekFullness:.22,
-  noseProminence:.34,
-  chinTaper:.14,
-  radialSegments:10,
-  iterations:1,
+ const neck = mesh(makeNormalizedLimb(.078,.07,0,0), skin, child, 'chitose-neck')
+ place(neck, v(.4,1.135,-.045), v(.4,1.218,-.093))
+ applyStylizedHumanSurfaceHint(neck, 'skin')
+ const head = createChibiHead('child', .78)
+ head.name = 'chitose-head'
+ head.position.set(.4, 1.19, -.095)
+ head.rotation.y = -.09
+ child.add(head)
+
+ // The upper sleeves follow the reaching arms, with a rounded cloth end at each forearm.
+ const elbows = [v(.13,.93,.08), v(.74,.93,.08)]
+ const shoulders = [v(.195,1.025,0), v(.605,1.025,0)]
+ const sleeves = shoulders.map((_, i) => {
+  const sleeve = mesh(makeNormalizedLimb(.112,.078,.045,.005,10), coat, child, 'chitose-sleeve-' + i)
+  return applyStylizedHumanSurfaceHint(sleeve, 'garment')
  })
- const headMesh=mesh(headGeo,skin,child,'chitose-head')
- headMesh.position.set(.4,1.435,0)
- applyStylizedHumanSurfaceHint(headMesh,'skin')
 
- const hairGeo=createStylizedHairGeometry({
-  style:'bob',
-  headWidth:.32,
-  headHeight:.365,
-  headDepth:.295,
-  volume:.027,
-  radialSegments:10,
-  iterations:1,
- })
- const hairMesh=mesh(hairGeo,hair,child,'chitose-hair')
- hairMesh.position.set(.4,1.445,-.006)
- applyStylizedHumanSurfaceHint(hairMesh,'hair')
-
- const earGeo=new THREE.SphereGeometry(1,18,14)
- earGeo.scale(.024,.044,.030)
- for(const [i,x]of [.236,.564].entries()){
-  const ear=mesh(i===0?earGeo:earGeo.clone(),skin,child,'chitose-ear-'+i)
-  ear.position.set(x,1.43,-.004)
-  applyStylizedHumanSurfaceHint(ear,'skin')
- }
- const noseGeo=new THREE.SphereGeometry(1,18,14)
- noseGeo.scale(.018,.020,.018)
- const noseMesh=mesh(noseGeo,skin,child,'chitose-nose')
- noseMesh.position.set(.4,1.416,.149)
- applyStylizedHumanSurfaceHint(noseMesh,'skin')
-
- for(const [i,x]of [.344,.456].entries()){
-  const eye=ball('chitose-eye-'+i,[x,1.458,.143],[.010,.0135,.006],dark,child)
-  applyStylizedHumanSurfaceHint(eye,'hair')
-  eye.userData.toonSurface={outline:false}
- }
- const smileCurve=new THREE.CatmullRomCurve3([
-  v(.374,1.366,.138),
-  v(.400,1.356,.143),
-  v(.426,1.366,.138),
- ])
- const smile=mesh(new THREE.TubeGeometry(smileCurve,18,.0045,12,false),dark,child,'chitose-smile')
- applyStylizedHumanSurfaceHint(smile,'hair')
- smile.userData.toonSurface={outline:false}
-
- // Festive flared haori upper sleeves with recessed cuff mouths, slender stylized forearms, and softly cupped child hands.
- const elbows=[v(.14,1.20,.13),v(.66,1.20,.13)]
- const shoulders=[v(.19,1.11,.01),v(.61,1.11,.01)]
- for(let i=0;i<2;i++){
-  const sLen=shoulders[i]!.distanceTo(elbows[i]!)
-  const sleeveGeo=createStylizedSleeveCuffGeometry({
-   length:sLen,
-   cuffRadiusX:.072,
-   cuffRadiusY:.076,
-   sleeveRadiusX:.084,
-   sleeveRadiusY:.086,
-   wallThickness:.010,
-   rolledLip:.007,
-   foldDepth:.005,
-   radialSegments:10,
-   iterations:1,
-  })
-  const sleeve=mesh(sleeveGeo,coat,child,'chitose-sleeve-'+i)
-  sleeve.position.copy(elbows[i]!)
-  sleeve.quaternion.setFromUnitVectors(v(0,0,1),shoulders[i]!.clone().sub(elbows[i]!).normalize())
-  applyStylizedHumanSurfaceHint(sleeve,'garment')
-
-  const elbowGeo=new THREE.SphereGeometry(1,18,14)
-  elbowGeo.scale(.034,.034,.034)
-  const elbowMesh=mesh(elbowGeo,skin,child,'chitose-elbow-'+i)
-  elbowMesh.position.copy(elbows[i]!)
-  applyStylizedHumanSurfaceHint(elbowMesh,'skin')
- }
-
- // Forearm geometry normalized strictly to y in [-0.5, +0.5] and radial extent <= 0.021 so it never crosses
- // wrapper seals or the handle cord during the reaching handoff.
+ // The narrow wrist clears the cord while the fuller elbow blends into the sleeve.
  const makeChildForearmGeo=()=>{
   const g=createStylizedForearmGeometry({
    length:1,
-   wristRadiusX:.017,
-   wristRadiusY:.0165,
-   elbowRadiusX:.021,
-   elbowRadiusY:.0205,
+   wristRadiusX:.025,
+   wristRadiusY:.022,
+   elbowRadiusX:.045,
+   elbowRadiusY:.042,
    fullness:.05,
    radialSegments:8,
    iterations:1,
@@ -634,13 +589,12 @@ export function createChitoseAmeModel(){
   applyStylizedHumanSurfaceHint(mesh(makeChildForearmGeo(),skin,child,'chitose-forearm-1'),'skin'),
  ]
 
- // Sculpted cupped child palms strictly bounded inside sphere r <= 0.0338 so distance to the cord (0.035)
- // and wrapper seals (0.0379) has guaranteed zero crossing triangles throughout the handoff.
+ // The fingertip end of each cupped hand fits inside the handle; its broader heel extends back to the wrist.
  const makeChildHandGeo=(handedness:'left'|'right')=>{
   const g=createStylizedPalmGeometry({
-   width:.056,
-   thickness:.036,
-   length:.064,
+   width:.078,
+   thickness:.044,
+   length:.090,
    handedness,
    palmUp:true,
    arch:.006,
@@ -653,11 +607,13 @@ export function createChitoseAmeModel(){
   const maxR=.0336
   for(let k=0;k<pos.count;k++){
    const px=pos.getX(k),py=pos.getY(k),pz=pos.getZ(k)
-   // Gently round the front fingertip cup upward (+Y) while keeping every vertex strictly inside maxR.
+   // Keep the front fingertip cup inside the cord while leaving room for the heel of the hand.
    const tipCurl=pz>0?.0055*(pz/.034)*(pz/.034):0
    let nx=px,ny=py+tipCurl,nz=pz
-   const r=Math.hypot(nx,ny,nz)
-   if(r>maxR){const s=maxR/r;nx*=s;ny*=s;nz*=s}
+   const heel = Math.min(0, nz)
+   const r=Math.hypot(nx,ny,nz-heel)
+   if(r>maxR){const s=maxR/r;nx*=s;ny*=s;nz=heel+(nz-heel)*s}
+   nz += Math.min(0, nz) * .45
    pos.setXYZ(k,nx,ny,nz)
   }
   pos.needsUpdate=true
@@ -670,9 +626,26 @@ export function createChitoseAmeModel(){
   applyStylizedHumanSurfaceHint(mesh(makeChildHandGeo('right'),skin,child,'chitose-palm-0'),'skin'),
   applyStylizedHumanSurfaceHint(mesh(makeChildHandGeo('left'),skin,child,'chitose-palm-1'),'skin'),
  ]
- const angles=[2*Math.PI/3,Math.PI/3],contacts=angles.map(a=>v(Math.cos(a)*.13,Math.sin(a)*.13,0))
- const finalHands=angles.map(a=>v(.4+Math.cos(a)*.083,.42+.75+Math.sin(a)*.083,.4+.102))
- const waiting=[v(.24,1.25,.17),v(.56,1.25,.17)]
+ const palmRadius = .083, elbowLift = .33
+ const angles=[2*Math.PI/3,Math.PI/3],contacts=angles.map(a=>v(Math.cos(a)*HANDLE_RADIUS,Math.sin(a)*HANDLE_RADIUS,0))
+ const finalHands=angles.map(a=>v(.4+Math.cos(a)*palmRadius,.42+.75+Math.sin(a)*palmRadius,.4+.102))
+ const waiting=[v(.005,.88,.255),v(.505,.92,.255)]
+ // Each hand cups the underside of the cord with its raised fingers.
+ const fingerRadius = .016
+ const raisedFingers = palms.map((palm, i) => {
+  const geometry = new THREE.SphereGeometry(fingerRadius, 16, 12)
+  const count = geometry.getAttribute('position').count
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(count * 3).fill(1), 3))
+  const fingers = mesh(geometry, skin, palm, 'chitose-curled-fingers-' + i)
+  const finalElbow = elbows[i]!.clone()
+  finalElbow.y += elbowLift
+  const aim = finalHands[i]!.clone().sub(finalElbow).normalize()
+  const finalRotation = new THREE.Quaternion().setFromUnitVectors(v(0,0,1), aim)
+  const radial = contacts[i]!.clone().normalize().applyQuaternion(finalRotation.invert())
+  fingers.position.copy(radial).multiplyScalar(HANDLE_RADIUS - CORD_RADIUS - palmRadius - fingerRadius)
+  fingers.quaternion.setFromUnitVectors(v(0,1,0), radial)
+  return applyStylizedHumanSurfaceHint(fingers, 'skin')
+ })
  const positions=[v(-.56,.18,.4),v(-.56,.64,.4),v(.4,.64,.4),v(.4,.42,.4)]
  const pose=(step:number,t:number)=>{
   const s=THREE.MathUtils.clamp(Math.floor(step),0,3),n=THREE.MathUtils.clamp(t,0,1)
@@ -685,12 +658,18 @@ export function createChitoseAmeModel(){
    const aligned=finalHands[i]!.clone();aligned.z=waiting[i]!.z
    palms[i]!.position.copy(waiting[i]!).lerp(aligned,Math.min(reach*2,1))
    if(reach>.5)palms[i]!.position.lerp(finalHands[i]!,reach*2-1)
-   place(forearms[i]!,elbows[i]!,palms[i]!.position)
-   const aim=palms[i]!.position.clone().sub(elbows[i]!).normalize()
+   // Lift the elbow while aligning the palm behind the loop, so the forearm
+   // passes above the wrapped candy when the hand subsequently reaches forward.
+   const elbow = elbows[i]!.clone()
+   elbow.y += elbowLift * Math.min(reach * 2, 1)
+   const cuff = elbow.clone().lerp(palms[i]!.position, .38)
+   place(sleeves[i]!, cuff, shoulders[i]!)
+   place(forearms[i]!,cuff,palms[i]!.position)
+   const aim=palms[i]!.position.clone().sub(elbow).normalize()
    palms[i]!.quaternion.setFromUnitVectors(v(0,0,1),aim)
   }
   root.updateMatrixWorld(true)
  }
  pose(0,0)
- return {root,subject,bag,handle,grip,candies,child,palms,contacts,rest,floor,front,pose,targets:[grip,grip,grip],roots:[bag,bag,bag],anchors:[new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025)]}
+ return {root,subject,bag,handle,grip,candies,child,head,palms,raisedFingers,contacts,rest,floor,front,pose,targets:[grip,grip,grip],roots:[bag,bag,bag],anchors:[new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025)]}
 }

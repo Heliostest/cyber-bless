@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, stat, writeFile } from 'node:fs/promises';
@@ -6,6 +7,7 @@ import { assertReleaseSource, assertSourceReceipt, sourceReceipt } from './sourc
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import { assertNativeInputs } from './native-inputs.mjs';
 import { assertInternalUpdateMode, internalUpdatesEnabled } from './internal-update-mode.mjs';
+import { assertIOSSceneLifecycle, readIOSInfoPlist } from './scene-lifecycle.mjs';
 
 // Read-only product validation. Assets, the native project and the IPA must
 // already exist; this helper only writes offline-validation.json on success.
@@ -38,6 +40,8 @@ async function hashFile(file) {
   return hash.digest('hex');
 }
 if ((await stat(ipa)).size !== report.bytes || await hashFile(ipa) !== report.sha256) throw Error('IPA no longer matches the signed build report');
+const packagedInfo = execFileSync('/usr/bin/unzip', ['-p', ipa, `Payload/${path.basename(builtApp)}/Info.plist`]);
+const appSceneDelegates = assertIOSSceneLifecycle(readIOSInfoPlist(packagedInfo), 'Exported IPA Info.plist');
 const config = JSON.parse(await readFile(path.join(repo, 'apps/mobile-expo/app.json'), 'utf8'));
 if (report.version !== (config.expo.ios.version ?? config.expo.version)) throw Error('Build report marketing version differs from current source');
 
@@ -101,6 +105,7 @@ const result = {
   checkedAt: new Date().toISOString(),
   version: report.version, buildNumber: report.buildNumber, bundleIdentifier: report.bundleIdentifier, appId: release.appId, appleTeamId: release.appleTeamId,
   internalUpdates: internalUpdatesEnabled(release),
+  appSceneDelegates,
   ipa: report.ipa, ipaBytes: report.bytes, ipaSha256: report.sha256, ipaMatchesBuildReport: true,
   ...validation,
   nativeBundleBytes, nativeBundleSha256: await hashFile(nativeJs),

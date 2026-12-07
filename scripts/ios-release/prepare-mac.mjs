@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import { internalUpdatesEnabled, releaseUpdateEnvironment, inspectEvaluatedReleaseUpdateConfig } from './internal-update-mode.mjs';
+import { assertIOSSceneLifecycle, readIOSInfoPlist } from './scene-lifecycle.mjs';
 
 export function validateGitPreparation(config) {
   internalUpdatesEnabled(config);
@@ -75,6 +76,8 @@ export async function main(configFile) {
   await writeFile(path.join(output, 'expo-update-config.json'), JSON.stringify(updateMode, null, 2) + '\n', { mode: 0o600 });
   await resetNativeProject(repo);
   await run(nodeBinary, [path.join(repo, 'node_modules/expo/bin/cli'), 'prebuild', '--platform', 'ios', '--no-install'], 'expo-prebuild.log', path.join(repo, 'apps/mobile-expo'));
+  const nativeInfo = path.join(repo, 'apps/mobile-expo/ios/app/Info.plist');
+  assertIOSSceneLifecycle(readIOSInfoPlist(nativeInfo), 'Generated app Info.plist');
   const dependencies = await installLockedPods(config);
   await run('/usr/bin/xcodebuild', releaseWarmupArguments(config), 'xcode-prepare-release.log', path.join(repo, 'apps/mobile-expo/ios'));
   const dsymPreparation = await prepareReleaseDsyms(config, { run: (command, args, options) => run(command, args, options.log, options.cwd, options.env) });

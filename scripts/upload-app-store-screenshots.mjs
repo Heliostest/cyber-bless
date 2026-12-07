@@ -4,23 +4,29 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { getOwnAppStoreClient } from './app-store-client.mjs';
+import { validateConfig } from './capture-iphone-screenshots.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const config=JSON.parse(await readFile(path.join(root,'store/ios/screenshot-sizes.json'),'utf8'));
-const manifest=JSON.parse(await readFile(path.join(root,'store/screenshots/ios-sizes-manifest.json'),'utf8'));
-const screenshotsRoot=path.join(root,'store/screenshots/ios/zh-Hans');
-if (manifest.groups.length!==config.groups.length) throw Error('Capture all configured groups before uploading');
+config.locale=process.env.WBR_SCREENSHOT_LOCALE ?? config.locale;
+validateConfig(config);
+const screenshotsRoot=path.join(root,'store/screenshots/ios',config.locale);
+const manifestFile=config.locale==='zh-Hans' ? path.join(root,'store/screenshots/ios-sizes-manifest.json') : path.join(screenshotsRoot,'manifest.json');
+const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+if ((manifest.locale ?? 'zh-Hans')!==config.locale) throw Error('Screenshot manifest locale mismatch');
+if (!Array.isArray(manifest.groups) || manifest.groups.length!==config.groups.length || !/^\d{8}$/.test(manifest.captureId ?? '')) throw Error('Capture all configured groups before uploading');
 const prepared=[];
 for (const group of config.groups) {
   const record=manifest.groups.find(g=>g.displayType===group.displayType);
   if (!record || record.files.length!==config.views.length || record.files.length>10) throw Error('Invalid group/count: '+group.displayType);
   const names=new Set();
   const files=[];
-  for (const entry of record.files) {
+  for (const [index, entry] of record.files.entries()) {
     const file=path.resolve(root,entry.file);
     const relative=path.relative(screenshotsRoot,file);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw Error('Screenshot outside its source directory');
     const fileName=path.basename(file);
+    if (fileName!==`${manifest.captureId}-${config.views[index]}.png`) throw Error('Screenshot manifest order or filename differs from capture configuration');
     if (names.has(fileName)) throw Error('Duplicate screenshot filename: '+fileName);
     names.add(fileName);
     const bytes=await readFile(file);
@@ -33,15 +39,20 @@ for (const group of config.groups) {
   prepared.push({group,files});
 }
 
-const c=await getOwnAppStoreClient();
+let authTimeout;
+const c=await Promise.race([
+  getOwnAppStoreClient(),
+  new Promise((_, reject) => { authTimeout=setTimeout(() => reject(Error('App Store Connect initialization timed out before any upload')), 90000); }),
+]).finally(() => clearTimeout(authTimeout));
 const version=(await c.request(`/v1/apps/${c.appId}/appStoreVersions?filter[platform]=IOS`)).data.find(v=>v.attributes.versionString===c.expo.version);
 if (!version || !['PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED'].includes(version.attributes.appStoreState)) throw Error('No editable current iOS version; no screenshot changes made');
+if (manifest.appId!==c.appId || manifest.bundleIdentifier!==c.ownApp.attributes.bundleId || manifest.version!==version.attributes.versionString) throw Error('Screenshot manifest belongs to a different App Store app or version');
 const locale=(await c.request(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data.find(l=>l.attributes.locale===config.locale);
 if (!locale) throw Error('Current application locale not found');
 const evidenceDirectory=path.join(root,'artifacts/mobile-verification');
 await mkdir(evidenceDirectory,{recursive:true});
 const report={startedAt:new Date().toISOString(),appId:c.appId,bundleId:c.ownApp.attributes.bundleId,versionId:version.id,version:version.attributes.versionString,locale:config.locale,localeId:locale.id,source:manifest.source,groups:[]};
-const checkpoint=()=>writeFile(path.join(evidenceDirectory,'iphone-screenshot-upload.json'),JSON.stringify(report,null,2)+'\n');
+const checkpoint=()=>writeFile(path.join(evidenceDirectory,config.locale==='zh-Hans' ? 'iphone-screenshot-upload.json' : `iphone-screenshot-upload-${config.locale}.json`),JSON.stringify(report,null,2)+'\n');
 const sets=(await c.request(`/v1/appStoreVersionLocalizations/${locale.id}/appScreenshotSets`)).data;
 for (const {group,files} of prepared) {
   let set=sets.find(s=>s.attributes.screenshotDisplayType===group.displayType);
@@ -83,10 +94,12 @@ for (let round=0;round<18;round++) {
     const current=(await c.request(`/v1/appScreenshotSets/${group.setId}/appScreenshots`)).data;
     for (const screenshot of group.screenshots) {
       const item=current.find(s=>s.id===screenshot.id);
-      if (!item || item.attributes.sourceFileChecksum!==screenshot.checksum) throw Error('Uploaded screenshot missing/checksum mismatch: '+screenshot.fileName);
+      if (!item) { pending++; continue; }
+      const remoteChecksum=item.attributes.sourceFileChecksum;
+      if (remoteChecksum && remoteChecksum!==screenshot.checksum) throw Error('Uploaded screenshot checksum mismatch: '+screenshot.fileName);
       screenshot.state=item.attributes.assetDeliveryState.state;
       if (screenshot.state==='FAILED') throw Error('Apple screenshot processing failed: '+JSON.stringify(item.attributes.assetDeliveryState.errors));
-      if (screenshot.state!=='COMPLETE') pending++;
+      if (screenshot.state!=='COMPLETE' || !remoteChecksum) pending++;
     }
   }
   await checkpoint();

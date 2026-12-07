@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const VIEWS = ['01-today', '02-wishes', '03-windchime', '04-crane', '05-world'];
+const STORE_LOCALES = new Set(['zh-Hans', 'zh-Hant', 'en-US', 'ja', 'ko', 'es-ES', 'pt-BR', 'fr-FR']);
 const TARGETS = {
   APP_IPHONE_61: { width: 1206, height: 2622, directory: '.', nativeDirectory: 'medium' },
   APP_IPHONE_67: { width: 1320, height: 2868, directory: 'iphone-67', nativeDirectory: 'large' },
@@ -103,19 +104,20 @@ export async function writeOrReuse(file, bytes, allowedRoot) {
 }
 
 export function validateConfig(config) {
-  if (config.locale !== 'zh-Hans' || config.orientation !== 'portrait' || JSON.stringify(config.views) !== JSON.stringify(VIEWS) || !Array.isArray(config.groups) || config.groups.length !== 2 || new Set(config.groups.map(g => g.displayType)).size !== 2) fail('Unexpected native screenshot configuration');
+  if (!STORE_LOCALES.has(config.locale) || config.orientation !== 'portrait' || JSON.stringify(config.views) !== JSON.stringify(VIEWS) || !Array.isArray(config.groups) || config.groups.length !== 2 || new Set(config.groups.map(g => g.displayType)).size !== 2) fail('Unexpected native screenshot configuration');
   for (const group of config.groups) {
     const expected = TARGETS[group.displayType];
     if (!expected || Object.entries(expected).some(([key, value]) => group[key] !== value)) fail('Screenshot target path/dimensions differ from the native import contract');
   }
 }
 
-export async function importNativeScreenshots(nativeDirectory) {
+export async function importNativeScreenshots(nativeDirectory, locale) {
   if (typeof nativeDirectory !== 'string' || !nativeDirectory.trim() || !path.isAbsolute(nativeDirectory) || /^[/\\]{2}/.test(nativeDirectory) || /^[a-z]+:\/\//i.test(nativeDirectory)) fail('WBR_SCREENSHOT_NATIVE_DIR is required and must be an absolute local directory (no URL or network share)');
   const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
   const nativeRoot = await realpath(nativeDirectory);
   if (!(await stat(nativeRoot)).isDirectory()) fail('WBR_SCREENSHOT_NATIVE_DIR is not a directory');
   const [config, app, eas] = await Promise.all(['store/ios/screenshot-sizes.json', 'apps/mobile-expo/app.json', 'apps/mobile-expo/eas.json'].map(async file => JSON.parse(await readFile(path.join(root, file), 'utf8'))));
+  config.locale = locale ?? config.locale;
   validateConfig(config);
   const expected = { appId: eas.submit?.production?.ios?.ascAppId, bundleIdentifier: app.expo?.ios?.bundleIdentifier, version: app.expo?.version, buildNumber: app.expo?.ios?.buildNumber };
   if (expected.appId !== '6821271597' || expected.bundleIdentifier !== 'com.helio.cyberbless' || (eas.submit.production.ios.bundleIdentifier && eas.submit.production.ios.bundleIdentifier !== expected.bundleIdentifier) || !expected.version) fail('Local project App Store identity is inconsistent');
@@ -123,7 +125,8 @@ export async function importNativeScreenshots(nativeDirectory) {
   const sourceBytes = await readFile(sourceFile);
   const source = JSON.parse(sourceBytes.toString('utf8'));
   validateCaptureSource(source, expected);
-  const manifest = { captureId: source.captureId, capturedAt: source.capturedAt, importedAt: new Date().toISOString(), source: source.source, nativeStatusBar: true, appId: source.appId, bundleIdentifier: source.bundleIdentifier, sourceCommit: source.sourceCommit, version: source.version, buildNumber: source.buildNumber, devices: source.devices, captureSourceSha256: hash(sourceBytes), specificationUrl: config.specificationUrl, groups: [] };
+  if ((source.locale ?? 'zh-Hans') !== config.locale) fail('Capture source locale differs from requested locale');
+  const manifest = { locale: config.locale, captureId: source.captureId, capturedAt: source.capturedAt, importedAt: new Date().toISOString(), source: source.source, nativeStatusBar: true, appId: source.appId, bundleIdentifier: source.bundleIdentifier, sourceCommit: source.sourceCommit, version: source.version, buildNumber: source.buildNumber, devices: source.devices, captureSourceSha256: hash(sourceBytes), specificationUrl: config.specificationUrl, groups: [] };
   const prepared = [];
   // Check all ten original inputs before creating any output files.
   for (const group of config.groups) {
@@ -153,7 +156,9 @@ export async function importNativeScreenshots(nativeDirectory) {
     await writeOrReuse(item.destination, item.buffer, output);
     item.record.files.push({ file: path.relative(root, item.destination).replaceAll(path.sep, '/'), fileName: item.fileName, width: item.group.width, height: item.group.height, hasAlpha: false, bytes: item.buffer.length, sha256: hash(item.buffer), md5: hash(item.buffer, 'md5'), nativeFile: item.nativeFile, originalBytes: item.originalBytes, originalSha256: item.originalSha256, removedOpaqueAlpha: item.removedAlpha });
   }
-  const manifestFile = resolveWithin(root, 'store/screenshots/ios-sizes-manifest.json');
+  const manifestFile = config.locale === 'zh-Hans'
+    ? resolveWithin(root, 'store/screenshots/ios-sizes-manifest.json')
+    : resolveWithin(output, 'manifest.json');
   await checkedRealPath(root, path.relative(root, path.dirname(manifestFile)));
   const temporary = `${manifestFile}.${randomUUID()}.tmp`;
   try {
@@ -165,6 +170,6 @@ export async function importNativeScreenshots(nativeDirectory) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { await importNativeScreenshots(process.env.WBR_SCREENSHOT_NATIVE_DIR); }
+  try { await importNativeScreenshots(process.env.WBR_SCREENSHOT_NATIVE_DIR, process.env.WBR_SCREENSHOT_LOCALE); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

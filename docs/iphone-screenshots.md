@@ -2,6 +2,14 @@
 
 当前复用入口是导入实际 iOS Simulator 中运行的原生 Release 应用截图。规格见 [Apple 截图要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)，项目为竖屏、仅 iPhone；配置位于 `store/ios/screenshot-sizes.json`。
 
+## 多语言采集
+
+`scripts/prepare-iphone-screenshot-run.mjs <输出目录> <App Store 语言...>` 从指定构建的语言目录生成 Maestro 流程和虚构本机记录。在 Windows 设置 `WBR_SCREENSHOT_SOURCE_TAG`，使控件定位词与截图 App 的源 tag 一致。将生成目录作为 `ios-input` 传到 Mac 验证目录。`scripts/run-iphone-screenshots-mac.sh <验证目录> <模拟器 UDID> <medium|large> <App Store 语言...>` 在名称形如 `WBR-Locales-<构建及运行时>-medium` 或 `WBR-Locales-<构建及运行时>-large` 的专用模拟器安装并采集 Release App，逐语言生成原始图片和完成时间。两个尺寸串行运行，Maestro 2.3 的单流程共用同一个本地 XCTest 端口。
+
+对每个语言，在原图目录的 `capture-source.json` 记录 ASC 语言码 `locale`、实际 tag commit、App 版本和两台设备。Windows 设置 `WBR_SCREENSHOT_LOCALE` 及 `WBR_SCREENSHOT_NATIVE_DIR` 后执行 `npm.cmd run mobile:store:screenshots:capture`。新增语言各自写入 `store/screenshots/ios/<locale>/manifest.json`，上传入口同样读取 `WBR_SCREENSHOT_LOCALE`，将结果按语言写入本地回执。省略语言变量时沿用已有简体中文入口。
+
+在 Mac 进程显式设置 `WBR_SCREENSHOT_VERSION` 和 `WBR_SCREENSHOT_BUILD_NUMBER`，使用实际安装的截图包版本与构建号。脚本会读取包内 `Info.plist` 核对。每轮使用独立的验证目录，采集成功的同语言同尺寸可从完成标记续跑。
+
 ## 2026-10-26 原生系列与执行结果
 
 本次已在 App Store Connect 应用 `6821271597`、bundle ID `com.helio.cyberbless`、版本 `1.0.0`、构建 `12` 的 `zh-Hans` 草稿中完成截图替换。当前为以下两组原生截图，各组五张；较小设备尺寸使用 App Store 的缩放适配。

@@ -85,6 +85,8 @@ Xcode 归档、签名、上传 ASC 和内部 TestFlight 分发均不依赖 EAS �
 
 ## 固定输入与存储
 
+Expo SDK 57 使用 `expo-build-properties` 的 `ios.enableSceneSupport` 生成 UIKit 场景生命周期配置。发布脚本在 prebuild 后检查主应用的 `Info.plist`，并从待上传的签名 IPA 再读取同一配置。缺少应用窗口的场景 delegate 时停止构建或上传。构建 33 至 36 使用 iOS 27.2 SDK 且缺少该配置，36 在 iOS 27.2.1 真机启动时触发了 UIKit 断言。
+
 工具核对同一个 tag、commit/tree、文件哈希、原生编译输入和阶段回执。脚本或源码有修复时提交并使用新 tag。原生 iOS 仍由 prebuild 生成；升级依赖先更新跟踪的锁，不关闭 frozen／deployment 检查放行。
 
 新发布 tag 使用不含斜杠与百分号的名称，例如 `ios-v1.0.0-build.20`。含斜杠的 tag 会生成含 `%2F` 的 checkout 目录；已在本机复现 Xcode Clang 缓存工具无法写入该目录。旧失败 tag 和回执保留，不移动或覆盖。

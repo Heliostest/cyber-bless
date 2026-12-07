@@ -58,6 +58,7 @@
           "backgroundColor": "#cdf1e6"
         }
       ],
+      ["expo-build-properties", {"ios": {"enableSceneSupport": true}}],
       "./plugins/withBlessingWidgets.cjs",
       "./plugins/withWidgetSceneVisibility.cjs",
       [

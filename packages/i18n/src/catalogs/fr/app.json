@@ -612,8 +612,6 @@
   "app.villa.room.library": "Bureau",
   "app.villa.room.wishes": "Salle des vœux",
   "app.villa.room.garden": "Jardin d’hiver",
-  "app.villa.floors": "Choisir un étage",
-  "app.villa.floor": "Niveau {n, number}",
   "app.villa.album": "Album de souvenirs",
   "app.villa.search": "Rechercher des souvenirs",
   "app.villa.noMatches": "Aucun souvenir trouvé",

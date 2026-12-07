@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   VILLA_FLOORS, VILLA_SLOTS, villaCollectibleProfile, villaSlotFits,
   type Collectible, type VillaRoomId, type VillaSlot,
@@ -44,56 +44,63 @@ function slotName(id: string) {
   }
 }
 
-export function VillaOverview({ floor, onFloor }: { floor: number; onFloor(next: number): void }) {
-  const { state, go, arrival } = useApp();
-  const rooms = VILLA_FLOORS[floor - 1];
-  const { top, height } = VILLA_STOREYS_ART[floor - 1];
-  const counts = new Map<VillaRoomId, number>();
-  for (const placement of state.villaLayout?.placements ?? []) {
-    counts.set(placement.roomId, (counts.get(placement.roomId) ?? 0) + 1);
+function VillaRoomHotspot({ id, style, enter }: {
+  id: VillaRoomId; style: CSSProperties; enter(): void;
+}) {
+  const name = villaRoomName(id);
+  const [hovered, setHovered] = useState(false);
+  const [held, setHeld] = useState(false);
+  const press = useRef<{ id: number; x: number; y: number; timer: number } | null>(null);
+  const suppressClick = useRef(false);
+  useEffect(() => () => window.clearTimeout(press.current?.timer), []);
+
+  function finishPress(pointerId: number, cancelled = false) {
+    if (press.current?.id !== pointerId) return;
+    window.clearTimeout(press.current.timer);
+    press.current = null;
+    if (cancelled) suppressClick.current = true;
+    setHeld(false);
   }
-  const enter = (id: VillaRoomId) => go({ page: 'villa-room', id }, { sound: 'navigate' });
+
+  return <button type="button" className="villa-room-hotspot" data-villa-room={id} style={style}
+    aria-label={name} data-room-name-visible={hovered || held ? '' : undefined}
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
+    onPointerLeave={event => {
+      if (event.pointerType === 'mouse') setHovered(false);
+      finishPress(event.pointerId, true);
+    }}
+    onPointerDown={event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick.current = false;
+      if (event.pointerType === 'mouse') return;
+      const timer = window.setTimeout(() => {
+        suppressClick.current = true;
+        setHeld(true);
+      }, 420);
+      press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, timer };
+    }}
+    onPointerMove={event => {
+      const active = press.current;
+      if (active?.id === event.pointerId && Math.hypot(event.clientX - active.x, event.clientY - active.y) > 10) {
+        finishPress(event.pointerId, true);
+      }
+    }}
+    onPointerUp={event => finishPress(event.pointerId)}
+    onPointerCancel={event => finishPress(event.pointerId, true)}
+    onContextMenu={event => event.preventDefault()}
+    onClick={event => {
+      if (event.detail === 0 || !suppressClick.current) enter();
+    }}>
+    <span className="villa-room-tooltip" aria-hidden="true">{name}</span>
+  </button>;
+}
+
+const roomsTopDown = [...VILLA_FLOORS].reverse();
+
+export function VillaOverview() {
+  const { state, go, arrival } = useApp();
   const landed = arrival?.phase === 'landed' && arrival.collectibleId;
   return <section className="villa-overview">
-    <div className="villa-map">
-      <div className="villa-cutaway">
-        <img src={picture('house')} alt="" width={954} height={1431} />
-        <div className="villa-floor-highlight" style={{ top: `${top}%`, height: `${height}%` }} />
-        {rooms.map((id, index) => <button
-          key={id} className="villa-room-hotspot" type="button" tabIndex={-1}
-          aria-label={villaRoomName(id)}
-          style={{ left: `${VILLA_BAYS_ART[index].left}%`, width: `${VILLA_BAYS_ART[index].width}%`, top: `${top}%`, height: `${height}%` }}
-          onClick={() => enter(id)}
-        />)}
-      </div>
-      <div className="villa-floor-buttons" role="group" aria-label={message('app.villa.floors')}>
-        {[4, 3, 2, 1].map(n => {
-          const row = VILLA_STOREYS_ART[n - 1];
-          return <button type="button" data-villa-floor={n} data-audio-cue="select" key={n}
-            aria-label={message('app.villa.floor', { n })} aria-pressed={n === floor}
-            style={{ top: `${row.top + row.height / 2}%` }} onClick={() => onFloor(n)}>
-            <span aria-hidden="true">{n}</span>
-          </button>;
-        })}
-      </div>
-    </div>
-    <section className="villa-floor-directory" aria-labelledby="villa-floor-title">
-      <h2 id="villa-floor-title">{message('app.villa.floor', { n: floor })}</h2>
-      <div className="villa-room-links">
-      {rooms.map(id => {
-        const count = counts.get(id);
-        return <button type="button" className="villa-room-link" data-villa-room-link={id} data-audio-cue="navigate"
-          key={id} onClick={() => enter(id)}>
-          <img src={picture(id)} alt="" width={1280} height={960} decoding="async" />
-          <span className="villa-room-label">
-            <strong>{villaRoomName(id)}</strong>
-            <Icon name="arrow" />
-            {!!count && <small>{message('app.collection.count', { n: count })}</small>}
-          </span>
-        </button>;
-      })}
-      </div>
-    </section>
     <button type="button" className={`villa-album-link${landed ? ' reward-landed' : ''}`}
       data-reward-collectible={arrival?.collectibleId}
       data-audio-cue="navigate" onClick={() => document.getElementById('villa-archive')?.scrollIntoView?.({ block: 'start' })}>
@@ -102,6 +109,18 @@ export function VillaOverview({ floor, onFloor }: { floor: number; onFloor(next:
       <Icon name="arrow" />
       {landed && <span className="reward-sparks" aria-hidden="true"><i /><i /><i /></span>}
     </button>
+    <div className="villa-cutaway">
+      <img src={picture('house')} alt="" width={954} height={1431} draggable={false} />
+      {roomsTopDown.map((rooms, row) => {
+        const { top, height } = VILLA_STOREYS_ART[roomsTopDown.length - 1 - row];
+        return rooms.map((id, column) => {
+          const { left, width } = VILLA_BAYS_ART[column];
+          return <VillaRoomHotspot key={id} id={id}
+            style={{ left: `${left}%`, width: `${width}%`, top: `${top}%`, height: `${height}%` }}
+            enter={() => go({ page: 'villa-room', id }, { sound: 'navigate' })} />;
+        });
+      })}
+    </div>
   </section>;
 }
 

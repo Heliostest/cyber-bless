@@ -613,8 +613,6 @@ export interface MessageArguments {
   "app.villa.room.library": {  };
   "app.villa.room.wishes": {  };
   "app.villa.room.garden": {  };
-  "app.villa.floors": {  };
-  "app.villa.floor": { "n": number };
   "app.villa.album": {  };
   "app.villa.search": {  };
   "app.villa.noMatches": {  };

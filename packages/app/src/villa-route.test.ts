@@ -40,14 +40,15 @@ describe('the villa from the World tab', () => {
     };
     try {
       await settle();
-      expect(ui.host.querySelectorAll('[data-villa-floor]')).toHaveLength(4);
-      await tap('[data-villa-floor="4"]');
-      expect([...ui.host.querySelectorAll('[data-villa-room-link]')].map(room => room.getAttribute('data-villa-room-link')))
-        .toEqual(['library', 'wishes', 'garden']);
-      await tap('[data-villa-floor="1"]');
+      expect(ui.host.querySelector('.villa-floor-buttons, .villa-floor-directory')).toBeNull();
+      const hotspots = [...ui.host.querySelectorAll<HTMLButtonElement>('[data-villa-room]')];
+      expect(hotspots.map(room => room.dataset.villaRoom)).toEqual([...VILLA_FLOORS].reverse().flat());
+      expect(hotspots.every(room => room.tabIndex === 0 && room.getAttribute('aria-label'))).toBe(true);
+      await tap('[data-villa-room="garden"]');
+      expect(ui.host.querySelector('[data-villa-stage="garden"]')).not.toBeNull();
+      await tap('.back-button');
       expect(ui.host.querySelector(`[data-collectible-id="${wheel}"] .villa-collection-room`)?.textContent).toBe('礼仪展厅');
-      expect(ui.host.querySelector('[data-villa-room-link="gallery"] img')?.getAttribute('src')).toContain('world-villa/gallery.webp');
-      await tap('[data-villa-room-link="gallery"]');
+      await tap('[data-villa-room="gallery"]');
       await tap('[data-villa-edit]');
       expect(ui.host.querySelector(`[data-villa-select="${wheel}"]`)).toBeNull();
       await tap(`[data-villa-select="${crane}"]`);
@@ -59,7 +60,7 @@ describe('the villa from the World tab', () => {
 
       ui = renderUI(createElement(BlessingApp, { host, initialRoute: { page: 'world' } }));
       await settle();
-      await tap('[data-villa-room-link="gallery"]');
+      await tap('[data-villa-room="gallery"]');
       await tap(`[data-villa-placed="${crane}"]`);
       expect(ui.host.querySelector('.app-shell')?.getAttribute('data-page')).toBe('collection');
       expect(restore(saved).collectibles).toEqual(initial.collectibles);

@@ -612,8 +612,6 @@
   "app.villa.room.library": "Study",
   "app.villa.room.wishes": "Wish room",
   "app.villa.room.garden": "Conservatory",
-  "app.villa.floors": "Choose a floor",
-  "app.villa.floor": "Floor {n, number}",
   "app.villa.album": "Keepsake album",
   "app.villa.search": "Search keepsakes",
   "app.villa.noMatches": "No matching keepsakes",

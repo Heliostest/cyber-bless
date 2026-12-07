@@ -612,8 +612,6 @@
   "app.villa.room.library": "Escritório",
   "app.villa.room.wishes": "Sala dos desejos",
   "app.villa.room.garden": "Estufa",
-  "app.villa.floors": "Escolher andar",
-  "app.villa.floor": "Andar {n, number}",
   "app.villa.album": "Álbum de lembranças",
   "app.villa.search": "Buscar lembranças",
   "app.villa.noMatches": "Nenhuma lembrança encontrada",

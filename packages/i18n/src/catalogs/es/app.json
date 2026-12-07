@@ -612,8 +612,6 @@
   "app.villa.room.library": "Estudio",
   "app.villa.room.wishes": "Sala de los deseos",
   "app.villa.room.garden": "Invernadero",
-  "app.villa.floors": "Elegir planta",
-  "app.villa.floor": "Planta {n, number}",
   "app.villa.album": "Álbum de recuerdos",
   "app.villa.search": "Buscar recuerdos",
   "app.villa.noMatches": "No se encontraron recuerdos",

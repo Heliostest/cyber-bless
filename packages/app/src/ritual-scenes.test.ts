@@ -693,7 +693,7 @@ describe("小天地's 回看", () => {
     );
     const ui = await openApp(state);
     await ui.tap(ui.host.querySelector('[data-tab="world"]')!);
-    expect(ui.host.querySelectorAll("[data-villa-floor]")).toHaveLength(4);
+    expect(ui.host.querySelectorAll("[data-villa-room]")).toHaveLength(12);
     expect(ui.host.querySelectorAll(".collection-grid .scene-art")).toHaveLength(2);
     await ui.tap(
       ui.host.querySelector(
@@ -769,7 +769,7 @@ describe("小天地's collection records", () => {
     expect(ui.page()).toBe('collection');
     await ui.tap(ui.host.querySelector('.back-button')!);
     expect(ui.page()).toBe('world');
-    await ui.tap(ui.host.querySelector('[data-villa-room-link="gallery"]')!);
+    await ui.tap(ui.host.querySelector('[data-villa-room="gallery"]')!);
     await ui.tap(
       ui.host.querySelector(`[data-villa-placed="${kept.id}"]`)!,
     );

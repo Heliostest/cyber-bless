@@ -586,8 +586,6 @@
   "书房": "app.villa.room.library",
   "心愿室": "app.villa.room.wishes",
   "花房": "app.villa.room.garden",
-  "切换楼层": "app.villa.floors",
-  "第{n, number}层": "app.villa.floor",
   "珍藏册": "app.villa.album",
   "搜索珍藏": "app.villa.search",
   "没有找到符合搜索的珍藏": "app.villa.noMatches",

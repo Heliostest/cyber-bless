@@ -612,8 +612,6 @@
   "app.villa.room.library": "書斎",
   "app.villa.room.wishes": "願いの部屋",
   "app.villa.room.garden": "温室",
-  "app.villa.floors": "階を選ぶ",
-  "app.villa.floor": "{n, number}階",
   "app.villa.album": "コレクション帳",
   "app.villa.search": "コレクションを検索",
   "app.villa.noMatches": "該当するコレクションがありません",

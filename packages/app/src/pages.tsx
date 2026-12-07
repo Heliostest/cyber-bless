@@ -72,8 +72,7 @@ export function Wishes() {
       <p className="privacy-note">{tr("\u5FC3\u613F\u4EC5\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002")}</p>
     </div>);
 }
-export function World({ floor, onFloor }: { floor?: number; onFloor?: (next: number) => void } = {}) {
-    const [localFloor, setLocalFloor] = useState(1);
+export function World() {
     const [search, setSearch] = useState('');
     const { state, dispatch, go, arrival } = useApp();
     const { entries } = useSceneLibrary();
@@ -86,7 +85,7 @@ export function World({ floor, onFloor }: { floor?: number; onFloor?: (next: num
     const items = [...state.collectibles].reverse().filter(item => localizedTitle(item).toLocaleLowerCase().includes(query));
     return (<>
       <PageHead eyebrow={tr("\u628A\u6BCF\u4E00\u4EFD\u5C0F\u7F8E\u597D\uFF0C\u90FD\u7559\u5728\u8FD9\u91CC")} title={tr("\u6211\u7684\u5C0F\u5929\u5730")}/>
-      <VillaOverview floor={floor ?? localFloor} onFloor={onFloor ?? setLocalFloor} />
+      <VillaOverview />
       <section id="villa-archive" className="villa-archive">
       <div className="section-heading">
         <h2>{tr("\u65F6\u5149\u91CC\u7684\u5C0F\u6536\u85CF")}</h2>

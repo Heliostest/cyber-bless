@@ -5,13 +5,6 @@
   min-inline-size: 0;
 }
 
-.villa-map {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(50px, 13%, 62px);
-  align-items: stretch;
-  gap: 8px;
-}
-
 .villa-cutaway,
 .villa-stage {
   position: relative;
@@ -30,36 +23,55 @@
   height: auto;
 }
 
-.villa-floor-highlight {
-  position: absolute;
-  inset-inline: 4%;
-  border: 2px solid #ffe4a2;
-  border-radius: 11px;
-  background: #ffe4a21a;
-  box-shadow: inset 0 0 0 1px #fff5cb, 0 0 0 2px #59432da8;
-  pointer-events: none;
-  transition: top .18s ease, height .18s ease;
-}
-
 .villa-room-hotspot {
   position: absolute;
-  background: transparent;
-  border: 2px solid transparent;
-  border-radius: 8px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.villa-room-hotspot:hover {
-  background: #d8f6b126;
-  border-color: #fff8db;
+.villa-room-hotspot:active { transform: none; }
+
+.villa-room-hotspot[data-room-name-visible],
+.villa-room-hotspot:focus-visible {
+  z-index: 1;
+  border-color: #fff1cb;
+  background: #fff1cb20;
+  box-shadow: 0 0 0 1px #60492cc4;
 }
 
-.villa-floor-buttons {
-  position: relative;
-  border-radius: 18px;
-  background: #ebd8be;
-  box-shadow: inset 0 0 0 1px #97785155, inset 0 2px 4px #74523526;
+.villa-room-hotspot:focus-visible { outline: 2px solid #405b4f; outline-offset: 1px; }
+
+.villa-room-tooltip {
+  position: absolute;
+  inset-block-start: 14%;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: max-content;
+  max-inline-size: min(12rem, calc(100% + 24px));
+  padding: 4px 8px;
+  border: 1px solid #836240;
+  border-radius: 8px;
+  background: #fff8e9;
+  box-shadow: 0 2px 7px #52371d4a;
+  color: #473221;
+  font-size: .8125rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  pointer-events: none;
 }
+
+.villa-room-hotspot[data-room-name-visible] .villa-room-tooltip,
+.villa-room-hotspot:focus-visible .villa-room-tooltip { visibility: visible; }
 
 .villa-album-link,
 .villa-position-links button,
@@ -73,46 +85,6 @@
   overflow-wrap: anywhere;
 }
 
-.villa-floor-buttons button {
-  position: absolute;
-  inset-inline: 3px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 1px solid #9d7c53;
-  border-radius: 13px;
-  background: linear-gradient(#fff6e6, #eed9b7);
-  box-shadow: 0 2px 0 #967452;
-  color: #684729;
-  font: 700 1.45rem/1 Georgia, serif;
-}
-.villa-floor-buttons button:active { transform: translateY(-50%); }
-
-.villa-floor-buttons button[aria-pressed="true"] {
-  background: linear-gradient(#426759, #304e43);
-  border-color: #254037;
-  box-shadow: inset 0 0 0 2px #eed4a5, 0 2px 0 #254037;
-  color: #fff0cc;
-}
-
-.villa-floor-buttons button[aria-pressed="true"]::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: -6px;
-  inset-block-start: calc(50% - 4px);
-  inline-size: 8px;
-  block-size: 8px;
-  transform: rotate(45deg);
-  background: #ffe4a2;
-  box-shadow: 0 0 0 1px #59432d;
-}
-
-.villa-floor-buttons button:focus-visible,
-.villa-room-link:focus-visible { outline: 2px solid #254037; outline-offset: 2px; }
-
 .villa-position-links button[aria-pressed="true"],
 .villa-picker button[aria-pressed="true"] {
   background: var(--leaf-tint);
@@ -120,75 +92,10 @@
   box-shadow: 0 0 0 1px var(--leaf-ledge);
 }
 
-.villa-floor-directory {
-  padding: 10px;
-  border: 1px solid #ad8a62;
-  border-radius: 16px;
-  background: #f9ecd7;
-  color: #473221;
-}
-
-.villa-floor-directory h2 {
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: .94rem;
-  overflow-wrap: anywhere;
-}
-
-.villa-floor-directory h2::after {
-  content: "";
-  flex: 1;
-  block-size: 1px;
-  background: #b4936d80;
-}
-
-.villa-room-links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.villa-room-link {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  align-items: stretch;
-  min-block-size: 44px;
-  min-inline-size: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #b19573;
-  border-radius: 10px;
-  background: #fff7e9;
-  box-shadow: 0 2px 0 #bc9b75;
-  color: inherit;
-  text-align: start;
-}
-
-.villa-room-link:hover { border-color: #56745e; background: #f0f5e9; }
-.villa-room-link:active { transform: translateY(1px); }
-.villa-room-link img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-
-.villa-room-label {
-  display: grid;
-  align-content: start;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px;
-  padding: 6px;
-  font-size: .82rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.villa-room-label small { grid-column: 1 / -1; color: #765b45; font-size: .75rem; }
-.villa-room-label svg { width: 12px; height: 12px; color: #426759; }
 .villa-album-link svg { width: 16px; height: 16px; flex: none; }
 
 .villa-album-link {
   position: relative;
-  order: -1;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -393,9 +300,4 @@ button.villa-sprite:focus-visible { outline-offset: 1px; }
   .app-shell[data-page="villa-edit"] .villa-room-workspace {
     grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
   }
-}
-
-.reduce-motion .villa-floor-highlight { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .villa-floor-highlight { transition: none; }
 }

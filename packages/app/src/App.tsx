@@ -95,7 +95,6 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         document.title = tr('一日一念');
     }, [locale]);
     const [routes, setRoutes] = useState<Route[]>(() => [permittedRoute(initialRoute ?? { page: "today" }, internalToolsEnabled)]);
-    const [villaFloor, setVillaFloor] = useState(1);
     useEffect(() => {
         if (!internalToolsEnabled)
             setRoutes(old => old.some(isInternalRoute) ? [permittedRoute(old.at(-1)!, false)] : old);
@@ -497,7 +496,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             ? "+1"
             : "";
     };
-    const world = <World floor={villaFloor} onFloor={setVillaFloor} />;
+    const world = <World />;
     const villaId = route.id as VillaRoomId;
     const villaRoute = route.page === 'villa-room' || route.page === 'villa-edit';
     const page = villaRoute ? VILLA_FLOORS.flat().includes(villaId)

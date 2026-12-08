@@ -5,17 +5,104 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertIdentity, assertReady, assertUploadAvailable, parseExportReservation, main, assertDeliveryReceipts, assertNumberAvailable } from './asc.mjs';
+import { assertIdentity, assertReady, assertUploadAvailable, parseExportReservation, main, readState, assertDeliveryReceipts, assertNumberAvailable } from './asc.mjs';
 
-const config = { appId: '123', bundleIdentifier: 'com.example.app', version: '2.1.0', buildNumber: 27, groupId: 'existing-internal-group' };
+const config = { appleTeamId: 'TEAM', appId: '123', bundleIdentifier: 'com.example.app', version: '2.1.0', buildNumber: 27, groupId: 'existing-internal-group' };
 const expo = { version: config.version, ios: { bundleIdentifier: config.bundleIdentifier, appleTeamId: 'TEAM' } };
 const eas = { submit: { production: { ios: { ascAppId: config.appId, bundleIdentifier: config.bundleIdentifier, appleTeamId: 'TEAM', sku: 'app-sku' } } } };
 const ready = () => ({ appId: config.appId, build: { buildNumber: '27', version: config.version, platform: 'IOS', processingState: 'VALID', internalBuildState: 'IN_BETA_TESTING', expired: false, expirationDate: new Date(Date.now() + 86400000).toISOString() }, newBuildInGroup: true, group: { id: config.groupId, isInternalGroup: true, appId: config.appId, testerCount: 1 } });
 
 test('release identity is derived from this project rather than a fixed prior build', () => {
   assert.deepEqual(assertIdentity(config, expo, eas), { teamId: 'TEAM', sku: 'app-sku' });
-  for (const change of [{ appId: 'other' }, { bundleIdentifier: 'com.other' }, { version: '1.0.0' }]) assert.throws(() => assertIdentity({ ...config, ...change }, expo, eas));
+  for (const change of [{ appleTeamId: 'OTHER' }, { appId: 'other' }, { bundleIdentifier: 'com.other' }, { version: '1.0.0' }]) assert.throws(() => assertIdentity({ ...config, ...change }, expo, eas));
   assert.throws(() => assertIdentity(config, expo, { submit: { production: { ios: { ...eas.submit.production.ios, appleTeamId: 'OTHER' } } } }));
+});
+
+const releaseQuery = { ...config, sku: 'app-sku', sourceManifest: { schemaVersion: 2, sourceMode: 'git-tag', sourceIdentitySha256: 'a'.repeat(64) } };
+function buildResponse() {
+  const app = { type: 'apps', id: config.appId, attributes: { bundleId: config.bundleIdentifier, sku: releaseQuery.sku } };
+  const version = { type: 'preReleaseVersions', id: 'release', attributes: { platform: 'IOS', version: config.version } };
+  return { data: [{ type: 'builds', id: 'build', attributes: { version: '27', processingState: 'VALID' },
+    relationships: { app: { data: { type: app.type, id: app.id } }, preReleaseVersion: { data: { type: version.type, id: version.id } } } }], included: [app, version] };
+}
+const uploadResponse = { data: [{ id: 'reserved', attributes: { cfBundleShortVersionString: config.version, cfBundleVersion: '28', platform: 'IOS', state: { state: 'AWAITING_UPLOAD' } } }] };
+
+test('allocation, upload eligibility and upload polling work when distribution and App detail routes fail', async () => {
+  for (const mode of ['preflight', 'upload', 'upload-status']) {
+    const calls = [];
+    const request = async route => {
+      const url = new URL(route, 'https://api.appstoreconnect.apple.com');
+      calls.push(url.pathname);
+      if (url.pathname === '/v1/builds') {
+        assert.equal(url.searchParams.get('filter[app]'), config.appId);
+        assert.equal(url.searchParams.get('include'), 'app,preReleaseVersion');
+        assert.equal(url.searchParams.get('fields[apps]'), 'bundleId,sku');
+        return buildResponse();
+      }
+      if (url.pathname === '/v1/apps/123/buildUploads') return uploadResponse;
+      throw Error('Apple API 500: UNEXPECTED_ERROR');
+    };
+    const state = await readState(releaseQuery, request, mode);
+    assert.deepEqual(calls.sort(), ['/v1/apps/123/buildUploads', '/v1/builds']);
+    assert.equal(state.build.processingState, 'VALID');
+    assert.equal(state.uploads[0].id, 'reserved');
+    assert.equal(state.group, undefined);
+  }
+});
+
+test('build lookup fails closed on wrong or ambiguous ASC identity and missing relationships', async () => {
+  for (const corrupt of [
+    response => { response.included[0].id = '456'; },
+    response => { response.included[0].attributes.bundleId = 'com.other'; },
+    response => { response.included[0].attributes.sku = 'other'; },
+    response => { response.included.push({ ...response.included[0], id: '456' }); },
+    response => { response.included.shift(); },
+    response => { response.data[0].relationships.app.data.id = '456'; },
+    response => { delete response.data[0].relationships.app; },
+    response => { response.included.pop(); },
+  ]) {
+    const response = buildResponse();
+    corrupt(response);
+    const request = async route => route.startsWith('/v1/builds?') ? response : uploadResponse;
+    await assert.rejects(readState(releaseQuery, request, 'preflight'), /App|release version/);
+  }
+});
+
+test('a first build must prove its App identity from the target App detail', async () => {
+  const app = buildResponse().included[0];
+  const request = async route => route === '/v1/apps/123' ? { data: app } : { data: [] };
+  assert.equal((await readState(releaseQuery, request, 'preflight')).build, null);
+  app.attributes.sku = 'another-app';
+  await assert.rejects(readState(releaseQuery, request, 'upload'), /ASC App identity mismatch/);
+});
+
+test('full status and finish still require group, membership, store selection and beta notes', async () => {
+  for (const mode of ['status', 'finish']) {
+    const details = buildResponse();
+    const request = async route => {
+      const routePath = route.split('?')[0];
+      if (routePath === '/v1/apps/123') return { data: details.included[0] };
+      if (routePath === '/v1/builds') return details;
+      if (routePath === '/v1/apps/123/buildUploads') return uploadResponse;
+      if (routePath === '/v1/betaGroups/' + config.groupId) return { data: { id: config.groupId, attributes: { isInternalGroup: true } } };
+      if (routePath.endsWith('/relationships/app')) return { data: { id: config.appId } };
+      if (routePath.endsWith('/betaTesters')) return { data: [{ id: 'tester' }] };
+      if (routePath.endsWith('/relationships/builds')) return { data: [{ id: 'build' }] };
+      if (routePath.endsWith('/appStoreVersions')) return { data: [{ id: 'version', attributes: { versionString: config.version } }] };
+      if (routePath.endsWith('/betaBuildLocalizations')) return { data: [{ id: 'note', attributes: { locale: 'zh-Hans', whatsNew: 'test' } }] };
+      assert.fail(route);
+    };
+    const state = await readState(releaseQuery, request, mode);
+    assert.equal(state.newBuildInGroup, true);
+    assert.equal(state.formalSelection[0].versionId, 'version');
+    assert.equal(state.note.whatsNew, 'test');
+    for (const missing of ['/v1/betaGroups/', '/appStoreVersions?', '/betaBuildLocalizations?']) {
+      await assert.rejects(readState(releaseQuery, route => {
+        if (route.includes(missing)) throw Error('Apple API 500');
+        return request(route);
+      }, mode), /Apple API 500/);
+    }
+  }
 });
 
 test('completion requires the exact unexpired build and existing group membership', () => {

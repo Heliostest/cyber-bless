@@ -12,6 +12,7 @@ const stages = {
   rebuild: [['prepare-mac.mjs'], ['build-mac.mjs'], ['verify-mac.mjs']],
   verify: [['verify-mac.mjs']],
   status: [['asc.mjs', 'status']],
+  'upload-status': [['asc.mjs', 'upload-status']],
   upload: [['verify-mac.mjs'], ['asc.mjs', 'upload']],
   finish: [['asc.mjs', 'finish']],
   'counter-status': [['counter.mjs', 'status']],
@@ -106,7 +107,7 @@ export async function main(args = process.argv.slice(2)) {
       console.log(JSON.stringify({ configFile: result.configFile, sourceTag: result.config.sourceTag, sourceCommit: result.config.sourceCommit }));
     });
   }
-  if (args.length !== 2 || !stages[args[1]] || !path.isAbsolute(args[0])) throw Error('Usage: release-runner.mjs configure <source.json> <machine.json> | <absolute-release-config.json> prepare|build|rebuild|verify|status|upload|finish|counter-status|counter-sync');
+  if (args.length !== 2 || !stages[args[1]] || !path.isAbsolute(args[0])) throw Error('Usage: release-runner.mjs configure <source.json> <machine.json> | <absolute-release-config.json> prepare|build|rebuild|verify|status|upload-status|upload|finish|counter-status|counter-sync');
   if (process.platform !== 'darwin') throw Error('Run release stages on the designated Mac');
   const config = await json(args[0]);
   assertOfficialBuildRoot(config.buildRoot);

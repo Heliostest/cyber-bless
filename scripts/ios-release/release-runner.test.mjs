@@ -87,6 +87,16 @@ test('a build request checks allocation before preparing and never uploads', asy
   assert.deepEqual(stages, ['asc.mjs:preflight', 'prepare-mac.mjs:', 'build-mac.mjs:', 'verify-mac.mjs:']);
 });
 
+test('upload status only invokes the locked, read-only ASC stage', async t => {
+  const { runReleaseStage } = await import('./release-runner.mjs');
+  const root = await temporary(t), called = [];
+  const file = path.join(root, 'release-config.json');
+  await runReleaseStage({ repo: root, buildRoot: root, nodeBinary: process.execPath }, file, 'upload-status', {
+    run: async (_command, args) => { called.push(args); },
+  });
+  assert.deepEqual(called, [[path.join(root, 'scripts/ios-release/asc.mjs'), file, 'upload-status']]);
+});
+
 test('a preparation failure prevents archive and upload commands', async t => {
   const { runReleaseStage } = await import('./release-runner.mjs');
   const root = await temporary(t);

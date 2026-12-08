@@ -74,7 +74,7 @@ node "$release_repo/scripts/ios-release/release-runner.mjs" <配置绝对路径>
 - `prepare`：核对实际工具链，`npm ci`，从干净原生目录生成工程，按冻结 Bundler 和 Podfile.lock 执行 deployment 安装；先执行不签名的 Release 构建，让官方脚本完成预编译依赖切换与模块 provider 生成，再重放生成工程中的 Expo dSYM 映射阶段，最后记录原生输入。首次构建的映射阶段可能早于依赖切换，因此必须在 Release 框架就位后再次执行。失败使旧成功准备回执失效。
 - `upload`：重新核对源码、原生输入、验证器、签名包和回执，按原有保护上传一次。
 - `finish`：查询同一包，必要时更新测试说明。`pending:true` 表示需要合理间隔继续查询，不能重传包。
-- `status` 只读查询 ASC。仅在 `syncEasCounter:true`、混用 EAS 构建时执行 `counter-status`／`counter-sync`；后者必须在同源 TestFlight 完成回执核验后同步 EAS 计数。仅 Xcode 发布不执行这两个 EAS 阶段。
+- `upload-status` 只读查询本 App、本版本的构建和上传预留，写入 `asc-upload-state.json`。只交付安装包时，用它核对目标构建的 `processingState` 是否为 `VALID`。`status` 另会读取内部测试组、测试说明与正式商店版本，适用于核对完整分发状态。仅在 `syncEasCounter:true`、混用 EAS 构建时执行 `counter-status`／`counter-sync`；后者必须在同源 TestFlight 完成回执核验后同步 EAS 计数。仅 Xcode 发布不执行这两个 EAS 阶段。
 - `rebuild`：按旧 tag 只准备、归档和验证，不要求新编号、不上传、不更改计数。不会覆盖已有产物。
 
 所有阶段都必须通过 runner 持有本 App 独占锁。不要直接调用阶段脚本。异常留下 `.release.lock` 时先核对进程状态，不自动抢锁。归档成功但导出失败时，先查日志；确需重新归档，应先把该轮 IPA／archive／回执保全到本 App 构建根内的明确历史目录，再处理该轮已生成目录，不能盲目重跑或删除其他发布。

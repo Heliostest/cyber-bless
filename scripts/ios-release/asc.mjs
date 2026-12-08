@@ -21,7 +21,7 @@ export function assertIdentity(config, expo, eas) {
   const submission = eas.submit?.production?.ios;
   if (expo.ios?.bundleIdentifier !== config.bundleIdentifier || (expo.ios.version ?? expo.version) !== config.version ||
       submission?.ascAppId !== config.appId || submission.bundleIdentifier !== config.bundleIdentifier ||
-      submission.appleTeamId !== expo.ios.appleTeamId || !submission.sku || !expo.ios.appleTeamId)
+      submission.appleTeamId !== expo.ios.appleTeamId || config.appleTeamId !== expo.ios.appleTeamId || !submission.sku || !expo.ios.appleTeamId)
     throw Error('Release configuration does not match this App, version and Apple Team');
   return { teamId: expo.ios.appleTeamId, sku: submission.sku };
 }
@@ -64,8 +64,6 @@ async function clientFor(config) {
     if (!response.ok) throw Error('Apple API ' + response.status + ': ' + (body.errors ?? []).map(e => e.code ?? 'UNKNOWN').join(', '));
     return body;
   }
-  const app = (await request('/v1/apps/' + config.appId)).data;
-  if (app?.id !== config.appId || app.attributes.bundleId !== config.bundleIdentifier || app.attributes.sku !== config.sku) throw Error('ASC App identity mismatch');
   return { request, keyInfo };
 }
 
@@ -89,29 +87,57 @@ async function list(request, route) {
   return result;
 }
 
-async function readState(config, request) {
-  const [builds, uploads, group, groupApp, members, groupBuilds, versions] = await Promise.all([
-    list(request, '/v1/builds?filter[app]=' + config.appId + '&include=preReleaseVersion,buildBetaDetail&limit=200'),
+function assertAppleApp(config, app) {
+  if (app?.type !== 'apps' || app.id !== config.appId || app.attributes?.bundleId !== config.bundleIdentifier || app.attributes?.sku !== config.sku) {
+    throw Error('ASC App identity mismatch');
+  }
+}
+
+export async function readState(config, request, mode) {
+  const distribution = mode === 'status' || mode === 'finish';
+  if (!distribution && !['preflight', 'upload', 'upload-status'].includes(mode)) throw Error('Unknown ASC state mode');
+  if (distribution) assertAppleApp(config, (await request('/v1/apps/' + config.appId)).data);
+  const include = distribution ? 'preReleaseVersion,buildBetaDetail' : 'app,preReleaseVersion&fields[apps]=bundleId,sku';
+  const [builds, uploads] = await Promise.all([
+    list(request, '/v1/builds?filter[app]=' + config.appId + '&include=' + include + '&limit=200'),
     list(request, '/v1/apps/' + config.appId + '/buildUploads?limit=200'),
-    request('/v1/betaGroups/' + config.groupId), request('/v1/betaGroups/' + config.groupId + '/relationships/app'),
-    list(request, '/v1/betaGroups/' + config.groupId + '/betaTesters?fields[betaTesters]=state&limit=200'),
-    list(request, '/v1/betaGroups/' + config.groupId + '/relationships/builds?limit=200'),
-    list(request, '/v1/apps/' + config.appId + '/appStoreVersions?filter[platform]=IOS&include=build&limit=200'),
   ]);
-  if (group.data.id !== config.groupId || groupApp.data?.id !== config.appId || !group.data.attributes.isInternalGroup) throw Error('Requested group is not this App internal test group');
+  if (!distribution) {
+    const apps = builds.included.filter(resource => resource.type === 'apps');
+    if (builds.data.length) {
+      if (!apps.length || builds.data.some(build => build.relationships?.app?.data?.type !== 'apps' || build.relationships.app.data.id !== config.appId)) {
+        throw Error('ASC build lacks the expected App relationship');
+      }
+      // Some pages include the same App again. Every returned identity must agree.
+      for (const app of apps) assertAppleApp(config, app);
+    } else {
+      if (apps.length) throw Error('Unexpected App included with an empty build collection');
+      assertAppleApp(config, (await request('/v1/apps/' + config.appId)).data);
+    }
+  }
   const mapped = builds.data.map(build => {
     const pre = builds.included.find(v => v.type === 'preReleaseVersions' && v.id === build.relationships?.preReleaseVersion?.data?.id)?.attributes;
+    if (!distribution && (!pre?.version || !pre.platform)) throw Error('ASC build has no verifiable release version or platform');
     const beta = builds.included.find(v => v.type === 'buildBetaDetails' && v.id === build.relationships?.buildBetaDetail?.data?.id)?.attributes;
     return { id: build.id, buildNumber: build.attributes.version, version: pre?.version, platform: pre?.platform, processingState: build.attributes.processingState, internalBuildState: beta?.internalBuildState ?? null, expired: build.attributes.expired, expirationDate: build.attributes.expirationDate, uploadedDate: build.attributes.uploadedDate };
   }).filter(build => build.version === config.version && build.platform === 'IOS');
   const matching = mapped.filter(build => build.buildNumber === String(config.buildNumber));
   if (matching.length > 1) throw Error('Multiple matching builds');
   const build = matching[0] ?? null;
+  const state = { ...sourceReceipt(config.sourceManifest), checkedAt: new Date().toISOString(), appId: config.appId, bundleIdentifier: config.bundleIdentifier, appleTeamId: config.appleTeamId, version: config.version, buildNumber: String(config.buildNumber), builds: mapped,
+    uploads: uploads.data.filter(u => u.attributes.cfBundleShortVersionString === config.version && u.attributes.platform === 'IOS').map(u => ({ id: u.id, ...u.attributes })), build };
+  if (!distribution) return state;
+  const [group, groupApp, members, groupBuilds, versions] = await Promise.all([
+    request('/v1/betaGroups/' + config.groupId), request('/v1/betaGroups/' + config.groupId + '/relationships/app'),
+    list(request, '/v1/betaGroups/' + config.groupId + '/betaTesters?fields[betaTesters]=state&limit=200'),
+    list(request, '/v1/betaGroups/' + config.groupId + '/relationships/builds?limit=200'),
+    list(request, '/v1/apps/' + config.appId + '/appStoreVersions?filter[platform]=IOS&include=build&limit=200'),
+  ]);
+  if (group.data.id !== config.groupId || groupApp.data?.id !== config.appId || !group.data.attributes.isInternalGroup) throw Error('Requested group is not this App internal test group');
   const localizations = build ? (await list(request, '/v1/builds/' + build.id + '/betaBuildLocalizations?limit=200')).data.filter(n => n.attributes.locale === 'zh-Hans') : [];
   if (localizations.length > 1) throw Error('Duplicate zh-Hans test information');
   const note = localizations[0] ? { id: localizations[0].id, whatsNew: localizations[0].attributes.whatsNew } : null;
-  return { ...sourceReceipt(config.sourceManifest), checkedAt: new Date().toISOString(), appId: config.appId, bundleIdentifier: config.bundleIdentifier, appleTeamId: config.appleTeamId, version: config.version, buildNumber: String(config.buildNumber), builds: mapped,
-    uploads: uploads.data.filter(u => u.attributes.cfBundleShortVersionString === config.version && u.attributes.platform === 'IOS').map(u => ({ id: u.id, ...u.attributes })), build,
+  return { ...state,
     group: { id: group.data.id, name: group.data.attributes.name, isInternalGroup: true, appId: groupApp.data.id, automaticDistribution: group.data.attributes.hasAccessToAllBuilds === true, testerCount: members.data.length },
     newBuildInGroup: Boolean(build && groupBuilds.data.some(b => b.id === build.id)), note, testInformationMatches: Boolean(config.whatToTest && note?.whatsNew === config.whatToTest),
     formalSelection: versions.data.map(v => ({ versionId: v.id, version: v.attributes.versionString, appStoreState: v.attributes.appStoreState, releaseType: v.attributes.releaseType, buildId: v.relationships?.build?.data?.id ?? null })) };
@@ -205,7 +231,7 @@ async function exportReservation(config, report) {
 
 async function upload(config, client) {
   const report = await verifyEvidence(config);
-  const state = await readState(config, client.request);
+  const state = await readState(config, client.request, 'upload');
   await save(path.join(config.output, 'asc-state.json'), state);
   const matching = state.uploads.filter(u => String(u.cfBundleVersion) === String(config.buildNumber));
   const reservation = !state.build && matching.length === 1 ? await exportReservation(config, report) : null;
@@ -231,7 +257,7 @@ async function upload(config, client) {
 
 async function finish(config, client) {
   await verifyEvidence(config);
-  let state = await readState(config, client.request);
+  let state = await readState(config, client.request, 'finish');
   await save(path.join(config.output, 'asc-state.json'), state);
   try { assertReady(config, state, false); }
   catch (error) {
@@ -247,7 +273,7 @@ async function finish(config, client) {
     if (state.note) await client.request('/v1/betaBuildLocalizations/' + state.note.id, { method: 'PATCH', body: { data: { type: 'betaBuildLocalizations', id: state.note.id, attributes: { whatsNew: config.whatToTest } } } });
     else await client.request('/v1/betaBuildLocalizations', { method: 'POST', body: { data: { type: 'betaBuildLocalizations', attributes: { locale: 'zh-Hans', whatsNew: config.whatToTest }, relationships: { build: { data: { type: 'builds', id: state.build.id } } } } } });
     await save(journalFile, { ...operation, state: 'ACKNOWLEDGED', finishedAt: new Date().toISOString() });
-    state = await readState(config, client.request);
+    state = await readState(config, client.request, 'finish');
   }
   if (!state.testInformationMatches || JSON.stringify(state.formalSelection) !== formal) throw Error('Test information or formal selection readback mismatch');
   await save(path.join(config.output, 'asc-state.json'), state);
@@ -260,16 +286,16 @@ async function finish(config, client) {
 
 export async function main(argv = process.argv.slice(2)) {
   const [file, mode] = argv;
-  if (argv.length !== 2 || !['status', 'preflight', 'upload', 'finish'].includes(mode)) throw Error('Usage: node asc.mjs <absolute-release-config.json> status|preflight|upload|finish');
+  if (argv.length !== 2 || !['status', 'upload-status', 'preflight', 'upload', 'finish'].includes(mode)) throw Error('Usage: node asc.mjs <absolute-release-config.json> status|upload-status|preflight|upload|finish');
   const config = await loadConfig(file);
   assertOfficialBuildRoot(config.buildRoot);
   await assertReleaseLock(config.buildRoot);
-  const { manifest } = await assertReleaseSource(config, { entrypoint: import.meta.url, allowPrebuildChanges: true, requirePrepared: !['status', 'preflight'].includes(mode) });
+  const { manifest } = await assertReleaseSource(config, { entrypoint: import.meta.url, allowPrebuildChanges: true, requirePrepared: !['status', 'upload-status', 'preflight'].includes(mode) });
   config.sourceManifest = manifest;
   const client = await clientFor(config);
   if (mode === 'upload') return upload(config, client);
   if (mode === 'finish') return finish(config, client);
-  const state = await readState(config, client.request);
+  const state = await readState(config, client.request, mode);
   if (mode === 'preflight') {
     assertNumberAvailable(config, state);
     const result = { ...sourceReceipt(manifest), checkedAt: state.checkedAt, appId: config.appId, bundleIdentifier: config.bundleIdentifier, appleTeamId: config.appleTeamId, version: config.version, buildNumber: config.buildNumber, available: true };
@@ -277,6 +303,7 @@ export async function main(argv = process.argv.slice(2)) {
     console.log(JSON.stringify(result, null, 2));
     return result;
   }
-  await save(path.join(config.output, 'asc-state.json'), state); console.log(JSON.stringify(state, null, 2));
+  await save(path.join(config.output, mode === 'upload-status' ? 'asc-upload-state.json' : 'asc-state.json'), state);
+  console.log(JSON.stringify(state, null, 2));
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => { console.error(error.message); process.exitCode = 1; });

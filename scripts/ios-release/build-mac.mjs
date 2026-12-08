@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes, X509Certificate } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { constants, createReadStream } from 'node:fs';
 import { copyFile, mkdir, open, readFile, readdir, stat, writeFile, rm, realpath } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -287,7 +287,7 @@ try {
   }
   await collectDomBundles(builtApp);
   if (domBundles.length !== 1 || !(await readdir(domBundles[0])).length) throw Error('Missing or ambiguous DOM www.bundle');
-  await copyFile(exportedIpa, ipa);
+  await copyFile(exportedIpa, ipa, constants.COPYFILE_FICLONE);
   await assertNativeInputs(repo, signedNativeInputs);
   report = { ...sourceReceipt(manifest), builtAt: new Date().toISOString(), version, buildNumber, bundleIdentifier, appId: release.appId, appleTeamId: release.appleTeamId, internalUpdates: internalUpdatesEnabled(release), builtApp, ipa, bytes: (await stat(ipa)).size, sha256: await hashFile(ipa), targets: summaries, runtime: { nativeJsBytes, domBundle: path.relative(builtApp, domBundles[0]) }, derivedDataRemovedAfterArchive: false, derivedData, tooling, nativeInputs: signedNativeInputs };
 } catch (error) { failure = error; }

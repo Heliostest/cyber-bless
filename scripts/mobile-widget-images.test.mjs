@@ -6,11 +6,13 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { builtInScenes } from '../packages/core/src/daily-scenes.ts';
+const allIds = builtInScenes.map(scene => scene.id);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const { transformSync } = require('@babel/core');
 function setup({ gate = Promise.resolve(), failOnce = false } = {}) {
   const files = new Map(), copies = [];
+  const manifest = JSON.parse(readFileSync(path.join(root, 'assets/widgets/today/manifest.json'), 'utf8'));
   class Directory {
     constructor(...parts) { const [first, ...rest] = parts.map(p => p.uri ?? p); this.uri = [first.replace(/\/$/, ''), ...rest].join('/'); }
     create() {}
@@ -33,38 +35,52 @@ function setup({ gate = Promise.resolve(), failOnce = false } = {}) {
       if (name === 'expo-asset') return { Asset: { fromModule: id => ({ downloadAsync: async () => ({ localUri: `file:///asset/${id}`, }) }) } };
       if (name === 'expo-file-system') return { Directory, File };
       if (name.endsWith('.png')) return name;
-      if (name.endsWith('.json')) return JSON.parse(readFileSync(path.resolve(path.dirname(filename), name), 'utf8'));
+      if (name.endsWith('assets/widgets/today/manifest.json')) return manifest;
       if (name.startsWith('.')) return compile(path.resolve(path.dirname(filename), `${name}.ts`));
       throw Error(`Unexpected image helper dependency: ${name}`);
     };
     vm.runInNewContext(code, { module: instance, exports: instance.exports, require: mockedRequire });
     return instance.exports;
   }
-  return { ...compile(path.join(root, 'apps/mobile-expo/widget-images.ts')), files, copies };
+  return { ...compile(path.join(root, 'apps/mobile-expo/widget-images.ts')), files, copies, manifest };
 }
 test('copies all three sizes to versioned App Group paths before returning, then reuses them', async () => {
   let release;
   const context = setup({ gate: new Promise(resolve => { release = resolve; }) });
   let complete = false;
-  const pending = context.prepareWidgetImages('file:///group/ExpoWidgets').then(paths => { complete = true; return paths; });
+  const pending = context.prepareWidgetImages('file:///group/ExpoWidgets', allIds).then(paths => { complete = true; return paths; });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(complete, false);
   release();
   const paths = await pending;
   assert.deepEqual(Object.keys(paths).sort(), [...builtInScenes.map(scene => scene.id), 'generic'].sort());
-  assert.equal(context.copies.length, (builtInScenes.length + 1) * 3);
-  assert.match(paths.crane.small, /^file:\/\/\/group\/ExpoWidgets\/covers-[a-f0-9]+\/crane-small.png$/);
+  assert.equal(context.copies.length, builtInScenes.length * 3);
+  assert.equal(paths.generic.small, paths.woodfish.small);
+  assert.match(paths.crane.small, /^file:\/\/\/group\/ExpoWidgets\/covers\/[a-f0-9]{64}-crane-small\.png$/);
   assert.ok(paths.crane.medium.endsWith('crane-medium.png'));
   assert.ok(paths.crane.large.endsWith('crane-large.png'));
   assert.equal([...context.files.keys()].filter(uri => uri.endsWith('.tmp')).length, 0);
-  await context.prepareWidgetImages('file:///group/ExpoWidgets');
-  assert.equal(context.copies.length, (builtInScenes.length + 1) * 3);
+  await context.prepareWidgetImages('file:///group/ExpoWidgets', allIds);
+  assert.equal(context.copies.length, builtInScenes.length * 3);
+  context.manifest.revision = 'updated';
+  context.manifest.scenes.find(s => s.id === 'crane').small.sha256 = '1'.repeat(64);
+  const updated = await context.prepareWidgetImages('file:///group/ExpoWidgets', allIds);
+  assert.equal(context.copies.length, builtInScenes.length * 3 + 1);
+  assert.notEqual(updated.crane.small, paths.crane.small);
+  assert.equal(updated.crane.medium, paths.crane.medium);
+  assert.equal(updated.woodfish.small, paths.woodfish.small);
+  assert.ok(context.files.has(paths.crane.small));
 });
 test('a failed copy leaves no partial final image and allows the next refresh to retry', async () => {
   const context = setup({ failOnce: true });
-  await assert.rejects(context.prepareWidgetImages('file:///group/ExpoWidgets'), /copy failed/);
+  await assert.rejects(context.prepareWidgetImages('file:///group/ExpoWidgets', ['crane']), /copy failed/);
   assert.equal(context.files.size, 0);
-  const paths = await context.prepareWidgetImages('file:///group/ExpoWidgets');
+  const paths = await context.prepareWidgetImages('file:///group/ExpoWidgets', ['crane', 'crane']);
   assert.ok(context.files.has(paths.generic.small));
-  assert.equal(context.files.size, (builtInScenes.length + 1) * 3);
+  assert.deepEqual(Object.keys(paths).sort(), ['crane', 'generic']);
+  assert.equal(context.files.size, 6);
+  const next = await context.prepareWidgetImages('file:///group/ExpoWidgets', ['crane', 'woodfish', 'furin-wind-chime']);
+  assert.equal(next.crane.small, paths.crane.small);
+  assert.equal(next.woodfish.small, paths.generic.small);
+  assert.equal(context.files.size, 9);
 });

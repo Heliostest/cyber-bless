@@ -14,6 +14,7 @@ host.dataset.scene = entry.id;
 host.dataset.stage = sceneStage(entry.id);
 const width = Number(params.get('width')), height = Number(params.get('height'));
 document.head.insertAdjacentHTML('beforeend', `<style>
+:root{scrollbar-gutter:auto}
 html,body{margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:#cdf1e6}
 #stage{--canvas-h:100%;position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
 #stage>canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:1}
@@ -89,5 +90,6 @@ if (entry.engine === 'woodfish@1') {
   const canvas = host.querySelector('canvas')!;
   const gl = canvas.getContext('webgl2');
   if (!gl || gl.isContextLost()) throw Error('No valid WebGL2 scene');
+  if (canvas.dataset.treeStatus === 'error') throw Error('Scene tree assets failed to load');
   return { webgl: true, canvasWidth: canvas.width, canvasHeight: canvas.height, progress: previewProgress };
 };

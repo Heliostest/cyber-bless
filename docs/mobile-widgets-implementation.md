@@ -1,5 +1,11 @@
 # 首版“今日仪式”小组件实现与本地验证
 
+## 2026-12-08 全量封面与自动更新
+
+158 个内置场景（含隐藏场景）各有三个尺寸的封面，另有三张沿用木鱼画面的通用封面，每端共 477 张。渲染器直接使用现有仪式场景的造型和镜头。开发及构建入口见[重新生成场景封面](#重新生成场景封面)。
+
+iOS 将七天时间线用到的封面和通用封面复制到共享目录，按 PNG 内容哈希保存。单个场景改版后可以复用其他场景已复制的图片，旧时间线仍能读取自己的文件。封面版本变化也会触发时间线更新，即使当天推荐的仪式相同。
+
 ## 2026-10-17：整卡进入与大尺寸
 
 - 所有尺寸移除右下角按钮，只在左下保留名称。iOS 根视图的 `widgetURL` 与 Android 根卡片的显式 Activity Intent 让整张卡片打开对应场景；已有链接校验、过期回退和编辑保护继续生效。
@@ -65,13 +71,18 @@ npm run mobile:archive:verify
 
 ## 重新生成场景封面
 
+`npm run dev` 和 `npm run mobile:start` 在开发服务启动及场景文件保存后自动同步封面。单个场景的模型发生变化时，会重绘该场景的小、中、大三种尺寸，并更新 iOS 和 Android 使用的图片。共享材质、光照或环境变化时，会重绘使用该输入的全部场景。开发服务关闭期间的改动会在下次启动或本地执行 `npm run build` 时补上。
+
 ```powershell
-npx playwright install chromium
-npm run mobile:widgets:render
+npm run mobile:widgets:render          # 手动同步已变化的场景
+npm run mobile:widgets:render -- --all # 强制重绘整个目录
+npm run mobile:widgets:check           # 只读核对源码与已提交的封面
 npm run mobile:widgets:test
 ```
 
-Playwright 已加入开发依赖与锁文件；首次生成需安装 Chromium，也可以设置 `WBR_CHROME` 指向已有 Chrome，跳过浏览器安装。本机验证使用 `$env:WBR_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。使用随机可用端口和独立无头浏览器，不占用 8082。场景直接挂载现有引擎、CSS 和模型，固定公开展示姿态，不读取存档，不记录进度或发出声音；纸鹤和花灯使用可识别的折好／点亮姿态。输出同步写入 iOS 源素材与 Android 资源，清单记录引擎、尺寸、哈希和素材 revision。生成后的 PNG 是随代码保存的离线输入，应用打包无需启动浏览器生成。
+渲染器会寻找已安装的 Chromium 或 Chrome。缺少浏览器时可运行 `npx playwright install chromium`，也可以设置 `WBR_CHROME` 指向浏览器可执行文件。渲染器在独立端口挂载 App 的场景引擎、模型和 CSS，并以固定展示姿态截取封面。
+
+将生成的 PNG、封面清单和有变化的原生目录文件与场景源码一同提交。`mobile:verify`（包括 CI）、EAS 构建、Mac 正式构建和内测更新打包会核对封面，发现过期资源时终止。已安装的桌面小组件在收到包含新封面的版本并刷新后才会显示新画面，Android 的原生图片资源随新安装包分发。
 
 ## 原生验证边界与继续方法
 

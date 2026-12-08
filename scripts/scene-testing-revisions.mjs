@@ -79,15 +79,21 @@ async function exists(file) { try { return (await stat(file)).isFile(); } catch 
 export async function computeSceneTestingRevisions({ root, scenes, sharedRoots = [], sharedLeafRoots = [], translations = {}, externalVersions = {}, barriers = [], assetsForScene = () => [] }) {
   root = path.resolve(root);
   const blocked = new Set([...aggregate, ...barriers]), files = new Map(), packages = new Map();
+  const localPaths = new Map(), modules = new Map(), leaves = new Map();
   const read = async relative => {
     if (!files.has(relative)) files.set(relative, await readFile(path.join(root, relative)));
     return files.get(relative);
   };
   async function localFile(relative) {
     const absolute = path.resolve(root, relative);
+    if (localPaths.has(absolute)) return localPaths.get(absolute);
     if (path.relative(root, absolute).startsWith('..')) throw Error(`Dependency escapes project: ${relative}`);
     for (const suffix of ['', '.ts', '.tsx', '.js', '.mjs', '.json', '/index.ts', '/index.tsx', '/index.js']) {
-      if (await exists(absolute + suffix)) return slash(path.relative(root, absolute + suffix));
+      if (await exists(absolute + suffix)) {
+        const file = slash(path.relative(root, absolute + suffix));
+        localPaths.set(absolute, file);
+        return file;
+      }
     }
     throw Error(`Unresolved local scene dependency: ${relative}`);
   }
@@ -107,6 +113,22 @@ export async function computeSceneTestingRevisions({ root, scenes, sharedRoots =
     if (specifier.startsWith('node:')) return {};
     const pieces = specifier.split('/'); return { external: specifier.startsWith('@') ? pieces.slice(0, 2).join('/') : pieces[0] };
   }
+  // Resolve and fingerprint each shared file once per calculation. A new
+  // calculation gets fresh caches, so worktree edits remain immediately visible.
+  async function moduleDetails(relative) {
+    if (modules.has(relative)) return modules.get(relative);
+    const bytes = await read(relative);
+    const text = /\.(?:ts|tsx|js|mjs|json|css|glsl|wgsl|svg)$/.test(relative) ? normalized(bytes) : undefined;
+    const details = /\.(?:ts|tsx|js|mjs)$/.test(relative) ? sourceDetails(text, relative) : { imports: [], strings: [] };
+    const targets = [];
+    for (const specifier of details.imports) {
+      // The selected branch of this registry is already supplied as a scene root.
+      if (specifier !== '@wbr/scenes') targets.push(await resolve(specifier, relative));
+    }
+    const module = { digest: hash(text ?? bytes), strings: details.strings, targets };
+    modules.set(relative, module);
+    return module;
+  }
   const result = {};
   for (const scene of [...scenes].sort((a, b) => a.id.localeCompare(b.id, 'en'))) {
     const seen = new Set(), parts = [], strings = new Set(), externals = new Set();
@@ -114,15 +136,10 @@ export async function computeSceneTestingRevisions({ root, scenes, sharedRoots =
       relative = slash(relative);
       if (seen.has(relative) || blocked.has(relative) || ignored(relative)) return;
       seen.add(relative);
-      const bytes = await read(relative);
-      const text = /\.(?:ts|tsx|js|mjs|json|css|glsl|wgsl|svg)$/.test(relative) ? normalized(bytes) : undefined;
-      parts.push([relative, hash(text ?? bytes)]);
-      if (!/\.(?:ts|tsx|js|mjs)$/.test(relative)) return;
-      const details = sourceDetails(text, relative); for (const value of details.strings) strings.add(value);
-      for (const specifier of details.imports) {
-        // The registry barrel imports every independent ritual. Its selected branch is supplied as the scene root instead.
-        if (specifier === '@wbr/scenes') continue;
-        const target = await resolve(specifier, relative);
+      const details = await moduleDetails(relative);
+      parts.push([relative, details.digest]);
+      for (const value of details.strings) strings.add(value);
+      for (const target of details.targets) {
         if (target.local) await walk(target.local);
         if (target.external) externals.add(target.external);
       }
@@ -132,7 +149,8 @@ export async function computeSceneTestingRevisions({ root, scenes, sharedRoots =
     // every scene's narrative, but their actual gameplay code must invalidate passes.
     for (const entry of sharedLeafRoots) {
       const relative = await localFile(entry);
-      parts.push([relative, hash(normalized(await read(relative)))]);
+      if (!leaves.has(relative)) leaves.set(relative, hash(normalized(await read(relative))));
+      parts.push([relative, leaves.get(relative)]);
     }
     for (const entry of await assetsForScene(scene, seen)) await walk(await localFile(entry));
     const metadata = scene.metadata ?? {};

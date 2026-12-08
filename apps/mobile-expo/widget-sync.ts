@@ -17,8 +17,9 @@ async function publish(snapshot: WidgetSnapshotV2) {
     iosWidget ??= createWidget('BlessingToday', TodayWidget);
     if (!widgetsDirectory) throw Error('Widget App Group unavailable');
     const { prepareWidgetImages } = require('./widget-images') as typeof import('./widget-images');
-    const images = await prepareWidgetImages(widgetsDirectory);
-    iosWidget.updateTimeline(widgetTimeline(snapshot, new Date()).map(entry => {
+    const timeline = widgetTimeline(snapshot, new Date());
+    const images = await prepareWidgetImages(widgetsDirectory, timeline.map(entry => entry.props.sceneId ?? 'generic'));
+    iosWidget.updateTimeline(timeline.map(entry => {
       const cover = images[entry.props.sceneId ?? 'generic'] ?? images.generic;
       return { ...entry, props: { ...entry.props, previewSmall: cover.small, previewMedium: cover.medium, previewLarge: cover.large } };
     }));
@@ -33,7 +34,8 @@ export async function synchronizeWidgets(raw: string | null | undefined): Promis
   const snapshot = createWidgetSnapshot(raw, new Date(), sourceHash);
   // Private edits and scene checkpoints do not spend widget refresh budget.
   const resolved = resolveLocale(snapshot.localePreference, getLocales().map(locale => locale.languageTag));
-  const signature = JSON.stringify([snapshot.catalogRevision, snapshot.timeZone, snapshot.validThroughDay,
+  const coverRevision = Platform.OS === 'ios' ? require('../../assets/widgets/today/manifest.json').revision : undefined;
+  const signature = JSON.stringify([coverRevision, snapshot.catalogRevision, snapshot.timeZone, snapshot.validThroughDay,
     snapshot.localePreference, resolved.locale, resolved.formatLocale, snapshot.copyRevision, snapshot.days]);
   if (signature === lastPublished) return;
   await publish(snapshot);

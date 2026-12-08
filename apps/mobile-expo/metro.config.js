@@ -4,6 +4,9 @@ const { createDomBootstrapMiddleware } = require("../../scripts/expo-dom-bootstr
 const { withDomExportCompatibility } = require("../../scripts/expo-dom-export.cjs");
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, "../..");
+if (process.argv.slice(2).includes('start')) {
+  require('../../scripts/watch-widget-previews.mjs').watchWidgetPreviews();
+}
 const config = getDefaultConfig(projectRoot);
 config.resolver.assetExts = [...new Set([...config.resolver.assetExts, 'glb', 'hdr', 'woff2', 'bin', 'wasm'])];
 config.serializer.customSerializer = withDomExportCompatibility(config.serializer.customSerializer);

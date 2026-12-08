@@ -84,6 +84,7 @@ test('the iOS publisher does not load unavailable widget or UI modules in Expo G
   const loaded = [], instance = { exports: {} };
   const mock = name => {
     loaded.push(name);
+    if (name.endsWith('assets/widgets/today/manifest.json')) return { revision: 'first' };
     if (name.startsWith('@babel/runtime/')) return require(name);
     if (name === 'react-native') return { Platform: { OS: 'ios' } };
     if (name === 'expo') return { requireOptionalNativeModule: () => null };
@@ -101,9 +102,11 @@ test('the iOS publisher does not load unavailable widget or UI modules in Expo G
 test('an unavailable save registers the iOS layout and publishes a generic timeline', async () => {
   const compiled = compile('apps/mobile-expo/widget-sync.ts');
   const registered = [], timelines = [], instance = { exports: {} };
+  let coverRevision = 'first';
   let release;
   const imagesReady = new Promise(resolve => { release = resolve; });
   const mock = name => {
+    if (name.endsWith('assets/widgets/today/manifest.json')) return { revision: coverRevision };
     if (name.startsWith('@babel/runtime/')) return require(name);
     if (name === 'react-native') return { Platform: { OS: 'ios' } };
     if (name === 'expo') return { requireOptionalNativeModule: () => ({ Widget: {} }) };
@@ -115,7 +118,8 @@ test('an unavailable save registers the iOS layout and publishes a generic timel
       widgetTimeline: snapshot => { assert.deepEqual(snapshot.days, []); return [{ props: { title: '今日仪式', deepLink: 'cyber-bless://widget/today?v=1' } }]; },
     };
     if (name === 'expo-widgets') return { widgetsDirectory: 'file:///group/ExpoWidgets', createWidget: (kind, layout) => { registered.push([kind, layout]); return { updateTimeline: timeline => timelines.push(timeline) }; } };
-    if (name === './widget-images') return { prepareWidgetImages: async group => {
+    if (name === './widget-images') return { prepareWidgetImages: async (group, ids) => {
+      assert.deepEqual(Array.from(ids), ['generic']);
       assert.equal(group, 'file:///group/ExpoWidgets'); await imagesReady;
       return { generic: { small: 'file:///group/generic-small.png', medium: 'file:///group/generic-medium.png', large: 'file:///group/generic-large.png' } };
     } };
@@ -132,6 +136,11 @@ test('an unavailable save registers the iOS layout and publishes a generic timel
   assert.equal(timelines[0][0].props.deepLink, 'cyber-bless://widget/today?v=1');
   assert.equal(timelines[0][0].props.previewSmall, 'file:///group/generic-small.png');
   assert.equal(timelines[0][0].props.previewLarge, 'file:///group/generic-large.png');
+  await instance.exports.synchronizeWidgets(undefined);
+  assert.equal(timelines.length, 1);
+  coverRevision = 'updated';
+  await instance.exports.synchronizeWidgets(undefined);
+  assert.equal(timelines.length, 2, 'new artwork republishes the same daily recommendation');
 });
 test('the official source generator preserves all three families and dedicated App Group across regeneration', async t => {
   const pluginRoot = path.dirname(require.resolve('expo-widgets/package.json'));

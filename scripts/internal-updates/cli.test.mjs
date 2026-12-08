@@ -52,6 +52,7 @@ test('prepare regenerates ignored registered inputs and refuses source or alias 
     fs.writeFileSync('public/wbr-assets.json',JSON.stringify([{file:'license.json',bytes:bytes.length,sha256}]));
     fs.writeFileSync('bundled-assets.generated.ts','export const bundledAssetModules = {\\n  "license.json": { module: require("./public/license.json.bin"), bytes: '+bytes.length+', md5: "'+md5+'" },\\n};\\n');`;
   await writeFile(path.join(repo, 'scripts/prepare-app-assets.mjs'), `import { createRequire } from 'node:module';const require=createRequire(import.meta.url);${generator}`);
+  await writeFile(path.join(repo, 'scripts/render-widget-previews.mjs'), `if (process.argv[2] !== '--check') throw Error('Expected read-only widget cover verification');`);
   await writeFile(path.join(repo, 'scripts/i18n-compile.mjs'), 'import fs from "node:fs";fs.mkdirSync("public",{recursive:true});fs.writeFileSync("public/i18n.json","generated catalogs");');
   await execute(process.execPath, [path.join(repo, 'scripts/prepare-app-assets.mjs')], { cwd: repo, windowsHide: true });
   await git(['add', '.']); await git(['commit', '-m', 'Fixture']);

@@ -92,8 +92,10 @@ export async function prepareRelease({ repoDir = repository, projectDir = path.j
   const source = await captureCleanSource(root), require = createRequire(path.join(project, 'package.json'));
   const expoCLI = require.resolve('expo/bin/cli'), updatesCLI = require.resolve('expo-updates/bin/cli.js');
   const env = { ...process.env, CI: '1', NODE_ENV: 'production', EXPO_NO_DOTENV: '1', EXPO_INTERNAL_UPDATES: '1' };
+  const coverCheck = 'scripts/render-widget-previews.mjs';
   const preparationScripts = ['scripts/i18n-compile.mjs', 'scripts/prepare-app-assets.mjs'];
-  await requireTracked(root, preparationScripts);
+  await requireTracked(root, [coverCheck, ...preparationScripts]);
+  await nodeTool(path.join(root, coverCheck), ['--check'], root, env, 'Widget cover verification');
   for (const script of preparationScripts) await nodeTool(path.join(root, script), [], root, env, 'Committed asset preparation');
   const prepared = await captureCleanSource(root);
   if (prepared.commit !== source.commit || prepared.tree !== source.tree) throw new Error('Source changed during generated asset preparation');

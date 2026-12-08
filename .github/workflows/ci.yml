@@ -12,6 +12,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node --test scripts/widget-preview*.test.mjs
       - run: npm test
       - run: npm run build
       - run: npm run mobile:verify

@@ -26,6 +26,7 @@ function run(command, args, cwd) {
 
 await mkdir(cache, { recursive: true });
 if (!process.argv.includes('--prepared')) {
+  await run(process.execPath, [path.join(root, 'scripts/render-widget-previews.mjs')], root);
   await prepareAppAssets();
   await run(process.execPath, [path.join(root, 'scripts/prepare-widget-native-check.mjs')], root);
 }

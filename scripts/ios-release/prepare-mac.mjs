@@ -69,6 +69,7 @@ export async function main(configFile) {
     } finally { await handle.close(); }
   }
   await run(path.join(path.dirname(nodeBinary), 'npm'), ['ci', '--no-audit', '--no-fund'], 'npm-ci.log');
+  await run(nodeBinary, [path.join(repo, 'scripts/render-widget-previews.mjs'), '--check'], 'widget-previews-check.log');
   await run(path.join(path.dirname(nodeBinary), 'npm'), ['run', 'i18n:verify'], 'i18n-verify-mac.log');
   await run(path.join(path.dirname(nodeBinary), 'npm'), ['run', 'assets:prepare', '-w', '@wbr/mobile'], 'assets-prepare.log');
   const updateMode = await inspectEvaluatedReleaseUpdateConfig(config, { env });

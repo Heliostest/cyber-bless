@@ -26,7 +26,7 @@ await run(require.resolve('eas-cli/bin/run'), ['build:inspect', '-p', 'ios', '-s
 for (const file of ['package-lock.json', 'scripts/prepare-app-assets.mjs', 'content/woodfish/bundled.json',
   'assets/fonts/OFL.txt', 'assets/fonts/nunito-OFL.txt', `assets/${bundledWoodfishModel}`, 'apps/mobile-expo/assets/icon.png',
   'apps/mobile-expo/widget-sync.ts', 'apps/mobile-expo/widgets/TodayWidget.tsx',
-  'apps/mobile-expo/widget-images.ts', 'apps/mobile-expo/widget-preview-assets.ts', 'assets/widgets/today/manifest.json',
+  'apps/mobile-expo/plugins/withWidgetSceneVisibility.cjs', 'apps/mobile-expo/plugins/BlessingWidget.swift', 'assets/widgets/today/manifest.json',
   'apps/mobile-expo/plugins/withBlessingWidgets.cjs', 'apps/mobile-expo/modules/blessing-widgets/expo-module.config.json',
   'apps/mobile-expo/modules/blessing-widgets/android/build.gradle',
   'apps/mobile-expo/modules/blessing-widgets/android/src/main/AndroidManifest.xml',
@@ -43,7 +43,7 @@ for (const id of SCENE_ICON_IDS) {
   const actual = createHash('sha256').update(await readFile(path.join(source, file))).digest('hex');
   if (actual !== expected) throw Error(`Archive scene illustration differs: ${file}`);
 }
-for (const scene of previews.scenes) for (const size of ['small', 'medium']) {
+for (const scene of previews.scenes) for (const size of ['small', 'medium', 'large']) {
   const expected = scene[size].sha256;
   for (const file of [`assets/widgets/today/${scene[size].file}`,
     `apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi/blessing_preview_${scene.id.replaceAll('-', '_')}_${size}.png`]) {
@@ -51,7 +51,7 @@ for (const scene of previews.scenes) for (const size of ['small', 'medium']) {
     if (actual !== expected) throw Error(`Archive widget cover differs: ${file}`);
   }
 }
-for (const size of ['small', 'medium']) {
+for (const size of ['small', 'medium', 'large']) {
   const expected = previews.scenes.find(scene => scene.id === 'woodfish')[size].sha256;
   for (const file of [`assets/widgets/today/generic-${size}.png`,
     `apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi/blessing_preview_generic_${size}.png`]) {

@@ -245,7 +245,7 @@ async function upload(config, client) {
   const log = await open(path.join(config.output, 'apple-upload.json'), 'w', 0o600);
   try {
     const code = await new Promise((resolve, reject) => {
-      const child = spawn('/usr/bin/xcrun', ['altool', '--upload-app', '-f', report.ipa, '--type', 'ios', '--apiKey', client.keyInfo.keyId, '--apiIssuer', client.keyInfo.issuerId, '--output-format', 'json'],
+      const child = spawn('/usr/bin/xcrun', ['altool', '--upload-app', '-f', report.ipa, '--type', 'ios', '--apple-id', config.appId, '--apiKey', client.keyInfo.keyId, '--apiIssuer', client.keyInfo.issuerId, '--output-format', 'json'],
         { cwd: config.privateDir, env: { HOME: os.homedir(), PATH: '/usr/bin:/bin:/usr/sbin:/sbin', LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8', DEVELOPER_DIR: config.developerDir ?? '/Applications/Xcode-26.6.0.app/Contents/Developer', API_PRIVATE_KEYS_DIR: path.join(config.privateDir, 'private_keys') }, stdio: ['ignore', log.fd, log.fd] });
       child.on('error', () => reject(Error('Unable to start uploader; consult receipt before retrying'))); child.on('close', resolve);
     });

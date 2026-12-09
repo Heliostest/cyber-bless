@@ -92,8 +92,9 @@ for (const cover of expected) {
   coverNames.add(cover.file);
   const source = path.join(repo, 'assets/widgets/today', cover.file);
   if (await hashFile(source) !== cover.sha256) throw Error(`Widget source image does not match its source manifest: ${cover.file}`);
-  const suffix = `/assets/__assets/widgets/today/${cover.file}`;
-  const matches = files.filter(file => file.endsWith(suffix));
+  const packaged = path.join(builtApp, 'PlugIns', 'ExpoWidgetsTarget.appex', 'BlessingWidgetCovers.bundle', cover.file);
+  const matches = files.filter(file => file === packaged || file.endsWith(`/assets/__assets/widgets/today/${cover.file}`));
+  if (!matches.includes(packaged)) throw Error(`Widget extension is missing its cover: ${cover.file}`);
   if (matches.length !== 1) throw Error(`Expected exactly one bundled widget image: ${cover.file}; found ${matches.length}`);
   const file = matches[0];
   if (await hashFile(file) !== cover.sha256) throw Error(`Bundled widget image hash mismatch: ${cover.file}`);

@@ -1,127 +1,91 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { withDangerousMod } = require('expo/config-plugins');
+const { withDangerousMod, withXcodeProject } = require('expo/config-plugins');
 const { APP_HIDDEN_SCENE_IDS } = require('../../../packages/core/src/daily-scenes.ts');
 
+const marker = '// Blessing native widget card v1';
+const hostView = '      WidgetsEntryView(entry: entry)';
+const provider = 'WidgetsTimelineProvider(name: name)';
+
 function adaptWidgetSource(source) {
-  if (source.includes('// Blessing SDK57 localization adapter v2')) return source;
-  const anchor = '      WidgetsEntryView(entry: entry)';
-  if (source.split(anchor).length !== 2 || !source.includes('WidgetsTimelineProvider(name: name)') ||
+  if (source.includes(marker)) return source;
+  if (source.split(hostView).length !== 2 || source.split(provider).length !== 2 ||
       !source.includes('.configurationDisplayName(') || !source.includes('.description(')) {
-    throw Error('Unsupported Expo Widgets SDK57 template: localization adapter requires review.');
+    throw Error('Unsupported Expo Widgets SDK57 template: the native card requires review.');
   }
   const copy = JSON.parse(fs.readFileSync(path.join(__dirname, '../widget-copy.generated.json'), 'utf8'));
-  const base64 = Buffer.from(JSON.stringify(copy.native)).toString('base64');
-  source = source.replace('import SwiftUI', 'import SwiftUI\nimport Foundation')
-    .replace(anchor, '      BlessingLocalizedEntryView(entry: entry)')
-    .replace(/\.configurationDisplayName\([^\n]+\)/, '.configurationDisplayName(Text(verbatim: BlessingWidgetCopy.text(BlessingWidgetCopy.resolve("system", Locale.preferredLanguages), "native.widget.name")))')
-    .replace(/\.description\([^\n]+\)/, '.description(Text(verbatim: BlessingWidgetCopy.text(BlessingWidgetCopy.resolve("system", Locale.preferredLanguages), "native.widget.description")))');
-  return source + `
-
-// Blessing SDK57 localization adapter v2. Generated into the extension's Sources phase.
-// App scene curation and localization run before an old persisted layout is evaluated.
-private enum BlessingWidgetCopy {
-  static let supported: Set<String> = ["zh-Hans", "zh-Hant", "en", "ja", "ko", "es", "pt", "fr"]
-  static let copy: [String: [String: String]] = {
-    guard let data = Data(base64Encoded: "${base64}"),
-      let value = try? JSONSerialization.jsonObject(with: data) as? [String: [String: String]] else { return [:] }
-    return value
-  }()
-  static func resolve(_ preference: String, _ tags: [String]) -> String {
-    if supported.contains(preference) { return preference }
-    for tag in tags {
-      guard tag.range(of: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$", options: .regularExpression) != nil else { continue }
-      let parts = tag.lowercased().split(separator: "-").map(String.init)
-      guard let language = parts.first else { continue }
-      if language == "zh" {
-        let script = parts.first(where: { $0 == "hans" || $0 == "hant" })
-        return script == "hant" || (script == nil && parts.contains(where: { ["tw", "hk", "mo"].contains($0) })) ? "zh-Hant" : "zh-Hans"
-      }
-      if supported.contains(language) { return language }
-    }
-    return "en"
-  }
-  static func text(_ locale: String, _ key: String) -> String { copy[locale]?[key] ?? copy["en"]?[key] ?? "" }
-  static func formatTag(_ preference: String, _ tags: [String]) -> String {
-    if supported.contains(preference) { return preference }
-    return tags.first(where: { tag in
-      guard tag.range(of: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$", options: .regularExpression) != nil,
-        let language = tag.lowercased().split(separator: "-").first.map(String.init) else { return false }
-      return language == "zh" || supported.contains(language)
-    }) ?? "en"
-  }
+  const titles = Object.fromEntries(Object.entries(copy.titles).map(([locale, catalog]) => [
+    locale, Object.fromEntries(Object.entries(catalog).filter(([id]) => !APP_HIDDEN_SCENE_IDS.includes(id))),
+  ]));
+  const native = Object.fromEntries(Object.entries(copy.native).map(([locale, catalog]) => [
+    locale, Object.fromEntries(Object.entries(catalog).filter(([id]) => id.startsWith('native.widget.'))),
+  ]));
+  const card = fs.readFileSync(path.join(__dirname, 'BlessingWidget.swift'), 'utf8')
+    .replace('__BLESSING_WIDGET_COPY__', Buffer.from(JSON.stringify({ native, titles }), 'utf8').toString('base64'));
+  const catalog = 'BlessingWidgetCatalog.shared';
+  const locale = catalog + '.localization(for: "system", tags: Locale.preferredLanguages).language';
+  return source.replace('import SwiftUI', 'import SwiftUI\nimport Foundation\nimport ImageIO')
+    .replace(provider, 'BlessingWidgetProvider()')
+    .replace(hostView, '      BlessingWidgetCard(entry: entry)')
+    .replace(/\.configurationDisplayName\([^\n]+\)/, '.configurationDisplayName(Text(verbatim: ' + catalog + '.text("native.widget.name", ' + locale + ')))')
+    .replace(/\.description\([^\n]+\)/, '.description(Text(verbatim: ' + catalog + '.text("native.widget.description", ' + locale + ')))') +
+    '\n' + marker + '\n' + card;
 }
 
-private struct BlessingLocalizedEntryView: View {
-  @Environment(\\.self) private var environment
-  @Environment(\\.locale) private var locale
-  let entry: WidgetsTimelineProvider.Entry
+// Register before expo-widgets because dangerous mods run in reverse order.
+const targetName = 'ExpoWidgetsTarget';
+const bundleName = 'BlessingWidgetCovers.bundle';
 
-  private func localizedProps() -> [String: Any] {
-    let allowed: Set<String> = ["day", "sceneId", "deepLink", "collected", "localePreference", "copyRevision", "previewSmall", "previewMedium", "previewLarge"]
-    var props = (entry.props ?? [:]).filter { allowed.contains($0.key) }
-    let preference = props["localePreference"] as? String ?? "system"
-    // SwiftUI locale invalidates this view; no RN execution is needed at redraw.
-    let tags = Locale.preferredLanguages + [locale.identifier]
-    let resolved = BlessingWidgetCopy.resolve(preference, tags)
-    props["resolvedLocale"] = resolved
-    if let day = props["day"] as? String, day.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil {
-      let parser = DateFormatter()
-      parser.locale = Locale(identifier: "en_US_POSIX")
-      parser.dateFormat = "yyyy-MM-dd"
-      parser.isLenient = false
-      if let date = parser.date(from: day) {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: BlessingWidgetCopy.formatTag(preference, tags))
-        formatter.setLocalizedDateFormatFromTemplate("yMMMd")
-        props["localizedDay"] = formatter.string(from: date)
-      }
-    }
-    return props
-  }
-
-  var body: some View {
-    let props = localizedProps()
-    let resolved = props["resolvedLocale"] as? String ?? "en"
-    let hiddenScenes: Set<String> = [${APP_HIDDEN_SCENE_IDS.map(JSON.stringify).join(', ')}]
-    let sceneId = props["sceneId"] as? String ?? ""
-    let deepLink = props["deepLink"] as? String ?? ""
-    let linkedId = URLComponents(string: deepLink)?.queryItems?.first(where: { $0.name == "scene" })?.value ?? ""
-    if hiddenScenes.contains(sceneId) || hiddenScenes.contains(linkedId) {
-      fallback(resolved)
-    } else if let layout = WidgetsStorage.getString(forKey: "__expo_widgets_\\(entry.name)_layout"), !layout.isEmpty {
-      let widgetEnvironment = getWidgetEnvironment(environment: environment)
-      let node = evaluateLayout(layout: layout, props: props, environment: widgetEnvironment)
-      WidgetsDynamicView(name: entry.name, kind: .widget, node: node, entryIndex: entry.entryIndex, environmentString: nil)
-    } else {
-      // First-install placeholder/gallery has no registered JavaScript layout.
-      fallback(resolved)
+function stageWidgetCovers(targetDirectory) {
+  const source = path.join(__dirname, '../../../assets/widgets/today');
+  const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
+  const destination = path.join(targetDirectory, bundleName);
+  fs.mkdirSync(destination, { recursive: true });
+  const expected = new Set(['Info.plist']);
+  const sizes = ['small', 'medium', 'large'];
+  for (const id of [...manifest.scenes.map(s => s.id), 'generic']) {
+    if (!/^[a-z0-9-]+$/.test(id)) throw Error('Invalid widget resource ID: ' + id);
+    for (const size of sizes) {
+      const file = id + '-' + size + '.png';
+      expected.add(file);
+      fs.copyFileSync(path.join(source, file), path.join(destination, file));
     }
   }
-
-  @ViewBuilder private func fallback(_ resolved: String) -> some View {
-    if #available(iOS 17.0, *) {
-      Text(verbatim: BlessingWidgetCopy.text(resolved, "native.widget.name"))
-        .foregroundStyle(.white)
-        .containerBackground(Color(red: 0.09, green: 0.24, blue: 0.20), for: .widget)
-        .widgetURL(URL(string: "cyber-bless://widget/today?v=1"))
-    } else {
-      Text(verbatim: BlessingWidgetCopy.text(resolved, "native.widget.name"))
-        .widgetURL(URL(string: "cyber-bless://widget/today?v=1"))
-    }
+  // This directory is generated exclusively for the extension. Remove an obsolete generated cover on repeat prebuild.
+  for (const file of fs.readdirSync(destination)) {
+    if (!expected.has(file) && /^[a-z0-9-]+-(small|medium|large)\.png$/.test(file)) fs.unlinkSync(path.join(destination, file));
   }
-}
-`;
+  const plist = require('@expo/plist').default;
+  fs.writeFileSync(path.join(destination, 'Info.plist'), plist.build({ CFBundleIdentifier: 'com.helio.cyberbless.widget-covers',
+    CFBundleName: 'BlessingWidgetCovers', CFBundlePackageType: 'BNDL', CFBundleInfoDictionaryVersion: '6.0', CFBundleVersion: '1' }));
+  return destination;
 }
 
-// Register before expo-widgets: dangerous mods run in reverse registration order.
+function attachWidgetCovers(project) {
+  const target = project.findTargetKey(targetName);
+  const group = project.findPBXGroupKey({ name: targetName });
+  if (!target || !group) throw Error('Expo Widget extension target or source group is absent');
+  const targetPhases = project.pbxNativeTargetSection()[target].buildPhases;
+  if (!targetPhases.some(ref => ref.comment === 'Resources')) project.addBuildPhase([], 'PBXResourcesBuildPhase', 'Resources', target);
+  const phase = project.pbxResourcesBuildPhaseObj(target);
+  if (phase.files.some(ref => ref.comment === bundleName + ' in Resources')) return;
+  const bundle = project.addFile(bundleName, group);
+  if (!bundle) throw Error('Cannot add widget covers to the extension Resources phase');
+  bundle.target = target;
+  bundle.uuid = project.generateUuid();
+  bundle.group = 'Resources';
+  project.addToPbxBuildFileSection(bundle);
+  project.addToPbxResourcesBuildPhase(bundle);
+}
+
 module.exports = function withWidgetSceneVisibility(config) {
-  const version = require('expo-widgets/package.json').version;
-  if (!version.startsWith('57.')) throw Error(`Unsupported Expo Widgets SDK57 template version: ${version}`);
+  if (!require('expo-widgets/package.json').version.startsWith('57.')) throw Error('Unsupported Expo Widgets SDK template');
+  config = withXcodeProject(config, mod => { attachWidgetCovers(mod.modResults); return mod; });
   return withDangerousMod(config, ['ios', async config => {
     const directory = path.join(config.modRequest.platformProjectRoot, 'ExpoWidgetsTarget');
     const file = path.join(directory, 'BlessingToday.swift');
     fs.writeFileSync(file, adaptWidgetSource(fs.readFileSync(file, 'utf8')));
+    stageWidgetCovers(directory);
     const plist = require('@expo/plist').default;
     const infoPath = path.join(directory, 'Info.plist');
     const info = plist.parse(fs.readFileSync(infoPath, 'utf8'));
@@ -131,3 +95,5 @@ module.exports = function withWidgetSceneVisibility(config) {
   }]);
 };
 module.exports.adaptWidgetSource = adaptWidgetSource;
+module.exports.stageWidgetCovers = stageWidgetCovers;
+module.exports.attachWidgetCovers = attachWidgetCovers;

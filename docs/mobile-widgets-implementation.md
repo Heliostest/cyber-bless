@@ -4,7 +4,7 @@
 
 158 个内置场景（含隐藏场景）各有三个尺寸的封面，另有三张沿用木鱼画面的通用封面，每端共 477 张。渲染器直接使用现有仪式场景的造型和镜头。开发及构建入口见[重新生成场景封面](#重新生成场景封面)。
 
-iOS 将七天时间线用到的封面和通用封面复制到共享目录，按 PNG 内容哈希保存。单个场景改版后可以复用其他场景已复制的图片，旧时间线仍能读取自己的文件。封面版本变化也会触发时间线更新，即使当天推荐的仪式相同。
+iOS 把三个尺寸的封面打进小组件扩展的 BlessingWidgetCovers.bundle。主应用向 App Group 写入包含公开场景 ID 的七天时间线，扩展按场景和桌面尺寸直接读取本版本的图片。构建会核对每张封面与场景清单的 SHA-256。
 
 ## 2026-10-17：整卡进入与大尺寸
 
@@ -47,7 +47,7 @@ iOS 将七天时间线用到的封面和通用封面复制到共享目录，按 
 | 保存成功后的独立投影队列 | [projected-storage.ts](../packages/runtime/src/projected-storage.ts) |
 | 原生壳同步与 DOM 深链桥 | [App.tsx](../apps/mobile-expo/App.tsx)、[widget-sync.ts](../apps/mobile-expo/widget-sync.ts)、[widget-navigation.tsx](../packages/app/src/widget-navigation.tsx) |
 | iOS 视图和 CNG 配置 | [TodayWidget.tsx](../apps/mobile-expo/widgets/TodayWidget.tsx)、[app.json](../apps/mobile-expo/app.json) |
-| 真实场景封面生成与 iOS 图片桥接 | [render-widget-previews.mjs](../scripts/render-widget-previews.mjs)、[scene.ts](../scripts/widget-preview/scene.ts)、[widget-images.ts](../apps/mobile-expo/widget-images.ts)、[素材清单](../assets/widgets/today/manifest.json) |
+| 真实场景封面生成与 iOS 图片桥接 | [render-widget-previews.mjs](../scripts/render-widget-previews.mjs)、[scene.ts](../scripts/widget-preview/scene.ts)、[BlessingWidget.swift](../apps/mobile-expo/plugins/BlessingWidget.swift)、[素材清单](../assets/widgets/today/manifest.json) |
 | Android module、Glance、缓存和调度 | [模块说明](../apps/mobile-expo/modules/blessing-widgets/README.md)、[config plugin](../apps/mobile-expo/plugins/withBlessingWidgets.cjs) |
 
 主包标识仍为 `com.helio.cyberbless`，scheme 为 `cyber-bless`。iOS 扩展为 `com.helio.cyberbless.widgets`，专用 App Group 为 `group.com.helio.cyberbless.widgets`；CNG introspection 核对了主应用与扩展的同组 entitlement。这里只生成配置，没有向 Apple 创建或修改 capability／provisioning profile。Android provider 来自模块 manifest merge，重复 CNG 不会复制接收器。

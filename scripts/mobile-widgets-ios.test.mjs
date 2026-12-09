@@ -103,8 +103,6 @@ test('an unavailable save registers the iOS layout and publishes a generic timel
   const compiled = compile('apps/mobile-expo/widget-sync.ts');
   const registered = [], timelines = [], instance = { exports: {} };
   let coverRevision = 'first';
-  let release;
-  const imagesReady = new Promise(resolve => { release = resolve; });
   const mock = name => {
     if (name.endsWith('assets/widgets/today/manifest.json')) return { revision: coverRevision };
     if (name.startsWith('@babel/runtime/')) return require(name);
@@ -118,24 +116,14 @@ test('an unavailable save registers the iOS layout and publishes a generic timel
       widgetTimeline: snapshot => { assert.deepEqual(snapshot.days, []); return [{ props: { title: '今日仪式', deepLink: 'cyber-bless://widget/today?v=1' } }]; },
     };
     if (name === 'expo-widgets') return { widgetsDirectory: 'file:///group/ExpoWidgets', createWidget: (kind, layout) => { registered.push([kind, layout]); return { updateTimeline: timeline => timelines.push(timeline) }; } };
-    if (name === './widget-images') return { prepareWidgetImages: async (group, ids) => {
-      assert.deepEqual(Array.from(ids), ['generic']);
-      assert.equal(group, 'file:///group/ExpoWidgets'); await imagesReady;
-      return { generic: { small: 'file:///group/generic-small.png', medium: 'file:///group/generic-medium.png', large: 'file:///group/generic-large.png' } };
-    } };
     if (name === './widgets/TodayWidget') return { TodayWidget: serialized };
     throw Error(`Unexpected native load: ${name}`);
   };
   vm.runInNewContext(compiled, { module: instance, exports: instance.exports, require: mock });
-  const publishing = instance.exports.synchronizeWidgets(undefined);
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(timelines.length, 0, 'never publish before the shared images exist');
-  release();
-  await publishing;
+  await instance.exports.synchronizeWidgets(undefined);
   assert.deepEqual(registered, [['BlessingToday', serialized]]);
   assert.equal(timelines[0][0].props.deepLink, 'cyber-bless://widget/today?v=1');
-  assert.equal(timelines[0][0].props.previewSmall, 'file:///group/generic-small.png');
-  assert.equal(timelines[0][0].props.previewLarge, 'file:///group/generic-large.png');
+  assert.equal(timelines[0][0].props.previewSmall, undefined);
   await instance.exports.synchronizeWidgets(undefined);
   assert.equal(timelines.length, 1);
   coverRevision = 'updated';
@@ -161,13 +149,12 @@ test('the official source generator preserves all three families and dedicated A
   assert.equal(readFileSync(path.join(target, 'BlessingToday.swift'), 'utf8'), first);
   assert.ok(first.includes('systemSmall') && first.includes('systemMedium'));
   assert.ok(first.includes('systemLarge'));
-  assert.ok(first.includes(`let hiddenScenes: Set<String> = [${APP_HIDDEN_SCENE_IDS.map(id => JSON.stringify(id)).join(', ')}]`));
-  assert.ok(first.includes('hiddenScenes.contains(sceneId) || hiddenScenes.contains(linkedId)'));
-  assert.ok(first.includes('URLComponents(string: deepLink)'));
-  assert.ok(first.includes('BlessingLocalizedEntryView(entry: entry)'));
-  assert.ok(first.includes('evaluateLayout(layout: layout, props: props, environment: widgetEnvironment)'));
-  assert.ok(first.includes('Text(verbatim: BlessingWidgetCopy.text'));
-  assert.equal((first.match(/App scene curation/g) || []).length, 1);
+  assert.ok(first.includes('StaticConfiguration(kind: name, provider: BlessingWidgetProvider())'));
+  assert.ok(first.includes('BlessingWidgetCard(entry: entry)'));
+  assert.ok(first.includes('kCGImageSourceThumbnailMaxPixelSize'));
+  assert.ok(!first.includes('WidgetsDynamicView('));
+  const cover = path.join(target, 'BlessingWidgetCovers.bundle', 'crane-small.png');
+  assert.deepEqual(readFileSync(cover), readFileSync(path.join(root, 'assets/widgets/today/crane-small.png')));
   assert.ok(readFileSync(path.join(target, 'ExpoWidgetsTarget.entitlements'), 'utf8').includes(settings.groupIdentifier));
   const info = readFileSync(path.join(target, 'Info.plist'), 'utf8');
   for (const locale of ['zh-Hans', 'zh-Hant', 'en', 'ja', 'ko', 'es', 'pt', 'fr']) assert.ok(info.includes(`<string>${locale}</string>`));

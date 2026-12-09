@@ -12,17 +12,10 @@ async function publish(snapshot: WidgetSnapshotV2) {
     // Expo Go must keep opening the existing DOM app without loading unavailable views.
     const native = requireOptionalNativeModule('ExpoWidgets');
     if (!native?.Widget) return;
-    const { createWidget, widgetsDirectory } = require('expo-widgets') as typeof import('expo-widgets');
+    const { createWidget } = require('expo-widgets') as typeof import('expo-widgets');
     const { TodayWidget } = require('./widgets/TodayWidget') as typeof import('./widgets/TodayWidget');
     iosWidget ??= createWidget('BlessingToday', TodayWidget);
-    if (!widgetsDirectory) throw Error('Widget App Group unavailable');
-    const { prepareWidgetImages } = require('./widget-images') as typeof import('./widget-images');
-    const timeline = widgetTimeline(snapshot, new Date());
-    const images = await prepareWidgetImages(widgetsDirectory, timeline.map(entry => entry.props.sceneId ?? 'generic'));
-    iosWidget.updateTimeline(timeline.map(entry => {
-      const cover = images[entry.props.sceneId ?? 'generic'] ?? images.generic;
-      return { ...entry, props: { ...entry.props, previewSmall: cover.small, previewMedium: cover.medium, previewLarge: cover.large } };
-    }));
+    iosWidget.updateTimeline(widgetTimeline(snapshot, new Date()));
   } else if (Platform.OS === 'android') {
     const native = requireOptionalNativeModule<{ publishSnapshot(raw: string): Promise<void> }>('BlessingWidgets');
     if (native) await native.publishSnapshot(JSON.stringify(snapshot));

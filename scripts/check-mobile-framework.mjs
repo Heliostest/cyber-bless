@@ -35,16 +35,18 @@ for (const platform of platforms) {
   });
   results[platform] = await validateMobileEmbed(target, assets);
   if (platform === 'ios') {
+    const { stageWidgetCovers } = require('./plugins/withWidgetSceneVisibility.cjs');
+    await stageWidgetCovers(target);
     const expected = covers.scenes.flatMap(scene => [scene.small, scene.medium, scene.large]);
     const generic = covers.scenes.find(scene => scene.id === 'woodfish');
     for (const size of ['small', 'medium', 'large']) expected.push({ ...generic[size], file: `generic-${size}.png` });
     for (const cover of expected) {
-      const bytes = await readFile(path.join(target, 'assets/__assets/widgets/today', cover.file));
+      const bytes = await readFile(path.join(target, 'BlessingWidgetCovers.bundle', cover.file));
       if (createHash('sha256').update(bytes).digest('hex') !== cover.sha256)
         throw Error(`Embedded widget cover mismatch: ${cover.file}`);
     }
     results[platform].widgetCoverCount = expected.length;
-    console.log(`ios: ${expected.length} offline widget cover hashes verified.`);
+    console.log(`ios: ${expected.length} generated widget extension resource hashes verified.`);
   }
   console.log(`${platform}: native/DOM HTML/JS/CSS and ${assets.length} offline asset hashes verified.`);
 }

@@ -18,6 +18,7 @@
     "vitest": "^3.0.0"
   },
   "dependencies": {
-    "@wbr/i18n": "*"
+    "@wbr/i18n": "*",
+    "three-render-styles": "github:Heliostest/three-render-styles#v0.1.1"
   }
 }

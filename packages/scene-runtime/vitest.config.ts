@@ -11,7 +11,7 @@ export default defineConfig({
     setupFiles: [path.resolve(import.meta.dirname, './vitest.setup.ts')],
     server: {
       deps: {
-        inline: ['@dimforge/rapier3d-simd'],
+        inline: ['@dimforge/rapier3d-simd', 'three-render-styles'],
       },
     },
   },

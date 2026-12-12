@@ -59,6 +59,13 @@ export function createFirstFootingModel(){
  // A bevelled, closed uneven lump with a genuinely planar base, rather than a black sphere.
  const outline=new THREE.Shape();[[-.21,-.17],[.07,-.21],[.26,-.10],[.22,.15],[.04,.21],[-.25,.12],[-.28,-.03]].forEach(([x,y],i)=>i?outline.lineTo(x!,y!):outline.moveTo(x!,y!));outline.closePath()
  const coalGeometry=new THREE.ExtrudeGeometry(outline,{depth:.29,bevelEnabled:true,bevelThickness:.025,bevelSize:.028,bevelSegments:2,steps:1});coalGeometry.rotateX(-Math.PI/2);coalGeometry.computeBoundingBox();coalGeometry.translate(0,-coalGeometry.boundingBox!.min.y,0);coalGeometry.computeBoundingBox()
+ const facets=coalGeometry.getAttribute('position')
+ // Slanted fracture planes converge above a flat resting face.
+ for(let i=0;i<facets.count;i++){
+  const x=facets.getX(i), y=facets.getY(i), z=facets.getZ(i), h=y/.34
+  facets.setXYZ(i,x*(1-.22*h)+.026*h,y*(.85-.32*x+.19*z),z*(1-.15*h)-.04*h)
+ }
+ coalGeometry.computeVertexNormals();coalGeometry.computeBoundingBox()
  bakeCreviceAO(coalGeometry,{groundY:0,groundRange:.085,strength:.18,tint:0x2c3240})
  charcoal.flatShading=true
  const coal=mesh('first-foot-coal',coalGeometry,charcoal)

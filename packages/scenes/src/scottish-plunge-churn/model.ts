@@ -16,10 +16,10 @@ export function createPlungeChurnModel(){
  bodyGeometry.clearGroups();for(let i=0;i<16;i++)bodyGeometry.addGroup(i*96,96,i%3)
  const body=mesh('churn-body',bodyGeometry,boards)
  const bottom=mesh('churn-bottom',new THREE.CylinderGeometry(.735,.735,.14,64),honey);bottom.position.y=.07
- const hoops=[.12,.96,1.76].map((low,i)=>{const high=low+.14,r=(y:number)=>.78-.05*y;return mesh('churn-hoop-'+i,lathe([[r(low)-.012,low],[r(low)+.035,low],[r(high)+.035,high],[r(high)-.012,high],[r(low)-.012,low]]),iron)})
- const lid=mesh('churn-lid',lathe([[.067,-.05],[.708,-.05],[.72,-.038],[.72,.038],[.708,.05],[.067,.05],[.067,-.05]]),honey,assembly);lid.position.y=2.05
+ const hoops=[.12,.96,1.76].map((low,i)=>{const high=low+.14,r=(y:number)=>.78-.05*y;return mesh('churn-hoop-'+i,lathe([[r(low)-.012,low],[r(low)+.026,low],[r(low)+.035,low+.01],[r(high)+.035,high-.01],[r(high)+.026,high],[r(high)-.012,high],[r(low)-.012,low]]),iron)})
+ const lid=mesh('churn-lid',lathe([[.067,-.05],[.708,-.05],[.72,-.038],[.72,.01],[.716,.028],[.7,.042],[.674,.05],[.067,.05],[.067,-.05]]),honey,assembly);lid.position.y=2.05
  const rod=mesh('churn-rod',new THREE.CylinderGeometry(.035,.035,2,32),honey,dasher);rod.position.y=1.64
- const grip=mesh('churn-grip',new THREE.CylinderGeometry(.085,.085,.26,32),dark,dasher);grip.position.y=2.57
+ const grip=mesh('churn-grip',lathe([[0,-.13],[.056,-.13],[.068,-.122],[.073,-.105],[.065,-.052],[.068,.011],[.085,.078],[.084,.098],[.076,.115],[.056,.126],[.032,.13],[0,.13]]),dark,dasher);grip.position.y=2.57
  const blades=[0,1].map(i=>{const o=mesh('churn-blade-'+i,new RoundedBoxGeometry(.94,.09,.15,3,.016),honey,dasher);o.position.y=.64+.02*i;o.rotation.y=i*Math.PI/2;return o})
  const creamLiquid=createVesselLiquid({
   preset:'churned-cream',radius:.618,radialSegments:14,angularSegments:48,deformMode:'gpu',

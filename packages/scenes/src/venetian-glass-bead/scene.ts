@@ -149,8 +149,11 @@ function createMuranoBeadGeometry(): THREE.BufferGeometry {
   const boreR = .105
   // Fire-polished lower bore lip collar
   profile.push(new THREE.Vector2(boreR, -.284))
+  profile.push(new THREE.Vector2(.11, -.294))
   profile.push(new THREE.Vector2(.122, -.298))
   profile.push(new THREE.Vector2(.154, -.296))
+  profile.push(new THREE.Vector2(.197, -.292))
+  profile.push(new THREE.Vector2(.244, -.285))
   // Sculpted outer barrel curve
   for (let i = 1; i < 42; i++) {
     const t = i / 42
@@ -158,8 +161,11 @@ function createMuranoBeadGeometry(): THREE.BufferGeometry {
     profile.push(new THREE.Vector2(beadOuterRadius(x), x))
   }
   // Fire-polished upper bore lip collar returning into open axial bore
+  profile.push(new THREE.Vector2(.244, .285))
+  profile.push(new THREE.Vector2(.197, .292))
   profile.push(new THREE.Vector2(.154, .296))
   profile.push(new THREE.Vector2(.122, .298))
+  profile.push(new THREE.Vector2(.11, .294))
   profile.push(new THREE.Vector2(boreR, .284))
   profile.push(new THREE.Vector2(boreR, 0))
   profile.push(new THREE.Vector2(boreR, -.284))

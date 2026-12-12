@@ -42,8 +42,8 @@ type Motion = { kind: 'spin' | 'place'; elapsed: number; from: THREE.Vector3 }
 /** Hand-pinched tear-drop diya plan outline with expressive wick spout and cheek indent. */
 function outline(a: number, scale = 1) {
   const front = Math.max(0, Math.cos(a))
-  const spout = 0.145 * Math.pow(front, 6.5)
-  const cheekPinch = -0.011 * Math.pow(Math.sin(a * 2), 2) * front
+  const spout = 0.145 * Math.pow(front, 8.25)
+  const cheekPinch = -0.018 * Math.pow(Math.sin(a * 2), 2) * front
   const r = (0.288 + spout + cheekPinch) * scale
   return new THREE.Vector3(Math.sin(a) * r * 0.95, 0, Math.cos(a) * r)
 }
@@ -99,10 +99,10 @@ function dishGeometry() {
     [0.05, 0.014, 0],
     [0.46, 0.014, 0],
     [0.54, 0.022, 0],
-    [0.66, 0.044, 0.05],
-    [0.78, 0.074, 0.16],
-    [0.89, 0.112, 0.36],
-    [0.97, 0.152, 0.60],
+    [0.69, 0.043, 0.05],
+    [0.818, 0.073, 0.16],
+    [0.917, 0.112, 0.36],
+    [0.976, 0.152, 0.60],
     [0.996, 0.182, 0.86],
     [1.00, 0.200, 1.00],
     [0.955, 0.203, 1.00],

@@ -74,8 +74,13 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   // A closed thin shell around an open axial passage. The return profile runs
   // inside the outer wall, keeping both cut rims connected without end caps.
   const profile: THREE.Vector2[] = []
-  for (let i = 0; i <= 20; i++) { const t = i / 20 * Math.PI; profile.push(new THREE.Vector2(.025 + .054 * Math.sin(t), -.072 * Math.cos(t))) }
-  for (let i = 20; i >= 0; i--) { const t = i / 20 * Math.PI; profile.push(new THREE.Vector2(.020 + .049 * Math.sin(t), -.072 * Math.cos(t))) }
+  const beadWall = (i: number, inside: boolean) => {
+    const t = i * Math.PI / 20, s = Math.sin(t)
+    const belly = s * (.65 + .35 * s)
+    return new THREE.Vector2(inside ? .020 + .049 * belly : .025 + .054 * belly, -.072 * Math.cos(t))
+  }
+  for (let i = 0; i <= 20; i++) profile.push(beadWall(i, false))
+  for (let i = 20; i >= 0; i--) profile.push(beadWall(i, true))
   profile.push(profile[0]!.clone())
   const beadGeometry = new THREE.LatheGeometry(profile, 36)
   const bead = (name: string, p: THREE.Vector3, axis: THREE.Vector3, material: THREE.Material, parent: THREE.Object3D, scale = 1) => {

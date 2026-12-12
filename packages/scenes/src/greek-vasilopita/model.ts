@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, reflectMetal, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -19,7 +20,7 @@ function prism(points:THREE.Vector2[],bottom:number,height:number,bevel=false){
  if(index){for(let i=0;i<index.count;i+=3){const b=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,b)}}else{for(const attribute of Object.values(g.attributes)){for(let i=0;i<attribute.count;i+=3)for(let k=0;k<attribute.itemSize;k++){const a=attribute.array,one=(i+1)*attribute.itemSize+k,two=(i+2)*attribute.itemSize+k,tmp=a[one]!;a[one]=a[two]!;a[two]=tmp}}}
  g.translate(0,bottom+bt,0);g.computeVertexNormals();g.computeBoundingBox();return g
 }
-function plateGeometry(_inner:number,outer:number){return new THREE.LatheGeometry([[0,0],[outer-.024,0],[outer-.006,.004],[outer,.012],[outer,.021],[outer-.006,.027],[outer-.014,.028],[0,.028]].map(p=>new THREE.Vector2(...p as [number,number])),64)}
+function plateGeometry(_inner:number,outer:number){return new THREE.LatheGeometry(roundedProfile([[0,0],[outer-.024,0],[outer-.006,.004],[outer,.012],[outer,.021],[outer-.006,.027],[outer-.014,.028],[0,.028]],.32,[1,6]),64)}
 
 /** Precut Vasilopita, a real supported cake server, a side cavity and a removable coin. */
 export function createVasilopitaModel(){
@@ -46,7 +47,7 @@ export function createVasilopitaModel(){
  const server=new THREE.Group();server.name='vasilopita-server-root';root.add(server)
  const blade=make('vasilopita-server-blade',prism(outline().map(p=>p.clone().multiplyScalar(.92)),-.008,.008),metal,server)
  const neck=make('vasilopita-server-neck',new RoundedBoxGeometry(.045,.008,.20,3,.003),metal,server);neck.position.set(0,-.004,.55)
- const grip=make('vasilopita-grip',new THREE.CapsuleGeometry(.045,.26,12,24),blue,server);grip.rotation.x=Math.PI/2;grip.position.set(0,.038,.79)
+ const grip=make('vasilopita-grip',new THREE.LatheGeometry(roundedProfile([[0,-.175],[.03,-.17],[.045,-.13],[.044,-.01],[.035,.066],[.031,.147],[.021,.173],[0,.175]],.35),24),blue,server);grip.rotation.x=Math.PI/2;grip.position.set(0,.038,.79)
  const rivet=make('vasilopita-grip-rivet',new THREE.CylinderGeometry(.013,.013,.003,24),metal,server);rivet.position.set(0,.082,.79);rivet.userData.toonSurface={outline:false}
  const coin=make('vasilopita-coin',new THREE.CylinderGeometry(.09,.09,.008,48),gold,slice)
  const coinMark=make('vasilopita-coin-ring',new THREE.TorusGeometry(.064,.002,10,48),gold,coin);coinMark.rotation.x=Math.PI/2;coinMark.position.y=.004;coinMark.userData.toonSurface={outline:false}

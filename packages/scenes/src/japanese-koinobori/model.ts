@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -85,7 +86,7 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
   add('koinobori-cleat-support', new RoundedBoxGeometry(.08, .18, .40, 3, .018), cleatWoodZ, [-1.05, .42, -.025])
   add('koinobori-cleat', new RoundedBoxGeometry(.30, .08, .30, 3, .018), cleatWoodX, [-1.05, .42, .13])
   for (const x of [-.10, .10]) add('koinobori-cleat-prong-' + x, new THREE.CylinderGeometry(.022, .025, .14, 20), wood, [-1.05 + x, .53, .25])
-  const toggle = add('koinobori-toggle', new THREE.CylinderGeometry(.065, .075, .20, 28), wood, [-1.30, 1.75, .12])
+  const toggle = add('koinobori-toggle', turnedSolid([[.052,-.10],[.068,-.094],[.075,-.078],[.075,-.042],[.061,.031],[.061,.069],[.065,.086],[.057,.1]],28), wood, [-1.30, 1.75, .12])
   const fish = new THREE.Group(); fish.name = 'koinobori-fish'; subject.add(fish)
   const mouth = add('koinobori-mouth', new THREE.TorusGeometry(.32, .024, 14, 56), vermilion, [0, 0, 0], fish); mouth.rotation.y = Math.PI / 2
   add('koinobori-bridle-knot', new THREE.SphereGeometry(.03, 18, 12), ropeMat, [-.38, 0, 0], fish)
@@ -160,7 +161,7 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpT = new THREE.Vector3(), tmpN = new THREE.Vector3(), tmpBi = new THREE.Vector3(), tmpQ = new THREE.Vector3()
   const axisX = new THREE.Vector3(1, 0, 0), axisY = new THREE.Vector3(0, 1, 0)
 
-  const radius = (u: number) => .32 * (1 - .55 * u) + .05 * Math.sin(u * Math.PI)
+  const radius = (u: number) => .32 * (1 - .55 * u) + (.071 - .041 * u) * Math.sin(u * Math.PI)
   const softBound = (v: number, lo: number, hi: number, knee = 0.14) =>
     v < lo ? lo - knee * Math.tanh((lo - v) / knee) : v > hi ? hi + knee * Math.tanh((v - hi) / knee) : v
   const wave = (u: number, time: number) => {
@@ -636,7 +637,7 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
           const tipHalfSep = Math.max(0.012, radius(1) * spread * s * 0.22)
           for (let i = 1; i <= 8; i++) {
             const u = i / 8
-            const ext = (.21 + .16 * Math.abs(h)) * u
+            const ext = (.21 + .16 * Math.pow(Math.abs(h), 1.48)) * u
             let dx = THREE.MathUtils.lerp(endTx, tipTx, 0.55 * u)
             let dy = THREE.MathUtils.lerp(endTy, tipTy, 0.55 * u)
             let dz = THREE.MathUtils.lerp(endTz, tipTz, 0.55 * u)
@@ -702,7 +703,7 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
           const tipY = THREE.MathUtils.lerp(ry, .30 * h + endWy!, u) + flap * .45
           const minSep = (index === 0 ? 1 : -1) * Math.max(0.012, radius(1) * spread * Math.sin(theta) * (1 - .78 * u))
           const tipZ = THREE.MathUtils.lerp(rz, minSep + endWz!, u) + flap
-          v.setXYZ(i * 25 + j, rx + (.20 + .16 * Math.abs(h)) * u, tipY, tipZ)
+          v.setXYZ(i * 25 + j, rx + (.20 + .16 * Math.pow(Math.abs(h), 1.48)) * u, tipY, tipZ)
         }
       }
       v.needsUpdate = true; t.geometry.computeVertexNormals(); t.geometry.computeBoundingBox(); t.geometry.computeBoundingSphere()

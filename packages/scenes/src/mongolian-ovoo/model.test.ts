@@ -4,6 +4,19 @@ import {isClosedTwoManifold} from '@wbr/scene-runtime/stylized-human'
 import {createOvooModel} from './model'
 import {disposeTree} from '../procedural-kit'
 describe('Ovoo physical path',()=>{
+ it('seats each offering on the flat crown with no underlying rock poking through',()=>{
+   const m=createOvooModel()
+   m.pose(3,0)
+   const top=new THREE.Box3().setFromObject(m.cap,true).max.y
+   for(const stone of m.stones){
+     const ray=new THREE.Raycaster(stone.getWorldPosition(new THREE.Vector3()),new THREE.Vector3(0,-1,0))
+     expect(ray.intersectObject(m.cap)[0].point.y).toBeCloseTo(new THREE.Box3().setFromObject(stone,true).min.y,6)
+   }
+   for(const part of m.subject.children) if(part.name.startsWith('ovoo-stone-')){
+     expect(new THREE.Box3().setFromObject(part,true).max.y).toBeLessThan(top)
+   }
+   disposeTree(m.root)
+ })
  it('makes exactly one clockwise orbit per step without entering the cairn',()=>{
   const m=createOvooModel()
   for(let step=0;step<3;step++){

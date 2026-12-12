@@ -1,5 +1,11 @@
 # 折扇轻风 · valencian-folding-fan
 
+## 2026-12-13 产品器物造型
+
+扇骨从轴孔外的圆头向骨身平滑收窄，再向扇面舒展。轴帽前后留窄圆边，纸褶间距未改。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/valencian-folding-fan.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 桃色布褶向外缘渐变至浅杏色，保留海绿和米白布边，扇骨和铆轴分别显纹、映光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/valencian-folding-fan.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#valencian-folding-fan)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

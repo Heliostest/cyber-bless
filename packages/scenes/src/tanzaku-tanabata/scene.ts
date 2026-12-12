@@ -654,9 +654,9 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   // Preserve exact fixture positions checked by hanging-supports.test.ts while tying each cord
   // cleanly onto its host arched sasa branchlet.
   const presetHangs: { pos: THREE.Vector3; tie: THREE.Vector3; axis: 'x' | 'y' | 'z'; yaw: number; curl: number }[] = [
-    { pos: new THREE.Vector3(-0.2, 2.3, 0.0), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.coral), axis: 'x', yaw: 0.24, curl: 0.78 },
-    { pos: new THREE.Vector3(0.25, 2.0, 0.05), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.mint), axis: 'x', yaw: -0.26, curl: 0.64 },
-    { pos: new THREE.Vector3(-0.5, 1.7, -0.1), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.marigold), axis: 'x', yaw: 0.28, curl: 0.72 },
+    { pos: new THREE.Vector3(-0.2, 2.3, 0.0), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.coral), axis: 'x', yaw: 0.24, curl: 0.89 },
+    { pos: new THREE.Vector3(0.25, 2.0, 0.05), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.mint), axis: 'x', yaw: -0.26, curl: 0.57 },
+    { pos: new THREE.Vector3(-0.5, 1.7, -0.1), tie: new THREE.Vector3(...TANZAKU_TIE_ANCHORS.marigold), axis: 'x', yaw: 0.28, curl: 0.76 },
   ]
   presetHangs.forEach((entry, i) => {
     const color = STRIP_COLORS[i % STRIP_COLORS.length]!

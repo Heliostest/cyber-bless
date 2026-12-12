@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -37,10 +38,10 @@ export function createVillageSwingModel() {
   const armPivots:THREE.Group[]=[],arms:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[]
   for(const [i,x]of[-1.1,1.1].entries()){
     const pivot=new THREE.Group();pivot.name=`swing-arm-pivot-${i}`;pivot.position.x=x;joint.add(pivot);armPivots.push(pivot)
-    arms.push(mesh(`swing-rigid-arm-${i}`,new THREE.CylinderGeometry(.075,.075,2.53,28),armsMaterial,pivot,0,-1.165))
+    arms.push(mesh(`swing-rigid-arm-${i}`,turnedSolid([[.061,-1.265],[.075,-1.248],[.075,-1.095],[.066,-.87],[.062,-.18],[.065,.87],[.075,1.11],[.075,1.24],[.068,1.258],[.049,1.265]],28),armsMaterial,pivot,0,-1.165))
     mesh(`swing-platform-support-${i}`,new RoundedBoxGeometry(.18,.10,.85,3,.020),timber,platform,x,-2.52)
   }
-  const planks=[-.30,-.10,.10,.30].map((z,i)=>mesh(i===3?'swing-front-plank':`swing-plank-${i}`,new RoundedBoxGeometry(2.50,.12,.18,3,.024),honey,platform,0,-2.43,z))
+  const planks=[-.30,-.10,.10,.30].map((z,i)=>mesh(i===3?'swing-front-plank':`swing-plank-${i}`,new RoundedBoxGeometry(2.50,.12,.18,3,.016),honey,platform,0,-2.43,z))
   const angles=[0,.23,-.23,0]
   const pose=(at:number,n:number)=>{
     const step=THREE.MathUtils.clamp(Math.floor(at),0,3),amount=THREE.MathUtils.clamp(n,0,1)

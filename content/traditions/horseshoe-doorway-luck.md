@@ -19,6 +19,8 @@ Dartmouth Folklore Archive 的 Jack Walker 条目《Hang an upturned horseshoe o
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，蹄铁和固定柱按原铁色强化冷暖反射，沿底弧压暗，实体孔口保留。木门架和准备台区分纹理方向。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+蹄铁从底弧向两侧展开，直边略向外鼓，两端磨圆。孔位与原有挂点保持。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 参考来源与实际访问
 
 1. [Magic Charms and Amulets — Horniman Museum](https://www.horniman.ac.uk/story/magic-charms-and-amulets/)，Dr Helen Cornish，2014-01-10。2026-10-23通过web成功读取作者/日期、收藏语境及相关正文（L78–84、L132–143）；其余器物不作本场依据。

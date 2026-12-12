@@ -90,8 +90,8 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   const profile: [number, number][] = [[-.45, .84], [-.53, 1.00], [-.30, 1.12], [-.15, 1.23], [.19, 1.25], [.32, 1.42], [.49, 1.48], [.64, 1.38], [.65, 1.23], [.51, .91], [.20, .72], [-.10, .71]]
   for (const z of [-.12, .12]) tube(z > 0 ? 'wire-body-front' : 'wire-body-back', profile.map(([x, y]) => [x, y, z]), .026, bird, true)
   for (const [x, y] of [[-.45, .84], [-.15, 1.23], [.49, 1.48], [.20, .72], [-.10, .71]]) tube('wire-body-rib', [[x, y, -.12], [x, y + .018, 0], [x, y, .12]], .019, bird)
-  tube('wire-tail', [[-.45, .84, .12], [-.95, 1.09, .03], [-.82, .73, .03], [-.45, .84, -.12]], .025, bird)
-  tube('wire-tail-feather', [[-.45, .84, .12], [-.88, .93, .035], [-.82, .73, .03]], .017, bird)
+  tube('wire-tail', [[-.45, .84, .12], [-.71, .97, .095], [-.98, 1.13, .06], [-.94, .91, .035], [-.82, .77, .01], [-.45, .84, -.12]], .025, bird)
+  tube('wire-tail-feather', [[-.45, .84, .12], [-.69, .88, .085], [-.94, .91, .035]], .017, bird)
   tube('wire-beak', [[.64, 1.38, .12], [.89, 1.27, 0], [.65, 1.23, .12]], .024, bird)
   tube('wire-eye-bridge', [[.49, 1.48, .12], [.49, 1.34, .14], [.65, 1.23, .12]], .017, bird)
   add('wire-eye', new THREE.SphereGeometry(.040, 24, 16), steel, [.49, 1.34, .14], bird)
@@ -101,10 +101,10 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   tube('wire-belly-brace', [[-.10, .71, .12], [.05, .87, .25], [.20, .72, .12]], .026, bird)
   // Two closed feet rest on the pads. Each leg ends on its own foot loop.
   for (const [x, top, name] of [[-.10, .71, 'back'], [.20, .72, 'front']] as const) {
-    tube('wire-leg-' + name, [[x, top, .12], [x - .04, .36, .12], [x, .025, .16]], .026, bird)
+    tube('wire-leg-' + name, [[x, top, .12], [x - .085, .41, .125], [x - .06, .30, .135], [x, .025, .16]], .026, bird)
     tube('wire-foot-' + name, [[x, .025, .16], [x + .10, .025, .23], [x - .10, .025, .23], [x - .11, .025, -.09], [x + .06, .025, -.09]], .025, bird, true)
   }
-  const wingPoints: XYZ[] = [[0, 0, 0], [-.26, .12, 0], [-.56, .30, 0], [-.64, .54, 0], [-.30, .47, 0], [-.08, .22, 0]]
+  const wingPoints: XYZ[] = [[0, 0, 0], [-.29, .095, 0], [-.56, .30, 0], [-.64, .54, 0], [-.49, .55, 0], [-.30, .47, 0], [-.08, .22, 0]]
   const farWing = new THREE.Group(); farWing.name = 'wire-far-wing'; bird.add(farWing); farWing.position.set(.02, 1.10, -.12); farWing.rotation.z = -.13
   tube('wire-far-wing-loop', wingPoints, .022, farWing, true)
   tube('wire-far-wing-rib', [[0, 0, 0], [-.30, .29, 0], [-.64, .54, 0]], .016, farWing)

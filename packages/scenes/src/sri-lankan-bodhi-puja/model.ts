@@ -255,12 +255,12 @@ export function createBodhiPujaModel() {
   // A watertight ceramic shell has an interior floor, inner wall, rounded belly,
   // open neck, and an integral extended pouring lip. No disk seals the opening.
   function pitcherShell() {
-    const profile = [[.18, 0], [.245, .06], [.30, .19], [.305, .32], [.265, .47], [.17, .57], [.165, .65], [.132, .65], [.137, .585], [.235, .47], [.273, .31], [.267, .19], [.213, .09], [.15, .055]]
+    const profile = [[.18, 0], [.218, .024], [.258, .069], [.292, .146], [.307, .235], [.305, .32], [.291, .391], [.255, .47], [.191, .539], [.17, .57], [.16, .61], [.169, .641], [.165, .65], [.14, .65], [.132, .645], [.13, .61], [.137, .585], [.161, .533], [.224, .461], [.261, .385], [.273, .31], [.273, .235], [.258, .16], [.213, .09], [.15, .055]]
     const positions: number[] = [], indices: number[] = [], sides = 48
     for (let ring = 0; ring < profile.length; ring++) for (let side = 0; side < sides; side++) {
       const angle = side * Math.PI * 2 / sides
       const [radius, y] = profile[ring]!
-      const lip = ring >= 5 && ring <= 8 ? .105 * Math.pow(Math.max(0, Math.cos(angle)), 12) * (ring === 5 || ring === 8 ? .35 : 1) : 0
+      const lip = .105 * Math.pow(Math.max(0, Math.cos(angle)), 12) * THREE.MathUtils.smoothstep(y!, .53, .64)
       positions.push((radius! + lip) * Math.cos(angle), y!, (radius! + lip) * Math.sin(angle))
     }
     for (let ring = 0; ring < profile.length - 1; ring++) for (let side = 0; side < sides; side++) {

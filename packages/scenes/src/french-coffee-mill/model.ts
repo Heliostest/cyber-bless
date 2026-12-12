@@ -21,12 +21,12 @@ export function createCoffeeMillModel(){
  const rails=[-1,1].map(sign=>box('coffee-internal-runner-'+sign,sign*.46,.13,0,.1,.06,1.1,cut))
  const lathe=(profile:number[][],segments:number)=>new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),segments)
  const bearing=mesh('coffee-bearing',lathe([[.055,1.16],[.224,1.16],[.23,1.168],[.23,1.312],[.222,1.32],[.063,1.32],[.055,1.312],[.055,1.16]],48),steel)
- const hopper=mesh('coffee-hopper',lathe([[.21,1.28],[.25,1.28],[.55,1.712],[.544,1.72],[.516,1.72],[.51,1.712],[.21,1.28]],48),brass)
+ const hopper=mesh('coffee-hopper',lathe([[.21,1.28],[.25,1.28],[.269,1.35],[.337,1.46],[.454,1.61],[.54,1.684],[.55,1.697],[.55,1.708],[.544,1.717],[.533,1.72],[.521,1.717],[.51,1.701],[.424,1.629],[.302,1.477],[.231,1.36],[.21,1.28]],48),brass)
  const shaft=mesh('coffee-shaft',new THREE.CylinderGeometry(.035,.035,1.31,32),steel,crank);shaft.position.y=1.415
  const hub=mesh('coffee-crank-hub',new THREE.CylinderGeometry(.09,.09,.1,32),steel,crank);hub.position.y=2.02
  const arm=box('coffee-crank-arm',.36,2.02,0,.72,.07,.10,steel,crank)
  const pin=mesh('coffee-grip-pin',new THREE.CylinderGeometry(.035,.035,.15,24),steel,crank);pin.position.set(.72,2.075,0)
- const grip=mesh('coffee-grip',new THREE.CylinderGeometry(.085,.085,.36,28),green,crank);grip.position.set(.72,2.3,0)
+ const grip=mesh('coffee-grip',lathe([[0,-.18],[.053,-.18],[.069,-.17],[.074,-.154],[.063,-.112],[.058,-.066],[.061,-.022],[.082,.062],[.085,.103],[.078,.139],[.058,.165],[.029,.178],[0,.18]],32),green,crank);grip.position.set(.72,2.3,0)
  const drawerFloor=box('coffee-drawer-floor',0,.19,.02,1.04,.06,1.06,cut,drawer)
  for(const sign of[-1,1])box('coffee-drawer-side-'+sign,sign*.49,.37,.05,.06,.30,1.00,cut,drawer)
  box('coffee-drawer-back',0,.37,-.48,1.04,.30,.06,cut,drawer);box('coffee-drawer-front',0,.41,.59,1.04,.38,.08,wood,drawer)

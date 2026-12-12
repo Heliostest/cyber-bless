@@ -1,5 +1,11 @@
 # 石面磨香
 
+## 2026-12-13 产品器物造型
+
+手磨石两端向掌心处收圆，中央仍有足够长的圆柱研磨面。接触计算只取这段完整截面。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/mexican-metate.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 磨面和石杵共用青灰石粒，中央提暖，让浅黄色玉米粒和粉痕更清楚。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mexican-metate.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mexican-metate)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

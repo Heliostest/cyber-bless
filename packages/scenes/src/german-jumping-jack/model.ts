@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -24,10 +25,10 @@ export function createJumpingJackModel() {
   }
   // The branch is the toy's suspension point; there is no added table or display panel.
   addJumpingJackTree(fixed)
-  mesh('jack-coat',prism([[-.30,2.41],[.30,2.41],[.26,1.70],[-.26,1.70]]),coat,fixed,0,0,.03)
+  mesh('jack-coat',prism([[-.225,2.41],[.225,2.41],[.282,2.392],[.304,2.34],[.29,2.18],[.256,1.92],[.273,1.74],[.25,1.70],[-.25,1.70],[-.273,1.74],[-.256,1.92],[-.29,2.18],[-.304,2.34],[-.282,2.392]]),coat,fixed,0,0,.03)
   mesh('jack-neck',new RoundedBoxGeometry(.14,.22,.10,3,.022),wood,fixed,0,2.47,.05)
   const head=mesh('jack-head',new THREE.SphereGeometry(.31,32,20),wood,fixed,0,2.8,.08);head.scale.set(1,1.08,.25)
-  mesh('jack-hat',prism([[-.23,3.07],[.23,3.07],[.14,3.35],[-.14,3.35]],.09),hatPaint,fixed,0,0,.08)
+  mesh('jack-hat',prism([[-.23,3.07],[.23,3.07],[.19,3.17],[.158,3.304],[.142,3.335],[.103,3.35],[-.103,3.35],[-.142,3.335],[-.158,3.304],[-.19,3.17]],.09),hatPaint,fixed,0,0,.08)
   mesh('jack-hat-brim',new RoundedBoxGeometry(.65,.055,.16,3,.016),hatPaint,fixed,0,3.075,.13)
   for(const [i,x]of[-.10,.10].entries()){const eye=mesh('jack-eye-'+i,new THREE.SphereGeometry(.021,18,12),dark,fixed,x,2.85,.159);eye.userData.toonSurface={outline:false}}
   const nose=mesh('jack-nose',new THREE.SphereGeometry(.03,18,12),wood,fixed,0,2.77,.17);nose.scale.set(.65,1,.85)
@@ -43,7 +44,7 @@ export function createJumpingJackModel() {
   segment('jack-suspension',new THREE.Vector3(0,3.52,-.1),new THREE.Vector3(0,3.35,.1),.014,linen,fixed)
   const junction=(x:number,y:number,a:number,L:number,theta:number)=>y+a*Math.cos(theta)-Math.sqrt(L*L-(x-a*Math.sin(theta))**2)
   const armBase=.12,legBase=.08,armRest=junction(.32,2.30,.16,.40,armBase),legRest=junction(.23,1.72,.21,.35,legBase)
-  const handle=mesh('jack-handle',new THREE.SphereGeometry(.12,28,18),wood,subject,0,.55,-.2)
+  const handle=mesh('jack-handle',turnedSolid([[.038,-.12],[.074,-.11],[.103,-.087],[.119,-.052],[.12,-.024],[.112,.008],[.072,.058],[.048,.094],[.044,.112],[.032,.12]],28),wood,subject,0,.55,-.2)
   const knots=[armRest,legRest].map((y,i)=>mesh('jack-junction-'+i,new THREE.SphereGeometry(.031,18,12),linen,subject,0,y,-.2))
   const cordLengths=[.40,.40,.35,.35,armRest-.55],cordEndpoints:[THREE.Vector3,THREE.Vector3][]=cordLengths.map(()=>[new THREE.Vector3(),new THREE.Vector3()])
   const ropes=cordLengths.map((L,i)=>mesh('jack-cord-'+i,new THREE.CylinderGeometry(.012,.012,L,20),linen,subject))

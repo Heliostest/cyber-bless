@@ -684,11 +684,18 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     ];
     const cushionGeo = new THREE.LatheGeometry(
         cushionProfile.map(([r, y]) => new THREE.Vector2(r, y)),
-        128,
+        168,
     );
     const cPos = cushionGeo.getAttribute("position") as THREE.BufferAttribute;
     const cColors = new Float32Array(cPos.count * 3);
     const quiltLobes = 12;
+    // The welt and fabric share a contour so the cords sit in the pleats.
+    function quiltAt(angle: number) {
+        const phase = quiltLobes * angle + 0.34 * Math.sin(3 * angle) + 0.17 * Math.cos(5 * angle);
+        const pillow = 0.5 + 0.5 * Math.cos(phase);
+        const bulge = Math.pow(pillow, 0.62) * (1 + 0.12 * Math.sin(5 * angle));
+        return { pillow, bulge, edge: 0.025 * (bulge - 0.58) };
+    }
     for (let i = 0; i < cPos.count; i++) {
         const x = cPos.getX(i);
         const y = cPos.getY(i);
@@ -701,12 +708,10 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             * (1 - THREE.MathUtils.smoothstep(r, 1.18, 1.23))
             * THREE.MathUtils.smoothstep(y, 0.052, 0.105);
         const outerPuffMask = THREE.MathUtils.smoothstep(r, 0.94, 1.10) * bolsterMask;
-        const wave = Math.cos(quiltLobes * theta);
-        const pillow = 0.5 + 0.5 * wave;
-        // Soft pillowy pleat ridge with plump rounded crown.
-        const roundedPillow = Math.pow(pillow, 0.82);
-        const puffY = (bolsterMask * 0.009 + outerPuffMask * 0.007) * (roundedPillow - 0.28);
-        const puffR = 1 + bolsterMask * 0.019 * (roundedPillow - 0.28);
+        const { pillow, bulge: roundedPillow, edge } = quiltAt(theta);
+        const seam = THREE.MathUtils.smoothstep(r, 1.15, 1.21) * THREE.MathUtils.smoothstep(y, 0.04, 0.075);
+        const puffY = (bolsterMask * 0.015 + outerPuffMask * 0.025) * (roundedPillow - 0.16) + seam * edge * 0.25;
+        const puffR = 1 + (bolsterMask * 0.025 * (roundedPillow - 0.38) * (1 - seam) + seam * edge) / Math.max(r, 0.01);
         cPos.setXYZ(i, x * puffR, y + puffY, z * puffR);
         // Bright pillowy coral-peach pleats (>= 0.80 shade floor) tinted gently toward warm rose,
         // with delicate champagne-cream brocade crests and soft cradle depth.
@@ -752,14 +757,28 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     applyCraftSurface(pipingMaterial, { kind: "cord", scale: 2.2, strength: 0.18 });
     materials.push(pipingMaterial);
     // Double creamy champagne-gold piping cords framing the quilted brocade bolster waist.
-    const cushionPiping = mesh(new THREE.TorusGeometry(1.214, 0.013, 12, 112), pipingMaterial, baseCushion);
+    function welt(radius: number, thickness: number) {
+        const geometry = new THREE.TorusGeometry(radius, thickness, 10, 168);
+        const vertices = geometry.getAttribute("position");
+        for (let i = 0; i < vertices.count; i++) {
+            const angle = Math.atan2(vertices.getY(i), vertices.getX(i));
+            const { edge } = quiltAt(angle);
+            vertices.setXYZ(i,
+                vertices.getX(i) + edge * Math.cos(angle),
+                vertices.getY(i) + edge * Math.sin(angle),
+                vertices.getZ(i) - edge * 0.25);
+        }
+        geometry.computeVertexNormals();
+        return geometry;
+    }
+    const cushionPiping = mesh(welt(1.214, 0.012), pipingMaterial, baseCushion);
     cushionPiping.name = "woodfish-base-cushion-piping";
     cushionPiping.rotation.x = Math.PI / 2;
     cushionPiping.position.y = 0.094;
     cushionPiping.scale.set(1, cushionScaleZ, 1);
     cushionPiping.castShadow = false;
     cushionPiping.userData.toonSurface = { outline: false, shading: "smooth" };
-    const cushionLowerPiping = mesh(new THREE.TorusGeometry(1.206, 0.012, 12, 112), pipingMaterial, baseCushion);
+    const cushionLowerPiping = mesh(welt(1.206, 0.008), pipingMaterial, baseCushion);
     cushionLowerPiping.name = "woodfish-base-cushion-lower-piping";
     cushionLowerPiping.rotation.x = Math.PI / 2;
     cushionLowerPiping.position.y = 0.072;

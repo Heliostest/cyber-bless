@@ -1,5 +1,11 @@
 # 纸鸢乘风
 
+## 2026-12-13 产品器物造型
+
+风筝线轮两侧从轴心向外缘过渡时留出浅凹面，摇销中段略收，两端贴合木轮和端帽。翼骨与纸面位置保留。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/weifang-kite-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 纸翼和燕身沿原印色渐变，竹骨、木线轮和小轴帽分别显纹、映光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/weifang-kite-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#weifang-paper-kite)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

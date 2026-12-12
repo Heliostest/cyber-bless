@@ -69,7 +69,12 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   // The back tongue and two exposed cut edges remain real thick geometry.
   const resonator = (height: number) => {
     const positions: number[] = [], colors: number[] = [], outer = .19, inner = .153, slot = height * .57, low = .12, steps = 64
-    const pt = (a: number, y: number, r: number): XYZ => [Math.sin(a) * r, y, Math.cos(a) * r]
+    const pt = (a: number, y: number, r: number): XYZ => {
+      // A slight taper along the open tongue eases into its two exposed corners.
+      const u = THREE.MathUtils.smoothstep(y, slot, height)
+      const radius = r - (r === outer ? .007 : 0) * u
+      return [Math.sin(a) * radius, y - .026 * u * Math.sin(a) ** 12, Math.cos(a) * radius]
+    }
     const quad = (a: XYZ, b: XYZ, c: XYZ, d: XYZ, role: ResonatorFaceRole) => {
       for (const p of [a, b, d, b, c, d]) {
         positions.push(...p)
@@ -81,8 +86,10 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
         const a = i / steps * Math.PI * 2, b = (i + 1) / steps * Math.PI * 2
         quad(pt(a, lo, outer), pt(a, hi, outer), pt(b, hi, outer), pt(b, lo, outer), 'outer')
         quad(pt(b, lo, inner), pt(b, hi, inner), pt(a, hi, inner), pt(a, lo, inner), 'inner')
-        quad(pt(a, hi, outer), pt(a, hi, inner), pt(b, hi, inner), pt(b, hi, outer), 'rim')
-        quad(pt(a, lo, inner), pt(a, lo, outer), pt(b, lo, outer), pt(b, lo, inner), 'rim')
+        // Only the front half of the slot is exposed. The back continues into the tongue.
+        if (hi === height || i < steps / 4 || i >= steps * 3 / 4)
+          quad(pt(a, hi, outer), pt(a, hi, inner), pt(b, hi, inner), pt(b, hi, outer), 'rim')
+        if (lo === low) quad(pt(a, lo, inner), pt(a, lo, outer), pt(b, lo, outer), pt(b, lo, inner), 'rim')
       }
     }
     section(low, slot, 0, steps); section(slot, height, steps / 4, steps * 3 / 4)

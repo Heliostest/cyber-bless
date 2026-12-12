@@ -24,6 +24,32 @@ describe('stone ox and visitor hand',()=>{
     for(let step=0;step<3;step++)for(let i=0;i<=50;i++){m.pose(step,i/50);m.ox.traverse(o=>expect(o.matrixWorld.elements).toEqual(initial.get(o.id)))}
     disposeTree(m.root)
   })
+  it('keeps the palm on the baked forehead surface throughout the stroke', () => {
+    const m = createNadeushiModel()
+    const p = new THREE.Vector3()
+    const ray = new THREE.Raycaster()
+    ray.ray.direction.set(0, -1, 0)
+    for (let i = 0; i <= 12; i++) {
+      m.pose(1, i / 12)
+      const center = m.head.getWorldPosition(new THREE.Vector3())
+      let gap = Infinity
+      m.hand.traverseVisible(part => {
+        if (!(part instanceof THREE.Mesh)) return
+        const pos = part.geometry.getAttribute('position')
+        for (let j = 0; j < pos.count; j++) {
+          p.fromBufferAttribute(pos, j).applyMatrix4(part.matrixWorld)
+          const r2 = ((p.x - center.x) / .36) ** 2 + ((p.z - center.z) / .30) ** 2
+          if (r2 >= 1 || p.y - center.y - .30 * Math.sqrt(1 - r2) >= .005) continue
+          ray.ray.origin.copy(p).y += .1
+          const hit = ray.intersectObject(m.head, true)[0]
+          if (hit) gap = Math.min(gap, p.y - hit.point.y)
+        }
+      })
+      expect(gap).toBeGreaterThan(-.001)
+      expect(gap).toBeLessThan(.005)
+    }
+    disposeTree(m.root)
+  })
   it('restores the exact hand pose at each checkpoint without teleportation',()=>{
     const m=createNadeushiModel()
     for(let step=0;step<3;step++){m.pose(step,1);const end=m.hand.matrixWorld.clone();m.pose(step+1,0);expect(m.hand.matrixWorld.elements).toEqual(end.elements)}

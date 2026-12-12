@@ -61,15 +61,54 @@ export function createOvooModel() {
   mesh('ovoo-cairn-skirt',skirtGeo,sand)
   // Overlapping stones form a supported cairn rooted down into the garden ground.
   const cairn=mesh('ovoo-cairn-core',new THREE.CylinderGeometry(.20,.82,.93,28),grey[0]!);cairn.position.y=.375
+  // Vary broad faces and shoulders without randomising the silhouettes on a revisit.
+  function rock(name:string, x:number,y:number,z:number, width:number,height:number,depth:number,
+                color:THREE.Material, seed:number, layer:'skirt'|'crown'|number) {
+    const a=Math.cos(seed), b=Math.sin(seed*2.7), c=Math.sin(seed+.7)
+    const power=layer==='crown' ? 2.56 : 3.28+.64*a
+    const shape=new THREE.IcosahedronGeometry(1,4)
+    const p=shape.getAttribute('position')
+    for (let j=0;j<p.count;j++) {
+      const u=p.getX(j), v=p.getY(j), w=p.getZ(j)
+      const radius=(Math.abs(u)**power+Math.abs(v)**power+Math.abs(w)**power)**(-1/power)
+      const k=radius*(1+.053*Math.sin(3.4*u+2*w+seed)+.035*Math.sin(v*4+w*3+seed))
+      const top=layer==='crown' ? Math.min(.35,v*k) : v*k-.21*u*b+.13*w*a
+      p.setXYZ(j,(u+.132*w*a+.14*v*b)*k,top,(w-.13*u*c+.112*v*a)*k)
+    }
+    shape.computeVertexNormals()
+    const stone=mesh(name,shape,color)
+    stone.position.set(x,y,z)
+    stone.scale.set(width,height,depth)
+    if (layer==='crown') return stone
+    const angle=Math.atan2(x,z)
+    stone.rotation.y=angle+.37*c
+    stone.scale.x*=(layer==='skirt' ? 1.05 : 1.01)+.22*b
+    stone.scale.y*=.88+.17*a
+    stone.scale.z*=1.03+.16*c
+    stone.position.x+=.035*b
+    stone.position.z+=.033*a
+    stone.position.y+=layer==='skirt' ? .012*c : .026*c
+    if (layer===3) {
+      shape.computeBoundingBox()
+      stone.position.y=Math.min(stone.position.y,.809-.007*a-shape.boundingBox!.max.y*stone.scale.y)
+      stone.position.x+=.02*Math.sin(angle)
+      stone.position.z+=.02*Math.cos(angle)
+    }
+    return stone
+  }
   for(let i=0;i<14;i++){
     const a=i/14*Math.PI*2+.18,rr=.82+.08*Math.sin(i*2.3)
-    ball('ovoo-skirt-stone-'+i,[Math.sin(a)*rr,-.042,Math.cos(a)*rr],[.19,.088,.16],grey[i%4]!)
+    rock('ovoo-skirt-stone-'+i,Math.sin(a)*rr,-.042,Math.cos(a)*rr,.19,.088,.16,grey[i%4]!,i*4.8,'skirt')
   }
   for(let level=0;level<4;level++){
     const radius=.60-level*.14,count=12-level*2,y=.12+level*.20
-    for(let i=0;i<count;i++){const a=i/count*Math.PI*2+level*.31;ball('ovoo-stone-'+level+'-'+i,[Math.sin(a)*radius,y,Math.cos(a)*radius],[.21-level*.024,.135,.18-level*.018],grey[(i+level)%4]!)}
+    for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2+level*.31
+      rock('ovoo-stone-'+level+'-'+i,Math.sin(a)*radius,y,Math.cos(a)*radius,
+        .21-level*.024,.135,.18-level*.018,grey[(i+level)%4]!,level*4.8+i*2.77,level)
+    }
   }
-  const cap=ball('ovoo-crown',[0,.845,0],[.26,.10,.25],grey[2]!)
+  const cap=rock('ovoo-crown',0,.845,0,.265,.10,.292,grey[2]!,0,'crown')
   rod('ovoo-pole',v(0,.71,0),v(0,1.43,0),.022,bark)
   // An uninscribed blue sash is tied to the pole; no invented mantra or colour meaning.
   const sash=mesh('ovoo-sash',new THREE.TorusGeometry(.038,.018,14,32),blue);sash.position.set(0,1.19,0);sash.rotation.x=Math.PI/2

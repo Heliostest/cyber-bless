@@ -72,10 +72,23 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
   const insideCover = add(createLeftPageGeometry(), paperMats.leftPageMat, [0, 0, 0], 'journal-inside-cover', hinge)
   for(const z of [-.49,.49])box(.9,.006,.018,brass,[.575,.059,z],'',hinge)
   for(const x of [.14,1.01])box(.018,.006,.98,brass,[x,.059,0],'',hinge)
-  const corner=box(.21,.016,.20,brass,[.987,.075,.50],'journal-cover-corner',hinge)
+  const cornerShape = new THREE.Shape()
+  cornerShape.moveTo(.101, -.112)
+  cornerShape.lineTo(.101, .079)
+  cornerShape.quadraticCurveTo(.101, .097, .083, .097)
+  cornerShape.lineTo(-.124, .097)
+  cornerShape.bezierCurveTo(-.128, .032, .028, -.119, .101, -.112)
+  const cornerGeo = new THREE.ExtrudeGeometry(cornerShape, { depth: .008, bevelSize: .004, bevelThickness: .004, bevelSegments: 2 })
+  cornerGeo.translate(0, 0, -.004); cornerGeo.rotateX(Math.PI / 2)
+  const corner = add(cornerGeo, brass, [.987,.075,.50], 'journal-cover-corner', hinge)
   // Simple original hills on the cover; no saint or replicated sacred art.
-  tube([[.30,.063,.18],[.46,.063,-.13],[.57,.063,.04],[.73,.063,-.22],[.84,.063,.17]],.014,brass,hinge)
-  const spine=add(new THREE.CylinderGeometry(.065,.065,1.36,32),leatherEdge,[0,.925,0],'journal-spine');spine.rotation.x=Math.PI/2
+  tube([[.26,.063,.165],[.39,.063,-.038],[.455,.063,-.096],[.57,.063,.018],[.723,.063,-.19],[.80,.063,-.052],[.91,.063,.17]],.012,brass,hinge)
+  const binding = [[0, -.68], [.052, -.68], [.063, -.672], [.068, -.65], [.066, -.60],
+    [.065, 0], [.066, .60], [.068, .65], [.063, .672], [.052, .68], [0, .68]]
+  const spineGeo = new THREE.LatheGeometry(binding.map(([r, y]) => new THREE.Vector2(r, y)), 32)
+  spineGeo.scale(1.18, 1, .95)
+  const spine = add(spineGeo, leatherEdge, [0, .925, 0], 'journal-spine')
+  spine.rotation.x = Math.PI / 2
   const coverRest=box(.23,.035,.23,brass,[-1.07,.922,.50],'journal-cover-rest')
   box(.23,.1,.23,oak,[-1.07,.855,.50])
   box(.23,.135,.23,oak,[-1.07,.872,-.50])

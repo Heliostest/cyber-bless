@@ -1,5 +1,11 @@
 # 葫芦刻光
 
+## 2026-12-13 产品器物造型
+
+葫芦的宽腹向细颈逐步收拢，刻线继续沿同一表面走。刻具的木柄从细颈过渡到圆掌头。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/peruvian-mate-burilado.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 沿葫芦纵向加强橙黄壳色和微细斑纹，底部与托圈交界收暗，保留刻线与擦亮状态。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/peruvian-mate-burilado.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#peruvian-engraved-gourd)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

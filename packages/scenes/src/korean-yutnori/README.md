@@ -1,5 +1,11 @@
 # 木柶行棋
 
+## 2026-12-13 产品器物造型
+
+行棋的小棋子保留平底，外缘由宽脚向内收束，再向顶面的小圈展开。掷柶的四片木形未动。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/korean-yutnori.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 木柶顺长轴加深木丝，原平面标志保持。布棋盘带浅绿织纹，棋子加蓝色亮面。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/korean-yutnori.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#korean-yutnori)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

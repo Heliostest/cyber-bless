@@ -493,10 +493,10 @@ export function createKhataModel(options: KhataModelOptions = {}) {
         const plyOffset = ply > 0 ? layerPart * openWeight : ply < 0 ? -layerPart * openWeight * .72 : 0
 
         const foldWave = Math.pow(tailFrac, 1.25) * (
-          .0095 * Math.sin(tailFrac * 4.1 + uX * 2.15 + sign * .65 + phaseClock * .45) +
-          .0045 * Math.cos(tailFrac * 6.8 - uX * 2.6 + sign * .3)
+          .014 * Math.sin(tailFrac * 3.7 + uX * 2.25 + sign * .65 + phaseClock * .45) +
+          .003 * Math.cos(tailFrac * 6.8 - uX * 2.6 + sign * .3)
         )
-        const camber = -.0048 * (1 - (2 * uX - 1) ** 2) * Math.pow(tailFrac, 1.1)
+        const camber = -.008 * (1 - (2 * uX - 1) ** 2) * Math.pow(tailFrac, 1.1)
         // Subtle silk trough shading & softness across the suspended bridge when feeling weight.
         const bridgeSoftness = -.0035 * centerDipMask * (1 - (2 * uX - 1) ** 2) * carryFeel.weight
         const normalDisp = sp.y + plyOffset + foldWave + camber + bridgeSoftness

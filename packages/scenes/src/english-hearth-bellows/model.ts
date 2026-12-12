@@ -20,8 +20,10 @@ export function createBellowsModel() {
   const board = new THREE.ExtrudeGeometry(boardShape, { depth: .14 - bevelThickness * 2, bevelEnabled: true, bevelThickness, bevelSize, bevelSegments: 3, steps: 1 })
   board.rotateX(Math.PI / 2); board.translate(0, .14 - bevelThickness, 0)
   const handleShape = new THREE.Shape()
-  handleShape.moveTo(-.46 + bevelSize, -.13 + bevelSize); handleShape.lineTo(.44 - bevelSize, -.13 + bevelSize)
+  handleShape.moveTo(-.46 + bevelSize, -.13 + bevelSize); handleShape.lineTo(-.36, -.13 + bevelSize)
+  handleShape.bezierCurveTo(-.08, -.13 + bevelSize, .18, -.061, .44 - bevelSize, -.13 + bevelSize)
   handleShape.quadraticCurveTo(.55 - bevelSize, -.13 + bevelSize, .55 - bevelSize, 0); handleShape.quadraticCurveTo(.55 - bevelSize, .13 - bevelSize, .44 - bevelSize, .13 - bevelSize)
+  handleShape.bezierCurveTo(.18, .061, -.08, .13 - bevelSize, -.36, .13 - bevelSize)
   handleShape.lineTo(-.46 + bevelSize, .13 - bevelSize); handleShape.closePath()
   const handleGeometry = new THREE.ExtrudeGeometry(handleShape, { depth: .14 - bevelThickness * 2, bevelEnabled: true, bevelThickness, bevelSize, bevelSegments: 3, curveSegments: 14 })
   handleGeometry.rotateX(Math.PI / 2); handleGeometry.translate(0, .14 - bevelThickness, 0)
@@ -57,7 +59,7 @@ export function createBellowsModel() {
   leatherGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); leatherGeometry.setIndex(indices)
   const leather = mesh('bellows-leather-gusset', leatherGeometry, hide, subject)
   // The neck is flattened to fit between the leaves; both annular ends stay open.
-  const profile = [[-.94, .065, .065], [-.94, .102, .102], [.05, .03, .12], [.15, .03, .12], [.15, .021, .098], [.05, .021, .098]], tubePositions: number[] = [], tubeIndices: number[] = []
+  const profile = [[-.94, .065, .065], [-.94, .094, .094], [-.927, .102, .102], [-.886, .102, .102], [-.844, .093, .095], [-.48, .058, .108], [-.14, .033, .117], [.05, .03, .12], [.15, .03, .12], [.15, .021, .098], [.05, .021, .098], [-.14, .022, .096], [-.48, .039, .085]], tubePositions: number[] = [], tubeIndices: number[] = []
   for (const [x, ry, rz] of profile) for (let i = 0; i < 64; i++) { const a = i * Math.PI / 32; tubePositions.push(x!, ry! * Math.cos(a), rz! * Math.sin(a)) }
   for (let ring = 0; ring < profile.length; ring++) for (let i = 0; i < 64; i++) {
     const a = ring * 64 + i, b = ring * 64 + (i + 1) % 64, c = ((ring + 1) % profile.length) * 64 + i, d = ((ring + 1) % profile.length) * 64 + (i + 1) % 64

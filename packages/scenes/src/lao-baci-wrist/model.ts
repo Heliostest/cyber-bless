@@ -293,11 +293,11 @@ export function createBaciModel() {
   // Palm faces up (+Y) with gentle thenar fullness toward the thumb (+Z) and soft dorsal arch beneath.
   const palmGeo = createStylizedPalmGeometry({
     width: .45,
-    thickness: .192,
-    length: .54,
+    thickness: .213,
+    length: .583,
     handedness: 'right',
     palmUp: true,
-    arch: .020,
+    arch: .032,
     iterations: 1,
   })
   palmGeo.rotateY(-Math.PI / 2)
@@ -309,10 +309,10 @@ export function createBaciModel() {
 
   // Four gently cupped upward-facing fingers (pinky -> index along -Z..+Z) with tapered plump finger pads.
   const fingerSpecs: { z: number; length: number; rx: number; ry: number; curl: number; splay: number; baseX: number }[] = [
-    { z: -.152, length: .34, rx: .045, ry: .047, curl: .26, splay: -.055, baseX: .855 },
-    { z: -.052, length: .43, rx: .049, ry: .051, curl: .21, splay: -.015, baseX: .882 },
-    { z: .050,  length: .45, rx: .050, ry: .052, curl: .19, splay: .015,  baseX: .888 },
-    { z: .148,  length: .39, rx: .049, ry: .050, curl: .22, splay: .050,  baseX: .868 },
+    { z: -.152, length: .34, rx: .045, ry: .047, curl: .81, splay: -.095, baseX: .833 },
+    { z: -.052, length: .43, rx: .049, ry: .051, curl: .68, splay: -.036, baseX: .867 },
+    { z: .050,  length: .45, rx: .050, ry: .052, curl: .57, splay: .012,  baseX: .88 },
+    { z: .148,  length: .39, rx: .049, ry: .050, curl: .43, splay: .080,  baseX: .871 },
   ]
   for (const [i, spec] of fingerSpecs.entries()) {
     const fGeo = createStylizedFingerGeometry({
@@ -322,6 +322,8 @@ export function createBaciModel() {
       curl: spec.curl,
       curlUp: true,
       splay: spec.splay,
+      lengthSegments: 7,
+      radialSegments: 8,
       iterations: 1,
     })
     fGeo.rotateY(-Math.PI / 2)
@@ -335,8 +337,9 @@ export function createBaciModel() {
     const nailGeo = new THREE.SphereGeometry(1, 14, 10)
     nailGeo.scale(.046, .009, .029)
     const nailMesh = mesh('baci-nail-' + i, nailGeo, nail)
-    const tipX = spec.baseX + spec.length * .88
-    const tipY = .465 + spec.length * (0.28 * spec.curl) - spec.ry * .42
+    const bend = spec.curl * Math.pow(.88, 1.45)
+    const tipX = spec.baseX + spec.length * .88 * (1 - .12 * bend * bend)
+    const tipY = .465 + spec.length * .28 * bend * .88 - spec.ry * .65
     nailMesh.position.set(tipX, tipY, spec.z + spec.splay * spec.length * .88)
     nailMesh.rotation.z = spec.curl * .55
     applyStylizedHumanSurfaceHint(nailMesh, 'skin')
@@ -347,9 +350,9 @@ export function createBaciModel() {
     length: 1.82,
     radiusX: .92,
     radiusY: .94,
-    curl: .22,
+    curl: .58,
     curlUp: true,
-    opposition: -.12,
+    opposition: -.22,
     iterations: 1,
   })
   thumbGeo.rotateY(-Math.PI / 2)

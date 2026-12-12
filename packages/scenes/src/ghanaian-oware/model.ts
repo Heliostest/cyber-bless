@@ -36,8 +36,14 @@ export function createOwareModel() {
   }
   const grainGeometry=new THREE.BufferGeometry();grainGeometry.setAttribute('position',new THREE.Float32BufferAttribute(grain,3))
   const grainLines=new THREE.LineSegments(grainGeometry,new THREE.LineBasicMaterial({color:0xa27852,transparent:true,opacity:.24}));grainLines.name='oware-wood-grain';subject.add(grainLines)
-  const seedGeometry=new THREE.SphereGeometry(.10,16,10);seedGeometry.scale(1,.75,.85)
+  const seedGeometry=new THREE.SphereGeometry(.10,24,14);seedGeometry.scale(1,.75,.85)
   const scarGeometry=new THREE.CylinderGeometry(.017,.017,.002,20),vertices=seedGeometry.getAttribute('position')
+  // Narrow one end of each seed while keeping its scar and resting pole in place.
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i),z=vertices.getZ(i)
+    vertices.setZ(i,z*(.945-.17*x/.10))
+  }
+  seedGeometry.computeVertexNormals()
   const offsets=[[.13,.13],[-.13,.13],[.13,-.13],[-.13,-.13],[0,0]] as const
   // Solve support against the curved wood, using the real seed surface vertices.
   const heights=offsets.map(([x,z])=>{let y=-Infinity;for(let i=0;i<vertices.count;i++)y=Math.max(y,bowlHeight(Math.hypot(x+vertices.getX(i),z+vertices.getZ(i)))-vertices.getY(i));return y+.0025})

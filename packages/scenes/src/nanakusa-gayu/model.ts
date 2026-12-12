@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -43,7 +44,7 @@ export function createNanakusaModel() {
  }
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root)=>{const o=new THREE.Mesh(closed(g),m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const box=(name:string,size:[number,number,number],at:[number,number,number],m:THREE.Material,parent:THREE.Object3D=root)=>{const r=Math.min(.022,size[0]/3,size[1]/3,size[2]/3);const o=mesh(name,new RoundedBoxGeometry(size[0],size[1],size[2],3,r),m,parent);o.position.set(...at);return o}
- const lathe=(name:string,points:number[][],m:THREE.Material,parent:THREE.Object3D=root)=>mesh(name,new THREE.LatheGeometry(points.map(p=>new THREE.Vector2(p[0]!,p[1]!)),48),m,parent)
+ const lathe=(name:string,points:number[][],m:THREE.Material,parent:THREE.Object3D=root)=>mesh(name,new THREE.LatheGeometry(roundedProfile(points,.30,[1]),48),m,parent)
  const tube=(name:string,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material,parent:THREE.Object3D)=>{const o=mesh(name,new THREE.CylinderGeometry(r,r,a.distanceTo(b),20),m,parent);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return o}
  const groundY=getEnvironmentSurfaceY('nanakusa-gayu')
  const tableBuild=addOfferingTable(root,{
@@ -54,11 +55,11 @@ export function createNanakusaModel() {
  const seenBoardNames=new Map<string,number>()
  tableBuild.root.traverse(o=>{const n=seenBoardNames.get(o.name)??0;seenBoardNames.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
  const board=tableBuild.top
- const pot=lathe('porridge-pot',[[0,0],[.50,0],[.68,.10],[.74,.52],[.72,.70],[.65,.70],[.67,.51],[.61,.13],[0,.13]],potCeramic);pot.position.set(-.55,.07,-.36)
+ const pot=lathe('porridge-pot',[[0,0],[.50,0],[.65,.048],[.72,.21],[.74,.46],[.714,.65],[.73,.70],[.65,.70],[.67,.51],[.61,.13],[0,.13]],potCeramic);pot.position.set(-.55,.07,-.36)
  bakeCreviceAO(pot.geometry,{groundY:0,groundRange:.16,cavityCenter:[0,0],cavityRadius:.67,cavityTopY:.70,strength:.14,tint:0xb59aa4})
  for(const sign of[-1,1])box(`pot-handle-${sign}`,[.25,.11,.24],[-.55+sign*.82,.55,-.36],ceramic)
  const potBand=mesh('pot-rim-band',new THREE.TorusGeometry(.69,.012,14,56),light);potBand.rotation.x=Math.PI/2;potBand.position.set(-.55,.771,-.36);potBand.userData.toonSurface={outline:false}
- const bowl=lathe('receiving-bowl',[[0,0],[.25,0],[.40,.06],[.48,.25],[.50,.37],[.46,.37],[.43,.25],[.34,.10],[0,.10]],bowlMat);bowl.position.set(.70,.07,.62)
+ const bowl=lathe('receiving-bowl',[[0,0],[.25,0],[.37,.025],[.465,.162],[.486,.30],[.50,.37],[.46,.37],[.43,.25],[.34,.10],[0,.10]],bowlMat);bowl.position.set(.70,.07,.62)
  bakeCreviceAO(bowl.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.46,cavityTopY:.37,strength:.14,tint:0xb59aa4})
  const bowlBand=mesh('bowl-rim-band',new THREE.TorusGeometry(.48,.012,14,56),light);bowlBand.rotation.x=Math.PI/2;bowlBand.position.set(.70,.441,.62);bowlBand.userData.toonSurface={outline:false}
  const stock=mesh('pot-porridge',new THREE.CylinderGeometry(.61,.61,1,40),porridge);stock.position.set(-.55,.39,-.36)

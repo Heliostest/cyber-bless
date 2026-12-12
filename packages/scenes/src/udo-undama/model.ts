@@ -20,12 +20,17 @@ export function createUndamaModel(){
   for(const[loop,center,up]of[[loops[0]!,bottom,false],[loops.at(-1)!,top,true]] as const){const b=p.length/3;p.push(center.x,center.y,center.z);for(const v of loop)p.push(v.x,v.y,v.z);for(let i=0;i<n;i++){const a=b+1+i,c=b+1+(i+1)%n;idx.push(b,up?c:a,up?a:c)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g
  }
- const loop=(kind:number)=>Array.from({length:n},(_,i)=>{const t=i*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),wave=1+.035*Math.sin(3*t)+.018*Math.cos(5*t);let x:number,z:number,y:number
-  if(kind<3){const a=[.94,1.12,.96][kind]!,b=[.65,.78,.66][kind]!;x=cx+a*c*wave;z=cz+b*s*wave;y=[-.30,.28,.59][kind]!+(kind===2?.022*Math.sin(2*t):0)}
+ const loop=(kind:number)=>Array.from({length:n},(_,i)=>{const t=i*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),wave=1+.057*Math.sin(3*t+kind*.34)+.038*Math.cos(5*t-.2*kind)+.017*Math.sin(7*t);let x:number,z:number,y:number
+  if(kind<3){const a=[.94,1.12,.96][kind]!,b=[.65,.78,.66][kind]!;x=cx+a*c*wave;z=cz+b*s*wave;y=[-.30,.28,.565][kind]!+(kind===2?.046*Math.sin(2*t)+.014*Math.cos(3*t):kind===1?.073*Math.cos(3*t):0)}
   else{const half=kind===3?.28:.25,m=Math.max(Math.abs(c),Math.abs(s));x=cx+half*c/m;z=cz+half*s/m;y=kind===3?.65:floor}
   return new THREE.Vector3(x,y,z)
  })
- const rock=make('undama-rock',closed([0,1,2,3,4].map(loop),new THREE.Vector3(cx,-.30,cz),new THREE.Vector3(cx,floor,cz)),material)
+ const belly=loop(1),shoulder=loop(2)
+ const transition=belly.map((p,i)=>{
+  const a=i*2*Math.PI/n
+  return p.clone().lerp(shoulder[i]!,.61).add(new THREE.Vector3(.035*Math.cos(a),.025,.028*Math.sin(a)))
+ })
+ const rock=make('undama-rock',closed([loop(0),belly,transition,shoulder,loop(3),loop(4)],new THREE.Vector3(cx,-.30,cz),new THREE.Vector3(cx,floor,cz)),material)
  // Multi-bevel coastal rock shelf anchored below seabed (-0.30) with a flat weathered pickup crown at y = 0.50.
  const ledgeTiers:readonly [number,number,number,number,number][]=[
   [-.30,.78,.61,.040,0],

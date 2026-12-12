@@ -1,5 +1,11 @@
 # 木窝播籽
 
+## 2026-12-13 产品器物造型
+
+籽粒从一端向另一端略微变窄，顶部籽痕不动。落座高度仍由籽粒表面和木窝的接触求得。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/ghanaian-oware.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 棋盘顺木纹渐变，窝沿提亮而窝底压暗，灰绿种子添柔光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/ghanaian-oware.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#ghanaian-oware)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

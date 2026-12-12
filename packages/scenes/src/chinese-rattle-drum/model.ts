@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
@@ -10,7 +11,8 @@ export function createRattleDrumModel() {
   const add=(name:string,g:THREE.BufferGeometry,m:THREE.Material)=>{const mesh=new THREE.Mesh(g,m);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;instrument.add(mesh);return mesh}
   const cylinder=(name:string,r:number,h:number,m:THREE.Material,y:number)=>{const mesh=add(name,new THREE.CylinderGeometry(r,r,h,44),m);mesh.position.y=y;return mesh}
   cylinder('rattle-drum-handle',.065,1.28,wood,.76)
-  const grip=cylinder('rattle-drum-grip',.11,.56,teal,.50)
+  const grip=add('rattle-drum-grip',turnedSolid([[.099,-.28],[.11,-.27],[.11,-.185],[.104,-.14],[.096,-.06],[.095,.03],[.101,.126],[.11,.185],[.11,.27],[.099,.28]],44),teal)
+  grip.position.y=.50
   for(const y of [.23,.31,.69,.77]){const ring=add('rattle-drum-grip-binding-'+y,new THREE.TorusGeometry(.111,.008,12,48),coral);ring.rotation.x=Math.PI/2;ring.position.y=y}
   const shape=new THREE.Shape();shape.absarc(0,0,.74,0,Math.PI*2,false)
   const hole=new THREE.Path();hole.absarc(0,0,.68,0,Math.PI*2,true);shape.holes.push(hole)

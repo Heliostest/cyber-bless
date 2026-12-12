@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -583,7 +584,7 @@ export function createGerModel() {
     const start = first + (last - first - .40) * i / 31
     slats.push({ mesh: beam(`ger-lattice-${i}-${reverse ? 'b' : 'a'}`, i % 3 ? wood : lightWood, lattice), start, end: start + .40, reverse })
   }
-  const latticeGrip = add('ger-lattice-grip', new THREE.CylinderGeometry(.047, .047, .35, 28), red, [.7, .67, .86])
+  const latticeGrip = add('ger-lattice-grip', turnedSolid([[.039,-.175],[.047,-.165],[.047,-.138],[.041,-.084],[.04,.028],[.047,.129],[.047,.164],[.039,.175]],28), red, [.7, .67, .86])
   const door = new THREE.Group(); door.name = 'ger-door-frame'; subject.add(door)
   for (const side of [-1, 1]) add(`ger-door-post-${side}`, new RoundedBoxGeometry(.07, 1.14, .095, 3, .012), red, [side * .35, .61, 1.19], door)
   add('ger-door-lintel', new RoundedBoxGeometry(.77, .095, .095, 3, .012), red, [0, 1.16, 1.19], door)
@@ -632,7 +633,9 @@ export function createGerModel() {
       if (isRoof) {
         // Subtle taut support relief over the 36 uni rafters (zero concave sagging).
         const endFade = Math.sin(v * Math.PI) * 0.72 + 0.28
-        const rafterRelief = 0.0020 * Math.cos(theta * 36) * endFade
+        const rafterRelief = 0.0035 * Math.cos(theta * 36) * endFade
+        // A broad turn of felt above the eaves fades to zero at the trim and crown.
+        const eaveRoll = .015 * Math.sin(Math.PI * v) * Math.exp(-(((v - .19) / .2) ** 2))
         // Layered deever roof felt panel overlaps with beveled wool-thickness lap step and warm seam crease.
         let panelStep = 0
         let seamCrease = 0
@@ -655,7 +658,7 @@ export function createGerModel() {
           const d = wrapAngleDelta(theta, aTie)
           cordPress = Math.max(cordPress, Math.exp(-((d / 0.048) ** 2)))
         }
-        const dr = rafterRelief + panelStep + collarStep - 0.0032 * cordPress
+        const dr = rafterRelief + panelStep + collarStep + eaveRoll - 0.005 * cordPress
         // Sunlit warm cream roof with soft natural crease depth at panel overlaps, crown collar, eave tuck, and ties.
         const shade = 0.986
           + 0.014 * Math.cos(theta * 36) * endFade

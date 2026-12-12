@@ -19,6 +19,8 @@
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，塑料橙与接缝呈现平滑反光，宝牒留朱红纸纹和浅亮边，系绳提色，仿真树冠分出迎光色。示例字保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+仿真树在较低处分杈，横枝顺弧抬向挂绳处，末梢渐细，另有细枝向后接入树冠。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源
 
 - [香港记忆：New Year’s Day](https://www.hkmemory.hk/collections/local_festivals/festivals/lunar1/1_1/index.html)，2026-10-19父与独立审阅已读“Wishing Tree at Lam Tsuen”第1及第3段（L76、82），支持写愿、抛挂及2010年采用仿真树和塑料橙。日期为文内事件年份，非页面发布日期。

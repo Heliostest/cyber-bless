@@ -78,9 +78,10 @@ class WovenStrand extends THREE.Curve<THREE.Vector3> {
   }
   getPoint(u: number, target = new THREE.Vector3()) {
     const a = u * Math.PI * 2
-    const w = a * this.turns + this.phase
-    const r = WREATH_R + Math.cos(w) * this.wrap
-    return target.set(Math.cos(a) * r, Math.sin(w) * this.wrap, Math.sin(a) * r)
+    const w = a * this.turns + this.phase + .42 * Math.sin(a * 3)
+    const twist = this.wrap * (1 + .13 * Math.sin(5 * a + .7))
+    const r = WREATH_R + Math.cos(w) * twist
+    return target.set(Math.cos(a) * r, Math.sin(w) * twist + .008 * Math.sin(a * 4), Math.sin(a) * r)
   }
 }
 
@@ -318,7 +319,8 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       const petal = new THREE.Mesh(daisyPetalGeo, petalWhite)
       const angle = (p / count) * Math.PI * 2 + (p % 2) * 0.04
       petal.position.y = 0.002 + (p % 2) * 0.0022
-      petal.rotation.set(-Math.PI / 2 + (p % 2 ? 0.05 : -0.04), 0, angle)
+      petal.rotation.set(-Math.PI / 2 + (p % 2 ? .076 : -.055), 0, angle)
+      petal.scale.set(1 + .063 * Math.cos(2.4 * p), 1 + .093 * Math.sin(1.77 * p), 1)
       g.add(petal)
     }
     const center = new THREE.Mesh(daisyCenterGeo, centerYellow)
@@ -339,7 +341,8 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       const r = inner ? 0.004 : 0.007
       petal.position.set(Math.sin(a) * r, inner ? 0.010 : 0.005, Math.cos(a) * r)
       petal.rotation.y = a
-      petal.rotation.x = inner ? -0.14 : 0.02
+      petal.rotation.x = inner ? -.195 : .054
+      petal.rotation.z = .069 * Math.sin(a + .62)
       g.add(petal)
     }
     const pod = new THREE.Mesh(poppyPodGeo, poppyPodMat)
@@ -367,8 +370,8 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       const a = (p / 9) * Math.PI * 2 + (p % 2) * 0.07
       floret.position.set(Math.sin(a) * 0.009, 0.015 + (p % 2) * 0.002, Math.cos(a) * 0.009)
       floret.rotation.y = a
-      floret.rotation.x = -0.44 - (p % 3) * 0.07
-      floret.scale.setScalar(0.92 + (p % 3) * 0.08)
+      floret.rotation.x = -.51 + .084 * Math.sin(p * 2.4)
+      floret.scale.setScalar(1 + .102 * Math.cos(1.68 * p))
       g.add(floret)
     }
     // Inner tufted crown of 6 upright florets.

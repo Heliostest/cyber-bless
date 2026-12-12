@@ -1,5 +1,11 @@
 # 风囊轻送
 
+## 2026-12-13 产品器物造型
+
+风囊木柄从接板处的直边缓缓内收，末端展开。吹口加一道圆唇，内外管壁各自渐缩。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/english-hearth-bellows.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 双木叶沿长边显纹，钉边压暗。皮褶带棕红柔光，黄铜嘴和钉头提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/english-hearth-bellows.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#english-hearth-bellows)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

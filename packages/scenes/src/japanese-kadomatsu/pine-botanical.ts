@@ -156,7 +156,7 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
         const jitter = ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1
         // Gentle paired-needle grouping (classic Japanese black-pine two-needle fascicle rhythm).
         const pairShift = (k % 2 === 0 ? -0.075 : 0.075)
-        const phi = (k * Math.PI * 2) / 8 + pairShift + j * 0.28
+        const phi = (k * Math.PI * 2) / 8 + pairShift + j * 0.28 + i * 0.41
 
         origin.lerpVectors(from, end, 0.46 + j * 0.26)
         origin.x += Math.cos(phi) * 0.011
@@ -165,7 +165,7 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
 
         dir.set(
           ca * 0.64 + Math.cos(phi) * 0.54,
-          0.68 + 0.15 * Math.sin(phi),
+          0.48 + j * 0.21 + 0.16 * Math.sin(phi + i),
           sa * 0.64 + Math.sin(phi) * 0.54,
         ).normalize()
 
@@ -177,7 +177,7 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
         sideAxis.crossVectors(archAxis, dir).normalize()
 
         // Slight organic length & fullness strictly inside original 0.15 length envelope.
-        const length = 0.135 + jitter * 0.014
+        const length = 0.113 + j * 0.005 + jitter * 0.026
         const radius = 0.0068 + (1 - jitter) * 0.0009
 
         // Build exact right-handed basis (X = archAxis, Y = dir, Z = sideAxis; check det > 0).
@@ -187,7 +187,7 @@ export function buildKadomatsuPineNeedlesGeometry(): THREE.BufferGeometry {
           dir.clone().multiplyScalar(length),
           sideAxis.clone().multiplyScalar(radius),
         )
-        const archScale = 0.0125 / 0.105 // max tip arch ~12.5 mm, strictly inside original cone envelope
+        const archScale = (0.010 + 0.006 * (1 - jitter)) / 0.105
 
         // Outward-and-upward stylized cluster normal keeps dense pine tuft undersides soft and readable.
         clusterNormal.copy(dir).multiplyScalar(0.62).addScaledVector(up, 0.55).normalize()

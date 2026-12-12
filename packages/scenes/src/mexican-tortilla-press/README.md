@@ -1,5 +1,11 @@
 # 木压成圆
 
+## 2026-12-13 产品器物造型
+
+开盖小钮的握持面向外渐收，长压杆的握把两端收圆，中段贴手。上下压板和滚轮的受力面保持平整。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/mexican-tortilla-press.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 压板横向浅木纹与纵向压柄分层，青色握把提亮，铰轴映冷光，面团添细小颗粒。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mexican-tortilla-press.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mexican-tortilla-press)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -31,10 +31,10 @@ function charmShape(kind: number) {
   if (kind === 0) {
     // Soft hand-forged heart ex-voto silhouette.
     shape.moveTo(0, -0.27)
-    shape.bezierCurveTo(-0.095, -0.155, -0.315, 0.015, -0.252, 0.182)
-    shape.bezierCurveTo(-0.185, 0.342, -0.042, 0.295, 0, 0.174)
-    shape.bezierCurveTo(0.042, 0.295, 0.185, 0.342, 0.252, 0.182)
-    shape.bezierCurveTo(0.315, 0.015, 0.095, -0.155, 0, -0.27)
+    shape.bezierCurveTo(-0.073, -0.188, -0.327, 0.008, -0.252, 0.182)
+    shape.bezierCurveTo(-0.196, 0.35, -0.042, 0.295, 0, 0.174)
+    shape.bezierCurveTo(0.042, 0.295, 0.196, 0.35, 0.252, 0.182)
+    shape.bezierCurveTo(0.327, 0.008, 0.073, -0.188, 0, -0.27)
   } else if (kind === 1) {
     // Hand-forged repoussé silver ex-voto hand: smooth cubic Bézier palm, natural opposable thumb,
     // softly rounded U-webs and graceful five-finger proportions meeting the top bail cleanly at (0, 0.338).
@@ -192,10 +192,10 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     const charmGeometry = new THREE.ExtrudeGeometry(charmShape(i), {
       depth: 0.028,
       bevelEnabled: true,
-      bevelSegments: isHand ? 4 : 3,
+      bevelSegments: isHand ? 4 : 5,
       steps: 1,
       // Hand interdigital webs stay crisp and non-overlapping with a forged 0.007 bevel.
-      bevelSize: isHand ? 0.007 : 0.015,
+      bevelSize: isHand ? 0.007 : 0.013,
       bevelThickness: isHand ? 0.012 : 0.014,
       curveSegments: 32,
     })

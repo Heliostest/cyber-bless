@@ -430,12 +430,12 @@ function buildRibbonTailGeometry(side: -1 | 1, length = 0.185): THREE.BufferGeom
     widthAxis.crossVectors(upRef, T).normalize()
     thickAxis.crossVectors(T, widthAxis).normalize()
     // Gentle natural tilt along the cloth strip so its broad woven face reads cleanly in official and closeup frames.
-    const twist = side * (0.08 * Math.sin(u * Math.PI * 0.9) - 0.08 * u)
+    const twist = side * (0.23 * Math.sin(u * Math.PI * 1.14) - 0.15 * u)
     const ct = Math.cos(twist), st = Math.sin(twist)
     const W = widthAxis.clone().multiplyScalar(ct).addScaledVector(thickAxis, st)
     const H = thickAxis.clone().multiplyScalar(ct).addScaledVector(widthAxis, -st)
     // Pinched neatly at knot exit, widening cleanly to ceremonial ribbon width.
-    const halfW = THREE.MathUtils.lerp(0.011, 0.0176, Math.pow(u, 0.45))
+    const halfW = THREE.MathUtils.lerp(0.009, 0.019, Math.pow(u, 0.57))
     const halfH = 0.0024
     const camber = 0.0024 * (0.35 + 0.65 * Math.sin(u * Math.PI))
     // Subtle Japanese diagonal-cut ribbon tip bevel over final 16% of length.
@@ -598,7 +598,7 @@ export function createKagamiBirakiModel(){
  // Both prepared halves stay flat on the rim; this opening geometry is an original simplification.
  const lids=[-1,1].map(side=>{const points=Array.from({length:49},(_,i)=>{const angle=-Math.PI/2+Math.PI*i/48;return new THREE.Vector2(side*(.004+.602*Math.cos(angle)),.606*Math.sin(angle))});if(side===-1)points.reverse();const s=new THREE.Shape(points);s.closePath();const lidGeo=new THREE.ExtrudeGeometry(s,{depth:.033,bevelEnabled:true,bevelThickness:.006,bevelSize:.004,bevelSegments:3,curveSegments:24});lidGeo.translate(0,0,.006);const o=mesh('prepared-lid-'+(side===-1?'left':'right'),lidGeo,lidWood,cask);bakeCreviceAO(o.geometry,{strength:.14,tint:0xc4aa96});o.rotation.x=-Math.PI/2;o.position.y=1.08;return o})
  const mallet=new THREE.Group();mallet.name='wooden-mallet';subject.add(mallet)
- const head=mesh('mallet-head',new RoundedBoxGeometry(.50,.22,.26,3,.016),malletWood,mallet)
+ const head=mesh('mallet-head',new RoundedBoxGeometry(.50,.22,.26,4,.031),malletWood,mallet)
  bakeCreviceAO(head.geometry,{groundY:-.11,groundRange:.07,strength:.15,tint:0xc0a494})
  const handle=mesh('mallet-handle',new THREE.CylinderGeometry(.035,.035,.82,32),handleCedar,mallet);handle.rotation.x=Math.PI/2;handle.position.set(0,-.035,.48)
  bakeCreviceAO(handle.geometry,{strength:.14,tint:0xc0a494})

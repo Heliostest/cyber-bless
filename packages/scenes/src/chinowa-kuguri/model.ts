@@ -65,7 +65,19 @@ export function createChinowaModel() {
   const add = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) => {
     const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; subject.add(mesh); return mesh
   }
-  const hoop = add('chinowa-hoop', new THREE.TorusGeometry(1.38, .15, 12, 96), kaya, 0, 1.55, 0)
+  // Bundle contours follow the reeds around the hoop. At the two ties the bundle compresses.
+  const bundle = new THREE.TorusGeometry(1.38, .15, 24, 128)
+  const positions = bundle.getAttribute('position')
+  const uv = bundle.getAttribute('uv')
+  for (let i = 0; i < positions.count; i++) {
+    const a = uv.getX(i) * Math.PI * 2, b = uv.getY(i) * Math.PI * 2
+    const tie = Math.exp(-90 * Math.sin(a) ** 2)
+    const radius = .15 - .015 * tie + .007 * Math.cos(5 * b + 2 * a) + .004 * Math.sin(8 * b - 3 * a)
+    const r = 1.38 + radius * Math.cos(b)
+    positions.setXYZ(i, r * Math.cos(a), r * Math.sin(a), radius * Math.sin(b))
+  }
+  bundle.computeVertexNormals()
+  const hoop = add('chinowa-hoop', bundle, kaya, 0, 1.55, 0)
   for (const [i, x] of [-1.49, 1.49].entries()) {
     const side = Math.sign(x)
     add('chinowa-foot-' + i, new RoundedBoxGeometry(.5, .12, .8, 2, .02), footWood, x, .06, -.32)

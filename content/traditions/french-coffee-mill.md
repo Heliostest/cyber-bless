@@ -1,5 +1,11 @@
 # 曲柄与木屉
 
+## 2026-12-13 产品器物造型
+
+料斗壁从直线改成缓慢外张的曲面，口沿略厚。摇柄把手从细颈过渡到饱满的掌心一端。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[网页正文](https://fr.peugeot-saveurs.com/en_fr/bresil-manual-coffee-mill-in-walnut-stained-beechwood-21-cm-8in.html)。Peugeot Brésil 产品说明的木制手磨、摇柄与抽屉。只核对这一类实物。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `french-coffee-mill`。盒身和抽屉显出蜜棕木纹，豆斗与钢轴的反光分冷暖，青绿把手提亮。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

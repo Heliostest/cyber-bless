@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, reflectMetal, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -112,7 +113,7 @@ export function createWaterBowlsModel(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));if(normals.length===faces.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
  }
  const mesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D=root,x=0,y=0,z=0)=>{const o=new THREE.Mesh(finish(g),m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- const lathe=(profile:number[][])=>new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),64)
+ const lathe=(profile:number[][])=>new THREE.LatheGeometry(profile===plinthProfile?profile.map(([x,y])=>new THREE.Vector2(x!,y!)):roundedProfile(profile,.26,[1]),64)
  // root.position.y is already -0.012 (garden sand surface), so local groundY=0 lands legs flush at world -0.012.
  const altarBuild=addOfferingTable(root,{
   name:'altar-table',topName:'altar-top',width:3.7,depth:1.7,surfaceY:1.0,thickness:.11,center:[0,0],groundY:0,
@@ -337,7 +338,7 @@ export function createWaterBowlsModel(){
  }
 
  const jug=new THREE.Group();jug.name='water-jug';root.add(jug)
- const body=mesh('jug-body',lathe([[0,0],[.13,0],[.2,.06],[.22,.28],[.19,.47],[.15,.5],[.13,.5],[.17,.46],[.195,.28],[.17,.07],[0,.035]]),jugmat,jug)
+ const body=mesh('jug-body',lathe([[0,0],[.13,0],[.193,.047],[.219,.143],[.22,.263],[.208,.386],[.183,.47],[.15,.5],[.13,.5],[.17,.46],[.195,.28],[.17,.07],[0,.035]]),jugmat,jug)
  bakeCreviceAO(body.geometry,{groundY:0,groundRange:.08,cavityCenter:[0,0],cavityRadius:.18,cavityTopY:.50,strength:.20,tint:0x806652})
  const handle=mesh('jug-handle',new THREE.TorusGeometry(.17,.035,16,40),jugmat,jug,-.23,.28,0);handle.scale.set(.7,1,1)
  bakeCreviceAO(handle.geometry,{strength:.16,tint:0x806652})

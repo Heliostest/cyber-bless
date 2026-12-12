@@ -5,6 +5,7 @@ import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
+import { radiusAt } from './profile'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -43,12 +44,6 @@ const HELD_Y = REST_Y + 0.12
 const BRUSH_REST_TILT = 1.2
 const BRUSH_HELD_TILT = 0.42
 const BRUSH_TIP = 0.515
-
-/** A bottom-heavy egg with a small flat base, rather than a sphere. */
-function radiusAt(y: number) {
-  const u = THREE.MathUtils.clamp((y - 0.82) / 0.9, -1, 1)
-  return 0.72 * Math.sqrt(Math.max(0, 1 - u * u)) * (1 - u * 0.12)
-}
 
 /** Every painted feature follows the same red shell surface. */
 function frontPoint(x: number, y: number, offset = 0) {
@@ -266,7 +261,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   doll.position.y = REST_Y
   world.add(doll)
   const profile = Array.from({ length: 65 }, (_, i) => {
-    const y = i / 64 * HEIGHT
+    const y = HEIGHT * (1 - Math.cos(Math.PI * i / 64)) / 2
     return new THREE.Vector2(radiusAt(y), y)
   })
   const bodyGeometry = new THREE.LatheGeometry(profile, 80)
@@ -284,18 +279,15 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   doll.add(shell)
 
   // The face is tessellated onto the shell, not a flat plate stuck to a ball.
-  const faceRows = 30
-  const faceCols = 32
-  const widths = [[0.52, 0.21], [0.56, 0.42], [0.67, 0.51], [1.1, 0.53], [1.25, 0.49], [1.35, 0.4], [1.39, 0.26]]
+  const faceRows = 48
+  const faceCols = 36
   const faceVertices: number[] = []
   const faceIndices: number[] = []
   for (let row = 0; row <= faceRows; row++) {
-    const y = 0.52 + row / faceRows * 0.87
-    let segment = 0
-    while (segment < widths.length - 2 && y > widths[segment + 1][0]) segment++
-    const [aY, aW] = widths[segment]
-    const [bY, bW] = widths[segment + 1]
-    const halfWidth = THREE.MathUtils.lerp(aW, bW, (y - aY) / (bY - aY))
+    // Round the temples into the brow and chin without a straight cut across the forehead.
+    const t = -Math.cos(Math.PI * row / faceRows)
+    const y = 0.962 + t * 0.46
+    const halfWidth = (0.541 - 0.014 * t) * Math.pow(1 - Math.abs(t) ** 2.8, 0.38)
     for (let col = 0; col <= faceCols; col++) {
       const p = frontPoint((col / faceCols * 2 - 1) * halfWidth, y, 0.009)
       faceVertices.push(p.x, p.y, p.z)
@@ -346,9 +338,9 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     doll.add(stroke(mirror([[0.45, 1.22], [0.51, 1.01], [0.5, 0.79], [0.4, 0.63]]), 0.024, ink))
     doll.add(stroke(mirror([[0.06, 0.6], [0.2, 0.65], [0.39, 0.6]]), 0.025, ink))
     doll.add(stroke(mirror([[0.035, 0.73], [0.12, 0.84], [0.2, 0.78]]), 0.014, redPaint))
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       doll.add(stroke(mirror([[0.44, 0.78 + i * 0.055], [0.37 - i * 0.012, 0.84 + i * 0.032]]), 0.0055, ink))
-      doll.add(stroke(mirror([[0.03 + i * 0.04, 0.565], [0.13 + i * 0.045, 0.535 + i * 0.009]]), 0.0045, ink))
+      doll.add(stroke(mirror([[0.048 + i * 0.06, 0.569], [0.13 + i * 0.073, 0.545 + i * 0.012]]), 0.0045, ink))
     }
     // Shoulder and skirt strokes echo hand-painted gilding without script.
     for (let i = 0; i < 3; i++) {

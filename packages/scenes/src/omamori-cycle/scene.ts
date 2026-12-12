@@ -89,9 +89,11 @@ function evalPouchClothSculptZ(x: number, y: number): number {
   const cordGroove = -0.0115 * cinch * (0.55 + 0.45 * Math.exp(-((x / 0.14) ** 2)))
   const belowKnot = THREE.MathUtils.smoothstep(POUCH_CINCH_Y - y, 0.0, 0.05)
   const upperDrape = Math.exp(-(((y - 0.12) / 0.165) ** 2)) * belowKnot
-  const gatherCrease = 0.0046 * upperDrape * Math.cos(x * 34.0) * Math.exp(-((x / 0.175) ** 2))
+  const fan = x * (36 + 36 * Math.max(0, y))
+  const gatherCrease = .006 * upperDrape * Math.cos(fan) * Math.exp(-((x / .172) ** 2))
+  const fullness = .007 * Math.exp(-((x / .17) ** 2) - (((y + .128) / .14) ** 2))
   const topLipTuck = -0.0045 * Math.exp(-(((y - 0.315) / 0.022) ** 2))
-  return (cordGroove + gatherCrease + topLipTuck) * capInterior
+  return (cordGroove + gatherCrease + topLipTuck + fullness) * capInterior
 }
 
 /** Half-width of the extruded cap (before bevel) at vertical coordinate y. */

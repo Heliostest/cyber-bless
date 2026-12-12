@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, reflectMetal, woodGrain, weave, polish, mineral } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -7,7 +8,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { addContactShadow, addObjectCradle, addOfferingTable } from '../cozy-furniture'
 
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
-function panGeometry(){return new THREE.LatheGeometry([[0,0],[.285,0],[.32,.025],[.335,.115],[.331,.12],[.319,.12],[.315,.115],[.299,.03],[.28,.022],[0,.022]].map(([x,y])=>new THREE.Vector2(x!,y!)),72)}
+function panGeometry(){return new THREE.LatheGeometry(roundedProfile([[0,0],[.285,0],[.32,.025],[.335,.115],[.331,.12],[.319,.12],[.315,.115],[.299,.03],[.28,.022],[0,.022]],.29,[1,8]),72)}
 function dedupeNames(root:THREE.Object3D){
  const seen=new Map<string,number>()
  root.traverse(o=>{const n=seen.get(o.name)??0;seen.set(o.name,n+1);if(n>0)o.name=`${o.name}-${n}`})
@@ -88,7 +89,7 @@ export function createEsfandModel(){
  const pan=new THREE.Group();pan.name='esfand-pan-root';root.add(pan)
  const bowl=make('esfand-pan',bakeCreviceAO(panGeometry(),{groundY:0,groundRange:.035,cavityCenter:[0,0],cavityRadius:.315,cavityTopY:.12,strength:.18}),panMetal,pan)
  const neck=make('esfand-pan-neck',new RoundedBoxGeometry(.11,.035,.19,2,.010),metal,pan);neck.position.set(0,.08,.40)
- const grip=make('esfand-grip',new RoundedBoxGeometry(.24,.075,.34,3,.022),wood,pan);grip.position.set(0,.09,.65)
+ const grip=make('esfand-grip',new RoundedBoxGeometry(.187,.075,.34,4,.035),wood,pan);grip.position.set(0,.09,.65)
  const seedMaterial=new THREE.MeshStandardMaterial({color:0x765a48,roughness:.92})
  const seeds:THREE.Mesh[]=[]
  for(let i=0;i<21;i++){const a=i*2.399963229728653,r=.205*Math.sqrt((i+.5)/21),g=new THREE.SphereGeometry(.022,14,10);g.scale(1,.65,.8);g.computeBoundingBox();const o=make('esfand-seed-'+i,g,seedMaterial,pan);o.position.set(r*Math.cos(a),.022-g.boundingBox!.min.y,r*Math.sin(a));o.userData.toonSurface={outline:false};seeds.push(o)}

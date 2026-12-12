@@ -1,5 +1,11 @@
 # 毡屋向阳
 
+## 2026-12-13 产品器物造型
+
+屋檐以上的毡面轻轻起拱，撑杆与系绳处有浅起伏。拉展木格的握柄两头圆润，中段微收。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/mongolian-ger-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 木格和地板加蜜色纹理，红蓝门板映柔光，白毡加强卷边和绒面阴影。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mongolian-ger-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mongolian-felt-ger)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

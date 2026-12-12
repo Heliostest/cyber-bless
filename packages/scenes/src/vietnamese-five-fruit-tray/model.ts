@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -32,25 +33,25 @@ export function createVietnameseFiveFruitTrayModel(){
  const leafGeo=new THREE.ExtrudeGeometry(leafShape,{depth:.006,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:16});leafGeo.translate(0,0,-.003)
  const fruit=(name:string,profile:number[][],mat:THREE.Material,top:number)=>{
   const f=new THREE.Group();f.name=name;subject.add(f)
-  mesh(f,name+'-skin',new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),56),mat)
-  mesh(f,name+'-stem',new THREE.CylinderGeometry(.012,.017,.05,16),stemMat,0,top+.025,0)
-  const leaf=mesh(f,name+'-leaf',leafGeo,leafMat,0,top+.025,0);leaf.rotation.y=.5
+  mesh(f,name+'-skin',new THREE.LatheGeometry(roundedProfile(profile,.39,[1]),56),mat)
+  const stem=mesh(f,name+'-stem',new THREE.CylinderGeometry(.010,.016,.071,16),stemMat,0,top+.022,0);stem.rotation.z=name==='pear'?-.32:.18
+  const leaf=mesh(f,name+'-leaf',leafGeo,leafMat,0,top+.025,0);leaf.rotation.set(-.34,name==='pear'?.63:name==='apple'?2.73:name==='orange'?.32:1.65,name==='apple'?.27:name==='pear'?0:.12,'YXZ')
   return f
  }
- const orange=fruit('orange',[[0,0],[.055,0],[.13,.025],[.20,.09],[.225,.20],[.21,.31],[.15,.39],[.065,.425],[0,.43]],orangeMat,.43)
- const apple=fruit('apple',[[0,0],[.065,0],[.155,.025],[.22,.12],[.23,.24],[.21,.34],[.15,.40],[.065,.405],[0,.39]],appleMat,.39)
- const pear=fruit('pear',[[0,0],[.055,0],[.145,.04],[.21,.15],[.205,.25],[.145,.35],[.09,.44],[.075,.51],[.045,.55],[0,.56]],pearMat,.56)
- const pomelo=fruit('pomelo',[[0,0],[.08,0],[.18,.035],[.27,.13],[.30,.26],[.27,.40],[.18,.50],[.07,.55],[0,.56]],pomeloMat,.56);pomelo.position.set(.85,.10,-.35)
+ const orange=fruit('orange',[[0,0],[.055,0],[.144,.026],[.208,.101],[.231,.205],[.212,.314],[.148,.405],[.071,.434],[0,.43]],orangeMat,.43)
+ const apple=fruit('apple',[[0,0],[.065,0],[.146,.016],[.201,.112],[.235,.233],[.226,.327],[.159,.403],[.092,.419],[.048,.407],[0,.373]],appleMat,.373)
+ const pear=fruit('pear',[[0,0],[.055,0],[.158,.029],[.217,.121],[.212,.221],[.167,.301],[.103,.373],[.083,.444],[.079,.512],[.052,.55],[0,.56]],pearMat,.56)
+ const pomelo=fruit('pomelo',[[0,0],[.08,0],[.18,.035],[.27,.13],[.31,.246],[.284,.375],[.17,.484],[.077,.559],[0,.56]],pomeloMat,.56);pomelo.position.set(.85,.10,-.35)
  const bunch=new THREE.Group();bunch.name='banana-bunch';subject.add(bunch)
- const bananaGeometry=(offset:number)=>{
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.27,.08,offset),new THREE.Vector3(-.12,.08,offset),new THREE.Vector3(.08,.12,offset),new THREE.Vector3(.30,.40,offset)])
+ const bananaGeometry=(offset:number,tip:THREE.Vector3)=>{
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.27,.08,offset),new THREE.Vector3(-.12,.069,offset),new THREE.Vector3(.084,.116,offset*1.05),new THREE.Vector3(.221,.219-offset*.08,offset*1.12),tip])
   const segments=24,sides=16,frames=curve.computeFrenetFrames(segments,false),positions:number[]=[],indices:number[]=[]
-  for(let i=0;i<=segments;i++){const t=i/segments,c=curve.getPoint(t),radius=.008+.048*Math.pow(Math.sin(Math.PI*t),.38);for(let j=0;j<sides;j++){const theta=j/sides*Math.PI*2,p=c.clone().addScaledVector(frames.normals[i]!,Math.cos(theta)*radius).addScaledVector(frames.binormals[i]!,Math.sin(theta)*radius);positions.push(p.x,p.y,p.z)}}
+  for(let i=0;i<=segments;i++){const t=i/segments,c=curve.getPoint(t),radius=.009+.051*Math.pow(Math.sin(Math.PI*t),.49);for(let j=0;j<sides;j++){const theta=j/sides*Math.PI*2,p=c.clone().addScaledVector(frames.normals[i]!,Math.cos(theta)*radius).addScaledVector(frames.binormals[i]!,Math.sin(theta)*radius);positions.push(p.x,p.y,p.z)}}
   for(let i=0;i<segments;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+j,d=(i+1)*sides+(j+1)%sides;indices.push(a,b,c,b,d,c)}
   for(const end of[0,segments]){const p=curve.getPoint(end/segments),center=positions.length/3;positions.push(p.x,p.y,p.z);for(let j=0;j<sides;j++){const a=end*sides+j,b=end*sides+(j+1)%sides;indices.push(...(end===0?[center,b,a]:[center,a,b]))}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g
  }
- for(let i=0;i<4;i++){const offset=(i-1.5)*.16;mesh(bunch,'banana-'+i,bananaGeometry(offset),bananaMat);mesh(bunch,'banana-tip-'+i,new THREE.SphereGeometry(.012,16,12),stemMat,.30,.40,offset)}
+ for(let i=0;i<4;i++){const offset=(i-1.5)*.148, tip=new THREE.Vector3(.292+.019*Math.cos(i*2.14),.42-.23*Math.abs(offset)+.021*Math.cos(i*2.43),offset*1.17);mesh(bunch,'banana-'+i,bananaGeometry(offset,tip),bananaMat);mesh(bunch,'banana-tip-'+i,new THREE.SphereGeometry(.012,16,12),stemMat,tip.x,tip.y,tip.z)}
  const stalk=mesh(bunch,'banana-joined-stem',new THREE.CylinderGeometry(.024,.020,.52,24),stemMat,-.27,.08,0);stalk.rotation.x=Math.PI/2
  const bottom=new THREE.Box3().setFromObject(bunch).min.y;for(const child of bunch.children)child.position.y-=bottom
  bunch.position.set(.10,.10,-.35)

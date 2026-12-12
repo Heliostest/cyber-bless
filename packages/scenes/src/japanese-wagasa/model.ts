@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -11,8 +12,8 @@ export function createWagasaModel() {
  const joint=new THREE.MeshStandardMaterial({color:'#b68c5c',roughness:.72})
  const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;spin.add(o);return o}
  const shaft=mesh('wagasa-shaft',new THREE.CylinderGeometry(.045,.045,2.8,24),bamboo);shaft.position.y=1.4;shaft.userData.radius=.045
- const grip=mesh('wagasa-grip',new THREE.CylinderGeometry(.075,.075,.75,24),wood);grip.position.y=.375
- const hub=mesh('wagasa-top-hub',new THREE.CylinderGeometry(.12,.12,.20,32),joint);hub.position.y=2.82
+ const grip=mesh('wagasa-grip',turnedSolid([[.06,-.375],[.071,-.37],[.075,-.356],[.075,-.322],[.067,-.257],[.063,-.082],[.066,.23],[.075,.32],[.075,.36],[.069,.375]],24),wood);grip.position.y=.375
+ const hub=mesh('wagasa-top-hub',turnedSolid([[.103,-.1],[.118,-.093],[.12,-.081],[.12,.028],[.115,.046],[.094,.065],[.062,.089],[.038,.10]]),joint);hub.position.y=2.82
  const profile=[[.05,-.08],[.089,-.08],[.095,-.072],[.095,.072],[.089,.08],[.05,.08],[.05,-.08]].map(([x,y])=>new THREE.Vector2(x!,y!))
  const runner=mesh('wagasa-runner',new THREE.LatheGeometry(profile,36),wood);runner.userData.boreRadius=.05
  const ribs:THREE.Mesh[]=[],stretchers:THREE.Mesh[]=[]

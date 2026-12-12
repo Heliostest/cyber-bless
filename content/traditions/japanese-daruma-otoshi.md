@@ -1,5 +1,11 @@
 # 木槌落片
 
+## 2026-12-13 产品器物造型
+
+木偶脸颊和头顶用连续弧度衔接，脸部彩绘随表面贴合。叠片与槌头边缘略圆，接触面仍平。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://collections.readingmuseum.org.uk/index.asp?filename=REDMG&hitsStart=4&mwsquery=%28%7Bsearch%7D%3D%2A%7Bdoll%7D%29&page=record)。雷丁博物馆儿童游戏条目中的叠放木片及从下层击出的玩法。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `japanese-daruma-otoshi`。三色木片与红色头部的光泽沿曲面过渡，片间压暗，木槌带蜜色纹理。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

@@ -1,5 +1,11 @@
 # 鼓面轻拍
 
+## 2026-12-13 产品器物造型
+
+双头鼓槌的中段向两端渐厚，在槌头下留出衔接的颈部，保留两端的击鼓位置。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/irish-bodhran.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 鼓皮中心透暖，近框处加环形阴影和细斑，绿色木圈与双头槌各有不同的光泽。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/irish-bodhran.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#irish-bodhran)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

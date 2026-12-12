@@ -1,5 +1,11 @@
 # 铁舌轻鸣
 
+## 2026-12-13 产品器物造型
+
+金属簧片靠拇指的一端略窄，末端横向磨圆并微微翘起。压条下的片身仍平直，原有挠曲沿新表面进行。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/mbira-sansi-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 琴板纵纹与木桥横纹分开，九根簧片沿长度映出冷光，近端有亮线。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mbira-sansi-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#malawi-sansi)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

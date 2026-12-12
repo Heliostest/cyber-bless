@@ -1,5 +1,11 @@
 # 意大利玻璃珠工艺
 
+## 2026-12-13 产品器物造型
+
+珠孔两端从孔壁向圆腹增加短弧，减少口沿的突然转折。中心穿孔、轴线和缠纹位置保留。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[网页正文](https://museovetro.visitmuve.it/it/il-museo/percorsi-e-collezioni/perle-veneziane/)。穆拉诺玻璃博物馆“Le perle veneziane”介绍多种制珠工艺。既有防机读页面未用作证据。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `venetian-glass-bead`。青绿主珠和小珠增加弧面反光与边缘透色，芯棒映冷光，浅瓷盘边泛青。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

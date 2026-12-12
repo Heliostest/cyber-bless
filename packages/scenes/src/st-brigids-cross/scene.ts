@@ -95,7 +95,8 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   // Raised concentric interlocks and four offset rush bundles follow the local reference.
   for(let i=0;i<6;i++) {
     const r=.06+i*.028, z=.018+(i%2)*.012
-    const mesh=stalk([[-r,-r,z],[r,-r,z],[r,r,z],[-r,r,z],[-r,-r,z]],rushes[i%3]!,center,.017)
+    const flat = r - .024
+    const mesh=stalk([[-r,-flat,z],[-flat,-r,z],[flat,-r,z],[r,-flat,z],[r,flat,z],[flat,r,z],[-flat,r,z],[-r,flat,z],[-r,-flat,z]],rushes[i%3]!,center,.017)
     applyCenterInterlockShading(mesh.geometry,i)
   }
   const arms:THREE.Group[]=[]
@@ -103,7 +104,8 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
     const arm=new THREE.Group(); arm.rotation.z=side*Math.PI/2; cross.add(arm); arms.push(arm)
     for(let i=0;i<7;i++) {
       const y=-.16+i*.044
-      const mesh=stalk([[.13,y,.01],[.48,y*.74,.01+(i%2)*.008],[.86+(i%3)*.012,y*.55,.01]],rushes[(side+i)%3]!,arm)
+      const bow=.014*Math.sin(side*1.74+i*1.31)
+      const mesh=stalk([[.13,y,.01],[.36,y*.84+bow,.014+(i%2)*.008],[.64,y*.61+bow*.4,.01],[.859+.014*Math.cos(i*2.7+side),y*.55,.01]],rushes[(side+i)%3]!,arm)
       applyArmRushShading(mesh.geometry,i)
     }
     for(const x of [.66,.70]) stalk([[x,-.12,.04],[x,.09,.04],[x,.09,-.04],[x,-.12,-.04],[x,-.12,.04]],cord,arm,.013)

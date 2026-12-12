@@ -1,5 +1,11 @@
 # 木齿轻转
 
+## 2026-12-13 产品器物造型
+
+木齿响器的握柄两端留平肩，中段沿轴线向内收出浅弧。轮齿和木舌的接合位置未改。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/czech-wooden-ratchet.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 保留木纹底图，轮齿偏红棕，浅色木舌与框架分出层次，握柄末端保留绿色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/czech-wooden-ratchet.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#czech-wooden-ratchet)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

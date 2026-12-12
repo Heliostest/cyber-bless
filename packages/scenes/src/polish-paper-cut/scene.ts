@@ -161,7 +161,7 @@ function evalFixedBottomZ(x: number, y: number): number {
   const outerX = THREE.MathUtils.smoothstep(cx, .42, .95)
   const tipDist = Math.hypot(cx - .34, y * .68)
   const tipCurl = THREE.MathUtils.smoothstep(tipDist, .34, .74) * THREE.MathUtils.smoothstep(cx, .24, .44)
-  const wave = .0014 * Math.sin(y * 4.2 + .4) * outerX
+  const wave = (.0022 * Math.sin(y * 4.2 + .4) + .0016 * Math.sin(y * 8 - cx * 2)) * outerX
   const lift = ridge + .0135 * Math.pow(outerX, 1.12) + .0056 * tipCurl + wave
   if (cx < 1e-4) return SPINE_RIDGE
   return THREE.MathUtils.clamp(lift, 0, SPINE_RIDGE - .0015)
@@ -832,6 +832,12 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
     const blade = add(side === -1 ? 'paper-scissors-blade-left' : 'paper-scissors-blade-right', bladeGeometry, silver, [0, 0, side === -1 ? 0 : .028], parent)
     blade.scale.x = side
     const handle = add(side === -1 ? 'paper-scissors-handle-left' : 'paper-scissors-handle-right', new THREE.TorusGeometry(.107, .025, 16, 44), handles, [side * .088, -.335, .02], parent)
+    const loop = handle.geometry.getAttribute('position')
+    for (let i = 0; i < loop.count; i++) {
+      const y = loop.getY(i)
+      loop.setX(i, loop.getX(i) * (1 - .14 * y / .132))
+    }
+    handle.geometry.computeVertexNormals()
     handle.scale.y = 1.35
     box(side === 1 ? 'paper-scissors-grip' : 'paper-scissors-handle-neck', [.08, .18, .048], [side * .055, -.16, .028], handles, parent)
   }

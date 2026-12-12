@@ -760,7 +760,7 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
     const foot = pebble([Math.cos(angle) * .35, -.09, Math.sin(angle) * .35], [.13, .14, .13], jadeDark, feet, `incense-foot-${i + 1}`)
     foot.rotation.y = -angle
   }
-  const body = lathe([[0, .015], [.20, .015], [.36, .045], [.47, .13], [.56, .29], [.574, .40], [.55, .48], [.49, .55],
+  const body = lathe([[0, .015], [.20, .015], [.36, .045], [.47, .116], [.544, .216], [.577, .303], [.579, .375], [.56, .448], [.52, .507], [.493, .55],
     [.495, .60], [.52, .62], [.52, .65], [.47, .655], [.448, .62], [.45, .55], [.494, .45], [.51, .36], [.46, .20], [.33, .115], [0, .10]], jadeCenserBody, censer, 'incense-censer-body')
   bakeCreviceAO(body.geometry, { groundY: .015, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .51, cavityTopY: .655, strength: .14, tint: 0xb59aa4 })
   const censerRim = ring(.505, .025, [0, .635, 0], jadeLight, censer)
@@ -777,9 +777,9 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   const socketRim = ring(.182, .025, [0, .608, 0], jadeLight, censer)
 
   const lid = new THREE.Group(); lid.name = 'incense-lid'; world.add(lid)
-  lathe([[0, .165], [.12, .155], [.29, .125], [.43, .065], [.52, .027], [.53, .006], [.51, 0], [.42, .035], [.28, .083], [.12, .119], [0, .125]], jade, lid, 'incense-lid-dome')
+  lathe([[0, .165], [.12, .16], [.212, .145], [.29, .119], [.37, .085], [.43, .055], [.477, .035], [.52, .027], [.53, .006], [.51, 0], [.42, .035], [.28, .083], [.12, .119], [0, .125]], jade, lid, 'incense-lid-dome')
   ring(.512, .014, [0, .016, 0], jadeLight, lid)
-  const knob = pebble([0, .30, 0], [.22, .215, .22], jadeLight, lid, 'incense-lid-knob')
+  const knob = pebble([0, .29, 0], [.21, .163, .21], jadeLight, lid, 'incense-lid-knob')
   ring(.12, .017, [0, .147, 0], clay, lid)
   for (let i = 0; i < 8; i++) {
     const angle = i / 8 * Math.PI * 2, dot = pebble([Math.cos(angle) * .342, .105, Math.sin(angle) * .342], [.018, .008, .026], jadeDark, lid)

@@ -450,14 +450,15 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
     const wx = warpX(i)
     const knot = add('rug-fringe-knot', knotGeo, fringeIvory, [wx, -.666, .013], rug)
     knot.rotation.x = Math.PI / 2 * .32
-    knot.scale.set(1.06, .88, .96)
+    knot.rotation.z = .18 * Math.cos(i * 1.64)
+    knot.scale.set(1.06, .90 + .068 * Math.sin(i * 2.18), .96)
     knot.userData.toonSurface = { outline: false, roughness: .96 }
     for (const side of [-1, 1] as const) {
       const idx = i * 2 + (side === 1 ? 1 : 0)
       const x = wx + side * .0055
-      const length = .118 + ((i * 5 + (side === 1 ? 2 : 0)) % 4) * .0075
-      const naturalCurlX = side * (.007 + (i % 3) * .0025) + Math.sin(idx * 1.9) * .004
-      const naturalZ = ((idx % 3) - 1) * .0045
+      const length = .128 + .010 * Math.cos(i * 1.43) + .006 * Math.sin(idx * 2.08)
+      const naturalCurlX = side * (.009 + (i % 3) * .003) + Math.sin(i * 1.9) * .006
+      const naturalZ = .008 * Math.sin(idx * 1.76)
       const spec: FringeSpec = {
         mesh: null as unknown as THREE.Mesh<THREE.TubeGeometry>,
         x,
@@ -500,10 +501,10 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   const hullShape = new THREE.Shape()
     .moveTo(-.34, 0)
     .quadraticCurveTo(-.27, -.086, -.22, -.09)
-    .lineTo(.22, -.09)
+    .quadraticCurveTo(0, -.12, .22, -.09)
     .quadraticCurveTo(.27, -.086, .34, 0)
     .quadraticCurveTo(.27, .086, .22, .09)
-    .lineTo(-.22, .09)
+    .quadraticCurveTo(0, .12, -.22, .09)
     .quadraticCurveTo(-.27, .086, -.34, 0)
     .closePath()
   const hullGeo = new THREE.ExtrudeGeometry(hullShape, {

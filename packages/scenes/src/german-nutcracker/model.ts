@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -21,7 +22,7 @@ export function createNutcrackerModel() {
   for(const side of [-1,1]){
     add('nutcracker-boot-'+side,new RoundedBoxGeometry(.23,.22,.4,3,.026),dark,[side*.16,.23,.10])
     add('nutcracker-leg-'+side,new THREE.CylinderGeometry(.10,.10,.64,32),gold,[side*.16,.58,0])
-    add('nutcracker-arm-'+side,new THREE.CylinderGeometry(.115,.115,.75,32),green,[side*.44,1.275,0])
+    add('nutcracker-arm-'+side,turnedSolid([[.104,-.375],[.115,-.358],[.115,-.30],[.103,-.18],[.10,-.046],[.115,.216],[.115,.31],[.105,.347],[.081,.368],[.049,.375]]),green,[side*.44,1.275,0])
     add('nutcracker-hand-'+side,new THREE.SphereGeometry(.115,24,16),wood,[side*.44,.87,0])
     add('nutcracker-cuff-'+side,new THREE.CylinderGeometry(.12,.12,.07,32),gold,[side*.44,.94,0])
     add('nutcracker-cheek-'+side,new RoundedBoxGeometry(.14,.42,.51,3,.022),wood,[side*.28,1.92,.03])
@@ -33,13 +34,13 @@ export function createNutcrackerModel() {
   add('nutcracker-buckle',new RoundedBoxGeometry(.12,.08,.04,2,.010),gold,[0,.98,.37])
   for(let i=0;i<3;i++)add('nutcracker-button-'+i,new THREE.SphereGeometry(.035,20,14),gold,[0,1.17+i*.18,.36])
   // Side cheeks hold the head above an actual empty mouth opening.
-  add('nutcracker-head',new THREE.CylinderGeometry(.35,.35,.64,56),wood,[0,2.35,0])
+  add('nutcracker-head',turnedSolid([[.307,-.32],[.335,-.302],[.347,-.266],[.35,-.20],[.35,.22],[.342,.292],[.33,.32]],56),wood,[0,2.35,0])
   add('nutcracker-upper-lip',new RoundedBoxGeometry(.34,.04,.15,2,.012),cream,[0,2.01,.38])
   add('nutcracker-nose',new RoundedBoxGeometry(.1,.17,.2,3,.024),wood,[0,2.25,.397])
   const moustache = new THREE.CatmullRomCurve3([new THREE.Vector3(-.24,2.17,.28),new THREE.Vector3(-.16,2.13,.34),new THREE.Vector3(0,2.16,.38),new THREE.Vector3(.16,2.13,.34),new THREE.Vector3(.24,2.17,.28)])
   add('nutcracker-moustache',new THREE.TubeGeometry(moustache,36,.033,14,false),cream,[0,0,0])
-  add('nutcracker-hat-brim',new THREE.CylinderGeometry(.41,.41,.07,56),dark,[0,2.685,0])
-  add('nutcracker-hat',new THREE.CylinderGeometry(.32,.35,.34,48),dark,[0,2.86,0])
+  add('nutcracker-hat-brim',turnedSolid([[.39,-.035],[.404,-.029],[.41,-.016],[.41,.012],[.402,.027],[.38,.035]],56),dark,[0,2.685,0])
+  add('nutcracker-hat',turnedSolid([[.35,-.17],[.339,-.056],[.326,.022],[.321,.105],[.318,.137],[.305,.159],[.274,.17]],48),dark,[0,2.86,0])
   add('nutcracker-hat-band',new THREE.CylinderGeometry(.348,.352,.065,48),gold,[0,2.745,0])
   const axle=add('nutcracker-axle',new THREE.CylinderGeometry(.055,.055,.70,28),gold,[0,1.87,0]);axle.rotation.z=Math.PI/2
   const joint=new THREE.Group();joint.name='nutcracker-joint';joint.position.set(0,1.87,0);subject.add(joint)

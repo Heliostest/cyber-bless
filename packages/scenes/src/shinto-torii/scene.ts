@@ -54,12 +54,12 @@ const NEAR_Z = 4.9
 const SWIPE_PX = 40
 
 /** Box bent upward toward both ends: the kasagi's lifted tips. */
-function upswept(width: number, height: number, depth: number, lift: number) {
+function upswept(width: number, height: number, depth: number) {
   const geo = new THREE.BoxGeometry(width, height, depth, 24, 1, 1)
   const pos = geo.attributes.position
   for (let i = 0; i < pos.count; i++) {
-    const u = Math.abs(pos.getX(i)) / (width / 2)
-    pos.setY(i, pos.getY(i) + lift * Math.pow(u, 2.6))
+    const u = Math.abs(pos.getX(i)) / 1.56
+    pos.setY(i, pos.getY(i) + .15 * u * u * (.34 + .66 * u * u))
   }
   geo.computeVertexNormals()
   return geo
@@ -295,15 +295,15 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   gakuzuka.name = 'torii-gakuzuka'
   gakuzuka.position.y = 2.07
   torii.add(gakuzuka)
-  const shimaki = new THREE.Mesh(projectWoodUVs(new RoundedBoxGeometry(2.62, 0.12, 0.17, 3, 0.02), 'x', 0.42, 1.9, 0.24, 0.42), shimakiMat)
+  const shimaki = new THREE.Mesh(projectWoodUVs(upswept(2.62, .12, .17), 'x', 0.42, 1.9, 0.24, 0.42), shimakiMat)
   shimaki.name = 'torii-shimaki'
-  shimaki.position.y = 2.28
+  shimaki.position.y = 2.288
   torii.add(shimaki)
-  const kasagi = new THREE.Mesh(projectWoodUVs(upswept(3.0, 0.13, 0.2, 0.13), 'x', 0.34, 1.6, 0.5, 0.5), kasagiMat)
+  const kasagi = new THREE.Mesh(projectWoodUVs(upswept(3.0, 0.13, 0.2), 'x', 0.34, 1.6, 0.5, 0.5), kasagiMat)
   kasagi.name = 'torii-kasagi'
   kasagi.position.y = 2.41
   torii.add(kasagi)
-  const kasagiTop = new THREE.Mesh(projectWoodUVs(upswept(3.12, 0.055, 0.25, 0.15), 'x', 0.36, 1.7, 0.35, 0.5), inkCap)
+  const kasagiTop = new THREE.Mesh(projectWoodUVs(upswept(3.12, 0.055, 0.25), 'x', 0.36, 1.7, 0.35, 0.5), inkCap)
   kasagiTop.name = 'torii-kasagi-top'
   kasagiTop.position.y = 2.5
   torii.add(kasagiTop)

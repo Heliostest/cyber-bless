@@ -123,12 +123,19 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   rounded(.43, .12, .20, [0, 2.70, -.02], oak, easel)
   const plaque = rounded(1.70, 1.71, .20, [0, 1.80, .025], ceramic, world, .15); plaque.name = 'exvoto-ceramic-plaque'
   const painted = new THREE.Group(); painted.name = 'exvoto-painted-scene'; world.add(painted)
-  rounded(1.46, 1.46, .025, [0, 1.8, .142], glaze, painted, .06)
+  const face = new THREE.Shape()
+  face.moveTo(-.65, -.724)
+  face.lineTo(.65, -.724); face.quadraticCurveTo(.724, -.724, .724, -.65)
+  face.lineTo(.724, .65); face.quadraticCurveTo(.724, .724, .65, .724)
+  face.lineTo(-.65, .724); face.quadraticCurveTo(-.724, .724, -.724, .65)
+  face.lineTo(-.724, -.65); face.quadraticCurveTo(-.724, -.724, -.65, -.724)
+  const glazeFace = new THREE.ExtrudeGeometry(face, { depth: .019, bevelSize: .006, bevelThickness: .006, bevelSegments: 3 })
+  add(glazeFace, glaze, [0, 1.8, .1295], painted)
   // Fine cobalt ceramic edge and scattered hand-painted leaves; no borrowed sacred imagery.
   for (const x of [-.77, .77]) stroke([new THREE.Vector3(x, 1.13, .142), new THREE.Vector3(x, 1.80, .142), new THREE.Vector3(x, 2.47, .142)], .012, blue, painted)
   for (const y of [1.04, 2.56]) stroke([new THREE.Vector3(-.64, y, .142), new THREE.Vector3(0, y, .142), new THREE.Vector3(.64, y, .142)], .012, blue, painted)
   for (const sign of [-1, 1]) for (let i = 0; i < 3; i++) {
-    const l = oval([sign * (.66 - i * .047), 2.40 + i * .035, .16], [.05, .023, .006], blue, painted); l.rotation.z = sign * -.7
+    const l = oval([sign * (.66 - i * .047), 2.40 + i * .035, .16], [.056 - i * .007, .026 - i * .003, .006], blue, painted); l.rotation.z = sign * (-.94 + i * .20)
   }
   const sun = oval([-.46, 2.25, .17], [.13, .13, .009], gold, painted); sun.name = 'exvoto-painted-sun'
   oval([-.30, 1.40, .17], [.39, .20, .013], grass, painted)

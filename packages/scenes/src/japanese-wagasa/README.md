@@ -1,5 +1,11 @@
 # 纸伞舒晴
 
+## 2026-12-13 产品器物造型
+
+伞柄向掌心处内收，两端留窄边。伞顶盖以短弧收口，折面、支骨与滑环间隙不动。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/japanese-wagasa.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 珊瑚色沿伞骨渐变，纸面外缘提亮，保留双色纸褶与木环。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-wagasa.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-wagasa)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

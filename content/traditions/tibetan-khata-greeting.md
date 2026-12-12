@@ -29,6 +29,8 @@ Salisbury University 文化事务办公室在藏族僧人驻校项目的介绍�
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，白巾沿布长补顺纹、折暗和温白柔光，保留流苏。两人衣袖各用暖橘与青绿过渡，肤色和递接动作保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+白绢两端的垂褶以一道长弧为主，减少细碎起伏，边缘略向内卷。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源与读取状态
 
 - **Salisbury University, Office of Cultural Affairs — Offering Scarves (offering of a Kata)**：[正文](https://www.salisbury.edu/academic-offices/liberal-arts/cultural-affairs/monks-residency/offering-scarves.aspx)。无明确发布日期；2026-10-20 实际已读相关正文 L114–121。支持迎客善意、白丝质及选定折法/朝向；师长、送别段只用于区分语境，不移植其回赠加持程序。

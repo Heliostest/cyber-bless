@@ -31,13 +31,13 @@ export function createNagashibinaModel() {
   const rim=mesh('straw-bound-rim',new THREE.TorusGeometry(.565,.023,16,72),strand);rim.rotation.x=Math.PI/2;rim.position.y=.060
   const paperFigure=(name:string,x:number,m:THREE.Material)=>{
     const group=new THREE.Group();group.name=name;group.position.set(x,.075,-.12);tray.add(group)
-    const silhouette=new THREE.Shape();silhouette.moveTo(-.215,0);silhouette.lineTo(-.16,.22);silhouette.lineTo(-.075,.34);silhouette.lineTo(.075,.34);silhouette.lineTo(.16,.22);silhouette.lineTo(.215,0);silhouette.closePath()
+    const silhouette=new THREE.Shape();silhouette.moveTo(-.215,0);silhouette.lineTo(-.154,.183);silhouette.lineTo(-.196,.21);silhouette.lineTo(-.075,.34);silhouette.lineTo(.075,.34);silhouette.lineTo(.196,.21);silhouette.lineTo(.154,.183);silhouette.lineTo(.215,0);silhouette.closePath()
     const robe=mesh(name+'-folded-paper',new THREE.ExtrudeGeometry(silhouette,{depth:.010,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2,steps:1}).translate(0,.002,.002),m,group)
     // A narrow ivory collar is another closed piece of paper resting on the robe.
     const collar=new THREE.Shape();collar.moveTo(-.06,.335);collar.lineTo(0,.25);collar.lineTo(.06,.335);collar.lineTo(.035,.335);collar.lineTo(0,.285);collar.lineTo(-.035,.335);collar.closePath()
     const fold=mesh(name+'-paper-collar',new THREE.ExtrudeGeometry(collar,{depth:.0024,bevelEnabled:true,bevelThickness:.0008,bevelSize:.0008,bevelSegments:2,steps:1}).translate(0,0,.0008),paper,group);fold.position.z=.014;fold.userData.toonSurface={outline:false}
     const head=mesh(name+'-paper-face',new THREE.CylinderGeometry(.058,.058,.016,40),paper,group);head.rotation.x=Math.PI/2;head.position.set(0,.388,.005)
-    const hair=mesh(name+'-hair',new RoundedBoxGeometry(.095,.026,.018,2,.007),ink,group);hair.position.set(0,.435,.004)
+    const hair=mesh(name+'-hair',new RoundedBoxGeometry(.093,.031,.018,3,.009),ink,group);hair.position.set(0,.435,.004)
     if(name==='hina-male'){const cap=mesh('hina-male-cap',new RoundedBoxGeometry(.045,.065,.019,2,.007),ink,group);cap.position.set(0,.474,.003)}
     else {const bun=mesh('hina-female-hair-knot',new THREE.CylinderGeometry(.025,.025,.020,24),ink,group);bun.rotation.x=Math.PI/2;bun.position.set(.060,.422,.004)}
     return {group,robe}

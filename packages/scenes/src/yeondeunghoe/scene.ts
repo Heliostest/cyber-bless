@@ -141,7 +141,7 @@ function createLotusPetalGeometry(
 
   for (let iv = 0; iv <= segV; iv++) {
     const v = iv / segV // 0 = base, 1 = pointed tip
-    const widthFactor = 0.24 * (1 - v) + Math.pow(Math.sin(Math.PI * Math.pow(v, 0.72)), 0.85)
+    const widthFactor = 0.205 * (1 - v) + Math.pow(Math.sin(Math.PI * Math.pow(v, 0.84)), 0.82)
     const halfW = maxWidth * 0.5 * Math.max(0.03, widthFactor)
     const y = height * v
     const tipPhase = Math.max(0, (v - 0.55) / 0.45)
@@ -155,7 +155,7 @@ function createLotusPetalGeometry(
       const cupZ = -cupDepth * (1 - u * u) * Math.sin(Math.PI * Math.pow(v, 0.78))
       const bellyZ = 0.032 * Math.sin(Math.PI * v) + tipCurl * tipPhase * tipPhase
       // Fine crinkled handmade hanji pleats and central midrib fold.
-      const crinkle = (Math.cos(u * Math.PI * 4.0) * 0.0042 - Math.exp(-u * u * 18) * 0.005)
+      const crinkle = (Math.cos(u * Math.PI * 3.0) * 0.0033 - Math.exp(-u * u * 18) * 0.005)
         * Math.sin(Math.PI * v)
       const z = cupZ + bellyZ + crinkle
 
@@ -261,7 +261,7 @@ function buildLantern(
       petal.position.set(Math.cos(a) * tier.radius, tier.y, Math.sin(a) * tier.radius)
       petal.rotation.set(0, -a + Math.PI / 2, 0)
       // Positive rotateX tilts the upright petal (+Y) outward toward +Z (blooming lotus cup).
-      petal.rotateX(tier.tilt)
+      petal.rotateX(tier.tilt + .034 * Math.cos(i * 2.4 + tier.offset))
       petal.userData.toonSurface = { shading: 'smooth' }
       group.add(petal)
     }
@@ -478,8 +478,8 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
   })
 
   const petalEmissiveMap = createHanjiEmissiveMap(128)
-  const outerPetalGeo = createLotusPetalGeometry(0.165, 0.255, 0.036, 0.034, 0.95)
-  const innerPetalGeo = createLotusPetalGeometry(0.135, 0.215, 0.030, 0.022, 0.55)
+  const outerPetalGeo = createLotusPetalGeometry(0.165, 0.255, 0.041, 0.043, 0.95)
+  const innerPetalGeo = createLotusPetalGeometry(0.135, 0.215, 0.033, 0.015, 0.55)
   const coreGeo = new THREE.SphereGeometry(0.068, 20, 16)
   const baseCupGeo = new THREE.CylinderGeometry(0.088, 0.056, 0.028, 32)
   const ribRingGeo = new THREE.TorusGeometry(0.098, 0.0055, 12, 36)

@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
@@ -48,7 +49,7 @@ export function createGuiroModel() {
   const add=(name:string,g:THREE.BufferGeometry,mat:THREE.Material)=>{const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=m.receiveShadow=true;scraper.add(m);return m}
   const tip=add('guiro-scraper-tip',new THREE.SphereGeometry(tipRadius,24,16),tipMat)
   const shaft=add('guiro-scraper-shaft',new THREE.CylinderGeometry(.035,.035,1.35,20),wood);shaft.position.copy(direction).multiplyScalar(.675);shaft.quaternion.copy(quaternion)
-  const grip=add('guiro-scraper-grip',new THREE.CapsuleGeometry(.08,.38,6,24),wood);grip.position.copy(direction).multiplyScalar(1.40);grip.quaternion.copy(quaternion)
+  const grip=add('guiro-scraper-grip',turnedSolid([[.042,-.27],[.059,-.261],[.071,-.241],[.073,-.213],[.061,-.134],[.057,-.063],[.065,.04],[.08,.128],[.08,.202],[.073,.228],[.056,.25],[.034,.264],[.012,.27]],24),wood);grip.position.copy(direction).multiplyScalar(1.40);grip.quaternion.copy(quaternion)
   const state={y:2.4,contactY:2.4,lift:0}
   const pose=(at:number,n:number)=>{
     n=THREE.MathUtils.clamp(n,0,1)

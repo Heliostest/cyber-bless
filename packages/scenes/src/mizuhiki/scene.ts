@@ -57,10 +57,12 @@ const CORD_FORMS: readonly (readonly Coord[])[] = [
   // Stage 0: Open 5-strand paper ribbon seated on the envelope, gently arching over the horizontal band.
   [
     [0.50, 0.117, 0.43],
-    [0.24, 0.122, 0.27],
+    [0.322, 0.12, 0.341],
+    [0.205, 0.127, 0.217],
     [0.04, 0.141, 0.04],
     [-0.12, 0.141, 0.05],
-    [-0.34, 0.122, 0.28],
+    [-0.288, 0.128, 0.24],
+    [-0.424, 0.12, 0.395],
     [-0.62, 0.117, 0.48],
   ],
   // Stage 1: Left bow loop formed, arching over the horizontal band at the left lobe and over Pass 1 at center.
@@ -82,25 +84,26 @@ const CORD_FORMS: readonly (readonly Coord[])[] = [
     [-0.31, 0.118, 0.22],   // Tail A (seated on paper)
     [-0.10, 0.148, 0.08],   // Approach center (rising to Layer 2)
     [0.08, 0.161, -0.05],   // Pass 1 center (Layer 2 = 0.161)
-    [0.34, 0.130, -0.28],   // Out to upper-right lobe
-    [0.57, 0.126, -0.34],   // Right lobe top-right
-    [0.67, 0.141, -0.04],   // Right lobe outer bend (clears horizontal band 0.115!)
-    [0.54, 0.124, 0.20],    // Right lobe lower return
+    [0.326, 0.130, -0.296],   // Out to upper-right lobe
+    [0.546, 0.126, -0.354],   // Right lobe top-right
+    [0.685, 0.141, -0.04],   // Right lobe outer bend (clears horizontal band 0.115!)
+    [0.523, 0.124, 0.221],    // Right lobe lower return
     [0.24, 0.148, 0.17],    // Approach center (rising to Layer 3)
     [-0.02, 0.184, -0.01],  // Pass 2 center (Layer 3 = 0.184, OVER Pass 1 = 0.161!)
-    [-0.29, 0.134, -0.28],  // Out to upper-left lobe
-    [-0.56, 0.126, -0.34],  // Left lobe top-left
-    [-0.67, 0.141, -0.03],  // Left lobe outer bend (clears horizontal band 0.115!)
+    [-0.308, 0.134, -0.304],  // Out to upper-left lobe
+    [-0.542, 0.126, -0.346],  // Left lobe top-left
+    [-0.686, 0.141, -0.03],  // Left lobe outer bend (clears horizontal band 0.115!)
     [-0.52, 0.124, 0.22],   // Left lobe lower return
     [-0.22, 0.126, 0.24],   // Sweep inward at Layer 1
     [-0.04, 0.138, 0.12],   // Pass 3 center-low (Layer 1 = 0.138, OVER band, UNDER Pass 1/2!)
     [0.16, 0.124, 0.34],    // Descend into right leg of lower lobe
-    [0.22, 0.120, 0.56],    // Lower lobe bottom-right
+    [0.202, 0.120, 0.537],    // Lower lobe bottom-right
     [-0.01, 0.119, 0.63],   // Lower lobe bottom crest (generous radius, no kink)
-    [-0.20, 0.120, 0.50],   // Lower lobe bottom-left
+    [-0.189, 0.120, 0.524],   // Lower lobe bottom-left
     [-0.14, 0.136, 0.30],   // Rise out of lower lobe
     [-0.01, 0.164, 0.14],   // Pass 4 front-weave lock (OVER Pass 3 = 0.138!)
     [0.23, 0.150, 0.26],    // Exit OVER lower-lobe right leg (0.124 -> +0.026 clearance!)
+    [0.365, 0.129, 0.392],
     [0.49, 0.118, 0.47],    // Tail B (seated on paper)
   ],
 ]

@@ -1,5 +1,11 @@
 # 椰果献愿
 
+## 2026-12-13 产品器物造型
+
+椰壳从中段向芽眼一端收细。整果、剖开的两半、表面纤维和芽眼共用轮廓，底部承托圈与剖面位置保持原样。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[网页正文](https://sriganeshatempleplano.org/blog/why-do-hindus-break-a-coconut-before-god)。Sri Ganesha Temple Plano 献椰说明中的硬壳、白瓤、水及献供语境。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `hindu-coconut-offering`。褐壳的粗细纵纹向两端收拢，白瓤仍为浅色。青灰石斑和盘沿亮线分出击石与围盘。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

@@ -1,5 +1,11 @@
 # 银球近靶
 
+## 2026-12-13 产品器物造型
+
+保留滚动球面和三道凹槽。用更密的纬向采样和稍浅的槽底，减少深色硬折线。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/french-petanque.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 两枚银球分出天光和地面反射，刻槽随滚动转向，木靶用暖橙木纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/french-petanque.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#french-petanque)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

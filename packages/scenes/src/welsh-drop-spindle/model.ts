@@ -366,9 +366,10 @@ export function createDropSpindleModel() {
   // Rigid low-whorl wooden spindle (preserves exact whorl r=0.60, shaft y∈[0.64,2.66] and drag anchor).
   const shaft = mesh('spindle-shaft', new THREE.CylinderGeometry(.04, .028, 2.02, 40), woods[0]!)
   shaft.position.y = 1.65
-  const whorlGeometry = lathe([[.026, 1], [.49, 1], [.6, 1.04], [.6, 1.12], [.49, 1.16], [.026, 1.16], [.026, 1]])
+  const whorlGeometry = lathe([[.026, 1], [.45, 1], [.49, 1.009], [.555, 1.027], [.591, 1.048], [.6, 1.068], [.6, 1.092], [.591, 1.112], [.555, 1.133], [.49, 1.151], [.45, 1.16], [.026, 1.16], [.026, 1]])
   whorlGeometry.clearGroups()
-  for (let i = 0; i < 16; i++) whorlGeometry.addGroup(i * 144, 144, i % 3)
+  const grainSector = whorlGeometry.index!.count / 16
+  for (let i = 0; i < 16; i++) whorlGeometry.addGroup(i * grainSector, grainSector, i % 3)
   const whorl = mesh('spindle-whorl', whorlGeometry, woods)
   const marker = mesh('spindle-grain', new THREE.CylinderGeometry(.032, .032, .012, 24), dark)
   marker.position.set(.38, 1.16, -.16)

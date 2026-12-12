@@ -58,14 +58,14 @@ export function createAlasitaModel() {
     const base = box(prefix + '-foundation', [0, .035, .04], [1.42, .07, 1.12], foundation, house)
     box(prefix + '-body', [0, .43, 0], [1.20, .72, .90], paint, house)
     box(prefix + '-lower-band', [0, .115, 0], [1.22, .075, .92], trim, house)
-    const shape = new THREE.Shape(); shape.moveTo(-.68, .77); shape.lineTo(.68, .77); shape.lineTo(0, 1.17); shape.closePath()
+    const shape = new THREE.Shape(); shape.moveTo(-.68, .77); shape.lineTo(.68, .77); shape.lineTo(.055, 1.138); shape.quadraticCurveTo(0, 1.17, -.055, 1.138); shape.closePath()
     const roofGeo = new THREE.ExtrudeGeometry(shape, { depth: 1.06, bevelEnabled: true, bevelThickness: .01, bevelSize: .007, bevelSegments: 2, steps: 1 })
     roofGeo.translate(0, 0, .01)
     const roofMesh = mesh(prefix + '-roof', roofGeo, roof, house); roofMesh.position.z = -.54
     for (let i = -6; i <= 6; i++) {
       const x = i * .10, y = .77 + .40 * (1 - Math.abs(x) / .68)
-      const ridge = mesh(prefix + '-tile-ridge-' + i, new THREE.CylinderGeometry(.017, .017, 1.10, 20), tile, house)
-      ridge.rotation.x = Math.PI / 2; ridge.position.set(x, y + .007, 0)
+      const ridge = mesh(prefix + '-tile-ridge-' + i, new THREE.CylinderGeometry(i === 0 ? .03 : .013, i === 0 ? .03 : .013, 1.10, 20), tile, house)
+      ridge.rotation.x = Math.PI / 2; ridge.position.set(x, y + (i === 0 ? -.005 : .004), 0)
     }
     box(prefix + '-front-eave', [0, .778, .548], [1.40, .055, .055], trim, house)
     box(prefix + '-back-eave', [0, .778, -.548], [1.40, .055, .055], trim, house)

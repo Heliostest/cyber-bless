@@ -210,7 +210,7 @@ export function createDidukhModel() {
     upper.position.set(gatherX, .9, gatherZ)
     actor.add(upper)
     const end: [number, number, number] = [x - gatherX, y - .9, z - gatherZ]
-    add(upper, `didukh-upper-stem-${i}`, closedStalk([[0, 0, 0], [end[0] * .44, end[1] * .52, end[2] * .44], end], .008), i % 3 === 0 ? straw : stalkGold)
+    add(upper, `didukh-upper-stem-${i}`, closedStalk([[0, 0, 0], [end[0] * .19, end[1] * .34, end[2] * .18], [end[0] * .62 + .016 * Math.sin(i * 2.4), end[1] * .72, end[2] * .63 + .013 * Math.cos(i * 2.4)], end], .008), i % 3 === 0 ? straw : stalkGold)
     const ear = wheatEar(i)
     ear.position.set(...end)
     ear.quaternion.setFromUnitVectors(up, new THREE.Vector3(x * .24, 1, z * .18).normalize())

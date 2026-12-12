@@ -351,7 +351,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   world.add(pot)
   const potBody = lathe(
     [
-      [0, 0], [.225, 0], [.262, .016], [.298, .038], [.348, .084], [.388, .156], [.408, .232], [.404, .308], [.388, .378],
+      [0, 0], [.225, 0], [.262, .016], [.298, .038], [.348, .084], [.395, .156], [.416, .224], [.416, .267], [.409, .308], [.388, .378],
       [.352, .458], [.306, .528], [.266, .582], [.244, .618], [.251, .640], [.244, .652], [.228, .655], [.212, .648],
       [.206, .598], [.256, .528], [.326, .405], [.352, .255], [.280, .095], [0, .090],
     ],
@@ -368,8 +368,8 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   // Tapered three-bend upturned spout (三弯流) + crisp apricot-cream spout rim
   add(
     createTaperedTubeGeometry(
-      [[.77, -.01, 0], [.92, .045, 0], [1.03, .195, 0], [SPOUT_TIP.x, SPOUT_TIP.y, 0]],
-      t => THREE.MathUtils.lerp(.086, .042, Math.pow(t, .85)),
+      [[.77, -.01, 0], [.918, .065, 0], [.998, .173, 0], [1.055, .264, 0], [SPOUT_TIP.x, SPOUT_TIP.y, 0]],
+      t => .042 + .067 * Math.pow(1 - t, 1.62) - .005 * Math.sin(t * Math.PI),
       42,
       18,
     ),
@@ -384,8 +384,8 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   // Ergonomic upper-full, lower-tapered ear-loop handle (上丰下敛耳把) + plump rounded bolster grip swell
   add(
     createTaperedTubeGeometry(
-      [[.18, .025, 0], [-.08, -.028, 0], [-.20, .095, 0], [-.21, .275, 0], [-.06, .412, 0], [.23, .332, 0]],
-      t => .035 + .023 * Math.sin(t * Math.PI * .88 + .15),
+      [[.18, .025, 0], [-.049, -.041, 0], [-.18, .044, 0], [-.214, .202, 0], [-.179, .336, 0], [-.043, .41, 0], [.23, .332, 0]],
+      t => .035 + .019 * Math.sin(t * Math.PI * .88 + .15),
       48,
       18,
     ),

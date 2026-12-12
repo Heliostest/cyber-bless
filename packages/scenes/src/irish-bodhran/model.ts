@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -16,7 +17,7 @@ export function createBodhranModel(){
  const head=mesh('bodhran-head',headGeometry,skin);head.position.z=.125
  const rim=ring('bodhran-rim',.875,.995,.11,.15,green)
  const braces=[0,1].map(i=>{const bar=mesh('bodhran-back-brace-'+i,new RoundedBoxGeometry(1.9,.07,.07,3,.012),cut);bar.position.z=-.07-.01*i;bar.rotation.z=i*Math.PI/2;return bar})
- const rodGeometry=new THREE.CylinderGeometry(.024,.024,.92,24);rodGeometry.rotateZ(Math.PI/2)
+ const rodGeometry=turnedSolid([[.031,-.46],[.036,-.395],[.032,-.347],[.024,-.24],[.021,-.10],[.024,0],[.021,.10],[.024,.24],[.032,.347],[.036,.395],[.031,.46]],24);rodGeometry.rotateZ(Math.PI/2)
  const rod=mesh('bodhran-tipper-rod',rodGeometry,cut,tipper)
  const left=mesh('bodhran-tip-left',new THREE.SphereGeometry(.075,24,16),dark,tipper);left.position.x=-.46
  const right=mesh('bodhran-tip-right',new THREE.SphereGeometry(.075,24,16),dark,tipper);right.position.x=.46

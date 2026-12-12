@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仪式器物 · 形体对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#263e35;--accent:#9c4826;--muted:#606c63;--line:#d9d7c9}
+body{margin:0;background:#f9f7ee;color:var(--ink);font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1060px;margin:auto;padding:38px 36px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+h1,h2,p,figure{margin:0}h1,h2{font-family:"Songti SC",SimSun,serif;letter-spacing:.04em;line-height:1.3}
+h1{font-size:34px}h2{font-size:25px}p{color:var(--muted);margin:7px 0 15px;font-size:15px}
+header p{margin:7px 0 0}
+b{color:var(--accent);font:italic 21px Georgia;margin-right:12px}
+article{padding:26px 0 30px;border-bottom:1px solid var(--line);break-inside:avoid}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{appearance:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);border:0;background:transparent;border-radius:90px;padding:7px 16px;transition:background-color .15s;white-space:nowrap}
+button:hover{background:#e5eadd}
+button[aria-pressed=true]{background:var(--ink);color:#fffdf3}
+button:focus-visible{outline:3px solid #cc6227;outline-offset:3px}
+.switch{display:flex;align-items:center;border:1px solid var(--line);border-radius:90px;padding:3px}
+figcaption{font-size:14px;font-weight:600;margin-bottom:6px}
+figure:last-child figcaption{color:var(--accent)}
+.frame{padding:0;width:100%;display:block;overflow:hidden;position:relative;border-radius:13px;cursor:zoom-in;aspect-ratio:var(--ratio);background:#ecebdd}
+img{display:block;width:100%}
+.frame img{width:var(--w);position:absolute;top:var(--top);left:var(--left)}
+.full .frame{aspect-ratio:692/664}
+.full .frame img{width:100%;inset:0}
+footer{color:var(--muted);font-size:14px;padding-top:18px}
+dialog{padding:14px;background:#fffef7;color:var(--ink);width:min(96vw,722px,calc(96vh - 50px));border:none;border-radius:18px}
+dialog::backdrop{background:#13251de3}
+dialog img{border-radius:10px;margin-top:12px}
+dialog .heading{gap:0}dialog .switch button{padding:6px 10px}
+.close{font:24px/1 Arial;padding:8px 10px}
+@media(max-width:690px){
+ main{padding:20px 14px}header,.heading{align-items:flex-start;flex-direction:column}h1{font-size:27px}h2{font-size:22px}
+ article{padding:20px 0}button{font-size:14px;padding:7px 14px}
+ p{font-size:14px}dialog .heading{flex-direction:row;align-items:center;font-size:14px}
+ .frames{gap:8px}.frame{border-radius:8px}
+}
+@media(max-width:520px){.frames{grid-template-columns:1fr}}
+/* Compact printable selection. */
+.sheet main{width:960px;padding:0 26px 16px}.sheet header{padding:15px 0}
+.sheet h1{font-size:26px}.sheet .switch,.sheet p,.sheet footer,.sheet figcaption{display:none}
+.sheet article{padding:14px 0 16px}.sheet .heading{margin-bottom:9px}
+.sheet h2{font-size:20px}.sheet b{font-size:17px}.sheet .frame{border-radius:8px}
+.sheet .note{font-size:16px;color:var(--muted)}.sheet header:after{content:'左侧为现版　 /　 右侧为形体小样';font-size:16px}
+</style>
+<main>
+<header><div><h1>仪式器物 · 形体对照</h1><p>沿用场景原有机位、光照与材质。点击画面可放大，切换版本看细节。</p></div>
+<div class="switch" aria-label="取景"><button aria-pressed="true">局部</button><button aria-pressed="false">全景</button></div></header>
+<section></section>
+<footer>四组造型试验　·　2026 年 12 月 13 日　·　独立预览，未替换应用内模型</footer>
+</main>
+<dialog aria-label="画面放大"><div class="heading"><strong></strong>
+<div class="switch"><button>现版</button><button>小样</button></div>
+<button class="close" aria-label="关闭">×</button></div><img alt=""></dialog>
+<script>
+const data=[
+ ['kitano-nadeushi','抚牛寄愿','让肩颈连成一块，保留腿弯','原来的描边把头、脖子和躯干分成了几块。把额头到肩背接成连续曲面，在下唇和屈腿处留下浅沟。',[[0,'静卧',99,171,450,288],[1,'抚额',99,171,450,288]]],
+ ['pucara-rooftop-bulls','陶牛护家','腿根接入腹部，脚踝收细','从腹部往下逐渐收窄，到蹄缘再放宽。让八个蹄底落在同一块承板上，保留拱形把手和背孔。',[['near','拿近',103,171,506,359],[0,'初始',134,325,305,213],[3,'屋顶',222,158,288,211]]],
+ ['romanian-martisor','红白寄春','错开分叉，枝梢收细上翘','拉开左右分枝的高度，主干微弯，根部稍宽。承绳的位置保留原来的粗细，伸出的枝梢变细，略向上挑。',[[0,'挂绳前',244,49,428,449],[3,'挂绳后',244,49,428,449]]],
+ ['mongolian-ovoo','敖包祈护','给石头留平面，错开长短和斜面','原来的圆石一圈圈排得很齐。让石块有宽窄不同的承重面和倾斜的棱角，保留三颗可拿起的石子，方便辨认。',[[0,'添石前',170,209,352,298],[3,'添石后',170,209,352,298]]]
+]
+const dialog=document.querySelector('dialog')
+const modes=['base','study']
+function toggle(box,index){
+  [...box.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+}
+const mode=document.querySelector('header .switch')
+;[...mode.children].forEach((button,i)=>button.onclick=()=>{
+  toggle(mode,i);document.body.classList.toggle('full',i===1)
+})
+for(const [i,[id,title,note,text,views]] of data.entries()){
+ const row=document.createElement('article')
+ row.innerHTML='<div class="heading"><h2><b>0'+(i+1)+'</b>'+title+'</h2><div class="switch"></div></div><p>'+text+'</p><div class="frames"></div>'
+ if(location.search==='?sheet'){
+   document.body.classList.add('sheet')
+   const desc=document.createElement('span')
+   desc.textContent=note;desc.className='note'
+   row.firstChild.append(desc)
+ }
+ const options=row.querySelector('.switch')
+ for(const [index,[step,label,x,y,w,h]] of views.entries()){
+   const btn=document.createElement('button')
+   btn.textContent=label;options.append(btn)
+   btn.onclick=()=>{
+     toggle(options,index)
+     const container=row.querySelector('.frames')
+     container.replaceChildren()
+     for(const [key,value] of Object.entries({ratio:w+'/'+h,w:69200/w+'%',left:-100*x/w+'%',top:-100*y/h+'%'}))container.style.setProperty('--'+key,value)
+     for(const [j,version] of modes.entries()){
+       const caption=j?'形体小样':'现版'
+       const frame=document.createElement('figure')
+       frame.innerHTML='<figcaption>'+caption+'</figcaption><button class="frame"><img></button>'
+       const img=frame.querySelector('img')
+       const path=id+'-'+step+'-'
+       img.src=path+version+'.png'
+       img.alt=[title,label,caption].join(' · ')
+       frame.querySelector('button').onclick=()=>{
+         dialog.querySelector('strong').textContent=title+' · '+label
+         const controls=dialog.querySelector('.switch')
+         const show=k=>{
+           toggle(controls,k)
+           dialog.querySelector('img').src=path+modes[k]+'.png'
+           dialog.querySelector('img').alt=title+(k?'小样':'现版')
+         }
+         ;[...controls.children].forEach((b,k)=>b.onclick=()=>show(k))
+         show(j);dialog.showModal()
+       }
+       container.append(frame)
+     }
+   }
+ }
+ options.firstChild.click()
+ document.querySelector('section').append(row)
+}
+dialog.querySelector('.close').onclick=()=>dialog.close()
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+</script>
+</html>

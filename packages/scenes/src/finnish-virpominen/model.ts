@@ -73,13 +73,13 @@ export function createVirpominenModel(){
  const stem=mesh('willow-stem',new THREE.CylinderGeometry(.012,.018,1.10,20),willowCraft.barkStem,branch);stem.position.y=.30;applyWillowTwigShading(stem.geometry,'stem')
  const smoothMesh=(name:string,g:THREE.BufferGeometry,m:THREE.Material,parent:THREE.Object3D)=>{const o=new THREE.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  for(const [i,side,height]of[[0,-1,.40],[1,1,.49],[2,-1,.64]]){
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,height,0),new THREE.Vector3(side*.11,height+.12,.01),new THREE.Vector3(side*.21,height+.30,.02)])
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,height,0),new THREE.Vector3(side*(.138-.018*i!),height+.105,.014+.014*i!),new THREE.Vector3(side*.21,height+.30,.02)])
   const fork=tube('willow-fork-'+i,curve,.008,willowCraft.barkFork,branch,14);applyWillowTwigShading(fork.geometry,'fork',i)
-  for(let n=0;n<3;n++){const q=curve.getPoint(.40+n*.27);const bud=smoothMesh(`pussy-willow-${i}-${n}`,createPussyWillowCatkinGeometry(),catkinMat,branch);bud.position.set(q.x+side*.014,q.y,q.z+.014);bud.scale.set(.026,.044,.024);bud.rotation.z=-side*.35}
+  for(let n=0;n<3;n++){const q=curve.getPoint(.40+n*.27);const bud=smoothMesh(`pussy-willow-${i}-${n}`,createPussyWillowCatkinGeometry(),catkinMat,branch);bud.position.set(q.x+side*.014,q.y,q.z+.014);bud.scale.set(.028-.002*n,.051-.004*n,.025-.002*n);bud.rotation.z=-side*(.55-.14*n)}
  }
  for(const [i,y]of[[0,.46],[1,.79]]){
   const x=i===0?-.13:.10,flower=new THREE.Group();flower.name='paper-flower-'+i;flower.position.set(x,y,.04);branch.add(flower)
-  for(let petal=0;petal<5;petal++){const a=petal/5*Math.PI*2,o=smoothMesh(`paper-petal-${i}-${petal}`,createPaperCraftPetalGeometry(),i?paperFlowers.pink:paperFlowers.yellow,flower);o.position.set(Math.cos(a)*.052,Math.sin(a)*.052,0);o.rotation.z=a}
+  for(let petal=0;petal<5;petal++){const a=petal/5*Math.PI*2,o=smoothMesh(`paper-petal-${i}-${petal}`,createPaperCraftPetalGeometry(),i?paperFlowers.pink:paperFlowers.yellow,flower);o.position.set(Math.cos(a)*.052,Math.sin(a)*.052,0);o.rotation.set(0,-.10-.12*Math.sin(a+i!),a,'ZXY')}
   const centre=smoothMesh('paper-flower-centre-'+i,createPaperFlowerCenterGeometry(),paperFlowers.centre,flower);centre.position.set(0,0,.012)
   const tie=smoothMesh('paper-tie-'+i,createPaperTieRibbonGeometry(),i?paperFlowers.yellow:paperFlowers.pink,branch);tie.position.set(x,y-.09,.035);tie.rotation.z=i?.25:-.25
  }

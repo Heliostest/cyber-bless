@@ -346,8 +346,16 @@ export function createSetsubunModel() {
   for(const [batch,label] of ['out','in'].entries()){
     const g=new THREE.Group();g.name='beans-'+label+'-root';subject.add(g);groups.push(g);const list:THREE.Mesh[]=[]
     for(let i=0;i<3;i++){
-      const b=mesh(new THREE.SphereGeometry(1,24,16),beanMat,g,i===1?'beans-'+label:'beans-'+label+'-'+i);b.scale.set(.105,.083,.085);list.push(b)
-      const h=mesh(new THREE.SphereGeometry(1,14,10),hilumMat,b,'beans-'+label+'-hilum-'+i);h.scale.set(.32,.13,.12);h.position.set(0,.10,.94);h.userData.toonSurface={outline:false}
+      const seed=new THREE.SphereGeometry(1,24,16), surface=seed.getAttribute('position')
+      for(let j=0;j<surface.count;j++){
+        const x=surface.getX(j), y=surface.getY(j), z=surface.getZ(j)
+        // A shallow hollow cups the hilum. Keep the contact pole unchanged.
+        const hollow=Math.exp(-x*x*9-(y-.10)**2*16)*Math.max(0,z)
+        surface.setXYZ(j,x*(1+.064*y),y,z*(1-.071*hollow))
+      }
+      seed.computeVertexNormals()
+      const b=mesh(seed,beanMat,g,i===1?'beans-'+label:'beans-'+label+'-'+i);b.scale.set(.100+.005*Math.cos(i*2.4),.083,.082+.004*Math.sin(i*2.4));b.rotation.y=(i-1)*.09;list.push(b)
+      const h=mesh(new THREE.SphereGeometry(1,14,10),hilumMat,b,'beans-'+label+'-hilum-'+i);h.scale.set(.32,.094,.087);h.position.set(0,.10,.904);h.rotation.z=.21;h.userData.toonSurface={outline:false}
     }
     bodies.push(list);targets.push(list[1]!)
   }

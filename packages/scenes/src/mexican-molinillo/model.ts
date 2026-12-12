@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
@@ -37,7 +38,7 @@ export function createMolinilloModel() {
     const m = new THREE.Mesh(geometry, material); m.name = name; m.position.set(...p); m.castShadow = m.receiveShadow = true; parent.add(m); return m
   }
   const lathe = (points: [number, number][]) => new THREE.LatheGeometry(points.map(([x,y]) => new THREE.Vector2(x,y)), 64)
-  add('molinillo-cup',lathe([[0,-.03],[.61,-.03],[.7,.04],[.79,.23],[.9,.53],[.98,.87],[1,.96],[.99,1.01],[.93,1.015],[.9,.95],[.86,.58],[.73,.24],[.58,.12],[0,.12]]),clay,[0,0,0])
+  add('molinillo-cup',lathe([[0,-.03],[.61,-.03],[.66,.002],[.7,.04],[.806,.214],[.882,.394],[.933,.58],[.961,.78],[.98,.89],[1,.96],[.998,.991],[.986,1.01],[.963,1.018],[.94,1.015],[.923,1.002],[.91,.969],[.88,.76],[.86,.58],[.814,.398],[.73,.24],[.652,.153],[.58,.12],[0,.12]]),clay,[0,0,0])
   const cupHandle=add('molinillo-cup-handle',new THREE.TorusGeometry(.32,.075,18,48),clay,[1.11,.56,0]);cupHandle.scale.set(1.1,1.3,1)
   const rim=add('molinillo-cream-rim',new THREE.TorusGeometry(.962,.032,16,64),cream,[0,.988,0]);rim.rotation.x=Math.PI/2
   const foot=add('molinillo-foot-ring',new THREE.TorusGeometry(.66,.025,14,64),clay,[0,.025,0]);foot.rotation.x=Math.PI/2
@@ -49,7 +50,7 @@ export function createMolinilloModel() {
   })
   cocoaSurface.mesh.position.set(0, .881, 0); subject.add(cocoaSurface.mesh)
   // A fluted lathed head straddles the air/liquid interface after immersion.
-  const headGeometry=lathe([[0,.62],[.14,.63],[.26,.69],[.31,.80],[.29,.92],[.21,1.0],[.11,1.03]])
+  const headGeometry=lathe([[0,.62],[.14,.63],[.214,.655],[.26,.69],[.295,.739],[.31,.80],[.309,.863],[.29,.92],[.25,.97],[.21,1.0],[.11,1.03]])
   const vertices=headGeometry.getAttribute('position') as THREE.BufferAttribute
   for(let i=0;i<vertices.count;i++){
     const x=vertices.getX(i),z=vertices.getZ(i),a=Math.atan2(z,x),groove=.86+.14*Math.cos(10*a)
@@ -62,7 +63,7 @@ export function createMolinilloModel() {
   add('molinillo-neck',new THREE.CylinderGeometry(.105,.11,.49,32),wood,[0,1.235,0],whisk)
   const cap=add('molinillo-handle-cap',new THREE.SphereGeometry(.107,28,16),wood,[0,2.74,0],whisk);cap.scale.y=.65
   const rings=[1.08,1.26].map((y,i)=>{
-    add('molinillo-collar-'+i,new THREE.CylinderGeometry(.24,.24,.07,32),darkWood,[0,y-.08,0],whisk)
+    add('molinillo-collar-'+i,turnedSolid([[.22,-.035],[.235,-.03],[.24,-.017],[.24,.017],[.235,.03],[.22,.035]]),darkWood,[0,y-.08,0],whisk)
     const ring=add('molinillo-ring-'+i,new THREE.TorusGeometry(.18,.045,16,48).rotateX(Math.PI/2),wood,[0,y,0],whisk)
     // Small inlaid bands make the free ring's lag visible without invented symbols.
     for(let j=0;j<4;j++){

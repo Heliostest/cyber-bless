@@ -109,16 +109,23 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   const flower = new THREE.Group(); flower.name = 'sunflower-ornament'; world.add(flower)
   disc('sunflower-wood-backing', .37, .075, [0, 0, -.0175], grain, flower)
   const blade = new THREE.Shape()
-  blade.moveTo(-.046, .255); blade.lineTo(-.067, .38); blade.lineTo(-.087, .46); blade.lineTo(-.033, .431)
-  blade.lineTo(0, .685); blade.lineTo(.036, .447); blade.lineTo(.077, .478); blade.lineTo(.057, .367); blade.lineTo(.043, .255); blade.closePath()
+  blade.moveTo(-.046, .255)
+  blade.quadraticCurveTo(-.052, .375, -.086, .461)
+  blade.lineTo(-.038, .433)
+  blade.quadraticCurveTo(-.027, .587, .008, .685)
+  blade.quadraticCurveTo(.02, .542, .041, .446)
+  blade.lineTo(.075, .478)
+  blade.quadraticCurveTo(.048, .353, .043, .255)
+  blade.closePath()
   const bladeGeometry = new THREE.ExtrudeGeometry(blade, { depth: .011, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2 })
   bladeGeometry.translate(0, 0, .002)
   for (let i = 0; i < 32; i++) {
     const angle = i / 32 * Math.PI * 2
     const petal = add(`sunflower-pointed-petal-${i}`, bladeGeometry, i % 3 ? paper : innerPaper, [0, 0, .005], flower); petal.rotation.z = angle
+    petal.scale.y = 1 + .031 * Math.cos(i * 2.4)
     const inner = add(`sunflower-pointed-petal-inner-${i}`, bladeGeometry, i % 2 ? paper : innerPaper, [0, 0, .024], flower)
     inner.scale.set(.70, .79, 1); inner.rotation.z = angle + Math.PI / 32
-    const r0 = .31, r1 = .59
+    const r0 = .31, r1 = .59 * petal.scale.y
     tube('sunflower-paper-fold', [[-Math.sin(angle) * r0, Math.cos(angle) * r0, .023], [-Math.sin(angle) * r1, Math.cos(angle) * r1, .023]], .0025, flax, flower)
   }
   const seat = disc('sunflower-center-seat', .27, .03, [0, 0, .03], seedLight, flower)

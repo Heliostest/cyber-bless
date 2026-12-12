@@ -56,7 +56,7 @@ export function createUsokaeModel() {
     const body=mesh(name+'-wood-body',new THREE.CylinderGeometry(.225,.23,.91,12),w,g);body.position.y=.455
     const crown=mesh(name+'-black-crown',new THREE.CylinderGeometry(.16,.225,.20,12),ink,g);crown.position.y=1.01
     // Solid low relief painted areas follow the front facet; no flat display cards.
-    const shape=new THREE.Shape();shape.moveTo(-.16,.91);shape.lineTo(-.15,.78);shape.quadraticCurveTo(0,.65,.15,.78);shape.lineTo(.16,.91);shape.lineTo(.04,.97);shape.lineTo(-.04,.97);shape.closePath()
+    const shape=new THREE.Shape();shape.moveTo(-.16,.91);shape.bezierCurveTo(-.178,.81,-.129,.742,0,.722);shape.bezierCurveTo(.129,.742,.178,.81,.16,.91);shape.quadraticCurveTo(.098,.957,.04,.97);shape.lineTo(-.04,.97);shape.quadraticCurveTo(-.098,.957,-.16,.91);shape.closePath()
     paint(name+'-red-cheeks',shape,r,g)
     for(const side of[-1,1]){
       const e=new THREE.Shape();e.absarc(side*.123,.994,.020,0,Math.PI*2,false);paint(name+'-eye-'+side,e,eye,g)
@@ -64,7 +64,7 @@ export function createUsokaeModel() {
       for(let n=0;n<3;n++)paintedStroke(name+'-foot-'+side+'-'+n,side*.075,.66,side*(.052+n*.027),.56-n*.015,.005,ink,g)
     }
     for(let n=-2;n<=2;n++){const x=n*.062;paintedStroke(name+'-grain-'+n,x,.06,x+.006,.45+(n+2)*.024,.0015,grain,g)}
-    const beak=mesh(name+'-beak',new THREE.ConeGeometry(.036,.07,12),ink,g);beak.rotation.x=Math.PI/2;beak.position.set(0,.963,skin(0,.963)+.025)
+    const beak=mesh(name+'-beak',new THREE.ConeGeometry(.039,.065,8).scale(1,.99,.77),ink,g);beak.rotation.x=Math.PI/2;beak.position.set(0,.963,skin(0,.963)+.025)
     return {g,body}
   }
   const old=bird('old-wood-uso',oldWood,oldRed),fresh=bird('new-wood-uso',wood,red)

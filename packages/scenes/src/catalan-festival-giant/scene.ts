@@ -103,11 +103,12 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
   }
 
   const skirtRadiusAt = (t: number, angle: number) =>
-    (.455 * (1 - t) + .208 * t + .018 * Math.sin(t * Math.PI) * (1 - t * .4)) +
-    (.022 * Math.cos(angle * 12) + .005 * Math.cos(angle * 6)) * (1 - t * .82)
+    (.455 * (1 - t) + .208 * t + .04 * Math.sin(t * Math.PI) * (1 - t * .4)) +
+    (.019 * Math.cos(angle * 12) + .011 * Math.cos(angle * 6 - .66 * t)
+      + .008 * Math.sin(angle * 3 + .84 * t)) * (1 - t * .82)
   const skirtRings: THREE.Vector3[][] = []
   const skirtLevels = [0, .14, .36, .62, .84, 1]
-  const skirtSegs = 24
+  const skirtSegs = 36
   for (const t of skirtLevels) {
     const ring: THREE.Vector3[] = []
     const y = .125 + t * 1.015

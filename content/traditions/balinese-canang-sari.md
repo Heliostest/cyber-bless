@@ -19,6 +19,8 @@ PHDI 文中特别区分供品材料与经过 puja 的宗教使用。本场未呈
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，叶盘与编片保留原有方向和花色，边缘添柔光。花心与花瓣加强层次，石台分明暗，钱币收亮。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+各朵花的花瓣略有长短，错开相邻花瓣的转角，保留叶盘与花的原有位置。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源
 
 - [Parisada Hindu Dharma Indonesia：Canang Sari Sebagai Persembahan](https://www.phdi.parisada.or.id/artikel.php?id=canang-sari-sebagai-persembahan)，署名 Ida Pandita MPU Jaya Prema Ananda，文末注明来源 mpujayaprema.com，未标文章发布日期。2026-10-19 UTC 实际阅读正文44–57行；支持完整器物配置、花色方位、中央班兰及材料与 puja 的区别。

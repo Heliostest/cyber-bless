@@ -297,11 +297,11 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
         const angle = Math.atan2(dz, dx)
         const gather = 0.16 + 0.08 * Math.min(1.15, r)
         const fluteEnv = THREE.MathUtils.smoothstep(r, 0.20, 1.05)
-        const flute = (0.7 * Math.sin(angle * 5.0 + r * 1.4 + 0.3) + 0.3 * Math.cos(angle * 3.0 - 0.5)) * fluteEnv
+        const flute = (0.64 * Math.sin(angle * 3.0 + r * 1.2 + 0.3) + 0.36 * Math.cos(angle * 2.0 - 0.5)) * fluteEnv
         const hangX = gx0 + dx * (1 - gather) + swayX * (0.08 + 0.28 * r) + 0.011 * flute * Math.cos(angle)
         const hangZ = gz0 + dz * (1 - gather * 0.86) + swayZ * (0.08 + 0.28 * r) + 0.009 * flute * Math.sin(angle)
         const pinchPeak = 0.072 * Math.exp(-r * r * 5.0)
-        const droop = -(0.195 * (1 - Math.exp(-r * r * 1.42)) + 0.020 * flute)
+        const droop = -(0.224 * (1 - Math.exp(-r * r * 1.68)) + 0.031 * flute)
         const hangY = pinchPeak + droop
 
         let x = rx * (1 - L) + hangX * L

@@ -84,7 +84,11 @@ export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
     glaze.userData.toonSurface = { outline: false, roughness: .48 }
     // Four broad teardrops are an original small floral repeat, not a copied historic tile.
     for (let i = 0; i < 4; i++) {
-      const shape = new THREE.Shape(); shape.moveTo(0, .028); shape.bezierCurveTo(-.065, .067, -.047, .112, 0, .134); shape.bezierCurveTo(.047, .112, .065, .067, 0, .028)
+      const shape = new THREE.Shape()
+      shape.moveTo(0, .025)
+      shape.bezierCurveTo(-.016, .047, -.064, .074, -.036, .113)
+      shape.quadraticCurveTo(-.022, .131, .006, .139)
+      shape.bezierCurveTo(.071, .095, .029, .059, 0, .025)
       const petalGeo = new THREE.ExtrudeGeometry(shape, { depth: .0020, bevelEnabled: true, bevelThickness: .0008, bevelSize: .0010, bevelSegments: 2, curveSegments: 22 })
       petalGeo.translate(0, 0, .0008)
       const petal = add('tile-painted-petal', petalGeo, i % 2 ? teal : blue, [0, 0, .0315], parent); petal.rotation.z = i * Math.PI / 2

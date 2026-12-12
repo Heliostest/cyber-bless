@@ -1,5 +1,11 @@
 # 移砣平衡
 
+## 2026-12-13 产品器物造型
+
+秤盘底面向盘唇逐渐上扬，内外壁相应转弯。秤砣保留较宽的平底，肩部渐收至悬挂处。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/chinese-steelyard.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 木杆顺长边显纹，盘面和偏红的秤砣分别映出暖光，柑橘表皮带细小颗粒。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-steelyard.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-steelyard)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

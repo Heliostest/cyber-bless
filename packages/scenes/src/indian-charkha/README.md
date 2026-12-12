@@ -1,5 +1,11 @@
 # 棉线慢成
 
+## 2026-12-13 产品器物造型
+
+转轮轮毂两侧渐收，摇柄木头从细颈向掌心一端鼓起。辐条和传动槽的位置不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/indian-charkha-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 棉束和传动绳加细纤维，蜜色轮缘内侧压暗，轮毂偏红棕，轴心映冷光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/indian-charkha-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#indian-charkha)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

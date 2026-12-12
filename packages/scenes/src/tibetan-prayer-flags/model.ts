@@ -544,6 +544,7 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
             alongFrom(liveRopePoints, liveRopeLengths, liveCenter + (u - 0.5) * W, dst)
           } else {
             sampleClothGrid(simPos, SIM_NU, SIM_NV, u, v, dst)
+            dst.z += .008 * v * v * Math.sin(u * 4.1 + f * 1.17)
             dst.x = THREE.MathUtils.clamp(dst.x, -1.16, 1.16)
             dst.y = THREE.MathUtils.clamp(dst.y, 0.06, 2.02)
             dst.z = THREE.MathUtils.clamp(dst.z, -0.42, 0.44)
@@ -588,7 +589,9 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
       const p = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
       for (let side = 0; side < 2; side++) for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) {
         const u = x / NX, v = y / NY
-        const q = along(center + (u - .5) * W).add(V(0, -v * H, .035 * Math.sin(Math.PI * v) * Math.sin(2 * Math.PI * v) * Math.sin(time * 1.8 + u * 3 + i)))
+        const hem = THREE.MathUtils.smoothstep(v, .5, 1) * Math.sin(u * 4.1 + i * 1.17 + time * 1.8)
+        const fold = .031 * Math.sin(v * Math.PI * 2) * Math.sin(v * Math.PI) * Math.sin(time * 1.8 + u * 3 + i)
+        const q = along(center + (u - .5) * W).add(V(0, -v * H + .006 * hem, fold + .024 * hem))
         q.z += (side === 0 ? 1 : -1) * .003
         q.sub(origin)
         p.setXYZ(side * COUNT + y * (NX + 1) + x, q.x, q.y, q.z)

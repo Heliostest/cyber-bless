@@ -48,7 +48,11 @@ const LANTERN_HALF_H = 0.34
 const LANTERN_BAYS = 8
 
 /** Barrel profile of the paper shade: radius at height `y` (−H..H). */
-const shadeRadius = (y: number) => 0.2 + 0.1 * Math.cos((y / LANTERN_HALF_H) * (Math.PI / 2))
+const shadeRadius = (y: number) => {
+  const u = y / LANTERN_HALF_H
+  const bay = (u + 1) * LANTERN_BAYS / 2
+  return .2 + .1 * (1 - u * u) * (1 + .21 * u * u) + .004 * Math.sin(Math.PI * bay) ** 2
+}
 
 export function createLantern(ctx: SceneContext): SceneInstance {
   const { canvas, overlay, gestures, shared } = ctx
@@ -222,7 +226,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   })
   for (let i = 1; i < LANTERN_BAYS; i++) {
     const y = -LANTERN_HALF_H + (i / LANTERN_BAYS) * LANTERN_HALF_H * 2
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(shadeRadius(y) + 0.003, 0.005, 12, 48), ribMat)
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(shadeRadius(y) + 0.003, .004, 10, 48), ribMat)
     rib.rotation.x = Math.PI / 2
     rib.position.y = y
     lantern.add(rib)

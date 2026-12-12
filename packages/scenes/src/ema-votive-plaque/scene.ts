@@ -32,8 +32,12 @@ const HUNG = HANG_POINT.clone().sub(HANG_ANCHOR)
 
 function plaqueShape() {
   const shape = new THREE.Shape()
-  shape.moveTo(-0.7, -0.5); shape.lineTo(0.7, -0.5); shape.lineTo(0.7, 0.26)
-  shape.lineTo(0, 0.6); shape.lineTo(-0.7, 0.26); shape.closePath()
+  shape.moveTo(-.65, -.5); shape.lineTo(.65, -.5)
+  shape.quadraticCurveTo(.7, -.5, .7, -.45); shape.lineTo(.7, .235)
+  shape.quadraticCurveTo(.7, .26, .676, .272); shape.lineTo(.026, .587)
+  shape.quadraticCurveTo(0, .6, -.026, .587); shape.lineTo(-.676, .272)
+  shape.quadraticCurveTo(-.7, .26, -.7, .235); shape.lineTo(-.7, -.45)
+  shape.quadraticCurveTo(-.7, -.5, -.65, -.5); shape.closePath()
   for (const x of [-0.32, 0.32]) {
     const hole = new THREE.Path()
     hole.absarc(x, 0.28, 0.043, 0, Math.PI * 2, true)
@@ -212,7 +216,13 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   for (const [cx, cy, scale, mat] of [[-0.22, 0.07, 1, coral], [0.31, -0.22, 0.64, cream]] as const) {
     for (let i = 0; i < 5; i++) {
       const a = i / 5 * Math.PI * 2
-      const petal = paint(add(new THREE.CircleGeometry(0.093 * scale, 24), mat,
+      const petalGeo = new THREE.CircleGeometry(.093 * scale, 24)
+      const pos = petalGeo.getAttribute('position')
+      for (let j = 1; j < pos.count; j++) {
+        const t = pos.getX(j) / (.093 * scale)
+        pos.setY(j, pos.getY(j) * (.86 + .32 * t))
+      }
+      const petal = paint(add(petalGeo, mat,
         [cx + Math.cos(a) * 0.084 * scale, cy + Math.sin(a) * 0.084 * scale, 0.067], painting))
       petal.scale.set(1, 0.85, 1); petal.rotation.z = a
     }

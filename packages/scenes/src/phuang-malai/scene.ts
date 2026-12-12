@@ -464,11 +464,12 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       const radial = new THREE.Vector3(Math.cos(a), Math.sin(a), 0)
       for (let row = 0; row < 8; row++) {
         // Stagger adjacent rows so the buds overlap like threaded jasmine.
-        const b = (row / 8) * Math.PI * 2 + (column % 2) * 0.16
+        const phase = (segment * 9 + column) * 2.399 + row * 1.79
+        const b = (row / 8) * Math.PI * 2 + (column % 2) * .22 + .052 * Math.sin(phase)
         const outward = radial.clone().multiplyScalar(Math.cos(b))
         outward.z = Math.sin(b)
-        const p = segmentPoint(a).addScaledVector(outward, 0.069).sub(center)
-        setBud(mesh, column * 8 + row, p, outward, 0.88 + (column % 3) * 0.04)
+        const p = segmentPoint(a).addScaledVector(outward, .069 + .003 * Math.cos(phase)).sub(center)
+        setBud(mesh, column * 8 + row, p, outward, .92 + .065 * Math.sin(phase))
       }
     }
     group.add(mesh)
@@ -586,7 +587,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       const width = row < 2 ? 0.047 : row > 4 ? 0.065 : 0.037
       const direction = new THREE.Vector3(Math.cos(a) * 0.7, -0.6, Math.sin(a) * 0.7)
       const position = new THREE.Vector3(Math.cos(a) * width, -0.05 - row * 0.07, Math.sin(a) * width)
-      setBud(buds, row * 8 + column, position, direction, row > 4 ? 0.92 : 0.76)
+      setBud(buds, row * 8 + column, position, direction, .735 + .194 * THREE.MathUtils.smoothstep(row, 1, 6) + .035 * Math.sin(column * 2.4 + row))
     }
     const accent = flowers(16, rose, `tassel-rose-${side}`)
     for (let row = 0; row < 2; row++) for (let column = 0; column < 8; column++) {

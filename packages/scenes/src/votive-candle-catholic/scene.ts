@@ -4,6 +4,7 @@ import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { addContactShadow } from '../cozy-furniture'
 import { createQuietEnding } from '../quiet-ending'
+import { roundedProfile } from '../rounded-profile'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { graphemeLength } from '@wbr/i18n'
@@ -104,20 +105,40 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     strength: 0.16,
     tint: 0xb89674,
   })
-  const flameGeo = new THREE.LatheGeometry([new THREE.Vector2(0,0), new THREE.Vector2(.045,.045), new THREE.Vector2(.053,.115), new THREE.Vector2(.02,.22), new THREE.Vector2(0,.29)], 28)
+  const flameGeo = new THREE.LatheGeometry(roundedProfile([
+    [0, 0], [.032, .011], [.051, .045], [.055, .086], [.049, .125],
+    [.031, .18], [.012, .233], [0, .29],
+  ], .44), 28)
+  // One continuous sheet of melt around the candle. Narrow streams fold back
+  // into the tapered shaft, with a heavier, rounded bead at each lower end.
+  const melt = new THREE.LatheGeometry(roundedProfile([
+    [.089, -.052], [.097, -.049], [.1, -.034], [.099, -.009],
+    [.095, .006], [.087, .009], [.08, -.006],
+  ], .4), 120)
+  const skin = melt.getAttribute('position')
+  for (let i = 0; i < skin.count; i++) {
+    const angle = Math.atan2(skin.getX(i), skin.getZ(i))
+    const y = skin.getY(i)
+    const run = (center: number, width: number) =>
+      Math.exp((Math.cos(angle - center) - 1) / (width * width))
+    const length = .19 * run(-.93, .16) + .073 * run(-.36, .21)
+      + .3 * run(.56, .17) + .13 * run(1.78, .25) + .22 * run(-2.47, .2)
+    const drop = THREE.MathUtils.smoothstep(-y, 0, .049)
+    const wave = .006 * Math.sin(3 * angle + .65) + .003 * Math.cos(5 * angle)
+    const bead = .024 * THREE.MathUtils.smoothstep(y, -.052, -.041)
+    const r = Math.hypot(skin.getX(i), skin.getZ(i)) + length * drop * (.02 + bead)
+    skin.setXYZ(i, r * Math.sin(angle), y + wave - length * drop, r * Math.cos(angle))
+  }
+  melt.computeVertexNormals()
   const haloBaseOpacity = ctx.stage === 'night' ? .16 : .11
   function candle(parent: THREE.Object3D, scale: number, lit: boolean) {
     const group = new THREE.Group(); group.scale.setScalar(scale); parent.add(group)
     add(candleBodyGeo, waxBody, [0, .47, 0], group)
-    const topRim = add(new THREE.TorusGeometry(.074, .022, 14, 36), waxTop, [0, .941, 0], group); topRim.rotation.x = Math.PI / 2
+    const drips = add(melt, wax, [0, .941, 0], group)
+    drips.userData.toonSurface = { outline: false }
+    const topRim = add(new THREE.TorusGeometry(.074, .02, 14, 48), waxTop, [0, .941, 0], group)
+    topRim.rotation.x = Math.PI / 2
     const pool = add(new THREE.CylinderGeometry(.071, .071, .018, 32), waxPool, [0, .943, 0], group)
-    for (let i = 0; i < 7; i++) {
-      const a = i * 2.4, y = .78 - (i % 3) * .11
-      const drip = add(new THREE.CapsuleGeometry(.014 + i % 2 * .003, .07 + i % 3 * .035, 6, 14), wax,
-        [Math.cos(a) * .094, y, Math.sin(a) * .094], group)
-      drip.rotation.z = Math.sin(a) * .08
-      drip.userData.toonSurface = { outline: false }
-    }
     const wick = add(new THREE.CylinderGeometry(.012, .012, .063, 16), material(0x7a695c), [0, .973, 0], group)
     const flame = new THREE.Group(); flame.position.y = .982; group.add(flame)
     const outerFlame = add(flameGeo, fireMat, [0, 0, 0], flame); outerFlame.userData.toonSurface = { outline: false }

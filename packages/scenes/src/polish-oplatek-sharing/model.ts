@@ -106,7 +106,7 @@ export function createOplatekModel() {
   const main=solid(mainOutline,.03,wafer,'oplatek-main');waferBody.add(main)
   const piece=solid(pieceOutline,.03,wafer,'oplatek-piece');pieceCarrier.add(piece)
   // Small closed embossed ribs and a star, on the unbroken central part.
-  const star: [number,number][] = Array.from({length:16},(_,i)=>{const a=i*Math.PI/8, r=i%2?.045:i%4===0?.18:.10;return [Math.cos(a)*r,Math.sin(a)*r-.25]})
+  const star: [number,number][] = Array.from({length:16},(_,i)=>{const a=i*Math.PI/8, r=i%2?.061:i%4===0?.164:.105;return [Math.cos(a)*r,Math.sin(a)*r*1.17-.24]})
   const emblem=solid(star,.008,relief,'oplatek-star',.001);emblem.position.y=.019;emblem.userData.toonSurface={outline:false};waferBody.add(emblem)
   function box(parent:THREE.Object3D,name:string,size:[number,number,number],position:[number,number,number],material:THREE.Material,crop=false) {
     const r=Math.min(.0014,size[0]/3,size[1]/3,size[2]/3)
@@ -117,7 +117,7 @@ export function createOplatekModel() {
   }
   for(const x of [-.49,.49])box(waferBody,'oplatek-rim-x-'+x,[.012,.006,x<0?1.14:.78],[x,.018,x<0?.06:.24],relief)
   for(const z of [-.64,.64])box(waferBody,'oplatek-rim-z-'+z,[z<0?.56:.98,.006,.012],[z<0?-.21:0,.018,z],relief)
-  for(let i=0;i<3;i++)box(waferBody,'oplatek-line-'+i,[.38,.003,.006],[-.08,.0165,.19+i*.055],relief)
+  for(let i=0;i<3;i++)box(waferBody,'oplatek-line-'+i,[.41-i*.096,.003,.007-i*.001],[0,.0165,.165+i*.048],relief)
   function hand(parent:THREE.Group,label:string,skin:THREE.Material,cloth:THREE.Material,scale:number,yaw:number,center:[number,number,number]) {
     const g=new THREE.Group();g.name='oplatek-'+label+'-hand';g.position.set(...center);g.rotation.y=yaw;parent.add(g)
     // Warm Loop-subdivided palm and fingers gently cradle the wafer underside cleanly at y = -0.015;

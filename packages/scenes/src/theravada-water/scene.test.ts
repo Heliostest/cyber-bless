@@ -58,6 +58,31 @@ function pointer(el: HTMLElement, type: string, [clientX, clientY]: [number, num
 }
 
 describe('Theravada water pouring interaction', () => {
+  it('keeps the whole vessel in frame at rest and when tilted on a square stage', () => {
+    const s = mount(0, { isReducedMotion: () => true })
+    const pitcher = s.scene.children.find(o => o instanceof THREE.Group && o.position.x < -1)!
+    const p = s.project(pitcher)
+    const checkVessel = () => {
+      s.scene.updateMatrixWorld(true)
+      const v = new THREE.Vector3()
+      let extent = 0
+      pitcher.traverse(part => {
+        if (!(part instanceof THREE.Mesh)) return
+        const pos = part.geometry.getAttribute('position')
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(part.matrixWorld).project(s.camera)
+          extent = Math.max(extent, Math.abs(v.x), Math.abs(v.y))
+        }
+      })
+      expect(extent).toBeGreaterThan(0)
+      expect(extent).toBeLessThan(1)
+    }
+    checkVessel()
+    pointer(s.hit, 'pointerdown', p)
+    pointer(s.hit, 'pointermove', [p[0], p[1] + 45])
+    checkVessel()
+  })
+
   it.each([-65, 65])('tilts the pitcher spout forward toward the bowl for dy=%i', dy => {
     const s = mount(0, { isReducedMotion: () => true })
     const pitcher = s.scene.children.find(o => o instanceof THREE.Group && o.position.x < -1)!

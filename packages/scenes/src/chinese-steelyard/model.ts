@@ -15,12 +15,12 @@ export function createSteelyardModel(){
  const liftRing=mesh('steelyard-lift-ring',new THREE.TorusGeometry(.14,.025,16,56),brass);liftRing.position.y=2.08
  const pan=group('steelyard-pan'),pin=mesh('steelyard-pan-pin',new THREE.SphereGeometry(.09,24,16),brass,pan)
  const cords=Array.from({length:3},(_,i)=>{const a=i*2*Math.PI/3;return mesh('steelyard-pan-cord-'+i,cylinder(new THREE.Vector3(0,-.04,0),new THREE.Vector3(.445*Math.cos(a),-.9,.445*Math.sin(a)),.012),rope,pan)})
- const bowl=mesh('steelyard-bowl',revolve([[0,-1.03],[.30,-1.03],[.34,-1.022],[.452,-.926],[.46,-.908],[.454,-.89],[.436,-.89],[.426,-.902],[.305,-.986],[.275,-.99],[0,-.99]]),brass,pan)
+ const bowl=mesh('steelyard-bowl',revolve([[0,-1.03],[.30,-1.03],[.34,-1.022],[.383,-1.001],[.422,-.97],[.452,-.926],[.46,-.908],[.454,-.89],[.436,-.89],[.426,-.902],[.396,-.945],[.354,-.973],[.305,-.986],[.275,-.99],[0,-.99]]),brass,pan)
  const fruit=mesh('steelyard-citrus',new THREE.SphereGeometry(.2,32,20),orange,pan);fruit.position.y=-.79
  const stem=mesh('steelyard-stem',new THREE.CylinderGeometry(.022,.022,.1,24),green,pan);stem.position.y=-.56
  const weight=group('steelyard-weight'),eye=mesh('steelyard-weight-eye',new THREE.TorusGeometry(.08,.015,16,56).rotateY(Math.PI/2),brass,weight)
  const weightCord=mesh('steelyard-weight-cord',cylinder(new THREE.Vector3(0,-.08,0),new THREE.Vector3(0,-.36,0),.013),rope,weight)
- const counterweight=mesh('steelyard-counterweight',revolve([[0,-.65],[.155,-.65],[.185,-.642],[.216,-.614],[.22,-.592],[.172,-.418],[.148,-.382],[.094,-.346],[.068,-.34],[0,-.34]]),bronze,weight)
+ const counterweight=mesh('steelyard-counterweight',revolve([[0,-.65],[.155,-.65],[.185,-.642],[.216,-.614],[.22,-.592],[.217,-.567],[.191,-.502],[.172,-.418],[.155,-.388],[.129,-.372],[.108,-.362],[.094,-.346],[.068,-.34],[0,-.34]]),bronze,weight)
  function pose(step:number,n:number){const t=THREE.MathUtils.clamp(Number.isFinite(n)?n:0,0,1),theta=step===0?.18*(1-t):0,w=step===0?THREE.MathUtils.lerp(.35,.85,t):.85,lift=step===1?THREE.MathUtils.lerp(0,.28,t):step===2?THREE.MathUtils.lerp(.28,0,t):0;root.position.y=lift===0?0:lift;beamPivot.rotation.z=theta===0?0:theta;pan.position.set(-.85*Math.cos(theta),1.85-.85*Math.sin(theta),0);weight.position.set(w*Math.cos(theta),1.85+w*Math.sin(theta),0);root.updateMatrixWorld(true)}
  pose(0,0)
  subjectFinish.apply(root, 'chinese-steelyard-surface', [

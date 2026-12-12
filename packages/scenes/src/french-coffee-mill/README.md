@@ -1,5 +1,11 @@
 # 手磨晨光
 
+## 2026-12-13 产品器物造型
+
+料斗壁从直线改成缓慢外张的曲面，口沿略厚。摇柄把手从细颈过渡到饱满的掌心一端。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/french-coffee-mill.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 盒身和抽屉显出蜜棕木纹，豆斗与钢轴的反光分冷暖，青绿把手提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/french-coffee-mill.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#french-coffee-mill)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

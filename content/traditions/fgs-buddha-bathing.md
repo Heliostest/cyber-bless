@@ -15,6 +15,8 @@
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，金色像的躯干、衣褶和莲座分别调光，陶盆沿弧面由深青过渡到水绿，木杓压深。保留水面及左右肩动作。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+水盆从底座向外展开，木勺口缘变圆，莲座的瓣片向外轻抬。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源与读取状态
 - 佛光山 English Dharma Services，智同法师与 Kathryn 对谈：《Buddhist Festivals: Buddha’s Birthday Celebration》；[正文](https://fgseds.foguangpedia.org/2022/05/07/buddha_birthday/)。页面并列日期 2022-05-07、2024-03-30，后者性质未进一步确认。2026-10-20实际读取 II 节第39–45行（太子诞生叙事中指天指地、浴像礼敬）、III 第50–57行（杓、香水、左右肩顺序、三项发愿及前后礼拜）、V 第62–65行（净化与回向）。宗教叙事按机构叙事理解，不作可检验历史事实。本文不支持金属材质、像手的左右分配、莲座盆形、每次回盆、轨迹、统一配方或必然效果。
 - 多伦多佛光山 `https://www.fgs.ca/ch-annual-dharma-service/bathing-buddha-dharma-service`：本轮再次打开404；不作为已读证据。Buddha’s Day Melbourne `https://buddhaday.org.au/events/bathing-the-buddha/`：打开502，搜索结果虽有摘要，不计已读正文。

@@ -129,12 +129,13 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     const positions: number[] = [], colors: number[] = [], indices: number[] = [], steps = 48, across = 8
     const base = new THREE.Color(front ? 0x62b8b0 : 0xeb9274), dark = new THREE.Color(front ? 0x4d8c8f : 0xd4725c), gold = new THREE.Color(0xfae094), raw = new THREE.Color(0xe4c27c), rawTip = new THREE.Color(0xf0d698), rawShade = new THREE.Color()
     for (let layer = 0; layer < 2; layer++) for (let i = 0; i <= steps; i++) {
-      const t = i / steps, x = .075 + (front ? 1.525 : 1.30) * t, z = (front ? -.31 : -.61) + (front ? 1.18 : .88) * t, y = .15 - (front ? .50 : .48) * t ** 1.5
+      const t = i / steps, x = .075 + (front ? 1.525 : 1.30) * t, z = (front ? -.31 : -.61) + (front ? 1.18 : .88) * t - (front ? .045 : .073) * Math.sin(Math.PI * t), y = .15 - (front ? .50 : .48) * t ** 1.5
       // The visible outer bamboo carries more material, like a carved balancing toy.
       const width = .018 + (front ? .15 : .13) * Math.sin(Math.PI * t) ** .65 * (.55 + .8 * t), thickness = .016 + .092 * t ** 3
       for (let j = 0; j <= across; j++) {
         const cross = j / across * 2 - 1
-        positions.push(side * (x - cross * width * .36), y + (layer ? -thickness / 2 : thickness / 2) + (1 - cross * cross) * .009, z + cross * width)
+        const edgeThickness = thickness * (1 - .41 * cross ** 4)
+        positions.push(side * (x - cross * width * .36), y + (layer ? -edgeThickness / 2 : edgeThickness / 2) + (1 - cross * cross) * (.009 + .009 * Math.sin(Math.PI*t)), z + cross * width)
         let color = layer ? rawShade.copy(raw).lerp(rawTip, t * .65).multiplyScalar(.97 + .03 * Math.cos(cross * 7)) : Math.abs(cross) > .82 ? gold : t > .88 ? dark : base
         if (!layer && Math.abs(cross) < .60 && [.25, .49, .73].some(center => ((t - center) / .043) ** 2 + (cross / .54) ** 2 < 1)) color = gold
         if (!layer && Math.abs(cross) < .16 && t > .12 && t < .83) color = dark

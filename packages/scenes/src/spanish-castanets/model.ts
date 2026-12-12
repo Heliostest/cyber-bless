@@ -9,12 +9,12 @@ export function createCastanetsModel() {
   const cordMaterial = new THREE.MeshStandardMaterial({ color: '#44857c', roughness: .90 })
   function shellGeometry(invert: boolean) {
     const vertices: number[] = [], indices: number[] = [], segments = 64
-    const point = (r: number, y: number, angle: number) => { const i = vertices.length / 3; vertices.push(.7*r*Math.cos(angle), y*(invert?-1:1), .96*r*Math.sin(angle)); return i }
+    const point = (r: number, y: number, angle: number) => { const i = vertices.length / 3; vertices.push(.696*r*Math.cos(angle)*(1+.125*r*Math.sin(angle)), y*(invert?-1:1), .96*r*Math.sin(angle)); return i }
     const triangle = (a: number,b: number,c: number) => indices.push(a, invert?c:b, invert?b:c)
     const disk = (inside: boolean) => {
       const center = point(0, inside?-.21:-.34,0); let previous: number[] = []
-      for(let j=1;j<=8;j++) {
-        const r=(inside?.84:1)*j/8, y=inside?-.21*(1-(r/.84)**2):-.34*(1-r*r), ring=Array.from({length:segments},(_,k)=>point(r,y,k/segments*Math.PI*2))
+      for(let j=1;j<=12;j++) {
+        const r=(inside?.84:1)*j/12, y=inside?-.21*(1-(r/.84)**2):-.34*(1-r*r)*(1+.31*r*r), ring=Array.from({length:segments},(_,k)=>point(r,y,k/segments*Math.PI*2))
         for(let k=0;k<segments;k++) { const n=(k+1)%segments, a=j===1?center:previous[k]!, b=ring[k]!, c=ring[n]!
           if(inside)triangle(a,c,b);else triangle(a,b,c)
           if(j>1) {if(inside)triangle(a,previous[n]!,c);else triangle(a,c,previous[n]!)}

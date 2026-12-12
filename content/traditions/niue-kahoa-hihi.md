@@ -1,5 +1,11 @@
 # 纽埃 Kahoa Hihi 黄螺壳贝链
 
+## 2026-12-13 产品器物造型
+
+小螺壳从壳尖到壳腹顺螺线渐宽，串上各壳略有宽窄变化。壳口和壳身一起变化，穿线轴向长度保留。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://blog.tepapa.govt.nz/2014/10/16/the-beautiful-kahoa-hihi-of-niue-island-niue-language-week-2014/)。新西兰国家博物馆 Te Papa 的 Kahoa Hihi 文章说明黄色小螺壳串成颈饰。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `niue-shell-necklace`。黄色螺壳从壳尖向口沿渐亮，旋纹和穿线分开，托盘向边缘过渡到海绿色。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

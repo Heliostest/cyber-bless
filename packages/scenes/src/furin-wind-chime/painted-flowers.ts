@@ -52,7 +52,7 @@ export function createFurinPaintedFlowers(radius: number) {
       flower.add(mesh);
     }
     for (let i = 0; i < 4; i++) paintedPart(petal, turn + i * Math.PI / 2, i % 2 ? pink : coral, `furin-painted-petal-${i}`);
-    paintedPart(dot, 0, coral, 'furin-painted-flower-center');
+    paintedPart(dot, 0, coral.clone(), 'furin-painted-flower-center');
     root.add(flower);
   }
   return root;

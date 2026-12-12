@@ -1,3 +1,4 @@
+import { finishFurin } from './finish'
 import { createFurinPaintedFlowers } from './painted-flowers'
 import { createFurinHandling } from './handling'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -226,11 +227,12 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     emissive: 0x8ac8e8,
     emissiveIntensity: 0.04,
     metalness: 0,
-    roughness: 0.16,
-    transmission: .58,
+    roughness: .105,
+    transmission: .82,
+    depthWrite: true,
     attenuationColor: 0xdcf4ff,
     attenuationDistance: 2,
-    clearcoat: .28,
+    clearcoat: .5,
     clearcoatRoughness: .22,
     side: THREE.DoubleSide,
   }, { kind: 'glass', thickness: .035, strength: .65 })
@@ -285,7 +287,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   )
   clapperString.position.y = -0.225
   clapperPivot.add(clapperString)
-  const clapperMat = new THREE.MeshStandardMaterial({ color: 0xc29a72, roughness: 0.78 })
+  const clapperMat = new THREE.MeshStandardMaterial({ color: 0xb46124, roughness: 0.78 })
   applyCraftSurface(clapperMat, { kind: 'wood', axis: 'y', scale: 1.55, strength: 0.35 })
   const clapper = new THREE.Mesh(
     new THREE.CylinderGeometry(0.03, 0.03, 0.05, 24),
@@ -336,7 +338,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     },
   })
   const ribbonEdgeMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xf59cb1).lerp(new THREE.Color(0xfbf1e6), 0.62),
+    color: 0xf4a086,
     roughness: 0.96,
     side: THREE.DoubleSide,
   })
@@ -358,6 +360,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   ribbonEdge.name = 'furin-ribbon-strip-edge'
   ribbonEdge.userData.toonSurface = { outline: false }
   ribbonMesh.add(ribbonEdge)
+  finishFurin(bell, lip, crown, ribbonMesh)
 
   const holeAnchor = new THREE.Group()
   holeAnchor.name = 'furin-ribbon-hole'
@@ -692,12 +695,17 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
       paperRig.update(dt, t)
       syncRibbonHole()
 
-      if (!handling!.isInspecting()) camera.position.set(
-        cameraHome.x + Math.sin(t * 0.12) * 0.08,
-        cameraHome.y,
-        cameraHome.z,
-      )
-      if (!handling!.isInspecting()) camera.lookAt(cameraLookAt)
+      if (!handling!.isInspecting()) {
+        // Separate the glass lip from the roof line only once the bell is hanging.
+        const hung = handling!.isHung()
+        camera.position.set(cameraHome.x + Math.sin(t * 0.12) * 0.08, hung ? 1.14 : cameraHome.y, cameraHome.z)
+        camera.lookAt(0, hung ? 1.48 : cameraLookAt.y, 0)
+        const zoom = hung ? 1.115 : 1
+        if (camera.zoom !== zoom) {
+          camera.zoom = zoom
+          camera.updateProjectionMatrix()
+        }
+      }
 
       ending.update(dt)
       if (disposed || !(canAct())) return

@@ -1,3 +1,4 @@
+import { finishCushion, finishWoodfish } from "./woodfish-finish";
 import { translate as tr } from '@wbr/i18n';
 import * as THREE from "three";
 import { DEFAULT_PARAMETERS, type RenderStyleId } from "@wbr/content";
@@ -767,6 +768,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
     cushionLowerPiping.userData.toonSurface = { outline: false, shading: "smooth" };
     const innerPiping = mesh(new THREE.TorusGeometry(0.562, 0.009, 10, 72), pipingMaterial, baseCushion);
     innerPiping.name = "woodfish-base-cushion-inner-piping";
+    finishCushion(baseCushion);
     innerPiping.rotation.x = Math.PI / 2;
     innerPiping.position.y = 0.074;
     innerPiping.scale.set(1, cushionScaleZ, 1);
@@ -909,6 +911,7 @@ export function createWoodfishScene(host: HTMLDivElement, options: Options) {
             renderer.render(scene, camera);
             if (shaderFailed)
                 throw Error("Scene shader failed");
+            finishWoodfish(asset.body, asset.mallet);
             styleRenderer.setStyle("toon-soft");
             selectedStyle = resolveStyle();
             syncWoodfishSurfaceStyle(selectedStyle);

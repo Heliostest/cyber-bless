@@ -7,6 +7,7 @@
  * paper's raw edges and the creases that are currently folded.
  */
 import * as THREE from 'three'
+import { applySubjectFinish, rgb } from '@wbr/scene-runtime/subject-finish'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { buildFoldModel, createFoldKinematics, type FoldKinematics, ORIZURU } from './fold-kinematics'
 
@@ -19,8 +20,7 @@ const PAPER_TOP = 0xffd0e0    // gentle sakura pink (top side)
 const PAPER_BACK = 0xffb8cc   // slightly deeper pink (back side)
 const PAPER_EDGE = 0xe8a0b0   // rose-pink edges
 const PAPER_GLOW = 0xffe8f0   // warm pink glow
-const EDGE_INK = 0x6b4a4a     // warm dark brown-red
-const CREASE_INK = 0x9b8080   // soft gray-brown
+const EDGE_INK = 0xb8424e
 /** Creases folded further than this (rad) get an ink line. */
 const INKED_FOLD = 0.12 * Math.PI
 
@@ -53,6 +53,13 @@ export function createOrigamiSheet(): OrigamiSheet {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
   geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3))
+  // Pin the fibres and colour wash to the unfolded paper throughout every pose.
+  const uv = new Float32Array(count * 2)
+  render.vertex.forEach((v, j) => {
+    uv[2*j] = model.paper[2*v]
+    uv[2*j+1] = model.paper[2*v+1]
+  })
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   geometry.addGroup(0, faceVerts, 0)
   geometry.addGroup(0, faceVerts, 1)
   geometry.addGroup(faceVerts, count - faceVerts, 2)
@@ -79,18 +86,35 @@ export function createOrigamiSheet(): OrigamiSheet {
   ]
   const mesh = new THREE.Mesh(geometry, materials)
   mesh.name = 'origami-sheet'
+  mesh.userData.toonSurface = { outline: false }
+  applySubjectFinish(mesh, 'crane-paper', `
+    float facing=.5+.5*dot(N,normalize(vec3(-.52,.56,.38)));
+    float fold=.5+.5*dot(N,normalize(vec3(-.96,-.24,.11)));
+    float shade=clamp(facing*.7+.3*fold,0.,1.);
+    vec3 paper=ramp(${rgb(0x972443)},${rgb(0xf77188)},${rgb(0xffddc1)},shade);
+    if (!gl_FrontFacing) paper=mix(paper,${rgb(0xffe7cf)},.37);
+    float edge=1.-max(abs(U.x),abs(U.y));
+    float strand=wash(U*vec2(63.,257.))-.5;
+    float tooth=(wash(U*190.)-.5)*.055+strand*.049;
+    float tip=smoothstep(.94,1.91,abs(U.x)+abs(U.y));
+    paper=mix(paper,vec3(1.,.91,.79),.65*tip);
+    paper+=vec3(.04,.03,.02)*wash(U*4.)+tooth;
+    paper+=vec3(.125,.112,.076)*ribbon(edge-.023,.005);
+    col=paper*(.88+.12*clamp(L,0.,1.))+.025*col;
+  `)
 
   const borderPos = new Float32Array(3 * render.borderLines.length)
   const borderGeo = new THREE.BufferGeometry()
   borderGeo.setAttribute('position', new THREE.BufferAttribute(borderPos, 3))
-  const border = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: EDGE_INK }))
+  const line = (opacity: number) => new THREE.LineBasicMaterial({ color: EDGE_INK, transparent: true, depthWrite: false, opacity })
+  const border = new THREE.LineSegments(borderGeo, line(.79))
   border.name = 'origami-edges'
 
   const creaseVerts = render.creaseLines.reduce((n, l) => n + l.length, 0)
   const creasePos = new Float32Array(3 * creaseVerts)
   const creaseGeo = new THREE.BufferGeometry()
   creaseGeo.setAttribute('position', new THREE.BufferAttribute(creasePos, 3))
-  const creases = new THREE.LineSegments(creaseGeo, new THREE.LineBasicMaterial({ color: CREASE_INK }))
+  const creases = new THREE.LineSegments(creaseGeo, line(.32))
   creases.name = 'origami-creases'
 
   const object = new THREE.Group()

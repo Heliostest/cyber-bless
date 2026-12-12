@@ -28,7 +28,7 @@ export function createCoinWashingModel(){
  const n=48,ring=(r:number,y:number)=>Array.from({length:n},(_,i)=>new THREE.Vector3(r*Math.cos(i*2*Math.PI/n),y,r*Math.sin(i*2*Math.PI/n)))
  const meshData=()=>{const p:number[]=[],ix:number[]=[];const strip=(a:THREE.Vector3[],b:THREE.Vector3[])=>{const start=p.length/3,count=a.length;for(const v of[...a,...b])p.push(v.x,v.y,v.z);for(let i=0;i<count;i++){const j=(i+1)%count;ix.push(start+i,start+count+i,start+count+j,start+i,start+count+j,start+j)}};const cap=(a:THREE.Vector3[],center:THREE.Vector3,up:boolean)=>{const start=p.length/3;p.push(center.x,center.y,center.z);for(const v of a)p.push(v.x,v.y,v.z);for(let i=0;i<a.length;i++){const j=(i+1)%a.length;ix.push(start,start+1+(up?j:i),start+1+(up?i:j))}};const geometry=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g};return{p,ix,strip,cap,geometry}}
  const vessel=(profile:[number,number][],bottom:number,floor:number)=>{const d=meshData(),loops=profile.map(([r,y])=>ring(r,y));for(let i=0;i<loops.length-1;i++)d.strip(loops[i]!,loops[i+1]!);d.cap(loops[0]!,new THREE.Vector3(0,bottom,0),false);d.cap(loops.at(-1)!,new THREE.Vector3(0,floor,0),true);return d.geometry()}
- const basinGeo=bakeCreviceAO(vessel([[1.53,0],[1.58,.035],[1.75,.56],[1.745,.64],[1.71,.68],[1.51,.68],[1.48,.64],[1.45,.12]],0,.12),{groundY:0,groundRange:.18,cavityCenter:[0,0],cavityRadius:1.50,cavityTopY:.68,strength:.15,tint:0xb59aa4})
+ const basinGeo=bakeCreviceAO(vessel([[1.53,0],[1.57,.018],[1.60,.06],[1.69,.28],[1.74,.47],[1.75,.56],[1.747,.622],[1.736,.658],[1.71,.68],[1.51,.68],[1.489,.666],[1.48,.64],[1.456,.18],[1.45,.12]],0,.12),{groundY:0,groundRange:.18,cavityCenter:[0,0],cavityRadius:1.50,cavityTopY:.68,strength:.15,tint:0xb59aa4})
  const basin=make('wash-basin',basinGeo,stone)
  const ledgeGeo=bakeCreviceAO(new RoundedBoxGeometry(.56,.68,.55,3,.038),{groundY:-.34,groundRange:.18,strength:.14,tint:0xb59aa4})
  const ledge=make('wash-cloth-stone',ledgeGeo,ledgeStone);ledge.position.set(-2.05,.34,1)
@@ -91,7 +91,7 @@ export function createCoinWashingModel(){
  const coinGeo=bakeCreviceAO(new THREE.CylinderGeometry(.13,.13,.035,44),{groundY:-.0175,groundRange:.018,strength:.11,tint:0xb59aa4})
  const coin=make('wash-coin',coinGeo,metal);coin.position.set(0,.7625,0)
  const ladle=new THREE.Group();ladle.name='wash-ladle';root.add(ladle)
- const cupGeo=bakeCreviceAO(vessel([[.10,0],[.14,.18],[.12,.18],[.08,.035]],0,.035),{groundY:0,groundRange:.05,cavityCenter:[0,0],cavityRadius:.12,cavityTopY:.18,strength:.14,tint:0xb59aa4})
+ const cupGeo=bakeCreviceAO(vessel([[.09,0],[.101,.005],[.108,.019],[.132,.14],[.14,.167],[.139,.176],[.135,.18],[.123,.18],[.12,.176],[.09,.05],[.08,.035]],0,.035),{groundY:0,groundRange:.05,cavityCenter:[0,0],cavityRadius:.12,cavityTopY:.18,strength:.14,tint:0xb59aa4})
  const cup=make('wash-cup',cupGeo,ladleCupMat,ladle)
  const handle=box('wash-handle',0,.31,.44,.055,.055,.72,ladleHandleMat,ladle);handle.geometry.rotateX(-.55);bakeCreviceAO(handle.geometry,{strength:.12,tint:0xb59aa4})
  const cupLiquid=createVesselLiquid({preset:'clear-water',radius:.112,radialSegments:10,angularSegments:32,deformMode:'gpu',color:'#86d6d6',edgeColor:'#c4f4ef',deepColor:'#4a9ea5',opacity:.64,roughness:.14,meniscusHeight:.0045,maxAmplitude:.022,name:'wash-cup-water'})

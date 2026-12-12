@@ -1,5 +1,11 @@
 # 方巾裹礼 / Korean bojagi wrapping cloth
 
+## 2026-12-13 产品器物造型
+
+方巾摊开时，空闲布边轻微起伏，四角仍由原路径牵引。裹到盒肩时，侧面留出缓和布褶。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/korean-bojagi.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 原拼布沿缝线分出明暗，系带添杏色亮面，盒盖加柔和渐变。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/korean-bojagi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#korean-bojagi-wrap)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

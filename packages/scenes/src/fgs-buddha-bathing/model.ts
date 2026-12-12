@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -148,12 +149,12 @@ export function createBuddhaBathingModel() {
     const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=end.clone().sub(start),o=mesh(new THREE.CylinderGeometry(radius,radius,d.length(),20),m,parent,name)
     o.position.copy(start).add(end).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o
   }
-  const lathe=(name:string,points:[number,number][],m:THREE.Material,parent:THREE.Object3D=subject)=>mesh(new THREE.LatheGeometry(points.map(([x,y])=>new THREE.Vector2(x,y)),64),m,parent,name)
+  const lathe=(name:string,points:[number,number][],m:THREE.Material,parent:THREE.Object3D=subject)=>mesh(new THREE.LatheGeometry(roundedProfile(points,.26,[1,points.length-2]),64),m,parent,name)
   // Compact chamfered stone curb directly cradling the ceramic basin foot, replacing the oversized plain stone disc.
   lathe('bathing-paving',[[0,-.065],[.84,-.065],[.865,-.048],[.86,-.010],[.835,.018],[.805,.032],[.775,.035],[0,.035]],stone)
   const foot=mesh(new THREE.CylinderGeometry(.65,.68,.14,48),ceramic,subject,'bathing-basin-foot');foot.position.y=.105
   // Closed thick vessel: flat floor, open interior and rounded rim; no solid cylinder filled with water.
-  const basin=lathe('bathing-basin',[[0,.175],[.72,.175],[.86,.28],[.94,.58],[.935,.62],[.91,.64],[.88,.62],[.875,.58],[.80,.31],[.69,.235],[0,.235]],ceramic)
+  const basin=lathe('bathing-basin',[[0,.175],[.72,.175],[.825,.228],[.90,.363],[.94,.58],[.935,.62],[.91,.64],[.88,.62],[.875,.58],[.80,.31],[.69,.235],[0,.235]],ceramic)
   const rim=mesh(new THREE.TorusGeometry(.905,.026,12,64),rimMat,subject,'bathing-basin-rim');rim.rotation.x=Math.PI/2;rim.position.y=.62
   // Chamfered wooden ladle rest seated on the basin rim beneath the resting ladle handle (clear of grip cue anchor).
   const ladleRest=new THREE.Group();ladleRest.name='bathing-ladle-rest';subject.add(ladleRest)
@@ -189,7 +190,7 @@ export function createBuddhaBathingModel() {
 
   const lotus=mesh(new THREE.CylinderGeometry(.23,.28,.10,48),gold,subject,'bathing-lotus-core');lotus.position.y=.65
   const pillar=mesh(new THREE.CylinderGeometry(.18,.21,.365,32),gold,subject,'bathing-lotus-support');pillar.position.y=.4175
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,p=ball('bathing-lotus-petal-'+i,[Math.sin(a)*.20,.65,Math.cos(a)*.20],[.10,.07,.16],gold);p.rotation.y=a}
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,p=ball('bathing-lotus-petal-'+i,[Math.sin(a)*.20,.65,Math.cos(a)*.20],[.102,.054,.164],gold);p.rotation.set(-.27,a,0,'YXZ')}
 
   // Stylized warm gilt-bronze Prince Siddhartha standing infant statue via Loop subdivision.
   const statue=new THREE.Group();statue.name='bathing-statue';subject.add(statue)

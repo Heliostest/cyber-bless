@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -22,7 +23,7 @@ export function createTortillaPressModel() {
   const upper=add(lidJoint,'tortilla-upper-plate',new THREE.BoxGeometry(2.16,.15,2.16),pale,0,0,1.1)
   const stemGeometry=new THREE.CylinderGeometry(.055,.055,.18,32);stemGeometry.rotateZ(Math.PI/2)
   add(lidJoint,'tortilla-lid-knob-stem',stemGeometry,honey,1.14,0,2.02)
-  const knobGeometry=new THREE.CylinderGeometry(.13,.13,.18,32);knobGeometry.rotateZ(Math.PI/2)
+  const knobGeometry=turnedSolid([[.078,-.09],[.089,-.085],[.097,-.071],[.101,-.046],[.125,.002],[.13,.028],[.122,.058],[.099,.079],[.065,.09]]);knobGeometry.rotateZ(Math.PI/2)
   const knob=add(lidJoint,'tortilla-lid-knob',knobGeometry,teal,1.28,0,2.02)
   axle('tortilla-back-axle',.055,2.32,0,.38,-1.1)
   for(const side of [-1,1]){
@@ -32,7 +33,7 @@ export function createTortillaPressModel() {
   }
   const leverJoint=new THREE.Group();leverJoint.name='tortilla-lever-joint';leverJoint.position.set(0,.635,1.35);subject.add(leverJoint)
   const bar=box(leverJoint,'tortilla-lever-bar',.22,.16,3.20,honey,0,0,-1.60)
-  const gripGeometry=new THREE.CapsuleGeometry(.16,.24,12,32);gripGeometry.rotateX(Math.PI/2)
+  const gripGeometry=turnedSolid([[.035,-.28],[.081,-.273],[.128,-.252],[.155,-.21],[.16,-.17],[.155,-.105],[.148,.03],[.15,.125],[.156,.193],[.15,.228],[.136,.25],[.113,.26]]);gripGeometry.rotateX(Math.PI/2)
   const grip=add(leverJoint,'tortilla-lever-grip',gripGeometry,teal,0,0,-3.0)
   const roller=axle('tortilla-pressure-roller',.10,.28,0,-.08,-.40,leverJoint)
   axle('tortilla-front-axle',.055,.60,0,.635,1.35)

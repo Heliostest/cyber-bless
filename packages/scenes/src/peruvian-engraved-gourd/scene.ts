@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 ﻿import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
@@ -19,7 +20,7 @@ const COPY = {
   done: '愿日常的小事，也留下一点温暖的光。',
 } as const
 const ease = (t: number) => t * t * (3 - 2 * t)
-const RADII = [0, .43, .69, .85, .94, .96, .92, .83, .68, .49, .32, .22, .17, .145, .11, 0]
+const RADII = [0, .43, .69, .856, .942, .96, .923, .816, .647, .445, .287, .204, .174, .157, .121, 0]
 function surfacePoint(theta: number, y: number) {
   const t = THREE.MathUtils.clamp((y - .15) / 2.35, 0, 1), q = t * (RADII.length - 1), i = Math.min(RADII.length - 2, Math.floor(q)), s = q - i
   const a = RADII[Math.max(0, i - 1)]!, b = RADII[i]!, c = RADII[i + 1]!, d = RADII[Math.min(RADII.length - 1, i + 2)]!
@@ -141,7 +142,7 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
   }
   const shell = add('gourd-shell', shellGeometry, surface(0, 0), [0, 0, 0], assembly); shell.userData.toonSurface = { shading: 'smooth' }
   const burin = new THREE.Group(); burin.name = 'gourd-burin'; assembly.add(burin)
-  const handle = add('gourd-burin-handle', new THREE.SphereGeometry(1, 24, 16), toolWood, [0, .27, 0], burin); handle.scale.set(.055, .18, .055)
+  const handle = add('gourd-burin-handle', turnedSolid([[.39,-1],[.53,-.96],[.56,-.86],[.5,-.62],[.57,-.32],[.90,.15],[1,.43],[.95,.68],[.81,.84],[.55,.95],[.29,1]],24), toolWood, [0, .27, 0], burin); handle.scale.set(.055, .18, .055)
   add('gourd-burin-shaft', new THREE.CylinderGeometry(.018, .012, .16, 20), metal, [0, .085, 0], burin)
   const point = add('gourd-burin-point', new THREE.ConeGeometry(.018, .04, 20), metal, [0, -.005, 0], burin); point.rotation.z = Math.PI
   burin.rotation.set(.48, 0, -.62)

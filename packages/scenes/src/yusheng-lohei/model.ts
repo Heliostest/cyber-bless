@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, reflectMetal, woodGrain, weave, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -39,7 +40,7 @@ export function createYushengModel() {
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));if(normals.length===faces.length)g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));else g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();if(raw!==source)raw.dispose();source.dispose();return g
   }
   const mesh=(name:string,geometry:THREE.BufferGeometry,mat:THREE.Material,parent:THREE.Object3D)=>{const m=new THREE.Mesh(finish(geometry),mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-  const lathe=(p:number[][])=>new THREE.LatheGeometry(p.map(v=>new THREE.Vector2(v[0]!,v[1]!)),72)
+  const lathe=(p:number[][])=>new THREE.LatheGeometry(roundedProfile(p,.23,[1]),72)
   const tableBuild=addRoundLowTable(root,{
     name:'round-dining-table',topName:'round-dining-table',radius:1.80,surfaceY:.16,thickness:.068,center:[0,0],
     groundY:getEnvironmentSurfaceY('yusheng-lohei'),finish:'chestnut',color:'#ca9568',frameColor:'#aa7a56',
@@ -69,8 +70,12 @@ export function createYushengModel() {
     group.userData.turn=index*.473;food.push(group);return group
   }
   for(let i=0;i<168;i++){
-    const center=[[-.12,0],[-.04,.018],[.05,-.018],[.14,.015]],width=.012+(i%3)*.002
-    const outline=[...center.map(([x,z])=>new THREE.Vector2(x!,z!+width)),...center.slice().reverse().map(([x,z])=>new THREE.Vector2(x!,z!-width))]
+    const bend=.012+.023*frac(i*.79),width=.012+(i%3)*.002
+    const edge=(side:number)=>Array.from({length:7},(_,k)=>{
+      const u=k/6,z=bend*Math.sin(Math.PI*(u*1.47+frac(i*.367)))
+      return new THREE.Vector2(-.12+.26*u,z+side*width*(.70+.30*Math.sin(Math.PI*u)))
+    })
+    const outline=[...edge(1),...edge(-1).reverse()]
     const strip=new THREE.Shape(outline);strip.closePath()
     // Capped extrusions remain solid when the tossed strips turn toward the camera.
     const stripGeo=new THREE.ExtrudeGeometry(strip,{depth:.014,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2}).translate(0,0,.002).rotateX(-Math.PI/2).scale(1+(i%4)*.12,1,1)

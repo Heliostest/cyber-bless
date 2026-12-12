@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -649,14 +650,14 @@ export function createCharkhaModel() {
   }
   const axle = add('charkha-wheel-axle', new THREE.CylinderGeometry(.035, .035, .70, 24), iron, [.60, 1.12, 0]); axle.rotation.x = Math.PI / 2
   const wheel = new THREE.Group(); wheel.name = 'charkha-wheel'; wheel.position.set(.60, 1.12, 0); subject.add(wheel)
-  const hub = add('charkha-hub', new THREE.CylinderGeometry(.12, .12, .27, 32), darkWood, [0, 0, 0], wheel); hub.rotation.x = Math.PI / 2
+  const hub = add('charkha-hub', turnedSolid([[.085,-.135],[.10,-.124],[.118,-.096],[.12,-.076],[.12,.076],[.118,.096],[.10,.124],[.085,.135]]), darkWood, [0, 0, 0], wheel); hub.rotation.x = Math.PI / 2
   for (const side of [-1, 1]) add('charkha-rim-' + side, new THREE.TorusGeometry(.72, .045, 14, 64), rimWood, [0, 0, side * .065], wheel)
   add('charkha-rim-core', new THREE.TorusGeometry(.72, .033, 14, 64), darkWood, [0, 0, 0], wheel)
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4, spoke = add('charkha-spoke-' + i, new RoundedBoxGeometry(.65, .052, .11, 3, .010), wood, [Math.cos(angle) * .385, Math.sin(angle) * .385, 0], wheel); spoke.rotation.z = angle
   }
   add('charkha-crank-arm', new RoundedBoxGeometry(.50, .07, .07, 3, .012), iron, [.25, 0, .30], wheel)
-  const crank = add('charkha-crank', new THREE.CylinderGeometry(.078, .09, .28, 32).rotateX(Math.PI / 2), darkWood, [.46, 0, .465], wheel)
+  const crank = add('charkha-crank', turnedSolid([[.061,-.14],[.074,-.135],[.079,-.121],[.069,-.09],[.058,-.032],[.061,.01],[.086,.067],[.09,.088],[.085,.11],[.064,.129],[.034,.14]]).rotateX(Math.PI / 2), darkWood, [.46, 0, .465], wheel)
 
   const spindle = new THREE.Group(); spindle.name = 'charkha-spindle'; spindle.position.set(-.90, .65, 0); subject.add(spindle)
   add('charkha-shaft', new THREE.CylinderGeometry(.013, .028, 1.34, 28).rotateX(Math.PI / 2), iron, [0, 0, .39], spindle)

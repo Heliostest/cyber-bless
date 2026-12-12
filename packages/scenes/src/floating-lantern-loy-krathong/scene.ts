@@ -187,15 +187,15 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   const boat = new THREE.Group(); boat.name = 'krathong-boat'; world.add(boat)
   add('krathong-banana-base', new THREE.CylinderGeometry(.40, .36, .105, 56), leafBaseMat, new THREE.Vector3(0, .055, 0), boat)
   // Lush double-tier staggered Bai Tong lotus crown: gently splayed outer leaves + taller inward-cupping inner tier.
-  const outerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.318, widthScale: 1.0, baseZ: 0.136, tipZ: 0.114, archZ: 0.022 })
-  const innerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.356, widthScale: 0.78, baseZ: 0.102, tipZ: 0.016, archZ: 0.018 })
+  const outerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.318, widthScale: 1.0, baseZ: 0.136, tipZ: 0.142, archZ: 0.041 })
+  const innerLeafGeo = createFoldedBananaLeafGeometry({ height: 0.356, widthScale: 0.78, baseZ: 0.102, tipZ: 0.006, archZ: 0.035 })
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * Math.PI * 2
     const outerLeaf = add(`krathong-folded-leaf-${i}`, outerLeafGeo, leafFolds[i % 3], new THREE.Vector3(Math.sin(a) * .346, .088, Math.cos(a) * .346), boat)
     outerLeaf.rotation.order = 'YXZ'
     outerLeaf.rotation.y = a
     outerLeaf.rotation.x = Math.sin(i * 2.31) * 0.040
-    outerLeaf.rotation.z = Math.cos(i * 3.17) * 0.038
+    outerLeaf.rotation.z = Math.cos(i * 2.89) * 0.048
     outerLeaf.scale.y = 0.96 + 0.07 * (0.5 + 0.5 * Math.sin(i * 4.13))
 
     const aInner = (i + 0.5) / 14 * Math.PI * 2

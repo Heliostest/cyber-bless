@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -13,7 +14,7 @@ export function createFoldingFanModel() {
   const ribs:THREE.Mesh<THREE.ExtrudeGeometry>[]=[],joints:THREE.Group[]=[],leaves:THREE.Mesh<THREE.BufferGeometry>[]=[],spacing=.016,minSpread=1.30,maxSpread=2.72
   for(let i=0;i<17;i++){
     const outer=i===0||i===16,b=.0015,w=(outer?.12:.075)-b*2,depth=outer?.020:.008,core=depth-b*2,s=new THREE.Shape()
-    s.moveTo(-.0985,-.0785);s.quadraticCurveTo(0,-.1785,.0985,-.0785);s.lineTo(.0935,.15);s.lineTo(w/2,.30);s.lineTo(w/2,2.8585);s.quadraticCurveTo(w/2,2.9185,0,2.9185);s.quadraticCurveTo(-w/2,2.9185,-w/2,2.8585);s.lineTo(-w/2,.30);s.lineTo(-.0935,.15);s.closePath()
+    s.moveTo(-.0985,-.0785);s.quadraticCurveTo(0,-.1785,.0985,-.0785);s.lineTo(.0935,.12);s.bezierCurveTo(.0935,.21,w*.42,.26,w*.42,.47);s.lineTo(w/2,2.8585);s.quadraticCurveTo(w/2,2.9185,0,2.9185);s.quadraticCurveTo(-w/2,2.9185,-w/2,2.8585);s.lineTo(-w*.42,.47);s.bezierCurveTo(-w*.42,.26,-.0935,.21,-.0935,.12);s.closePath()
     const hole=new THREE.Path();hole.absarc(0,0,.058+b,0,Math.PI*2,true);s.holes.push(hole)
     const geometry=new THREE.ExtrudeGeometry(s,{depth:core,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:24});geometry.translate(0,0,-core/2)
     const joint=new THREE.Group();joint.name='fan-rib-joint-'+i;joint.position.z=(i-8)*spacing;fan.add(joint);joints.push(joint)
@@ -23,7 +24,9 @@ export function createFoldingFanModel() {
   const cylinder=(name:string,r:number,length:number,z:number)=>{const g=new THREE.CylinderGeometry(r,r,length,48);g.rotateX(Math.PI/2);const m=add(name,g,brass);m.position.z=z;return m}
   const shaft=cylinder('fan-pin',.052,.34,0)
   cylinder('fan-back-washer',.132,.025,-.151);cylinder('fan-front-washer',.132,.025,.151)
-  cylinder('fan-back-cap',.13,.035,-.18);const frontCap=cylinder('fan-front-cap',.13,.035,.18)
+  const capGeometry=turnedSolid([[.114,-.0175],[.127,-.014],[.13,-.008],[.13,.008],[.127,.014],[.114,.0175]],48).rotateX(Math.PI/2)
+  const backCap=add('fan-back-cap',capGeometry,brass);backCap.position.z=-.18
+  const frontCap=add('fan-front-cap',capGeometry,brass);frontCap.position.z=.18
   const rows=[1.42,1.49,1.55,2.50,2.57,2.73]
   for(let i=0;i<16;i++){
     const g=new THREE.BufferGeometry(),indices:number[]=[]

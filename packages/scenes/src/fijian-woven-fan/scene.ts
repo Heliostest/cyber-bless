@@ -82,14 +82,18 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
   const joint = box('fan-neck-joint', [.205, .22, .17], [0, .86, .03], reedCollar, fan)
   // Freely drawn spade-shaped leaf. Its over/under weave is a contemporary
   // simplification, not the coiled construction or decoration of a museum item.
-  const outline: [number, number][] = [[0, .92], [-.23, 1.04], [-.50, 1.29], [-.68, 1.61], [-.67, 1.87], [-.48, 2.09], [-.20, 2.28], [0, 2.43], [.20, 2.28], [.48, 2.09], [.67, 1.87], [.68, 1.61], [.50, 1.29], [.23, 1.04]]
+  const outline: [number, number][] = [
+    [0, .92], [-.18, 1.01], [-.455, 1.25], [-.65, 1.55], [-.69, 1.79],
+    [-.59, 2.003], [-.34, 2.21], [-.105, 2.355], [0, 2.425],
+    [.105, 2.355], [.34, 2.21], [.59, 2.003], [.69, 1.79], [.65, 1.55], [.455, 1.25], [.18, 1.01],
+  ]
   const outlineCurve = new THREE.CatmullRomCurve3(outline.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'centripetal')
-  const boundary = outlineCurve.getPoints(168).map(p => new THREE.Vector2(p.x, p.y))
+  const boundary = outlineCurve.getPoints(192).map(p => new THREE.Vector2(p.x, p.y))
   const bladeGeo = new THREE.ExtrudeGeometry(new THREE.Shape(boundary), { depth: .030, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, steps: 1 })
   bladeGeo.translate(0, 0, .004)
   const blade = add('fan-woven-core', bladeGeo, bladeCore, [0, 0, -.014], fan)
   blade.userData.toonSurface = { outline: false }
-  tube('fan-bound-edge', outline.map(([x, y]) => [x, y, .018]), .035, reedFrame, fan, true, 120, true)
+  tube('fan-bound-edge', outline.map(([x, y]) => [x, y, .018]), .029, reedFrame, fan, true, 120, true)
   const intersections = (level: number, direction: number) => {
     const points: THREE.Vector2[] = []
     for (let i = 0; i < boundary.length - 1; i++) {

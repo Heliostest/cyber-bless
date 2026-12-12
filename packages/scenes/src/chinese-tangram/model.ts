@@ -33,7 +33,16 @@ export function createTangramModel() {
   for(const [name,color,points] of definitions){
     const center=new THREE.Vector2(points.reduce((s,p)=>s+p[0]!,0)/points.length,points.reduce((s,p)=>s+p[1]!,0)/points.length)
     const shape=new THREE.Shape();points.forEach((p,i)=>shape[i?'lineTo':'moveTo']((p[0]!-center.x)*.6*.985,-(p[1]!-center.y)*.6*.985));shape.closePath()
-    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false,steps:1});geometry.rotateX(-Math.PI/2)
+    // Keep the full outline at mid-height and the same area ratios on all seven faces.
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false,steps:3})
+    geometry.rotateX(-Math.PI/2)
+    const p=geometry.getAttribute('position')
+    for(let i=0;i<p.count;i++){
+      const y=p.getY(i)
+      if(y<.001 || y>.079) p.setXYZ(i,p.getX(i)*.987,y,p.getZ(i)*.987)
+      else p.setY(i,y<.04?.006:.074)
+    }
+    geometry.computeVertexNormals()
     const piece=new THREE.Group();piece.name='tangram-'+name;subject.add(piece);pieces.push(piece)
     shells.push(add(piece,piece.name+'-shell',geometry,[material(color,.74),maple]))
     destinations.push(new THREE.Vector3((center.x-2)*.6,.045,(center.y-2)*.6))

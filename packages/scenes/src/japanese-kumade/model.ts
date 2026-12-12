@@ -35,9 +35,9 @@ export function createJapaneseKumadeModel(){
  box('kumade-preparation-shelf',1.45,.04,.20,-1.20,.21,.09,woodShelf,.008)
  box('kumade-preparation-trim',1.45,.06,.08,-1.20,.78,0,red,.012)
  // Seven separated prongs join a broad central hub and long handle in one closed outline.
- const rake=new THREE.Shape();rake.moveTo(-.057,.123);rake.lineTo(-.057,.82);rake.lineTo(-.327,.96);rake.lineTo(-.327,1.05)
- for(let i=-3;i<=3;i++){const x=i*.30,y=2.40-Math.abs(i)*.08;rake.lineTo(x-.027,y);rake.quadraticCurveTo(x-.027,y+.037,x,y+.037);rake.quadraticCurveTo(x+.027,y+.037,x+.027,y);rake.lineTo(i*.10+.027,1.05);if(i<3)rake.lineTo((i+1)*.10-.027,1.05)}
- rake.lineTo(.327,.96);rake.lineTo(.057,.82);rake.lineTo(.057,.123);rake.closePath()
+ const rake=new THREE.Shape();rake.moveTo(-.057,.123);rake.lineTo(-.057,.77);rake.quadraticCurveTo(-.057,.865,-.327,.96);rake.lineTo(-.327,1.05)
+ for(let i=-3;i<=3;i++){const x=i*.30,y=2.40-Math.abs(i)*.08;rake.quadraticCurveTo(i*.195-.024,1.53,x-.026,y);rake.quadraticCurveTo(x-.026,y+.037,x,y+.037);rake.quadraticCurveTo(x+.026,y+.037,x+.026,y);rake.quadraticCurveTo(i*.195+.024,1.53,i*.10+.027,1.05);if(i<3)rake.lineTo((i+1)*.10-.027,1.05)}
+ rake.lineTo(.327,.96);rake.quadraticCurveTo(.057,.865,.057,.77);rake.lineTo(.057,.123);rake.closePath()
  const rakeGeo=new THREE.ExtrudeGeometry(rake,{depth:.054,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2,steps:1,curveSegments:14}).translate(0,0,.003)
  {
   const pos=rakeGeo.getAttribute('position'),norm=rakeGeo.getAttribute('normal'),colors=new Float32Array(pos.count*3)

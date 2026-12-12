@@ -1,5 +1,11 @@
 # 竹筒叩石
 
+## 2026-12-13 产品器物造型
+
+供水竹管和外套的断口做了细小倒角，管端略鼓，顺着管身回收。保留原有出水通道与翻转竹筒。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/japanese-shishi-odoshi.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 竹筒和立柱分别沿长度显纹，斜切口留浅色，池沿石面下部压成青灰色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-shishi-odoshi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-shishi-odoshi)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -27,7 +27,10 @@ const COPY = {
 type Checkpoint = 0 | 1 | 2 | 3
 const HOME = new THREE.Vector3(-.48, .78, .08), SEATED = new THREE.Vector3(.87, .94, -.06)
 const BRUSH_HOME = new THREE.Vector3(-1.02, .825, .56), HEIGHT = 1.42
-const radius = (y: number) => .51 * Math.pow(Math.max(0, Math.sin(Math.PI * y / HEIGHT)), .65) * (1 - .24 * y / HEIGHT)
+const radius = (y: number) => {
+  const u = y / HEIGHT
+  return .439 * Math.sqrt(Math.max(0, 4 * u * (1 - u))) * (1.09 - .18 * u)
+}
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original digital spring craft, without copying an artisan's motif or enacting a religious rite. */
@@ -138,7 +141,7 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   cupProfile.push([0, .917])
   lathe('egg-cup-bowl', cupProfile, clay, [0, 0, 0], cup)
   const rim = add('egg-cup-cream-rim', new THREE.TorusGeometry(radius(.25) + .018, .018, 16, 64), cupCream, [0, 1.183, 0], cup); rim.rotation.x = Math.PI / 2
-  const cupTarget = add('egg-cup-target', new THREE.SphereGeometry(1, 24, 16), cupCream, [0, 1.125, .303], cup); cupTarget.scale.set(.13, .055, .025)
+  const cupTarget = add('egg-cup-target', new THREE.SphereGeometry(1, 24, 16), cupCream, [0, 1.125, radius(.2) + .034], cup); cupTarget.scale.set(.13, .055, .025)
   cupTarget.userData.toonSurface = { outline: false }
   const egg = new THREE.Group(); egg.name = 'sorbian-painted-egg'; world.add(egg)
   const profile: [number, number][] = Array.from({ length: 81 }, (_, i) => { const y = HEIGHT * i / 80; return [radius(y), y] })

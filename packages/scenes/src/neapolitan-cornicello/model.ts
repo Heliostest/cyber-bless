@@ -7,10 +7,10 @@ import { addObjectCradle } from '../cozy-furniture'
 // An original flat-backed relief: a rounded upper section, curved taper and
 // single closed tip. The digital solid does not reproduce hollow manufacture.
 function hornGeometry() {
- const curve=new THREE.CubicBezierCurve3(new THREE.Vector3(-.10,0,-.48),new THREE.Vector3(-.46,0,-.03),new THREE.Vector3(.30,0,.20),new THREE.Vector3(.16,0,.50))
+ const curve=new THREE.CubicBezierCurve3(new THREE.Vector3(-.10,0,-.48),new THREE.Vector3(-.414,0,-.031),new THREE.Vector3(.335,0,.19),new THREE.Vector3(.16,0,.50))
  const rows=48,sides=24,vertices:number[]=[],indices:number[]=[]
  for(let i=0;i<rows;i++){
-  const u=i/rows,p=curve.getPoint(u),t=curve.getTangent(u),normal=new THREE.Vector3(t.z,0,-t.x).normalize(),radius=.14*Math.pow(1-u,.8)
+  const u=i/rows,p=curve.getPoint(u),t=curve.getTangent(u),normal=new THREE.Vector3(t.z,0,-t.x).normalize(),radius=.14*Math.pow(1-u,.88)*(1+.10*Math.sin(2*Math.PI*u))
   for(let j=0;j<=sides;j++){const a=Math.PI*j/sides;vertices.push(p.x+normal.x*radius*Math.cos(a),j===0||j===sides?0:2*radius*Math.sin(a),p.z+normal.z*radius*Math.cos(a))}
  }
  for(let i=0;i<rows-1;i++){

@@ -1638,13 +1638,22 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
 
   const bread = new THREE.Group(); bread.name = 'basket-bread'; world.add(bread)
   const breadBody = pebble([0, 0, 0], [0.37, 0.22, 0.33], crust, bread); breadBody.name = 'basket-bread-body'
+  // Only the underside settles onto the board. Keep the crown shared by the scoring and flecks.
+  breadBody.geometry = breadBody.geometry.clone()
+  const loaf = breadBody.geometry.getAttribute('position')
+  for (let i = 0; i < loaf.count; i++) {
+    const y = loaf.getY(i)
+    if (y < 0) loaf.setY(i, y * (1 + .82 * (1 + y)))
+  }
+  breadBody.geometry.computeVertexNormals()
   const scores = new THREE.Group(); scores.name = 'basket-bread-scores'; bread.add(scores)
   for (const row of [-1, 0, 1]) {
     const points = Array.from({ length: 23 }, (_, i) => {
-      const x = (i / 22 - 0.5) * 0.49, z = row * 0.13 + x * 0.20
+      const x = (i / 22 - 0.5) * (.52 - Math.abs(row) * .075)
+      const z = row * .13 + x * .17 + .028 * Math.sin(Math.PI * i / 22)
       return new THREE.Vector3(x, Math.sqrt(Math.max(0, 1 - (x / 0.37) ** 2 - (z / 0.33) ** 2)) * 0.22 + 0.004, z)
     })
-    scores.add(tube(points, 0.017, breadCut))
+    scores.add(tube(points, 0.013, breadCut))
   }
   for (let i = 0; i < 14; i++) {
     const a = i * 2.399, r = 0.1 + (i % 4) * 0.038, x = Math.cos(a) * r, z = Math.sin(a) * r

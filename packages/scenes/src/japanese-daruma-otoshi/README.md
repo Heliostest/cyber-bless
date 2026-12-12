@@ -1,5 +1,11 @@
 # 木槌落片
 
+## 2026-12-13 产品器物造型
+
+木偶脸颊和头顶用连续弧度衔接，脸部彩绘随表面贴合。叠片与槌头边缘略圆，接触面仍平。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/japanese-daruma-otoshi.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 三色木片与红色头部的光泽沿曲面过渡，片间压暗，木槌带蜜色纹理。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-daruma-otoshi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-daruma-otoshi)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -18,12 +18,16 @@ export function createKendamaModel() {
   const lathe=(points:number[][],segments=48)=>new THREE.LatheGeometry(points.map(([r,y])=>new THREE.Vector2(r,y)),segments)
   const R=.34
   function cup(radius:number){
-    const rim=R-Math.sqrt(R*R-radius*radius),points=[[0,-.11],[.12,-.11],[radius+.022,rim-.055],[radius+.022,rim],[radius,rim]]
+    const rim=R-Math.sqrt(R*R-radius*radius),points=[
+      [0,-.11],[.12,-.11],[.138,-.102],[.155,-.08],
+      [radius+.005,rim-.059],[radius+.019,rim-.037],[radius+.022,rim-.022],
+      [radius+.022,rim-.009],[radius+.017,rim-.002],[radius+.011,rim],[radius,rim],
+    ]
     for(let i=1;i<=20;i++){const r=radius*(1-i/20);points.push([r,R-Math.sqrt(R*R-r*r)])}
     return lathe(points)
   }
   const ken=new THREE.Group();ken.name='kendama-ken';subject.add(ken)
-  const handle=add('kendama-handle',lathe([[0,.12],[.16,.12],[.16,.20],[.14,.34],[.125,.55],[.105,.88],[.115,1.14],[.12,1.32],[0,1.34]]),wood,[0,0,0],ken)
+  const handle=add('kendama-handle',lathe([[0,.12],[.16,.12],[.164,.18],[.161,.21],[.15,.27],[.14,.34],[.125,.55],[.112,.8],[.109,.91],[.11,1.02],[.115,1.14],[.12,1.32],[0,1.34]]),wood,[0,0,0],ken)
   const baseCup=add('kendama-base-cup',cup(.19),wood,[0,R-Math.sqrt(R*R-.19*.19),0],ken);baseCup.rotation.z=Math.PI
   const cross=add('kendama-crosspiece',new THREE.CylinderGeometry(.115,.115,1.0,40),wood,[0,1.20,0],ken);cross.rotation.z=Math.PI/2
   const big=add('kendama-big-cup',cup(.265),wood,[.50,1.20,0],ken);big.rotation.z=-Math.PI/2

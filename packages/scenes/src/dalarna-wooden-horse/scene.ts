@@ -289,25 +289,49 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   // Four distinct legs and an extruded carved silhouette retain a wooden toy's broad planes.
   const horse = new THREE.Group(); horse.name = 'dalarna-horse'; world.add(horse)
   const profile = new THREE.Shape()
-  profile.moveTo(-.52, .48); profile.bezierCurveTo(-.69, .63, -.64, .94, -.40, 1.00)
+  profile.moveTo(-.52, .48); profile.bezierCurveTo(-.695, .61, -.68, .96, -.40, 1.00)
   profile.quadraticCurveTo(-.12, 1.04, .17, 1.00); profile.bezierCurveTo(.23, 1.16, .21, 1.40, .34, 1.54)
   profile.lineTo(.46, 1.42); profile.lineTo(.56, 1.52); profile.lineTo(.59, 1.33)
-  profile.bezierCurveTo(.71, 1.29, .91, 1.20, .88, 1.08); profile.quadraticCurveTo(.82, 1.01, .71, 1.09)
-  profile.lineTo(.52, 1.15); profile.bezierCurveTo(.48, .98, .58, .68, .46, .49)
-  profile.quadraticCurveTo(.03, .40, -.52, .48)
+  profile.bezierCurveTo(.72, 1.27, .92, 1.17, .87, 1.075)
+  profile.quadraticCurveTo(.84, 1.01, .727, 1.065)
+  profile.quadraticCurveTo(.548, 1.14, .528, 1.075)
+  profile.bezierCurveTo(.507, .976, .61, .696, .46, .49)
+  profile.bezierCurveTo(.29, .42, -.33, .401, -.52, .48)
   const bodyGeo = new THREE.ExtrudeGeometry(profile, { depth: .36, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .034, bevelThickness: .034, curveSegments: 24 }); bodyGeo.translate(0, 0, -.18)
   projectWoodBlockUVs(bodyGeo, 'y', { tilt: .34 })
   add(bodyGeo, red, [0, 0, 0], 'horse-carved-body', horse)
   let i = 0
   for (const x of [-.40, .36]) for (const z of [-.145, .145]) {
-    const legGeo = new THREE.CylinderGeometry(.10, .13, .55, 24)
+    const legGeo = new THREE.LatheGeometry([
+      [0, -.275], [.115, -.275], [.123, -.26], [.114, -.214], [.087, -.15],
+      [.085, -.08], [.103, .04], [.147, .18], [.155, .267], [.13, .364], [0, .395],
+    ].map(([r, h]) => new THREE.Vector2(r, h)), 12)
+    const pos = legGeo.getAttribute('position')
+    for (let v = 0; v < pos.count; v++) {
+      const upper = THREE.MathUtils.smoothstep(pos.getY(v), -.18, .37)
+      pos.setX(v, pos.getX(v) + Math.sign(x) * (.02 - .034 * upper))
+      pos.setZ(v, pos.getZ(v) * .82 - Math.sign(z) * .065 * upper)
+    }
+    legGeo.computeVertexNormals()
     projectWoodBlockUVs(legGeo, 'y', { tilt: .40 + i * .72, flipU: i % 2 === 1 })
     const legMat = x > 0 ? legRedFront : legRedBack
     add(legGeo, legMat, [x, .275, z], `horse-leg-${i++}`, horse)
-    box(.19, .07, .19, darkRed, [x, .05, z], '', horse, 'y', .35)
+    const hoof = new THREE.LatheGeometry([[.116, .011], [.125, .015], [.117, .061], [.11, .069]].map(([r, h]) => new THREE.Vector2(r, h)), 12)
+    hoof.scale(1, 1, .82)
+    projectWoodBlockUVs(hoof, 'y', { tilt: .35 })
+    add(hoof, darkRed, [x + Math.sign(x) * .02, 0, z], '', horse)
   }
-  const saddle = box(.46, .28, .022, saddleCream, [-.12, .83, .229], 'horse-painted-saddle', horse, 'y', .24)
-  const saddleParts: THREE.Object3D[] = [saddle, box(.46, .28, .022, saddleCream, [-.12, .83, -.229], '', horse, 'y', .24)]
+  const saddleShape = new THREE.Shape()
+  saddleShape.moveTo(-.225, .134)
+  saddleShape.quadraticCurveTo(0, .16, .225, .134)
+  saddleShape.lineTo(.212, -.036)
+  saddleShape.bezierCurveTo(.208, -.182, -.208, -.182, -.212, -.036)
+  saddleShape.closePath()
+  const saddleGeo = new THREE.ExtrudeGeometry(saddleShape, { depth: .016, bevelSize: .004, bevelThickness: .003, bevelSegments: 2 })
+  saddleGeo.translate(0, 0, -.008)
+  projectWoodBlockUVs(saddleGeo, 'y', { tilt: .24 })
+  const saddle = add(saddleGeo, saddleCream, [-.12, .83, .229], 'horse-painted-saddle', horse)
+  const saddleParts: THREE.Object3D[] = [saddle, add(saddleGeo, saddleCream, [-.12, .83, -.229], '', horse)]
   // Simple invented leaf strokes avoid copying a maker's decorative pattern.
   for (const z of [-.247, .247]) {
     for (const x of [-.27, .03]) {

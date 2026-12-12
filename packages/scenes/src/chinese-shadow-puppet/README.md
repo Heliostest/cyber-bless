@@ -1,5 +1,11 @@
 # 影偶小戏 / Chinese shadow puppet
 
+## 2026-12-13 产品器物造型
+
+影偶鸟翼的三处羽尖之间以短弧相连，保留羽尖和镂空的清楚折角。铰点、操杆和投影关系不动。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/chinese-shadow-puppet.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 纸鸟原色块增加透光感，布幕中心暖亮、边缘收暗，木架沿构件方向显纹，灯罩提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-shadow-puppet.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-shadow-puppet)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface, type CraftSurfaceOptions } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -56,13 +57,24 @@ export function createKoreanSotdaeModel(){
  const shaft=mesh(actor,'sotdae-shaft',new THREE.CylinderGeometry(.055,.055,1.56,32),'#bc8866',[0,.78,0])
  const collars=[.35,1.05].map((y,i)=>mesh(actor,`sotdae-collar-${i}`,new THREE.CylinderGeometry(.075,.075,.10,32),'#cea074',[0,y,0]))
  const duck=new THREE.Group();duck.name='sotdae-duck';actor.add(duck)
- const ellipsoid=(name:string,p:[number,number,number],scale:[number,number,number],color:string)=>{const m=mesh(duck,name,new THREE.SphereGeometry(1,28,20),color,p);m.scale.set(...scale);return m}
- ellipsoid('sotdae-bird-body',[0,1.68,0],[.16,.20,.36],'#e2bd8c')
- const tail=mesh(duck,'sotdae-bird-tail',new THREE.ConeGeometry(.13,.36,24),'#e2bd8c',[0,1.66,-.36]);tail.rotation.x=-Math.PI/2
- const start=new THREE.Vector3(0,1.72,.17),end=new THREE.Vector3(0,1.99,.25),neck=mesh(duck,'sotdae-bird-neck',new THREE.CylinderGeometry(.08,.085,start.distanceTo(end),24),'#e2bd8c',start.clone().add(end).multiplyScalar(.5).toArray() as [number,number,number]);neck.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.sub(start).normalize())
- ellipsoid('sotdae-bird-head',[0,2.02,.28],[.12,.13,.14],'#e2bd8c')
- mesh(duck,'sotdae-bird-bill',new RoundedBoxGeometry(.17,.065,.26,3,.022),'#f0d498',[0,2,.475])
- for(const side of[-1,1]){ellipsoid(`sotdae-bird-wing-${side}`,[side*.14,1.68,-.02],[.055,.115,.245],'#cc9e72');const eye=mesh(duck,`sotdae-bird-eye-${side}`,new THREE.SphereGeometry(.018,18,14),'#4a3f42',[side*.109,2.055,.33]);eye.userData.toonSurface={outline:false}}
+ // Longitudinal carved sections narrow toward the tail. Flatten the wing and bill
+ // across the section, keeping the rising back and breast as long curves.
+ const carving=(name:string,section:number[][],p:[number,number,number],color='#e2bd8c')=>
+  mesh(duck,name,new THREE.LatheGeometry(roundedProfile(section,.38),24),color,p)
+ const body=carving('sotdae-bird-body',[[0,-.43],[.077,-.30],[.146,-.15],[.185,.05],[.18,.17],[.133,.266],[.062,.31],[0,.315]],[0,1.68,0])
+ body.rotation.x=Math.PI/2;body.scale.z=1.07
+ const tail=carving('sotdae-bird-tail',[[0,-.20],[.083,-.196],[.11,-.10],[.106,.07],[0,.14]],[0,1.727,-.347])
+ tail.rotation.x=Math.PI/2-.34;tail.scale.z=.52
+ const neck=carving('sotdae-bird-neck',[[0,0],[.146,.02],[.139,.11],[.094,.195],[.09,.28],[.101,.32],[0,.35]],[0,1.688,.151])
+ neck.rotation.x=.33
+ const head=mesh(duck,'sotdae-bird-head',new THREE.SphereGeometry(1,28,20),'#e2bd8c',[0,2.01,.28]);head.scale.set(.125,.127,.146)
+ const bill=carving('sotdae-bird-bill',[[0,-.125],[.068,-.111],[.082,-.062],[.069,.031],[.071,.091],[.045,.12],[0,.125]],[0,1.99,.472],'#f0d498')
+ bill.rotation.x=Math.PI/2+.06;bill.scale.z=.415
+ for(const side of[-1,1]){
+  const wing=carving('sotdae-bird-wing-'+side,[[0,-.27],[.06,-.15],[.103,-.025],[.12,.095],[.085,.185],[0,.218]],[side*.136,1.692,-.024],'#cc9e72')
+  wing.rotation.set(Math.PI/2-.18,0,-side*.26);wing.scale.x=.52
+  const eye=mesh(duck,'sotdae-bird-eye-'+side,new THREE.SphereGeometry(.018,18,14),'#4a3f42',[side*.109,2.055,.33]);eye.userData.toonSurface={outline:false}
+ }
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);if(step===0){actor.position.set(-.92,.40+.42*n,.48);actor.rotation.set(0,0,-Math.PI/2)}else if(step===1){actor.position.set(-.92*(1-n),.82,.48*(1-n));actor.rotation.set(0,0,-Math.PI/2*(1-n))}else{actor.position.set(0,step===2?.82-.80*n:.02,0);actor.rotation.set(0,0,0)}root.updateMatrixWorld(true)}
  pose(0,0)
  // Use actual transformed collar vertices for the chamfered wooden support contact planes, grounded on courtyard.

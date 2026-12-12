@@ -1,5 +1,11 @@
 # 木旋起沫
 
+## 2026-12-13 产品器物造型
+
+陶杯的腹壁、杯口和内底连成弧面。木搅具的头部加圆，挡圈边缘略收，活动环仍留原有间距。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/molinillo-chocolate-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 陶杯从杯足至杯沿渐亮，木柄顺轴显纹，木环和巧克力液面的光泽各异。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/molinillo-chocolate-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mexican-molinillo)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

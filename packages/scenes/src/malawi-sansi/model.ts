@@ -40,7 +40,14 @@ export function createSansiModel() {
   }
   const ends=[.19,.37,.61,.83,1.00,.77,.49,.29,.12]
   const tines=ends.map((end,i)=>{
-    const length=end+1.11, geometry=new THREE.BoxGeometry(.17,.035,length,1,1,28).translate(0,0,-length/2)
+    const length=end+1.11, geometry=new THREE.BoxGeometry(.17,.035,length,8,1,28).translate(0,0,-length/2)
+    // Round the thumb end across the strip. Keep the clamped portion flat.
+    const vertices=geometry.getAttribute('position')
+    for(let j=0;j<vertices.count;j++){
+      const x=vertices.getX(j),z=vertices.getZ(j),u=THREE.MathUtils.smoothstep(z,-.29,0)
+      const edge=x/.085
+      vertices.setXYZ(j,x*(1-.12*u),vertices.getY(j)+.017*u*u,z-.035*u*edge**4)
+    }
     const mesh=add(`sansi-tine-${i}`,geometry,steel,[(i-4)*.235,.49,end])
     mesh.userData.toonSurface={outline:true}
     return {mesh,original:new Float32Array(geometry.getAttribute('position').array),end}

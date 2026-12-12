@@ -55,13 +55,13 @@ export function sampleFlatCloth(u: number, v: number, out: { x: number; y: numbe
   const cz = (v - 0.5) * CLOTH_D
   const au = Math.abs(2 * u - 1)
   const av = Math.abs(2 * v - 1)
-  // Soften only the extreme corner tips (~1.8cm corner rounding) so the cloth never reads like a sharp mat.
+  // Soften only the extreme corner tips (gentle corner rounding) so the cloth never reads like a sharp mat.
   const corner = Math.max(0, au - 0.88) / 0.12 * Math.max(0, av - 0.82) / 0.18
   const round = corner * corner
   const sx = cx >= 0 ? 1 : -1
   const sz = cz >= 0 ? 1 : -1
-  out.x = cx - sx * 0.022 * round
-  out.z = cz - sz * 0.018 * round
+  out.x = cx - sx * 0.039 * round
+  out.z = cz - sz * 0.027 * round - sz * 0.006 * Math.pow(Math.abs(2 * v - 1), 4) * Math.sin(2 * Math.PI * u) ** 2
   // Whisper-thin organic woven softness on the smoothed sill (zero edge slope so flatSpan stays exact).
   const envFlat = (Math.sin(Math.PI * u) * Math.sin(Math.PI * v)) ** 2
   const weave = 0.0012 * (0.5 + 0.5 * Math.sin(3.0 * Math.PI * u + 0.6 * Math.PI * v)) * envFlat

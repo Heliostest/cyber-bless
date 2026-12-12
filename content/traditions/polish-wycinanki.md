@@ -1,5 +1,11 @@
 # 波兰 Wycinanki 剪纸
 
+## 2026-12-13 产品器物造型
+
+剪纸的离桌纸边有轻微的起伏，保留中折线与剪出的轮廓。剪刀握圈上窄下宽，转轴和剪口轨迹不变。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[网页正文](https://culture.pl/en/article/kurpie-lowicz-kashubian-architectural-a-brief-guide-to-paper-cutouts)。Culture.pl 剪纸文章中的花卉题材与剪刀裁切方法。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `polish-paper-cut`。纸面从茎部的深蓝向花冠的青绿过渡，保留切口、纤维与折痕。剪刃偏冷，握圈改为珊瑚色。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

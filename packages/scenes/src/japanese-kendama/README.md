@@ -1,5 +1,11 @@
 # 剑玉轻接
 
+## 2026-12-13 产品器物造型
+
+三个托杯的外壁转成弧肩，杯唇略圆，承球内壁仍贴合球面。木柄的收腰顺着原有细圈过渡。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/japanese-kendama-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 托杯与柄部加浅蜜木纹，朱红球面添软亮斑，保留球孔内壁和浅色带。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-kendama-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-kendama)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

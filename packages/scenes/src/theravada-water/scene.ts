@@ -199,17 +199,24 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
 
   // Pitcher / pour vessel (tilts with gesture)
   const pitcherGroup = new THREE.Group()
-  pitcherGroup.position.set(-1.55, 1.1, 0.4)
+  pitcherGroup.position.set(-1.255, 1.1, .19)
   scene.add(pitcherGroup)
 
   const pitcherGeo = new THREE.LatheGeometry([
     new THREE.Vector2(0, -0.35),
-    new THREE.Vector2(0.255, -0.35),
-    new THREE.Vector2(0.28, -0.31),
-    new THREE.Vector2(0.285, -0.08),
-    new THREE.Vector2(0.25, 0.18),
-    new THREE.Vector2(0.215, 0.30),
-    new THREE.Vector2(0.23, 0.34),
+    new THREE.Vector2(.197, -.35),
+    new THREE.Vector2(.225, -.345),
+    new THREE.Vector2(.266, -.315),
+    new THREE.Vector2(.301, -.257),
+    new THREE.Vector2(.318, -.176),
+    new THREE.Vector2(.315, -.09),
+    new THREE.Vector2(.292, .01),
+    new THREE.Vector2(.25, .128),
+    new THREE.Vector2(.222, .202),
+    new THREE.Vector2(.211, .258),
+    new THREE.Vector2(.214, .30),
+    new THREE.Vector2(.231, .33),
+    new THREE.Vector2(.23, .34),
     new THREE.Vector2(0.215, 0.35),
     new THREE.Vector2(0.195, 0.34),
     new THREE.Vector2(0.195, 0.24),
@@ -226,8 +233,18 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   pitcher.position.y = 0
   pitcherGroup.add(pitcher)
 
+  // Local -Y follows the pour direction. Roll the mouth into a short inner wall.
+  const neck = [[.112, .158], [.10, .11], [.077, .055], [.055, -.018], [.043, -.07],
+    [.046, -.106], [.043, -.11], [.031, -.11], [.029, -.082], [.04, -.018], [.064, .055], [.09, .15]]
+  const spoutGeo = new THREE.LatheGeometry(neck.reverse().map(([r, y]) => new THREE.Vector2(r, y)), 32)
+  const spoutPos = spoutGeo.getAttribute('position')
+  for (let i = 0; i < spoutPos.count; i++) {
+    const t = (spoutPos.getY(i) + .11) / .268
+    spoutPos.setX(i, spoutPos.getX(i) - .128 * t - .025 * Math.sin(Math.PI * t))
+  }
+  spoutGeo.computeVertexNormals()
   const spout = new THREE.Mesh(
-    new THREE.ConeGeometry(0.08, 0.28, 28),
+    spoutGeo,
     new THREE.MeshStandardMaterial({ color: 0xc2ced8, metalness: 0.32, roughness: 0.42 }),
   )
   spout.rotation.z = Math.PI / 2

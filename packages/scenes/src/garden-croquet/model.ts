@@ -9,10 +9,10 @@ export function createCroquetModel(){
  const wood=new THREE.MeshStandardMaterial({color:'#dcb27c',roughness:.76}),dark=new THREE.MeshStandardMaterial({color:'#9a7052',roughness:.76}),coral=new THREE.MeshStandardMaterial({color:'#ec7e70',roughness:.52}),cream=new THREE.MeshStandardMaterial({color:'#fff6de',roughness:.54}),white=new THREE.MeshStandardMaterial({color:'#f8f4e8',metalness:.12,roughness:.52}),green=new THREE.MeshStandardMaterial({color:'#a6c97a',roughness:.94})
  const mesh=(name:string,g:THREE.BufferGeometry,mat:THREE.Material|THREE.Material[],parent:THREE.Object3D=subject)=>{const o=new THREE.Mesh(g,mat);o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const lawn=mesh('croquet-lawn',new THREE.CylinderGeometry(1,1,.04,72).scale(3,1,1.2),green,root);lawn.position.y=-.02
- const headGeo=new THREE.LatheGeometry([[0,-.26],[.155,-.26],[.176,-.245],[.18,-.225],[.18,.225],[.176,.245],[.155,.26],[0,.26]].map(([r,y])=>new THREE.Vector2(r,y)),40).rotateZ(Math.PI/2)
+ const headGeo=new THREE.LatheGeometry([[0,-.26],[.155,-.26],[.176,-.245],[.18,-.225],[.179,-.184],[.17,-.085],[.169,0],[.17,.085],[.179,.184],[.18,.225],[.176,.245],[.155,.26],[0,.26]].map(([r,y])=>new THREE.Vector2(r,y)),40).rotateZ(Math.PI/2)
  const head=mesh('croquet-head',headGeo,wood,mallet);head.position.set(-1.88,.18,0)
  const shaft=mesh('croquet-shaft',new THREE.CylinderGeometry(.035,.035,1.5,32),wood,mallet);shaft.position.set(-1.88,.92,0)
- const gripGeo=new THREE.LatheGeometry([[0,-.15],[.046,-.15],[.058,-.138],[.06,-.12],[.06,.12],[.058,.138],[.046,.15],[0,.15]].map(([r,y])=>new THREE.Vector2(r,y)),32)
+ const gripGeo=new THREE.LatheGeometry([[0,-.15],[.046,-.15],[.058,-.138],[.06,-.12],[.058,-.086],[.054,-.033],[.055,.03],[.06,.09],[.06,.12],[.058,.138],[.046,.15],[0,.15]].map(([r,y])=>new THREE.Vector2(r,y)),32)
  const grip=mesh('croquet-grip',gripGeo,dark,mallet);grip.position.set(-1.88,1.55,0)
  const bg=new THREE.SphereGeometry(.18,40,24),p=bg.getAttribute('position'),idx=bg.index!;bg.clearGroups();let start=0,material=-1
  for(let i=0;i<idx.count;i+=3){const y=(p.getY(idx.getX(i))+p.getY(idx.getX(i+1))+p.getY(idx.getX(i+2)))/3,next=Math.abs(y)<.05?1:0;if(next!==material){if(material>=0)bg.addGroup(start,i-start,material);start=i;material=next}}

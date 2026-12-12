@@ -1,5 +1,11 @@
 # 悬锤纺线 · welsh-drop-spindle
 
+## 2026-12-13 产品器物造型
+
+纺轮外缘由直角厚边改成上下相接的圆弧，内侧留平面接住原来的木纹标记，轮孔与轴距不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/welsh-drop-spindle.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 纺轮外缘加细亮线，轴根压暗，纱团绕线与上方毛束有不同的绒感。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/welsh-drop-spindle.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#welsh-drop-spindle)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

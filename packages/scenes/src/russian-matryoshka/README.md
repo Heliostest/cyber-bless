@@ -1,5 +1,11 @@
 # 套娃相藏
 
+## 2026-12-13 产品器物造型
+
+套娃腹部到肩颈改用较长的缓弧，帽顶更圆。内外层沿同一轮廓取样，保留套接台阶和开合间隙。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/russian-matryoshka.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 两只木娃娃加弧面亮光和口沿阴影，头巾、衣身和原花形围裙保持各自颜色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/russian-matryoshka.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#russian-matryoshka)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

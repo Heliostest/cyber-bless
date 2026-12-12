@@ -1,5 +1,11 @@
 # 贝链留光
 
+## 2026-12-13 产品器物造型
+
+小螺壳从壳尖到壳腹顺螺线渐宽，串上各壳略有宽窄变化。壳口和壳身一起变化，穿线轴向长度保留。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/niue-kahoa-hihi.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 黄色螺壳从壳尖向口沿渐亮，旋纹和穿线分开，托盘向边缘过渡到海绿色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/niue-kahoa-hihi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#niue-shell-necklace)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -29,11 +30,11 @@ export function createMetateModel(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);feet.push(add('metate-foot-'+feet.length,tint(g,true),stone))
  }
  const joint=new THREE.Group();joint.name='mano-joint';subject.add(joint)
- const radius=.19,halfLength=1.075,bodyGeometry=new THREE.CylinderGeometry(radius,radius,halfLength*2,48);bodyGeometry.rotateZ(Math.PI/2)
+ const radius=.19,halfLength=1.075,bodyGeometry=turnedSolid([[.12,-halfLength],[.151,-1.067],[.17,-1.048],[.181,-1.02],[radius,-.93],[radius,.93],[.181,1.02],[.17,1.048],[.151,1.067],[.12,halfLength]],48);bodyGeometry.rotateZ(Math.PI/2)
  const body=add('mano-grinding-stone',tint(bodyGeometry),manoMat,joint)
  // Derive the contact polygon from actual Float32 mesh vertices, including its facet phase.
  const radial:THREE.Vector2[]=[],seen=new Set<string>(),bp=bodyGeometry.getAttribute('position')
- for(let i=0;i<bp.count;i++){const y=bp.getY(i),z=bp.getZ(i),key=[y,z].map(v=>Math.round(v*1e6)).join();if(Math.hypot(y,z)>.1&&!seen.has(key)){seen.add(key);radial.push(new THREE.Vector2(z,y))}}
+ for(let i=0;i<bp.count;i++){const y=bp.getY(i),z=bp.getZ(i),key=[y,z].map(v=>Math.round(v*1e6)).join();if(Math.abs(Math.hypot(y,z)-radius)<1e-5&&!seen.has(key)){seen.add(key);radial.push(new THREE.Vector2(z,y))}}
  radial.sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x))
  const grains=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,14,10),maize,26),powder=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,12,8),meal,96)
  grains.name='metate-maize-grains';powder.name='metate-fine-grains';powder.userData.toonSurface={outline:false};for(const m of[grains,powder]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;subject.add(m)}

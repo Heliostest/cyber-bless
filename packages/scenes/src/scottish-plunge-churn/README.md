@@ -1,5 +1,11 @@
 # 木杆搅乳 · scottish-plunge-churn
 
+## 2026-12-13 产品器物造型
+
+木桶箍边和盖沿留窄圆角，搅杆握头在指间处稍收，上端形成圆肩。桶身下宽上窄，穿盖行程不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/scottish-plunge-churn.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 木桶纵纹贴合桶身，三道金属箍下加接触暗部，盖面加强孔边阴影。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/scottish-plunge-churn.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#scottish-plunge-churn)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -24,9 +24,13 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 /** Original basin, with one closed wall cross-section and tiny integral hammer depressions. */
 function bowlGeometry() {
   const profile = [new THREE.Vector2(0, 0), new THREE.Vector2(.15, 0), new THREE.Vector2(.285, 0)]
-  for (let i = 1; i <= 36; i++) { const t = i / 36; profile.push(new THREE.Vector2(.285 + .493 * t, .56 * t ** 1.65)) }
-  profile.push(new THREE.Vector2(.744, .56))
-  for (let i = 35; i >= 0; i--) { const t = i / 36; profile.push(new THREE.Vector2(.265 + .479 * t, .075 + .485 * t ** 1.65)) }
+  const rise = (t: number) => t ** 1.58 * (.95 + .05 * t)
+  for (let i = 1; i <= 36; i++) { const t = i / 36; profile.push(new THREE.Vector2(.285 + .493 * t, .56 * rise(t))) }
+  for (let i = 1; i <= 8; i++) {
+    const a = i * Math.PI / 8
+    profile.push(new THREE.Vector2(.761 + .017 * Math.cos(a), .56 + .015 * Math.sin(a)))
+  }
+  for (let i = 35; i >= 0; i--) { const t = i / 36; profile.push(new THREE.Vector2(.265 + .479 * t, .075 + .485 * rise(t))) }
   profile.push(new THREE.Vector2(.15, .075), new THREE.Vector2(0, .075))
   const geometry = new THREE.LatheGeometry(profile, 160), positions = geometry.getAttribute('position')
   for (let i = 0; i < positions.count; i++) {

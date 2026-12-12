@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -364,7 +365,7 @@ export function createKanteleModel() {
   const topShape=polygon(),hole=new THREE.Path();hole.absarc(.20,-.635,.085,0,Math.PI*2,false);topShape.holes.push(hole)
   const top=add('kantele-soundboard',slab(topShape,.12,true),topWood,fixed,0,.24)
   const pegs:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],radius=.020
-  for(let i=0;i<5;i++){const x=-1.45+i*.14,z=-.52+i*.26;pegs.push(add(`kantele-peg-${i}`,new THREE.CylinderGeometry(.075,.075,.28,28),pegWood,fixed,x,.50,z));add(`kantele-peg-grip-${i}`,new RoundedBoxGeometry(.20,.06,.09,3,.016),i%2===0?pegGripWarm:pegGripToasted,fixed,x,.65,z)}
+  for(let i=0;i<5;i++){const x=-1.45+i*.14,z=-.52+i*.26;pegs.push(add(`kantele-peg-${i}`,turnedSolid([[.069,-.14],[.075,-.131],[.075,.026],[.069,.052],[.063,.078],[.064,.094],[.075,.115],[.075,.13],[.067,.14]],28),pegWood,fixed,x,.50,z));add(`kantele-peg-grip-${i}`,new RoundedBoxGeometry(.20,.06,.09,3,.026),i%2===0?pegGripWarm:pegGripToasted,fixed,x,.65,z)}
   for(const [i,z]of[-.67,.67].entries())add(`kantele-anchor-support-${i}`,new RoundedBoxGeometry(.17,.15,.16,3,.022),bridgeWood,fixed,1.32,.435,z)
   const bar=add('kantele-anchor-bar',new THREE.CylinderGeometry(.045,.045,1.42,28),steel,fixed,1.32,.49);bar.rotation.x=Math.PI/2
   const frames=32,sides=8

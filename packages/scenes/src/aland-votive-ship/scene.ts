@@ -111,10 +111,10 @@ function evalSailPoint(
   breezePhase: number,
   out: THREE.Vector3,
 ): THREE.Vector3 {
-  const width = .648 * (1 - .73 * v)
+  const width = .648 * (1 - .73 * v) + .032 * Math.sin(Math.PI * v)
   const x = .042 + u * width
   const y = .326 + .712 * v
-  const uCam = Math.sin(Math.PI * Math.pow(Math.max(0, u), .86))
+  const uCam = Math.sin(Math.PI * Math.pow(Math.max(0, u), .78))
   const vCam = Math.sin(Math.PI * v)
   // Slight inward tuck along stitched horizontal cloth-panel seams so seams seat naturally.
   const seamTuck =
@@ -128,7 +128,7 @@ function evalSailPoint(
     : 0
   // Subtle linear spar-plane alignment between boom foot (z=0.024) and gaff head (z=0.025).
   const sparZ = .024 + .001 * v + .004 * u * (1 - v)
-  const z = sparZ + (.062 + billowBoost) * uCam * vCam + seamTuck * uCam + bellyWave + leechRipple
+  const z = sparZ + (.084 + billowBoost) * uCam * vCam + seamTuck * uCam + bellyWave + leechRipple
   return out.set(x, y, z)
 }
 

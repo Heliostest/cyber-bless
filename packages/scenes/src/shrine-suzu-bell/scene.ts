@@ -1,4 +1,5 @@
 import { finishBell, finishStrand } from './finish'
+import { turnedSolid } from '../turned-solid'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
@@ -349,12 +350,19 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   }
   const band = detail(add(new THREE.TorusGeometry(0.304, 0.014, 12, 56), goldLight, [0, -0.035, 0], bell))
   band.rotation.x = Math.PI / 2
-  // A narrow mouth and its rounded ends are visible from the user's view, as on a round suzu.
-  const mouth = detail(add(new RoundedBoxGeometry(0.36, 0.025, 0.025, 3, 0.01), darkGold, [0, -0.135, 0.275], bell))
+  // Follow the bell surface through the low point of the slot, including the two end holes.
+  const pointOnSlot = (x: number) => {
+    const y = -0.15 + 0.024 * (x / 0.17) ** 2
+    return new THREE.Vector3(x, y, Math.sqrt(0.31 ** 2 - x * x - y * y))
+  }
+  const slot = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => pointOnSlot(0.17 * (i / 6 - 1))))
+  const mouth = detail(add(new THREE.TubeGeometry(slot, 32, 0.01, 10), darkGold, [0, 0, 0], bell))
   mouth.name = 'suzu-sound-slot'
   for (const x of [-0.17, 0.17]) {
-    const hole = detail(add(new THREE.SphereGeometry(0.035, 14, 10), darkGold, [x, -0.13, 0.254], bell))
-    hole.scale.set(1, 1, 0.26)
+    const at = pointOnSlot(x)
+    const hole = detail(add(new THREE.SphereGeometry(0.033, 20, 14), darkGold, [at.x, at.y, at.z], bell))
+    hole.scale.z = 0.24
+    hole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), at.normalize())
   }
 
   finishBell(timber, bell, darkGold)
@@ -377,7 +385,11 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   gripAssembly.position.set(0, BRAID_END_Y, 0); rope.add(gripAssembly)
   const neck = add(new THREE.TorusGeometry(0.092, 0.032, 16, 40), cream, [0, NECK_OFFSET_Y, 0], gripAssembly)
   neck.rotation.x = Math.PI / 2; ropeMeshes.push(neck)
-  const grip = add(projectWoodUVs(new RoundedBoxGeometry(0.23, 0.28, 0.2, 4, 0.037), 'y', 2.4, 2.2, 0.5, 0.5), gripWood, [0, GRIP_LOCAL_Y, 0.01], gripAssembly)
+  const handle = turnedSolid([
+    [.086, -.14], [.106, -.13], [.115, -.114], [.114, -.096], [.103, -.056],
+    [.099, -.01], [.101, .042], [.112, .099], [.111, .118], [.103, .131], [.084, .14],
+  ]).scale(1, 1, .89)
+  const grip = add(projectWoodUVs(handle, 'y', 2.4, 2.2, 0.5, 0.5), gripWood, [0, GRIP_LOCAL_Y, 0.01], gripAssembly)
   grip.name = 'suzu-rope-grip'; ropeMeshes.push(grip)
   const collar = add(new THREE.TorusGeometry(0.099, 0.032, 16, 40), cream, [0, COLLAR_LOCAL_Y, 0], gripAssembly)
   collar.rotation.x = Math.PI / 2; ropeMeshes.push(collar)

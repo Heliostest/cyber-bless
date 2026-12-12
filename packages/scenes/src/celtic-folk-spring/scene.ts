@@ -191,6 +191,13 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       envMapIntensity: 0.42,
     }),
   )
+  const tokenPos = token.geometry.getAttribute('position')
+  for (let i = 0; i < tokenPos.count; i++) {
+    const x = tokenPos.getX(i), y = tokenPos.getY(i), z = tokenPos.getZ(i)
+    const waist = 1 - .13 * x / .18
+    tokenPos.setXYZ(i, x * 1.18, y * .83 * waist, z * waist + .12 * x)
+  }
+  token.geometry.computeVertexNormals()
   token.position.set(1.1, 0.2, 1.1)
   scene.add(token)
 

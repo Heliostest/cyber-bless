@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -298,13 +299,13 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
   const leftNeedle = new THREE.Group(); leftNeedle.name = 'wool-left-needle'; leftNeedle.position.set(-.62, .66, .215); leftNeedle.rotation.z = -Math.PI / 2; board.add(leftNeedle)
   add('wool-left-needle-shaft', new THREE.CylinderGeometry(.037, .037, 1.74, 24), needleWood, [0, 0, 0], leftNeedle)
   add('wool-left-needle-tip', new THREE.ConeGeometry(.037, .19, 24), needleWood, [0, .965, 0], leftNeedle)
-  add('wool-left-needle-stop', new THREE.SphereGeometry(.068, 22, 16), needleEnd, [0, -.91, 0], leftNeedle)
+  add('wool-left-needle-stop', turnedSolid([[.023,-.068],[.048,-.061],[.064,-.041],[.068,-.023],[.065,.002],[.049,.038],[.041,.053],[.037,.068]],24), needleEnd, [0, -.91, 0], leftNeedle)
   box('wool-left-needle-rest', [.15, .15, .15], [-1.45, .66, .102], darkWood, board)
   const needle = new THREE.Group(); needle.name = 'wool-right-needle'; needle.rotation.z = NEEDLE_ANGLE; board.add(needle)
-  const grip = add('wool-right-needle-grip', new THREE.CylinderGeometry(.047, .047, .52, 24), needleWood, [0, -.32, 0], needle)
+  const grip = add('wool-right-needle-grip', turnedSolid([[.046,-.26],[.05,-.236],[.052,-.187],[.046,-.091],[.043,.023],[.047,.185],[.047,.26]],24), needleWood, [0, -.32, 0], needle)
   add('wool-right-needle-shaft', new THREE.CylinderGeometry(.038, .047, .58, 24), needleWood, [0, .23, 0], needle)
   add('wool-right-needle-tip', new THREE.ConeGeometry(.038, .18, 24), needleWood, [0, .61, 0], needle)
-  add('wool-right-needle-stop', new THREE.SphereGeometry(.063, 22, 16), needleEnd, [0, -.61, 0], needle)
+  add('wool-right-needle-stop', turnedSolid([[.023,-.063],[.047,-.055],[.061,-.036],[.063,-.018],[.059,.011],[.048,.04],[.046,.063]],24), needleEnd, [0, -.61, 0], needle)
   const rightRest = box('wool-right-needle-rest', [.19, .13, .16], [1.17, -.33, .107], darkWood, board); rightRest.rotation.z = NEEDLE_ANGLE
   for (const n of [leftNeedle, needle]) n.traverse(o => { if ((o as THREE.Mesh).isMesh) o.userData.toonSurface = { roughness: .72 } })
 

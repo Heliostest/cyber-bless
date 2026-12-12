@@ -24,12 +24,12 @@ export function createPetanqueModel() {
   const starts = [new THREE.Vector2(0, 1.10), new THREE.Vector2(-.70, 1.20), new THREE.Vector2(.70, 1.20)]
   const ends = [new THREE.Vector2(0, -1.05), new THREE.Vector2(-.45, -.65), new THREE.Vector2(.43, -.83)]
   const bodies = [.13, .32, .32].map((radius, i) => {
-    const geometry = new THREE.SphereGeometry(radius, 48, 32), p = geometry.getAttribute('position'), colors = new Float32Array(p.count * 3)
+    const geometry = new THREE.SphereGeometry(radius, 48, i === 0 ? 32 : 64), p = geometry.getAttribute('position'), colors = new Float32Array(p.count * 3)
     const color = new THREE.Color()
     for (let j = 0; j < p.count; j++) {
       const x = p.getX(j), y = p.getY(j), z = p.getZ(j), latitude = y / radius
-      const groove = i === 0 ? 0 : Math.max(...[-.375, 0, .375].map(band => Math.exp(-Math.pow((latitude - band) / .045, 2))))
-      const scale = 1 - .009 * groove / radius
+      const groove = i === 0 ? 0 : Math.max(...[-.375, 0, .375].map(band => Math.exp(-Math.pow((latitude - band) / .043, 2))))
+      const scale = 1 - .007 * groove / radius
       p.setXYZ(j, x * scale, y * scale, z * scale)
       if (i === 0) color.setRGB(1, .90 + .05 * Math.sin(30 * x + 7 * z), .72 + .05 * Math.sin(30 * x + 7 * z))
       else color.setScalar(1 - .14 * groove)

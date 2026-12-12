@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { LIQUID_PRESETS } from '@wbr/scene-runtime/vessel-liquid'
@@ -438,7 +439,7 @@ uniform vec3 wbrEbruFoamColor;
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3(), tmpD = new THREE.Vector3()
   const comb = new THREE.Group(); comb.name = 'ebru-comb'; world.add(comb)
   box('ebru-comb-spine', [.13, .12, 1.86], [0, .11, -.03], timber, comb)
-  const grip = add('ebru-comb-grip', new THREE.CapsuleGeometry(.095, .31, 10, 20), timber, [0, .23, 1.02], comb); grip.rotation.x = Math.PI / 2
+  const grip = add('ebru-comb-grip', turnedSolid([[.048,-.25],[.074,-.233],[.09,-.2],[.095,-.155],[.081,-.085],[.077,-.025],[.084,.061],[.095,.136],[.092,.183],[.075,.218],[.052,.239],[.023,.25]],24), timber, [0, .23, 1.02], comb); grip.rotation.x = Math.PI / 2
   // An oval wooden grip and a real row of thin metal pins contact the pigment.
   for (let i = 0; i < 9; i++) {
     const pin = add(`ebru-comb-pin-${i}`, new THREE.CylinderGeometry(.012, .012, .22, 16), steel, [0, -.05, -.83 + i * .205], comb)

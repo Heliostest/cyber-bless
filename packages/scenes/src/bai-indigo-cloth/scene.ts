@@ -111,15 +111,15 @@ function evalRestingMidsurface(u: number, v: number, isWet: boolean, out: THREE.
     const d = (FRONT_LEN - s) / FRONT_LEN // 0 at rod tangent, 1 at front bottom hem
     const d13 = Math.pow(d, 1.3), d16 = Math.pow(d, 1.6), d2 = d * d
     const foldWave =
-      .058 * Math.sin(u * Math.PI * 3.1 + .45) +
-      .038 * Math.cos(u * Math.PI * 5.0 - .95) +
-      .020 * Math.sin(u * Math.PI * 7.0 + 1.85)
+      .058 * Math.sin(u * Math.PI * 3.1 + .45 + .48 * d13) +
+      .038 * Math.cos(u * Math.PI * 5.0 - .95 - .54 * d2) +
+      .020 * Math.sin(u * Math.PI * 7.0 + 1.85 + .72 * d16)
     const breeze = isWet ? .042 : .135
     const gatherIn = -(u - .5) * (isWet ? .055 : .072) * d13
     const swayX = (isWet ? .020 : .078) * d16 * (.55 + .45 * u)
     const x = xBase + gatherIn + swayX
-    const diagLift = (isWet ? .022 : .082) * d2 * Math.pow(u, 1.35)
-    const foldHem = (isWet ? .022 : .034) * Math.sin(u * Math.PI * 3.1 + .45) * d2
+    const diagLift = (isWet ? .026 : .096) * d2 * Math.pow(u, 1.7)
+    const foldHem = (isWet ? .022 : .034) * Math.sin(u * Math.PI * 3.1 + .45 + .48 * d13) * d2
     const y = Math.min(0, -d * FRONT_LEN + diagLift + foldHem)
     const z = ROD_RADIUS + breeze * d16 * (.58 + .56 * u) + foldWave * d13 * (isWet ? .92 : 1.08)
     return out.set(x, y, z)
@@ -286,10 +286,15 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     rod('indigo-rail-end-cap', .09, .055, [x, 1.90, -.06], walnut)
   }
   const bundle = new THREE.Group(); bundle.name = 'indigo-tied-cloth'; world.add(bundle)
-  const bundleGeometry = new THREE.SphereGeometry(1, 40, 28), positions = bundleGeometry.getAttribute('position')
+  const bundleGeometry = new THREE.SphereGeometry(1, 56, 28), positions = bundleGeometry.getAttribute('position')
   for (let i = 0; i < positions.count; i++) {
-    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i), fold = 1 + .055 * Math.cos(Math.atan2(z, x) * 10)
-    positions.setXYZ(i, x * .26 * fold, y * .14, z * .23 * fold)
+    const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i)
+    const a = Math.atan2(z, x)
+    // Broad relaxed lobes between the two ties, with tighter gathers near the knot.
+    const crease = .066 * Math.cos(7 * a + 1.13 * y) + .033 * Math.sin(4 * a - 1.6 * y)
+    const slack = 1 + (.71 + .46 * y) * crease - .067 * y
+    const hem = y < 0 ? y * (1 + .48 * (1 + y)) : y * (1 + .12 * (1 - y))
+    positions.setXYZ(i, x * .254 * slack, hem * .14, z * .25 * slack)
   }
   bundleGeometry.computeVertexNormals()
   const tiedBody = add('indigo-bundle-body', bundleGeometry, blue, [0, 0, 0], bundle)
@@ -297,7 +302,8 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     const tie = add('indigo-bundle-tie', new THREE.TorusGeometry(.15, .013, 14, 64), linen, [0, 0, 0], bundle)
     tie.scale.set(1.70, 1, 1); tie.rotation.y = angle; tie.rotation.x = .12
   }
-  const knot = add('indigo-bundle-knot', new THREE.SphereGeometry(.045, 20, 14), linen, [.02, .142, .075], bundle); knot.scale.set(1.3, .65, 1)
+  const knot = add('indigo-bundle-knot', new THREE.SphereGeometry(.045, 20, 14), linen, [.02, .142, .057], bundle)
+  knot.scale.set(1.28, .82, .94); knot.rotation.y = -.42
   const cloth = new THREE.Group(); cloth.name = 'indigo-open-cloth'; world.add(cloth)
   const clothGeo = clothGeometry()
   const body = add('indigo-cloth-body', clothGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .94, side: THREE.DoubleSide }), [0, 0, 0], cloth)

@@ -181,10 +181,16 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   const downAxis = new THREE.Vector3(0, -1, 0)
   const tasselQuat = new THREE.Quaternion()
 
+  const crease = (u: number, v: number) => {
+    const folded = Math.sin(u * Math.PI * 12 + .42 * v * v)
+    // Splay the side folds while the centre of the relaxed hem stays on the hanging plane.
+    const openWave = Math.sin(u * Math.PI * 4 - 1.16 * v * (2 * u - 1))
+    return (.061 * folded * (1 - open) + .024 * openWave * open) * Math.sin(v * Math.PI / 2)
+  }
   const authoredSurface = (u: number, v: number, depth = 0) => new THREE.Vector3(
     LEFT + (FOLDED_WIDTH + (FULL_WIDTH - FOLDED_WIDTH) * open) * u,
     TOP - v * (1.04 + .055 * Math.cos(u * Math.PI * 2)) + lift * u,
-    .10 + Math.sin(u * Math.PI * 12) * (.065 * (1 - open) + .012 * open) * Math.sin(v * Math.PI / 2) + depth + flutter * v * v,
+    .10 + crease(u, v) + depth + flutter * v * v,
   )
 
   function currentWidth() {
@@ -200,7 +206,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
       for (let j = 0; j < SIM_NV; j++) {
         const v = j / (SIM_NV - 1)
         const k = i * SIM_NV + j
-        const foldZ = Math.sin(u * Math.PI * 6) * (0.048 * (1 - open) + 0.012 * open) * Math.sin(v * Math.PI * 0.65)
+        const foldZ = crease(u, v)
         bannerBody.setParticlePosition(k, {
           x: LEFT + w * u,
           y: TOP + lift * u + catDip - v * 1.04,

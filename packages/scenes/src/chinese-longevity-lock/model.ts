@@ -76,7 +76,7 @@ function bottomEdge(outline: THREE.Vector2[], x: number) {
 }
 /** Five rounded petals; one petal points away from the plate, a notch faces it. */
 function flowerOutline() {
-  const petal = (a: number) => Math.pow(.5 + .5 * Math.cos(5 * (a + Math.PI / 2)), .7)
+  const petal = (a: number) => Math.pow(.5 + .5 * Math.cos(5 * (a + Math.PI / 2)), .57)
   const points = Array.from({ length: 100 }, (_, i) => { const a = i / 100 * Math.PI * 2, r = FLOWER * (NOTCH + (1 - NOTCH) * petal(a)); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r) })
   return { points, petal }
 }
@@ -475,7 +475,7 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
   ].map(([r, y]) => new THREE.Vector2(r, y))
   for (const [i, x] of DROPS.entries()) {
     const edge = PLATE_Z - bottomEdge(outline, x), center = edge + LINK_GAP + FLOWER * NOTCH
-    const flower = profiledSolid(petals, FLOWER_RINGS, { lift: (k, p, y) => k >= 3 && k < FLOWER_RINGS.length - 2 ? y * (1 - .07 * (1 - petal(angles[p]!))) : y })
+    const flower = profiledSolid(petals, FLOWER_RINGS, { lift: (k, p, y) => k >= 3 && k < FLOWER_RINGS.length - 2 ? y * (1 - .145 * (1 - petal(angles[p]!))) : y })
     drops.push(small(mesh(motion, `longevity-flower-drop-${i}`, flower, materials.small, C.silver.smallLine, x, BOARD_TOP, center, 1.32)))
     const link = capsuleBetween(new THREE.Vector3(x, BOARD_TOP + LINK, edge - .02), new THREE.Vector3(x, BOARD_TOP + LINK, center - FLOWER * NOTCH + .016), LINK, 12, 4)
     links.push(small(mesh(motion, `longevity-drop-stem-${i}`, mergeSolids([link]), materials.small, C.silver.smallLine, 0, 0, 0, 1.36)))

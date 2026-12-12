@@ -1,5 +1,11 @@
 # 泉水净币 / zeniarai-coin-washing
 
+## 2026-12-13 产品器物造型
+
+石钵从下腹渐展到圆肩，口沿内外各留一段小圆角。舀水杯的底缘、杯壁与厚唇连成一体。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/zeniarai-coin-washing.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 浅灰石沿有细小矿点和内圈阴影，支木与筛底压暖，币缘和币面提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/zeniarai-coin-washing.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#zeniarai-coin-washing)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

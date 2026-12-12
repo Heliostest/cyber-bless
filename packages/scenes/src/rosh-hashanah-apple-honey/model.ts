@@ -91,13 +91,13 @@ export function createAppleHoneyModel() {
   const appleGeometry=new THREE.SphereGeometry(1,32,20),p=appleGeometry.getAttribute('position')
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),angle=Math.atan2(z,x),theta=Math.acos(THREE.MathUtils.clamp(y,-1,1))
-    const r=.25*(1+.035*Math.cos(5*angle))
-    p.setXYZ(i,x*r,.29*y-.045*Math.exp(-theta*theta/.10)+.02*Math.exp(-((Math.PI-theta)**2)/.12),z*r)
+    const r=.254*(1+.15*y+.024*Math.cos(5*angle+.32*y)*(1-y*y))
+    p.setXYZ(i,x*r,.29*y-.064*Math.exp(-theta*theta/.076)+.02*Math.exp(-((Math.PI-theta)**2)/.12),z*r)
   }
   const wholeBody=mesh('whole-apple-body',appleGeometry,red,whole)
-  const stem=mesh('apple-stem',new THREE.CylinderGeometry(.017,.022,.14,20),brown,whole);stem.position.set(0,.307,0);stem.rotation.z=-.18
-  const leafPoints=[new THREE.Vector2(0,0),new THREE.Vector2(.08,.06),new THREE.Vector2(.23,.035),new THREE.Vector2(.12,-.018)]
-  const leaf=mesh('apple-leaf',new THREE.ExtrudeGeometry(shape(leafPoints),{depth:.004,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2,curveSegments:16}).translate(0,0,-.002),green,whole);leaf.position.set(.01,.35,0);leaf.rotation.x=-.7
+  const stem=mesh('apple-stem',new THREE.CylinderGeometry(.013,.021,.164,20),brown,whole);stem.position.set(.008,.30,0);stem.rotation.z=-.24
+  const blade=new THREE.Shape();blade.moveTo(0,0);blade.bezierCurveTo(.056,.098,.142,.036,.227,.041);blade.bezierCurveTo(.128,-.012,.072,-.049,0,0)
+  const leaf=mesh('apple-leaf',new THREE.ExtrudeGeometry(blade,{depth:.004,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2,curveSegments:16}).translate(0,0,-.002),green,whole);leaf.position.set(.021,.35,0);leaf.rotation.x=-.7
   const lerp=THREE.MathUtils.lerp
   const pose=(step:number,amount:number)=>{
     const t=THREE.MathUtils.clamp(Number.isFinite(amount)?amount:0,0,1)

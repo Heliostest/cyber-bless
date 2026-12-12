@@ -58,7 +58,8 @@ export function createLithuanianStrawGarden(ctx: SceneContext): SceneInstance {
   const box = (w: number, h: number, d: number, mat: THREE.Material, xyz: [number, number, number], name = '', parent: THREE.Object3D = world) => add(new RoundedBoxGeometry(w, h, d, 3, Math.min(.035, h / 3, d / 3)), mat, xyz, name, parent)
   const bead = (r: number, xyz: [number, number, number], name: string, parent: THREE.Object3D, mat = walnut) => add(new THREE.SphereGeometry(r, 20, 14), mat, xyz, name, parent)
   const stem = (a: THREE.Vector3, b: THREE.Vector3, radius: number, mat: THREE.Material, parent: THREE.Object3D, name = '') => {
-    const mesh = add(new THREE.CylinderGeometry(radius, radius, a.distanceTo(b), 8, 1, true), mat, [0, 0, 0], name, parent)
+    const stalk = mat === straw || mat === paleStalk
+    const mesh = add(new THREE.CylinderGeometry(stalk ? radius * .90 : radius, radius, a.distanceTo(b), stalk ? 12 : 8, 1, true), mat, [0, 0, 0], name, parent)
     mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); return mesh
   }
   addCraftTable(world, { name: 'straw-table', topName: 'straw-table', width: 3.3, depth: 1.75, surfaceY: .72, thickness: .12, center: [0,0], support: 'joined', finish: 'birch' })
@@ -80,10 +81,11 @@ export function createLithuanianStrawGarden(ctx: SceneContext): SceneInstance {
   const diamond = (parent: THREE.Object3D, radius: number, height: number, xyz: [number, number, number], name: string) => {
     const group = new THREE.Group(); group.name = name; group.position.set(...xyz); parent.add(group)
     const ring = [new THREE.Vector3(radius, 0, 0), new THREE.Vector3(0, 0, radius), new THREE.Vector3(-radius, 0, 0), new THREE.Vector3(0, 0, -radius)]
+    const gauge = THREE.MathUtils.lerp(.72, 1, THREE.MathUtils.smoothstep(radius, .15, .48))
     for (let i = 0; i < 4; i++) {
-      for (const y of [-height, height]) stem(new THREE.Vector3(0, y, 0), ring[i], .021, i % 2 ? straw : paleStalk, group, `${name}-stalk`)
-      stem(ring[i], ring[(i + 1) % 4], .018, straw, group, `${name}-rim`)
-      bead(.03, [ring[i].x, 0, ring[i].z], '', group, pale)
+      for (const y of [-height, height]) stem(new THREE.Vector3(0, y, 0), ring[i], .021 * gauge, i % 2 ? straw : paleStalk, group, `${name}-stalk`)
+      stem(ring[i], ring[(i + 1) % 4], .018 * gauge, straw, group, `${name}-rim`)
+      bead(.03 * gauge, [ring[i].x, 0, ring[i].z], '', group, pale)
     }
     return group
   }

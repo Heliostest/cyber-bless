@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -54,8 +55,12 @@ export function createDiaboloModel(options: DiaboloModelOptions = {}) {
   const sticks = ['left', 'right'].map(side => {
     const stick = new THREE.Group(); stick.name = `diabolo-${side}-stick`; subject.add(stick)
     cylinderZ(stick, `diabolo-${side}-shaft`, .046, 1.04, bamboo)
-    const grip = cylinderZ(stick, `diabolo-${side}-grip`, .10, .32, teal, .30)
-    for (const z of [.17, .24, .31, .38, .45]) cylinderZ(stick, `diabolo-${side}-binding-${z}`, .102, .009, coral, z)
+    const grip = add(stick, `diabolo-${side}-grip`, turnedSolid([
+      [.077, -.16], [.092, -.154], [.1, -.141], [.1, -.06], [.095, .02], [.101, .11], [.101, .15], [.09, .16],
+    ]), teal)
+    grip.rotation.x = Math.PI / 2
+    grip.position.z = .30
+    for (const [z, r] of [[.17,.102], [.24,.102], [.31,.098], [.38,.101], [.45,.103]] as const) cylinderZ(stick, `diabolo-${side}-binding-${z}`, r, .009, coral, z)
     cylinderZ(stick, `diabolo-${side}-tip`, .058, .04, inner, -.50)
     return { stick, grip }
   })

@@ -323,7 +323,11 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
       const overZPos = THREE.MathUtils.smoothstep(p.z, 1.26, 1.46)
       const overZNeg = THREE.MathUtils.smoothstep(-p.z, 1.06, 1.26)
       const overMat = Math.max(overX, overZPos, overZNeg)
+      // A soft hem rises only along the unweighted border, with all four corners anchored.
+      const hem = THREE.MathUtils.smoothstep(Math.max(Math.abs(u), Math.abs(v)), .84, 1)
+      const tip = THREE.MathUtils.smoothstep(Math.min(Math.abs(u), Math.abs(v)), .72, 1)
       const targetOpenY = THREE.MathUtils.lerp(0.032, -0.018, overMat)
+        + hem * (1 - tip) * (.012 + .007 * Math.sin(6 * u - 5 * v))
         + 0.004 * Math.sin(u * 9 + v * 7) * (1 - overMat * 0.5)
       const liftFade = heldOffset.lengthSq() > 1e-6
         ? 1 - THREE.MathUtils.clamp(heldOffset.y / 0.25, 0, 1)
@@ -339,8 +343,8 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
       const shoulderBand = THREE.MathUtils.smoothstep(p.y, 0.502, 0.622) * (1 - THREE.MathUtils.smoothstep(length, 0.78, 1.05))
       const angle = Math.atan2(z, x)
       p.y -= fold * (0.011 * sideBand + 0.005 * shoulderBand)
-      const broadFold = 0.005 * Math.sin(angle * 4 + length * 3.2) * sideBand * fold
-      const radialExpand = 0.003 * sideBand * fold + Math.max(0, broadFold)
+      const broadFold = 0.014 * Math.sin(angle * 4 + length * 3.2) * sideBand * fold
+      const radialExpand = (0.006 * sideBand + .009 * shoulderBand) * fold + Math.max(0, broadFold)
       if (radius > 1e-4) {
         p.x += (x / radius) * radialExpand
         p.z += (z / radius) * radialExpand

@@ -73,7 +73,7 @@ export function createCanangModel(){
  // Narrow woven ribs are attached to the rim rather than floating above it.
  for(const x of[-.48,-.24,0,.24,.48])for(const z of[-.628,.628])box('canang-rim-stitch-'+x+'-'+z,[.025,.08,.009],[x,.125,z],trayMats.rimStitch,tray)
  const sampiyan=make('canang-sampiyan',new THREE.CylinderGeometry(.49,.49,.025,48),trayMats.sampiyanDisk,tray);sampiyan.position.set(0,.075,-.08)
- for(let i=0;i<12;i++){const a=i*Math.PI/6,m=box('canang-sampiyan-weave-'+i,[.073,.009,.44],[Math.sin(a)*.245,.092,Math.cos(a)*.245-.08],i%2?trayMats.sampiyanStripBud:trayMats.sampiyanStripLight,tray);m.rotation.y=a}
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,m=box('canang-sampiyan-weave-'+i,[.073,.009,.44],[Math.sin(a)*.245,.092,Math.cos(a)*.245-.08],i%2?trayMats.sampiyanStripBud:trayMats.sampiyanStripLight,tray);m.rotation.y=a+.067*Math.sin(a*2);m.scale.set(.94+.058*Math.cos(a),1+.13*Math.sin(a),.96+.061*Math.sin(a))}
  const porosan=new THREE.Group();porosan.name='canang-porosan';tray.add(porosan);porosan.position.set(-.45,.065,.22)
  const wrap=make('canang-porosan-leaf',createPorosanLeafRollGeometry(),porosanLeafMat,porosan);wrap.rotation.y=.3
  solid('canang-betel-nut',[.025,.025,.028],[.014,.115,.018],betelNut,porosan)

@@ -93,22 +93,24 @@ describe('a spring cord supported by an actual branch',()=>{
    }
    m.dispose()
   })
-  it('tapers the curved trunk and flowering twigs with closed tips while keeping the support branch intact',()=>{
+  it('keeps a round support seat and tapers the free end of the rising branch',()=>{
    const m=createMartisorModel()
    const support=m.root.getObjectByName('martisor-support-branch') as THREE.Mesh
-   expect(support.geometry instanceof THREE.CylinderGeometry).toBe(true)
-   const params=(support.geometry as THREE.CylinderGeometry).parameters
-   expect(params.radiusTop).toBeCloseTo(.055,6)
-   expect(params.radiusBottom).toBeCloseTo(.055,6)
-   expect(params.height).toBeCloseTo(1.05,6)
+   const tip=m.root.getObjectByName('martisor-branch-tip') as THREE.Mesh
+   const ray=new THREE.Raycaster(new THREE.Vector3(.55,2,-.05),new THREE.Vector3(0,-1,0))
+   expect(ray.intersectObject(support)[0].point.y).toBeCloseTo(1.555,3)
+   const cut=vertices(support).filter(p=>p.z>.3999)
+   expect(cut.length).toBeGreaterThan(20)
+   expect(tip.position.y).toBeGreaterThan(1.53)
+   expect(Math.max(...cut.map(p=>Math.hypot(p.x-tip.position.x,p.y-tip.position.y)))).toBeCloseTo(.033,4)
 
    const trunk=m.root.getObjectByName('martisor-trunk') as THREE.Mesh
    expect(trunk.geometry instanceof THREE.CylinderGeometry).toBe(false)
    const trunkVerts=vertices(trunk)
    const maxTrunkY=Math.max(...trunkVerts.map(p=>p.y))
-   // Closed organic fork shoulder eliminates the blunt y=1.58 sawn stump above the V-fork.
-   expect(maxTrunkY).toBeLessThan(1.565)
-   expect(maxTrunkY).toBeGreaterThan(1.52)
+   // The stem now continues into the right fork above the lower left branch.
+   expect(maxTrunkY).toBeLessThan(1.71)
+   expect(maxTrunkY).toBeGreaterThan(1.65)
    // Root flare at the ground base is visibly wider than the upper trunk.
    const baseRadii=trunkVerts.filter(p=>p.y<.02).map(p=>Math.hypot(p.x-.55,p.z+.65))
    const midRadii=trunkVerts.filter(p=>p.y>.8&&p.y<1.1).map(p=>Math.hypot(p.x-.55,p.z+.65))

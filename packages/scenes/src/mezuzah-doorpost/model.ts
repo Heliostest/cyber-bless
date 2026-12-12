@@ -63,10 +63,10 @@ export function createMezuzahModel() {
   }
 
   // The exterior is closed. No invented scroll lettering or simulated sacred text.
-  add(actor, 'mezuzah-case-body', roundedPrism(.22, .72, .18, .034), teal)
+  add(actor, 'mezuzah-case-body', roundedPrism(.22, .72, .18, .052), teal)
   for (const [i, sign] of [-1, 1].entries()) {
-    add(actor, `mezuzah-brass-endcap-${i}`, roundedPrism(.224, .066, .184, .015), brass, 0, sign * .337, 0)
-    add(actor, `mezuzah-brass-cap-step-${i}`, roundedPrism(.228, .014, .188, .006), brass, 0, sign * .354, 0)
+    add(actor, `mezuzah-brass-endcap-${i}`, roundedPrism(.224, .066, .184, .026), brass, 0, sign * .337, 0)
+    add(actor, `mezuzah-brass-cap-step-${i}`, roundedPrism(.222, .012, .186, .0055), brass, 0, sign * .354, 0)
     box(actor, `mezuzah-brass-edge-${i}`, .008, .59, .008, brass, sign * .104, 0, .09)
   }
   // Traditional serifed Hebrew Shin (ש) rendered from Frank Ruhl Libre Bold (SIL OFL 1.1)

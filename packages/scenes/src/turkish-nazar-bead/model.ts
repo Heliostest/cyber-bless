@@ -40,7 +40,7 @@ export function createTurkishNazarBeadModel() {
    tri(0,p,q,r,normal);tri(0,r,q,s,normal)
   }
  }
- const rim=[{r:.38,z:.065},{r:.398,z:.045},{r:.408,z:0},{r:.398,z:-.045},{r:.38,z:-.065}]
+ const rim=[{r:.38,z:.065},{r:.393,z:.058},{r:.402,z:.043},{r:.407,z:.023},{r:.408,z:0},{r:.407,z:-.023},{r:.402,z:-.043},{r:.393,z:-.058},{r:.38,z:-.065}]
  for(let i=0;i<rim.length-1;i++)skin(rim[i]!,rim[i+1]!,0,64)
  skin({r:.035,z:.065},{r:.035,z:-.065},.29,32,true)
  const inlay=(material:number,outer:number,inner:number,zo:number,zi:number)=>{
@@ -50,7 +50,7 @@ export function createTurkishNazarBeadModel() {
    tri(material,a,b,c,[0,0,1]);if(inner>0)tri(material,c,b,d,[0,0,1])
   }
  }
- inlay(1,.25,.162,.065,.085);inlay(2,.162,.085,.085,.094);inlay(3,.085,0,.094,.099)
+ inlay(1,.25,.209,.065,.077);inlay(1,.209,.162,.077,.086);inlay(2,.162,.085,.086,.096);inlay(3,.085,.042,.096,.099);inlay(3,.042,0,.099,.10)
  const g=new THREE.BufferGeometry(),indices:number[]=[]
  for(const [material,part]of groups.entries()){g.addGroup(indices.length,part.length,material);indices.push(...part)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals()

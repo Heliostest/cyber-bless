@@ -1,5 +1,11 @@
 # 越南石舍竹蜻蜓（Thạch Xá）
 
+## 2026-12-13 产品器物造型
+
+四片竹翼的前后缘略微错开，横截面中央隆起、两边削薄。保留翼根与支点，涂色仍随翼面变化。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://nongthon.vietnamtourism.gov.vn/lang-chuon-chuon-tre-thach-xa-net-dep-sang-tao-tu-tre-viet/)。越南乡村旅游介绍的石舍竹蜻蜓与指端平衡。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `vietnamese-bamboo-dragonfly`。彩翼从翼根到末端逐渐明亮，斑点和竹色切边保留。支点石和竹尾分别加石斑和纵纹。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

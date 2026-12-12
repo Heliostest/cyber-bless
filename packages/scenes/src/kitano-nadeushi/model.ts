@@ -13,6 +13,8 @@ import {
 import * as THREE from 'three'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { addSteppedPedestal } from '../cozy-furniture'
+import { decodeSculpture } from '../sculpture'
+import { surface, vertexCount } from './sculpture.generated'
 
 /** An original stone recumbent ox: no museum object's dimensions or surface art are copied. */
 export function createNadeushiModel() {
@@ -64,22 +66,57 @@ export function createNadeushiModel() {
     ],
   }).root
   const ox=new THREE.Group();ox.name='recumbent-ox';root.add(ox)
-  ellipsoid('ox-body',[.22,.75,0],[.86,.40,.44],stone,ox)
-  ellipsoid('ox-haunch',[.82,.69,-.015],[.38,.31,.4],stone,ox)
-  ellipsoid('ox-neck',[-.48,.98,.05],[.38,.43,.34],stone,ox)
-  // The broad forehead remains directly accessible from the camera-facing side.
-  const head=ellipsoid('ox-head',[-.85,1.29,.18],[.36,.30,.30],stone,ox)
-  ellipsoid('ox-muzzle',[-1.10,1.10,.32],[.28,.19,.25],stone,ox)
-  ellipsoid('lower-jaw',[-.96,.99,.27],[.30,.13,.23],stone,ox)
+  // Split just the pickable faces. Both halves retain the same smooth field
+  // normals, texture coordinates and anatomical contact plane at the brow.
+  const body = decodeSculpture(surface,vertexCount)
+  const face = new THREE.BufferGeometry()
+  const position = body.getAttribute('position')
+  const index = body.getIndex()!
+  const headFaces: number[] = [], bodyFaces: number[] = []
+  for (let i=0;i<index.count;i+=3) {
+    const a=index.getX(i), b=index.getX(i+1), c=index.getX(i+2)
+    const front = position.getX(a)<-.655 && position.getY(a)>.835
+    ;(front ? headFaces : bodyFaces).push(a,b,c)
+  }
+  body.setIndex(bodyFaces)
+  face.setIndex(headFaces)
+  // Keep the original local frame of the hand's interaction target.
+  const head = new THREE.Group()
+  head.name='ox-head'
+  head.position.set(-.85,1.29,.18)
+  head.scale.set(.36,.30,.30)
+  ox.add(head)
+  const origin = new THREE.Vector3(-1.10,1.10,.32)
+  const scale = new THREE.Vector3(.44,.67,.30)
+  body.applyMatrix4(new THREE.Matrix4().compose(origin,new THREE.Quaternion(),scale).invert())
+  face.setAttribute('position',position)
+  face.setAttribute('normal',body.getAttribute('normal'))
+  for(const [name,geometry] of [['ox-body',body],['ox-muzzle',face]] as const) {
+    const part = new THREE.Mesh(geometry,stone)
+    part.name=name
+    part.position.copy(origin)
+    part.scale.copy(scale)
+    part.castShadow=part.receiveShadow=true
+    ox.add(part)
+    if(geometry===face) head.attach(part)
+  }
   for (const side of [-1,1]) {
-    const z=side*.33
-    ellipsoid('folded-front-leg-'+side,[-.43,.46,z],[.50,.105,.12],stone,ox)
-    ellipsoid('front-hoof-'+side,[-.87,.45,z],[.17,.085,.13],stone,ox)
-    ellipsoid('folded-hind-leg-'+side,[.66,.46,z],[.42,.105,.13],stone,ox)
-    ellipsoid('hind-hoof-'+side,[.30,.45,z],[.16,.085,.12],stone,ox)
-    const ear=ellipsoid('ox-ear-'+side,[-.56,1.38,.18+side*.31],[.18,.075,.10],stone,ox);ear.rotation.x=side*.32
-    const eye=ellipsoid('eye-'+side,[-.99,1.33,.18+side*.255],[.044,.029,.022],dark,ox);eye.userData.toonSurface={outline:false}
-    const nostril=ellipsoid('nostril-'+side,[-1.325,1.14,.32+side*.145],[.024,.026,.032],dark,ox);nostril.userData.toonSurface={outline:false}
+    const ear=ellipsoid('ox-ear-'+side,[-.603,1.36,.18+side*.312],[.212,.083,.122],stone,ox)
+    ear.rotation.set(side*.33,-side*.54,.25)
+    const pos=ear.geometry.getAttribute('position')
+    for(let i=0;i<pos.count;i++) {
+      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+      const scoop=Math.max(0,side*z-.59)**2
+      pos.setXYZ(i,x,y*(1-.24*x)+.26*x*x,z*(1-.3*x)-side*scoop*3.7)
+    }
+    ear.geometry.computeVertexNormals()
+    ear.geometry.computeBoundingSphere()
+    const eye=ellipsoid('eye-'+side,[-1,1.323,.18+side*.275],[.046,.029,.022],dark,ox)
+    eye.rotation.set(0,-side*.42,-.14)
+    eye.userData.toonSurface={outline:false}
+    const nostril=ellipsoid('nostril-'+side,[-1.344,1.134,.317+side*.15],[.019,.027,.04],dark,ox)
+    nostril.rotation.y=side*.52
+    nostril.userData.toonSurface={outline:false}
     const points=[new THREE.Vector3(-.63,1.40,.18+side*.19),new THREE.Vector3(-.49,1.56,.18+side*.28),new THREE.Vector3(-.52,1.72,.18+side*.32)]
     const curve=new THREE.CatmullRomCurve3(points)
     const rings=18, radial=12, vertices:number[]=[],frames=curve.computeFrenetFrames(rings,false)

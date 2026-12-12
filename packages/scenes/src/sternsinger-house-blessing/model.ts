@@ -8,7 +8,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const lerp=(a:THREE.Vector3,b:THREE.Vector3,t:number)=>a.clone().lerp(b,t)
 function chalkGeometry(){
- const lathe=new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.014,.015),new THREE.Vector2(.04,.06),new THREE.Vector2(.043,.28),new THREE.Vector2(.037,.35),new THREE.Vector2(0,.35)],28)
+ const lathe=new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.014,.009),new THREE.Vector2(.032,.039),new THREE.Vector2(.04,.061),new THREE.Vector2(.042,.095),new THREE.Vector2(.043,.324),new THREE.Vector2(.041,.341),new THREE.Vector2(.035,.349),new THREE.Vector2(.029,.35),new THREE.Vector2(0,.35)],28)
  lathe.computeVertexNormals()
  const p=lathe.attributes.position!,n=lathe.attributes.normal!,ix=lathe.index!,vertices:number[]=[],normals:number[]=[]
  // A lathe pole creates one collapsed triangle per sector. Keep only real faces while preserving smooth normals.

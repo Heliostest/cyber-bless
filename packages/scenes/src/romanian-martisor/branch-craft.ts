@@ -304,13 +304,8 @@ export function createSpringBudGeometry(length = 0.068, radius = 0.021): THREE.B
 }
 
 /**
- * Builds the living fruit-tree trunk (`martisor-trunk`), 4 tapered slightly curved
- * flowering twigs, and 3 delicate tip-softening spring buds on short woody spurs.
- *
- * Strictly preserves:
- * - `martisor-support-branch` at `(0.55, 1.5, z in [-0.65, 0.40], r = 0.055)` (built in `model.ts`)
- * - Ground anchoring of `martisor-trunk` (`min.y = -0.01`, strictly inside ground slab)
- * - Exact blossom & leaf seating coordinates and exact auto-fit camera envelope
+ * Stagger the flowering forks around the loop support and keep the trunk
+ * buried in the low mound. The outer blossom still sets the camera fit.
  */
 export function buildMartisorTreeBranches(
   subject: THREE.Group,
@@ -318,32 +313,19 @@ export function buildMartisorTreeBranches(
   blossomMat: THREE.Material,
   addMesh: (geometry: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, name?: string) => THREE.Mesh,
 ) {
-  // Organic living trunk: gentle root flare anchored into courtyard surface (-0.062), subtle natural S-bend,
-  // smooth branch-collar swell around the support-branch junction (y = 1.50), and a closed
-  // rounded shoulder that flows seamlessly into the V-fork (no flat sawn stump above it).
   const trunkGeo = createTaperedBranchGeometry({
     points: [
-      [0.550, -0.062, -0.650],
-      [0.550, -0.01, -0.650],
-      [0.566, 0.36, -0.654],
-      [0.540, 0.86, -0.660],
-      [0.548, 1.33, -0.653],
-      [0.550, 1.495, -0.650],
-      [0.556, 1.522, -0.651],
+      [.55,-.055,-.65],[.55,.039,-.65],[.576,.272,-.652],[.567,.493,-.674],
+      [.517,.738,-.653],[.465,1.012,-.590],[.465,1.196,-.599],[.517,1.372,-.635],
+      [.584,1.509,-.661],[.661,1.653,-.675],
     ],
-    radiusAt: (t, angle) => {
-      // Root buttress flare anchored into the ground disc.
-      const rootFlare = 0.028 * Math.pow(Math.max(0, 1 - t / 0.24), 2.1)
-      const rootFlute = 1 + 0.065 * Math.cos(angle * 4 + 0.45) * Math.pow(Math.max(0, 1 - t / 0.28), 1.6)
-      // Gentle natural taper upward with a slight organic collar around the fork/support joint.
-      const body = THREE.MathUtils.lerp(0.071, 0.056, Math.pow(t, 0.72))
-      const forkCollar = 0.008 * Math.exp(-Math.pow((t - 0.92) / 0.09, 2))
-      // Smooth inward taper near the top shoulder so the closed dome sits flush into the V-fork.
-      const crownPinch = t > 0.94 ? THREE.MathUtils.lerp(1, 0.78, (t - 0.94) / 0.06) : 1
-      return (body + rootFlare + forkCollar) * rootFlute * crownPinch
+    radiusAt: (t,a) => {
+      const flare = .11*Math.exp(-t*21)
+      const collar = .017*Math.exp(-(((t-.74)/.125)**2))
+      return (.096-.049*t+flare+collar) * (1+.06*Math.sin(a*3+t*6)+.19*Math.cos(a*5)*Math.exp(-t*8))
     },
-    tubularSegments: 22,
-    radialSegments: 16,
+    tubularSegments: 32,
+    radialSegments: 20,
     capStart: 'flat',
     capEnd: 'dome',
     uvLengthScale: 1.35,
@@ -362,30 +344,23 @@ export function buildMartisorTreeBranches(
     {
       name: 'martisor-branch-left',
       points: [
-        [0.544, 1.380, -0.652],
-        [0.325, 1.565, -0.666],
-        [0.080, 1.725, -0.682],
-        [-0.160, 1.880, -0.700],
-        [-0.380, 2.050, -0.720],
+        [.465,1.153,-.599],[.392,1.371,-.633],[.18,1.54,-.647],[.08,1.725,-.682],
+        [-.061,1.854,-.707],[-.16,1.88,-.70],[-.306,1.914,-.694],[-.38,2.05,-.72],
       ],
-      rStart: 0.043,
+      rStart: 0.063,
       rEnd: 0.013,
-      segs: 16,
+      segs: 26,
       uvScale: 1.05,
     },
     {
       name: 'martisor-branch-right',
       points: [
-        [0.550, 1.482, -0.650],
-        [0.675, 1.665, -0.674],
-        [0.790, 1.795, -0.688],
-        [0.880, 1.900, -0.680],
-        [0.985, 2.040, -0.685],
-        [1.120, 2.180, -0.700],
+        [.557,1.44,-.655],[.664,1.66,-.674],[.79,1.795,-.688],[.88,1.90,-.680],
+        [.939,2.025,-.675],[1.042,2.094,-.665],[1.12,2.18,-.70],
       ],
-      rStart: 0.044,
+      rStart: 0.055,
       rEnd: 0.012,
-      segs: 16,
+      segs: 22,
       uvScale: 1.0,
     },
     {
@@ -444,9 +419,9 @@ export function buildMartisorTreeBranches(
     scale: number
   }[] = [
     // Spur softening left main twig in the open span between Blossom 2 and Blossom 0
-    { base: [-0.04, 1.805, -0.692], mid: [-0.075, 1.855, -0.678], tip: [-0.105, 1.895, -0.664], scale: 0.98 },
+    { base: [-0.037, 1.842, -0.702], mid: [-0.072, 1.892, -0.688], tip: [-0.102, 1.932, -0.674], scale: 0.98 },
     // Spur softening right main twig between Leaf 2 and Blossom 3
-    { base: [0.99, 2.045, -0.686], mid: [0.955, 2.095, -0.674], tip: [0.925, 2.132, -0.662], scale: 1.0 },
+    { base: [0.973, 2.048, -0.673], mid: [0.938, 2.098, -0.661], tip: [0.908, 2.135, -0.649], scale: 1.0 },
     // Spur adding spring rhythm mid-way along right side twig before Leaf 1
     { base: [1.08, 1.982, -0.706], mid: [1.115, 2.022, -0.696], tip: [1.148, 2.055, -0.684], scale: 0.94 },
   ]

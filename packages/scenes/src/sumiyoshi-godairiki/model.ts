@@ -711,7 +711,7 @@ export function createGodairikiModel() {
  // Individually spaced ordinary pebbles provide context inside the compact curbed bed without a shrine replica.
  const cobbleMats=[0xc8ceca,0xd1c8b6,0xf3ecd8].map(color=>applyCraftSurface(new THREE.MeshStandardMaterial({color,roughness:.95}),{kind:'stone',scale:1.3,strength:.42}))
  for(const [i,x,z,r] of [[0,-1.28,-.36,.095],[1,-1.29,.32,.09],[2,-.52,-.68,.105],[3,-.48,.62,.10],[4,-.38,.02,.085],[5,-1.18,.72,.08],[6,-.66,.74,.075],[7,-.74,-.74,.085],[8,-1.32,-.04,.068]]){
-  const g=new THREE.SphereGeometry(r,20,14);g.scale(1,.52,.85);const m=make(`godairiki-gravel-${i}`,g,cobbleMats[i!%3]!);m.position.set(x!,r!*.52,z!)
+  const g=new THREE.SphereGeometry(r,20,14);g.scale(1,.52,.72+.11*Math.cos(i!*2.4));g.rotateY(i!*1.85);const m=make(`godairiki-gravel-${i}`,g,cobbleMats[i!%3]!);m.position.set(x!,r!*.52,z!)
  }
  const roots:THREE.Group[]=[],targets:THREE.Mesh[]=[]
  // Characters ("五", "大", "力") rendered with Yuji Syuku (SIL OFL 1.1) brush calligraphy
@@ -751,7 +751,16 @@ export function createGodairikiModel() {
  }
  for(let i=0;i<3;i++){
   const group=new THREE.Group();group.name=`godairiki-stone-root-${i}`;subject.add(group);roots.push(group)
-  const geometry=new THREE.SphereGeometry(1,32,20);geometry.scale(stoneRx,stoneRy,stoneRz)
+  const geometry=new THREE.SphereGeometry(1,32,20)
+  const edge=geometry.getAttribute('position')
+  // Vary only the shoulders of each pebble, outside the projected ink patch.
+  for(let j=0;j<edge.count;j++){
+   const x=edge.getX(j), z=edge.getZ(j), a=Math.atan2(z,x)
+   const shoulder=THREE.MathUtils.smoothstep(Math.hypot(x,z),.73,1)
+   const inset=shoulder*(.058+.036*Math.sin(3*a+i*2.4)+.021*Math.cos(2*a-i))
+   edge.setXYZ(j,x*(1-inset),edge.getY(j),z*(1-inset))
+  }
+  geometry.computeVertexNormals();geometry.scale(stoneRx,stoneRy,stoneRz)
   const stone=make(`godairiki-stone-${i}`,geometry,stoneMat,group);targets.push(stone)
   const glyphGroup=new THREE.Group();glyphGroup.name=`godairiki-glyph-${i}`;group.add(glyphGroup)
   const buf=cachedGodairikiGlyphs[i]!

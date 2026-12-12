@@ -29,8 +29,9 @@ function centerline(x: number) { return .028 * -Math.cos(2 * Math.PI * (x - BEAR
 function headWidth(q: number, neck: number) {
   const s = q / HEAD
   const circle = (center: number, offset: number, r: number) => Math.abs(s - center) < r ? (offset + Math.sqrt(r * r - (s - center) ** 2)) * HEAD : 0
-  const neckPart = neck * (1 - smooth(s, .09, .16))
-  return smax(smax(neckPart, circle(.255, .15, .15), .02 * HEAD), circle(.50, 0, .19), .02 * HEAD)
+  const neckPart = neck * (1 - smooth(s, .105, .17))
+  const cheek = .137 * smooth(s, .105, .173) * (1 - smooth(s, .346, .406))
+  return smax(smax(neckPart, circle(.255, cheek, .15), .043 * HEAD), circle(.50, 0, .19), .044 * HEAD)
 }
 
 function rings(): Ring[] {
@@ -39,7 +40,7 @@ function rings(): Ring[] {
   // Handle: from the round tail toward the neck (cosine spacing in the end cap).
   const handle = (x: number) => {
     const a0 = mix(.046, .072, smooth(x, neckX, .10)), b0 = mix(.036, .054, smooth(x, neckX, .10))
-    const a = mix(a0, .072, smooth(x, .70, 1.16)), b = mix(b0, .056, smooth(x, .70, 1.16))
+    const a = mix(a0, .084, smooth(x, .70, 1.16)), b = mix(b0, .056, smooth(x, .70, 1.16))
     const capT = x > tailX - cap ? (x - (tailX - cap)) / cap : 0, f = Math.sqrt(Math.max(0, 1 - capT * capT))
     return { a: a * f, b: b * f, tail: smooth(x, .95, 1.2) }
   }

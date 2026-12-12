@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -45,7 +46,7 @@ export function createYutnoriModel() {
     const station=add(subject,`yut-station-${i}`,new THREE.CylinderGeometry(r,r,.004,32),ink);station.position.set(x,.024,z);station.castShadow=false;station.userData.toonSurface={outline:false}
     const core=add(subject,`yut-station-center-${i}`,new THREE.CylinderGeometry(r*.63,r*.63,.002,32),ivory);core.position.set(x,.027,z);core.castShadow=false;core.userData.toonSurface={outline:false}
   })
-  const token=add(subject,'yut-token',new THREE.CylinderGeometry(.15,.165,.12,48),blue)
+  const token=add(subject,'yut-token',turnedSolid([[.146,-.06],[.159,-.056],[.165,-.046],[.165,-.034],[.157,-.018],[.145,.008],[.143,.022],[.15,.038],[.15,.049],[.144,.057],[.134,.06]],48),blue)
   const rim=add(token,'yut-token-rim',new THREE.TorusGeometry(.124,.007,14,48),ivory);rim.rotation.x=Math.PI/2;rim.position.y=.055;rim.userData.toonSurface={outline:false}
   const sticksGroup=new THREE.Group();sticksGroup.name='yut-sticks';subject.add(sticksGroup)
   const sticks:THREE.Group[]=[],shells:THREE.Mesh[]=[]

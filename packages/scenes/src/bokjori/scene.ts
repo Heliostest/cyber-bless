@@ -105,6 +105,7 @@ function makeScoop() {
   const red = new THREE.MeshStandardMaterial({ color: 0xe27e6c, roughness: 0.88 })
   const cord = new THREE.MeshStandardMaterial({ color: 0xf4e8c4, roughness: 0.88 })
   ;[red, cord].forEach(mat => applyCraftSurface(mat, { kind: 'cord', strength: .26 }))
+  const span = (u: number, v: number) => .43 * u * (1 - .082 * v)
   for (const vertical of [false, true]) for (let i = -8; i <= 8; i++) {
     const fixed = i / 9, extent = Math.sqrt(1 - fixed * fixed)
     const points: THREE.Vector3[] = []
@@ -112,7 +113,8 @@ function makeScoop() {
       const along = (j / 18 - 1) * extent
       const u = vertical ? fixed : along, v = vertical ? along : fixed
       const weave = Math.cos(along * 9 * Math.PI + i * Math.PI) * (vertical ? 0.006 : -0.006)
-      points.push(new THREE.Vector3(u * 0.43, v * 0.365, -0.18 + 0.25 * (u * u + v * v) + weave))
+      const r2 = u * u + v * v
+      points.push(new THREE.Vector3(span(u, v), v * .365, -.18 + .25 * r2 * (.71 + .29 * r2) + weave))
     }
     const strips = vertical ? bambooWarp : bambooWeft
     const strip = ribbon(points, 0.024, vertical, vertical && i % 4 === 0 ? accent : strips[(i + 8) % strips.length]!)
@@ -121,7 +123,7 @@ function makeScoop() {
   for (const radius of [0.98, 1.025]) {
     const points = Array.from({ length: 64 }, (_, i) => {
       const t = i / 64 * Math.PI * 2
-      return new THREE.Vector3(Math.cos(t) * 0.43 * radius, Math.sin(t) * 0.365 * radius, 0.073)
+      return new THREE.Vector3(span(Math.cos(t), Math.sin(t)) * radius, Math.sin(t) * 0.365 * radius, 0.073)
     })
     const rim = tube(points, 0.018, bambooRim, true); rim.name = 'bokjori-rolled-bamboo-rim'; bowl.add(rim)
   }

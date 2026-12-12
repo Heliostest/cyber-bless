@@ -136,11 +136,12 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   const handle = new THREE.Group(); handle.name = 'birch-handle'; world.add(handle)
   const arch = (a: number, b: number, name: string) => {
     const shape = new THREE.Shape(), steps = 28
+    const rise = (t: number) => Math.cos(t) * (1 + .18 * Math.sin(t) ** 2)
     for (let i = 0; i <= steps; i++) {
-      const t = a + (b - a) * i / steps, x = .651 * Math.sin(t), y = .57 * Math.cos(t)
+      const t = a + (b - a) * i / steps, x = .651 * Math.sin(t), y = .57 * rise(t)
       if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y)
     }
-    for (let i = steps; i >= 0; i--) { const t = a + (b - a) * i / steps; shape.lineTo(.609 * Math.sin(t), .528 * Math.cos(t)) }
+    for (let i = steps; i >= 0; i--) { const t = a + (b - a) * i / steps; shape.lineTo(.609 * Math.sin(t), .528 * rise(t)) }
     shape.closePath()
     const geometry = new THREE.ExtrudeGeometry(shape, { depth: .024, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2, curveSegments: 16 }); geometry.translate(0, 0, -.012)
     const originY = name === 'birch-handle-grip' ? .549 : 0

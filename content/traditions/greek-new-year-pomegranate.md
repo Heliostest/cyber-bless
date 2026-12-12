@@ -22,6 +22,8 @@ Theodora Miller在本人2026年1月19日发表的家庭亲历文字中，记述�
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，石榴外皮保留原贴图并补透红渐变和反光，内皮留乳色，籽粒提亮。青门、门钮和门槛各自分层。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+石榴下腹更饱满，外皮棱线放缓，萼冠从窄根向外张开，尖端略有高低。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源
 
 - [Greek National Tourism Organisation：Christmas Holidays in Greece](https://www.visitgreece.gr/en/inspirations/christmas-holidays-in-greece)，页面未标日期；2026-10-19已读77–78行，支持家庭新年好运语境、元旦进家前门槛破果。婚礼等旁支不移入。

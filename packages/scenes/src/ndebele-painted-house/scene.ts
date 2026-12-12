@@ -64,8 +64,8 @@ export function createNdebelePaintedHouse(ctx: SceneContext): SceneInstance {
   box(.62, .31, .15, cream, [.14, .885, .365], 'house-door-lintel', house)
   box(.55, .63, .045, dark, [.10, .435, .165], 'house-door-recess', house)
   box(.53, .028, .28, pale, [.10, .135, .295], 'house-doorstep', house)
-  box(1.60, .105, .98, cream, [0, 1.0925, -.005], 'house-roof', house)
-  box(1.54, .035, .92, terracotta, [0, 1.1625, -.005], 'house-roof-cap', house)
+  box(1.65, .105, 1.02, cream, [0, 1.0925, -.005], 'house-roof', house, .034)
+  box(1.565, .035, .947, terracotta, [0, 1.1625, -.005], 'house-roof-cap', house, .011)
   // Original plain fields and thin framing; no tracing or clan/artist motifs.
   const field = (x: number, y: number, w: number, h: number, color: THREE.Material, name: string) => {
     const frame = box(w + .025, h + .025, .008, ink, [x, y, .445], name + '-frame', house, .002); frame.userData.toonSurface = { outline: false }

@@ -59,7 +59,7 @@ function path(levels: number[]) {
   }
   const tailBegin = points.length - 1
   const tail = point(1.1 + .08 * levels.reduce((a, b) => a + b, 0), .15, 1.07)
-  bezier(points.at(-1)!, points.at(-1)!.clone().addScaledVector(knotTangent(2, end), .18), point(.92, .18, .97), tail)
+  bezier(points.at(-1)!, points.at(-1)!.clone().addScaledVector(knotTangent(2, end), .18), point(.87, .12, 1.09), tail)
   return { points, ranges, wrapRange: [wrapBegin, wrapEnd] as [number, number], tailBegin }
 }
 
@@ -150,13 +150,20 @@ export function createBonfimModel(options: BonfimModelOptions = {}) {
   const ribbon = make('bonfim-ribbon', geometry, cloth), knotLevels = [0, 0, 0], width = .04, thickness = .006
 
   const write = (points: THREE.Vector3[]) => {
+    const across = new THREE.Vector3()
     let normal = point(1, 0, 0)
     for (let i = 0; i < count; i++) {
       const tangent = points[Math.min(count - 1, i + 1)]!.clone().sub(points[Math.max(0, i - 1)]!).normalize()
       normal.addScaledVector(tangent, -normal.dot(tangent)); if (normal.lengthSq() < 1e-12) normal = point(0, 0, 1).addScaledVector(tangent, -tangent.z); normal.normalize()
-      const binormal = tangent.clone().cross(normal).normalize()
+      // Let only the free end uncurl. Transport the unrolled frame through the knots.
+      across.copy(normal)
+      if (i > initial.tailBegin) {
+        const u = (i - initial.tailBegin) / (count - 1 - initial.tailBegin)
+        across.applyAxisAngle(tangent, .84 * u * u * (3 - 2 * u))
+      }
+      const binormal = tangent.clone().cross(across).normalize()
       for (const [j, a, b] of [[0, 1, 1], [1, -1, 1], [2, -1, -1], [3, 1, -1]]) {
-        const v = points[i]!.clone().addScaledVector(normal, a! * width / 2).addScaledVector(binormal, b! * thickness / 2), at = (i * 4 + j!) * 3
+        const v = points[i]!.clone().addScaledVector(across, a! * width / 2).addScaledVector(binormal, b! * thickness / 2), at = (i * 4 + j!) * 3
         position[at] = v.x; position[at + 1] = v.y; position[at + 2] = v.z
       }
     }

@@ -1,5 +1,11 @@
 # 秋千轻荡
 
+## 2026-12-13 产品器物造型
+
+刚性吊臂中段略收，端头加厚接入横轴和踏板。板条侧边减小圆角，保留木缝。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/estonian-village-swing.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 支腿和摆臂沿长向显纹，横梁和木台横向提亮，转轴添银灰色反光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/estonian-village-swing.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#estonian-village-swing)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

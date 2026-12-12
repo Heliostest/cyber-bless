@@ -46,14 +46,16 @@ function buildCurvedPaperVane(): THREE.BufferGeometry {
       const tuckX = -0.064 * smoothstep(0.42, 1.0, u)
       const offsetX = 0.004 + archX + tuckX
 
-      const rollY = 0.082 * archW * Math.pow(u, 1.45)
+      const rollY = 0.108 * archW * Math.pow(u, 1.65)
+      // Slight spring along the outer paper edge, fading out before the hub and touch point.
+      const lip = .052 * smoothstep(.6, 1, w) * Math.sin(Math.PI * u)
 
       const riseU = smoothstep(0.0, 0.76, u)
       const targetInnerZ = 0.038 + 0.178 * riseU + 0.016 * Math.sin(Math.PI * riseU)
       const offsetZ = targetInnerZ - (0.045 + 0.17 * u)
       const scoopZ = 0.028 * scoopW * Math.sin(Math.PI * Math.pow(u, 0.85))
 
-      mid[j]![i] = new THREE.Vector3(baseX + offsetX * inner, baseY + rollY, baseZ + offsetZ * inner + scoopZ)
+      mid[j]![i] = new THREE.Vector3(baseX + offsetX * inner, baseY + rollY, baseZ + offsetZ * inner + scoopZ + lip)
     }
   }
 

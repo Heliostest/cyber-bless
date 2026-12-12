@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain, weave, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -328,12 +329,12 @@ export function createSurvakaneModel() {
     // Popcorn is threaded, not free-floating decoration.
     for(let i=0;i<7;i++){
       const a=(i/6)*Math.PI,x=rx!*.72*Math.cos(a),y=cy!+ry!*.72*Math.sin(a)
-      ball('surva-popcorn-'+index+'-'+i,[x,y,.012],[.035,.032,.029],cream,branch)
+      ball('surva-popcorn-'+index+'-'+i,[x,y,.012],[.034+.005*Math.sin(i*2.4),.032+.004*Math.cos(i*2.4),.029],cream,branch)
     }
   }
   for(const [i,x,y] of [[0,-.28,.63],[1,.28,.63],[2,-.17,1.11],[3,.17,1.11]]){
     rod('surva-tassel-tie-'+i,[x!,y!,0],[x!,y!-.07,0],.009,thread,branch)
-    const tassel=mesh(new THREE.ConeGeometry(.032,.13,24),i!%2?gold:red,branch,'surva-tassel-'+i);tassel.position.set(x!,y!-.13,0);tassel.rotation.z=Math.PI
+    const tassel=mesh(new THREE.LatheGeometry(roundedProfile([[0,-.065],[.011,-.065],[.016,-.054],[.013,-.038],[.024,.012],[.035,.06],[.03,.065],[0,.065]]),20),i!%2?gold:red,branch,'surva-tassel-'+i);tassel.position.set(x!,y!-.13,0);tassel.rotation.z=Math.PI
   }
   const start=new THREE.Vector3(-.67,.16,.54),raised=new THREE.Vector3(-.67,.66,.54),ready=new THREE.Vector3(.50,.72,.53)
   const touchZ=.238 // stem front at .220, tangent to the back's outermost surface z=.220.

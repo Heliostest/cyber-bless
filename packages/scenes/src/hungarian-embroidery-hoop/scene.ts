@@ -197,11 +197,12 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
       const petalSpan = .056
       for (let row = 0; row < rows; row++) {
         const t = (row + .5) / rows
-        const r = size * (.21 + t * .79)
-        const w = size * .31 * Math.pow(Math.sin(Math.PI * Math.pow(t, .84)), .82)
-        const peakZ = .0385 + .0042 * Math.sin(Math.PI * t)
+        const r = size * (.21 + t * (.79 + .035 * Math.sin(a * 3)))
+        const w = size * .34 * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.22)), .7)
+        const lean = size * .048 * t * t * Math.cos(a * 2)
+        const peakZ = .035 + .009 * Math.sin(Math.PI * t)
         const shoulderZ = .017 + (peakZ - .017) * .68
-        const px = x + ux * r, py = y + uy * r
+        const px = x + ux * r + vx * lean, py = y + uy * r + vy * lean
         const stitchMat = row < 2 ? innerMat : mat
         const mesh = flossThread(
           'hoop-petal-stitch',

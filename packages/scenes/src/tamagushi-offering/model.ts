@@ -356,7 +356,7 @@ export function createTamagushiModel(){
   [-1.02,.032,-.025,.10,.20,-Math.PI/2,.002],
  ]
  const leaves=leafSpecs.map(([x,y,z,w,l,rotY,twist],i)=>{
-  const g=createSakakiLeafGeometry(w,l,{twist,arch:.012,fold:.011})
+  const g=createSakakiLeafGeometry(w,l,{twist:twist*1.18,arch:l*(.095+.026*Math.sin(i*2.4)),fold:w*(.095+.022*Math.cos(i*1.7))})
   const o=mesh(branch,'leaf-'+i,g,green[i%3]!);o.position.set(x,y,z);o.rotation.y=rotY
   const start=V(i===4?-.74:Math.max(-.70,Math.min(.08,x+.16)),.012,0)
   // Tuck petiole cleanly into the tapered leaf base (-Z in leaf-local coordinates) without piercing the blade.

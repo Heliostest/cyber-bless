@@ -317,6 +317,8 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       { tubularSegments: 16, radialSegments: 12, minY: GROUND_Y - 0.004, seed: root.seed },
     ))
   }
+  const dryFold = (u: number, v: number) =>
+    .05 * Math.sin(v * (Math.PI * 2 + .8 * u)) + .024 * Math.sin(u * Math.PI * 3 + v) * v
   const branchPts: [number, number, number][] = [[0.77, 1.31, -0.1], [0.52, 1.4, -0.015], [0.24, 1.465, 0.03], [0.04, 1.455, 0.065]]
   tree.add(tube(branchPts, 0.046, bark))
   // Continuously tapered high boughs & fine spreading woodland twigs cradling the layered broadleaf sprays.
@@ -691,7 +693,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
           // smooth vertical gathering + gentle organic lap fold in Z.
           const foldFactor = 1 - unfold
           ly *= heightScale
-          lz += foldFactor * (0.042 * Math.sin(v * Math.PI * 2.0) + 0.018 * Math.sin((u - 0.5) * Math.PI * 3) * v)
+          lz += foldFactor * dryFold(u - .5, v)
         }
 
         // Keep unfolding cotton safely above the host floor (y >= 0.02) and readable in frame.
@@ -783,7 +785,7 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
       if (foldFactor > 0.001) {
         // Soft double-drape dry cotton fold at entry (no rigid zig-zag accordion).
         y *= heightScale
-        z += foldFactor * (0.042 * Math.sin(v * Math.PI * 2.0) + 0.016 * Math.sin(uCentered * Math.PI * 3) * v)
+        z += foldFactor * dryFold(uCentered, v)
       }
       if (y < minLocalY) y = minLocalY
       attr.setXYZ(row * (COLS + 1) + col, x, y, z)

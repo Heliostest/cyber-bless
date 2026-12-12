@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, paperFibres, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -272,7 +273,10 @@ export function createKagamiModel() {
  }),paper,subject,'kagami-paper')
  // Closed lathed profiles have flat contact patches at their top and bottom.
  const round=(r:number,h:number,material:THREE.Material,parent:THREE.Object3D,name:string)=>{
-  const points=[[0,0],[r*.63,0],[r*.82,h*.035],[r*.95,h*.16],[r,h*.40],[r*.98,h*.62],[r*.90,h*.82],[r*.75,h*.96],[r*.63,h],[0,h]].map(([x,y])=>new THREE.Vector2(x!,y!))
+  const section=material===orange
+   ? [[0,0],[.055,0],[.132,.024],[.191,.091],[.207,.171],[.184,.254],[.122,.319],[.059,.337],[.025,.34],[0,.34]]
+   : [[0,0],[r*.63,0],[r*.824,h*.027],[r*.954,h*.148],[r*1.006,h*.376],[r*.986,h*.61],[r*.909,h*.822],[r*.773,h*.957],[r*.63,h],[0,h]]
+  const points=roundedProfile(section,.39,[1,section.length-2])
   return mesh(new THREE.LatheGeometry(points,64),material,parent,name)
  }
  const roots=[0,1,2].map(i=>{const o=new THREE.Group();o.name=`kagami-root-${i}`;subject.add(o);return o})
@@ -280,7 +284,7 @@ export function createKagamiModel() {
  const fruit=round(.20,.34,orange,roots[2]!,'kagami-orange')
  const stem=mesh(new THREE.CylinderGeometry(.014,.021,.075,10),green,roots[2]!,'kagami-orange-stem');stem.position.y=.36
  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,o=mesh(new THREE.SphereGeometry(1,12,8),green,roots[2]!,`kagami-calyx-${i}`);o.scale.set(.033,.008,.018);o.position.set(Math.cos(a)*.023,.336,Math.sin(a)*.023);o.rotation.y=-a}
- const leaf=mesh(new THREE.SphereGeometry(1,16,8),green,roots[2]!,'kagami-leaf');leaf.scale.set(.10,.014,.038);leaf.position.set(.082,.382,0);leaf.rotation.z=.13
+ const leaf=mesh(new THREE.SphereGeometry(1,16,8),green,roots[2]!,'kagami-leaf');leaf.scale.set(.10,.014,.038);leaf.position.set(.082,.382,0);leaf.rotation.set(.44,-.34,.25)
  const starts=[new THREE.Vector3(-.50,.016,.75),new THREE.Vector3(.70,.016,.80),new THREE.Vector3(.75,.016,-.85)]
  const ends=[new THREE.Vector3(-.25,.016,-.45),new THREE.Vector3(-.25,.306,-.45),new THREE.Vector3(-.25,.546,-.45)]
  const pose=(step:number,n:number)=>{

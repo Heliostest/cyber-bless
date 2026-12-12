@@ -1,5 +1,11 @@
 # 印度尼西亚昂格隆（Angklung）
 
+## 2026-12-13 产品器物造型
+
+竹管上方的开口向顶端略收，切口两角顺边缘放低。后壁与上方竹片接成一体，去掉原先相叠的内部封面。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://ichlinks.com/archive/elements/elementsV.do?elementsUid=13829896117698900089&ichDomains=UD_05&mode=list&nation=ID&orderCd=E&page=12)。ICH Links 的 Angklung 说明介绍悬挂在竹架上的发声竹管与藤条。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `indonesian-angklung`。保留两根竹管的内壁和竹节，沿管身添纵纹和柔光，握把和绑扎处色调偏暖。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

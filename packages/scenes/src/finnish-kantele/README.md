@@ -1,5 +1,11 @@
 # 五弦轻拨
 
+## 2026-12-13 产品器物造型
+
+五个弦轴在弦线以上略收细，顶部接入圆角短柄。弦线高度和琴身边界不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/finnish-kantele.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 保留音板原纹理，用蜜色晕开音孔周边，压深侧板，金属弦添冷光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/finnish-kantele.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#finnish-kantele)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

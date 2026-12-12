@@ -10,7 +10,7 @@ import {
   createSpringPollenGeometry,
   createYoungBranchLeafGeometry,
 } from './blossom-detail'
-import { buildMartisorTreeBranches } from './branch-craft'
+import { buildMartisorTreeBranches, createTaperedBranchGeometry } from './branch-craft'
 
 let cachedYarnPixels: { color: Uint8Array; bump: Uint8Array; size: number } | null = null
 
@@ -373,14 +373,21 @@ export function createMartisorModel() {
   const mesh = (geometry: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, name?: string) => {
     const m = new THREE.Mesh(geometry, mat); m.name = name ?? `martisor-detail-${serial++}`; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m
   }
-  const rod = (a: number[], b: number[], radius: number, mat = bark, parent = subject, name?: string) => {
-    const start = new THREE.Vector3(...a as [number,number,number]), end = new THREE.Vector3(...b as [number,number,number]), d = end.clone().sub(start)
-    const m = mesh(new THREE.CylinderGeometry(radius,radius,d.length(),24),mat,parent,name); m.position.copy(start).add(end).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m
-  }
-  // The contact branch is an actual capped cylinder: free tip z=.40, radius .055.
   buildMartisorTreeBranches(subject, bark, blossomMat, mesh)
-  rod([.55,1.5,-.65],[.55,1.5,.40],.055,bark,subject,'martisor-support-branch')
-  const tip=mesh(new THREE.CircleGeometry(.055,24),cut,subject,'martisor-branch-tip'); tip.position.set(.55,1.5,.4001)
+  // The loop bears on the horizontal section at z = -.05. Keep the last
+  // control segment parallel to +Z so the exposed cut face sits flush.
+  const support = createTaperedBranchGeometry({
+    points: [
+      [.517,1.372,-.635],[.535,1.421,-.559],[.579,1.48,-.397],[.573,1.504,-.26],
+      [.55,1.5,-.137],[.55,1.5,-.05],[.55,1.5,.04],[.561,1.491,.178],
+      [.552,1.505,.292],[.531,1.552,.365],[.531,1.552,.4],
+    ],
+    radiusAt: t=>.055+.027*Math.max(0,1-2.5*t)**2-.022*Math.max(0,(t-.6)/.4),
+    tubularSegments: 40, radialSegments: 24, capStart:'flat', capEnd:'flat',
+  })
+  mesh(support,bark,subject,'martisor-support-branch')
+  const tip=mesh(new THREE.CircleGeometry(.033,24),cut,subject,'martisor-branch-tip')
+  tip.position.set(.531,1.552,.4001)
   const largeBlushPetal = createSpringBlossomPetalGeometry(true, 'blush')
   const largeCreamPetal = createSpringBlossomPetalGeometry(true, 'cream')
   const smallBlushPetal = createSpringBlossomPetalGeometry(false, 'blush')
@@ -390,7 +397,11 @@ export function createMartisorModel() {
   const youngLeafGeo = createYoungBranchLeafGeometry()
   const bloom=(x:number,y:number,z:number,large=false,index=0)=>{
     const group=new THREE.Group(); group.name=`martisor-blossom-${index}`; group.position.set(x,y,z); subject.add(group)
-    // Keep rightmost blossom (index 4) aligned with original +X petal axis for exact auto-fit camera parity.
+    // Lift the petals clear of the thicker twigs, leaving the camera-defining bloom fixed.
+    if (index!==4) {
+      group.position.add(new THREE.Vector3(.005,.004,(index===2||index===5) ? .028 : .012))
+      group.rotation.set(-.27-.16*Math.sin(index*3),.28+.33*Math.sin(index*4),.23*index)
+    }
     const spin=index===4?-Math.PI/2:index*.48+.12
     const blushGeo=large?largeBlushPetal:smallBlushPetal
     const creamGeo=large?largeCreamPetal:smallCreamPetal

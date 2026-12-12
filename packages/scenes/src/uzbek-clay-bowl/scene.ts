@@ -20,8 +20,14 @@ type Checkpoint = 0 | 1 | 2 | 3
 const FINAL_TURN = .9, SEGMENTS = 64, WALL_STEPS = 48
 const ease = (t: number) => t * t * (3 - 2 * t)
 const heightAt = (formed: number) => THREE.MathUtils.lerp(.58, 1.15, formed)
-const outerRadius = (t: number, formed: number) => THREE.MathUtils.lerp(.39 + .18 * Math.sin(t * Math.PI / 2), .37 + .42 * Math.pow(t, .75), formed)
-  + .0055 * Math.sin(t * Math.PI * 24) * Math.sin(t * Math.PI)
+const outerRadius = (t: number, formed: number) => {
+  const foot = THREE.MathUtils.smoothstep(t, 0, .17)
+  const belly = Math.sin(t * Math.PI * .47) / Math.sin(Math.PI * .47)
+  const wet = .39 + .18 * belly * (.54 + .46 * foot)
+  const bowl = .37 + .42 * belly * (.47 + .53 * foot)
+  return THREE.MathUtils.lerp(wet, bowl, formed)
+    + .004 * Math.sin(t * Math.PI * 20) * Math.sin(t * Math.PI)
+}
 
 // The closed cross section runs under the foot, up the outside, over a rounded
 // lip, down the inside and across a thick floor. Its center is open from above.

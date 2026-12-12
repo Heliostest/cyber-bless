@@ -59,14 +59,17 @@ export function createSpanishTwelveGrapesModel(){
  clockFace.userData.toonSurface={outline:false};clock.add(clockFace)
  const grapeGeometry=new THREE.SphereGeometry(.14,24,16),position=grapeGeometry.getAttribute('position')
  // A broad closed flat foot is a digital support simplification.
- for(let i=0;i<position.count;i++)position.setY(i,Math.max(position.getY(i),-.115)+.115)
+ for(let i=0;i<position.count;i++){
+   const y=position.getY(i), fullness=1-.079*y/.14
+   position.setXYZ(i,position.getX(i)*fullness,Math.max(y,-.115)+.115,position.getZ(i)*fullness)
+ }
  grapeGeometry.computeVertexNormals()
  const plateGeometry=new RoundedBoxGeometry(.74,.06,.70,3,.016)
  const portions:THREE.Group[]=[],grapes:THREE.Mesh[]=[]
  for(let i=0;i<3;i++){
   const portion=new THREE.Group();portion.name='grapes-portion-'+i;subject.add(portion);portions.push(portion)
   const plate=new THREE.Mesh(plateGeometry,ceramic);plate.name='grapes-plate-'+i;plate.position.set(0,.03,0);plate.castShadow=plate.receiveShadow=true;portion.add(plate)
-  for(const x of[-.18,.18])for(const z of[-.16,.16]){const grape=new THREE.Mesh(grapeGeometry,green);grape.name='grapes-fruit-'+grapes.length;grape.position.set(x,.06,z);grape.castShadow=grape.receiveShadow=true;portion.add(grape);grapes.push(grape)}
+  for(const x of[-.18,.18])for(const z of[-.16,.16]){const grape=new THREE.Mesh(grapeGeometry,green);grape.name='grapes-fruit-'+grapes.length;grape.position.set(x,.06,z);grape.scale.set(.953,.985+.11*Math.sin(grapes.length*2.4),.935+.055*Math.cos(grapes.length*1.75));grape.rotation.y=grapes.length*1.82;grape.castShadow=grape.receiveShadow=true;portion.add(grape);grapes.push(grape)}
  }
  const roots=portions,anchors:[number,number,number][]=[[0,.06,0],[0,.06,0],[0,.06,0]]
  const pose=(step:number,n:number)=>{

@@ -23,6 +23,8 @@
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，接水盆与小碗增强银蓝反光，保留水面和手部流下的水。衣袖与裤腿分出浅杏、湖绿和织纹，手与面部保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+手持水碗的碗腹向外略鼓，接水盆从平底到盆壁的过渡更平缓。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源
 
 - [泰国外交部：Songkran/Thingyan (Thai/Myanmar New Year) colorfully celebrated in Riyadh](https://www.mfa.go.th/en/content/5d5bcfe115e39c306001c1c3?cate=5d5bcb4e15e39c3060006838)，2016-04-27发布，2022-11-28更新，报道2016-04-23活动。2026-10-20实际读相关正文：含 The custom of pouring clean water 的敬老浇水段落，支持清水／泰香水、长辈手、敬意与求新年祝福。按官方活动报道使用，非全部家庭统一规则。

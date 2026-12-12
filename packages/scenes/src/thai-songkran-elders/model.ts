@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, reflectMetal, woodGrain, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -26,7 +27,7 @@ import { createChibiHead } from '../chibi-head'
 
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 const smooth=(x:number)=>{const t=THREE.MathUtils.clamp(x,0,1);return t*t*(3-2*t)}
-const vessel=(profile:number[][])=>{const g=new THREE.LatheGeometry(profile.map(([x,y])=>new THREE.Vector2(x!,y!)),96).toNonIndexed();g.computeVertexNormals();return g}
+const vessel=(profile:number[][])=>{const g=new THREE.LatheGeometry(roundedProfile(profile,.29,[1,4,5]),96).toNonIndexed();g.computeVertexNormals();return g}
 
 /** Builds a curved pouring lip water tongue bridging inner rim x=0.244 to outer drop x=0.280. */
 function createPouringLipGeometry(): THREE.BufferGeometry {
@@ -304,12 +305,12 @@ export function createSongkranModel(){
  }
 
  // Seat the catch basin and chamfered stone water-bowl pedestal cleanly onto the courtyard flagstones (+0.0175).
- const basin=make('basin',vessel([[0,0],[.40,0],[.46,.025],[.50,.18],[.474,.18],[.438,.035],[.39,.024],[0,.024]]),metal);basin.position.set(0,GROUND_Y,.80)
+ const basin=make('basin',vessel([[0,0],[.40,0],[.45,.016],[.50,.18],[.474,.18],[.438,.035],[.39,.024],[0,.024]]),metal);basin.position.set(0,GROUND_Y,.80)
  const padProfile=[[0,GROUND_Y],[.308,GROUND_Y],[.322,GROUND_Y+.0065],[.322,GROUND_Y+.014],[.304,GROUND_Y+.021],[.308,.052],[.294,.060],[0,.060]]
  const padGeo=new THREE.LatheGeometry(padProfile.map(([r,y])=>new THREE.Vector2(r!,y!)),64);padGeo.computeVertexNormals()
  const pad=make('pad',padGeo,stone);pad.position.set(-.80,0,.60)
  const cup=new THREE.Group();cup.name='songkran-cup-root';root.add(cup)
- const bowl=make('bowl',vessel([[0,0],[.12,0],[.155,.018],[.26,.18],[.244,.18],[.138,.026],[.115,.018],[0,.018]]),metal,cup)
+ const bowl=make('bowl',vessel([[0,0],[.12,0],[.173,.024],[.26,.18],[.244,.18],[.138,.026],[.115,.018],[0,.018]]),metal,cup)
  const home=V(-.80,.06,.60),lifted=V(-.80,.74,.60),ready=V(-.38,1.15,.425)
 
  const waterMaterial=createRitualMaterial({color:0xa3e0ec,transparent:true,opacity:.64,roughness:.14,metalness:0,side:THREE.DoubleSide,depthWrite:false},{kind:'water',strength:.34})

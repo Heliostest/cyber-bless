@@ -130,12 +130,12 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     const log = add(new THREE.CylinderGeometry(.04, .045, .27, 18), wood, [POT_X + x, .085, POT_Z + .70]); log.rotation.x = Math.PI / 2
   }
   const kazan = new THREE.Group(); kazan.name = 'navruz-kazan'; kazan.position.set(POT_X, 0, POT_Z); world.add(kazan)
-  const profile = [[0, .39], [.25, .405], [.46, .50], [.60, .69], [.69, .94], [.685, 1.02], [.644, 1.02], [.62, .87], [.5, .7], [.28, .59], [0, .59]].map(([x, y]) => new THREE.Vector2(x, y))
+  const profile = [[0, .39], [.195, .398], [.326, .425], [.46, .50], [.554, .604], [.62, .715], [.664, .822], [.687, .937], [.685, 1.02], [.644, 1.02], [.62, .87], [.5, .7], [.28, .59], [0, .59]].map(([x, y]) => new THREE.Vector2(x, y))
   const cauldronBody = add(new THREE.LatheGeometry(profile, 64), iron, [0, 0, 0], kazan, 'navruz-round-cauldron-body')
   bakeCreviceAO(cauldronBody.geometry, { groundY: .39, groundRange: .16, cavityCenter: [0, 0], cavityRadius: .64, cavityTopY: 1.02, strength: .14, tint: 0xb59aa4 })
   const rim = add(new THREE.TorusGeometry(.671, .035, 16, 64), ironRim, [0, 1.014, 0], kazan, 'navruz-cauldron-rim'); rim.rotation.x = Math.PI / 2
   for (const side of [-1, 1]) {
-    tube([new THREE.Vector3(side * .62, .89, -.14), new THREE.Vector3(side * .86, .94, -.15), new THREE.Vector3(side * .9, 1.02, 0), new THREE.Vector3(side * .86, .94, .15), new THREE.Vector3(side * .62, .89, .14)], .04, ironRim, kazan, `navruz-kazan-handle-${side < 0 ? 'left' : 'right'}`)
+    tube([new THREE.Vector3(side * .62, .89, -.14), new THREE.Vector3(side * .817, .968, -.165), new THREE.Vector3(side * .913, 1.004, 0), new THREE.Vector3(side * .817, .968, .165), new THREE.Vector3(side * .62, .89, .14)], .04, ironRim, kazan, `navruz-kazan-handle-${side < 0 ? 'left' : 'right'}`)
   }
   const cauldronLiquid = createVesselLiquid({
     preset: 'sumalak', radius: .630, radialSegments: 16, angularSegments: 48, deformMode: 'gpu',
@@ -157,7 +157,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   }
   function makeBowl(name: string, position: THREE.Vector3, scale = 1) {
     const bowl = new THREE.Group(); bowl.name = name; bowl.position.copy(position); bowl.scale.setScalar(scale); world.add(bowl)
-    const profile = [[0, 0], [.12, 0], [.15, .04], [.23, .09], [.285, .20], [.278, .224], [.25, .215], [.2, .115], [.1, .065], [0, .065]].map(([x, y]) => new THREE.Vector2(x, y))
+    const profile = [[0, 0], [.12, 0], [.134, .017], [.153, .044], [.214, .081], [.252, .123], [.279, .179], [.283, .209], [.276, .223], [.263, .225], [.252, .214], [.2, .115], [.1, .065], [0, .065]].map(([x, y]) => new THREE.Vector2(x, y))
     const bowlBody = add(new THREE.LatheGeometry(profile, 52), glaze, [0, 0, 0], bowl)
     bakeCreviceAO(bowlBody.geometry, { groundY: 0, groundRange: .06, cavityCenter: [0, 0], cavityRadius: .255, cavityTopY: .224, strength: .14, tint: 0xb59aa4 })
     const edge = add(new THREE.TorusGeometry(.272, .013, 14, 48), bowlCream, [0, .215, 0], bowl); edge.rotation.x = Math.PI / 2

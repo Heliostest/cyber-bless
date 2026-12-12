@@ -99,7 +99,14 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
 
   // Wooden spool with continuous cross-laid helical crimson cord windings that rotate on payout.
   const spool = new THREE.Group(); spool.name = 'red-string-spool'; spool.position.copy(SPOOL_POS); world.add(spool)
-  for (const y of [.036, .56]) add(new THREE.CylinderGeometry(.30, .30, .07, 48), mapleLight, [0, y, 0], spool)
+  const flange = new THREE.LatheGeometry([
+    [0, -.035], [.262, -.035], [.288, -.03], [.303, -.019], [.307, -.005],
+    [.302, .008], [.28, .02], [.237, .029], [.16, .035], [0, .035],
+  ].map(([r, y]) => new THREE.Vector2(r, y)), 48)
+  for (const y of [.036, .56]) {
+    const rim = add(flange, mapleLight, [0, y, 0], spool)
+    if (y < .1) rim.rotation.x = Math.PI
+  }
   add(new THREE.CylinderGeometry(.12, .12, .49, 32), maple, [0, .29, 0], spool)
   const spoolWinding = new THREE.Group(); spoolWinding.name = 'red-string-spool-winding'; spool.add(spoolWinding)
   add(new THREE.CylinderGeometry(.226, .226, .42, 40), redTwist, [0, .30, 0], spoolWinding)
@@ -162,7 +169,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   for (const side of [-1, 1]) {
     for (let k = 0; k < 3; k++) {
       const wrap = add(
-        new THREE.TorusGeometry(.038, .0095, 12, 28),
+        new THREE.TorusGeometry(.040 - k * .0028, .0095, 12, 28),
         k === 1 ? redTwist : red,
         [SOCKET.x + side * (.112 + k * .018), SOCKET.y + .004, .312],
         claspWraps,
@@ -175,8 +182,9 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
 
   // Compact braided stopper-knot tip for dragging the cord end cleanly around the groove.
   const tip = add(new THREE.SphereGeometry(.062, 24, 16), red, arcPoint(0), world, 'red-string-tip')
+  tip.scale.set(1.15, .94, 1)
   for (const [rx, ry] of [[-.58, -.42], [.58, .42], [Math.PI * .5, .18]] as const) {
-    const band = add(new THREE.TorusGeometry(.051, .016, 12, 28), redTwist, [0, 0, 0], tip, 'red-string-tip-braid')
+    const band = add(new THREE.TorusGeometry(.052, .013, 12, 28), redTwist, [0, 0, 0], tip, 'red-string-tip-braid')
     band.rotation.set(rx, ry, 0)
     band.userData.toonSurface = { outline: false, roughness: .90 }
   }

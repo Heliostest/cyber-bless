@@ -1,5 +1,11 @@
 # 草坪过门
 
+## 2026-12-13 产品器物造型
+
+槌头两端保留平整击球面，中段略收。握柄中段偏细，靠近末端渐宽。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/garden-croquet.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 暖木槌和握把分出深浅，球面加强滚动反光，白门留冷色阴面，模型内的草坪添细粒。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/garden-croquet.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#garden-croquet)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

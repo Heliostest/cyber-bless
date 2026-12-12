@@ -1,5 +1,11 @@
 # 鲤旗迎风
 
+## 2026-12-13 产品器物造型
+
+鱼腹靠近鱼头处稍鼓，尾片内凹用弧线连接两尖。提绳的木扣两端收圆，保留旗口和尾根位置。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/japanese-koinobori.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 青绿色布鲤从头至尾逐渐偏蓝，纤维随布面摆动。保留原鳞片印花，口圈和木杆提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-koinobori.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-koinobori)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

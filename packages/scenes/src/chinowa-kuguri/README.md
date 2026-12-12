@@ -1,5 +1,11 @@
 # 茅环祈安 / chinowa-kuguri
 
+## 2026-12-13 产品器物造型
+
+茅束沿环向有几道宽缓的起伏，靠近左右绑绳的位置略微收紧，保留穿行的环口。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/chinowa-kuguri.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 保留茅束和绑带细纹，环顶偏嫩黄、环底偏青绿，木柱沿竖向显纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinowa-kuguri.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinowa-kuguri)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

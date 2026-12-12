@@ -1,6 +1,8 @@
 import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface, type CraftSurfaceOptions } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
+import { decodeSculpture } from '../sculpture'
+import { surface, vertexCount } from './sculpture.generated'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 function solid(source:THREE.BufferGeometry){
@@ -117,25 +119,37 @@ export function createPucaraModel(){
  mesh(root,'pucara-low-stand-plinth',new RoundedBoxGeometry(2.12,.048,1.17,3,.014),'#b99c72',[0,.024,2],4.7)
  const actor=new THREE.Group();actor.name='pucara-carrier';root.add(actor)
  const board=mesh(actor,'pucara-carrier-board',new RoundedBoxGeometry(2,.06,1.05,3,.016),'#a27c56',[0,.03,0])
+ // Both vessels share the closed shell, including the inner wall and floor.
+ const shell=decodeSculpture(surface,vertexCount).translate(0,-.61,0)
+ const hoofProfile=[[0,0],[.071,0],[.083,.004],[.089,.016],[.087,.038],[.079,.060],[.074,.066],[.064,.068],[0,.068]]
+   .map(([r,y])=>new THREE.Vector2(r,y))
  function bull(name:string,x:number){
   const group=new THREE.Group();group.name=name;group.position.x=x;actor.add(group)
   const clay='#f0dcaf',ochre='#c27652',dark='#63564c'
   const ellipsoid=(part:string,p:[number,number,number],scale:[number,number,number],color=clay,outline=true)=>{const m=mesh(group,`${name}-${part}`,new THREE.SphereGeometry(1,20,14),color,p);m.scale.set(...scale);if(!outline)m.userData.toonSurface={outline:false};return m}
-  const profile=[[0,-.26],[.16,-.20],[.23,-.10],[.25,0],[.23,.10],[.16,.20],[.10,.23],[.09,.30],[.06,.30],[.07,.23],[.13,.20],[.20,.10],[.22,0],[.20,-.10],[.10,-.20],[0,-.22]].map(([r,y])=>new THREE.Vector2(r!,y!))
-  const body=mesh(group,`${name}-body`,new THREE.LatheGeometry(profile,36),clay,[0,.61,0]);body.scale.z=1.6
+  const body=new THREE.Mesh(shell,material(clay,{kind:'ceramic',strength:.45}))
+  body.name=name+'-body'
+  body.position.y=.61
+  body.castShadow=body.receiveShadow=true
+  group.add(body)
+  // Thighs and ankles flow out of the shell. The contrasting hooves seat on the board.
   const legs:THREE.Mesh[]=[]
-  for(const lx of[-.17,.17])for(const lz of[-.25,.25]){legs.push(mesh(group,`${name}-leg-${lx}-${lz}`,new THREE.CylinderGeometry(.057,.071,.45,20),clay,[lx,.285,lz]));mesh(group,`${name}-hoof-${lx}-${lz}`,new THREE.CylinderGeometry(.072,.072,.055,20),ochre,[lx,.0875,lz])}
-  ellipsoid('neck',[0,.72,.30],[.17,.24,.17]);ellipsoid('head',[0,.88,.45],[.18,.18,.22]);ellipsoid('muzzle',[0,.79,.63],[.16,.105,.14]);
+  for(const lx of[-.17,.17])for(const lz of[-.25,.25]){
+   const hoof=mesh(group,`${name}-hoof-${lx}-${lz}`,new THREE.LatheGeometry(hoofProfile,24),ochre,[lx,.06,lz])
+   hoof.scale.z=1.09
+   legs.push(hoof)
+  }
   for(const side of[-1,1]){
-   ellipsoid(`eye-white-${side}`,[side*.151,.92,.53],[.047,.050,.048],'#fbf0d6',false);ellipsoid(`eye-${side}`,[side*.178,.927,.55],[.022,.027,.025],dark,false)
-   const ear=ellipsoid(`ear-${side}`,[side*.22,.96,.34],[.12,.039,.066]);ear.rotation.z=side*.22
+   ellipsoid(`eye-white-${side}`,[side*.17,.929,.54],[.047,.050,.048],'#fbf0d6',false)
+   ellipsoid(`eye-${side}`,[side*.191,.931,.569],[.028,.03,.026],dark,false)
+   const ear=ellipsoid(`ear-${side}`,[side*.235,.954,.354],[.12,.039,.066]);ear.rotation.z=side*.38
    mesh(group,`${name}-horn-${side<0?'left':'right'}`,curved([[side*.12,1.01,.36],[side*.24,1.16,.31],[side*.25,1.23,.39],[side*.20,1.25,.44]],.043,.006),ochre,[0,0,0])
-   ellipsoid(`nostril-${side}`,[side*.074,.827,.749],[.023,.016,.012],dark,false)
-   ellipsoid(`saddle-${side}`,[side*.212,.726,-.115],[.043,.059,.19],ochre)
+   ellipsoid(`nostril-${side}`,[side*.075,.824,.761],[.023,.016,.012],dark,false)
+   ellipsoid(`saddle-${side}`,[side*.212,.708,-.115],[.043,.059,.19],ochre)
    const rosetteZ=.025,rosetteY=.61;ellipsoid(`rosette-center-${side}`,[side*.25,rosetteY,rosetteZ],[.025,.038,.038],ochre,false)
    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ellipsoid(`rosette-${side}-${i}`,[side*.245,rosetteY+Math.cos(a)*.070,rosetteZ+Math.sin(a)*.070],[.024,.030,.030],ochre,false)}
   }
-  ellipsoid('tongue',[.053,.748,.739],[.050,.022,.048],'#cc7f68')
+  ellipsoid('tongue',[.042,.736,.739],[.050,.026,.048],'#cc7f68')
   mesh(group,`${name}-handle`,curved([[0,.82,-.20],[0,1.10,-.12],[0,1.12,.13],[0,.98,.32]],.029),clay,[0,0,0])
   mesh(group,`${name}-tail`,curved([[0,.65,-.37],[.13,.61,-.47],[.20,.69,-.51],[.13,.76,-.52],[.085,.70,-.51]],.032,.013),ochre,[0,0,0])
   return{group,body,legs}

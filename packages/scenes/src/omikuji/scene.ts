@@ -198,14 +198,14 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   const body = add(bodyGeo, honey, 'omikuji-box-body', [0, 0, 0], box)
   for (const y of [-0.42, 0.42]) {
     const rimMat = y > 0 ? rimWoodTop : rimWoodBottom
-    const rimGeo = bakeCreviceAO(projectWoodUVs(hexagon(0.335, 0.09), 'x', 1.1, 1.2, y > 0 ? 0.5 : 0.18, y > 0 ? 0.5 : 0.64), { groundY: -0.045, groundRange: 0.035, strength: 0.12, tint: 0xb59aa4 })
+    const rimGeo = bakeCreviceAO(projectWoodUVs(hexagon(0.328, 0.09, 0.019), 'x', 1.1, 1.2, y > 0 ? 0.5 : 0.18, y > 0 ? 0.5 : 0.64), { groundY: -0.045, groundRange: 0.035, strength: 0.12, tint: 0xb59aa4 })
     add(rimGeo, rimMat, 'omikuji-box-rim', [0, y, 0], box)
-    add(projectWoodUVs(hexagon(0.34, 0.022, 0.005), 'x', 1.2, 1.4, y > 0 ? 0.32 : 0.71, 0.5), edge, 'omikuji-box-band', [0, y + (y > 0 ? -0.044 : 0.044), 0], box)
+    add(projectWoodUVs(hexagon(0.342, 0.017, 0.004), 'x', 1.2, 1.4, y > 0 ? 0.32 : 0.71, 0.5), edge, 'omikuji-box-band', [0, y + (y > 0 ? -0.044 : 0.044), 0], box)
   }
   // A small round opening in the lid: the stick visibly rises out of a real hole.
   const slot = add(new THREE.CylinderGeometry(0.056, 0.05, 0.012, 36), hole, 'omikuji-box-slot', [0, 0.466, 0], box)
   slot.userData.toonSurface = { outline: false }
-  const slotRim = add(new THREE.TorusGeometry(0.064, 0.012, 14, 40), edge, 'omikuji-box-slot-rim', [0, 0.47, 0], box)
+  const slotRim = add(new THREE.TorusGeometry(0.063, 0.009, 14, 40), edge, 'omikuji-box-slot-rim', [0, 0.47, 0], box)
   slotRim.rotation.x = Math.PI / 2
   const grain = new THREE.Group(); grain.name = 'omikuji-wood-grain'; box.add(grain)
   for (let face = 0; face < 6; face++) {

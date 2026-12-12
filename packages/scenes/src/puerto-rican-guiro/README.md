@@ -1,5 +1,11 @@
 # 瓜棱轻奏 · puerto-rican-guiro
 
+## 2026-12-13 产品器物造型
+
+刮棒在靠近棒身处收细，握持端舒展成圆腹，末端收圆。刮头与瓜棱的间距不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/puerto-rican-guiro.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 保留原刻槽和空腔明暗，瓜壳自下而上由红棕渐变至暖黄，刮棒用较深的木纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/puerto-rican-guiro.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#puerto-rican-guiro)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

@@ -1,5 +1,11 @@
 # 牵绳木偶
 
+## 2026-12-13 产品器物造型
+
+木偶衣肩、腰部和帽顶用短折面过渡，仍保留木片厚度。拉绳下的木珠向绳结一端收细。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/german-jumping-jack.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 青绿上衣、蓝色腿和橙帽各有明暗过渡，木脸与牵珠保持浅色，轴钉映出暖光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/german-jumping-jack.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#german-jumping-jack)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

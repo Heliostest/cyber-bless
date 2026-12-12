@@ -1,3 +1,4 @@
+import { roundedProfile } from '../rounded-profile'
 import { finishParts, tone, woodGrain, paperFibres, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -386,8 +387,8 @@ export function createLannaSandPagodaModel() {
  mesh(curbGeo,curbStone,root,'lanna-sand-curb')
  const tower=new THREE.Group();tower.name='lanna-tower';tower.position.set(-.16,0,-.18);subject.add(tower)
  // A continuous, capped lathe surface with stepped sand mouldings, not stacked floating solids.
- const profile=[[0,0],[.49,0],[.49,.09],[.44,.11],[.44,.17],[.39,.19],[.39,.25],[.34,.27],[.31,.34],[.30,.46],[.27,.57],[.22,.68],[.16,.76],[.12,.78],[.12,.82],[.09,.84],[.065,.91],[.045,.98],[0,1.06]]
- const g=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r!,y!)),64);g.computeVertexNormals();applySandVertexShading(g,'tower');mesh(g,sandLight,tower,'lanna-sand-tower')
+ const profile=[[0,0],[.49,0],[.49,.09],[.44,.11],[.44,.17],[.39,.19],[.39,.25],[.34,.27],[.316,.34],[.289,.46],[.251,.57],[.203,.68],[.16,.76],[.12,.78],[.12,.82],[.09,.84],[.065,.91],[.045,.98],[0,1.06]]
+ const g=new THREE.LatheGeometry(roundedProfile(profile,.32,[1]),64);g.computeVertexNormals();applySandVertexShading(g,'tower');mesh(g,sandLight,tower,'lanna-sand-tower')
  const holderBaseGeo=new THREE.LatheGeometry([
   new THREE.Vector2(0,0),new THREE.Vector2(.148,0),new THREE.Vector2(.15,.006),
   new THREE.Vector2(.136,.032),new THREE.Vector2(.126,.04),new THREE.Vector2(0,.04),

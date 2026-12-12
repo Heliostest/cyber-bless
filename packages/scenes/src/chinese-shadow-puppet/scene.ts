@@ -197,8 +197,12 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
   }
   const wing = new THREE.Group(); wing.name = 'shadow-wing'; wing.position.set(-.22, .07, .0115); bird.add(wing)
   const wingShape = new THREE.Shape(); wingShape.moveTo(.09, .04); wingShape.quadraticCurveTo(-.12, .15, -.36, -.04)
-  wingShape.lineTo(-.77, -.28); wingShape.lineTo(-.61, -.31); wingShape.lineTo(-.70, -.40); wingShape.lineTo(-.53, -.38); wingShape.lineTo(-.58, -.48)
-  wingShape.bezierCurveTo(-.28, -.45, -.05, -.28, .09, .04); wingShape.closePath()
+  wingShape.quadraticCurveTo(-.58, -.19, -.77, -.28)
+  wingShape.quadraticCurveTo(-.716, -.313, -.61, -.31)
+  wingShape.lineTo(-.70, -.40)
+  wingShape.quadraticCurveTo(-.627, -.418, -.53, -.38)
+  wingShape.quadraticCurveTo(-.56, -.415, -.58, -.48)
+  wingShape.bezierCurveTo(-.29, -.483, -.016, -.263, .09, .04); wingShape.closePath()
   addLeafHole(wingShape, -.08, -.02, .032, .015, .44)
   for (const [x, y, hl, hw, angle] of [[-.22, -.10, .086, .025, .42], [-.37, -.19, .106, .024, .42], [-.49, -.29, .104, .024, .32]]) {
     addLeafHole(wingShape, x!, y!, hl!, hw!, angle!)

@@ -1,5 +1,11 @@
 # 木偶开果
 
+## 2026-12-13 产品器物造型
+
+木偶手臂略收腰，肩头和面颊向两端转圆。帽檐留出薄圆边，帽顶与金色帽带相接，保留下颌开口。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/erzgebirge-nutcracker-craft.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 绿衣与深蓝帽添亮面，扣子与轴钉映出暖光，木台、脸部和果壳分出深浅。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/erzgebirge-nutcracker-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#german-nutcracker)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

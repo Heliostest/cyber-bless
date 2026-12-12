@@ -56,6 +56,10 @@ function profileSurface(profile: ProfileRow[], closeProfile = false) {
   return geometry
 }
 
+// Both halves share the whole shell's narrowing crown. Keep the seat circular.
+function huskScale(y: number) {
+  return 1 - .135 * THREE.MathUtils.smoothstep(y / RY, -.15, 1)
+}
 function coconutSurface(sign?: number) {
   const rows: ProfileRow[] = []
   if (sign === undefined) {
@@ -75,7 +79,14 @@ function coconutSurface(sign?: number) {
       rows.push({ x: i === HALF_ROWS ? 0 : sign * RX * INNER * Math.cos(theta), y: i === 0 ? 0 : RY * INNER * Math.sin(theta), z: i === 0 ? 0 : RZ * INNER * Math.sin(theta), material: 1 })
     }
   }
-  return profileSurface(rows)
+  const g = profileSurface(rows)
+  const p = g.getAttribute('position')
+  for (let i = 0; i < p.count; i++) {
+    const scale = huskScale(p.getY(i))
+    p.setXYZ(i, p.getX(i) * scale, p.getY(i), p.getZ(i) * scale)
+  }
+  g.computeVertexNormals()
+  return g
 }
 
 function horizontalSurface(profile: [number, number][], close = false) {
@@ -117,7 +128,8 @@ export function createCoconutOfferingModel() {
     for (let j = 0; j <= 20; j++) {
       const theta = .20 + (Math.PI - .40) * j / 20
       const angle = phi + .018 * Math.sin(theta * 5 + i * .7)
-      points.push(new THREE.Vector3(RX * 1.002 * Math.sin(theta) * Math.cos(angle), RY * 1.002 * Math.cos(theta), RZ * 1.002 * Math.sin(theta) * Math.sin(angle)))
+      const scale = huskScale(RY * Math.cos(theta))
+      points.push(new THREE.Vector3(RX * scale * 1.002 * Math.sin(theta) * Math.cos(angle), RY * 1.002 * Math.cos(theta), RZ * scale * 1.002 * Math.sin(theta) * Math.sin(angle)))
     }
     const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, .0019, 4, false)
     const side = Math.cos(phi) < 0 ? 0 : 1
@@ -129,7 +141,15 @@ export function createCoconutOfferingModel() {
   pores.forEach((direction, i) => {
     direction.normalize()
     const point = direction.clone().multiply(new THREE.Vector3(RX, RY, RZ))
-    const normal = new THREE.Vector3(point.x / (RX * RX), point.y / (RY * RY), point.z / (RZ * RZ)).normalize()
+    const scale = huskScale(point.y)
+    const slope = (huskScale(point.y + .001) - huskScale(point.y - .001)) / .002
+    const normal = new THREE.Vector3(
+      direction.x / (RX * scale),
+      direction.y / RY - slope * (1 - direction.y ** 2) / scale,
+      direction.z / (RZ * scale),
+    ).normalize()
+    point.x *= scale
+    point.z *= scale
     const center = point.clone().addScaledVector(normal, -.003)
     const geometry = new THREE.SphereGeometry(1, 20, 12).scale(.036, .029, .012)
       .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)).translate(center.x, center.y, center.z)

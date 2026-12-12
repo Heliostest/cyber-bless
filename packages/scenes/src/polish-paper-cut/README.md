@@ -1,5 +1,11 @@
 # 剪纸开花
 
+## 2026-12-13 产品器物造型
+
+剪纸的离桌纸边有轻微的起伏，保留中折线与剪出的轮廓。剪刀握圈上窄下宽，转轴和剪口轨迹不变。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/polish-wycinanki.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 纸面从茎部的深蓝向花冠的青绿过渡，保留切口、纤维与折痕。剪刃偏冷，握圈改为珊瑚色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/polish-wycinanki.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#polish-paper-cut)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

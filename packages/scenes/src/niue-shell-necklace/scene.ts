@@ -76,12 +76,12 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   // mouth and prepared apex perforation are real openings, with no end caps.
   // The prepared tip has .022 inner clearance for the .006-radius cord
   // plus its small bend across the rigid shell, retaining a .006 wall.
-  const profile = [[-.10, .028], [-.075, .033], [-.045, .040], [-.012, .060], [.022, .077], [.05, .071], [.08, .052]]
+  const profile = [[-.10, .028], [-.075, .033], [-.045, .04], [-.018, .054], [.002, .068], [.022, .077], [.042, .075], [.063, .064], [.08, .052]]
   const radius = (t: number, angle: number) => {
     const x = -.10 + .18 * t
     let i = 0; while (i < profile.length - 2 && x > profile[i + 1]![0]!) i++
-    const a = profile[i]!, b = profile[i + 1]!, u = ease(THREE.MathUtils.clamp((x - a[0]!) / (b[0]! - a[0]!), 0, 1))
-    return THREE.MathUtils.lerp(a[1]!, b[1]!, u) * (1 + .075 * Math.sin(Math.PI * 7.4 * t - angle) * Math.sin(Math.PI * t))
+    const a = profile[i]!, b = profile[i + 1]!, u = THREE.MathUtils.clamp((x - a[0]!) / (b[0]! - a[0]!), 0, 1)
+    return THREE.MathUtils.lerp(a[1]!, b[1]!, .76 * u + .24 * ease(u)) * (1 + .085 * Math.sin(Math.PI * 7.4 * t - angle) * Math.sin(Math.PI * t))
   }
   const positions: number[] = [], indices: number[] = [], ringCount = 64, sides = 32
   for (let inner = 0; inner < 2; inner++) for (let i = 0; i <= ringCount; i++) for (let j = 0; j <= sides; j++) {
@@ -114,7 +114,12 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     body.userData.toonSurface = { roughness: .56, metalness: 0 }; suture.userData.toonSurface = { outline: false }
     return group
   }
-  const shells = Array.from({ length: 31 }, (_, i) => makeShell(`shell-strand-${i}`, i % 5 === 2))
+  const shells = Array.from({ length: 31 }, (_, i) => {
+    const shell = makeShell(`shell-strand-${i}`, i % 5 === 2)
+    const breadth = 1 - .066 * (.5 + .5 * Math.sin(2.39 * i))
+    shell.scale.set(1, breadth, breadth)
+    return shell
+  })
   const last = makeShell('shell-last'), lastBody = last.getObjectByName('shell-last-body')!, quietBody = shells[24]!.getObjectByName('shell-strand-24-body')!
   // A short doubled cord is the physical grip. It remains fine yarn rather
   // than an invisible plane or a separate decorative button.

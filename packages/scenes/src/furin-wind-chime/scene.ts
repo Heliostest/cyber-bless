@@ -8,6 +8,7 @@ import {
   createHangingPaperRig,
   createPaperStripSurface,
 } from '@wbr/scene-runtime/paper-sheet'
+import { roundedProfile } from '../rounded-profile'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -249,13 +250,16 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   // surfaces, so these give the bell a crisp drawn mouth and top.
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xc6ebfa, roughness: 0.88 })
   const lip = new THREE.Mesh(
-    new THREE.TorusGeometry(BELL_RADIUS * Math.sin(BELL_SWEEP), 0.009, 14, 64),
+    new THREE.TorusGeometry(BELL_RADIUS * Math.sin(BELL_SWEEP), 0.007, 14, 64),
     rimMat,
   )
+  lip.scale.z = 1.38
   lip.rotation.x = Math.PI / 2
   lip.position.y = bell.position.y + BELL_RADIUS * Math.cos(BELL_SWEEP)
   pivot.add(lip)
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.035, 24, 16), rimMat)
+  const crown = new THREE.Mesh(new THREE.LatheGeometry(roundedProfile([
+    [0, -.012], [.042, -.009], [.046, .001], [.026, .012], [.022, .032], [.014, .035], [0, .035],
+  ], .38), 32), rimMat)
   crown.position.y = bell.position.y + BELL_RADIUS
   pivot.add(crown)
 
@@ -290,7 +294,9 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   const clapperMat = new THREE.MeshStandardMaterial({ color: 0xb46124, roughness: 0.78 })
   applyCraftSurface(clapperMat, { kind: 'wood', axis: 'y', scale: 1.55, strength: 0.35 })
   const clapper = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.03, 0.05, 24),
+    new THREE.LatheGeometry(roundedProfile([
+      [0, -.032], [.019, -.032], [.033, -.024], [.036, -.009], [.028, .006], [.018, .014], [.017, .032], [0, .032],
+    ], .4), 28),
     clapperMat,
   )
   clapper.name = 'furin-clapper'

@@ -45,7 +45,7 @@ export function createJapaneseHamayaModel(){
  const wrap=mesh(arrow,'hamaya-cord-wrap',new THREE.TorusGeometry(.043,.009,14,44),red,.27);wrap.rotation.y=Math.PI/2
  tube(arrow,'hamaya-cord',[new THREE.Vector3(.27,-.035,.025),new THREE.Vector3(.28,-.11,.06),new THREE.Vector3(.27,-.17,.055)],.009,red)
  const bellRing=mesh(arrow,'hamaya-bell-ring',new THREE.TorusGeometry(.022,.007,12,36),gold,.27,-.174,.055)
- const profile=[new THREE.Vector2(0,0),new THREE.Vector2(.027,0),new THREE.Vector2(.049,-.026),new THREE.Vector2(.062,-.082),new THREE.Vector2(.060,-.088),new THREE.Vector2(.054,-.088),new THREE.Vector2(.040,-.031),new THREE.Vector2(.019,-.008),new THREE.Vector2(0,-.008)]
+ const profile=[new THREE.Vector2(0,0),new THREE.Vector2(.016,0),new THREE.Vector2(.029,-.004),new THREE.Vector2(.039,-.013),new THREE.Vector2(.046,-.029),new THREE.Vector2(.051,-.060),new THREE.Vector2(.056,-.074),new THREE.Vector2(.064,-.082),new THREE.Vector2(.060,-.088),new THREE.Vector2(.054,-.088),new THREE.Vector2(.046,-.072),new THREE.Vector2(.037,-.031),new THREE.Vector2(.019,-.008),new THREE.Vector2(0,-.008)]
  mesh(arrow,'hamaya-bell-shell',new THREE.LatheGeometry(profile,44),gold,.27,-.198,.055)
  mesh(arrow,'hamaya-bell-stem',new THREE.CylinderGeometry(.004,.004,.054,16),gold,.27,-.231,.055)
  mesh(arrow,'hamaya-bell-clapper',new THREE.SphereGeometry(.016,20,14),bellClapper,.27,-.266,.055)

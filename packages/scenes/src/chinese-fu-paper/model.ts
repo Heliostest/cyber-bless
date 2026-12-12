@@ -38,14 +38,14 @@ function evalFuSheetBackZ(x: number, y: number): number {
  const tBot = THREE.MathUtils.clamp((-0.252 - y) / (DIAMOND_HALF - 0.252), 0, 1)
  const sBot = tBot * tBot * (3 - 2 * tBot)
 
- const tTop = THREE.MathUtils.clamp((y - 0.268) / (DIAMOND_HALF - 0.268), 0, 1)
+ const tTop = THREE.MathUtils.clamp((y - 0.226) / (DIAMOND_HALF - 0.226), 0, 1)
  const tRight = THREE.MathUtils.clamp((x - 0.218) / (DIAMOND_HALF - 0.218), 0, 1)
- const tLeft = THREE.MathUtils.clamp((-0.268 - x) / (DIAMOND_HALF - 0.268), 0, 1)
+ const tLeft = THREE.MathUtils.clamp((-0.212 - x) / (DIAMOND_HALF - 0.212), 0, 1)
  // Graceful outward paper curl at the three un-slotted diamond corners (kept < 0.020 total Z).
  const cornerLift =
-  0.0112 * Math.pow(tTop, 1.75)
-  + 0.0128 * Math.pow(tRight, 1.65)
-  + 0.0096 * Math.pow(tLeft, 1.75)
+  0.0135 * Math.pow(tTop, 2.2)
+  + 0.0144 * Math.pow(tRight, 1.88)
+  + 0.0106 * Math.pow(tLeft, 2.06)
 
  return Math.max(0, (base + vFold + hFold + seamRipple + wave) * (1 - sBot) + cornerLift)
 }

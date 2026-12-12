@@ -60,19 +60,19 @@ export function createHiiragiModel(){
  // A closed roasted-head volume with a real vertical insertion passage.
  // Its shape, passage and bearing are product geometry, not a traditional specification.
  const positions:number[]=[],tri=(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3)=>positions.push(...a.toArray(),...c.toArray(),...b.toArray())
- const outer:THREE.Vector3[][]=[],inner:THREE.Vector3[][]=[],sections=[[0,.235,.085,-.02],[.05,.30,.145,.01],[.16,.285,.145,-.005],[.27,.18,.09,-.075]]
+ const outer:THREE.Vector3[][]=[],inner:THREE.Vector3[][]=[],sections=[[0,.235,.085,-.02],[.05,.30,.145,.01],[.101,.306,.153,.004],[.16,.285,.145,-.005],[.216,.248,.129,-.034],[.254,.201,.10,-.066],[.27,.151,.071,-.083]]
  for(const [y,rx,rz,cx]of sections){
   outer.push(Array.from({length:48},(_,i)=>{const t=i/48*Math.PI*2;return new THREE.Vector3(cx!+rx!*Math.cos(t),y!,rz!*Math.sin(t))}))
   const r=.025-y!*.025
   inner.push(Array.from({length:48},(_,i)=>{const t=i/48*Math.PI*2;return new THREE.Vector3(r*Math.cos(t),y!,r*Math.sin(t))}))
  }
- for(let k=0;k<3;k++)for(let i=0;i<48;i++){const j=(i+1)%48,a=outer[k]!,b=outer[k+1]!,c=inner[k]!,d=inner[k+1]!;tri(a[i]!,b[j]!,b[i]!);tri(a[i]!,a[j]!,b[j]!);tri(c[i]!,d[i]!,d[j]!);tri(c[i]!,d[j]!,c[j]!)}
- for(const k of[0,3])for(let i=0;i<48;i++){const j=(i+1)%48,a=outer[k]!,b=inner[k]!;if(k===0){tri(a[i]!,b[i]!,b[j]!);tri(a[i]!,b[j]!,a[j]!)}else{tri(a[i]!,b[j]!,b[i]!);tri(a[i]!,a[j]!,b[j]!)}}
+ for(let k=0;k<sections.length-1;k++)for(let i=0;i<48;i++){const j=(i+1)%48,a=outer[k]!,b=outer[k+1]!,c=inner[k]!,d=inner[k+1]!;tri(a[i]!,b[j]!,b[i]!);tri(a[i]!,a[j]!,b[j]!);tri(c[i]!,d[i]!,d[j]!);tri(c[i]!,d[j]!,c[j]!)}
+ for(const k of[0,sections.length-1])for(let i=0;i<48;i++){const j=(i+1)%48,a=outer[k]!,b=inner[k]!;if(k===0){tri(a[i]!,b[i]!,b[j]!);tri(a[i]!,b[j]!,a[j]!)}else{tri(a[i]!,b[j]!,b[i]!);tri(a[i]!,a[j]!,b[j]!)}}
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const body=mesh('roasted-head-body',geometry,roast,head)
  const gillTube=(sign:number)=>{
   const rings:THREE.Vector3[][]=[],vertices:number[]=[],centres:THREE.Vector3[]=[]
   for(let i=0;i<=18;i++){
-   const q=i/18,y=.035+.20*q,x=-.17+.055*Math.sin(q*Math.PI),k=y<.05?0:y<.16?1:2,a=sections[k]!,b=sections[k+1]!,t=(y-a[0]!)/(b[0]!-a[0]!)
+   const q=i/18,y=.035+.20*q,x=-.17+.055*Math.sin(q*Math.PI),k=sections.findIndex(section=>section[0]!>y)-1,a=sections[k]!,b=sections[k+1]!,t=(y-a[0]!)/(b[0]!-a[0]!)
    const rx=THREE.MathUtils.lerp(a[1]!,b[1]!,t),rz=THREE.MathUtils.lerp(a[2]!,b[2]!,t),cx=THREE.MathUtils.lerp(a[3]!,b[3]!,t)
    centres.push(new THREE.Vector3(x,y,sign*(rz*Math.sqrt(1-((x-cx)/rx)**2)-.001)))
   }

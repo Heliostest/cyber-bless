@@ -1,5 +1,11 @@
 # 浮彩成笺 / Turkish Ebru paper
 
+## 2026-12-13 产品器物造型
+
+浮彩梳的木柄从连接处渐细，掌端略鼓并收圆。梳背与九枚金属针继续沿原路径梳过颜料。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/turkish-ebru.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 铜色槽框与木梳分别映光，浮彩表面添柔和光带，转印纸保留原图与细纤维。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/turkish-ebru.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#turkish-ebru-paper)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

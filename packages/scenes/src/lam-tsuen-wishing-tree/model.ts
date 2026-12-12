@@ -364,7 +364,7 @@ export function createLamTsuenModel() {
 
  limb(
   'lamtsuen-trunk',
-  [v(-.76,.035,-.82),v(-.76,.18,-.825),v(-.79,.58,-.84),v(-.80,1.04,-.85),v(-.76,1.42,-.86),v(-.69,1.69,-.89)],
+  [v(-.76,.035,-.82),v(-.76,.18,-.825),v(-.83,.58,-.866),v(-.823,1.04,-.86),v(-.76,1.42,-.86),v(-.69,1.69,-.89)],
   (t,a)=>{
    const rootFlare=Math.pow(Math.max(0,1-t/.20),2.0)*(.048+.016*Math.cos(a*5+.4))
    const flute=.0045*Math.cos(a*4+t*2.4)*(1-t*.4)
@@ -385,7 +385,7 @@ export function createLamTsuenModel() {
  // Molded fiberglass collar transitioning trunk into the sweeping wish-branch arm.
  limb(
   'lamtsuen-fork-collar-wish',
-  [v(-.77,1.18,-.85),v(-.70,1.29,-.74),v(-.61,1.38,-.60)],
+  [v(-.796,.92,-.854),v(-.722,1.073,-.743),v(-.602,1.198,-.613)],
   (t,a)=>THREE.MathUtils.lerp(.104,.084,t)+.006*Math.sin(Math.PI*t)+.0025*Math.cos(a*4),
   {tubularSegments:6,radialSegments:10,startCap:'dome',endCap:'dome',startDomeScale:.25,endDomeScale:.35},
  )
@@ -394,25 +394,25 @@ export function createLamTsuenModel() {
  // (no 90-degree pipe elbow and no leftward hairpin loop from the camera angle).
  limb(
   'lamtsuen-fork',
-  [v(-.75,1.18,-.84),v(-.62,1.36,-.60),v(-.46,1.49,-.34),v(-.28,1.545,-.14),v(-.14,1.55,-.10)],
+  [v(-.79,.925,-.848),v(-.614,1.19,-.62),v(-.407,1.315,-.446),v(-.27,1.377,-.246),v(-.145,1.448,-.144)],
   (t,a)=>{
    const collar=Math.exp(-t*7.5)*.014
    const flute=.002*Math.cos(a*4+t*2)*(1-t)
-   return THREE.MathUtils.lerp(.088,.070,THREE.MathUtils.smoothstep(t,0,.84))+collar+flute
+   return THREE.MathUtils.lerp(.094,.078,THREE.MathUtils.smoothstep(t,0,.84))+collar+flute
   },
   {tubularSegments:12,radialSegments:10,startCap:'dome',endCap:'dome',startDomeScale:.45,endDomeScale:.35},
  )
 
  // Primary wish-throwing branch: strictly centered at y=1.55, z=-0.10, r=0.070 through the
- // entire landing/cord zone (x <= 0.64), softly tapering into a rounded molded tip beyond x=0.66.
+ // entire landing/cord zone (x=0.10..0.62), then lifted and tapered toward the molded tip.
  const branch=limb(
   'lamtsuen-wish-branch',
-  [v(-.20,1.55,-.10),v(.10,1.55,-.10),v(.35,1.55,-.10),v(.64,1.55,-.10),v(.80,1.55,-.10)],
+  [v(-.21,1.411,-.188),v(-.106,1.474,-.121),v(-.012,1.54,-.10),v(.03,1.55,-.10),v(.074,1.55,-.10),v(.35,1.55,-.10),v(.632,1.55,-.10),v(.669,1.55,-.10),v(.771,1.575,-.108),v(.89,1.678,-.125),v(.965,1.704,-.124)],
   (t)=>{
-   const tipTaper=THREE.MathUtils.smoothstep(t,.78,1)
-   return THREE.MathUtils.lerp(.070,.044,tipTaper)
+   const tipTaper=THREE.MathUtils.smoothstep(t,.64,1)
+   return THREE.MathUtils.lerp(.070,.018,tipTaper)+.009*(1-THREE.MathUtils.smoothstep(t,0,.23))
   },
-  {tubularSegments:12,radialSegments:12,startCap:'dome',endCap:'dome',startDomeScale:.35,endDomeScale:.75},
+  {tubularSegments:28,radialSegments:12,startCap:'dome',endCap:'dome',startDomeScale:.35,endDomeScale:.75},
  )
 
  // Molded fiberglass collar at the upper crown split (trunk -> crown stem & left twig).
@@ -457,6 +457,8 @@ export function createLamTsuenModel() {
   {name:'lamtsuen-crown-twig-5',pts:[v(-.36,1.96,-.95),v(-.30,2.08,-.86),v(-.24,2.17,-.82)],r0:.026,r1:.010},
   {name:'lamtsuen-crown-twig-6',pts:[v(-.76,1.76,-.91),v(-.86,1.90,-.86),v(-.94,2.02,-.84)],r0:.026,r1:.010},
   {name:'lamtsuen-crown-twig-7',pts:[v(.14,1.94,-.96),v(.26,2.04,-.88),v(.38,2.10,-.85)],r0:.025,r1:.010},
+  // A small return from the far side of the landing limb rises into the outer canopy.
+  {name:'lamtsuen-crown-twig-return',pts:[v(.698,1.55,-.105),v(.727,1.68,-.222),v(.714,1.803,-.468),v(.832,1.932,-.854)],r0:.051,r1:.015},
   {name:'lamtsuen-crown-twig-8',pts:[v(.48,1.92,-.95),v(.62,2.05,-.98),v(.74,2.14,-.98)],r0:.024,r1:.010},
  ]
  for(const twig of crownTwigs){

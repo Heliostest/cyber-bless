@@ -520,7 +520,7 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
       const sz = THREE.MathUtils.clamp((lz + .125) / .25, 0, 1)
       const taper = THREE.MathUtils.smoothstep(sx, 0, .20) * THREE.MathUtils.smoothstep(sz, 0, .20)
       const diag = THREE.MathUtils.clamp((sx + sz - .50) / 1.50, 0, 1)
-      const paperY = BACK_LOCAL_Y + .0008 + taper * (.0030 + .035 * Math.pow(diag, 1.55))
+      const paperY = BACK_LOCAL_Y + .0008 + taper * (.0030 + .052 * Math.pow(diag, 1.78))
       pos.setY(i, paperY - cornerBaseY)
       const foldTint = THREE.MathUtils.lerp(.955, 1.025, diag)
       colors[i * 3] = foldTint; colors[i * 3 + 1] = foldTint; colors[i * 3 + 2] = foldTint
@@ -552,7 +552,10 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
   const padRest = box('woodblock-pad-rest', [.52, .025, .58], [-1.34, .761, .60], sage)
   const pad = new THREE.Group(); pad.name = 'woodblock-rubbing-pad'; world.add(pad)
   add('woodblock-rubbing-bristles', new THREE.CylinderGeometry(.205, .222, .11, 48), bristle, [0, -.043, 0], pad)
-  const capGeom = new THREE.CylinderGeometry(.178, .201, .075, 48)
+  const capGeom = new THREE.LatheGeometry([
+    [0, -.0375], [.192, -.0375], [.201, -.032], [.201, -.016],
+    [.193, .007], [.178, .026], [.16, .035], [.137, .0375], [0, .0375],
+  ].map(([r, y]) => new THREE.Vector2(r, y)), 48)
   capGeom.rotateY(.52)
   add('woodblock-rubbing-cap', capGeom, barenCapWood, [0, .049, 0], pad)
   // Concentric bindings and individual bristle ridges are attached to the tool.
@@ -570,7 +573,7 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
       const pos = m.geometry.getAttribute('position') as THREE.BufferAttribute, original = originals.get(m.geometry)!
       for (let i = 0; i < pos.count; i++) {
         const z = original[i * 3 + 2] + m.position.z
-        const curl = amount * .055 * Math.sin(z / 1.6 * Math.PI) + Math.pow(Math.max(0, z / 1.6), 8) * .010
+        const curl = amount * (.084 * Math.sin(z / 1.6 * Math.PI) + .018 * Math.pow(z / 1.6, 5)) + Math.pow(Math.max(0, z / 1.6), 8) * .010
         pos.setY(i, original[i * 3 + 1] + curl)
       }
       pos.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere()

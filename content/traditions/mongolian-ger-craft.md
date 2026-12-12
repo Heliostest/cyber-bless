@@ -1,5 +1,11 @@
 # 蒙古包传统工艺
 
+## 2026-12-13 产品器物造型
+
+屋檐以上的毡面轻轻起拱，撑杆与系绳处有浅起伏。拉展木格的握柄两头圆润，中段微收。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://mongolia.ichlinks.com/archive/elements/elementsV.do?contentsI18NCd=en-US&elementsUid=13829896140267001030)。ICH Links 蒙古包工艺说明介绍木架与制毡、缝制。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `mongolian-felt-ger`。木格和地板加蜜色纹理，红蓝门板映柔光，白毡加强卷边和绒面阴影。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

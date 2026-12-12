@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { radiusAt } from './profile'
 import { applySubjectFinish, finishMeshes, rgb } from '@wbr/scene-runtime/subject-finish'
 
 // Reuse the authored centre lines. Taper the ends of the paint on the curved face.
@@ -17,8 +18,7 @@ function brush(mesh: THREE.Mesh, ink: boolean) {
       point.fromBufferAttribute(p, k).sub(center)
       const x = center.x + point.x * weight
       const y = center.y + point.y * weight
-      const u = THREE.MathUtils.clamp((y - .82) / .9, -1, 1)
-      const r = .72 * Math.sqrt(1 - u*u) * (1 - u*.12)
+      const r = radiusAt(y)
       const surface = .82 * Math.sqrt(Math.max(0, r*r - x*x))
       const z = surface + (ink ? .019 : .015) + point.z * .16 * weight + .002 * radius
       p.setXYZ(k, x, y, z)

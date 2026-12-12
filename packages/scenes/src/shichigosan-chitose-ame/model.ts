@@ -339,7 +339,7 @@ export function createChitoseAmeModel(){
   const hw = halfWAt(vNorm)
   const hd = halfDAt(vNorm)
   const x = (u * 2 - 1) * hw
-  const belly = 0.0046 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.pow(vNorm, 0.88))
+  const belly = 0.012 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.pow(vNorm, 0.88))
   const zOut = hd + belly
   const zIn = zOut - BAG_WALL_T - cuffFoldExtra(vNorm)
   const edgeCornerAO = 1 - 0.06 * Math.pow(Math.abs(u * 2 - 1), 6)
@@ -360,7 +360,7 @@ export function createChitoseAmeModel(){
   const hw = halfWAt(vNorm)
   const hd = halfDAt(vNorm)
   const x = (1 - u * 2) * hw
-  const belly = 0.0042 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.pow(vNorm, 0.88))
+  const belly = 0.009 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.pow(vNorm, 0.88))
   const seamStep = 0.0014 * THREE.MathUtils.smoothstep(u, 0.64, 0.66)
   const zOut = -(hd + belly + seamStep)
   const zIn = zOut + BAG_WALL_T + cuffFoldExtra(vNorm)
@@ -389,7 +389,7 @@ export function createChitoseAmeModel(){
    const centerFold = 1 - Math.abs(u * 2 - 1) // 0 at corners, 1 at center V-crease
    // Crisp V-pleat deepens cleanly above the folded square base and holds an authentic V-notch through the mouth.
    const pleatProfile = THREE.MathUtils.smoothstep(vNorm, 0.04, 0.20) * (1 - 0.10 * THREE.MathUtils.smoothstep(vNorm, 0.88, 1.0))
-   const pleatDepth = 0.044 * Math.pow(centerFold, 1.25) * pleatProfile
+   const pleatDepth = 0.042 * Math.pow(centerFold, 1.08) * pleatProfile
    const xOut = sign * (hw - pleatDepth)
    const xIn = sign * (hw - pleatDepth - BAG_WALL_T - cuffFoldExtra(vNorm) * 0.7)
    // Crisp V-valley fold shading & diagonal bottom triangular gusset fold crease.

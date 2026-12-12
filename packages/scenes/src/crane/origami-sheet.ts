@@ -107,14 +107,20 @@ export function createOrigamiSheet(): OrigamiSheet {
   const borderGeo = new THREE.BufferGeometry()
   borderGeo.setAttribute('position', new THREE.BufferAttribute(borderPos, 3))
   const line = (opacity: number) => new THREE.LineBasicMaterial({ color: EDGE_INK, transparent: true, depthWrite: false, opacity })
-  const border = new THREE.LineSegments(borderGeo, line(.79))
+  const border = new THREE.LineSegments(borderGeo, line(.72))
   border.name = 'origami-edges'
 
   const creaseVerts = render.creaseLines.reduce((n, l) => n + l.length, 0)
   const creasePos = new Float32Array(3 * creaseVerts)
   const creaseGeo = new THREE.BufferGeometry()
   creaseGeo.setAttribute('position', new THREE.BufferAttribute(creasePos, 3))
-  const creases = new THREE.LineSegments(creaseGeo, line(.32))
+  // Keep the cut edge dominant. Ease a crease into view as the paper turns,
+  // and keep doubled lines on closed folds lighter than the outline.
+  const weights = new THREE.BufferAttribute(new Float32Array(4 * creaseVerts), 4)
+  creaseGeo.setAttribute('color', weights)
+  const creaseInk = line(.27)
+  creaseInk.vertexColors = true
+  const creases = new THREE.LineSegments(creaseGeo, creaseInk)
   creases.name = 'origami-creases'
 
   const object = new THREE.Group()
@@ -168,9 +174,16 @@ export function createOrigamiSheet(): OrigamiSheet {
     borderGeo.computeBoundingSphere()
     let n = 0
     render.creaseLines.forEach((line, c) => {
-      if (Math.abs(kinematics.angles[c]) < INKED_FOLD) return
-      for (const r of line) copy(r, creasePos, 3 * n++)
+      const angle = Math.abs(kinematics.angles[c])
+      if (angle < INKED_FOLD) return
+      const opacity = THREE.MathUtils.smoothstep(angle, INKED_FOLD, Math.PI * .58)
+        * (1 - .45 * THREE.MathUtils.smoothstep(angle, Math.PI * .8, Math.PI))
+      for (const r of line) {
+        weights.setXYZW(n, 1, 1, 1, opacity)
+        copy(r, creasePos, 3 * n++)
+      }
     })
+    weights.needsUpdate = true
     creaseGeo.setDrawRange(0, n)
     creaseGeo.attributes.position.needsUpdate = true
     creaseGeo.computeBoundingSphere()

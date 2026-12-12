@@ -21,6 +21,8 @@ Union for Reform Judaism 的祝福页直接说明拿起苹果片、蘸入蜂蜜�
 
 2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，整果与切片果皮共用红色渐变和细果点，切面留浅黄湿光，蜜碟内外分色。蜜面与蘸取后附着的薄膜保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
 
+整颗苹果上部更饱满，果蒂窝加深，叶片用两条弧线收尖，蘸蜜的苹果片保持原形。以上曲线与比例为[产品造型设计](../../docs/research/2026-12-13-forms-a.md)。
+
 ## 来源与读取状态
 
 - **Union for Reform Judaism（URJ）／ReformJudaism.org**，*Rosh HaShanah Blessings: On Apples and Honey to Celebrate the New Year*：[正文](https://reformjudaism.org/beliefs-practices/prayers-blessings/rosh-hashanah-blessings-apples-and-honey-celebrate-new-year)。未标发布日期。2026-10-20主代理首次成功实际阅读相关正文L18–49：拿片、蘸蜜、果实祝福、向上帝祈愿好而甜蜜的一年及食用。随后重开为403；独立审阅两次403，未将其记为独立已读。仅首次成功正文用于主代理核查。

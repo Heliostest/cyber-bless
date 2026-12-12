@@ -1,5 +1,11 @@
 # 栏前结愿 / bonfim-ribbon
 
+## 2026-12-13 产品器物造型
+
+收紧后的织带从末结向外缓缓翻面，带宽和厚度保持一致。绕栏段与三个预成松结的位置不动。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/bonfim-ribbon.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 金杏色织带沿布边提亮，保留原字样。栏杆用松绿色反光衬托带结。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/bonfim-ribbon.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#bonfim-ribbon)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

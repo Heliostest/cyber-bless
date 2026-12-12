@@ -113,6 +113,14 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6
       const spoke = box(.054, .37, .078, i % 2 ? coral : teal, [Math.sin(a) * .265, Math.cos(a) * .265, 0], name + '-spoke-' + i, group, .006)
+      const pos = spoke.geometry.getAttribute('position')
+      for (let v = 0; v < pos.count; v++) {
+        const y = pos.getY(v)
+        const width = .81 + .60 * (1 - THREE.MathUtils.smoothstep(y, -.15, .04))
+          + .20 * THREE.MathUtils.smoothstep(y, .01, .085)
+        pos.setX(v, pos.getX(v) * width)
+      }
+      spoke.geometry.computeVertexNormals()
       spoke.rotation.z = -a
       const band = box(.056, .052, .008, cream, [Math.sin(a) * .34, Math.cos(a) * .34, .043], name + '-spoke-band-' + i, group, .001); band.rotation.z = -a; band.userData.toonSurface = { outline: false }
     }

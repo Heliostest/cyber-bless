@@ -1,5 +1,11 @@
 # 竹音轻摇
 
+## 2026-12-13 产品器物造型
+
+竹管上方的开口向顶端略收，切口两角顺边缘放低。后壁与上方竹片接成一体，去掉原先相叠的内部封面。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/indonesian-angklung.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 保留两根竹管的内壁和竹节，沿管身添纵纹和柔光，握把和绑扎处色调偏暖。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/indonesian-angklung.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#indonesian-angklung)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

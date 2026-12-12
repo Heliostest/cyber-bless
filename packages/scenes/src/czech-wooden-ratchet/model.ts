@@ -117,6 +117,9 @@ export function createRatchetModel() {
     const pts=[
       new THREE.Vector2(0,-half),new THREE.Vector2(r*.5,-half),new THREE.Vector2(r-bevel,-half),
       new THREE.Vector2(r-bevel*.3,-half+bevel*.3),new THREE.Vector2(r,-half+bevel),
+      new THREE.Vector2(r,-half+.105),new THREE.Vector2(r*.89,-half+.24),
+      new THREE.Vector2(r*.84,-.08),new THREE.Vector2(r*.85,.115),
+      new THREE.Vector2(r*.94,half-.18),new THREE.Vector2(r,half-.096),
       new THREE.Vector2(r,half-bevel),new THREE.Vector2(r-bevel*.3,half-bevel*.3),
       new THREE.Vector2(r-bevel,half),new THREE.Vector2(r*.5,half),new THREE.Vector2(0,half),
     ]

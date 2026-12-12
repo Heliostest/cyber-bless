@@ -209,8 +209,13 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   )
   const bandGeo = new THREE.CylinderGeometry(DRUM_R + 0.006, DRUM_R + 0.006, bandH, 48)
   const ringGeo = new THREE.TorusGeometry(DRUM_R + 0.012, 0.014, 14, 56)
-  const capGeo = new THREE.CylinderGeometry(DRUM_R * 0.55, DRUM_R + 0.01, 0.1, 48)
-  const hubGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.08, 24)
+  const capGeo = new THREE.LatheGeometry([
+    [0, -.05], [DRUM_R, -.05], [DRUM_R + .01, -.044], [DRUM_R + .009, -.031],
+    [.344, -.018], [.311, .008], [.275, .027], [.232, .04], [.19, .046], [.11, .05], [0, .05],
+  ].map(([r, y]) => new THREE.Vector2(r, y)), 48)
+  const hubGeo = new THREE.LatheGeometry([
+    [0, -.04], [.065, -.04], [.069, -.026], [.058, -.012], [.058, .012], [.069, .026], [.065, .04], [0, .04],
+  ].map(([r, y]) => new THREE.Vector2(r, y)), 24)
   const studGeo = new THREE.SphereGeometry(0.02, 16, 12)
 
   /**

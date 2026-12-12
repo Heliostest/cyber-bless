@@ -1,3 +1,4 @@
+import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -73,6 +74,8 @@ function createTurnedFlangeGeometry(): THREE.LatheGeometry {
     new THREE.Vector2(0.001, -0.036),
     new THREE.Vector2(0.112, -0.036),
     new THREE.Vector2(0.126, -0.028),
+    new THREE.Vector2(0.146, -0.021),
+    new THREE.Vector2(0.180, -0.019),
     new THREE.Vector2(0.202, -0.025),
     new THREE.Vector2(0.220, -0.034),
     new THREE.Vector2(0.242, -0.036),
@@ -83,6 +86,8 @@ function createTurnedFlangeGeometry(): THREE.LatheGeometry {
     new THREE.Vector2(0.242, 0.036),
     new THREE.Vector2(0.220, 0.034),
     new THREE.Vector2(0.202, 0.025),
+    new THREE.Vector2(0.180, 0.019),
+    new THREE.Vector2(0.146, 0.021),
     new THREE.Vector2(0.126, 0.028),
     new THREE.Vector2(0.112, 0.036),
     new THREE.Vector2(0.001, 0.036),
@@ -361,7 +366,7 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   for (const [side, x] of [['left', -.29], ['right', .29]] as [string, number][]) {
     const flange = add(`kite-reel-flange-${side}`, flangeGeo, woodEnd, [x, .12, 0], reel); flange.rotation.z = Math.PI / 2
     const arm = add(`kite-reel-support-${side}`, new RoundedBoxGeometry(.072, .37, .076, 4, .022), wood, [x, -.055, .035], reel); arm.rotation.x = -.1
-    const peg = add(`kite-reel-peg-${side}`, new THREE.CylinderGeometry(.040, .044, .125, 22), wood, [x + Math.sign(x) * .058, .12, 0], reel); peg.rotation.z = Math.PI / 2
+    const peg = add(`kite-reel-peg-${side}`, turnedSolid([[.038,-.0625],[.044,-.055],[.044,-.042],[.037,-.014],[.036,.019],[.041,.05],[.04,.0625]],22), wood, [x + Math.sign(x) * .058, .12, 0], reel); peg.rotation.z = Math.PI / 2
     const cap = add(`kite-reel-cap-${side}`, new THREE.CylinderGeometry(.044, .044, .016, 22), brassCap, [x + Math.sign(x) * .118, .12, 0], reel); cap.rotation.z = Math.PI / 2
     cap.userData.toonSurface = { outline: false }
   }

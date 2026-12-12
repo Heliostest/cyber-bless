@@ -1,5 +1,11 @@
 # 秘鲁刻葫芦（Mate burilado）
 
+## 2026-12-13 产品器物造型
+
+葫芦的宽腹向细颈逐步收拢，刻线继续沿同一表面走。刻具的木柄从细颈过渡到圆掌头。这些曲线和尺寸仅用于本产品。
+
+本轮核对了[存档正文](https://www.gob.pe/institucion/cultura/noticias/47357-mates-burilados-un-arte-ancestral-peruano)。秘鲁政府工艺介绍说明装饰器物以葫芦果实制成。见[本组核查记录](../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 产品器物显示
 
 场景 `peruvian-engraved-gourd`。沿葫芦纵向加强橙黄壳色和微细斑纹，底部与托圈交界收暗，保留刻线与擦亮状态。以上均为产品美术。原有证据范围与读取状态保持，本轮未重访外链。见[本组显示核查](../../docs/research/2026-12-12-subjects-2.md)。

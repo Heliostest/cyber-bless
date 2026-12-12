@@ -1,5 +1,11 @@
 # 竹蜓点风 · Vietnamese bamboo dragonfly
 
+## 2026-12-13 产品器物造型
+
+四片竹翼的前后缘略微错开，横截面中央隆起、两边削薄。保留翼根与支点，涂色仍随翼面变化。
+
+本次调整限于产品造型，保留原操作和存档。见[来源卡](../../../../content/traditions/thach-xa-bamboo-dragonfly.md)与[本轮器形核查](../../../../docs/research/2026-12-13-forms-b.md)。
+
 ## 2026-12-12 器物显示
 
 彩翼从翼根到末端逐渐明亮，斑点和竹色切边保留。支点石和竹尾分别加石斑和纵纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/thach-xa-bamboo-dragonfly.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#vietnamese-bamboo-dragonfly)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。

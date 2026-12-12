@@ -34,7 +34,7 @@ export function createSuanpanModel() {
     box(`abacus-brass-side-${x}-${z}`, [.075, .012, .27], brass, [x, .179, z - Math.sign(z - .1) * .065])
     const pin = add(`abacus-corner-pin-${x}-${z}`, new THREE.CylinderGeometry(.019, .019, .008, 20), brass, [x, .191, z]); pin.userData.toonSurface = { outline: false }
   }
-  const profile = [[.028, -.074], [.079, -.070], [.114, -.040], [.126, -.014], [.128, 0], [.126, .014], [.114, .040], [.079, .070], [.028, .074], [.028, -.074]].map(([r, z]) => new THREE.Vector2(r, z))
+  const profile = [[.028, -.074], [.055, -.074], [.078, -.069], [.099, -.057], [.121, -.032], [.127, -.017], [.128, 0], [.127, .017], [.121, .032], [.099, .057], [.078, .069], [.055, .074], [.028, .074], [.028, -.074]].map(([r, z]) => new THREE.Vector2(r, z))
   const beadGeometry = new THREE.LatheGeometry(profile, 48).rotateX(Math.PI / 2)
   const rodGeometry = new THREE.CylinderGeometry(.017, .017, 2.18, 24).rotateX(Math.PI / 2)
   const lower: THREE.Mesh[][] = [], upper: THREE.Mesh[][] = []

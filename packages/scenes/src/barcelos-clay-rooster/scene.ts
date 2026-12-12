@@ -137,7 +137,7 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   const rooster = new THREE.Group(); rooster.name = 'barcelos-rooster'; world.add(rooster)
   const base = lathe('rooster-clay-base', [[0, 0], [.42, 0], [.47, .025], [.47, .075], [.42, .115], [0, .115]], red, [0, 0, 0], rooster); base.scale.z = .69
   for (const z of [-.17, .17]) {
-    tube('rooster-leg', [[-.06, .105, z], [-.06, .31, z], [-.11, .55, z]], .066, gold, rooster)
+    tube('rooster-leg', [[-.06, .105, z], [-.035, .285, z], [-.048, .35, z], [-.11, .55, z]], .066, gold, rooster)
     for (const spread of [-1, 0, 1]) tube('rooster-toe', [[-.06, .15, z], [-.20, .13, z + spread * .045], [-.29, .115, z + spread * .075]], .031, gold, rooster)
   }
   // The chest, neck and head are one continuous ring surface, not disconnected balls.
@@ -174,7 +174,13 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
     [.24, .70, .81, 1.22, 1.26, 1.43, 1.30, 1.17, .78, .91],
   ]
   tails.forEach((p, i) => {
-    const s = new THREE.Shape(); s.moveTo(p[0], p[1]); s.bezierCurveTo(p[0] + .11, p[3], p[2], p[5], p[4], p[5]); s.quadraticCurveTo(p[6] + .06, p[5], p[6], p[7]); s.bezierCurveTo(p[8], p[9], .55, .88, p[0], p[1]); s.closePath()
+    const s = new THREE.Shape()
+    s.moveTo(p[0], p[1])
+    s.bezierCurveTo(p[0] + .095, p[3], p[2], p[5] + .045, p[4], p[5])
+    s.bezierCurveTo(p[6] + .06, p[5] - .025, p[6] + .075, p[7] + .05, p[6], p[7])
+    s.bezierCurveTo(p[6] - .085, p[7] + .075, p[8], p[9] + .07, p[8] - .09, p[9])
+    s.bezierCurveTo(.56, p[9] - .08, .48, p[1] + .03, p[0], p[1])
+    s.closePath()
     sculpt(`rooster-tail-feather-${i}`, s, .11, charcoal, -.06 + i * .085)
     tube('rooster-tail-painted-arc', [[p[0] + .06, p[1] + .15, .013 + i * .085], [p[2], p[3] -.08, .013 + i * .085], [p[4] -.04, p[5] -.10, .013 + i * .085]], .014, i % 2 ? green : cream, rooster).userData.toonSurface = { outline: false }
   })

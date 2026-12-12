@@ -161,7 +161,11 @@ export function createWishingMalletModel(){
  const pommel=mesh(actor,'uchide-handle-pommel',pommelGeo,pommelMat,[0,.36,.45])
  mesh(actor,'uchide-tassel-cord',cappedCurve([[0,.36,.50],[0,.30,.62],[0,.18,.70]],.016),cordMat,[0,0,0])
  mesh(actor,'uchide-tassel-collar',new THREE.CylinderGeometry(.045,.045,.05,24),trimMat,[0,.165,.70])
- for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(actor,`uchide-tassel-strand-${i}`,new THREE.ConeGeometry(.012,.14,12),cordMat,[Math.cos(a)*.025,.07,.70+Math.sin(a)*.025])}
+ for(let i=0;i<6;i++){
+   const a=i*Math.PI/3, x=Math.cos(a), z=Math.sin(a)
+   const strand=cappedCurve([[x*.022,.15,.70+z*.022],[x*.025,.083,.708+z*.025],[x*.042,.008+.013*(i%3),.704+z*.042]],.011)
+   mesh(actor,'uchide-tassel-strand-'+i,strand,cordMat,[0,0,0])
+  }
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);actor.position.set(-.55,step===0?.20+.65*n:step===1?.85:step===2?.85-.65*n:.20,.70);actor.rotation.set(0,step===1?-.35*Math.sin(Math.PI*2*n):0,0);root.updateMatrixWorld(true)}
  pose(0,0)
  let disposed=false

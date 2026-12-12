@@ -69,13 +69,18 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   }
   // The axial tip touches the board; all spinning geometry rotates together around that contact point.
   const rotor = new THREE.Group(); rotor.name = 'top-rotor'; rotor.position.copy(AXLE); world.add(rotor)
-  const profile = [[0, 0], [.025, 0], [.055, .035], [.13, .13], [.29, .27], [.45, .40], [.52, .53], [.53, .62], [.49, .71], [.38, .80], [.24, .845], [.12, .85], [0, .85]]
+  const profile = [
+    [0, 0], [.025, 0], [.052, .035], [.113, .116], [.29, .265], [.39, .348], [.45, .41],
+    [.491, .465], [.519, .53], [.529, .58], [.528, .62], [.513, .67], [.49, .71], [.435, .755],
+    [.385, .785], [.31, .814], [.22, .835], [.12, .85], [0, .85],
+  ]
   const rotorWood = wood.clone()
   add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), rotorWood, [0, 0, 0], 'top-rounded-body', rotor)
   for (const [y, radius, material] of [[.53, .519, walnut], [.67, .513, pale], [.755, .435, sage]] as const) {
     const ring = add(new THREE.TorusGeometry(radius, .014, 14, 64), material, [0, y, 0], 'top-inlay-ring', rotor); ring.rotation.x = Math.PI / 2; ring.userData.toonSurface = { outline: false }
   }
-  add(new THREE.CylinderGeometry(.08, .09, .31, 32), walnut, [0, .955, 0], 'top-spindle', rotor)
+  const spindle = [[.108, -.155], [.108, -.105], [.096, -.085], [.075, -.055], [.068, 0], [.074, .056], [.106, .105], [.11, .155]]
+  add(new THREE.LatheGeometry(spindle.map(([r, y]) => new THREE.Vector2(r, y)), 32), walnut, [0, .955, 0], 'top-spindle', rotor)
   const cap = oval([0, 1.14, 0], [.17, .095, .17], pale, 'top-cap', rotor)
 
   const bead = oval(HOME.toArray() as [number, number, number], [.13, .13, .13], walnut, 'top-pull-bead')

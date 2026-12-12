@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -28,6 +29,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original tabletop toy; the legacy module ID is retained for saved records. */
 export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let checkpoint: Checkpoint = 0, started = false, disposed = false, inactiveRendered = false
@@ -141,8 +143,15 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   const touchTarget = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -HOME.y)
   const point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
+  let pullSpan = 0
   const automaticReady = (x: number, y: number) => {
     const contact = projectTouchPoint(canvas, camera, bead)
+    if (interactionB && checkpoint === 0) {
+      const goal = projectTouchPoint(canvas, camera, anchor)
+      if (!contact || !goal) return false
+      const remaining = Math.hypot(contact.x - goal.x, contact.y - goal.y)
+      if (remaining > Math.min(22, pullSpan * .4) || pullSpan - remaining < 14) return false
+    }
     return checkpoint === 0 && insideCanvas(canvas, x, y) && !!contact && !touchTarget.occluded(x, y, anchor, { ignore: [bead, cord, beadKnot] }) && touchTarget.hit(contact.x, contact.y, anchor, { ignore: [bead, cord, beadKnot] })
   }
   const resetDrag = () => { dragging = false; maxTravel = 0; if (!motion) restorePose() }
@@ -151,6 +160,10 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
     canStart(x, y) { if (motion || checkpoint === 3) return false; matrices(); return touchTarget.hit(x, y, checkpoint === 0 ? bead : cap) },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint === 0; feedback.prepare()
+      if (interactionB && dragging) {
+        const start = projectTouchPoint(canvas, camera, bead), goal = projectTouchPoint(canvas, camera, anchor)
+        pullSpan = start && goal ? Math.hypot(goal.x - start.x, goal.y - start.y) : 0
+      }
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(bead.position).sub(point)
     },
     onMove(x, y) {

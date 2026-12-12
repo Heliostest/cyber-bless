@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const MOVING = ['装饰柳枝轻轻挥动，送去春日祝愿……','主人接
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createFinnishVirpominen(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -62,7 +64,7 @@ export function createFinnishVirpominen(ctx: SceneContext): SceneInstance {
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // Held movement previews the current object; cancellation restores all contents.
-      pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
+      pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * (interactionB ? .5 : .20))
       updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
     },
     onRelease(x, y) {

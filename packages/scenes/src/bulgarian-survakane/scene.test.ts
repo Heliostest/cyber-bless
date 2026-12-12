@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -332,4 +333,17 @@ describe('Bulgarian Survakane New Year blessing', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B restores the same placement instruction and inspection help on cancel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), start = s.point(targetName(0), anchor(0))
+    const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!, text = hint.textContent
+    expect(text).not.toContain('提到')
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointercancel', start)
+    expect(hint.textContent).toBe(text)
+    expect(hint.dataset.placementInspection).toBe('true')
+  } finally { setInteractionVariant('A') }
 })

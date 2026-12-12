@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { configureLocale, SUPPORTED_LOCALES } from '@wbr/i18n'
@@ -244,4 +245,24 @@ describe('close object inspection', () => {
     expect(lights.every(light => !light.visible)).toBe(true)
     expect(s.solid.material.color.equals(color)).toBe(true)
   })
+})
+
+it('B requires a pickup tap even after returning to the grip, then keeps the view through orbit cancellation', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(390,408,true), [x,y] = s.point()
+    s.pointer('pointerdown',[x,y]); s.pointer('pointermove',[x+50,y]); s.pointer('pointerup',[x,y])
+    expect(s.prepare).not.toHaveBeenCalled()
+    s.pointer('pointerdown',[x,y]); s.pointer('pointerup',[x+10,y])
+    expect(s.prepare).toHaveBeenCalledOnce()
+    const view = s.camera.position.clone()
+    s.pointer('pointerdown',s.point())
+    document.body.dispatchEvent(Object.assign(new Event('pointerdown',{ bubbles:true }),{pointerId:2,button:0}))
+    expect(s.camera.position.distanceTo(view)).toBeCloseTo(0)
+    expect(s.furniture.visible).toBe(false)
+    s.pointer('pointerup',s.point())
+    document.body.dispatchEvent(Object.assign(new Event('pointerup',{ bubbles:true }),{pointerId:2}))
+    s.ui.actionBtn.click(); s.run(.1)
+    expect(s.inspection.canPlace()).toBe(true)
+  } finally { setInteractionVariant('A') }
 })

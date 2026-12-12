@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
@@ -352,6 +353,7 @@ function createCausticPatchMaterial(): THREE.ShaderMaterial {
 
 /** Original contemporary lampwork appreciation. Authored winding/cooling, not a thermal simulation or a complete craft lesson. */
 export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
@@ -844,7 +846,7 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   transfer = 0; setPose()
 
   const railStart = new THREE.Vector2(), railPath = new THREE.Vector2()
-  let railRadius = 0
+  let railRadius = 0, railLocked = false
   const project = (p: THREE.Vector3) => {
     const q = p.project(camera), r = canvas.getBoundingClientRect()
     return new THREE.Vector2(r.left + (q.x + 1) * r.width / 2, r.top + (1 - q.y) * r.height / 2)
@@ -852,11 +854,21 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   const prepareRail = (x: number, y: number) => {
     const from = project(bead.localToWorld(new THREE.Vector3(...BEAD)))
     const goal = project(transferGoal.clone())
-    railStart.set(x, y); railPath.copy(goal).sub(from); railRadius = Math.min(22, railPath.length() * .42)
+    railLocked = false; railStart.set(x, y); railPath.copy(goal).sub(from); railRadius = Math.min(22, railPath.length() * .42)
   }
   const moveRail = (x: number, y: number) => {
     if (invalid || !insideCanvas(canvas, x, y)) return false
-    const n = THREE.MathUtils.clamp(new THREE.Vector2(x, y).sub(railStart).dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
+    const displacement = new THREE.Vector2(x, y).sub(railStart)
+    if (variantB) {
+      if (!railLocked && displacement.length() < 8) return false
+      const cross = Math.abs(displacement.cross(railPath))
+      if ((!railLocked && displacement.dot(railPath) < Math.sqrt(3) * cross) || cross > 22 * railPath.length()) {
+        invalid = true
+        return false
+      }
+      railLocked = true
+    }
+    const n = THREE.MathUtils.clamp(displacement.dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
     pose(1, n)
     return n > 0 && project(bead.localToWorld(new THREE.Vector3(...BEAD))).distanceTo(project(transferGoal.clone())) <= railRadius && !touch.occluded(x, y, bead, { ignore: subject })
   }

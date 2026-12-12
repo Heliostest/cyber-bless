@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -8,7 +9,7 @@ import {
   type RapierSoftBodySession,
 } from '@wbr/scene-runtime/rapier-soft-body'
 import { placementHit } from '../placement-hit'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint, insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -174,6 +175,7 @@ function taperedTube(
 
 /** Source-informed cloth practice: dip, tie, release; the cotton stays visible. */
 export function createClootieWellRag(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const { assertSafeCopy } = shared
   Object.values(COPY).forEach(assertSafeCopy)
@@ -843,7 +845,12 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
   }
   const dragStart = new THREE.Vector2()
   const placementReady = (x: number, y: number) => checkpoint < 2 && Math.hypot(x - dragStart.x, y - dragStart.y) > 0
-    && placementHit(canvas, camera, ragHandle, x, y, (px, py) => ray.hits(px, py, [checkpoint === 0 ? water : branchTarget]))
+    && placementHit(canvas, camera, ragHandle, x, y, (px, py) => {
+      if (ray.hits(px, py, [checkpoint === 0 ? water : branchTarget])) return true
+      if (!interactionB || checkpoint !== 1 || !insideCanvas(canvas, px, py)) return false
+      const seat = projectTouchPoint(canvas, camera, branchTarget)
+      return !!seat && Math.hypot(px - seat.x, py - seat.y) <= 16
+    })
   const pointer = createObjectPointer(hitLayer, {
     isActive: active,
     canStart(x, y) {

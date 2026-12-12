@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -18,6 +19,7 @@ const MOVING = ['白花落入编织的叶盘……','托起盛好供品的叶盘
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createBalineseCanangSari(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -50,21 +52,26 @@ export function createBalineseCanangSari(ctx: SceneContext): SceneInstance {
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', destination: () => placement.destination(placementStep(i)), targetLabel: '靠近后自动放好', label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && placementStep(at) === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
+  let flowerHeld = false
+  const reset = () => { flowerHeld = false; placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, interactionB ? placementHint() : HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if (!placement.begin(placementStep(at), x, y)) pointer.cancel() },
+    canStart(x, y) { if (flowerHeld || motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
+    onStart(x, y) { flowerHeld = interactionB && !freePlacementStep(at); if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if (!placement.begin(placementStep(at), x, y)) pointer.cancel() },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (!invalid && placement.move(x, y) && pointer.finish()) { placement.capture(); advance(true) }
+      if (!invalid && placement.move(x, y) && pointer.finish()) { flowerHeld = false; placement.capture(); advance(true) }
     },
     onRelease(x, y) {
+      flowerHeld = false
       if (!invalid && placement.move(x, y)) { placement.capture(); advance(true) } else if (!invalid && insideCanvas(canvas,x,y) && freePlacementStep(at)) placement.release(); else reset()
     },
+    onRotate: interactionB ? dx => {
+      if (freePlacementStep(at)) placement.rotate(dx*.012,0)
+    } : undefined,
     onRebase(x,y) { if (freePlacementStep(at)) placement.rebase(x,y); else reset() },
     onInspectEnd() { if (freePlacementStep(at)) placement.release(); else reset() },
     onCancel: reset,

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -379,3 +380,21 @@ it.each([0, 1, 2])('preserves every starting transform when closing from play ph
   for (const [object, elements] of before) object.matrixWorld.elements.forEach((value, i) => expect(value, object.name).toBeCloseTo(elements[i]!, 9));
   expect(s.progress).not.toContain(3); expect(s.complete).not.toHaveBeenCalled();
 });
+
+it('B restores the next end both before and after Finish unlocks', () => {
+  setInteractionVariant('B')
+  try {
+    let saved = ''
+    const options = {isReducedMotion: () => true, onVariantChange: (v:string) => { saved=v }}
+    const s = mount(0,options)
+    s.button.click()
+    s.button.click()
+    const two = mount(1,{...options,initialVariant:saved})
+    expect(cues(two)[0]!.cue.direction).toEqual([0,1])
+    two.button.click()
+    expect(two.progress).toEqual([2])
+    const three = mount(2,{...options, initialVariant:saved})
+    expect(cues(three)[0]!.cue.direction).toEqual([0,-1])
+    expect(three.overlay.querySelector<HTMLButtonElement>('.scene-finish-ritual')!.hidden).toBe(false)
+  } finally { setInteractionVariant('A') }
+})

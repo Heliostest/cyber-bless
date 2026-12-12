@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -32,8 +33,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -320,4 +321,20 @@ describe('Chinese suanpan bead arithmetic', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B allows a near bead pickup and rejects travel across rods', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    drag(s, 0, -100, -48)
+    expect(s.progress).toEqual([])
+    for (const step of [0, 1, 2]) {
+      const [x, y] = s.point(targetName(step), anchor(step))
+      const [dx, dy] = targetDelta(s, step)
+      event(s.hit, 'pointerdown', [x, y - 4])
+      event(s.hit, 'pointerup', [x + dx, y - 4 + dy])
+      expect(s.progress.at(-1)).toBe(step + 1)
+    }
+  } finally { setInteractionVariant('A') }
 })

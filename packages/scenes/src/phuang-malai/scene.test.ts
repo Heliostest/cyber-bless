@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
@@ -552,3 +553,17 @@ describe('Phuang Malai cord, bow and tassel craft', () => {
 })
 
 function midway(a:readonly number[],b:readonly number[]):[number,number]{return[a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2]}
+
+it('B restores three seated clusters and reaches checkpoint one on the next insertion', () => {
+  setInteractionVariant('B')
+  try {
+    let saved = ''
+    const s = mount(0, {onVariantChange: value => { saved = value }})
+    s.tap(); s.tap(); s.tap()
+    expect(saved).toBe('malai-cluster-3')
+    const resumed = mount(0,{initialVariant:saved})
+    expect(resumed.progress).toEqual([])
+    resumed.tap()
+    expect(resumed.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
+})

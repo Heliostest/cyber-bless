@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneProductCopy, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -24,6 +25,7 @@ const RESULT_NAMES = ['Mo', 'Do', 'Gae', 'Geol', 'Yut']
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -112,7 +114,7 @@ export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     finishBtn.hidden = at === 3 || play.phase !== 'again'
     finishBtn.disabled = !inputActive() || !!motion
-    if (!finishBtn.hidden && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
+    if ((!finishBtn.hidden || (interactionB && play.phase === 'move' && !motion)) && at < 3) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
     const steps = yutSteps(play.mask), flats = play.mask.toString(2).replace(/0/g, '').length
     cueSpecs[2]!.label = sceneTemplate("移到前行 {p0} 格的落点", { p0: steps })
     const hint = at === 3 ? sceneTemplate("已完成 {p0} 次抛掷。{p1}", { p0: play.turns, p1: sceneProductCopy(HINTS[3]!) })

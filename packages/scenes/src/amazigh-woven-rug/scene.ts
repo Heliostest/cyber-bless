@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, timber, woven } from '../craft-material-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -187,6 +188,7 @@ function buildInterlacedWeftPoints(
 
 /** Original wool stripes and offset blocks; no borrowed ritual motifs or symbolic claims. */
 export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false, callbackLocked = false
@@ -619,9 +621,15 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
   const moving = () => at === 0 ? shuttle : rug
   const touchTarget = createTouchTarget(canvas, camera, scene)
   const visibleHit = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => touchTarget.hit(x, y, target, { ignore: held })
+  let gapRadius = 22
   const automaticReady = (x: number, y: number) => {
     if (at >= 2 || !insideCanvas(canvas, x, y)) return false
     const contact = projectTouchPoint(canvas, camera, at === 0 ? shuttleGrip : grip, [0,0,0])
+    if (interactionB && at === 0) {
+      const goal = projectTouchPoint(canvas,camera,gap)
+      if (!goal || !contact || Math.hypot(x-down.x,y-down.y) < 10
+        || Math.hypot(contact.x-goal.x,contact.y-goal.y) > gapRadius) return false
+    }
     return !!contact && !touchTarget.occluded(x,y,at === 0 ? gap : seat,{ignore:moving()}) && touchTarget.hit(contact.x, contact.y, at === 0 ? gap : seat, { ignore: moving() })
   }
   const reset = () => { dragging = false; travel = 0; if (!motion) restore() }
@@ -631,6 +639,10 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
     onStart(x, y) {
       callbackBoundary(() => feedback.prepare()); if (!active()) { pointer.cancel(); return }
       down.set(x, y); travel = 0; dragging = at < 2
+      if (interactionB && at === 0) {
+        const start = projectTouchPoint(canvas,camera,shuttleGrip), goal = projectTouchPoint(canvas,camera,gap)
+        gapRadius = start && goal ? Math.min(22, .42*Math.hypot(start.x-goal.x,start.y-goal.y)) : 0
+      }
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), moving().position)
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving().position).sub(point)
     },

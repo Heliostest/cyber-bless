@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const MOVING = ['拿起红皮苹果片……','苹果片蘸入蜂蜜……','蜜
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createRoshHashanahAppleHoney(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -38,6 +40,13 @@ export function createRoshHashanahAppleHoney(ctx: SceneContext): SceneInstance {
   const placement = createPosePlacement(canvas, camera, model, scene), spatialSteps = new Set([0,1,2])
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
+  // The peel's lowest vertex is at y = .08 - .44 in apple coordinates.
+  const lowerContact = new THREE.Vector3()
+  function inHoney() {
+    model.apple.localToWorld(lowerContact.set(0, -.36, 0))
+    model.honeySurface.worldToLocal(lowerContact)
+    return lowerContact.y <= 0 && Math.hypot(lowerContact.x, lowerContact.z) <= model.honeyRadius
+  }
   const restore = (resetFluid = true) => { dragDipped = false; if (resetFluid) model.resetLiquid(); pose(at, 0) }
   const directions: [number, number][] = [[1,0],[0,1],[-1,0]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(spatialSteps.has(i) ? { destination: () => placement.destination(i), targetLabel: '挪到这里' } : { direction: directions[i] }), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
@@ -55,9 +64,10 @@ export function createRoshHashanahAppleHoney(ctx: SceneContext): SceneInstance {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
       if (spatialSteps.has(at)) {
         const arrived = !invalid && placement.move(x, y)
-        if (!invalid && !(ctx.isReducedMotion?.() ?? false) && at === 1 && !dragDipped && model.apple.position.y < .72) {
+        if (!invalid && !(ctx.isReducedMotion?.() ?? false) && at === 1 && !dragDipped && (interactionB ? inHoney() : model.apple.position.y < .72)) {
           dragDipped = true
-          model.dipHoney(.020, THREE.MathUtils.clamp(model.apple.position.x - .72, -.24, .24), THREE.MathUtils.clamp(model.apple.position.z + .04, -.24, .24))
+          if (interactionB) model.dipHoney(.020, lowerContact.x, lowerContact.z)
+          else model.dipHoney(.020, THREE.MathUtils.clamp(model.apple.position.x - .72, -.24, .24), THREE.MathUtils.clamp(model.apple.position.z + .04, -.24, .24))
         }
         if (arrived && pointer.finish()) { placement.capture(); advance(true) }
         return
@@ -94,7 +104,7 @@ export function createRoshHashanahAppleHoney(ctx: SceneContext): SceneInstance {
       if (at === 3 && callbackActive()) overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
     })
   }
-  function advance(placed = false) { if (!inputActive() || (pointer.isBusy() && !placed) || motion || at === 3) return; motion = { step: at, time: 0, from: amount, placed }; sync(); if (ctx.isReducedMotion?.()) settle() }
+  function advance(placed = false) { if (!inputActive() || (pointer.isBusy() && !placed) || motion || at === 3) return; motion = { step: at, time: 0, from: amount, placed, dipped: interactionB && dragDipped }; sync(); if (ctx.isReducedMotion?.()) settle() }
   const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
   const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
@@ -126,7 +136,7 @@ export function createRoshHashanahAppleHoney(ctx: SceneContext): SceneInstance {
         const nextAmt = motion.from+(1-motion.from)*eased
         pose(motion.step, nextAmt); placement.settle(eased); matrices()
         if (!reducedNow) {
-          if (motion.step === 1 && !motion.dipped && (nextAmt >= .56 || model.apple.position.y <= .72)) {
+          if (motion.step === 1 && !motion.dipped && (interactionB ? inHoney() : nextAmt >= .56 || model.apple.position.y <= .72)) {
             motion.dipped = true
             model.dipHoney(.028)
           } else if (motion.step === 2 && !motion.lifted && nextAmt >= .08) {

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -402,4 +403,15 @@ it('triggers interactive coastal sea ripples when throwing the undama and suppre
  step(quiet,2)
  quiet.instance.update(.025)
  expect(quietWater.activeRippleCount).toBe(0)
+})
+
+it('B requires upward travel even on a diagonal throw', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    drag(s, 2, 50, 0)
+    expect(s.progress).toEqual([])
+    drag(s, 2, 50, -18)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

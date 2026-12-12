@@ -6,6 +6,7 @@ vi.mock('../quiet-ending', () => ({ createQuietEnding: () => ({
   running: false, completing: true, sync() {}, update() {}, dispose() {},
 }) }))
 
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
 import * as Shared from '@wbr/shared'
@@ -122,6 +123,52 @@ async function mount(id: string, initialProgress = 0, extra: Partial<SceneContex
 }
 
 afterEach(() => { document.body.replaceChildren() })
+
+it('B clears a cancelled gyro hold and a held rim cannot place the token', async () => {
+  setInteractionVariant('B')
+  vi.stubGlobal('DeviceOrientationEvent', class extends Event {})
+  try {
+    const s = await mount('celtic-folk-spring')
+    const tilt = (beta: number) => window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta }))
+    const progress = s.overlay.querySelector<HTMLProgressElement>('progress')!
+    tilt(40)
+    tilt(75)
+    s.instance.update(.2)
+    expect(progress.value).toBe(200)
+    expect(progress.parentElement!.hidden).toBe(false)
+    tilt(65)
+    expect(progress.parentElement!.hidden).toBe(true)
+    expect(s.overlay.querySelector('.scene-hint')!.textContent).toContain('点按泉沿')
+    const bank = s.sourcePoint()
+    s.pointer('pointerdown', bank)
+    tilt(75)
+    for (let i = 0; i < 16; i++) s.instance.update(.05)
+    s.pointer('pointerup', bank)
+    expect(s.progress.mock.calls).toEqual([[1]])
+    expect(progress.parentElement!.hidden).toBe(true)
+    s.instance.dispose()
+  } finally {
+    setInteractionVariant('A')
+    vi.unstubAllGlobals()
+  }
+})
+
+it.each(['mouse', 'touch'])('B recovers after an uncaptured %s rim press', async pointerType => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount('celtic-folk-spring')
+    const hit = s.overlay.querySelector<HTMLElement>('.scene-hit-layer')!
+    hit.setPointerCapture = () => { throw new Error('no capture') }
+    const [clientX, clientY] = s.sourcePoint()
+    hit.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }),
+      { clientX, clientY, pointerId: 7, pointerType, buttons: 1 }))
+    document.body.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 7 }))
+    expect(s.progress).not.toHaveBeenCalled()
+    s.tap()
+    expect(s.progress).toHaveBeenCalledWith(1)
+    s.instance.dispose()
+  } finally { setInteractionVariant('A') }
+})
 
 const STEPS = [
   { id: 'celtic-folk-spring', kinds: ['tap', 'drag', null, null] },

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -363,4 +364,18 @@ describe('Japanese kendama cup transfers and socket catch', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B allows an offset handle grab and finishes a full preview promptly', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{},320)
+    const [x,y] = s.point(targetName(0),anchor(0))
+    event(s.hit,'pointerdown',[x+8,y])
+    event(s.hit,'pointermove',[x+8,y-60])
+    expect(s.overlay.querySelector('.scene-hint')?.getAttribute('data-ready')).toBe('true')
+    event(s.hit,'pointerup',[x+8,y-60])
+    s.run(.15)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

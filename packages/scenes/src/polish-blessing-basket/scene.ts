@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -13,7 +14,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
 import { placementHit } from '../placement-hit'
 import {
@@ -806,6 +807,7 @@ function tube(points: THREE.Vector3[], radius: number, mat: THREE.Material, clos
 
 /** An original domestic still life; no priest, blessing action or sacramental imitation. */
 export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0
@@ -1763,7 +1765,14 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   const ray = createPointerRay(canvas, camera), dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3()
   const down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
+  let breadRadius = 0
+  const breadGap = () => {
+    const from = projectTouchPoint(canvas, camera, breadBody)
+    const to = projectTouchPoint(canvas, camera, breadRest)
+    return from && to ? Math.hypot(from.x - to.x, from.y - to.y) : Infinity
+  }
   const placementReady = (x: number, y: number) => {
+    if (variantB && checkpoint === 0 && breadGap() > breadRadius) return false
     if (checkpoint >= 2 || maxTravel === 0) return false
     const target = checkpoint === 0 ? breadRest : nest
     const ignore = [movingFood(), weave, cloth, ...rimMeshes, ...nestRings]
@@ -1781,6 +1790,7 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
       return touch.hit(x, y, checkpoint === 0 ? bread : checkpoint === 1 ? egg : finishPickables, { radius: 22 })
     },
     onStart(x, y) {
+      if (variantB && checkpoint === 0) breadRadius = Math.min(22, .42 * breadGap())
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()
       if (dragging) {
         dragPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), movingFood().position)

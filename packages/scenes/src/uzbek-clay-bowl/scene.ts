@@ -1,8 +1,10 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
+import { updateDirectionalDragHint } from '../directional-drag'
 import { addInteractionCue, type InteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
@@ -56,6 +58,7 @@ function clayProfile(formed: number) {
 
 /** An original, simplified wheel-thrown shape; this stops at unfired green clay. */
 export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, checkpoint: Checkpoint = 0
@@ -113,7 +116,7 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
   const pullCue: InteractionCue = { kind: 'drag', direction: [0, -1], label: COPY.pullAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 1, anchor: [0, 0, 0] }
   const quietCue: InteractionCue = { kind: 'tap', label: COPY.quietAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 2, anchor: [0, 0, 0] }
   const removeCues = [
-    addInteractionCue(rim, { kind: 'rotate', label: COPY.turnAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 0, anchor: [0, -.025, 1.079] }),
+    addInteractionCue(rim, { ...(variantB ? { kind: 'drag' as const, direction: [1, 0] as [number, number], label: COPY.turn } : { kind: 'rotate' as const, label: COPY.turnAction }), priority: 3, enabled: () => inputActive() && !transition && checkpoint === 0, anchor: [0, -.025, 1.079] }),
     addInteractionCue(clay, pullCue), addInteractionCue(clay, quietCue),
   ]
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
@@ -183,6 +186,8 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     }
     return false
   }
+  const wheelReady = (dx: number, dy: number) => dragging && moved && dx >= 45
+    && Math.abs(dy) <= Math.max(18, dx * .4) && (wheel.rotation.y >= .95 || crossTravel <= Math.max(22, dx * .5)) && wheel.rotation.y >= .45
   const reset = () => { dragging = moved = false; maxTravel = crossTravel = 0; if (transition || disposed) return; restore(); sync() }
   // prepareFeedback can synchronously dispatch input while the original down
   // owns capture. Stop it before createObjectPointer's inactive-cancel branch.
@@ -223,12 +228,13 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
       if (!dragging) return
       if (checkpoint === 0) wheel.rotation.y = THREE.MathUtils.clamp(dx * .011, -.95, .95)
       else if (checkpoint === 1) shape(THREE.MathUtils.clamp(-dy / 90, 0, 1))
+      if (variantB && checkpoint === 0) updateDirectionalDragHint(ui.hintEl, wheelReady(dx, dy), COPY.turn, safe)
       matrices()
     },
     onRelease(x, y) {
       matrices()
       const dx = x - down.x, dy = y - down.y
-      const valid = checkpoint === 0 ? dragging && moved && dx >= 45 && Math.abs(dy) <= Math.max(18, dx * .4) && (wheel.rotation.y >= .95 || crossTravel <= Math.max(22, dx * .5)) && wheel.rotation.y >= .45
+      const valid = checkpoint === 0 ? wheelReady(dx, dy)
         : checkpoint === 1 ? dragging && moved && -dy >= 45 && Math.abs(dx) <= Math.max(18, -dy * .4) && (formed >= 1 || crossTravel <= Math.max(22, -dy * .5)) && formed >= .5
           : checkpoint === 2 && maxTravel < 12 && Math.hypot(dx, dy) < 12 && touch.hit(x, y, clay, { ignore: wheel }) && !touch.occluded(x, y, clay, { ignore: wheel })
       dragging = false; if (valid) advance(); else reset()
@@ -238,6 +244,7 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     targets: () => [clay], cancelInput: () => pointer.cancel(), complete: () => advance(),
   })
   const sync = () => {
+    if (variantB) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(checkpoint, 3); ui.actionBtn.hidden = checkpoint === 3; ui.actionBtn.disabled = !inputActive() || !!transition || checkpoint === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !transition && checkpoint < 3 ? 'auto' : 'none'

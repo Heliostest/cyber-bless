@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createTouchTarget, insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -27,6 +28,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 const HELD_SCALE = .05, MAX_LEAN = THREE.MathUtils.degToRad(3), IDLE_EVERY = 8, IDLE_SWEEP = 1.4, LANDING = .55
 
 export function createChineseRuyiScepter(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -64,7 +66,8 @@ export function createChineseRuyiScepter(ctx: SceneContext): SceneInstance {
     sweep.uSweep.value = -1; sweep.uSweepGain.value = 0
   }
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const reset = () => { calm(); placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, (at === 3 ? HINTS[3]! : CARRY_HINT), safe) }
+  let held = false
+  const reset = () => { held = false; calm(); placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, (at === 3 ? HINTS[3]! : CARRY_HINT), safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -76,19 +79,21 @@ export function createChineseRuyiScepter(ctx: SceneContext): SceneInstance {
       if (!prepareInput()) { pointer.cancel(); return }
       invalid = false
       if (!placement.begin(2, x, y)) pointer.cancel()
+      else held = true
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (!invalid && placement.move(x, y) && pointer.finish()) { placement.capture(); advance(true) }
+      if (!invalid && placement.move(x, y) && pointer.finish()) { held = false; placement.capture(); advance(true) }
     },
     onRelease(x, y) {
+      held = false
       if (!invalid && placement.move(x, y)) { placement.capture(); advance(true) }
       else if (invalid || !insideCanvas(canvas,x,y)) reset()
       else placement.release()
     },
     onRotate: inspectRotate,
     onRebase(x, y) { if (!invalid) placement.rebase(x, y) },
-    onInspectEnd() { placement.release() },
+    onInspectEnd() { held = false; placement.release() },
     onCancel: reset,
   })
   const sync = () => {
@@ -137,7 +142,7 @@ export function createChineseRuyiScepter(ctx: SceneContext): SceneInstance {
   }
   function animate(delta: number) {
     if (ctx.isReducedMotion?.()) { calm(); return }
-    const holding = pointer.isBusy() && !motion && at < 3
+    const holding = (interactionB ? held : pointer.isBusy()) && !motion && at < 3
     const target = holding ? 1 : 0
     lift = Math.abs(lift - target) < .002 ? target : THREE.MathUtils.damp(lift, target, 16, delta)
     // Lean against the sideways carry speed, then spring back upright.

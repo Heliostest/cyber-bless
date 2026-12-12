@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue, bindSceneAttribute } from '../scene-localization'
@@ -24,6 +25,7 @@ const PLAY_HELP = '单指拖动微调朝向；点按「结束欣赏」收尾。'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createRomanianMartisor(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -85,7 +87,12 @@ export function createRomanianMartisor(ctx: SceneContext): SceneInstance {
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (at === 2) { turnHanging(x-previous.x,y-previous.y); previous.set(x,y); return }
+      if (at === 2) {
+        if (interactionB && !gestureMoved && Math.hypot(x - down.x, y - down.y) <= 6) return
+        turnHanging(x - previous.x, y - previous.y)
+        previous.set(x, y)
+        return
+      }
       if (!invalid && placement.move(x,y) && pointer.finish()) { placement.capture(); advance(true) }
     },
     onRelease(x, y) {

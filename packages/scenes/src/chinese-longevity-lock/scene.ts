@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createCloseInspection } from '../close-inspection'
 import { insideCanvas } from '../touch-target'
 import * as THREE from 'three'
@@ -23,6 +24,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 const IDLE_EVERY = 7, IDLE_SWEEP = 1.3, IDLE_GAIN = .24, LANDING = .34, REBOUND = .03
 
 export function createLongevityLock(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -43,7 +45,13 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 5.2
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 24 })
   const model = createLongevityLockModel({ isActive: active, isReducedMotion: () => !!ctx.isReducedMotion?.() }); scene.add(model.root)
-  const placement = createPosePlacement(canvas, camera, model, scene), spatialSteps = new Set([0,1,2])
+  // All three legacy pickup poses now share one destination. Let placement
+  // measure the span from the restored checkpoint to that final contact.
+  const placement = createPosePlacement(canvas, camera, variantB ? {
+    ...model,
+    anchors: model.anchors.map(() => model.anchors[2]!),
+    pose: (step, n) => model.pose(n === 1 ? 2 : step, n),
+  } : model, scene), spatialSteps = new Set([0,1,2])
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => { pose(at, 0);; placement.restoreCheckpoint(at); matrices() }
@@ -71,7 +79,7 @@ export function createLongevityLock(ctx: SceneContext): SceneInstance {
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       invalid = false
-      if (!placement.begin(2, x, y)) pointer.cancel()
+      if (!placement.begin(variantB ? at : 2, x, y)) pointer.cancel()
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }

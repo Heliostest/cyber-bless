@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -23,6 +24,7 @@ const MOVING = ['转正玉串……', '转根向前……', '供放玉串……'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createTamagushi(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -42,9 +44,22 @@ export function createTamagushi(ctx: SceneContext): SceneInstance {
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createTamagushiModel(); scene.add(model.root)
+  if (interactionB) {
+    // The original last movement is almost parallel to the camera. Finish
+    // the turn slightly to the side, bringing both hands along with the stem.
+    const originalPose = model.pose
+    model.pose = (step, t, effects) => {
+      originalPose(step, t, effects)
+      const shift = .58 * (step === 1 ? THREE.MathUtils.smoothstep(t, .65, 1)
+        : step === 2 ? 1 - THREE.MathUtils.smoothstep(t, 0, .65) : 0)
+      model.branch.position.x += shift
+      for (const hand of model.hands) hand.group.position.x += shift
+      model.root.updateMatrixWorld(true)
+    }
+  }
   const placementSteps = new Set([2])
   const placement = createPosePlacement(canvas, camera, { ...model, anchors: model.anchors.map(anchor => anchor.toArray()) as [number,number,number][] }, scene)
-  const carriedMove = (x:number,y:number) => { const before=model.branch.position.clone(),ready=placement.move(x,y),delta=model.branch.position.clone().sub(before); model.hands.forEach(hand=>hand.group.position.add(delta)); return ready }
+  const carriedMove = (x:number,y:number) => { const before=model.branch.position.clone(),ready=placement.move(x,y),delta=model.branch.position.clone().sub(before); model.hands.forEach(hand=>hand.group.position.add(delta)); return ready && (!interactionB || Math.hypot(x - down.x, y - down.y) >= 8) }
   const carriedSettle = (t:number) => { const before=model.branch.position.clone(); placement.settle(t); const delta=model.branch.position.clone().sub(before); model.hands.forEach(hand=>hand.group.position.add(delta)) }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }

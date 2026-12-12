@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -159,4 +160,29 @@ describe('Slavic Kupala wreath botanical craft', () => {
     expect(btn.hidden).toBe(true)
     expect(btn.classList.contains('scene-step-action')).toBe(false)
   })
+})
+
+it('B recovers from page releases and rejects a returning drag or a second contact', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    const center = s.scene.getObjectByName('slavic-wreath')!.getWorldPosition(new THREE.Vector3()).project(built.camera!)
+    const p: [number,number] = [(center.x+1)*195, (1-center.y)*260]
+    const hit = s.overlay.querySelector<HTMLElement>('.scene-hit-layer')!
+    const pointer = (el: HTMLElement, type: string, [clientX,clientY]: [number,number], pointerId = 1) =>
+      el.dispatchEvent(Object.assign(new Event(type, { bubbles:true }), { clientX, clientY, pointerId, button:0 }))
+    pointer(hit,'pointerdown',p)
+    pointer(document.body,'pointerup',p)
+    pointer(hit,'pointerdown',p,2)
+    pointer(hit,'pointermove',[p[0]+60,p[1]],2)
+    pointer(hit,'pointerup',p,2)
+    pointer(hit,'pointerdown',p)
+    pointer(hit,'pointerdown',p,2)
+    pointer(hit,'pointerup',p)
+    pointer(hit,'pointerup',p,2)
+    expect(s.progress).toEqual([])
+    pointer(hit,'pointerdown',p)
+    pointer(hit,'pointerup',p)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

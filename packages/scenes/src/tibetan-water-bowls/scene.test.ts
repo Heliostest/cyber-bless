@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -385,4 +386,19 @@ describe('Seven water bowl offering', () => {
     event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
     expect(s.progress).toEqual([1])
   })
+})
+
+it('B projects a usable tilt stroke for every bowl', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true },320)
+    for (let i=1;i<=7;i++) {
+      const [dx,dy] = targetDelta(s,i)
+      expect(Math.hypot(dx,dy)).toBeCloseTo(20)
+      drag(s,i,dx*.3,dy*.3)
+      expect(s.progress).toHaveLength(i-1)
+      step(s,i)
+      expect(s.progress).toContain(i+1)
+    }
+  } finally { setInteractionVariant('A') }
 })

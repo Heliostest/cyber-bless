@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -77,8 +78,8 @@ describe('close inspection before placement', () => {
   })
 })
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, walkInspection = true) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, walkInspection = true, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -417,4 +418,15 @@ it('uses two fingers on the same object for inspection without implicit placemen
   event(s.hit,'pointerup',[p[0]+80,p[1]+20],2);event(s.hit,'pointerup',p,1)
   expect(object.getWorldQuaternion(new THREE.Quaternion()).angleTo(before)).toBeGreaterThan(.1);expect(s.progress).toEqual([])
   step(s,0);expect(s.progress).toEqual([3]);expect(s.complete).toHaveBeenCalledOnce()
+})
+
+it('B uses the long pickup span for the placement radius on a short canvas', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, true, 224)
+    const [dx, dy] = placementDelta(s, 0)
+    const fraction = 1 - 18 / Math.hypot(dx, dy)
+    drag(s, 0, dx * fraction, dy * fraction, false)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

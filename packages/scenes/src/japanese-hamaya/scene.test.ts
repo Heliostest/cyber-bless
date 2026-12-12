@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -77,8 +78,9 @@ describe('close inspection before placement', () => {
   })
 })
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, walkInspection = true) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, walkInspection = true,
+  height = width === 1280 ? 600 : width === 284 ? 390 : 408) {
+  const left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -417,4 +419,15 @@ it('uses two fingers on the same object for inspection without implicit placemen
   event(s.hit,'pointerup',[p[0]+80,p[1]+20],2);event(s.hit,'pointerup',p,1)
   expect(object.getWorldQuaternion(new THREE.Quaternion()).angleTo(before)).toBeGreaterThan(.1);expect(s.progress).toEqual([])
   step(s,0);expect(s.progress).toEqual([3]);expect(s.complete).toHaveBeenCalledOnce()
+})
+
+it.each([[320, 224], [390, 408], [768, 440]])('B captures a tap at the inspection cue on %i × %i', (width, height) => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, {}, width, false, height)
+    const { object, cue } = cues(s).find(item => item.cue.kind === 'tap')!
+    const capture = vi.spyOn(s.hit, 'setPointerCapture')
+    event(s.hit, 'pointerdown', s.point(object.name, cue.anchor))
+    expect(capture).toHaveBeenCalledWith(1)
+  } finally { setInteractionVariant('A') }
 })

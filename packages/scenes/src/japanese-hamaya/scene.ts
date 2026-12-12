@@ -1,7 +1,8 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, type InteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
 import { createCloseInspection } from '../close-inspection'
@@ -20,6 +21,7 @@ const MOVING = ['把备好的饰矢从低木托上提起……', '平稳移到�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createJapaneseHamaya(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -120,6 +122,12 @@ export function createJapaneseHamaya(ctx: SceneContext): SceneInstance {
   closeInspection = createCloseInspection({ canvas, scene, camera, actor: model.arrow, ui,
     isActive: () => inputActive() && !motion, isReducedMotion: () => !!ctx.isReducedMotion?.(),
     prepare: prepareInput, safe, changed: () => sync() })
+  if (interactionB) {
+    // The inspection helper centers its cue in the bounding box, in empty
+    // space below the shaft. Use this arrow's authored pickup point.
+    const pickup = (model.arrow.userData.interactionCues as InteractionCue[]).find(cue => cue.kind === 'tap')
+    if (pickup) pickup.anchor = model.anchors[0]
+  }
   restore(); sync()
   return {
     start() {

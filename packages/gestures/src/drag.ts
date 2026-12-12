@@ -1,3 +1,4 @@
+import { bindGesturePointer, capturePointer } from './pointer-ownership'
 import type { GestureHandle } from './types'
 
 export type DragOpts = {
@@ -10,6 +11,7 @@ export type DragOpts = {
 
 export function createDrag(opts: DragOpts): GestureHandle {
   let el: HTMLElement | null = null
+  let binding: ReturnType<typeof bindGesturePointer> | undefined
   let enabled = true
   let dragging = false
   let owner: number | undefined
@@ -18,7 +20,7 @@ export function createDrag(opts: DragOpts): GestureHandle {
     if (!enabled || dragging || (opts.startsOn && !opts.startsOn(e.clientX, e.clientY))) return
     dragging = true
     owner = e.pointerId
-    el?.setPointerCapture(e.pointerId)
+    capturePointer(el, e.pointerId)
   }
   const onMove = (e: PointerEvent) => {
     if (!dragging || !enabled || e.pointerId !== owner) return
@@ -36,28 +38,22 @@ export function createDrag(opts: DragOpts): GestureHandle {
   return {
     mount(target) {
       el = target
-      el.addEventListener('pointerdown', onDown)
-      el.addEventListener('pointermove', onMove)
-      el.addEventListener('pointerup', onUp)
-      el.addEventListener('pointercancel', onCancel)
-      el.addEventListener('lostpointercapture', onCancel)
-      window.addEventListener('blur', reset)
+      binding = bindGesturePointer(target, {
+        owner: () => owner, enabled: () => enabled,
+        down: onDown, move: onMove, up: onUp, cancel: onCancel, reset,
+      })
     },
     update() {},
     dispose() {
       if (!el) return
-      el.removeEventListener('pointerdown', onDown)
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerup', onUp)
-      el.removeEventListener('pointercancel', onCancel)
-      el.removeEventListener('lostpointercapture', onCancel)
-      window.removeEventListener('blur', reset)
+      binding?.dispose()
+      binding = undefined
       el = null
       reset()
     },
     setEnabled(on) {
       enabled = on
-      if (!on) reset()
+      if (!on) (binding?.clear ?? reset)()
     },
   }
 }

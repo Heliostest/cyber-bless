@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -437,4 +438,19 @@ describe('an original painted bamboo balancing dragonfly', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B cancels off-stage play and accepts a near-wing tap', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true })
+    const p = s.point(targetName(1), anchor(1))
+    event(s.hit, 'pointerdown', p)
+    event(s.hit, 'pointerup', [p[0], 81])
+    expect(s.progress).toEqual([])
+    const q: [number, number] = [p[0], p[1] + 15]
+    event(s.hit, 'pointerdown', q)
+    event(s.hit, 'pointerup', q)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

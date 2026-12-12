@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -306,4 +307,23 @@ describe('Outdoor windowsill cloth placement and smoothing',()=>{
     }
     expect(s.progress).toEqual([3]);expect(s.complete).toHaveBeenCalledOnce()
   })
+})
+
+it('B clips fast strokes crossing the hem and rolls back a cancelled stroke', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{isReducedMotion: () => true})
+    s.button.click()
+    s.instance.update(.025)
+    const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!
+    expect(hint.textContent).toContain(' 0%')
+    const p = s.point('brat-cloth',[-.7,.015,0]), q = s.point('brat-cloth',[1.1,.015,0])
+    event(s.hit,'pointerdown',p)
+    event(s.hit,'pointermove',q)
+    expect(hint.textContent).toMatch(/[1-9]\d*%/)
+    event(s.hit,'pointercancel',q)
+    expect(hint.textContent).toContain(' 0%')
+    smooth(s)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

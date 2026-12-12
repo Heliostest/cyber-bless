@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, timber as woodFinish, woven as rushFibre } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -11,7 +12,7 @@ import {
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
@@ -33,6 +34,7 @@ const FOLDS: [number,number,number][] = [[-.08,-.15,.11],[.15,-.08,.11],[.08,.15
 
 /** Four simplified rush placements, followed by hanging and a quiet viewing. */
 export function createBrigidsCross(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   for (const text of [COPY.title,COPY.weave,COPY.hang,COPY.rest,...COPY.hints]) shared.assertSafeCopy(text)
   let step=0, woven=0, started=false, disposed=false, completed=false, clock=0
@@ -122,7 +124,7 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   const guide=add(new THREE.TorusGeometry(.075,.009,12,32),new THREE.MeshBasicMaterial({color:0xb8d6b3,transparent:true,opacity:.65,depthWrite:false}),[0,0,0])
   guide.userData.toonSurface={outline:false}
   const canCue=()=>active()&&!settling&&step<3
-  addInteractionCue(looseHit,{kind:'drag',label:'拖草束到折编点',enabled:()=>canCue()&&step===0,destination:weaveTarget,targetLabel:'当前折编点'})
+  addInteractionCue(looseHit,{kind:'drag',get label() { return interactionB ? sceneJoin('拖草束到折编点', ` ${Math.min(4,woven+1)}/4`) : '拖草束到折编点' },enabled:()=>canCue()&&step===0,destination:weaveTarget,targetLabel:'当前折编点'})
   addInteractionCue(crossHit,{kind:'drag',label:'把草编挂上门楣',enabled:()=>canCue()&&step===1,destination:hangTarget,targetLabel:'门楣挂点'})
   addInteractionCue(crossHit,{kind:'tap',label:'轻点草编静看',enabled:()=>canCue()&&step===2})
   const ui=createStepOverlay(overlay,{title:COPY.title,stepsAria:'步骤',action:COPY.weave},shared.assertSafeCopy)
@@ -164,7 +166,11 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   function advance() {
     if (step === 2 && !ending.completing) return
     if(!active()||settling||step===3) return
-    if(step===0) { woven++; if(woven===4) { step=1; ctx.onProgress?.(1) } }
+    if(step===0) {
+      woven++
+      if (interactionB) ctx.onVariantChange?.(`brigid-bundle-${woven % 4}`)
+      if(woven===4) { step=1; ctx.onProgress?.(1) }
+    }
     else { step++; ctx.onProgress?.(step) }
     if (!active()) return
     settling=reduced()?0:.18
@@ -222,7 +228,8 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
       if(started||disposed)return
       started=true
       const initial=ctx.initialProgress??0; step=Number.isFinite(initial)?THREE.MathUtils.clamp(Math.floor(initial),0,3):0
-      woven=step>=1?4:0; completed=step===3
+      const partial = interactionB ? Number(/^brigid-bundle-([0-3])$/.exec(ctx.initialVariant ?? '')?.[1] ?? 0) : 0
+      woven=step>=1?4:partial; completed=step===3
       pose(); sync(); resize(); stopResize=observeCanvasResize(canvas,resize); ui.actionBtn.addEventListener('click',action)
     },
     update(dt) {

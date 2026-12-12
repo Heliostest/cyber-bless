@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -20,6 +21,7 @@ const MOVING = ['提起现成的纸竹长幡……', '越过沙座前方，移�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createLannaSandPagoda(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -53,6 +55,22 @@ export function createLannaSandPagoda(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+  function park() {
+    if (interactionB) {
+      const r = canvas.getBoundingClientRect()
+      const anchor = model.targets[2]!.localToWorld(new THREE.Vector3(...model.anchors[2]!))
+      const p = anchor.clone().project(camera)
+      const x = Math.max(0, 1 - 24 / r.width), y = Math.max(0, 1 - 24 / r.height)
+      if (Math.abs(p.x) > x || Math.abs(p.y) > y) {
+        p.set(THREE.MathUtils.clamp(p.x,-x,x), THREE.MathUtils.clamp(p.y,-y,y), p.z).unproject(camera)
+        const root = model.roots[2]!
+        const position = root.getWorldPosition(new THREE.Vector3()).add(p.sub(anchor))
+        root.position.copy(root.parent ? root.parent.worldToLocal(position) : position)
+        matrices()
+      }
+    }
+    placement.release()
+  }
   const inspectRotate = (dx:number,dy:number) => { if (!invalid) placement.rotate(dx * .012, dy * .012) }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: () => inputActive() && canPlace(),
@@ -69,11 +87,11 @@ export function createLannaSandPagoda(ctx: SceneContext): SceneInstance {
     onRelease(x, y) {
       if (!invalid && placement.move(x, y)) { placement.capture(); advance(true) }
       else if (invalid || !insideCanvas(canvas,x,y)) reset()
-      else placement.release()
+      else park()
     },
     onRotate: inspectRotate,
     onRebase(x, y) { if (!invalid) placement.rebase(x, y) },
-    onInspectEnd() { placement.release() },
+    onInspectEnd() { park() },
     onCancel: reset,
   })
   const sync = () => {

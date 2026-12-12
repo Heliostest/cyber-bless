@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -35,6 +36,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original dressed festival miniature; a contemporary workshop pause. */
 export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -383,6 +385,10 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
   const automaticReady = (x: number, y: number) => {
     if (checkpoint >= 2 || !insideCanvas(canvas, x, y)) return false
     const contact = projectTouchPoint(canvas, camera, checkpoint === 0 ? grip : lift, [0,0,0])
+    if (interactionB && checkpoint === 1) {
+      const goal = projectTouchPoint(canvas, camera, peg)
+      if (!goal || !contact || Math.hypot(contact.x - goal.x, contact.y - goal.y) > 22) return false
+    }
     return !!contact && !touchTarget.occluded(x,y,checkpoint === 0 ? join : peg,{ignore:moving()}) && touchTarget.hit(contact.x, contact.y, checkpoint === 0 ? join : peg, { ignore: moving() })
   }
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }

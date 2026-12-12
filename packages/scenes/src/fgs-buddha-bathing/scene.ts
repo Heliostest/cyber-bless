@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -21,6 +22,7 @@ const MOVING = ['提起水杓，向太子像右肩缓缓倾水……', '提起�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createFgsBuddhaBathing(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -60,11 +62,19 @@ export function createFgsBuddhaBathing(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+  let scoopRippled = false
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if(isPlacementStep(at) && !placement.begin(at,x,y))pointer.cancel(); },
-    onMove(x, y) {if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}if(!invalid&&placement.move(x,y)&&pointer.finish()){placement.capture();advance(true)}},
+    onStart(x, y) { scoopRippled = false; if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if(isPlacementStep(at) && !placement.begin(at,x,y))pointer.cancel(); },
+    onMove(x, y) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
+      if (interactionB && !invalid && !scoopRippled && Math.hypot(x-down.x,y-down.y) >= 8) {
+        scoopRippled = true
+        if (!ctx.isReducedMotion?.()) model.triggerLadleSplash(.9)
+      }
+      if (!invalid && placement.move(x,y) && pointer.finish()) { placement.capture(); advance(true) }
+    },
     onRelease(x, y) {if(!invalid&&placement.move(x,y)){placement.capture();advance()}else reset()}, onCancel: reset,
   })
   const sync = () => {

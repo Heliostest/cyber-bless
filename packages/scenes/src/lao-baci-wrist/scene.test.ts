@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -290,4 +291,21 @@ describe('Baci wrist blessing', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B limits the projected grip travel during the approach', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1)
+    const start = s.point(targetName(1), anchor(1))
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointermove', [start[0] + 60, start[1]])
+    const held = s.point(targetName(1), anchor(1))
+    const distance = Math.hypot(held[0] - start[0], held[1] - start[1])
+    expect(distance).toBeGreaterThan(0)
+    expect(distance).toBeLessThanOrEqual(75.001)
+    event(s.hit, 'pointerup', [start[0] + 60, start[1]])
+    s.run(3)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

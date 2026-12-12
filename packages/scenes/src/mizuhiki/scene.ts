@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, paper, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -539,6 +540,7 @@ function writeMizuhikiStrandInPlace(
 }
 
 export function createMizuhiki(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   Object.values(COPY).forEach(shared.assertSafeCopy)
   let started = false, disposed = false, suspended = false
@@ -1170,11 +1172,12 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
   // Track the whole pointer stream: a second finger on the page or action
   // button must cancel a cord drag just as a second finger on the canvas does.
   const onWindowDown = (e: PointerEvent) => {
-    if (disposed || !started) return
+    if (disposed || !started || (interactionB && !canAct())) return
     pressed.add(e.pointerId)
     if (pressed.size > 1) { blockedMulti = true; resetDrag() }
   }
   const onWindowEnd = (e: PointerEvent) => {
+    if (interactionB && drag?.id === e.pointerId && !e.composedPath().includes(hitLayer)) resetDrag()
     pressed.delete(e.pointerId)
     if (blockedMulti && pressed.size === 0) blockedMulti = false
   }
@@ -1183,7 +1186,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     if (drag?.id === e.pointerId) resetDrag()
   }
   const onDown = (e: PointerEvent) => {
-    if (disposed || !started) return
+    if (disposed || !started || (interactionB && !canAct())) return
     pressed.add(e.pointerId)
     if (pressed.size > 1) { blockedMulti = true; resetDrag(); return }
     if (e.button !== undefined && e.button !== 0) return
@@ -1205,8 +1208,13 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
     path.sample([pointerPoint.x, pointerPoint.z]); drag.next = path.next; drag.t = path.progress
     pose = checkpoint + drag.t * 0.76
     hintEl.dataset.progress = 'true'
-    setSafeText(hintEl, path.complete([pointerPoint.x, pointerPoint.z], .33) ? '这一段已绕好，松手即可。' : sceneTemplate('已沿金点前进 {p0}%，继续到下一处提示。', { p0: Math.round(path.progress * 100) }), shared.assertSafeCopy)
-    showTip(drag.t)
+    const ready = path.complete([pointerPoint.x, pointerPoint.z], .33)
+    const returning = interactionB && !ready && path.progress === 1
+    setSafeText(hintEl, ready ? '这一段已绕好，松手即可。' : returning ? '沿金点前进'
+      : sceneTemplate('已沿金点前进 {p0}%，继续到下一处提示。', { p0: Math.round(path.progress * 100) }), shared.assertSafeCopy)
+    // Keep the cue's arrow pointing back to the final gate after overshoot.
+    if (returning) tip.position.copy(pointerPoint)
+    else showTip(drag.t)
     poseCords(0)
   }
   const onUp = (e: PointerEvent) => {
@@ -1294,9 +1302,12 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
       if (disposed || !started) return
       if (!canAct()) {
         suspended = true
-        resetDrag()
-        poseCords(0)
-        syncUI()
+        if (interactionB) blur()
+        else {
+          resetDrag()
+          poseCords(0)
+          syncUI()
+        }
         styleRenderer.render()
         return
       }
@@ -1325,7 +1336,7 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
       cordMaterials.forEach((mat) => { mat.emissiveIntensity = reduced ? 0 : sparkle * 0.16 })
       // A stable desk camera keeps both loops and every fold edge readable.
       tipRing.scale.setScalar(reduced ? 1 : 1 + Math.sin(performance.now() * 0.003) * 0.045)
-      waypoints.forEach((marker, i) => { (marker.material as THREE.MeshBasicMaterial).opacity = drag && i < drag.next ? 0.22 : 0.58 })
+      waypoints.forEach((marker, i) => { (marker.material as THREE.MeshBasicMaterial).opacity = interactionB && drag?.t === 1 && i === ROUTES[checkpoint].length - 1 ? 1 : drag && i < drag.next ? 0.22 : 0.58 })
       ending.update(safeDt)
       if (disposed || !canAct()) return
       styleRenderer.render()

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createCloseInspection } from '../close-inspection'
 import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
 import * as THREE from 'three'
@@ -18,6 +19,7 @@ const MOVING = ['带来的煤礼慢慢拿起……','煤礼经过敞开的门槛
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -52,7 +54,13 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   hearthPlume.setIntensity(0.55)
   scene.add(hearthPlume.root)
   let hearthWarmth = 0, hearthClock = 0
-  const placement = createFirstFootingCarry(canvas,camera,model,scene)
+  const collisionLight = interactionB ? new THREE.PointLight(0xffb55a, 0, .95) : null
+  if (collisionLight) model.root.add(collisionLight)
+  const placement = createFirstFootingCarry(canvas,camera,model,scene,interactionB, () => {
+    if (!collisionLight || ctx.isReducedMotion?.()) return
+    collisionLight.position.copy(model.coal.position).y += .24
+    collisionLight.intensity = .6
+  })
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = () => { model.pose(at,0); placement.reset(at); matrices() }
   const carryHint = sceneJoin(HINTS[0]!,HINTS[2]!)
@@ -132,6 +140,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
       feedback.update()
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       const reduced = !!ctx.isReducedMotion?.()
+      if (collisionLight) collisionLight.intensity = Math.max(0, collisionLight.intensity - delta * 3)
       inspection?.update(delta)
       if (motion) {
         motion.time = reduced ? 1 : Math.min(1, motion.time + delta / (motion.arrived ? .32 : 1.6))
@@ -154,7 +163,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
       if (disposed) return
       disposed = true; lifecycleVersion++; inspection?.dispose(); pointer.dispose(); stopInspection(); stopResize(); feedback.dispose(); removeCues.forEach(remove => remove()); ui.actionBtn.removeEventListener('click', action)
       guardedEvents.forEach(type => { window.removeEventListener(type, guardCallbackInput, true); ui.hitLayer.removeEventListener(type, guardCallbackInput, true) })
-      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); hearthPlume.dispose(); model.dispose(); disposeTree(model.root); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
+      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); collisionLight?.dispose(); style.dispose(); hearthPlume.dispose(); model.dispose(); disposeTree(model.root); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
     },
   }
 }

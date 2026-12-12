@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -380,3 +381,19 @@ function pendingPoint(layer: HTMLElement, point: [number, number]): [number, num
  const start = pendingStarts.get(layer) ?? point
  return [start[0]+(point[0]-start[0])*.20,start[1]+(point[1]-start[1])*.20]
 }
+
+it('B keeps the hang action locked until the plaque has turned', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { deferWishWriting: true })
+    s.button.click()
+    expect(s.button.disabled).toBe(true)
+    s.button.click()
+    s.run(.7)
+    expect(s.progress).toEqual([1, 2])
+    expect(s.button.disabled).toBe(false)
+    s.button.click()
+    s.run()
+    expect(s.progress).toEqual([1, 2, 3])
+  } finally { setInteractionVariant('A') }
+})

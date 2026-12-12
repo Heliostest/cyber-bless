@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -41,6 +42,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 
 /** Original cauldron, spoon and glazed bowls; a public seasonal sharing homage. */
 export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   Object.values(COPY).forEach(shared.assertSafeCopy)
   let started = false, disposed = false, completed = false, checkpoint: Checkpoint = 0
@@ -230,13 +232,27 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   const stirPath = createPathSweep(Array.from({ length: 9 }, (_, i) => { const p = arcPoint(i / 8); return [p.x, p.z] as const }), .09)
   const stirReady = (x: number, y: number) => {
     if (stirPath.progress !== 1 || !insideCanvas(canvas, x, y)) return false
+    if (variantB) {
+      const tip = projectTouchPoint(canvas, camera, head)
+      if (!tip) return false
+      x = tip.x
+      y = tip.y
+    }
     if (touch.hit(x, y, beads[7]!, { ignore: spoon })) return true
     const end = projectTouchPoint(canvas, camera, beads[7]!)
     return !!end && Math.hypot(x - end.x, y - end.y) <= 44 && !touch.occluded(end.x, end.y, beads[7]!, { ignore: spoon })
   }
   const carried = () => checkpoint === 2 ? bowl : spoon
+  const down = new THREE.Vector2()
+  let snapRadius = 0
+  const bowlGap = () => {
+    const source = projectTouchPoint(canvas, camera, bowl)
+    const goal = projectTouchPoint(canvas, camera, sharingMat)
+    return source && goal ? Math.hypot(source.x - goal.x, source.y - goal.y) : Infinity
+  }
   const automaticReady = (x: number, y: number) => {
     if (checkpoint<1 || checkpoint>2 || !insideCanvas(canvas,x,y)) return false
+    if (variantB && checkpoint === 2 && !(Math.hypot(x - down.x, y - down.y) >= 10 && bowlGap() <= snapRadius)) return false
     const contact=projectTouchPoint(canvas,camera,checkpoint===1?head:bowl)
     const target = checkpoint === 1 ? basin : [sharingMat, ...matStripes]
     const ignore = checkpoint === 1 ? [spoon, ...bowlShell] : [bowl]
@@ -303,6 +319,7 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
   }
   function moveOnArc(x: number, y: number) {
     if (!ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) return
+    if (variantB) dragPoint.add(offset)
     stirPath.sample([dragPoint.x, dragPoint.z]); nextBead = stirPath.next
     spoon.position.copy(dragPoint)
     injectStirWake(dragPoint.x, dragPoint.z, 1.15)
@@ -315,8 +332,16 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     isActive: active,
     canStart: (x, y) => !motion && checkpoint < 3 && touch.hit(x, y, checkpoint === 2 ? bowl : [head, hollow, handle], { radius: 22 }),
     onStart(x, y) {
+      if (variantB && checkpoint === 2) snapRadius = Math.min(22, .42 * bowlGap())
+      down.set(x, y)
       dragging = true; stirPath.reset(); nextBead = 1; feedback.prepare()
-      if (checkpoint === 0) plane.set(new THREE.Vector3(0, 1, 0), -ARC_Y)
+      if (checkpoint === 0) {
+        plane.set(new THREE.Vector3(0, 1, 0), -ARC_Y)
+        if (variantB) {
+          if (!ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) { pointer.cancel(); return }
+          offset.copy(spoon.position).sub(dragPoint)
+        }
+      }
       else {
         plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), carried().position)
         if (ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) offset.copy(carried().position).sub(dragPoint)

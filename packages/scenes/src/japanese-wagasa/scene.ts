@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -20,6 +21,7 @@ const MOVING = ['木环升起，竹骨与纸面一起舒展……', '伞柄轻�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createJapaneseWagasa(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -55,12 +57,22 @@ export function createJapaneseWagasa(ctx: SceneContext): SceneInstance {
   model.pose(0,0)
   const railGoal=(step:number)=>model.spin.localToWorld(limitPoints[step]!.clone().add(new THREE.Vector3(...model.anchors[step]!)))
   const railStart=new THREE.Vector2(),railPath=new THREE.Vector2()
-  let railRadius=0
+  let railRadius = 0, railLocked = false
   const screenPoint=(point:THREE.Vector3)=>{const p=point.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2)}
-  const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[mechanismStep()]!.localToWorld(new THREE.Vector3(...model.anchors[mechanismStep()]!))),b=screenPoint(railGoal(mechanismStep()));railStart.set(x,y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
+  const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[mechanismStep()]!.localToWorld(new THREE.Vector3(...model.anchors[mechanismStep()]!))),b=screenPoint(railGoal(mechanismStep()));railLocked = false; railStart.set(x, y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
   const moveRail=(x:number,y:number)=>{
     if(!insideCanvas(canvas,x,y))return false
-    const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railStart).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1)
+    const displacement = new THREE.Vector2(x, y).sub(railStart)
+    if (variantB) {
+      if (!railLocked && displacement.length() < 8) return false
+      const cross = Math.abs(displacement.cross(railPath))
+      if ((!railLocked && displacement.dot(railPath) <= cross) || cross > 16 * railPath.length()) {
+        invalid = true
+        return false
+      }
+      railLocked = true
+    }
+    const n = THREE.MathUtils.clamp(displacement.dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
     pose(mechanismStep(),n)
     const contact=screenPoint(model.targets[mechanismStep()]!.localToWorld(new THREE.Vector3(...model.anchors[mechanismStep()]!))),goal=screenPoint(railGoal(mechanismStep()))
     return n>0 && contact.distanceTo(goal)<=railRadius && !touch.occluded(x,y,model.targets[mechanismStep()]!,{ignore:model.subject})

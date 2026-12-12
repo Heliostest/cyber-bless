@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -162,4 +163,26 @@ describe('Continuous clockwise prayer wheel', () => {
     expect(s.complete).toHaveBeenCalledOnce()
     expect(hint.dataset.notice).toBeUndefined()
   })
+})
+
+it('B separates tap drift from a slow 40 px push on a wide stage', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 768)
+    Object.defineProperty(s.hit, 'clientWidth', { value: 768 })
+    let source!: THREE.Object3D
+    s.scene.traverse(o => { if (o.userData.interactionCues?.some((c: { kind: string }) => c.kind === 'rotate')) source = o })
+    const p = source.getWorldPosition(new THREE.Vector3()).project(s.camera)
+    const send = (type: string, dx: number) => s.hit.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), {
+      pointerId: 1, button: 0, clientX: 17 + (1 + p.x) * 384 + dx, clientY: 91 + (1 - p.y) * 204,
+    }))
+    send('pointerdown', 0)
+    send('pointermove', -18)
+    send('pointerup', 0)
+    expect(s.progress).toEqual([])
+    send('pointerdown', 0)
+    for (let dx = -5; dx >= -40; dx -= 5) { send('pointermove', dx); s.run(.2) }
+    send('pointerup', -40)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

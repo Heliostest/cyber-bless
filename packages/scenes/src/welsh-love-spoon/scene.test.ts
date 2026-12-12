@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -34,8 +35,8 @@ vi.mock('../quiet-ending', () => ({ createQuietEnding: () => ({ running: false, 
 
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : 560, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : 560), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -374,3 +375,16 @@ describe('forgiving visible placement', () => {
 });
 
 it.each(['pointercancel', 'blur', 'pause'])('clears the ready drop after %s without completing it', reason => {let active=true;const s=mount(1,{isActive:()=>active,isReducedMotion:()=>true}),from=s.point('spoon-handle-grip'),target=beforeArrival(from,s.point('spoon-display-seat'));event(s.hit,'pointerdown',from);event(s.hit,'pointermove',target);expect(s.progress).toEqual([]);if(reason==='blur')window.dispatchEvent(new Event('blur'));else if(reason==='pause'){active=false;s.run(.05)}else event(s.hit,'pointercancel',target);event(s.hit,'pointerup',target);s.run();expect(s.progress).toEqual([])})
+
+it('B requires more than a nudge to reach the spoon bowl', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const [x, y] = s.point('spoon-cloth-grip')
+    event(s.hit, 'pointerdown', [x, y])
+    event(s.hit, 'pointerup', [x + 6, y])
+    expect(s.progress).toEqual([])
+    drag(s)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
+})

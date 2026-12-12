@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const REPEAT = '再转一会儿'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, REPEAT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -37,7 +39,8 @@ export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
   const lights = addStageLights(scene, ctx.stage, { sky: 0xf4f8f4, ground: 0xbcb092, key: 0xffefcf, rim: 0xdcf4ff, keyPosition: [-3, 5, 4], keyIntensity: 2.0, rimIntensity: .8 })
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
-  const model = createPinwheelModel(); scene.add(model.root)
+  const liftHeight = interactionB ? .74 : .18
+  const model = createPinwheelModel(liftHeight); scene.add(model.root)
   const placement = createPosePlacement(canvas, camera, model, scene)
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const applyPlay = () => { model.rotor.rotation.z = angle; matrices() }
@@ -56,6 +59,18 @@ export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+  const samples: { x: number; time: number }[] = []
+  const sampleSpin = (x: number) => {
+    const time = performance.now()
+    samples.push({ x, time })
+    // Keep one sample bracketing the 75 ms window for sparse events.
+    while (samples.length > 2 && samples[1].time <= time - 75) samples.shift()
+    const first = samples[0], second = samples[1]
+    const start = Math.max(first.time, time - 75)
+    const from = start === first.time ? first.x
+      : THREE.MathUtils.lerp(first.x, second.x, (start - first.time) / (second.time - first.time))
+    return THREE.MathUtils.clamp((x - from) * 25 / Math.max(8, time - start), -18, 18)
+  }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) {
@@ -66,6 +81,10 @@ export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
       if (!prepareInput()) { pointer.cancel(); return }
       down.set(x, y); previous.copy(down); lastSample = elapsed; invalid = false; travel = 0
       heldAngle = angle; velocity = 0
+      if (interactionB) {
+        samples.length = 0
+        samples.push({ x, time: performance.now() })
+      }
       mode = at === 0 ? 'pickup' : touch.hit(x, y, model.handle) ? 'return' : 'play'
       if (mode !== 'play' && !placement.begin(at === 0 ? 0 : 2, x, y)) pointer.cancel()
     },
@@ -77,17 +96,24 @@ export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
         if (placement.move(x, y) && pointer.finish()) { placement.capture(); beginPlacement(mode === 'pickup' ? 0 : 2, true) }
         return
       }
+      if (interactionB) {
+        travel = Math.max(travel, Math.abs(x - down.x))
+        const speed = sampleSpin(x)
+        if (travel < 8) return
+        velocity = speed
+      }
       const dx = x - previous.x
-      travel += Math.abs(dx)
+      if (!interactionB) travel += Math.abs(dx)
       angle += dx * .025
-      velocity = THREE.MathUtils.clamp(dx * .025 / Math.max(1 / 240, elapsed - lastSample), -18, 18)
+      if (!interactionB) velocity = THREE.MathUtils.clamp(dx * .025 / Math.max(1 / 240, elapsed - lastSample), -18, 18)
       previous.set(x, y); lastSample = elapsed; applyPlay()
     },
     onRelease() {
       if (invalid || mode !== 'play' || travel < 8) { reset(); return }
       placement.release(); mode = 'undecided'
       // A finger held still before release has no fresh flick momentum.
-      velocity *= ctx.isReducedMotion?.() ? 0 : Math.max(0, 1 - (elapsed - lastSample) / .15)
+      const idle = interactionB ? Math.max(elapsed - lastSample, (performance.now() - samples[samples.length - 1].time) / 1000) : elapsed - lastSample
+      velocity *= ctx.isReducedMotion?.() ? 0 : Math.max(0, 1 - idle / .15)
       recordPlayed()
     }, onCancel: reset,
   })
@@ -146,7 +172,7 @@ export function createPaperPinwheel(ctx: SceneContext): SceneInstance {
     const inverse = camera.quaternion.clone().invert(), tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), p = new THREE.Vector3(); let distance = 3.4
     const savedY = model.root.position.y, savedAngle = model.rotor.rotation.z
     // Frame the entire rotating silhouette at both ends of the pickup path.
-    for (const lift of [0,.18]) for (let i = 0; i < 32; i++) {
+    for (const lift of [0, liftHeight]) for (let i = 0; i < 32; i++) {
       model.root.position.y = lift; model.rotor.rotation.z = i * Math.PI / 16; matrices()
       model.root.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; const vertices = m.geometry.getAttribute('position')
         for (let j = 0; j < vertices.count; j++) { p.fromBufferAttribute(vertices, j).applyMatrix4(m.matrixWorld).sub(target).applyQuaternion(inverse); distance = Math.max(distance, p.z + Math.abs(p.x) / (tangent * aspect * .86), p.z + Math.abs(p.y) / (tangent * .86)) }

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -74,6 +75,7 @@ function sampleClothGrid(
 
 /** An original miniature craft, not a replica of a parish banner or a religious act. */
 export function createBretonBanner(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, inactiveRendered = false, checkpoint: Checkpoint = 0
@@ -509,7 +511,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   }
   const enabled = (at: number) => () => active() && !transition && checkpoint === at
   addInteractionCue(tab, { kind: 'drag', label: '展开布旗', priority: 3, enabled: enabled(0), destination: clip, targetLabel: '横杆右端夹头' })
-  addInteractionCue(grip, { kind: 'drag', label: '握住木杆', priority: 3, enabled: enabled(1), destination: socket, targetLabel: '木座圆孔' })
+  addInteractionCue(grip, { kind: 'drag', label: '握住木杆', anchor: interactionB ? [0,-.11,.04] : undefined, priority: 3, enabled: enabled(1), destination: socket, targetLabel: '木座圆孔' })
   addInteractionCue(grip, { kind: 'tap', label: '轻触静看', priority: 3, enabled: enabled(2) })
   finishCraft(world,
     [bannerMaterial, woven(0x0caaa5, .6, 'U') + `

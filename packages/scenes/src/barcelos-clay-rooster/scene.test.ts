@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Preserve this suite's geometry, pointer and callback contract in isolation.
 // The real animation clock and legacy-input lock are covered in quiet-ending-atelier-scenes.test.ts.
@@ -333,4 +334,22 @@ describe('physical craft and owned resources', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const [type, listener, opts] of registrations) expect(removed.mock.calls.some(([t, l, o]) => t === type && l === listener && capture(o) === capture(opts)), type).toBe(true)
   })
+})
+
+it('B requires a deliberate stroke to the guided patch', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true },320)
+    const p = s.point('rooster-brush-grip')
+    const destination = cues(s)[0]!.cue.destination!
+    if (typeof destination !== 'function') throw Error('Missing grip guide')
+    const goal = destination().project(s.camera), r = s.host.querySelector('canvas')!.getBoundingClientRect()
+    const q: [number,number] = [r.left + (goal.x+1)*r.width/2,r.top+(1-goal.y)*r.height/2]
+    event(s.hit,'pointerdown',p)
+    event(s.hit,'pointermove',[p[0]+6,p[1]])
+    expect(s.progress).toEqual([])
+    event(s.hit,'pointermove',q)
+    event(s.hit,'pointerup',q)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

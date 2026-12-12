@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { isQuietCompletion, outsideStage, stageCanvas } from './pointer-guards'
 export type ObjectPointerOptions = {
   isActive(): boolean
   canStart(x: number, y: number): boolean
@@ -11,6 +13,8 @@ import { claimObjectTouches } from './procedural-kit'
 /** One object gesture, with whole-page pointer ownership and matched cleanup. */
 export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOptions) {
   const pointers = new Set<number>()
+  const stage = isInteractionB() ? stageCanvas(layer) ?? layer : layer
+  let control: number | null = null
   let owner: number | null = null, arrived: number | null = null, blocked = false, consumed = false, disposed = false
   let lastX = 0, lastY = 0, releasing = false
   const active = () => !disposed && options.isActive()
@@ -22,7 +26,7 @@ export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOp
     const id = owner; owner = null
     releaseCapture(id); options.onCancel?.()
   }
-  const unlock = () => { if (!pointers.size) { blocked = false; consumed = false } }
+  const unlock = () => { if (!pointers.size) { control = null; blocked = false; consumed = false } }
   const clear = () => { abandon(); arrived = null; pointers.clear(); unlock() }
   const cancel = () => {
     abandon()
@@ -32,6 +36,11 @@ export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOp
   }
   const track = (event: PointerEvent) => {
     if (!active() || (event.button ?? 0) !== 0) return
+    // A standalone Finish or note press spans animation frames. Keep its
+    // ID for overlap detection without disabling the control before click.
+    if (isInteractionB() && !pointers.size && event.target instanceof Element && event.target.closest('button')) {
+      control = event.pointerId
+    }
     pointers.add(event.pointerId)
     if (pointers.size > 1 || event.isPrimary === false) { blocked = true; abandon() }
   }
@@ -48,6 +57,7 @@ export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOp
   const move = (event: PointerEvent) => {
     if (!active()) { cancel(); return }
     if (owner === event.pointerId && !blocked) {
+      if (outsideStage(stage, event.clientX, event.clientY)) { blocked = true; abandon(); return }
       lastX = event.clientX; lastY = event.clientY
       options.onMove?.(lastX, lastY)
     }
@@ -77,24 +87,31 @@ export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOp
   }
   const cancelled = (event: PointerEvent) => {
     // Finishing a placement releases capture but still owns the physical touch.
-    if (event.type === 'lostpointercapture' && arrived === event.pointerId) return
+    if (event.type === 'lostpointercapture' && (arrived === event.pointerId || (isInteractionB() && blocked))) return
     if (owner === event.pointerId) abandon()
     if (arrived === event.pointerId) arrived = null
     pointers.delete(event.pointerId)
     unlock()
   }
+  const captureEnds = isInteractionB()
   const windowEnd = (event: PointerEvent) => {
-    if (!layer.contains(event.target as Node) && owner === event.pointerId) abandon()
+    // The quiet overlay and unrelated page controls can stop propagation.
+    // Leave live on-layer releases intact for final sampling at the target.
+    const inside = captureEnds ? event.composedPath().includes(layer) : layer.contains(event.target as Node)
+    if (captureEnds && inside && owner !== null) return
+    if (!inside && owner === event.pointerId) abandon()
     pointers.delete(event.pointerId)
     if (arrived === event.pointerId) arrived = null
     unlock()
   }
+  const beforeResize = () => { if (owner !== null) { blocked = true; abandon() } }
+  if (isInteractionB()) stage.addEventListener('scene:before-resize', beforeResize)
   const stopTouches = claimObjectTouches(layer, (x, y) => active() && !blocked && options.canStart(x, y))
   layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move)
   layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', cancelled)
   layer.addEventListener('lostpointercapture', cancelled)
   window.addEventListener('pointerdown', track, true)
-  window.addEventListener('pointerup', windowEnd); window.addEventListener('pointercancel', windowEnd)
+  window.addEventListener('pointerup', windowEnd, captureEnds); window.addEventListener('pointercancel', windowEnd, captureEnds)
   window.addEventListener('blur', clear)
   return {
     cancel,
@@ -106,15 +123,16 @@ export function createObjectPointer(layer: HTMLElement, options: ObjectPointerOp
       releaseCapture(id)
       return true
     },
-    isBusy: () => !disposed && (blocked || owner !== null || pointers.size > 0),
+    isBusy: () => !disposed && !isQuietCompletion(layer) && (blocked || owner !== null || (pointers.size > 0 && control === null)),
     dispose() {
       if (disposed) return
       disposed = true; clear(); stopTouches()
+      stage.removeEventListener('scene:before-resize', beforeResize)
       layer.removeEventListener('pointerdown', down); layer.removeEventListener('pointermove', move)
       layer.removeEventListener('pointerup', up); layer.removeEventListener('pointercancel', cancelled)
       layer.removeEventListener('lostpointercapture', cancelled)
       window.removeEventListener('pointerdown', track, true)
-      window.removeEventListener('pointerup', windowEnd); window.removeEventListener('pointercancel', windowEnd)
+      window.removeEventListener('pointerup', windowEnd, captureEnds); window.removeEventListener('pointercancel', windowEnd, captureEnds)
       window.removeEventListener('blur', clear)
     },
   }

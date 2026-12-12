@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
@@ -12,7 +13,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
 import { placementHit } from '../placement-hit'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
@@ -181,6 +182,7 @@ function clothGeometry() {
 }
 
 export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -1063,9 +1065,12 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   const moving = () => at === 0 ? bundle : cloth
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const visibleHit = (x: number, y: number, targets: THREE.Object3D | THREE.Object3D[], held?: THREE.Object3D) => touch.hit(x, y, targets, { ignore: held })
-  const placementReady = (x: number, y: number) => at < 2 && travel > 0
+  let rinseMargin = 0
+  const placementReady = (x: number, y: number) => at < 2 && (interactionB && at === 0 ? Math.hypot(x - down.x, y - down.y) >= 10 : travel > 0)
     && !touch.occluded(x, y, at === 0 ? water : rail, { ignore: world })
-    && placementHit(canvas, camera, at === 0 ? tiedBody : body, x, y, (px, py) => !touch.occluded(px, py, at === 0 ? [water, basin, scene.getObjectByName('indigo-rinse-rest')!] : rail, { ignore: moving() }) && visibleHit(px, py, at === 0 ? water : rail, moving()), at === 0 ? [0, 0, 0] : CLOTH_ANCHOR)
+    && placementHit(canvas, camera, at === 0 ? tiedBody : body, x, y, (px, py) => !touch.occluded(px, py, at === 0 ? [water, basin, scene.getObjectByName('indigo-rinse-rest')!] : rail, { ignore: moving() }) && (interactionB && at === 0
+      ? touch.hit(px, py, water, { ignore: bundle, radius: rinseMargin })
+      : visibleHit(px, py, at === 0 ? water : rail, moving())), at === 0 ? [0, 0, 0] : CLOTH_ANCHOR)
 
   function pickClothGrabU(x: number, y: number): number {
     matrices()
@@ -1147,6 +1152,11 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
     canStart(x, y) { if (motion || at === 3) return false; matrices(); return visibleHit(x, y, at === 0 ? bundle : body) },
     onStart(x, y) {
       dropFeedback.clear(); feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2
+      if (interactionB && at === 0) {
+        const from = projectTouchPoint(canvas, camera, tiedBody)
+        const to = projectTouchPoint(canvas, camera, water)
+        rinseMargin = from && to ? Math.min(22, Math.hypot(to.x - from.x, to.y - from.y) / 4) : 0
+      }
       smoothingPointer = at === 2; hasSmoothLast = false
       if (at === 1) {
         carryGrabU = pickClothGrabU(x, y)

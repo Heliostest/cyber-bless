@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { configureLocale, SUPPORTED_LOCALES } from '@wbr/i18n'
@@ -48,4 +49,15 @@ describe('optional keyboard inspection',()=>{
     const s=fixture();s.inactive();s.key('ArrowRight');expect(s.prepare).not.toHaveBeenCalled()
     s.stop();s.key('ArrowDown');expect(s.root.quaternion.angleTo(new THREE.Quaternion())).toBe(0)
   })
+})
+
+it('B names the object in the translated two-finger guide', () => {
+  setInteractionVariant('B')
+  const hint = document.createElement('div'), stop = localizeSceneOverlay(hint)
+  try {
+    setPlacementHint(hint,'已完成',true,()=>{})
+    expect(hint.title).toContain('双指拖动物品')
+    configureLocale('en')
+    expect(hint.title).toContain('object with two fingers')
+  } finally { stop(); setInteractionVariant('A') }
 })

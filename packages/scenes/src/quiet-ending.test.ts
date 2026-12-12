@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
+import { createObjectPointer } from './object-pointer'
+import { createFreePlacementPointer } from './free-placement-pointer'
 import * as THREE from 'three'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createQuietEnding } from './quiet-ending'
@@ -88,4 +91,33 @@ it('applies gentle candlelight emissive shimmer (<= +0.085) and smooth dual-sine
   expect(object.position.y).toBeCloseTo(0.5, 6)
   expect(mat.emissiveIntensity).toBeCloseTo(0.2, 6)
   expect(mat.emissive.getHex()).toBe(0x101010)
+})
+
+it.each(['object', 'free'] as const)('B lets the timer finish a held %s placement after resume, preserving the physical input lock', kind => {
+  setInteractionVariant('B')
+  const s = setup(), other = setup()
+  const options = { isActive: () => true, canStart: () => true }
+  const pointer = kind === 'object' ? createObjectPointer(s.hitLayer, options)
+    : createFreePlacementPointer(s.hitLayer, document.createElement('canvas'), options)
+  const unrelated = createObjectPointer(other.hitLayer, options)
+  try {
+    s.hitLayer.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { pointerId: 1, clientX: 10, clientY: 10 }))
+    expect(pointer.finish()).toBe(true)
+    const progress: number[] = []
+    s.complete.mockImplementation(() => {
+      if (pointer.isBusy()) return
+      expect(unrelated.isBusy()).toBe(true)
+      progress.push(3)
+      s.ending.update(.05)
+    })
+    s.reduce(); s.ending.sync(true); s.run(.25); s.pause(); pointer.cancel(); s.run(4)
+    expect(s.complete).not.toHaveBeenCalled()
+    expect(pointer.isBusy()).toBe(true)
+    s.resume(); s.run(.4)
+    expect(progress).toEqual([3])
+    expect(pointer.isBusy()).toBe(true)
+    document.body.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 1 }))
+    expect(pointer.isBusy()).toBe(false)
+    s.run(1); expect(s.complete).toHaveBeenCalledOnce()
+  } finally { pointer.dispose(); unrelated.dispose(); setInteractionVariant('A') }
 })

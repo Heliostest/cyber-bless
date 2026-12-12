@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -32,8 +33,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   overlay.classList.add('scene-overlay-host'); host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -491,4 +492,17 @@ describe('six spatial cloth operations', () => {
     expect(s6.button.hidden).toBe(true)
     expect(s6.button.classList.contains('scene-step-action')).toBe(false)
   })
+})
+
+it('B requires the tail to move even when picked up to the right', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(5, { isReducedMotion: () => true }, 320, 224)
+    const { from: [x, y] } = points(s)
+    event(s.hit, 'pointerdown', [x + 22, y])
+    event(s.hit, 'pointerup', [x + 25, y])
+    expect(s.progress).toEqual([])
+    drop(s)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

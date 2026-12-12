@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -466,3 +467,16 @@ function pendingPoint(layer: EventTarget, point: [number, number]): [number, num
  const start = pendingStarts.get(layer) ?? point
  return [start[0]+(point[0]-start[0])*.20,start[1]+(point[1]-start[1])*.20]
 }
+
+it('B rejects a sideways pull before a straight extraction', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true })
+    const from = project(s, object(sources[1])), to = project(s, object(targets[1]))
+    pointer(s.hit, 'pointerdown', from)
+    pointer(s.hit, 'pointerup', [from[0] + 100, to[1]])
+    expect(s.progress).toEqual([])
+    drag(s, 1)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
+})

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createCloseInspection } from '../close-inspection'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -18,6 +19,7 @@ const MOVING = ['一对陶牛随承板缓缓托起……','承板轻移，陶牛
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createPucara(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -52,6 +54,22 @@ export function createPucara(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+  function park() {
+    if (interactionB) {
+      const r = canvas.getBoundingClientRect()
+      const anchor = model.targets[2]!.localToWorld(new THREE.Vector3(...model.anchors[2]!))
+      const p = anchor.clone().project(camera)
+      const x = Math.max(0, 1 - 24 / r.width), y = Math.max(0, 1 - 24 / r.height)
+      if (Math.abs(p.x) > x || Math.abs(p.y) > y) {
+        p.set(THREE.MathUtils.clamp(p.x,-x,x), THREE.MathUtils.clamp(p.y,-y,y), p.z).unproject(camera)
+        const root = model.roots[2]!
+        const position = root.getWorldPosition(new THREE.Vector3()).add(p.sub(anchor))
+        root.position.copy(root.parent ? root.parent.worldToLocal(position) : position)
+        matrices()
+      }
+    }
+    placement.release()
+  }
   const inspectRotate = (dx:number,dy:number) => { if (!carrying()) return; placement.rotate(dx*.012,dy*.012);  matrices() }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: () => inputActive() && !!inspection?.canPlace(),
@@ -65,10 +83,10 @@ export function createPucara(ctx: SceneContext): SceneInstance {
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
       const valid = !invalid && placement.move(x,y)
-      if (valid) { placement.capture(); advance(true) } else if (!invalid && insideCanvas(canvas,x,y)) placement.release(); else reset()
+      if (valid) { placement.capture(); advance(true) } else if (!invalid && insideCanvas(canvas,x,y)) park(); else reset()
     }, onRotate: inspectRotate,
     onRebase(x,y) { if (carrying()) placement.rebase(x,y) },
-    onInspectEnd() { if (carrying()) { placement.release();  } else reset() }, onCancel: reset,
+    onInspectEnd() { if (carrying()) { park();  } else reset() }, onCancel: reset,
   })
   const sync = () => {
     if (motion || at === 3) delete ui.hintEl.dataset.ready
@@ -91,7 +109,8 @@ export function createPucara(ctx: SceneContext): SceneInstance {
     })
   }
   function advance(placed = false) { if (!inspection?.canPlace() || !inputActive() || (pointer.isBusy() && !placed) || motion || at === 3) return; motion = { step: carryStep(), time: 0, from: amount, arrived: placed }; sync(); if (ctx.isReducedMotion?.()) settle() }
-  const action = () => { if (!inspection?.canPlace() || !inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (carrying()) { matrices(); const index=carryStep(), contact=model.targets[index]!.localToWorld(new THREE.Vector3(...model.anchors[index]!)).project(camera), rect=canvas.getBoundingClientRect(); if (!placement.begin(index,rect.left+(contact.x+1)*rect.width/2,rect.top+(1-contact.y)*rect.height/2)) return; placement.capture(); advance(true) } else advance() }
+  const action = () => { if (!inspection?.canPlace() || !inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; if (interactionB) { placement.capture(2); advance(true); return }
+    if (carrying()) { matrices(); const index=carryStep(), contact=model.targets[index]!.localToWorld(new THREE.Vector3(...model.anchors[index]!)).project(camera), rect=canvas.getBoundingClientRect(); if (!placement.begin(index,rect.left+(contact.x+1)*rect.width/2,rect.top+(1-contact.y)*rect.height/2)) return; placement.capture(); advance(true) } else advance() }
   const blur = () => { lifecycleVersion++; inspection?.cancel(); pointer.cancel(); if (!motion) { placement.cancel(); restore() }; sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     inspection?.cancel()

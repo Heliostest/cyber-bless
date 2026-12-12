@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -29,11 +30,11 @@ const live: ReturnType<typeof createShrineSuzuBell>[] = []
 beforeEach(() => { drawn.scene = drawn.camera = null })
 afterEach(() => { live.forEach(s => s.dispose()); live.length = 0; document.body.replaceChildren(); vi.restoreAllMocks() })
 type Point = [number, number]
-function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390) {
+function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390, height = 520) {
   const canvas = document.createElement('canvas'), overlay = document.createElement('div')
   document.body.append(canvas, overlay)
-  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: 520 } })
-  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height: 520, right: width, bottom: 520 }) as DOMRect
+  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height, right: width, bottom: height }) as DOMRect
   const progress: number[] = [], complete = vi.fn(), saveWish = vi.fn(), haptic = vi.fn(), prepareFeedback = vi.fn()
   overlay.addEventListener('scene:complete', complete)
   const instance = createShrineSuzuBell({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress,
@@ -47,7 +48,7 @@ function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 3
   const point = (name: string): Point => {
     drawn.scene!.updateMatrixWorld(true); drawn.camera!.updateMatrixWorld(true)
     const p = object(name).getWorldPosition(new THREE.Vector3()).project(drawn.camera!)
-    return [(p.x + 1) * width / 2, (1 - p.y) * 260]
+    return [(p.x + 1) * width / 2, (1 - p.y) * height / 2]
   }
   return { canvas, overlay, instance, button, hit, run, object, point, progress, complete, saveWish, haptic, prepareFeedback }
 }
@@ -502,4 +503,23 @@ describe('shrine suzu object actions', () => {
     for (let i = 0; i < 12; i++) s.instance.update(1 / 60)
     expect(Array.from(tassel0.geometry.getAttribute('position').array)).toEqual(calmTassel)
   })
+})
+
+it('B accepts the marked pull on a short canvas and rejects a returning swipe', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const grip = s.point('suzu-rope-grip'), goal = s.point('suzu-pull-target')
+    expect(goal[1] - grip[1]).toBeLessThan(45)
+    pointer(s.hit, 'pointerdown', grip)
+    pointer(s.hit, 'pointerup', goal)
+    expect(s.progress).toEqual([1])
+    const held = s.point('suzu-rope-grip')
+    pointer(s.hit, 'pointerdown', held)
+    pointer(s.hit, 'pointermove', [held[0] + 45, held[1]])
+    pointer(s.hit, 'pointerup', held)
+    expect(s.progress).toEqual([1])
+    tap(s, 'suzu-rope-grip')
+    expect(s.progress).toEqual([1, 2])
+  } finally { setInteractionVariant('A') }
 })

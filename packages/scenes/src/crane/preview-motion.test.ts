@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Isolate the existing object, geometry and callback contract from the ending clock.
 // Real automatic endings are covered by quiet-ending-legacy-scenes and the craft integration suites.
@@ -148,4 +149,20 @@ describe('completed crane display tap', () => {
     expect(s.positions()).toEqual(rest)
     s.callbacks.forEach(callback => expect(callback).not.toHaveBeenCalled())
   })
+})
+
+it('B restores the last settled sheet without publishing progress', () => {
+  setInteractionVariant('B')
+  try {
+    let saved = ''
+    const s = mount(0,{onVariantChange: value => { saved = value }})
+    s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!.click()
+    s.run(.5)
+    expect(saved).toBe('')
+    s.run(2)
+    expect(saved).toBe('crane-fold-1')
+    const resumed = mount(0,{initialVariant:saved})
+    expect(resumed.positions()).toEqual(s.positions())
+    expect(resumed.callbacks[0]).not.toHaveBeenCalled()
+  } finally { setInteractionVariant('A') }
 })

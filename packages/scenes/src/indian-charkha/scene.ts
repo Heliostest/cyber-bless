@@ -1,10 +1,11 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createTouchTarget } from '../touch-target'
-import { completesDirectionalDrag } from '../directional-drag'
+import { completesDirectionalDrag, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createCharkhaModel } from './model'
 
@@ -20,6 +21,7 @@ const MOVING = ['棉纤拉长，摇轮轻转……', '传动绳牵动纺锭，�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createIndianCharkha(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -48,7 +50,9 @@ export function createIndianCharkha(ctx: SceneContext): SceneInstance {
   const crankParts = [model.targets[1]!, model.subject.getObjectByName('charkha-crank-arm')!]
   const cottonParts = [model.targets[0]!, model.subject.getObjectByName('charkha-drafting-cone')!]
   const axes = (dx: number, dy: number) => at === 0 ? [-dx, dy] : [dx, dy]
-  const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
+  const reset = () => {
+    if (interactionB && !disposed && ui.hintEl.dataset.ready) updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe)
+    moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -62,6 +66,12 @@ export function createIndianCharkha(ctx: SceneContext): SceneInstance {
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       pose(at, THREE.MathUtils.clamp(along / 60, 0, 1))
+      if (interactionB) {
+        const ready = !invalid && moved && completesDirectionalDrag({
+          along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel,
+        })
+        updateDirectionalDragHint(ui.hintEl, ready, HINTS[at]!, safe)
+      }
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
@@ -70,6 +80,7 @@ export function createIndianCharkha(ctx: SceneContext): SceneInstance {
     }, onCancel: reset,
   })
   const sync = () => {
+    if (interactionB && (motion || !active() || at === 3)) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'

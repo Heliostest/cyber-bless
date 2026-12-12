@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { createTouchTarget } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -19,6 +21,7 @@ const MOVING = ['长石杵沿磨面向前推磨……', '石杵慢慢回磨，�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createMexicanMetate(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -42,21 +45,43 @@ export function createMexicanMetate(ctx: SceneContext): SceneInstance {
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[0,1],[0,-1],[0,-1]]
-  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const arrows = directions.map(([x,y]): [number,number] => [x,y])
+  if (interactionB) model.anchors.forEach(anchor => { anchor[0] = 0; anchor[1] = .07 })
+  function updateArrows() {
+    const savedAmount = amount
+    const { width, height } = canvas.getBoundingClientRect()
+    for (const i of [0, 1]) {
+      const endpoint = (t: number) => {
+        pose(i,t)
+        return model.targets[i]!.localToWorld(new THREE.Vector3(...model.anchors[i]!)).project(camera)
+      }
+      const delta = endpoint(1).sub(endpoint(0))
+      const axis = new THREE.Vector2(delta.x * width, -delta.y * height).normalize()
+      if (axis.lengthSq()) axis.toArray(arrows[i]!)
+    }
+    pose(at, savedAmount)
+  }
+  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: interactionB ? arrows[i] : directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const touch = interactionB ? createTouchTarget(canvas, camera, scene) : null
   const nearest = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
     scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
-  const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
+  const axes = (dx: number, dy: number) => {
+    const original = directionalAxes(directions[at]!, dx, dy)
+    if (!interactionB || at >= 2) return original
+    const projected = directionalAxes(arrows[at]!, dx, dy)
+    return projected[0] > original[0] ? projected : original
+  }
   const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return !!hit && (hit === model.roots[at] || model.roots[at]!.getObjectById(hit.id) === hit) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); const hit = nearest(x, y); return (!!hit && (hit === model.roots[at] || model.roots[at]!.getObjectById(hit.id) === hit)) || !!touch?.hit(x,y,model.targets[at]!,{ radius: 16 }) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
@@ -105,6 +130,7 @@ export function createMexicanMetate(ctx: SceneContext): SceneInstance {
       })
     }
     pose(at, saved); camera.position.copy(target).addScaledVector(direction, distance); camera.lookAt(target); matrices()
+    if (interactionB) updateArrows()
   }
   restore(); sync()
   return {

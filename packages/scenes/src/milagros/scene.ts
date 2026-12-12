@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -128,6 +129,7 @@ function applyHandRepousseRelief(geometry: THREE.BufferGeometry) {
 }
 
 export function createMilagros(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const safe = shared.assertSafeCopy
   for (const text of [COPY.title, COPY.choose, COPY.hang, COPY.leave, COPY.returning, COPY.wishLabel, COPY.wishPlaceholder, ...COPY.hints]) safe(text)
@@ -376,7 +378,12 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     feedback.prepare()
     if (step === 0) choose(); else if (step === 1) hang(); else if (step === 2) finish()
   }
-  const resetDrag = () => { drag = null; if (step === 1) charmGroups[selected].position.copy(held) }
+  let preview: { previous: number; candidate: number } | undefined
+  const resetDrag = () => {
+    if (preview) { select(preview.previous); preview = undefined }
+    drag = null
+    if (step === 1) charmGroups[selected].position.copy(held)
+  }
   const down = (event: PointerEvent) => {
     if (!canAct() || (event.button ?? 0) !== 0 || step > 1 && !(step === 2 && ctx.returning)) return
     pointers.add(event.pointerId)
@@ -384,7 +391,10 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     if (blocked || !onObject(event.clientX, event.clientY)) return
     if (step === 0) {
       const choice = pickCharmAt(event.clientX, event.clientY)
-      if (choice >= 0) select(choice, true)
+      if (choice >= 0) {
+        if (interactionB) preview = { previous: selected, candidate: choice }
+        select(choice, !interactionB)
+      }
     }
     feedback.prepare(); drag = { id: event.pointerId, stage: step, x: event.clientX, y: event.clientY }
     if (step === 1) {
@@ -396,6 +406,7 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   }
   const move = (event: PointerEvent) => {
     if (!canAct()) { resetDrag(); return }
+    if (preview && drag && drag.id === event.pointerId && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 9) resetDrag()
     if (!drag || blocked || drag.id !== event.pointerId || drag.stage !== 1) return
     if (ray.aim(event.clientX, event.clientY).ray.intersectPlane(plane, point)) {
       point.add(dragOffset); world.worldToLocal(point); charmGroups[selected].position.copy(point)
@@ -413,6 +424,16 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
     if (previous?.id === event.pointerId) drag = null
     if (pointers.size === 0) blocked = false
     if (!previous || previous.id !== event.pointerId || multi || !canAct()) { resetDrag(); return }
+    if (interactionB && previous.stage === 0) {
+      if (preview && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 9
+        && pickCharmAt(event.clientX, event.clientY) === preview.candidate) {
+        const { candidate } = preview
+        preview = undefined
+        select(candidate, true)
+        choose()
+      } else resetDrag()
+      return
+    }
     if (previous.stage === 0 && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 9) choose()
     else if (previous.stage === 1) { if (step === 1) resetDrag() }
     else if (previous.stage === 2 && ctx.returning && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 9 && selectedHits(event.clientX, event.clientY)) finish()

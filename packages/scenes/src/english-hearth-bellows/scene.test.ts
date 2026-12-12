@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -312,3 +313,19 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', [p[0] + dx, p[1] + dy]);
   expect(s.progress).toEqual([at + 1]);
 });
+
+it('B settles a fully extended stroke in 100 ms and preserves helper timing', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    step(s, 0, false)
+    expect(s.progress).toEqual([])
+    s.run(.125)
+    expect(s.progress).toEqual([1])
+    s.button.click()
+    s.run(.125)
+    expect(s.progress).toEqual([1])
+    s.run()
+    expect(s.progress).toEqual([1, 2])
+  } finally { setInteractionVariant('A') }
+})

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import type { Line2 } from 'three/addons/lines/Line2.js'
 import type { LineMaterial } from 'three/addons/lines/LineMaterial.js'
@@ -459,4 +460,43 @@ it('paints a coral-source to mint-target arrow glyph when a drag cue has a desti
   s.update()
   expect(fills).not.toContain('#f47e42')
   expect(strokes).toContain('#6e5148')
+})
+
+it('B changes only the held tap placard when two objects share a ready hint', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), hint = document.createElement('p')
+    const spec = s.source.userData.interactionCues[0]
+    spec.kind = 'tap'; spec.destination = undefined
+    addInteractionCue(s.target,{ kind:'tap',label:'第二个',enabled:()=>true })
+    hint.className = 'scene-hint'; hint.textContent = '可以松手'
+    s.hit.after(hint); s.update()
+    const boards = s.scene.getObjectByName('interaction-cue-presentations')!.children
+      .filter(n => n.name === 'interaction-cue-placard') as THREE.Sprite[]
+    expect(boards.length).toBe(2)
+    const textures = boards.map(b => b.material.map)
+    s.hit.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,clientX:170,clientY:220}))
+    hint.dataset.ready = 'true'; s.update()
+    expect(boards[0]!.material.map).not.toBe(textures[0])
+    expect(boards[1]!.material.map).toBe(textures[1])
+  } finally { setInteractionVariant('A') }
+})
+
+it('B keeps the destination visible for 150ms after automatic handoff and cleans up on disposal', () => {
+  setInteractionVariant('B')
+  vi.useFakeTimers()
+  try {
+    const s = mount(), hint = document.createElement('p')
+    s.hit.after(hint)
+    const target = s.host.querySelector<HTMLElement>('[data-cue-role="target"]')!
+    const arrive = () => hint.dispatchEvent(new Event('scene:drop-ready', {bubbles:true}))
+    arrive(); s.disable(); s.update()
+    const pulse = s.host.querySelector<HTMLElement>('[data-arrival]')!
+    expect(pulse).not.toBeNull()
+    expect(pulse.style.left).toBe(target.style.left)
+    vi.advanceTimersByTime(149); expect(pulse.isConnected).toBe(true)
+    vi.advanceTimersByTime(1); expect(pulse.isConnected).toBe(false)
+    s.enable(); s.update(); arrive(); s.cues.dispose()
+    expect(s.host.querySelector('[data-arrival]')).toBeNull()
+  } finally { vi.useRealTimers(); setInteractionVariant('A') }
 })

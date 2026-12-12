@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { bindGesturePointer, capturePointer } from './pointer-ownership'
 import type { GestureHandle } from './types'
 
 export type TiltOpts = {
@@ -15,6 +17,7 @@ export function createTilt(opts: TiltOpts): GestureHandle {
   const holdMs = opts.holdMs ?? 0
 
   let el: HTMLElement | null = null
+  let binding: ReturnType<typeof bindGesturePointer> | undefined
   let enabled = true
   let tracking = false
   let owner: number | undefined
@@ -58,7 +61,7 @@ export function createTilt(opts: TiltOpts): GestureHandle {
     angle = 0
     holdAccumMs = 0
     poured = false
-    el?.setPointerCapture(e.pointerId)
+    capturePointer(el, e.pointerId)
   }
 
   const onMove = (e: PointerEvent) => {
@@ -70,7 +73,8 @@ export function createTilt(opts: TiltOpts): GestureHandle {
 
   const onUp = (e: PointerEvent) => {
     if (!tracking || e.pointerId !== owner) return
-    if (moved && e.clientY !== lastY) onMove(e)
+    const changed = e.clientY !== lastY
+    if (changed && (isInteractionB() ? Number.isFinite(e.clientY) && (moved || Math.abs(e.clientY - lastY) >= 12) : moved)) onMove(e)
     if (e.pointerId === owner) reset()
     // poured stays until next down (fresh gesture) — cleared on down
   }
@@ -79,12 +83,10 @@ export function createTilt(opts: TiltOpts): GestureHandle {
   return {
     mount(target) {
       el = target
-      el.addEventListener('pointerdown', onDown)
-      el.addEventListener('pointermove', onMove)
-      el.addEventListener('pointerup', onUp)
-      el.addEventListener('pointercancel', onCancel)
-      el.addEventListener('lostpointercapture', onCancel)
-      window.addEventListener('blur', reset)
+      binding = bindGesturePointer(target, {
+        owner: () => owner, enabled: () => enabled,
+        down: onDown, move: onMove, up: onUp, cancel: onCancel, reset,
+      })
     },
     update(dt) {
       if (!enabled || !tracking) return
@@ -99,20 +101,14 @@ export function createTilt(opts: TiltOpts): GestureHandle {
     },
     dispose() {
       if (!el) return
-      el.removeEventListener('pointerdown', onDown)
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerup', onUp)
-      el.removeEventListener('pointercancel', onCancel)
-      el.removeEventListener('lostpointercapture', onCancel)
-      window.removeEventListener('blur', reset)
+      binding?.dispose()
+      binding = undefined
       el = null
       reset()
     },
     setEnabled(on) {
       enabled = on
-      if (!on) {
-        reset()
-      }
+      if (!on) (binding?.clear ?? reset)()
     },
   }
 }

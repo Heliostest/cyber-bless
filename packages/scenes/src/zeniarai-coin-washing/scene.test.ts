@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -336,3 +337,18 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', [p[0] + dx, p[1] + dy]);
   expect(s.progress).toEqual([at + 1]);
 });
+
+it('B aligns the cup lip above the coin', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true })
+    const cue = (s.scene.getObjectByName('wash-cup')!.userData.interactionCues as InteractionCue[])[0]
+    const to = (cue.destination as () => THREE.Vector3)()
+    expect(Math.hypot(to.x, to.z)).toBeLessThan(.13)
+    const q = to.project(s.camera)
+    const p = s.point('wash-cup', cue.anchor!)
+    event(s.hit, 'pointerdown', p)
+    event(s.hit, 'pointerup', [17 + (q.x + 1) * 195, 91 + (1 - q.y) * 204])
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
+})

@@ -1,3 +1,4 @@
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { expect, it } from 'vitest'
 import { completesDirectionalDrag, directionalAxes } from './directional-drag'
 
@@ -37,4 +38,27 @@ it('still rejects a returned unfinished pose, a wrong direction and invalid inpu
   expect(completesDirectionalDrag(drag)).toBe(false)
   expect(completesDirectionalDrag({ ...drag, along: -60, end: -60 })).toBe(false)
   expect(completesDirectionalDrag({ ...drag, along: 90, end: 90, cross: NaN })).toBe(false)
+})
+
+it('B rearms after an initial reversal while retaining the original net threshold', () => {
+  setInteractionVariant('B')
+  try {
+    for (const end of [39,40,60,80]) {
+      expect(completesDirectionalDrag({along:end,end,maxAlong:end,minAlong:-25,backtrack:25,maxCross:0,cross:0,travel:end+50})).toBe(end >= 40)
+    }
+    expect(completesDirectionalDrag({along:42,end:42,maxAlong:42,minAlong:-24.00000000000003,
+      backtrack:24,maxCross:0,cross:0,travel:90},42)).toBe(true)
+  } finally { setInteractionVariant('A') }
+})
+it('B validates lateral excursion, excessive backtracking and scribbles at full extension', () => {
+  setInteractionVariant('B')
+  try {
+    for (const end of [59,60,75]) {
+      const drag = {along:end,end,maxAlong:end,minAlong:0,backtrack:0,maxCross:0,cross:0,travel:end}
+      expect(completesDirectionalDrag({...drag,maxCross:80,travel:190})).toBe(false)
+      expect(completesDirectionalDrag({...drag,travel:250})).toBe(false)
+      expect(completesDirectionalDrag({...drag,maxAlong:150,backtrack:150-end,travel:300-end})).toBe(false)
+    }
+    expect(completesDirectionalDrag({along:160,end:160,maxAlong:160,minAlong:0,backtrack:0,maxCross:5,cross:0,travel:161})).toBe(true)
+  } finally { setInteractionVariant('A') }
 })

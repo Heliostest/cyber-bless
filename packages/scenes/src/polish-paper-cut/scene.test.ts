@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -326,4 +327,21 @@ describe('an original folded floral paper cut', () => {
     expect(s.progress).toEqual([]); expect(s.saveWish).not.toHaveBeenCalled(); expect(rendered.render.mock.calls.length).toBe(frames); expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true)
     expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce(); expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B shows readiness at the release threshold for cutting and unfolding', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    for (const at of [0, 1]) {
+      const start = s.point(at === 0 ? 'paper-scissors-grip' : 'paper-folded-half', at === 0 ? [0, 0, .024] : foldAnchor)
+      const end: [number, number] = at === 0 ? [start[0], start[1] - 42] : [start[0] - 48, start[1]]
+      event(s.hit, 'pointerdown', start)
+      event(s.hit, 'pointermove', end)
+      expect(s.overlay.querySelector('.scene-hint')?.getAttribute('data-ready')).toBe('true')
+      event(s.hit, 'pointerup', end)
+      expect(s.overlay.querySelector('.scene-hint')?.hasAttribute('data-ready')).toBe(false)
+      expect(s.progress.at(-1)).toBe(at + 1)
+    }
+  } finally { setInteractionVariant('A') }
 })

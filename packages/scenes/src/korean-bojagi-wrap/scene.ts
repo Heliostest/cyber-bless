@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -79,6 +80,7 @@ function sampleDeltaGrid(
 
 /** Original contemporary public craft appreciation of patchwork cloth wrapping a parcel. */
 export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...Object.values(COPY), ...LABELS, ...HINTS, ...READY, ...DESTINATIONS].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at = 0
@@ -851,6 +853,8 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
   const cues: InteractionCue[] = targets.map((_, n) => ({ kind: 'drag', label: LABELS[n]!, targetLabel: DESTINATIONS[n], anchor: GRIP, destination: drops[n], priority: 3, enabled: enabled(n) }))
   const removeCues = targets.map((object, n) => addInteractionCue(object, cues[n]!))
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), from = new THREE.Vector2(), to = new THREE.Vector2(), plane = new THREE.Plane(), held = new THREE.Vector3()
+  const tailOffset = new THREE.Vector3()
+  let enoughPull = false
   const oppositeTail = new THREE.Vector3(), pullOrigin = new THREE.Vector3(), pullAxis = new THREE.Vector3()
   let restSpan = 0
   const project = (p: THREE.Vector3) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return new THREE.Vector2(r.left + (q.x + 1) * r.width / 2, r.top + (1 - q.y) * r.height / 2) }
@@ -885,13 +889,17 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     // The free tail's offset cannot reduce this measured width.
     return Math.abs(bandPoint(2, 11).x - bandPoint(3, 11).x) <= .24
   }
-  const readyToRelease = () => at < 4 ? clothCovered() : at === 4 ? bandsCrossed() : knotTight()
+  const readyToRelease = () => at < 4 ? clothCovered() : at === 4 ? bandsCrossed() : (!variantB || enoughPull) && knotTight()
   const moveShape = (x: number, y: number) => {
     const path = to.clone().sub(from), fraction = new THREE.Vector2(x - down.x, y - down.y).dot(path) / Math.max(path.lengthSq(), 1)
     heldOffset.set(0, 0, 0)
     if (!ray.aim(x, y).ray.intersectPlane(plane, held)) return false
     // Only folding uses the authored lift path. A band crossing stays open
     // until accepted; tightening responds to tension against the other tail.
+    if (variantB && at === 5) {
+      held.add(tailOffset)
+      enoughPull = fraction * path.length() >= Math.min(12, .35 * path.length())
+    }
     const outward = held.clone().sub(pullOrigin).dot(pullAxis) > 0
     const tension = at === 5 && outward ? THREE.MathUtils.clamp((held.distanceTo(oppositeTail) - restSpan) / .30, 0, 1) : 0
     const dragMode: ShapeMode = reduced() ? 'resting' : 'authored'
@@ -941,6 +949,11 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
       if (at < 5) plane.set(new THREE.Vector3(0, 1, 0), -.772)
       else {
         plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), source)
+        if (variantB) {
+          if (!ray.aim(x, y).ray.intersectPlane(plane, held)) { pointer.cancel(); return }
+          tailOffset.copy(source).sub(held)
+          enoughPull = false
+        }
         oppositeTail.copy(tips[0]!.localToWorld(new THREE.Vector3(...GRIP))); restSpan = source.distanceTo(oppositeTail)
         pullOrigin.copy(source); pullAxis.copy(source).sub(oppositeTail).normalize()
       }

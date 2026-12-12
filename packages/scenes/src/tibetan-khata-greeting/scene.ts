@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -21,6 +22,7 @@ const MOVING = ['轻轻托起白绢……', '向来客递出礼巾……', '来�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -155,11 +157,13 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
         carryBowX = THREE.MathUtils.clamp(carryBowX * 0.72 - dx * 0.28, -0.036, 0.036)
       }
       applyLiveCarryFeel(0)
-      if (ready && pointer.finish()) { placement.capture(); advance(true) }
+      if ((interactionB ? placement.ready(x,y) : ready) && pointer.finish()) { placement.capture(); advance(true) }
     },
     onRelease(x, y) {
-      if (!invalid && placement.move(x, y)) {
-        model.clampCarryPosition(model.scarf.position, at === 2)
+      const ready = !invalid && placement.move(x, y)
+      if (interactionB && !invalid) model.clampCarryPosition(model.scarf.position, at === 2)
+      if (interactionB ? !invalid && placement.ready(x,y) : ready) {
+        if (!interactionB) model.clampCarryPosition(model.scarf.position, at === 2)
         applyLiveCarryFeel(0)
         placement.capture()
         advance(true)
@@ -190,7 +194,7 @@ export function createTibetanKhataGreeting(ctx: SceneContext): SceneInstance {
     ui.renderDots(at < 2 ? 0 : at - 1, 2); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     setSafeText(ui.actionBtn, ACTIONS[at < 2 ? 1 : 2]!, safe)
-    setPlacementHint(ui.hintEl, motion ? MOVING[motion.step]! : HINTS[at < 2 ? 1 : at]!, !motion && carrying(), safe)
+    setPlacementHint(ui.hintEl, motion ? MOVING[motion.step]! : interactionB && at === 2 ? ACTIONS[2]! : HINTS[at < 2 ? 1 : at]!, !motion && carrying(), safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }

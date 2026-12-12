@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Preserve this suite's geometry, pointer and callback contract in isolation.
 // The real animation clock and legacy-input lock are covered in quiet-ending-atelier-scenes.test.ts.
@@ -312,4 +313,17 @@ it('accepts an offset brush grab over the foreground palette and a forgiving win
  for(let i=1;i<=6;i++)pointer(s.hit,'pointermove',[a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6+(i%2?6:-6)])
  pointer(s.hit,'pointerup',[b[0]+12,b[1]-6]);s.run()
  expect(s.progress).toEqual([1,2])
+})
+
+it('B preserves brush offset and requires a trace', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true }, 320, 224)
+    const [x, y] = s.point('exvoto-brush-tip')
+    pointer(s.hit, 'pointerdown', [x + 12, y - 7])
+    pointer(s.hit, 'pointerup', [x + 17, y - 10])
+    expect(s.progress).toEqual([])
+    trace(s)
+    expect(s.progress[0]).toBe(2)
+  } finally { setInteractionVariant('A') }
 })

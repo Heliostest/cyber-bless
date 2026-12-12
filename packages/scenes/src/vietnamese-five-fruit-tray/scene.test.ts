@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -297,4 +298,16 @@ describe('Vietnamese Tet fruit tray preparation', () => {
     event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
     expect(s.progress).toEqual([at + 1])
   })
+})
+
+it('B picks up the first fruit 8 px below its visible cue', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{isReducedMotion: () => true},320)
+    const cue = cues(s)[0]!.cue
+    const a = s.point(targetName(0),cue.anchor)
+    const capture = vi.spyOn(s.hit,'setPointerCapture')
+    event(s.hit,'pointerdown',[a[0],a[1]+8])
+    expect(capture).toHaveBeenCalledOnce()
+  } finally { setInteractionVariant('A') }
 })

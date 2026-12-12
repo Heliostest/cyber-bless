@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -349,4 +350,20 @@ describe('a rubbing and peeling woodblock print', () => {
     expect(matOf('woodblock-paper-back').userData.ritualOptics?.paper?.layout).toBe('sheet')
     expect(matOf('woodblock-print-face').userData.ritualOptics?.paper?.layout).toBe('sheet')
   })
+})
+
+it('B samples sparse rubs and rejects a diagonal peel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    event(s.hit, 'pointerdown', s.point('woodblock-rubbing-grip'))
+    event(s.hit, 'pointerup', s.point('woodblock-paper-back', [.55, 0, 0]))
+    expect(s.progress).toEqual([1])
+    const [x, y] = s.point('woodblock-paper-corner')
+    event(s.hit, 'pointerdown', [x, y])
+    event(s.hit, 'pointerup', [x + 65, y - 42])
+    expect(s.progress).toEqual([1])
+    peel(s)
+    expect(s.progress).toEqual([1, 2])
+  } finally { setInteractionVariant('A') }
 })

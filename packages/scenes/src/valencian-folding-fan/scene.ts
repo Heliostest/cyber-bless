@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -20,6 +21,7 @@ const MOVING = ['木骨沿轴舒展，折褶慢慢打开……', '折扇轻摇�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createValencianFoldingFan(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -43,7 +45,13 @@ export function createValencianFoldingFan(ctx: SceneContext): SceneInstance {
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[1,0],[-1,0],[-1,0]]
-  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  // Keep the opening arrow on the original swipe axis while the rib swings down.
+  const openingGuide = new THREE.Object3D()
+  if (variantB) {
+    model.targets[0]!.localToWorld(openingGuide.position.fromArray(model.anchors[0]!))
+    scene.add(openingGuide)
+  }
+  const removeCues = model.targets.map((target, i) => addInteractionCue(variantB && i === 0 ? openingGuide : target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: variantB && i === 0 ? undefined : model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
   const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
@@ -116,7 +124,7 @@ export function createValencianFoldingFan(ctx: SceneContext): SceneInstance {
       if (notifying) return
       if (suspended) { suspended = false; sync() }
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
-      if (motion) { motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / .85); pose(motion.step, THREE.MathUtils.lerp(motion.from, 1, ease(motion.time))); if (motion.time === 1) settle() }
+      if (motion) { motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / (variantB ? Math.max(.1, .85 * (1 - motion.from)) : .85)); pose(motion.step, THREE.MathUtils.lerp(motion.from, 1, ease(motion.time))); if (motion.time === 1) settle() }
       if (active()) { matrices(); style.render() }
     },
     dispose() {

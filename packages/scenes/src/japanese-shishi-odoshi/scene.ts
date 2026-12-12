@@ -1,12 +1,13 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
-import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
+import { createPointerRay, addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createShishiOdoshiModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
@@ -16,6 +17,7 @@ const MOVING = ['清水沿竹嘴落进斜口……', '竹筒轻轻倾低，水�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createJapaneseShishiOdoshi(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -47,9 +49,21 @@ export function createJapaneseShishiOdoshi(ctx: SceneContext): SceneInstance {
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
+  const tubeRay = interactionB ? createPointerRay(canvas, camera) : null
+  const onGrip = (x: number, y: number) => {
+    if (at === 0 || !tubeRay) return touch.hit(x, y, at === 0 ? model.feed : model.pivot, { radius: 22 })
+    const direct = tubeRay.aim(x, y).intersectObject(model.tube, false)[0]
+    if (direct) {
+      const local = model.tube.worldToLocal(direct.point)
+      return (at === 1 ? local.x >= 0 : local.x < 0) && touch.hit(x, y, model.pivot, { radius: 0 })
+    }
+    const mark = projectTouchPoint(canvas, camera, model.tube, model.anchors[at])
+    return !!mark && Math.hypot(x - mark.x, y - mark.y) <= 18
+      && touch.hit(x, y, model.pivot, { radius: 18 })
+  }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, at === 0 ? model.feed : model.pivot, { radius: 22 }) },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return onGrip(x, y) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (spatialSteps.has(at) && !placement.begin(at, x, y)) pointer.cancel() },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }

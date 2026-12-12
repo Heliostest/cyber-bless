@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { CUE_LAYER, createCuePlacard, type CueBox } from './cue-placard'
 import { readSceneMotion } from './scene-motion'
@@ -26,6 +27,7 @@ export function addInteractionCue(object: THREE.Object3D, cue: InteractionCue) {
 }
 /** Presentation only: gestures and settlement remain owned by the scene. */
 export function createInteractionCues(canvas: HTMLCanvasElement | undefined, scene: THREE.Scene, camera: THREE.Camera, redraw: () => void = () => {}) {
+  const variantB = isInteractionB()
   const host = canvas?.parentElement
   if (!canvas || !host) return { update() {}, render(_renderer: THREE.WebGLRenderer) {}, dispose() {} }
   const layer = document.createElement('div')
@@ -187,17 +189,52 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
     const hovered = hit(event as MouseEvent)
     setCursor(dragging ? 'grabbing' : hovered ? hovered.cue.kind === 'tap' ? 'pointer' : 'grab' : '')
   }
+  let feedbackCue: InteractionCue | undefined
+  let arrival: HTMLElement | undefined, arrivalTimer: number | undefined
+  function clearArrival() {
+    if (arrivalTimer !== undefined) window.clearTimeout(arrivalTimer)
+    arrival?.remove(); arrival = undefined; arrivalTimer = undefined
+  }
+  function showArrival() {
+    const entry = active.find(e => e.cue === feedbackCue) ?? (active.length === 1 ? active[0] : undefined)
+    if (!entry || unavailable()) return
+    // Pin the marker before the scene hides or replaces this step's cues.
+    const target = entry.target ?? entry.source
+    clearArrival()
+    arrival = marker('target')
+    position(arrival, { x: Number(target.dataset.x), y: Number(target.dataset.y) })
+    arrival.dataset.arrival = 'true'
+    arrival.dataset.presenting = 'true'
+    arrival.style.boxShadow = '0 0 0 6px #52e8d688, 0 0 0 8px #ffffffcc'
+    arrival.style.borderRadius = '50%'
+    if (layer.dataset.motion === 'active') arrival.animate?.([{ opacity: 1 }, { opacity: 0 }], 150)
+    arrivalTimer = window.setTimeout(clearArrival, 150)
+  }
   function down(event: Event) {
     const hovered = hit(event as MouseEvent)
+    if (variantB) {
+      feedbackCue = hovered?.cue
+      // Scene pickups include a halo outside the raycast mesh. Use the
+      // closest visible grip for feedback on those assisted starts.
+      if (!feedbackCue) {
+        const rect = canvas!.getBoundingClientRect(), e = event as MouseEvent
+        let nearest = Infinity
+        for (const entry of active) {
+          const d = Math.hypot(e.clientX - rect.left - Number(entry.source.dataset.x), e.clientY - rect.top - Number(entry.source.dataset.y))
+          if (d < nearest) { nearest = d; feedbackCue = entry.cue }
+        }
+      }
+    }
     if (hovered && hovered.cue.kind !== 'tap') { dragging = hovered.cue; hovered.source.dataset.dragging = 'true'; setCursor('grabbing'); redraw() }
   }
   function end() {
     const wasDragging = !!dragging
-    dragging = undefined
+    dragging = undefined; feedbackCue = undefined
     for (const entry of entries.values()) delete entry.source.dataset.dragging
     setCursor()
     if (wasDragging) redraw()
   }
+  if (variantB) host.addEventListener('scene:drop-ready', showArrival)
   host.addEventListener('pointermove', move, { passive: true })
   host.addEventListener('pointerdown', down, { passive: true })
   host.addEventListener('pointerleave', end, { passive: true })
@@ -278,7 +315,8 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         if (entry.guide.hidden) { entry.placard?.dispose(); entry.placard = undefined; continue }
         if (suspended) continue
         entry.placard ??= createCuePlacard(presentations, backdrop)
-        const text = feedback?.textContent || entry.guide.lastElementChild?.textContent || entry.cue.label
+        const scoped = variantB && feedback?.dataset.ready === 'true' && active.length > 1 && feedbackCue !== entry.cue
+        const text = (!scoped && feedback?.textContent) || entry.guide.lastElementChild?.textContent || entry.cue.label
         const from = point(entry.object, entry.cue.anchor)!
         const dest = entry.cue.destination
         const to = typeof dest === 'function' ? project(dest()) : dest && visible(dest) ? point(dest) : undefined
@@ -338,6 +376,7 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
     dispose() {
       if (disposed) return
       disposed = true
+      if (variantB) { host.removeEventListener('scene:drop-ready', showArrival); clearArrival() }
       glare.dispose()
       stopFrame(); reduced?.removeEventListener('change', refreshMotion); document.removeEventListener('visibilitychange', refreshMotion)
       observer.disconnect(); document.fonts?.removeEventListener('loadingdone', refreshFont)

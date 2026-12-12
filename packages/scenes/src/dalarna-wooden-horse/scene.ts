@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { placementHit } from '../placement-hit'
@@ -27,6 +28,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original carving and paint, inspired by a public craft tradition rather than a magical rite. */
 export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -406,7 +408,11 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   }
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }
   const placementReady = (x: number, y: number) => checkpoint < 2 && maxTravel > 0
-    && placementHit(canvas, camera, checkpoint === 0 ? cloth : horse, x, y, (px, py) => hitsVisible(px, py, checkpoint === 0 ? saddleParts : [plinth], moving()))
+    && placementHit(canvas, camera, checkpoint === 0 ? cloth : horse, x, y, (px, py) => {
+      const targets = checkpoint === 0 ? saddleParts : [plinth]
+      return hitsVisible(px, py, targets, moving())
+        || (interactionB && touch.hit(px, py, targets, { ignore: moving(), radius: 16 }))
+    })
   const restIgnore = [table.root, plinthBase, plinth]
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,

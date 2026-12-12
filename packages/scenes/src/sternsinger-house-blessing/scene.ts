@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const MOVING = ['粉笔从石槛上拿起……','粉笔沿门楣留下祝家字
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createSternsingerHouseBlessing(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -40,6 +42,12 @@ export function createSternsingerHouseBlessing(ctx: SceneContext): SceneInstance
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => pose(at, 0)
+  function projectedLineLength() {
+    const a = model.root.localToWorld(model.first.clone()).project(camera)
+    const b = model.root.localToWorld(model.lastPoint.clone()).project(camera)
+    const {width,height} = canvas.getBoundingClientRect()
+    return Math.max(1, Math.hypot((b.x-a.x)*width/2, (b.y-a.y)*height/2))
+  }
   const directions: [number, number][] = [[0,-1],[1,0],[0,1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(spatialSteps.has(i) ? { destination: () => placement.destination(i), targetLabel: '挪到这里' } : { direction: directions[i] }), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
@@ -60,7 +68,7 @@ export function createSternsingerHouseBlessing(ctx: SceneContext): SceneInstance
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // Preview the physical chalk; cancelled input restores the inscription too.
-      pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
+      pose(at, interactionB ? THREE.MathUtils.clamp(along / projectedLineLength(), 0, .85) : THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
       updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
     },
     onRelease(x, y) {
@@ -114,7 +122,7 @@ export function createSternsingerHouseBlessing(ctx: SceneContext): SceneInstance
       if (suspended) { suspended = false; sync() }
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       if (motion) {
-        motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / (motion.placed ? .28 : motion.step === 1 ? 4 : 2))
+        motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / (motion.placed ? .28 : motion.step === 1 ? 4 * (interactionB ? 1 - motion.from : 1) : 2))
         const eased=ease(motion.time)
         pose(motion.step, motion.from+(1-motion.from)*eased); placement.settle(eased); matrices(); if (motion.time === 1) settle()
       }

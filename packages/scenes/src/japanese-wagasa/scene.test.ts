@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -373,4 +374,16 @@ it.each([-3,-1.5,.8,3])('keeps the connected runner reachable after yaw %s',turn
  const selected=spin.rotation.y,entry=cues(s).find(entry=>entry.cue.kind==='drag')!,p=s.point(entry.object.name,entry.cue.anchor!),goal=(entry.cue.destination as ()=>THREE.Vector3)().project(s.camera),r=s.host.querySelector('canvas')!.getBoundingClientRect(),q:[number,number]=[r.left+(goal.x+1)*r.width/2,r.top+(1-goal.y)*r.height/2]
  event(s.hit,'pointerdown',p);event(s.hit,'pointermove',q);event(s.hit,'pointerup',q)
  expect(s.progress).toEqual([3]);expect(spin.rotation.y).toBeCloseTo(selected);expect(runner.position.y).toBeLessThan(home-.6);expect(s.complete).toHaveBeenCalledOnce()
+})
+
+it('B rejects a crosswise swipe before accepting the rail direction', () => {
+  setInteractionVariant('B')
+  try {
+    const at = 0, s = mount(at, { isReducedMotion: () => true })
+    const [dx, dy] = delta(at, s)
+    drag(s, at, dx - dy * 1.5, dy + dx * 1.5, false)
+    expect(s.progress).toEqual([])
+    step(s, at, false)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

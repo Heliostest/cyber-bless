@@ -1,8 +1,9 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createQuietEnding } from '../quiet-ending'
 import { bindSceneAttribute } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
@@ -85,6 +86,7 @@ function smooth(t: number) {
 }
 
 export function createCrane(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -273,7 +275,9 @@ export function createCrane(ctx: SceneContext): SceneInstance {
   }
   const removeCues = [
     addInteractionCue(sheet.mesh, {
-      kind: 'tap', label: '点按纸边折叠', anchor: foldAnchor,
+      kind: 'tap', get label() {
+        return interactionB ? sceneJoin('点按纸边折叠', ` ${Math.min(form+1,FOLD_COUNT)}/${FOLD_COUNT}`) : '点按纸边折叠'
+      }, anchor: foldAnchor,
       enabled: () => canCue() && step === 'fold' && foldK >= 1 && form < FOLD_COUNT,
     }),
     addInteractionCue(tapZone, {
@@ -322,6 +326,9 @@ export function createCrane(ctx: SceneContext): SceneInstance {
    * ignored, so a quick double tap folds once; the lift step begins only when
    * the last fold has settled (see update).
    */
+  function saveForm() {
+    if (interactionB && !restoring) ctx.onVariantChange?.(`crane-fold-${form % FOLD_COUNT}`)
+  }
   const foldOnce = () => {
     if (!canAct() || step !== 'fold' || form >= FOLD_COUNT || foldK < 1) return
     form += 1
@@ -330,6 +337,7 @@ export function createCrane(ctx: SceneContext): SceneInstance {
       fx.impact()
       fx.sound('paper', { duration: ctx.isReducedMotion?.() ? .12 : .22, strength: .55 })
     }
+    if (foldK >= 1) saveForm()
     if (form >= FOLD_COUNT && foldK >= 1) goLift()
     else syncOverlayForStep()
   }
@@ -343,16 +351,19 @@ export function createCrane(ctx: SceneContext): SceneInstance {
   }
 
   let downX = 0
+  let tapMoved = false
   let gestureOwned = false
   const onHitDown = (x: number, y: number) => {
     gestureOwned = true
     dragHandle?.setEnabled(step === 'lift')
     fx.prepare()
+    tapMoved = false
     downX = x
     downY = y
     if (step === 'lift') {grabbed = true;if(!placement.begin(0,x,y))objectPointer?.cancel()}
   }
   const onHitMove = (x: number, y: number) => {
+    if (interactionB && step === 'fold') tapMoved ||= Math.hypot(x-downX,y-downY) >= 12
     if (step !== 'lift' || !grabbed) return
     const ready=placement.move(x,y);dragTarget.copy(paper.position)
     if(ready && objectPointer?.finish()){placement.capture();gestureOwned=false;grabbed=false;goWish()}
@@ -362,7 +373,7 @@ export function createCrane(ctx: SceneContext): SceneInstance {
     if (step !== 'fold') return
     gestureOwned = false
     const moved = Math.hypot(x - downX, y - downY)
-    if (moved < 12 && onPaper(x, y)) foldOnce()
+    if (!tapMoved && moved < 12 && onPaper(x, y)) foldOnce()
   }
   const onHitCancel = () => {
     placement.cancel()
@@ -436,6 +447,10 @@ export function createCrane(ctx: SceneContext): SceneInstance {
       })
       wireGestures()
       const initial = ctx.initialProgress ?? 0
+      if (interactionB && initial === 0) {
+        form = Number(/^crane-fold-([0-3])$/.exec(ctx.initialVariant ?? '')?.[1] ?? 0)
+        foldK = 1
+      }
       if (initial >= 1) for (let i = 0; i < FOLD_COUNT; i++) foldOnce()
       if (initial >= 2) goWish()
       if (initial >= 3) completeScene()
@@ -467,6 +482,7 @@ export function createCrane(ctx: SceneContext): SceneInstance {
       if (foldK < 1) {
         foldK = reduced ? 1 : Math.min(1, foldK + dt / FOLD_SECONDS[form])
         if (foldK >= 1) {
+          saveForm()
           if (form >= FOLD_COUNT) goLift()
           else syncOverlayForStep()
         }

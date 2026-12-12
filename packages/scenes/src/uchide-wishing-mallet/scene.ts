@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const REPEAT = '再摇一会儿'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createWishingMallet(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, REPEAT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -77,25 +79,29 @@ export function createWishingMallet(ctx: SceneContext): SceneInstance {
       if (invalid) return
       if (mode === 'undecided') {
         const dx = x - down.x, dy = y - down.y
-        if (Math.hypot(dx, dy) < 6) return
-        if (dy > Math.abs(dx) * 1.2) {
-          // Fine downward samples must stay undecided until the return
-          // threshold, rather than being permanently classified as shaking.
-          if (dy <= 8) return
-          mode = 'return'
-        } else mode = 'play'
+        if (variantB) {
+          if (dy >= 12 && dy > Math.abs(dx) * 1.2) mode = 'return'
+          else if (Math.abs(dx) >= 12 && Math.abs(dx) > Math.abs(dy) * 1.2) mode = 'play'
+          else return
+        } else {
+          if (Math.hypot(dx, dy) < 6) return
+          if (dy > Math.abs(dx) * 1.2) {
+            if (dy <= 8) return
+            mode = 'return'
+          } else mode = 'play'
+        }
       }
       if (mode === 'pickup' || mode === 'return') {
         if (placement.move(x, y) && pointer.finish()) { placement.capture(); beginPlacement(mode === 'pickup' ? 0 : 2, true) }
         return
       }
       const dx = x - previous.x
-      travel += Math.abs(dx)
+      travel = variantB ? Math.max(travel, Math.abs(x - down.x)) : travel + Math.abs(dx)
       angle = THREE.MathUtils.clamp(heldAngle - (x - down.x) * .009, -.45, .45)
       previous.set(x, y); applyPlay()
     },
     onRelease() {
-      if (invalid || mode !== 'play' || travel < 8) { reset(); return }
+      if (invalid || mode !== 'play' || travel < (variantB ? 12 : 8)) { reset(); return }
       placement.release(); mode = 'undecided'
       recordPlayed()
     }, onCancel: reset,

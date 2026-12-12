@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -261,4 +262,20 @@ describe('a contemporary tea break inspired by Blang tea ecology',()=>{
     expect(((s.scene.getObjectByName('tea-cup-saucer') as THREE.Mesh).material as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0xaad4bc)
     expect(((s.scene.getObjectByName('tea-pot-contact-ao') as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity).toBeLessThanOrEqual(.16)
   })
+})
+
+it('B accounts for an off-center handle grab while guiding the spout', () => {
+  setInteractionVariant('B')
+  try {
+    for (const [dx,dy] of [[16,0],[0,-16]]) {
+      const s = mount(1,{isReducedMotion: () => true},320,408)
+      const [x,y] = s.point('tea-pot-handle-grip')
+      pointer(s.hit,'pointerdown',[x+dx,y+dy])
+      const target = dropPoint(s,'tea-pot-handle-grip','tea-cup-interior')
+      pointer(s.hit,'pointermove',target)
+      pointer(s.hit,'pointerup',target)
+      expect(s.progress).toEqual([2])
+      s.instance.dispose()
+    }
+  } finally { setInteractionVariant('A') }
 })

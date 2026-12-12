@@ -1,4 +1,5 @@
 ﻿// @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -41,8 +42,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -344,3 +345,21 @@ describe('an original connected paper swallow kite', () => {
   })
 })
 
+
+it('B supports an offset pickup on a short stage and rejects a scribble', () => {
+  setInteractionVariant('B')
+  try {
+    const at = 1, s = mount(at, { isReducedMotion: () => true }, 320, 224)
+    const [x, y] = s.point(targetName(at), anchor(at))
+    event(s.hit, 'pointerdown', [x, y])
+    for (let n = 0; n < 5; n++) {
+      event(s.hit, 'pointermove', [x + 15, y])
+      event(s.hit, 'pointermove', [x, y])
+    }
+    event(s.hit, 'pointerup', [x, y + 30])
+    expect(s.progress).toEqual([])
+    event(s.hit, 'pointerdown', [x, y + 6])
+    event(s.hit, 'pointerup', [x, y + 31])
+    expect(s.progress).toEqual([at + 1])
+  } finally { setInteractionVariant('A') }
+})

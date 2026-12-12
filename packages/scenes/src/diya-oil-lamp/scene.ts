@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -12,7 +13,7 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
 import { createPathSweep } from '../path-sweep'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import {
   addStageLights, CEL_STYLE, createLampHalo, createPointerRay, createSceneFeedback,
   createStepOverlay, createWarmStage, disposeTree, observeCanvasResize,
@@ -252,6 +253,7 @@ function createDiyaOil(index: number) {
 }
 
 export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const { assertSafeCopy } = shared
   Object.values(COPY).forEach(assertSafeCopy)
@@ -625,6 +627,33 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     })
     return best
   }
+  const previousWick = new THREE.Vector2()
+  const sweepWicks = (x: number, y: number, visited: Set<number>) => {
+    const dx = x - previousWick.x, dy = y - previousWick.y
+    const lengthSq = dx * dx + dy * dy
+    if (lengthSq > 0) lamps.forEach((lamp, i) => {
+      if (visited.has(i)) return
+      const tip = projectTouchPoint(canvas, camera, lamp.tip)
+      if (!tip) return
+      const t = THREE.MathUtils.clamp(((tip.x - previousWick.x) * dx + (tip.y - previousWick.y) * dy) / lengthSq, 0, 1)
+      const px = previousWick.x + dx * t, py = previousWick.y + dy * t
+      if (Math.hypot(px - tip.x, py - tip.y) <= 22 && touch.hit(px, py, [lamp.wick, lamp.tip], { ignore: wickIgnore, radius: 22 })) visited.add(i)
+    })
+    previousWick.set(x, y)
+    for (const i of visited) if (i >= 0) lamps[i].flame.visible = true
+  }
+  // The displayed lamp and the ordered gates share one snap point. Farther
+  // away, pause the lamp and emphasize the guide until the pointer returns.
+  const snapOrbit = (x: number, y: number) => {
+    const radius = Math.hypot(point.x, point.z)
+    const near = insideCanvas(canvas, x, y) && Math.abs(radius - ORBIT_RADIUS) <= .34
+    orbitLine.material.opacity = near ? .46 : .95
+    orbitLine.material.color.setHex(near ? 0xffdfa0 : 0xff9658)
+    if (!near) return false
+    point.x *= ORBIT_RADIUS / radius
+    point.z *= ORBIT_RADIUS / radius
+    return true
+  }
   const syncUI = () => {
     delete hintEl.dataset.progress
     ui.renderDots(checkpoint, 3)
@@ -640,6 +669,12 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     updateMatrices()
   }
   const restorePose = (resetFluid = true) => {
+    if (interactionB) {
+      lamps.forEach(lamp => { lamp.flame.visible = lamp.lit })
+      orbitLine.material.opacity = .46
+      orbitLine.material.color.setHex(0xffdfa0)
+      orbitGuide.children[0].scale.setScalar(1)
+    }
     orbitSweeps.forEach(path => path.reset())
     orbitGuide.children.forEach(object => { if ((object as THREE.Mesh).isMesh) ((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xffdfa0) })
     if (!motion) heldLamp.group.position.copy(checkpoint === 1 || checkpoint === 2 ? HELD : HOMES[2])
@@ -704,7 +739,13 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
     },
     onStart(x, y) {
       feedback.prepare()
-      if (checkpoint === 0) drag = { kind: 'light', visited: new Set([wickAt(x, y)]) }
+      if (checkpoint === 0) {
+        drag = { kind: 'light', visited: new Set([wickAt(x, y)]) }
+        if (interactionB) {
+          previousWick.set(x, y)
+          sweepWicks(x, y, drag.visited)
+        }
+      }
       else if (checkpoint === 1) { orbitSweeps.forEach(path => path.reset()); drag = { kind: 'spin' } }
       else {
         drag = { kind: 'place' }
@@ -719,8 +760,13 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
       if (drag.kind === 'light') {
         const i = wickAt(x, y)
         if (i >= 0) drag.visited.add(i)
+        if (interactionB) sweepWicks(x, y, drag.visited)
       } else if (drag.kind === 'spin') {
         if (!ray.aim(x, y).ray.intersectPlane(orbitPlane, point)) return
+        if (interactionB && !snapOrbit(x, y)) {
+          setSafeText(hintEl, COPY.spin, assertSafeCopy)
+          return
+        }
         const angle = Math.atan2(point.z, point.x)
         orbitSweeps.forEach(path => path.sample([point.x, point.z]))
         const direction = orbitSweeps[0]!.progress >= orbitSweeps[1]!.progress ? 0 : 1, path = orbitSweeps[direction]!
@@ -730,7 +776,14 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
           ;((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(gate < path.next ? 0x9be2b0 : 0xffdfa0)
         })
         hintEl.dataset.progress = 'true'
-        setSafeText(hintEl, path.complete(undefined, ORBIT_COMPLETE_TOLERANCE) ? '圆弧已走完，松手即可。' : sceneTemplate("已沿圆弧行进 {p0}%，沿浅金圆弧继续。", { p0: Math.round(path.progress * 100) }), assertSafeCopy)
+        const ready = path.complete(undefined, ORBIT_COMPLETE_TOLERANCE)
+        const returning = interactionB && !ready && path.progress === 1
+        if (interactionB) {
+          const gate = orbitGuide.children[0] as THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>
+          gate.scale.setScalar(returning ? 3 : 1)
+          if (returning) gate.material.color.setHex(0xffac48)
+        }
+        setSafeText(hintEl, ready ? '圆弧已走完，松手即可。' : returning ? '沿圆弧旋一圈' : sceneTemplate("已沿圆弧行进 {p0}%，沿浅金圆弧继续。", { p0: Math.round(path.progress * 100) }), assertSafeCopy)
         heldLamp.group.position.set(Math.cos(angle) * ORBIT_RADIUS, HELD.y, Math.sin(angle) * ORBIT_RADIUS)
         heldLamp.group.rotation.y = ORBIT_START - angle
         updateMatrices()
@@ -746,11 +799,11 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
       drag = null
       if (!current || !active()) { restorePose(); return }
       if (current.kind === 'light') {
-        if (wickAt(x, y) >= 0) light(current.visited)
+        if (interactionB ? insideCanvas(canvas, x, y) : wickAt(x, y) >= 0) light(current.visited)
         restorePose()
       } else if (current.kind === 'spin') {
         const end = ray.aim(x, y).ray.intersectPlane(orbitPlane, point)
-        const closed = end && orbitSweeps.some(path => path.complete([point.x, point.z], ORBIT_COMPLETE_TOLERANCE))
+        const closed = end && (!interactionB || snapOrbit(x, y)) && orbitSweeps.some(path => path.complete([point.x, point.z], ORBIT_COMPLETE_TOLERANCE))
         if (closed) advance(2)
         else restorePose()
       } else {

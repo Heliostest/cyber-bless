@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -24,6 +25,7 @@ const MOVING = ['陶玉离开石边……', '陶玉朝向岩上的方凹……',
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createUdoUndama(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -86,7 +88,7 @@ export function createUdoUndama(ctx: SceneContext): SceneInstance {
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(i<2?{destination:()=>placement.destination(1),targetLabel:'当前安放位置'}:{direction:directions[i]}), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && placementStep() === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const resetAxes = () => { pathTravel = 0; throwAxes = THROW_DIRECTIONS.map(makeAxisState) }
-  const throwCompletes = (dx: number, dy: number, travel: number) => THROW_DIRECTIONS.some((dir, i) => {
+  const throwCompletes = (dx: number, dy: number, travel: number) => (!interactionB || dy <= -12) && THROW_DIRECTIONS.some((dir, i) => {
     const state = throwAxes[i]!, [end, cross] = directionalAxes(dir, dx, dy)
     if (i > 0 && state.maxCross > Math.max(24, Math.max(state.maxAlong, end!) * .5) + 1e-6) return false
     return completesDirectionalDrag({ ...state, end: end!, cross: cross!, travel })

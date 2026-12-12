@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -387,4 +388,15 @@ describe('Turkish nazar glass eye charm protective display', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B retains a flick when release shifts by one pixel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, {}, 390, false), start = s.point(targetName(2), anchor(2))
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointerup', [start[0] + 1, start[1]])
+    expect(s.haptic).toHaveBeenCalledOnce()
+    expect(s.progress).toEqual([])
+  } finally { setInteractionVariant('A') }
 })

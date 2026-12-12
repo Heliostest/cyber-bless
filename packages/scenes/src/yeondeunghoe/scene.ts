@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { addContactShadow } from '../cozy-furniture'
@@ -320,6 +321,7 @@ function buildLantern(
 }
 
 export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -610,9 +612,11 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
 
   let downX = 0
   let downY = 0
+  let tapMoved = false
   let gestureOwned = false
   const onHitDown = (x: number, y: number) => {
     gestureOwned = true
+    tapMoved = false
     pushHandle?.setEnabled(step === 'ready')
     if (step === 'ready' || step === 'rest') fx.prepare()
     downX = x
@@ -622,7 +626,7 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
     gestureOwned = false
     if (step !== 'ready' && step !== 'rest') return
     const moved = Math.hypot(x - downX, y - downY)
-    if (moved >= 12 || !lanternHitTest(x, y)) return
+    if (tapMoved || moved >= 12 || !lanternHitTest(x, y)) return
     if (step === 'ready') goRise()
     else completeScene()
   }
@@ -638,10 +642,14 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
       isActive: canCue,
       canStart: (x, y) => (step === 'ready' || step === 'rest') && lanternHitTest(x, y),
       onStart: onHitDown,
+      onMove: interactionB ? (x,y) => {
+        tapMoved ||= Math.hypot(x-downX,y-downY) >= 12
+        if (step === 'ready' && downY-y >= 40 && Math.abs(x-downX) <= 24) goRise()
+      } : undefined,
       onRelease: onHitUp,
       onCancel: onHitCancel,
     })
-    pushHandle = gestures.createTilt({
+    if (!interactionB) pushHandle = gestures.createTilt({
       startsOn: (x, y) => gestureOwned && lanternHitTest(x, y),
       pourAngleDeg: 40,
       holdMs: 0,
@@ -650,9 +658,11 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
         goRise()
       },
     })
-    pushHandle.mount(hitLayer, {})
-    pushHandle.setEnabled(false)
-    handles.push(pushHandle)
+    if (pushHandle) {
+      pushHandle.mount(hitLayer, {})
+      pushHandle.setEnabled(false)
+      handles.push(pushHandle)
+    }
 
     actionBtn.addEventListener('click', onActionTap)
   }

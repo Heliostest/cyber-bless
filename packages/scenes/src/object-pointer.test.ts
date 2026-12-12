@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createObjectPointer } from './object-pointer'
 const handles: ReturnType<typeof createObjectPointer>[] = []
@@ -164,4 +165,47 @@ it('keeps blank-space touch scrolling available and claims only the object', () 
   const s = mount()
   const touch = (x: number) => { const e = new Event('touchstart', { cancelable: true }); Object.assign(e, { changedTouches: [{ clientX: x, clientY: 50 }] }); s.layer.dispatchEvent(e); return e.defaultPrevented }
   expect(touch(5)).toBe(false); expect(touch(50)).toBe(true)
+})
+
+it('B exempts only a sole control contact and keeps overlapping and consumed contacts busy', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), control = document.createElement('button'), label = document.createElement('span')
+    control.append(label); document.body.append(control)
+    event(label,'pointerdown'); expect(s.pointer.isBusy()).toBe(false)
+    event(s.layer,'pointerdown',2); expect(s.pointer.isBusy()).toBe(true)
+    event(s.layer,'pointerup',2); expect(s.pointer.isBusy()).toBe(true)
+    event(label,'pointerup'); expect(s.pointer.isBusy()).toBe(false)
+    event(document.body,'pointerdown'); expect(s.pointer.isBusy()).toBe(true)
+    event(document.body,'pointerup')
+    event(s.layer,'pointerdown'); expect(s.pointer.finish()).toBe(true)
+    event(control,'pointerdown',2); event(control,'pointerup',2)
+    expect(s.pointer.isBusy()).toBe(true)
+  } finally { setInteractionVariant('A') }
+})
+
+it.each(['pointermove','pointerup'])('B rejects a captured far %s before sampling and tolerates 16px edge drift', type => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    s.layer.getBoundingClientRect = () => ({left:10,top:0,width:200,height:200}) as DOMRect
+    event(s.layer,'pointerdown'); event(s.layer,type,1,227); event(s.layer,'pointerup',1,90)
+    expect(s.cancel).toHaveBeenCalledOnce(); expect(s.move).not.toHaveBeenCalled()
+    expect(s.release).not.toHaveBeenCalled()
+    event(s.layer,'pointerdown',2); event(s.layer,'pointerup',2,226)
+    expect(s.release).toHaveBeenCalledExactlyOnceWith(226,50)
+  } finally { setInteractionVariant('A') }
+})
+
+it('B observes a stopped outside up before it can strand the owner', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    event(s.layer,'pointerdown')
+    document.body.addEventListener('pointerup', e => e.stopPropagation(), { once:true })
+    event(document.body,'pointerup')
+    expect(s.cancel).toHaveBeenCalledOnce()
+    event(s.layer,'pointerdown',2); event(s.layer,'pointerup',2)
+    expect(s.release).toHaveBeenCalledOnce()
+  } finally { setInteractionVariant('A') }
 })

@@ -1,4 +1,5 @@
 ﻿// @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -322,4 +323,18 @@ describe('a damp unfired clay bowl', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const { call: [type, listener, options], target } of registrations) expect(removed.mock.calls.filter(([t, l, opt], i) => removed.mock.instances[i] === target && t === type && l === listener && capture(opt) === capture(options))).toHaveLength(1)
   })
+})
+
+it('B shows the horizontal wheel stroke and readiness before release', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), start = s.point('clay-wheel-rim')
+    const rim = s.scene.getObjectByName('clay-wheel-rim')!
+    expect(rim.userData.interactionCues[0]).toMatchObject({ kind: 'drag', direction: [1, 0] })
+    pointer(s.hit, 'pointerdown', start)
+    pointer(s.hit, 'pointermove', [start[0] + 45, start[1]])
+    expect(s.overlay.querySelector('.scene-hint')?.getAttribute('data-ready')).toBe('true')
+    pointer(s.hit, 'pointercancel', start)
+    expect(s.overlay.querySelector('.scene-hint')?.hasAttribute('data-ready')).toBe(false)
+  } finally { setInteractionVariant('A') }
 })

@@ -1,4 +1,5 @@
 ﻿// @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -322,4 +323,16 @@ describe('freely shaking a connected two-tube angklung', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B keeps the current shake through a one-pixel reversal', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    const [x, y] = s.point(targetName(0), anchor(0))
+    event(s.hit, 'pointerdown', [x, y])
+    for (const dx of [12, 11, 23]) event(s.hit, 'pointermove', [x + dx, y])
+    event(s.hit, 'pointerup', [x + 23, y])
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

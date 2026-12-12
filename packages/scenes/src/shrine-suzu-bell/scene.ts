@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishBell, finishStrand } from './finish'
 import { turnedSolid } from '../turned-solid'
 import * as THREE from 'three'
@@ -14,7 +15,8 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { addContactShadow } from '../cozy-furniture'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { updateDirectionalDragHint } from '../directional-drag'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import {
   addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage,
@@ -205,6 +207,7 @@ function createDynamicOpenTube(
 
 /** A shrine's round suzu and thick bell rope; one ring, a gentle return, then a quiet greeting. */
 export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
@@ -915,11 +918,27 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
       sync()
     }
   }
+  let pullThreshold = 45, peakTravel = 0
+  const pullReady = (dx: number, dy: number) => dy >= pullThreshold && dy > Math.abs(dx) * 1.1
+  const clearReady = () => {
+    if (variantB && checkpoint === 0) updateDirectionalDragHint(ui.hintEl, false, COPY.ready, safe)
+  }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) { matrices(); return !motion && checkpoint < 3 && touchTarget.hit(x, y, sources()) },
-    onStart(x, y) { downX = x; downY = y; pullSlideSounded = false; feedback.prepare(); if (!reduced()) host.wakeUp() },
+    onStart(x, y) {
+      peakTravel = 0
+      if (variantB && checkpoint === 0) {
+        const start = projectTouchPoint(canvas, camera, grip)
+        const goal = projectTouchPoint(canvas, camera, target)
+        pullThreshold = start && goal ? THREE.MathUtils.clamp(.85 * (goal.y - start.y), 24, 45) : 45
+      }
+      downX = x; downY = y; pullSlideSounded = false; feedback.prepare(); if (!reduced()) host.wakeUp() },
     onMove(x, y) {
+      if (variantB) {
+        peakTravel = Math.max(peakTravel, Math.hypot(x - downX, y - downY))
+        if (checkpoint === 0) updateDirectionalDragHint(ui.hintEl, pullReady(x - downX, y - downY), COPY.ready, safe)
+      }
       if (checkpoint === 0 && !reduced()) {
         const amt = THREE.MathUtils.clamp((y - downY) / 90, 0, 1)
         const side = THREE.MathUtils.clamp((x - downX) / 520, -0.07, 0.07)
@@ -935,7 +954,8 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
       pullSlideSounded = false
       const dx = x - downX, dy = y - downY
       matrices()
-      const valid = checkpoint === 0 ? dy >= 45 && dy > Math.abs(dx) * 1.1 : Math.hypot(dx, dy) < 12 && touchTarget.hit(x, y, sources())
+      clearReady()
+      const valid = checkpoint === 0 ? pullReady(dx, dy) : peakTravel < 12 && Math.hypot(dx, dy) < 12 && touchTarget.hit(x, y, sources())
       if (valid) perform()
       else {
         restorePose()
@@ -945,7 +965,7 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
         }
       }
     },
-    onCancel() { pullSlideSounded = false; if (!motion) restorePose() },
+    onCancel() { clearReady(); pullSlideSounded = false; if (!motion) restorePose() },
   })
   const action = () => {
     if (!active() || pointer.isBusy() || motion || checkpoint === 3) return

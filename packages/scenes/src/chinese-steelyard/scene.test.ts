@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -348,3 +349,22 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   if(at===1){expect(s.progress).toEqual([]);step(s,at)}
   expect(s.progress).toEqual([nextProgress(at)]);
 });
+
+it('B guides the ring up and then home in one carry', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true })
+    const p = s.point(targetName(1), anchor(1))
+    const goal = () => {
+      const destination = cues(s)[0].cue.destination!
+      const v = (typeof destination === 'function' ? destination() : destination.getWorldPosition(new THREE.Vector3())).project(s.camera)
+      return 91 + (1 - v.y) * 204
+    }
+    expect(goal()).toBeCloseTo(p[1] - 28)
+    beginCarry(s, 1, p)
+    event(s.hit, 'pointermove', [p[0], p[1] - 28])
+    expect(goal()).toBeCloseTo(p[1])
+    event(s.hit, 'pointerup', p)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
+})

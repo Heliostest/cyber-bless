@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneJoin, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -21,6 +22,7 @@ const MOVING = ['长弦轻轻回振，细光掠过木面……', '中弦来回�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createFinnishKantele(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -93,6 +95,10 @@ export function createFinnishKantele(ctx: SceneContext): SceneInstance {
     if (!inputActive() || !motion) return
     const playedStep = motion.step; acceptedActions++; at = ((playedStep + 1) % 3) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => {
+      if (interactionB) {
+        ctx.onVariantChange?.(`kantele:${Math.min(acceptedActions, 3)}:${at}`)
+        if (!callbackActive()) return
+      }
       ctx.onProgress?.(acceptedActions >= 3 ? 2 : 1); if (!callbackActive()) return
       feedback.impact({ freqs: [[329.63,392,440][playedStep] ?? 329.63], duration: .09, gain: .003, type: 'sine' })
 
@@ -129,6 +135,14 @@ export function createFinnishKantele(ctx: SceneContext): SceneInstance {
       if (started || disposed) return
       started = true; const initial = ctx.initialProgress ?? 0; at = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
       acceptedActions = at === 3 ? 3 : at === 2 ? 3 : at
+      const saved = interactionB && /^kantele:(1:1|2:2|3:[012])$/.exec(ctx.initialVariant ?? '')
+      if (saved) {
+        const [, count, next] = saved[0].split(':').map(Number)
+        if (at === (count >= 3 ? 2 : 1)) {
+          acceptedActions = count
+          at = next as Checkpoint
+        }
+      }
       restore(); resize(); stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
       ui.actionBtn.addEventListener('click', action); finishBtn.addEventListener('click', finish); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
     },

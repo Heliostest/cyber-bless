@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { createFreeBeats } from './free-beats'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -18,6 +20,7 @@ const HINTS = [
 ]
 
 export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -83,6 +86,8 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     }
     return found
   }
+  const lightPress = (side: Side, x: number, y: number, end: number, drift: number, min: number, peak: number) =>
+    variantB && end >= 8 && end <= 40 && drift <= 10 && min >= -8 && peak <= 40 && pickSide(x, y) === side
   const reset = () => {
     if (held !== null) { closures[held] = 0; rebounds[held] = 0 }
     held = candidate = null; invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0
@@ -92,7 +97,7 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
-    isActive: inputActive,
+    isActive: () => inputActive() && !(variantB && at === 2),
     canStart(x, y) { candidate = pickSide(x,y); return candidate !== null },
     onStart(x, y) {
       const selected = candidate
@@ -107,16 +112,29 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
       along = y-down.y; const cross = x-down.x
       maxAlong = Math.max(maxAlong,along); minAlong = Math.min(minAlong,along); backtrack = Math.max(backtrack,maxAlong-along); maxCross = Math.max(maxCross,Math.abs(cross))
       closures[held] = ctx.isReducedMotion?.() ? 0 : THREE.MathUtils.clamp(along/60,0,.95); applyPose()
-      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: pathTravel }), HINTS[at]!, safe)
+      updateDirectionalDragHint(ui.hintEl, !invalid && (completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: pathTravel })
+        || lightPress(held, x, y, along, maxCross, minAlong, maxAlong)), HINTS[at]!, safe)
     },
     onRelease(x, y) {
       const side = held, end = y-down.y, cross = x-down.x, travel = pathTravel + Math.hypot(x-previous.x,y-previous.y)
       const tap = travel <= 10 && Math.hypot(cross,end) <= 8
       const squeeze = completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross, travel })
-      if (side !== null && !invalid && (tap || squeeze)) { held = null; contact(side) } else reset()
+      if (side !== null && !invalid && (tap || squeeze || lightPress(side, x, y, end, maxCross, minAlong, maxAlong))) { held = null; contact(side) } else reset()
     },
     onCancel: reset,
   })
+  const freeBeats = variantB ? createFreeBeats(ui.hitLayer, canvas, {
+    active: () => inputActive() && at === 2,
+    pickSide, prepareInput, lightPress, contact,
+    preview(side, amount, ready = false) {
+      rebounds[side] = 0
+      closures[side] = ctx.isReducedMotion?.() ? 0 : amount
+      if (!disposed) {
+        applyPose()
+        updateDirectionalDragHint(ui.hintEl, ready, HINTS[at]!, safe)
+      }
+    },
+  }) : null
   const sync = () => {
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); sideButtons.style.display = at === 3 ? 'none' : 'flex'
@@ -145,7 +163,7 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     })
   }
   const finish = (event: MouseEvent) => {
-    if (event.detail > 1 || !inputActive() || pointer.isBusy() || at !== 2 || !prepareInput()) return
+    if (event.detail > 1 || !inputActive() || pointer.isBusy() || freeBeats?.busy() || at !== 2 || !prepareInput()) return
     at = 3; restore()
     withHostCallbacks(() => {
       ctx.onProgress?.(3); if (!callbackActive()) return
@@ -158,13 +176,13 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     // after its guided-right label becomes the free-play left action. A new
     // sequence (detail 1), keyboard activation (0), or the other stable button
     // can start free play immediately, without imposing a rhythm timer.
-    if ((event.detail > 1 && (at < 2 || event.currentTarget === guidedClickOwner)) || !inputActive() || pointer.isBusy() || !sideEnabled(side) || !prepareInput()) return
+    if ((event.detail > 1 && (at < 2 || event.currentTarget === guidedClickOwner)) || !inputActive() || pointer.isBusy() || freeBeats?.busy() || !sideEnabled(side) || !prepareInput()) return
     guidedClickOwner = at < 2 && event.detail > 0 ? event.currentTarget : null
     contact(side)
   }
   const action = (event: MouseEvent) => buttonBeat(at === 1 ? 1 : 0,event)
   const rightAction = (event: MouseEvent) => buttonBeat(1,event)
-  const blur = () => { lifecycleVersion++; pointer.cancel(); restore(); sync() }
+  const blur = () => { lifecycleVersion++; pointer.cancel(); freeBeats?.clear(); restore(); sync() }
   const focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera), target = new THREE.Vector3(0,.55,0), direction = new THREE.Vector3(1.5,4.6,6.2).normalize()
@@ -189,7 +207,7 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     },
     update(dt) {
       if (!started || disposed) return
-      if (!active()) { lifecycleVersion++; pointer.cancel(); if (!suspended) { suspended = true; restore(); sync() }; feedback.update(); return }
+      if (!active()) { lifecycleVersion++; pointer.cancel(); freeBeats?.clear(); if (!suspended) { suspended = true; restore(); sync() }; feedback.update(); return }
       if (notifying) return
       if (suspended) { suspended = false; sync() }
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt,0,.05) : 0
@@ -203,7 +221,7 @@ export function createSpanishCastanets(ctx: SceneContext): SceneInstance {
     },
     dispose() {
       if (disposed) return
-      disposed = true; lifecycleVersion++; pointer.dispose(); stopResize(); feedback.dispose(); removeCues.forEach(remove => remove())
+      disposed = true; lifecycleVersion++; pointer.dispose(); freeBeats?.dispose(); stopResize(); feedback.dispose(); removeCues.forEach(remove => remove())
       ui.actionBtn.removeEventListener('click',action); rightButton.removeEventListener('click',rightAction); finishButton.removeEventListener('click',finish)
       guardedEvents.forEach(type => { window.removeEventListener(type,guardCallbackInput,true); ui.hitLayer.removeEventListener(type,guardCallbackInput,true) })
       window.removeEventListener('blur',blur); window.removeEventListener('focus',focus); style.dispose(); disposeTree(model.subject); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay','scene-overlay--stage')

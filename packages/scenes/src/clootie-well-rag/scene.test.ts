@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Isolate the existing object, geometry and callback contract from the ending clock.
 // Real automatic endings are covered by quiet-ending-legacy-scenes and the craft integration suites.
@@ -48,11 +49,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390) {
+function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390, height = 520) {
   const canvas = document.createElement('canvas'), overlay = document.createElement('div')
   document.body.append(canvas, overlay)
-  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: 520 } })
-  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height: 520, right: width, bottom: 520 }) as DOMRect
+  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height, right: width, bottom: height }) as DOMRect
   const progress: number[] = [], saveWish = vi.fn(), complete = vi.fn(), haptic = vi.fn()
   overlay.addEventListener('scene:complete', complete)
   const instance = createClootieWellRag({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress,
@@ -570,3 +571,14 @@ function pendingPoint(layer: EventTarget, point: [number, number]): [number, num
  const start = pendingStarts.get(layer) ?? point
  return [start[0]+(point[0]-start[0])*.20,start[1]+(point[1]-start[1])*.20]
 }
+
+it('B tolerates a 10 px branch miss on a short canvas', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true }, 320, 224)
+    const [x, y] = project(s, object('clootie-branch-target'))
+    pointer(s.hit, 'pointerdown', project(s, object('clootie-rag-handle')))
+    pointer(s.hit, 'pointerup', [x, y + 10])
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
+})

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -164,6 +165,7 @@ function createRiverPebbleGeometry(): THREE.BufferGeometry {
 }
 
 export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -965,7 +967,8 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     downX = e.clientX
     downY = e.clientY
     if (pickedFromTray) {
-      goHang()
+      if (variantB) dragHandle?.setEnabled(true)
+      else goHang()
     } else {
       grabHome.copy(loose.position)
       grabRotation.copy(loose.quaternion)
@@ -979,7 +982,13 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
   }
 
   const onHitMove = (e: PointerEvent) => {
-    if (!canAct() || e.pointerId !== interactionPointerId || step !== 'hang' || !grabbed || e.buttons === 0) return
+    if (!canAct() || e.pointerId !== interactionPointerId || !grabbed || e.buttons === 0) return
+    if (variantB && step === 'pick' && pickedFromTray) {
+      if (!(Math.hypot(e.clientX - downX, e.clientY - downY) >= 8)) return
+      goHang()
+      if (disposed || !canAct()) return
+    }
+    if (step !== 'hang') return
     if (e.clientX !== downX || e.clientY !== downY) pointerMoved = true
     moveStripTo(e.clientX, e.clientY)
     if (bambooHitTest(e.clientX, e.clientY)) goWish()
@@ -1007,6 +1016,15 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     dragHandle = gestures.createDrag({
       startsOn: (x, y) => canAct() && onStrip(x, y),
       hitTest: (x, y) => {
+        if (variantB && step === 'pick') {
+          const rect = canvas.getBoundingClientRect()
+          if (!pickedFromTray || !grabbed || !canAct() || !Number.isFinite(x) || !Number.isFinite(y)
+            || x < rect.left || y < rect.top || x > rect.left + rect.width || y > rect.top + rect.height) return false
+          const tap = Math.hypot(x - downX, y - downY) < 8
+          if (tap && !onStrip(x, y)) return false
+          goHang()
+          if (tap || disposed || !canAct()) return false
+        }
         if (x !== downX || y !== downY) pointerMoved = true
         if (!pickedFromTray || pointerMoved) moveStripTo(x, y)
         return bambooHitTest(x, y)
@@ -1079,7 +1097,7 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
         dragHandle?.setEnabled(false)
         return
       }
-      dragHandle?.setEnabled(step === 'hang')
+      dragHandle?.setEnabled(step === 'hang' || (variantB && step === 'pick' && grabbed))
       for (const h of handles) h.update(dt)
       const reduced = ctx.isReducedMotion?.() ?? false
       const t = reduced ? 0 : performance.now() * 0.001

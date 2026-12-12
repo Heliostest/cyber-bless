@@ -1,4 +1,5 @@
 ﻿// @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -39,10 +40,10 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
-  const height = width === 1280 ? 408 : 390, left = 17, top = 89
+  const height = stageHeight ?? (width === 1280 ? 408 : 390), left = 17, top = 89
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
   canvas.getBoundingClientRect = () => ({ left, top, width, height }) as DOMRect
   const progress: number[] = [], saveWish = vi.fn(), complete = vi.fn(), haptic = vi.fn()
@@ -253,4 +254,17 @@ describe('an original painted miniature house', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const [type, listener, opts] of registrations) expect(removed.mock.calls.some(([t, l, o]) => t === type && l === listener && capture(o) === capture(opts)), type).toBe(true)
   })
+})
+
+it('B rejects a stationary panel and accepts the marked drag', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const start = s.point('house-color-panel')
+    pointer(s.hit, 'pointerdown', start)
+    pointer(s.hit, 'pointerup', start)
+    expect(s.progress).toEqual([])
+    drag(s, 'house-color-panel', 'house-facade-slot')
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

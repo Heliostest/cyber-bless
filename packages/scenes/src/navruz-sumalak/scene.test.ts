@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -29,11 +30,11 @@ import { createNavruzSumalak } from './scene'
 const live: ReturnType<typeof createNavruzSumalak>[] = []
 beforeEach(() => { drawn.scene = drawn.camera = drawn.renderer = null })
 afterEach(() => { live.forEach(s => s.dispose()); live.length = 0; document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390) {
+function mount(initialProgress = 0, extra: Partial<SceneContext> = {}, width = 390, height = 520) {
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
-  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: 520 } })
-  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height: 520, right: width, bottom: 520 }) as DOMRect
+  Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height, right: width, bottom: height }) as DOMRect
   const progress: number[] = [], saveWish = vi.fn(), complete = vi.fn(), haptic = vi.fn()
   overlay.addEventListener('scene:complete', complete)
   const instance = createNavruzSumalak({ canvas, overlay, gestures: Gestures, shared: Shared, initialProgress,
@@ -55,7 +56,7 @@ function object(name: string) {
 function project(s: Mounted, obj: THREE.Object3D): Point {
   drawn.scene!.updateMatrixWorld(true); drawn.camera!.updateMatrixWorld(true)
   const p = obj.getWorldPosition(new THREE.Vector3()).project(drawn.camera!)
-  return [(p.x + 1) * s.canvas.clientWidth / 2, (1 - p.y) * 260]
+  return [(p.x + 1) * s.canvas.clientWidth / 2, (1 - p.y) * s.canvas.clientHeight / 2]
 }
 function pointer(target: EventTarget, type: string, [x, y]: Point, pointerId = 1, extra: Record<string, unknown> = {}) {
   const event = new Event(type, { bubbles: true, cancelable: true })
@@ -352,4 +353,39 @@ it('applies terracotta hearth surface, baked crevice AO, contact shadows, simmer
  for(const shadow of ['navruz-hearth-contact-ao','navruz-sharing-mat-contact-ao','navruz-neighbor-bowl-contact-ao','navruz-serving-bowl-contact-ao']){
   expect(drawn.scene!.getObjectByName(shadow),shadow).toBeTruthy()
  }
+})
+
+it('B keeps the spoon head close to its origin when the handle first moves', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const head = object('navruz-wooden-spoon-bowl')
+    const before = project(s, head)
+    const handle = object('navruz-long-wooden-handle')
+    const point = new THREE.Vector3(-.1, .55, -.27).applyMatrix4(handle.matrixWorld).project(drawn.camera!)
+    const x = (1 + point.x) * 160, y = (1 - point.y) * 112
+    pointer(s.hit, 'pointerdown', [x, y])
+    pointer(s.hit, 'pointermove', [x + 2, y])
+    const after = project(s, head)
+    expect(after[0] - before[0]).toBeGreaterThan(1)
+    expect(Math.hypot(after[0] - before[0], after[1] - before[1])).toBeLessThan(4)
+    pointer(s.hit, 'pointercancel', [x + 2, y])
+    stir(s)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
+})
+
+it('B keeps a short bowl nudge separate from carrying it to the mat', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true }, 320, 224)
+    const from = project(s, object('navruz-serving-bowl'))
+    const to = project(s, object('navruz-sharing-mat'))
+    const dx = to[0] - from[0], dy = to[1] - from[1], span = Math.hypot(dx, dy)
+    pointer(s.hit, 'pointerdown', from)
+    pointer(s.hit, 'pointerup', [from[0] + 6 * dx / span, from[1] + 6 * dy / span])
+    expect(s.progress).toEqual([])
+    drag(s, 'navruz-serving-bowl', 'navruz-sharing-mat')
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

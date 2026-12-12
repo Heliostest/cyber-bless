@@ -533,6 +533,19 @@ export function createClothSmoothing(
       }
       return true
     },
+    nextStrip() {
+      // Locate the least smoothed interior row, leaving room for the brush width at each hem.
+      let best = Infinity, z = 0
+      for (let j = 1; j < nz; j++) {
+        let sum = 0
+        for (let i = 1; i < nx; i++) sum += coverage[index(i,j)]!
+        if (sum < best) {
+          best = sum
+          z = flatZ[index(Math.floor(nx/2),j)]!
+        }
+      }
+      return THREE.MathUtils.clamp(z, -.28, .28)
+    },
     progress() {
       let sum = 0
       let samples = 0

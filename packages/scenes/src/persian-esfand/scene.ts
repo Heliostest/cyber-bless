@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { createSoftPlume } from '@wbr/scene-runtime/soft-plume'
@@ -23,6 +24,7 @@ const MOVING = ['提起盛好种子的小锅……', '移到炉上，种子渐�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createEsfand(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -70,10 +72,16 @@ export function createEsfand(ctx: SceneContext): SceneInstance {
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const inspectRotate = (dx:number,dy:number) => { if (!carrying()) return; placement.rotate(dx*.012,0);  matrices() }
+  let minimum = 40
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { ignore: touchIgnore, radius: 22 }) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (placementSteps.has(at)) placement.begin(carryStep(),x,y) },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return };
+      if (variantB && at === 2) {
+        const rect = canvas.getBoundingClientRect()
+        minimum = THREE.MathUtils.clamp(.8 * (rect.top + rect.height - y), 28, 40)
+      }
+      down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (placementSteps.has(at)) placement.begin(carryStep(),x,y) },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
       if (placementSteps.has(at)) { if (!invalid && placement.move(x,y) && pointer.finish()) { placement.capture(); advance(true) }; return }
@@ -82,11 +90,11 @@ export function createEsfand(ctx: SceneContext): SceneInstance {
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // Held input previews the current motion; valid release completes the placement.
       pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
-      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
+      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }, minimum), HINTS[at]!, safe)
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
-      const valid = placementSteps.has(at) ? !invalid && placement.move(x,y) : !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel })
+      const valid = placementSteps.has(at) ? !invalid && placement.move(x,y) : !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel }, minimum)
       if (valid) { if (placementSteps.has(at)) { placement.capture(); advance(true) } else advance(false) } else if (carrying() && !invalid && insideCanvas(canvas,x,y)) placement.release(); else reset()
     }, onRotate: inspectRotate,
     onRebase(x,y) { if (carrying()) placement.rebase(x,y) },

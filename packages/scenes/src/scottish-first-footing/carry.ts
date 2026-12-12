@@ -4,7 +4,7 @@ import { createPosePlacement } from '../pose-placement'
 type Model = ReturnType<typeof createFirstFootingModel>
 type Pose = { position: THREE.Vector3; quaternion: THREE.Quaternion }
 
-export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE.Camera, model: Model, scene: THREE.Object3D) {
+export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE.Camera, model: Model, scene: THREE.Object3D, interactionB = false, onBlocked?: () => void) {
   const anchor=new THREE.Vector3(...model.anchors[2]!),hover=model.seat.clone().add(new THREE.Vector3(0,.38,0))
   const placement=createPosePlacement(canvas,camera,model,scene,{planeNormal:new THREE.Vector3(0,1,0),destination:(_step,goal)=>goal.add(new THREE.Vector3(0,.38,0))})
   model.root.updateWorldMatrix(true,true)
@@ -48,6 +48,38 @@ export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE
     camera.updateWorldMatrix(true,false);const p=value.clone().project(camera),rect=canvas.getBoundingClientRect()
     return{x:rect.left+(p.x+1)*rect.width/2,y:rect.top+(1-p.y)*rect.height/2}
   }
+  let lastSafe: Pose | undefined
+  const rememberGrip = () => {
+    const { x, y } = project(coal.localToWorld(anchor.clone()))
+    const r = canvas.getBoundingClientRect()
+    if (x >= r.left + 12 && x <= r.left + r.width - 12 && y >= r.top + 12 && y <= r.top + r.height - 12) {
+      lastSafe = pose()
+    }
+  }
+  const recoverGrip = () => {
+    if (!interactionB || !lastSafe) return
+    apply(lastSafe)
+    entered = inside(lastSafe)
+  }
+  const approach = [new THREE.Vector3(.45,.5,.85), new THREE.Vector3(.45,.5,.40),
+    new THREE.Vector3(.45,.5,-.02), new THREE.Vector3(-.75,.5,-.02)]
+  const route = [hover, ...approach.slice().reverse()]
+  let waypoint: { from: Pose; entered: boolean; goal: THREE.Vector3 } | undefined
+  function destination() {
+    if (!interactionB) return placement.destination(2)
+    if (waypoint && waypoint.entered === entered && waypoint.from.position.equals(coal.position)
+      && waypoint.from.quaternion.equals(coal.quaternion)) return waypoint.goal.clone()
+    const from = pose()
+    // Aim for the furthest reachable bend, including the turn in front of the hearth.
+    for (const position of route) {
+      if (position === hover && !entered) continue
+      if (!sweep(from, { position, quaternion: from.quaternion }).clear) continue
+      const goal = model.root.localToWorld(position.clone().add(anchor.clone().applyQuaternion(from.quaternion)))
+      waypoint = { from, entered, goal }
+      return goal.clone()
+    }
+    return model.root.localToWorld(approach[0]!.clone().add(anchor))
+  }
   function begin(_step:number,x:number,y:number){
     const home=pose();assisted=null;coal.updateWorldMatrix(true,false)
     if(Math.abs(coal.position.y-.5)>epsilon){
@@ -63,13 +95,18 @@ export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE
       apply(lifted);entered ||= inside(lifted)
     }
     if(!placement.begin(2,x,y)){apply(home);return false}
+    if (interactionB) rememberGrip()
     return true
   }
   const safeSeat=()=>sweep(pose(),{position:model.seat.clone(),quaternion:identity.clone()}).clear
   const ready=(x:number,y:number)=>entered&&coal.position.z<-.3&&placement.ready(x,y)&&safeSeat()
   function move(x:number,y:number){
     const before=pose();placement.move(x,y);const candidate=pose(),path=sweep(before,candidate)
-    if(!path.clear){apply(path.last);entered ||= inside(path.last);placement.rebase(x,y);return false}
+    if(!path.clear){apply(path.last);entered ||= inside(path.last);placement.rebase(x,y)
+      if (interactionB) { rememberGrip(); onBlocked?.() }
+      return false
+    }
+    if (interactionB) rememberGrip()
     entered ||= inside(candidate)
     return ready(x,y)
   }
@@ -83,12 +120,14 @@ export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE
       const previous=pose()
       if(!placement.rotate(yaw/count,0)||!sweep(previous,pose()).clear){apply(before);return false}
     }
+    if (interactionB) rememberGrip()
     return true
   }
   function assist(){
+    recoverGrip()
     const original=pose(),wasEntered=entered,contact=project(coal.localToWorld(anchor.clone()))
     if(!begin(0,contact.x,contact.y))return false
-    const start=pose(),nodes=[start.position.clone(),new THREE.Vector3(.45,.5,.85),new THREE.Vector3(.45,.5,.40),new THREE.Vector3(.45,.5,-.02),new THREE.Vector3(-.75,.5,-.02),hover.clone(),new THREE.Vector3(-1.8,.5,.06),new THREE.Vector3(.9,.5,-.02)]
+    const start=pose(),nodes=[start.position.clone(),...approach,hover.clone(),new THREE.Vector3(-1.8,.5,.06),new THREE.Vector3(.9,.5,-.02)]
     const orientation=[start.quaternion,identity],queue=[0],parents=new Map<number,number>([[0,-1]]),goal=5*2+1
     const statePose=(state:number):Pose=>({position:nodes[Math.floor(state/2)]!.clone(),quaternion:orientation[state%2]!.clone()})
     for(let head=0;head<queue.length&&!parents.has(goal);head++){
@@ -108,9 +147,9 @@ export function createFirstFootingCarry(canvas: HTMLCanvasElement, camera: THREE
     return true
   }
   return {
-    destination: (_step?:number)=>placement.destination(2),begin,move,ready,rotate,
-    rebase:(x:number,y:number)=>placement.rebase(x,y),release(){placement.release()},
-    cancel(){placement.cancel();assisted=null},reset(at:number){placement.cancel();assisted=null;entered=at>=2},
+    destination: (_step?:number)=>destination(),begin,move,ready,rotate,
+    rebase:(x:number,y:number)=>placement.rebase(x,y),release(){placement.release();recoverGrip()},
+    cancel(){placement.cancel();assisted=null},reset(at:number){placement.cancel();assisted=null;entered=at>=2;lastSafe=undefined},
     capture(){placement.capture()},settle(amount:number){placement.settle(amount)},assist,
     animateAssisted(amount:number){
       if(!assisted)return

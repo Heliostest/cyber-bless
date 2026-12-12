@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
 import { addContactShadow } from '../cozy-furniture'
@@ -55,6 +56,7 @@ const shadeRadius = (y: number) => {
 }
 
 export function createLantern(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -105,7 +107,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
       setHint(COPY.hintLight)
       setSafeText(actionBtn, COPY.lightTap, assertSafeCopy)
     } else if (step === 'wish') {
-      setHint(COPY.hintWish)
+      setHint(interactionB && ctx.deferWishWriting ? '把木牌拖到灯下' : COPY.hintWish)
       setSafeText(actionBtn, COPY.hangTap, assertSafeCopy)
     } else if (step === 'rest') {
       setHint(COPY.hintRest)
@@ -336,7 +338,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
     addInteractionCue(board, {
       kind: 'drag', label: '把木牌拖到灯下',
       destination: () => carried.destination(0),
-      targetLabel: '灯下挂点', enabled: () => canCue() && step === 'wish' && litT >= 1,
+      targetLabel: '灯下挂点', enabled: () => canCue() && step === 'wish' && (interactionB || litT >= 1),
     }),
     addInteractionCue(lanternZone, {
       kind: 'tap', label: '点按灯笼结束静看',
@@ -396,16 +398,19 @@ export function createLantern(ctx: SceneContext): SceneInstance {
 
   let downX = 0
   let downY = 0
+  let tapMoved = false
   let gestureOwned = false
   const onHitDown = (x: number, y: number) => {
     gestureOwned = true
     dragHandle?.setEnabled(step === 'wish')
     fx.prepare()
+    tapMoved = false
     downX = x
     downY = y
     if (step === 'wish') { grabbed = true; carried.begin(0,x,y); fx.sound('woodTap', { duration: 0.14, strength: 0.34 }) }
   }
   const onHitMove = (x: number, y: number) => {
+    if (interactionB && step === 'light') tapMoved ||= Math.hypot(x-downX,y-downY) >= 12
     if (step !== 'wish' || !grabbed) return
     const ready=carried.move(x,y); dragTarget.copy(plaque.position)
     if (ready && objectPointer?.finish()) { grabbed=false; gestureOwned=false; goRest() }
@@ -419,7 +424,7 @@ export function createLantern(ctx: SceneContext): SceneInstance {
     if (step !== 'light' && step !== 'rest') return
     gestureOwned = false
     const moved = Math.hypot(x - downX, y - downY)
-    if (moved >= 12 || !pointer.hits(x, y, [lanternZone])) return
+    if (tapMoved || moved >= 12 || !pointer.hits(x, y, [lanternZone])) return
     if (step === 'light') goWish()
     else completeScene()
   }

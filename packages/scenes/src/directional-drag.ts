@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { bindSceneText } from './scene-localization'
 
 type DirectionalDrag = {
@@ -32,18 +33,24 @@ export function updateDirectionalDragHint(hint: HTMLElement, ready: boolean, fal
  */
 export function completesDirectionalDrag(drag: DirectionalDrag, minimum = 40, fullDistance = 60) {
   if (!Object.values(drag).every(Number.isFinite)) return false
+  const variantB = isInteractionB()
+  // A false start followed by a return across the origin adds two lengths
+  // to travel. Discount just that retraced distance, never the net threshold.
+  const reversal = variantB && drag.end >= 8 && drag.along >= 8 && drag.minAlong < 0
+    && drag.backtrack <= -drag.minAlong + 1e-6 ? -drag.minAlong : 0
   // The model clamps at fullDistance. Once both the last pose and release are
   // still fully extended in the intended direction, an earlier correction or
   // wobbly path must not make that completed pose spring back.
-  if (drag.along + 1e-6 >= fullDistance && drag.end + 1e-6 >= fullDistance && drag.minAlong >= -24
+  if (!variantB && drag.along + 1e-6 >= fullDistance && drag.end + 1e-6 >= fullDistance && drag.minAlong >= -24
     && Math.abs(drag.cross) <= Math.max(24, drag.end * .5) + 1e-6) return true
   const extent = Math.max(drag.maxAlong, drag.end)
   const correction = Math.max(24, extent * .2) + 1e-6
   const crossLimit = Math.max(24, extent * .5) + 1e-6
   return drag.along + 1e-6 >= minimum && drag.end + 1e-6 >= minimum
-    && drag.minAlong >= -24 && drag.backtrack <= correction && drag.maxAlong - drag.end <= correction
+    && drag.minAlong + reversal >= -24 - (variantB ? 1e-6 : 0)
+    && drag.backtrack - reversal <= correction && drag.maxAlong - drag.end <= correction
     && drag.maxCross <= crossLimit && Math.abs(drag.cross) <= crossLimit
     // Scale the path budget with the intended movement instead of imposing
     // the old 90px ceiling. A repeated sideways scribble is still rejected.
-    && drag.travel <= Math.max(90, extent * 2) + 1e-6
+    && drag.travel - 2 * reversal <= Math.max(90, extent * 2) + 1e-6
 }

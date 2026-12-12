@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as gestures from '@wbr/gestures'
@@ -227,4 +228,17 @@ describe('continuous mallet handling', () => {
     s.instance.dispose(); s.instance.dispose(); button.click(); s.pointer('pointerdown', from); s.pointer('pointerup', [from[0] + 45, from[1]]); s.run(2)
     expect(s.saved).toEqual([]); expect(s.overlay.childElementCount).toBe(0)
   })
+})
+
+it('B ignores side jitter until a deliberate shake', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1), start = s.playPoint()
+    s.pointer('pointerdown', start)
+    for (const dx of [6, -3, 5, 0]) s.pointer('pointermove', [start[0] + dx, start[1]])
+    s.pointer('pointerup', start)
+    expect(s.saved).toEqual([])
+    s.play(14)
+    expect(s.saved).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

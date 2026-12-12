@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishDaruma } from './finish'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -39,7 +40,7 @@ const COPY = {
 
 const HEIGHT = 1.72
 const REST_Y = 0.135
-const HELD_Y = REST_Y + 0.12
+
 /** Resting on its block the brush leans toward the face; lifted, it turns upright to paint. */
 const BRUSH_REST_TILT = 1.2
 const BRUSH_HELD_TILT = 0.42
@@ -103,6 +104,8 @@ function makeShadow() {
 }
 
 export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
+  const HELD_Y = REST_Y + (interactionB ? .29 : .12)
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
   Object.values(COPY).forEach(assertSafeCopy)
@@ -432,7 +435,10 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   const pointers = new Set<number>()
   let dragId: number | null = null
   let brushHeld = false
-  let downY = 0
+  let downX = 0, downY = 0
+  let tapTarget: 'eye' | 'acknowledge' | undefined
+  const moveDoll = (e: PointerEvent) => placement.move(e.clientX,e.clientY)
+    && (!interactionB || e.clientY - downY >= 12)
   let dragLean = 0
 
   const paintTarget = eyes[returning ? 1 : 0]
@@ -590,7 +596,12 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     dragId = e.pointerId
     brushHeld = step === 0 && onBrush(e.clientX, e.clientY)
     if (brushHeld) triggerInkDip(0, 0, 0.85)
+    downX = e.clientX
     downY = e.clientY
+    if (interactionB) {
+      tapTarget = step === 0 && !brushHeld && onEye(downX,downY) ? 'eye'
+        : step === 1 && returning ? 'acknowledge' : undefined
+    }
     if(step===2 && !placement.begin(0,e.clientX,e.clientY)){cancelDrag();return}
     fx.prepare()
     try { hitLayer.setPointerCapture(e.pointerId) } catch { /* optional on synthetic surfaces */ }
@@ -599,6 +610,10 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     if (!canAct()) { cancelDrag(); return }
     if (dragId !== e.pointerId || pointers.size !== 1 || blockedMulti) return
     if (e.buttons === 0) { cancelDrag(); return }
+    if (interactionB && !brushHeld && step !== 2) {
+      if (Math.hypot(e.clientX-downX,e.clientY-downY) >= 12) tapTarget = undefined
+      return
+    }
     if (step === 0) {
       if (pointer.aim(e.clientX, e.clientY).ray.intersectPlane(dragPlane, hitPoint)) {
         brushTarget.copy(hitPoint).sub(tipFor(BRUSH_HELD_TILT))
@@ -612,7 +627,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
       // Like other placements, a carried brush settles as soon as its tip reaches
       // the blank eye; the finger does not have to find the exact release spot.
       if (brushHeld && onEye(e.clientX, e.clientY)) { paintEye(); return }
-    } else if (step === 2 && placement.move(e.clientX,e.clientY)) {
+    } else if (step === 2 && moveDoll(e)) {
       placement.capture(); settle()
     }
   }
@@ -624,11 +639,14 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
       return
     }
     const currentStep = step
-    const arrived = currentStep===2 && placement.move(e.clientX,e.clientY)
+    const arrived = currentStep===2 && moveDoll(e)
     if(arrived){placement.capture();settle();return}
+    const tap = Math.hypot(e.clientX-downX,e.clientY-downY) < 12
+    const paint = !interactionB || brushHeld || (tap && tapTarget === 'eye')
+    const acknowledge = !interactionB || (tap && tapTarget === 'acknowledge')
     cancelDrag()
-    if (currentStep === 0 && onEye(e.clientX, e.clientY)) paintEye()
-    else if (currentStep === 1 && returning && onDoll(e.clientX, e.clientY)) leaveWish()
+    if (currentStep === 0 && paint && onEye(e.clientX, e.clientY)) paintEye()
+    else if (currentStep === 1 && returning && acknowledge && onDoll(e.clientX, e.clientY)) leaveWish()
 
   }
   const onCancel = (e: PointerEvent) => {

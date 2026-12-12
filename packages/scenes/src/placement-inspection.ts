@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { bindSceneAttribute, sceneJoin } from './scene-localization'
 import { setSafeText } from './procedural-kit'
@@ -7,7 +8,9 @@ import type { createPosePlacement } from './pose-placement'
 export function setPlacementInspectionHelp(element: HTMLElement, enabled: boolean) {
   if (enabled) {
     element.dataset.placementInspection = 'true'
-    bindSceneAttribute(element, 'title', '双指拖动可转动查看。')
+    bindSceneAttribute(element, 'title', isInteractionB()
+      ? '双指拖动物品转动查看；点按辅助按钮继续操作。'
+      : '双指拖动可转动查看。')
   } else delete element.dataset.placementInspection
 }
 

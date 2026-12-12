@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -336,4 +337,15 @@ describe('Kagami biraki sake cask', () => {
     event(s.hit, 'pointerdown', near); event(s.hit, 'pointermove', [near[0] + dx, near[1] + dy]); event(s.hit, 'pointerup', [near[0] + dx, near[1] + dy])
     expect(s.progress).toEqual([1])
   })
+})
+
+it('B accepts the short lift after deliberate travel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{isReducedMotion: () => true},320)
+    drag(s,0,0,-4)
+    expect(s.progress).toEqual([])
+    drag(s,0,0,-14)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

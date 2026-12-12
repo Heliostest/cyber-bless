@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Preserve this suite's geometry, pointer and callback contract in isolation.
 // The real animation clock and legacy-input lock are covered in quiet-ending-atelier-scenes.test.ts.
@@ -37,8 +38,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : 560, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, height = width === 1280 ? 600 : 560) {
+  const left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -590,3 +591,17 @@ function pendingPoint(layer: HTMLElement, point: [number, number]): [number, num
  const start = pendingStarts.get(layer) ?? point
  return [start[0]+(point[0]-start[0])*.20,start[1]+(point[1]-start[1])*.20]
 }
+
+it('B rejects pickup jitter but rinses at the water marker', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const p = s.point('indigo-bundle-body'), q = s.point('indigo-rinse-water')
+    const span = Math.hypot(q[0] - p[0], q[1] - p[1])
+    event(s.hit, 'pointerdown', p)
+    event(s.hit, 'pointerup', [p[0] + (q[0] - p[0]) * 5 / span, p[1] + (q[1] - p[1]) * 5 / span])
+    expect(s.progress).toEqual([])
+    drag(s)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
+})

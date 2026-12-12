@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -21,6 +22,7 @@ const MOVING = ['抬起蓝旗一端……', '展开完整旗串……', '挂稳�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createPrayerFlags(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -64,6 +66,7 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
     offset.subVectors(grip,point);held={step,index,x,y,radius:Math.min(22,Math.max(16,canonicalFrom.distanceTo(goal)*.48)),moved:false}
   }
   const moveEnd=(x:number,y:number)=>{
+    if (interactionB && !held && Math.hypot(x - down.x, y - down.y) >= 5) prepareEnd(down.x, down.y)
     if(!held||!Number.isFinite(x)||!Number.isFinite(y)||!insideCanvas(canvas,x,y))return false
     aim(x,y);if(!ray.ray.intersectPlane(plane,point))return false
     const desired=point.clone().add(offset),target=model.targets[held.step]!
@@ -90,7 +93,7 @@ export function createPrayerFlags(ctx: SceneContext): SceneInstance {
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0;prepareEnd(x,y) },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!interactionB) prepareEnd(x,y) },
     onMove(x,y){if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}if(!invalid&&moveEnd(x,y)&&pointer.finish())advance(true)},
     onRelease(x,y){if(!invalid&&moveEnd(x,y))advance();else if(invalid||!insideCanvas(canvas,x,y))reset();else held=null }, onCancel: reset,
   })

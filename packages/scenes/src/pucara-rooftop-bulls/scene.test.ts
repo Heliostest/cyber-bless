@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -409,4 +410,23 @@ describe('close inspection before placement', () => {
     expect(s.overlay.getAttribute('data-close-inspection')).toBe('ready')
     s.button.click(); s.run(1); expect(s.progress).toEqual([])
   })
+})
+
+it('B keeps a parked grip visible and assist available after an edge release', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{isReducedMotion: () => true},320)
+    const [x,y] = s.point(targetName(0),cues(s)[0]!.cue.anchor)
+    const rect = s.host.querySelector('canvas')!.getBoundingClientRect()
+    const edge: [number,number] = [rect.left+rect.width-1,rect.top+1]
+    event(s.hit,'pointerdown',[x-30,y])
+    event(s.hit,'pointermove',edge)
+    event(s.hit,'pointerup',edge)
+    const [px,py] = s.point(targetName(0),cues(s)[0]!.cue.anchor)
+    expect(px).toBeLessThanOrEqual(rect.left+rect.width-11.99)
+    expect(py).toBeGreaterThanOrEqual(rect.top+11.99)
+    expect(s.progress).toEqual([])
+    s.button.click()
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -35,6 +36,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original digital spring craft, without copying an artisan's motif or enacting a religious rite. */
 export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -189,7 +191,15 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   const restore = (resetFluid = false) => { egg.position.copy(at >= 2 ? SEATED : HOME); brush.position.copy(BRUSH_HOME); motif.visible = at >= 1; if (resetFluid || reduced()) { liquidClock = 0; dipCooldown = 0; dyePoolLiquid.material.clearcoat = .42; dyePoolLiquid.reset() }; matrices() }
   const carry=createPosePlacement(canvas,camera,{pose(_step,n){egg.position.lerpVectors(HOME,SEATED,n);matrices()},roots:[egg],targets:[paintSurface]},scene)
   const enabled = (step: number) => () => active() && !motion && at === step
-  addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: paintSurface, targetLabel: '青蓝蛋壳' })
+  const paintGuide = () => {
+    const goal = paintSurface.getWorldPosition(new THREE.Vector3()).project(camera)
+    const handle = grip.getWorldPosition(new THREE.Vector3()).project(camera)
+    const contact = tip.getWorldPosition(new THREE.Vector3()).project(camera)
+    goal.x += handle.x - contact.x
+    goal.y += handle.y - contact.y
+    return goal.unproject(camera)
+  }
+  addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: interactionB ? paintGuide : paintSurface, targetLabel: '青蓝蛋壳' })
   addInteractionCue(paintSurface, { kind: 'drag', label: '轻托彩蛋', priority: 3, enabled: enabled(1), destination: () => carry.destination(0), targetLabel: '陶杯浅色杯沿' })
   addInteractionCue(paintSurface, { kind: 'tap', label: '轻点彩蛋细看', priority: 3, enabled: enabled(2) })
   finishCraft(world,
@@ -210,9 +220,9 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   const acceptsDrop = (x: number, y: number) => {
     if(at===1)return carry.move(x,y)
     if (!insideCanvas(canvas, x, y) || travel < 12 || Math.hypot(x - down.x, y - down.y) < 12) return false
-    const targets = at === 0 ? [paintSurface, shell] : [cupTarget, rim], ignore = moving()
+    const targets = at === 0 ? (interactionB ? [paintSurface] : [paintSurface, shell]) : [cupTarget, rim], ignore = moving()
     const contact = projectTouchPoint(canvas, camera, at === 0 ? tip : egg)
-    return !!contact && !touch.occluded(contact.x, contact.y, targets, { ignore }) && touch.hit(contact.x, contact.y, targets, { ignore })
+    return !!contact && !touch.occluded(contact.x, contact.y, targets, { ignore }) && touch.hit(contact.x, contact.y, targets, { ignore, radius: interactionB ? 18 : 22 })
   }
   const reset = () => { carry.cancel(); dragging = false; travel = 0; dropFeedback.clear(); if (!motion) restore(true) }
   const pointer = createObjectPointer(ui.hitLayer, {

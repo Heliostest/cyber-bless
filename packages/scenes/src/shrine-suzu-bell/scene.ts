@@ -1,3 +1,4 @@
+import { finishBell, finishStrand } from './finish'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
@@ -356,6 +357,7 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
     hole.scale.set(1, 1, 0.26)
   }
 
+  finishBell(timber, bell, darkGold)
   const rope = new THREE.Group(); rope.name = 'suzu-braided-rope'; hanging.add(rope)
   const ropeMeshes: THREE.Mesh[] = []
 
@@ -363,6 +365,7 @@ export function createShrineSuzuBell(ctx: SceneContext): SceneInstance {
   const braidStrands = [cream, rust, green].map((material, i) => {
     const writer = createDynamicOpenTube(BRAID_SEGS, BRAID_RADIAL, material, false)
     writer.mesh.name = `suzu-braid-strand-${i}`
+    finishStrand(writer.mesh, i)
     detail(writer.mesh)
     rope.add(writer.mesh)
     ropeMeshes.push(writer.mesh)

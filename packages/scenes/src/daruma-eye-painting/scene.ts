@@ -1,3 +1,4 @@
+import { finishDaruma } from './finish'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -313,6 +314,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   faceMesh.userData.toonSurface = { outline: false }
   doll.add(faceMesh)
 
+  const pupilInk = ink.clone()
   const pupils: THREE.Mesh[] = []
   const eyes: THREE.Mesh[] = []
   // Takasaki's documented order: the first eye is the one on the viewer's right
@@ -331,7 +333,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
     const eye = addDisk(0.15, 0.164, 0.022, white)
     eye.name = `daruma-eye-target-${eyeName}`
     eyes.push(eye)
-    const pupil = addDisk(0.105, 0.119, 0.028, ink)
+    const pupil = addDisk(0.105, 0.119, 0.028, pupilInk)
     pupil.name = `daruma-pupil-${eyeName}`
     pupil.visible = i === 0 && returning
     pupils.push(pupil)
@@ -356,6 +358,7 @@ export function createDarumaEyePainting(ctx: SceneContext): SceneInstance {
   }
   doll.add(stroke([[-0.08, 0.595], [0, 0.586], [0.08, 0.595]], 0.005, redPaint))
   doll.add(stroke([[-0.21, 0.24], [0, 0.21], [0.21, 0.24]], 0.011, gold, 0.019))
+  finishDaruma(doll, shell, faceMesh, ink, gold)
 
   // The brush rests on a small wooden block at the stand's front-right, inside a
   // phone-width frame, its inked tip already pointing toward the face.

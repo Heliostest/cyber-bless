@@ -18,6 +18,7 @@
     "./stylized-water": "./src/stylized-water.ts",
     "./ritual-optics": "./src/ritual-optics.ts",
     "./craft-surfaces": "./src/craft-surfaces.ts",
+    "./subject-finish": "./src/subject-finish.ts",
     "./procedural-noise-atlas": "./src/procedural-noise-atlas.ts",
     "./soft-plume": "./src/soft-plume.ts",
     "./prop-geometry": "./src/prop-geometry.ts",

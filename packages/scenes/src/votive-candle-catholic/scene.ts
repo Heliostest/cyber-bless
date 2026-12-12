@@ -1,3 +1,4 @@
+import { finishVotive } from './finish'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -145,6 +146,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   const start = new THREE.Vector3(-.60, .15, .65), placed = new THREE.Vector3(0, .79, .01)
   const main = candle(world, 1, step >= 2); main.group.name = 'votive-main-candle'
   main.group.position.copy(step ? placed : start)
+  finishVotive(world, main, { stone, stoneFace, steel, waxBody, wax, fireMat, coreMat })
   const mainShadow = addContactShadow(world, {
     name: 'votive-main-candle-ao',
     width: 0.28,

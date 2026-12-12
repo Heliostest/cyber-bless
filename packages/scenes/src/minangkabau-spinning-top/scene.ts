@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -69,7 +70,8 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   // The axial tip touches the board; all spinning geometry rotates together around that contact point.
   const rotor = new THREE.Group(); rotor.name = 'top-rotor'; rotor.position.copy(AXLE); world.add(rotor)
   const profile = [[0, 0], [.025, 0], [.055, .035], [.13, .13], [.29, .27], [.45, .40], [.52, .53], [.53, .62], [.49, .71], [.38, .80], [.24, .845], [.12, .85], [0, .85]]
-  add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), wood, [0, 0, 0], 'top-rounded-body', rotor)
+  const rotorWood = wood.clone()
+  add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), rotorWood, [0, 0, 0], 'top-rounded-body', rotor)
   for (const [y, radius, material] of [[.53, .519, walnut], [.67, .513, pale], [.755, .435, sage]] as const) {
     const ring = add(new THREE.TorusGeometry(radius, .014, 14, 64), material, [0, y, 0], 'top-inlay-ring', rotor); ring.rotation.x = Math.PI / 2; ring.userData.toonSurface = { outline: false }
   }
@@ -118,6 +120,19 @@ export function createMinangkabauSpinningTop(ctx: SceneContext): SceneInstance {
   addInteractionCue(bead, { kind: 'drag', label: '拉动木珠松开棉绳', priority: 3, enabled: cueActive(0), destination: anchor, targetLabel: '木板浅色圆点' })
   addInteractionCue(cap, { kind: 'tap', label: '轻点木帽停稳', priority: 3, enabled: cueActive(1) })
   addInteractionCue(cap, { kind: 'tap', label: '轻点木帽静看', priority: 3, enabled: cueActive(2) })
+  finishCraft(world,
+    [rotorWood, timber('x', 0xe77b25, .69) + `
+      float curl=wash(vec2(P.x*4.,97.*P.y+sin(9.*P.x)));
+      col*=.67+.37*smoothstep(.13,.65,P.y)+.096*(curl-.5);
+      col+=.17*pow(gloss,13.);
+    `],
+    [wood, timber('z', 0xdfa158, .51)],
+    [walnut, timber('y', 0x974319, .74)],
+    [sage, satin(0x0a5452, 0x49bc9e, .15, .89)],
+    [cotton, woven(0xfff0cf, .72)],
+    [pale, satin(0xebac64, 0xffedaf, .1)],
+  )
+
   const touchTarget = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -HOME.y)
   const point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()

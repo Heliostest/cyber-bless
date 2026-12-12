@@ -1,5 +1,9 @@
 # 棉线慢成
 
+## 2026-12-12 器物显示
+
+棉束和传动绳加细纤维，蜜色轮缘内侧压暗，轮毂偏红棕，轴心映冷光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/indian-charkha-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#indian-charkha)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 ## 2026-11-23 棉纤、纺线、纱锭与传动绳材质及几何 craft 改进
 
 仅在 `model.ts` 内改进手纺棉纤维与绳线表现，不改动 `scene.ts`、镜头、光照、交互步骤、文案、目录隐藏状态（仍位于 `APP_HIDDEN_SCENE_IDS`）及既有文化来源归属（`indian-charkha-craft`）：

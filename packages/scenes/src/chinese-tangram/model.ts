@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -28,12 +29,13 @@ export function createTangramModel() {
     ['parallelogram',0xe4a2aa,[[4,0],[4,2],[3,3],[3,1]]],
   ]
   const pieces:THREE.Group[]=[],destinations:THREE.Vector3[]=[]
+  const shells: THREE.Mesh[] = []
   for(const [name,color,points] of definitions){
     const center=new THREE.Vector2(points.reduce((s,p)=>s+p[0]!,0)/points.length,points.reduce((s,p)=>s+p[1]!,0)/points.length)
     const shape=new THREE.Shape();points.forEach((p,i)=>shape[i?'lineTo':'moveTo']((p[0]!-center.x)*.6*.985,-(p[1]!-center.y)*.6*.985));shape.closePath()
     const geometry=new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false,steps:1});geometry.rotateX(-Math.PI/2)
     const piece=new THREE.Group();piece.name='tangram-'+name;subject.add(piece);pieces.push(piece)
-    add(piece,piece.name+'-shell',geometry,[material(color,.74),maple])
+    shells.push(add(piece,piece.name+'-shell',geometry,[material(color,.74),maple]))
     destinations.push(new THREE.Vector3((center.x-2)*.6,.045,(center.y-2)*.6))
   }
   const moving=[3,4,6],starts=[new THREE.Vector3(2,.045,-.40),new THREE.Vector3(0,.045,2.0),new THREE.Vector3(-2,.045,-.35)],rotations=[0,Math.PI/4,-Math.PI]
@@ -51,5 +53,15 @@ export function createTangramModel() {
   }
   pose(0,0)
   const roots=moving.map(i=>pieces[i]!),targets=roots.map(p=>p.children[0]!)
+  subjectFinish.apply(subject, 'chinese-tangram-surface', [
+    [shells, `
+      float grain=wash(vec2(P.x*6.,P.z*49.+sin(4.*P.x)));
+      col=mix(vec3(L),col,1.36)*(.83+.18*grain+.15*P.x-.14*P.z);
+      col+=.064*smoothstep(.09,.50,P.x-P.z);
+      col*=.79+.21*smoothstep(.01,.08,P.y);
+    `],
+    [edge, subjectFinish.timber('x', 0x9d5927, 0xffc780)],
+    [cotton, subjectFinish.fibres + `col*=vec3(.87,.96,1.)*(.95+.06*wash(P.xz*2.));`],
+  ])
   return {subject,pieces,pose,targets,roots,anchors:roots.map(()=>[0,.09,0] as [number,number,number])}
 }

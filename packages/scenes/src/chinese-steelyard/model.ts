@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original assisted steelyard; authored levelling poses, without calibrated measurements. */
@@ -22,5 +23,13 @@ export function createSteelyardModel(){
  const counterweight=mesh('steelyard-counterweight',revolve([[0,-.65],[.155,-.65],[.185,-.642],[.216,-.614],[.22,-.592],[.172,-.418],[.148,-.382],[.094,-.346],[.068,-.34],[0,-.34]]),bronze,weight)
  function pose(step:number,n:number){const t=THREE.MathUtils.clamp(Number.isFinite(n)?n:0,0,1),theta=step===0?.18*(1-t):0,w=step===0?THREE.MathUtils.lerp(.35,.85,t):.85,lift=step===1?THREE.MathUtils.lerp(0,.28,t):step===2?THREE.MathUtils.lerp(.28,0,t):0;root.position.y=lift===0?0:lift;beamPivot.rotation.z=theta===0?0:theta;pan.position.set(-.85*Math.cos(theta),1.85-.85*Math.sin(theta),0);weight.position.set(w*Math.cos(theta),1.85+w*Math.sin(theta),0);root.updateMatrixWorld(true)}
  pose(0,0)
+ subjectFinish.apply(root, 'chinese-steelyard-surface', [
+   [wood, subjectFinish.timber('x', 0x612b1a, 0xe79041) + `col*=.83+.17*smoothstep(.0,.21,abs(P.x));`],
+   [brass, subjectFinish.brass + `col*=.73+.27*smoothstep(-1.04,-.90,P.y);`],
+   [bronze, subjectFinish.alloy(0x66301e, 0xbf5a2e, 0xffca72) + `col+=.15*ribbon(P.y+.602,.012);`],
+   [orange, subjectFinish.dye(0xf2711c, 0xffdf57, 'keyLight') + `
+     col+=.12*(wash(P.xy*147.)-.5)+.13*pow(gloss,6.);
+   `],
+ ])
  return{root,subject:root,beamPivot,beam,hinge,liftRing,pan,pin,cords,bowl,fruit,stem,weight,eye,weightCord,counterweight,pose,targets:[counterweight,liftRing,liftRing],roots:[counterweight,liftRing,liftRing],anchors:[[0,-.48,.16],[.12,.04,.018],[.12,.04,.018]] as [number,number,number][]}
 }

@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -168,6 +169,17 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   addInteractionCue(clothGrip, { kind: 'drag', label: '拿起软布', priority: 3, enabled: enabled(0), destination: bowl, targetLabel: '木勺凹面' })
   addInteractionCue(grip, { kind: 'drag', label: '握住木柄', priority: 3, enabled: enabled(1), destination: () => projectedGuide(seat.getWorldPosition(new THREE.Vector3()),grip.getWorldPosition(new THREE.Vector3()),spoon.getWorldPosition(new THREE.Vector3())), targetLabel: '木勺展托' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点木勺细看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [carved, timber('y', 0xd8742a, .33) + `
+      col*=.88+.14*keyLight;
+      col+=vec3(.19,.135,.082)*pow(gloss,13.)+.12*rim*rim;
+    `],
+    [grain, satin(0x87371c, 0xec8930, .13, .49)],
+    [walnut, timber('x', 0x894324)],
+    [walnutPeg, timber('y', 0x954421)],
+    [linen, woven(0x3da998, .77, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const moving = () => at === 0 ? cloth : spoon

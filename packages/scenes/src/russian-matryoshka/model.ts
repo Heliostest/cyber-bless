@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 const PROFILE = [[0,.34],[.06,.43],[.18,.52],[.38,.58],[.60,.60],[.82,.57],[1.02,.526],[1.20,.475],[1.40,.36],[1.52,.325],[1.66,.38],[1.84,.395],[2,.33],[2.12,.23],[2.18,.12],[2.20,0]]
@@ -66,7 +67,7 @@ export function createMatryoshkaModel(){
   }
   const lower=new THREE.Group();lower.name='matryoshka-lower';subject.add(lower)
   const bottom=[[0,0],[.34,0],...sample(.015,1.02,48),[.464,1.02],[.464,1.09],[.441,1.09],...sample(1.01,.18,40,true),[.32,.10],[0,.10],[0,0]]
-  lathe('matryoshka-lower-shell',bottom,lower,50,0x5ab0b5,0xe3806a)
+  const lowerShell=lathe('matryoshka-lower-shell',bottom,lower,50,0x5ab0b5,0xe3806a)
   decorations(lower,'matryoshka-large','lower',0xe68b72)
   const upper=new THREE.Group();upper.name='matryoshka-upper';subject.add(upper)
   const top=[...sample(1.04,2.20,58),[0,2.13],...sample(2.125,1.16,49,true),[.474,1.10],[.474,1.04],[radius(1.04),1.04]]
@@ -105,5 +106,14 @@ export function createMatryoshkaModel(){
     subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'russian-matryoshka-surface', [
+    [[upperShell, smallShell, lowerShell], subjectFinish.polish + `
+      float stripe=pow(max(0.,1.-abs(R.x+.65)),6.);
+      col*=.83+.15*smoothstep(.0,1.86,P.y);
+      col*=1.-.16*ribbon(P.y-1.03,.023);
+      col+=vec3(1.,.94,.8)*stripe*.14;
+    `],
+    [pad, subjectFinish.fibres + `col*=vec3(.76,.95,.9);`],
+  ])
   return {subject,pose,targets:[upperShell,smallShell,upperShell],roots:[upper,small,upper],anchors:[[.04,2.17,.125],[.28,1.30,.35],[.04,2.17,.125]] as [number,number,number][]}
 }

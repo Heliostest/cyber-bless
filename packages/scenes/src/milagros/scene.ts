@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -285,6 +286,19 @@ export function createMilagros(ctx: SceneContext): SceneInstance {
   const input = wish.querySelector('input')
   if (input) { bindSceneAttribute(input, 'aria-label', COPY.wishLabel); bindSceneAttribute(input, "placeholder", COPY.wishPlaceholder) }
   const feedback = createSceneFeedback(ctx)
+  finishCraft(world,
+    [charmMaterials[0], burnish(0xb4571a, 0xf3951d, 0xffdf80, .63) + `col+=.18*ribbon(P.x-.62*P.y+.036,.032);`],
+    [charmMaterials[1], burnish(0x586883, 0x85b3c0, 0xeefaff, .67) + `col+=.21*ribbon(P.x-.44*P.y+.021,.028);`],
+    [charmMaterials[2], burnish(0x9a3c20, 0xe68b56, 0xffb98b, .65) + `col+=.18*ribbon(P.x-.7*P.y+.055,.03);`],
+    [charmMaterials[3], burnish(0x9c5014, 0xffb42d, 0xffea89, .68) + `col+=.21*ribbon(P.x-.5*P.y-.036,.022);`],
+    [[pinMat, decorativeCharmMaterial], burnish(0x954c23, 0xda9951, 0xffda8f, .66)],
+    [wood, timber('x', 0xc47539, .69)],
+    [darkWood, timber('y', 0x974222, .64)],
+    [paper, woven(0xffe3b2, .34) + `
+      col-=.147*smoothstep(.78,1.,max(abs(P.x)/.935,abs(P.y)/.715));
+    `],
+  )
+
   const ray = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.62), point = new THREE.Vector3()

@@ -182,6 +182,9 @@ export function createKomorebiMeadow({
       );
     }
     if (kind === 'garden') {
+      // The 5.25 × 4.25 tangram mat extends beyond the paving. Allow for the
+      // width and sway of each tuft around the stitched edges and loose pieces.
+      if (id === 'chinese-tangram' && Math.abs(px) < 2.92 && Math.abs(pz - .52) < 2.42) return false;
       // Single-margin check matching actual 0.245m tuft radius so grass hugs the stone curb & moss border without a 70cm bald gap.
       return !isInsideGardenPaving(px, pz, .19);
     }

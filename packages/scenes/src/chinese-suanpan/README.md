@@ -1,5 +1,9 @@
 # 拨珠见数
 
+## 2026-12-12 器物显示
+
+算珠弧面用琥珀色和浅蜜色区分个位，铜角提亮，木框较深，竹杆留浅色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-zhusuan.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-suanpan)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

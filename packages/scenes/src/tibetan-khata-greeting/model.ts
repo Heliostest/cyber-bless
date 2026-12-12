@@ -1,3 +1,4 @@
+import { finishParts, tone, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
   createRapierSoftBodyHost,
@@ -255,6 +256,9 @@ export function createKhataModel(options: KhataModelOptions = {}) {
   const clothGeometry = new THREE.BufferGeometry()
   clothGeometry.setAttribute('position', new THREE.Float32BufferAttribute(clothPositions, 3))
   clothGeometry.setAttribute('color', new THREE.Float32BufferAttribute(clothColors, 3))
+  // Rest coordinates keep the fibres attached through both hand poses.
+  const rest = vertRing.flatMap((ring, i) => [ring / RINGS, section[vertSec[i]!]!.x / .19 + .5])
+  clothGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(rest, 2))
   clothGeometry.setIndex([...solidIndices, ...edgeIndices])
   clothGeometry.addGroup(0, solidIndices.length, 0)
   clothGeometry.addGroup(solidIndices.length, edgeIndices.length, 1)
@@ -1165,6 +1169,16 @@ export function createKhataModel(options: KhataModelOptions = {}) {
   }
 
   pose(0, 0)
+  finishParts(root, 'tibetan-khata-greeting', [
+    [/^khata-cloth$/, `
+      float fold = sin(6.283*U.x+.35)*.05;
+      col *= vec3(.92,.95,1.)*(.97+fold+.076*keyLight);
+      col += vec3(.15,.13,.085)*pow(gloss,3.);
+    ` + weave('U*vec2(1.4,.28)')],
+    [/^khata-fringe/, 'col *= vec3(.93,.94,.98);'],
+    [/^khata-giver-(jacket|upper|lower)/, tone(0x933427, 0xe75b2e, 0xffaa53, '.74*keyLight+.34*P.y+.06') + weave('P.xy')],
+    [/^khata-guest-(jacket|upper|lower)/, tone(0x144357, 0x008b80, 0x68e5b7, '.74*keyLight+.34*P.y+.06') + weave('P.xy')],
+  ])
   return {
     root,
     subject,

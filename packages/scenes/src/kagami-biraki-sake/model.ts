@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -671,6 +672,14 @@ export function createKagamiBirakiModel(){
   sakeSurface.addSwirlImpulse(1.2*strength)
  }
  const resetLiquid=()=>{liquidClock=0;sakeSurface.reset()}
+ finishParts(root, 'kagami-biraki-sake', [
+   [/^woven-komo-wrap$/, tone(0x85411d, 0xd79834, 0xffe580, '.58*keyLight+.38*P.y', .55) + 'col *= .94+.09*wash(vec2((P.x+P.z)*155.,P.y*4.));'],
+   [/^(komo-edge-trim|rope-hoop)/, tone(0x6c301d, 0xb56b2a, 0xf0b256) + weave('P.xy')],
+   [/^prepared-lid/, tone(0xbd702e, 0xecaa55, 0xffe499, '.51*keyLight+.35+.18*P.z') + woodGrain('P.zx', .73) + 'col *= .83+.17*smoothstep(.0,.047,abs(P.x));'],
+   [/^mallet-head$/, tone(0x8b381c, 0xcf6e24, 0xffbd55) + woodGrain('P.xy+vec2(0.,P.z)', 1.4)],
+   [/^mallet-handle$/, tone(0x743319, 0xb45b22, 0xfda142) + woodGrain('P.yx')],
+   [/^ribbon-/, 'col = mix(vec3(L),col,1.5);' + weave('P.xy')],
+ ])
  return {
   root,subject,cask,caskStand:caskStandBuild.root,malletTray:malletTrayBuild.root,handleCradle:handleCradleBuild.root,barrel,wrap,liquid,sakeSurface:sakeSurface.mesh,lids,mallet,head,handle,
   targets:[mallet,mallet,mallet],roots:[mallet,mallet,mallet],anchors:[[0,.11,.04],[0,.11,.04],[0,.11,.04]] as [number,number,number][],

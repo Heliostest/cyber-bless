@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -427,6 +428,18 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   )
   toriiZone.position.set(0, 1.3, 0)
   world.add(toriiZone)
+
+  finishCraft(world,
+    [[pillarMatLeft, pillarMatRight], satin(0xab2022, 0xff803d, .2, .61) + `
+      col*=.71+.31*smoothstep(-1.15,-.18,P.y);
+      col+=.093*(wash(P.xy*vec2(89.,3.))-.5);
+      col+=.135*ribbon(R.x+.4,.144);
+    `],
+    [[nukiMat, gakuzukaMat], satin(0xb21f21, 0xe9562e, .14, .62)],
+    [shimakiMat, timber('x', 0xb32b22, .54)],
+    [kasagiMat, timber('x', 0xff6930, .43) + `col+=.093*keyLight;`],
+    [ink, satin(0x192740, 0x47546a, .18, .73)],
+  )
 
   const pointer = createPointerRay(canvas, camera)
   /** Taps and swipes that start on the torii are the scene's; elsewhere the page scrolls. */

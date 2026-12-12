@@ -1,3 +1,4 @@
+import { finishParts, tone, weave, paperFibres } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import {
@@ -671,5 +672,16 @@ export function createChitoseAmeModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'shichigosan-chitose-ame', [
+   [/^chitose-bag-front/, `
+     float printRed = smoothstep(.13,.39,col.r-col.g);
+     col *= mix(vec3(1.,.71,.64),vec3(1.,1.,.93),smoothstep(.04,.52,P.y));
+     col = mix(col,vec3(.95,.12,.21)*(.82+.18*keyLight),.78*printRed);
+   ` + paperFibres('P.xy')],
+   [/^chitose-bag-(side|back|floor)/, tone(0xce4a40, 0xf79a76, 0xffe1aa, '.54*keyLight+.63*P.y')],
+   [/^chitose-(handle|grip|obi)/, tone(0x972133, 0xee323f, 0xff895f) + weave('P.xy')],
+   [/^chitose-(coat|sleeve)/, tone(0xc85324, 0xff9928, 0xffe477, '.62*keyLight+.53*P.y+.08') + weave('P.xy')],
+   [/^chitose-(trouser|hips)/, tone(0x20536a, 0x388e8d, 0x7acabc) + weave('P.xy')],
+ ])
  return {root,subject,bag,handle,grip,candies,child,head,palms,raisedFingers,contacts,rest,floor,front,pose,targets:[grip,grip,grip],roots:[bag,bag,bag],anchors:[new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025),new THREE.Vector3(0,0,.025)]}
 }

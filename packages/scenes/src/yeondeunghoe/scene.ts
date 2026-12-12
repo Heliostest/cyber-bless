@@ -1,3 +1,4 @@
+import { finishCraft, satin } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { addContactShadow } from '../cozy-furniture'
 import { createQuietEnding } from '../quiet-ending'
@@ -303,6 +304,18 @@ function buildLantern(
     halo.sprite.position.y = 0.14
     group.add(halo.sprite)
   }
+  finishCraft(group,
+    [shellMat, `
+      float tip=smoothstep(.04,.95,U.y);
+      col*=mix(vec3(1.14,1.03,.89),vec3(1.25,.73,.89),tip);
+      col+=vec3(.31,.102,.086)*tip+vec3(.12,.066,.022);
+      col+=.051*(wash(U*vec2(32.,81.))-.5);
+    `],
+    [tipMat, `col+=vec3(.19,.12,.049)*(.5+U.y);`],
+    [baseCupMat, satin(0x9a2936, 0xee764a, .13, .5)],
+    [ribMat, satin(0xa64d28, 0xebac68, .13, .43)],
+  )
+
   return { group, light, shellMat, tipMat, coreMat, halo }
 }
 
@@ -448,6 +461,13 @@ export function createYeondeunghoe(ctx: SceneContext): SceneInstance {
   const cradle = new THREE.Mesh(applyPedestalTone(new THREE.LatheGeometry(cradleProfile, 48), 0.304, 0.448), plinthMat)
   cradle.name = 'lantern-cradle'
   world.add(cradle)
+  finishCraft(world,
+    [plinthMat, satin(0x9a513d, 0xf1af79, .125, .51) + `
+      col*=mix(vec3(.88,.75,.75),vec3(1.08,1.02,.96),smoothstep(.03,.34,P.y));
+      col+=vec3(.22,.109,.054)*smoothstep(.27,.44,P.y);
+      col+=.066*(wash(P.xy*47.)-.5);
+    `],
+  )
   const cradleShadow = addContactShadow(world, {
     name: 'yeondeunghoe-cradle-contact-ao',
     width: 0.22,

@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -123,6 +124,26 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
     pullCue.anchor = anchor; quietCue.anchor = anchor
   }
   const restore = () => { wheel.rotation.y = checkpoint >= 1 ? FINAL_TURN : 0; shape(checkpoint >= 2 ? 1 : 0); matrices() }
+  finishCraft(world,
+    [clayMaterial, satin(0xa3422e, 0xffbb83, .12) + `
+      // Lathe V runs along the profile through the lip and back down inside.
+      float lip=1.-smoothstep(.014,.073,abs(U.y-.5));
+      float cavity=smoothstep(.53,.88,U.y);
+      float foot=smoothstep(.012,.19,P.y);
+      float slip=wash(vec2(length(P.xz)*7.+P.x*2.,U.y*176.));
+      col*=.74+.26*foot-.25*cavity+.095*(slip-.5);
+      col+=vec3(.21,.17,.125)*lip+.14*pow(gloss,24.);
+    `],
+    [wood, timber('x', 0xd38a45) + `
+      float d=length(P.xz);
+      col*=.63+.37*smoothstep(.35,.59,d);
+      col+=.022*sin(100.*d+4.*wash(P.xz*3.));
+    `],
+    [woodSide, timber('x', 0xb56536)],
+    [woodDark, timber('y', 0x813f26)],
+    [woodLight, satin(0xe4a550, 0xffebac, .08)],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), camDepth = new THREE.Vector3()
   const rimTargets: THREE.Object3D[] = [rim, band, mark, markEnd]
   const visibleHit = (x: number, y: number) => {

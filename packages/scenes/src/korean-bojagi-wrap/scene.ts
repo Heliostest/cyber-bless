@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -1018,6 +1019,16 @@ export function createKoreanBojagiWrap(ctx: SceneContext): SceneInstance {
     camera.position.copy(targetPoint).addScaledVector(direction, distance); camera.lookAt(targetPoint); matrices()
   }
   restore(false); sync()
+  subjectFinish.apply(world, 'korean-bojagi-wrap-surface', [
+    [cloth, `
+      vec2 d=min(abs(U-vec2(.21,.29)),min(abs(U-vec2(.48,.54)),abs(U-vec2(.73,.78))));
+      float seam=min(d.x,d.y);
+      col=mix(vec3(L),col,1.27)*(.77+.21*keyLight+.19*U.y);
+      col+=.09*(wash(U*246.)-.5)+.103*ribbon(seam-.014,.003)+.12*rim;
+    `],
+    [bandMaterial, subjectFinish.dye(0xe47a25, 0xffdc85, 'keyLight') + subjectFinish.fibres],
+    [cream, subjectFinish.dye(0xd39967, 0xfff2c7, '.51+P.x*.56-P.z*.64')],
+  ])
   return {
     start() {
       if (started || disposed) return

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -76,9 +77,9 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     box(`shadow-foot-cap-${side}`, [.45, .05, .18], [side * 1.64, .17, -.18], edges)
     box(`shadow-post-inlay-${side}`, [.032, 2.38, .018], [side * 1.64, 1.82, -.073], gold)
   }
-  box('shadow-top-beam', [3.56, .22, .24], [0, 3.18, -.18], timber)
+  box('shadow-top-beam', [3.56, .22, .24], [0, 3.18, -.18], edges)
   box('shadow-top-inlay', [3.28, .035, .026], [0, 3.20, -.047], gold)
-  box('shadow-bottom-beam', [3.24, .14, .20], [0, .64, -.18], timber)
+  box('shadow-bottom-beam', [3.24, .14, .20], [0, .64, -.18], edges)
   // An unlit woven textile gradient avoids the host's cel band swallowing the shadow.
   const clothGeometry = new THREE.PlaneGeometry(3.10, 2.36, 28, 24), clothColors: number[] = []
   const clothPositions = clothGeometry.getAttribute('position'), centerColor = new THREE.Color(0xfff2c8), edgeColor = new THREE.Color(0xdcb892)
@@ -384,6 +385,19 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     camera.position.copy(target).addScaledVector(direction, distance); camera.lookAt(target); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(world, 'chinese-shadow-puppet-surface', [
+    [[tealPaper, redPaper, amberPaper], `
+      col=mix(vec3(L),col,1.14)*1.12+.065*(wash(P.xy*122.)-.5)+.12*rim;
+    `],
+    [cloth, `
+      float pool=oval(P.xy+vec2(.14,.02),vec2(1.34,1.07),.67);
+      col*=mix(vec3(1.,.78,.67),vec3(1.15,1.04,.89),pool);
+      col+=.044*(wash(P.xy*165.)-.5);
+    `],
+    [timber, subjectFinish.timber('y', 0x793620, 0xc47145)],
+    [edges, subjectFinish.timber('x', 0x833321, 0xd99554)],
+    [brass, subjectFinish.brass],
+  ])
   return {
     start() {
       if (started || disposed) return

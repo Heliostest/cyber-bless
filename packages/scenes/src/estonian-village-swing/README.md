@@ -1,5 +1,9 @@
 # 秋千轻荡
 
+## 2026-12-12 器物显示
+
+支腿和摆臂沿长向显纹，横梁和木台横向提亮，转轴添银灰色反光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/estonian-village-swing.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#estonian-village-swing)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original guided lawn vignette; a kinematic contact, not a stroke/physics tutorial. */
@@ -21,5 +22,19 @@ export function createCroquetModel(){
  const bar=mesh('croquet-crossbar',new THREE.CylinderGeometry(.04,.04,.96,32).rotateX(Math.PI/2),white);bar.position.set(.55,.98,0)
  function pose(step:number,n:number){const t=THREE.MathUtils.clamp(Number.isFinite(n)?n:0,0,1),lerp=THREE.MathUtils.lerp;let x=-1.4,offset=0;if(step===0)offset=lerp(0,-.45,t);else if(step===1){if(t<=.4)offset=lerp(-.45,.04,t/.4);else{const u=(t-.4)/.6;offset=lerp(.04,-.12,u);x=lerp(-1.4,.9,u)}}else if(step===2){offset=lerp(-.12,0,t);x=lerp(.9,1.7,t)}else x=1.7;mallet.position.x=offset===0?0:offset;ball.position.set(x,.18,0);const angle=-(x+1.4)/.18;ball.rotation.z=angle===0?0:angle;root.updateMatrixWorld(true)}
  pose(0,0)
+ subjectFinish.apply(root, 'garden-croquet-surface', [
+   [wood, subjectFinish.timber('x', 0x995022, 0xffce7c)],
+   [dark, subjectFinish.timber('y', 0x652918, 0xc37038)],
+   [ball, subjectFinish.polish + `
+     col=mix(col,vec3(.96,.16,.16),.38*(1.-smoothstep(.52,.83,diffuse.g)));
+     col+=.27*pow(gloss,34.);
+   `],
+   [white, subjectFinish.dye(0x9bb9be, 0xfffde6, 'keyLight')],
+   [lawn, `
+     vec2 turf=P.xz*vec2(98.,51.);
+     col=mix(col,vec3(.31,.69,.36),.22+.29*wash(P.xz*2.));
+     col+=.09*(wash(turf)-.5);
+   `],
+ ])
  return{root,subject,mallet,lawn,head,shaft,grip,ball,posts,bar,pose,targets:[grip,grip,ball],roots:[grip,grip,ball],anchors:[[.02,.1,.05],[.02,.1,.05],[.04,.17,.04]] as [number,number,number][]}
 }

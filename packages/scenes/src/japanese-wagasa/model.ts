@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
@@ -46,5 +47,16 @@ export function createWagasaModel() {
   geometry.attributes.position!.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();subject.updateMatrixWorld(true)
  }
  pose(0,0)
+ subjectFinish.apply(subject, 'japanese-wagasa-surface', [
+   [paper, subjectFinish.fibres + `
+     float span=length(P-vec3(0.,2.8,0.))/1.4;
+     vec3 ink=mix(vec3(.95,.22,.20),vec3(1.,.69,.46),span*span);
+     col=mix(col,ink*(.64+.43*keyLight),.53*(1.-smoothstep(.30,.64,diffuseColor.g)));
+     col+=.18*ribbon(span-.949,.008)+.10*smoothstep(.97,1.,span);
+   `],
+   [bamboo, subjectFinish.timber('y', 0x966030, 0xffda8e)],
+   [wood, subjectFinish.timber('y', 0x174e48, 0x87b687) + subjectFinish.polish],
+   [joint, subjectFinish.timber('y', 0x88481d, 0xffc579)],
+ ])
  return{subject,spin,shaft,grip,hub,runner,ribs,stretchers,paper,pose,targets:[runner,grip,runner],roots:[runner,grip,runner],anchors:[[.03,-.055,.08],[.04,.1,.06],[.03,-.055,.08]] as [number,number,number][]}
 }

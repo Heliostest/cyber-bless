@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import * as THREE from 'three'
@@ -97,5 +98,17 @@ export function createFirstFootingModel(){
   flameCore.color.setRGB((2.15+w*0.22)*(1+b*0.18),(1.78+w*0.18)*(1+b*0.15),(1.08+w*0.14)*(1+b*0.12))
  }
  pose(0,0)
+ finishParts(root, 'scottish-first-footing', [
+   [/^first-foot-coal$/, tone(0x15152c, 0x344366, 0x8396ac, '.57*keyLight+1.15*P.y+.11*N.x+.1', .81) +
+     mineral('P.xy+vec2(.3,.8)*P.z', 1.8) + `
+       float facet = wash(P.xz*vec2(16.,7.)+P.y*2.);
+       col += vec3(.16,.17,.18)*smoothstep(.62,.88,facet);
+       col += vec3(.25,.095,.045)*rim*rim + vec3(.17,.066,.021)*smoothstep(.12,.3,-P.x);
+     ` + polish(.31)],
+   [/^coal-cloth$/, tone(0x78453b, 0xd8955d, 0xffe2a7, '.64*keyLight+.36*L+.16') + weave('P.xz')],
+   [/^(hearth-(lintel|floor)|stone-threshold)/, 'col += vec3(.23,.106,.03)*keyLight;' + mineral('P.xy')],
+   [/^hearth-back/, 'col += vec3(.52,.15,.04)*(1.-smoothstep(-.36,.22,P.y));'],
+   [/^hearth-mantel/, 'col += vec3(.11,.06,.02);' + woodGrain('P.xz')],
+ ])
  return{root,coal,solids,seat,targets:[coal,coal,coal],roots:[coal,coal,coal],anchors:[[0,.23,.16],[0,.23,.16],[0,.23,.16]] as [number,number,number][],pose,setHearthWarmth,dispose(){fireLight.dispose();ownedShadowMap.dispose()}}
 }

@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { placementHit } from '../placement-hit'
 import * as THREE from 'three'
@@ -352,6 +353,19 @@ export function createDalarnaWoodenHorse(ctx: SceneContext): SceneInstance {
   addInteractionCue(cloth, { kind: 'drag', label: '轻拭木马彩鞍', priority: 3, enabled: enabled(0), destination: saddle, targetLabel: '彩鞍侧面' })
   addInteractionCue(saddle, { kind: 'drag', label: '安放木马', priority: 3, enabled: enabled(1), destination: seatGripGoal, targetLabel: '四蹄落在右侧木座' })
   addInteractionCue(saddle, { kind: 'tap', label: '轻点木马静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [red, satin(0xa6192c, 0xff6d3b, .22, .63) + `
+      col+=.084*(wash(P.xy*vec2(5.,91.))-.5)+.063*N.y;
+    `],
+    [legRedFront, satin(0xb62b23, 0xf95f30, .11)],
+    [[legRedBack, darkRed], satin(0x871628, 0xd44c26, .1)],
+    [saddleCream, satin(0xf5c877, 0xfff4c9, .16, .49)],
+    [blue, satin(0x005f77, 0x27b5b1, .23, .85)],
+    [clothMat, woven(0x4ea998, .7, 'P.xz')],
+    [darkOak, timber('x', 0x984821, .6)],
+    [plinthInset, timber('x', 0xf1c58a, .51)],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? cloth : horse
   const belongsTo = (object: THREE.Object3D | undefined, targets: readonly THREE.Object3D[]) => {

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -112,5 +113,18 @@ export function createBellowsModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0, 0)
+  subjectFinish.apply(subject, 'english-hearth-bellows-surface', [
+    [wood, subjectFinish.timber('x', 0x84321a, 0xf89a56) + `
+      float x=clamp((P.x-1.10)/1.05,-1.,1.);
+      float edge=.78*sqrt(max(0.,1.-x*x))*(.725+.275*x)-abs(P.z);
+      col*=.76+.24*smoothstep(.0,.17,min(edge,2.04-P.x));
+      col+=.13*ribbon(edge-.11,.017);
+    `],
+    [handleWood, subjectFinish.timber('x', 0xc78143, 0xffe2a2)],
+    [brass, subjectFinish.brass],
+    [hide, subjectFinish.dye(0x532423, 0xa33d30, 'keyLight') + `
+      col+=.068*(wash((P.xy+P.z*.69)*91.)-.5)+.10*rim;
+    `],
+  ])
   return { subject, lower, joint, handle, leather, nozzle, air, pose, targets: [handle, handle, handle], roots: [joint, joint, joint], anchors: [[0, .16, 0], [0, .16, 0], [0, .16, 0]] as [number, number, number][] }
 }

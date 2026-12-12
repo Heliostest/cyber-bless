@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
  applyStylizedHumanSurfaceHint,
@@ -211,5 +212,12 @@ export function createVirpominenModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'finnish-virpominen', [
+   [/^foil-egg-body$/, reflectMetal(0x9f234e, 0xec4876, 0xffbbc2) + 'col += .07*(wash(P.xy*21.)-.5);'],
+   [/^paper-(petal|tie)/, 'col = mix(vec3(L),col,1.53)*(.86+.24*keyLight);'],
+   [/^pussy-willow/, 'col += vec3(.21,.19,.11)*(.36+.64*keyLight);'],
+   [/^basket-(upright|woven-ring|solid-base)/, 'col = col*vec3(1.14,.98,.83)+.1*keyLight;'],
+   [/^painted-(door-jamb|jamb-base|lintel)/, tone(0x225363, 0x248e93, 0x99dfc2, '.69*keyLight+.2*P.y+.15') + woodGrain('P.yx', .55)],
+ ])
  return{root,branch,stem,visitor,receiver,giver,egg,eggBody,basket,base,threshold,eggEnd,targets:[branch,branch,egg],roots:[branch,branch,egg],anchors:[[0,.40,0],[0,.40,0],[0,0,0]] as [number,number,number][],pose,dispose(){}}
 }

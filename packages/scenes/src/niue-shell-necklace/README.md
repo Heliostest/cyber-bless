@@ -1,5 +1,9 @@
 # 贝链留光
 
+## 2026-12-12 器物显示
+
+黄色螺壳从壳尖向口沿渐亮，旋纹和穿线分开，托盘向边缘过渡到海绿色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/niue-kahoa-hihi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#niue-shell-necklace)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

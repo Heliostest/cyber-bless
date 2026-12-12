@@ -68,6 +68,8 @@ UNESCO多媒体网页正文记述获取与Ekeko信仰相关的微型物，以及
 
 本产品以原创小屋寄托对家的愿景，提起、转看、放到软垫是产品分镜。房型、哑光涂色、台面、软垫、数量和动画不是传统规格；安放不等于祝圣完成，没有房产/财富效验承诺。回访与用户记录属于宿主机制。没有复制馆藏、人物或民族纹样。[研究与访问状态](../../docs/research/2026-10-23-alasita-miniature-house.md)、[实际场景README](../../packages/scenes/src/alasita-miniature-house/README.md)对应当前实现；本卡其他议题不为本场背书。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，微屋按原配色区分珊瑚屋顶、青绿墙身、门和窗格，屋檐下收暗。毡垫添浅杏色绒面变化。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 - [UNESCO档案网页](https://www.unesco.org/archives/multimedia/document-4663)：2026-10-23实际读L59–61及90–108；页面列2015年玻利维亚文化旅游部影片，未声称观看影片。
 - [MUSEF策展正文](https://musef.gob.bo/musef-exposiciones-temporales-sucre)：2026-10-23实际读L221–225，展览标注2017开幕；非www及独立研究www版本已读，首次www超时另记。不据此规定房屋材质或形制。
 - ICH主条目/PDF验证码、La Paz旅游/市议会超时未记已读；以下旧参考列表不代表本次重读了其他主题正文。

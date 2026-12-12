@@ -20,6 +20,8 @@ Theodora Miller在本人2026年1月19日发表的家庭亲历文字中，记述�
 
 2026-10-26 当前输入：拿起和对准门槛采用拿取后跟随手指、进入当前目标范围自动落稳；其余动作和顺序保留。落区容差、吸附和短程落稳是产品机制，不新增文化事实或传统要求；旧来源读取状态未改变。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，石榴外皮保留原贴图并补透红渐变和反光，内皮留乳色，籽粒提亮。青门、门钮和门槛各自分层。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 来源
 
 - [Greek National Tourism Organisation：Christmas Holidays in Greece](https://www.visitgreece.gr/en/inspirations/christmas-holidays-in-greece)，页面未标日期；2026-10-19已读77–78行，支持家庭新年好运语境、元旦进家前门槛破果。婚礼等旁支不移入。

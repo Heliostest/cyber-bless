@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -950,5 +951,15 @@ export function createGerModel() {
     texturesDisposed = true
     for (const tex of ownedTextures) tex.dispose()
   }
+  subjectFinish.apply(subject, 'mongolian-felt-ger-surface', [
+    [wood, subjectFinish.timber('y', 0x81351c, 0xec9b56)],
+    [lightWood, subjectFinish.timber('z', 0xc48946, 0xffe6aa)],
+    [red, subjectFinish.dye(0xac291e, 0xff8051, '.72*keyLight+.24*P.y') + subjectFinish.polish],
+    [blue, subjectFinish.dye(0x095674, 0x56cfc4, '.78*keyLight+.25*P.y') + subjectFinish.polish],
+    [[felt, rollFelt], `
+      col*=mix(vec3(.83,.77,.71),vec3(1.03,1.02,1.),keyLight);
+      col+=.10*rim+.052*(wash(U*187.)-.5);
+    `],
+  ])
   return { subject, pose, placements, highlightDrop, disposeTexture, targets: [latticeGrip, crown, feltRoll], anchors: [[0, .06, .042], [0, .045, .355], [0, .06, .10]] as XYZ[] }
 }

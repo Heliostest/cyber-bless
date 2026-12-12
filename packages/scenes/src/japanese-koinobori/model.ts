@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -756,6 +757,16 @@ export function createKoinoboriModel(options: KoinoboriModelOptions = {}) {
   }
 
   pose(0, 0)
+  subjectFinish.apply(subject, 'japanese-koinobori-surface', [
+    [cloth, `
+      float weave=wash(U*vec2(206.,170.))-.5;
+      col*=mix(vec3(.80,1.02,.92),vec3(.42,.79,1.07),U.x);
+      col+=.074*weave+.17*rim+.18*pow(gloss,5.);
+    `],
+    [[wood, cleatWoodZ, cleatWoodX], subjectFinish.timber('y', 0x874425, 0xffcb78)],
+    [vermilion, subjectFinish.dye(0xd73322, 0xff9457, 'keyLight')],
+    [metal, subjectFinish.brass],
+  ])
   return {
     subject,
     pose,

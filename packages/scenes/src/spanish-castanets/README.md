@@ -1,5 +1,9 @@
 # 木壳轻拍 · spanish-castanets
 
+## 2026-12-12 器物显示
+
+左右木壳分别偏栗红和琥珀，凹腔加深，顺长轴保留切边亮面。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/spanish-castanets.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#spanish-castanets)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

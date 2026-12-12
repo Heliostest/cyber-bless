@@ -1,3 +1,4 @@
+import { finishParts, tone, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createLivingPourStream, createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
@@ -497,6 +498,12 @@ export function createBodhiPujaModel() {
     disposeTree(root)
   }
   pose(0, 0)
+  finishParts(root, 'sri-lankan-bodhi-puja', [
+    [/^bodhi-pitcher-closed/, tone(0x993425, 0xe9672f, 0xffc073, '.54*keyLight+.8*P.y+.04') + polish(.95)],
+    [/-glaze-band$/, tone(0xffc081, 0xffedbf, 0xfffbd6) + polish()],
+    [/-drip-tip-leaves/, 'col *= vec3(.89,1.19,.93); col += vec3(.04,.12,.02)*keyLight;'],
+    [/-enclosure-stone/, tone(0x9e7462, 0xd9b78b, 0xffecca, 'keyLight', .46) + mineral('P.xy')],
+  ])
   return {
     root, actor, pose, updateLiquid, triggerSlosh, resetLiquid, dispose,
     targets: [actor, actor, actor],

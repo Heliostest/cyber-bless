@@ -1,5 +1,9 @@
 # 纸伞舒晴
 
+## 2026-12-12 器物显示
+
+珊瑚色沿伞骨渐变，纸面外缘提亮，保留双色纸褶与木环。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-wagasa.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-wagasa)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

@@ -1,5 +1,9 @@
 # 竹筒叩石
 
+## 2026-12-12 器物显示
+
+竹筒和立柱分别沿长度显纹，斜切口留浅色，池沿石面下部压成青灰色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-shishi-odoshi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-shishi-odoshi)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

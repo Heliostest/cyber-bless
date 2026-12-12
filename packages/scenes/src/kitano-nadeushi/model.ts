@@ -1,3 +1,4 @@
+import { finishParts, tone, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
   applyStylizedHumanSurfaceHint,
@@ -155,5 +156,13 @@ export function createNadeushiModel() {
     root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'kitano-nadeushi', [
+    [/^(ox-|lower-jaw|folded-|front-hoof|hind-hoof|horn-|stone-tail|tail-tip)/,
+      tone(0x274255, 0x56858c, 0xb9dcd0, '.68*keyLight+.21*L+.13*P.y+.08') +
+      mineral('P.xy+P.z*vec2(.35,.52)', .78) + polish(.36)],
+    [/^(eye-|nostril-)/, tone(0x142437, 0x253e50, 0x486570) + polish(.43)],
+    [/^stone-plinth-tier/, tone(0x776c60, 0xadad94, 0xeedeae, 'keyLight', .62) + mineral('P.xy')],
+    [/^stone-plinth-cap/, 'col *= vec3(1.,.96,.86)*(.84+.18*keyLight);' + mineral('P.xz')],
+  ])
   return {root,ox,head,hand,pedestal,contact,pose,targets:[hand,head,hand],roots:[hand,head,hand],anchors:[[0,0,0],[0,.05,.99],[0,0,0]] as [number,number,number][],dispose(){}}
 }

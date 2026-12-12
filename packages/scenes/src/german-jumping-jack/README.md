@@ -1,5 +1,9 @@
 # 牵绳木偶
 
+## 2026-12-12 器物显示
+
+青绿上衣、蓝色腿和橙帽各有明暗过渡，木脸与牵珠保持浅色，轴钉映出暖光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/german-jumping-jack.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#german-jumping-jack)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-27 复用改编 Simple Tree 秋色枫树作为前景悬偶树
 

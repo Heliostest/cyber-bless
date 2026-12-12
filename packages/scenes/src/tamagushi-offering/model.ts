@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, paperFibres, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -442,5 +443,16 @@ export function createTamagushiModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'tamagushi-offering', [
+   [/^tamagushi-leaf/, `
+     col = mix(col,vec3(.018,.38,.19),.29)*vec3(.88,1.24,1.03);
+     col += vec3(.23,.22,.03)*smoothstep(-.05,.22,P.z)*keyLight;
+   ` + polish(.51)],
+   [/^tamagushi-(stem|twig)/, tone(0x5b331b, 0x985020, 0xca914e) + woodGrain('P.yx')],
+   [/^tamagushi-(shide|paper)/, tone(0xb8c8d2, 0xfff2d8, 0xfffef7) + paperFibres('P.xy')],
+   [/^tamagushi-table-top/, tone(0xac5a2f, 0xe99b52, 0xffda85, '.48*keyLight+.32+.15*P.z') + woodGrain('P.xz', .62)],
+   [/^tamagushi-support/, 'col *= vec3(.83,.68,.59);' + woodGrain('P.xz')],
+   [/^tamagushi-sleeve/, 'col *= vec3(.92,.96,1.);' + paperFibres('P.xy')],
+ ])
  return{root,table,branch,stem,leaves,papers,hands,rails,pose,tick:(_dt:number)=>{},branchPoint,targets:[leaves[0]!,leaves[0]!,leaves[0]!],roots:[branch,branch,branch],anchors:[V(0,.015,0),V(0,.015,0),V(0,.015,0)]}
 }

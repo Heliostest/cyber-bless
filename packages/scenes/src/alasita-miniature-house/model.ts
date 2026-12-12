@@ -1,3 +1,4 @@
+import { finishParts, tone, weave, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -150,5 +151,13 @@ export function createAlasitaModel() {
     root.updateMatrixWorld(true)
   }
   pose(0, 0)
+  finishParts(root, 'alasita-miniature-house', [
+    [/-house.*-roof$/, tone(0x913027, 0xf05433, 0xffac60, '.37*keyLight+1.35*(P.y-.76)+.12') + polish(.45)],
+    [/-house.*-tile-ridge/, tone(0xa54630, 0xf78542, 0xffcf7a) + polish(.31)],
+    [/(wish-house|display-house-b)-body/, tone(0x17858c, 0x46cab4, 0xa7f6d5, '.49*keyLight+.41-.58*P.y') + 'col *= .73+.27*smoothstep(-.36,-.26,P.y);'],
+    [/-house.*-door$/, tone(0x165171, 0x16859a, 0x8bd4ca, '.18+.56*keyLight+.82*P.y')],
+    [/-(window-glass|attic-inset)/, 'col *= vec3(.63,.95,1.18); col += .18*ribbon(P.x-.54*P.y+.03,.022);'],
+    [/^front-felt-pad-(bed|inset)/, tone(0xc88149, 0xf5b964, 0xffe19d, '.57*keyLight+.36*P.z+.24', .59) + weave('P.xz')],
+  ])
   return { root, house, base, pad, benchTop, start, lifted, end, pose, targets: [house, house, house], roots: [house, house, house], anchors: [[.28, .35, .52], [.28, .35, .52], [.28, .35, .52]] as [number, number, number][], dispose() {} }
 }

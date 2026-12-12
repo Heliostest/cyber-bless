@@ -16,6 +16,8 @@
 
 2026-10-26 当前输入：递枝和谢礼入篮采用拿取后跟随手指、进入当前目标范围自动落稳；其余动作和顺序保留。落区容差、吸附和短程落稳是产品机制，不新增文化事实或传统要求；旧来源读取状态未改变。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，巧克力蛋的粉红箔面加明暗反射，纸花和柳芽提亮，篮编保留深浅，门框添清浅蓝绿色。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 已读来源与版本边界
 
 - **thisisFINLAND／芬兰外交部传播部门**，Ilona Koskela 文、Mikko Suutarinen 摄，2026年4月，*Why Finnish children dress up as witches at Easter*，[官方现场报道](https://finland.fi/life-society/why-finnish-children-dress-up-as-witches-at-easter/)。2026-10-23实际打开并读L45–53、L66–69、L83–85、L96–103、L117及L177–179。支持具体地点、获许可后挥枝祝愿、递枝及当场入篮答谢；不采用日期统一、固定次数、起源年代或效果保证。

@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -60,5 +61,19 @@ export function createHorseshoeDoorwayLuckModel(){
    o.position.lerpVectors(points[k]!,points[k+1]!, (t-knots[k]!)/(knots[k+1]!-knots[k]!))
   });root.updateMatrixWorld(true)
  }
- pose(0,0);return{root,subject,shoes,pegs,roots:shoes,targets:shoes,anchors,pose}
+ pose(0,0);
+ finishParts(root, 'horseshoe-doorway-luck', [
+   [/^horseshoe-(peg|[0-9])/, reflectMetal(0x273443, 0x7793a3, 0xdce4dc) + `
+     float sheen = .34+.22*P.y+.22*sin(P.x*9.+P.y*7.);
+     col = mix(col,vec3(.65,.79,.86),sheen*.66);
+     float strip = P.y+.52*P.x+.08*R.x;
+     col += vec3(.23,.24,.21)*ribbon(strip-.39,.039);
+     col += vec3(.12,.13,.14)*ribbon(strip-.32,.011);
+     col *= .68+.32*smoothstep(.0,.14,P.y);
+   `],
+   [/^horseshoe-crossbeam/, tone(0x8c3e22, 0xc77132, 0xfcb763, 'keyLight+1.15*P.y') + woodGrain('P.xy', .72)],
+   [/^horseshoe-post/, 'col *= vec3(.93,.82,.75);' + woodGrain('P.yx')],
+   [/^horseshoe-prep-bed/, 'col += vec3(.09,.13,.12);' + woodGrain('P.xz')],
+ ])
+ return{root,subject,shoes,pegs,roots:shoes,targets:shoes,anchors,pose}
 }

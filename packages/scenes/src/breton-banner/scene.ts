@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -122,6 +123,7 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   const patches: { mesh: THREE.Mesh; uv: Float32Array; depth: number }[] = []
   function patch(name: string, uvs: number[], indices: number[], material: THREE.Material, depth = 0) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(uvs.length / 2 * 3), 3)); geo.setIndex(indices)
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     const mesh = add(geo, material, [0, 0, 0], name, cloth)
     patches.push({ mesh, uv: new Float32Array(uvs), depth }); return mesh
   }
@@ -503,6 +505,19 @@ export function createBretonBanner(ctx: SceneContext): SceneInstance {
   addInteractionCue(tab, { kind: 'drag', label: '展开布旗', priority: 3, enabled: enabled(0), destination: clip, targetLabel: '横杆右端夹头' })
   addInteractionCue(grip, { kind: 'drag', label: '握住木杆', priority: 3, enabled: enabled(1), destination: socket, targetLabel: '木座圆孔' })
   addInteractionCue(grip, { kind: 'tap', label: '轻触静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [bannerMaterial, woven(0x0caaa5, .6, 'U') + `
+      col*=mix(vec3(.68,.79,.89),vec3(1.06,1.16,1.1),U.y);
+      col+=.072*pow(keyLight,3.);
+    `],
+    [clothMat, woven(0x13a8ab, .66, 'P.xz')],
+    [border, woven(0xffb546, .81)],
+    [thread, woven(0xffefbc, .48)],
+    [wood, timber('y', 0xb3632d, .66)],
+    [endgrain, timber('x', 0x803e20, .69)],
+    [socketMat, satin(0x77513e, 0xbd845b, .12)],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const poleParts: THREE.Object3D[] = [grip, staff, ...gripRings]
   const tappableParts: THREE.Object3D[] = [cloth, ...poleParts]

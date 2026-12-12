@@ -1,3 +1,4 @@
+import { finishCraft, burnish, paper, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { ensureRitualFontFace, hasRitualFontGlyphs, rasterizeFontTextMask } from '@wbr/scene-runtime/glyph-kit'
@@ -1018,6 +1019,18 @@ export function createMizuhiki(ctx: SceneContext): SceneInstance {
   tip.add(tipTarget)
   const routeCurves = ROUTES.map(curve)
   const routeSweeps = ROUTES.map(points => createPathSweep(points.map(p => [p[0], p[2]] as const), .28))
+
+  finishCraft(world,
+    [backWashiMat, paper(0xf5c287, 0xffe8c9)],
+    [midLeafMat, paper(0xffe9c1, 0xfffaf2)],
+    [slipWashiMat, paper(0xffdc9f, 0xfff5cb)],
+    [leftWingMat, paper(0xffdaa8, 0xfffaf3)],
+    [rightWingMat, paper(0xffefdb, 0xfff5e2)],
+    [[cordMaterials[0], cordMaterials[3], redAccentMat], woven(0xf3292d, .53, 'U')],
+    [[cordMaterials[1], cordMaterials[4]], woven(0xffb122, .58, 'U') + `col+=.19*pow(gloss,9.);`],
+    [goldAccentMat, burnish(0x85340c, 0xe49222, 0xffe188)],
+    [cordMaterials[2], woven(0xfff4cf, .39, 'U')],
+  )
 
   const pointer = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)

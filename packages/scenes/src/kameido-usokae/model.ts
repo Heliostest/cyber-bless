@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -102,5 +103,12 @@ export function createUsokaeModel() {
     root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'kameido-usokae', [
+    [/^old-wood-uso-wood-body/, tone(0x88421e, 0xd18337, 0xffcc70, '.61*keyLight+.46*P.y+.2') + woodGrain('P.yx+vec2(0.,P.z*.56)', 1.1)],
+    [/^new-wood-uso-wood-body/, tone(0xb96628, 0xf2a844, 0xffed96, '.66*keyLight+.48*P.y+.23') + woodGrain('P.yx+vec2(0.,P.z*.56)', 1.24)],
+    [/-uso-(black-crown|pupil|foot|beak)/, tone(0x191629, 0x283044, 0x59667e) + polish(.43)],
+    [/-uso-red-cheeks/, tone(0xb01920, 0xf43622, 0xff8250, 'keyLight', .62) + polish(.44)],
+    [/^home-display-base/, tone(0x8d4025, 0xe08a3d, 0xffc068) + woodGrain('P.xz')],
+  ])
   return {root,subject,old,fresh,base,ledge,targets:[old.g,fresh.g,fresh.g],roots:[old.g,fresh.g,fresh.g],anchors:[[0,.82,.225],[0,.82,.225],[0,.82,.225]] as [number,number,number][],pose,dispose:()=>{}}
 }

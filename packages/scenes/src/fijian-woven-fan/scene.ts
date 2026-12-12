@@ -1,3 +1,4 @@
+import { finishCraft, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -156,6 +157,18 @@ export function createFijianWovenFan(ctx: SceneContext): SceneInstance {
     addInteractionCue(grip, { kind: 'drag', label: '把叶扇放上展座', priority: 3, enabled: enabled(1), destination: seat, targetLabel: '木展座' }),
     addInteractionCue(grip, { kind: 'tap', label: '轻点扇柄静看', priority: 3, enabled: enabled(2) }),
   ]
+  finishCraft(world,
+    [warpStrip, woven(0xffecaa, .53, 'vec2(P.x-P.y,P.x+P.y)') + `col+=.056*(P.y-1.5);`],
+    [[weftStrip, reedStrip], woven(0xe19a39, .49, 'vec2(P.x+P.y,P.x-P.y)')],
+    [reedFrame, woven(0xa45824, .68)],
+    [[siennaLeaf, bindingLeaf], woven(0xbf5423, .7)],
+    [[edgeTie, reedCollar], woven(0xffcc67, .68)],
+    [handleWood, timber('y', 0xaa5222, .72)],
+    [walnutVertical, timber('y', 0xa95b2e)],
+    [walnutHorizontal, timber('x', 0x995227)],
+    [sage, woven(0x368b6c, .8, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? binding : fan
   const fanNonJoint = fan.children.filter(o => o !== joint)

@@ -104,12 +104,13 @@ void main() {
   vec3 nv = normalize((viewMatrix * vec4(ns, 0.0)).xyz);
   float horizon = 1.0 - smoothstep(uStreakBand.z - 0.035, uStreakBand.z + 0.035, nv.y);
   color = mix(color, uHorizon, horizon * uHorizonGain);
-  float groundBounce = smoothstep(-0.12, -0.78, nv.y);
+  float groundBounce = 1.0 - smoothstep(-0.78, -0.12, nv.y);
   color = mix(color, uGround, groundBounce * 0.16);
   // Subtle anisotropic silk-brushed luster across the domed face (anti-aliased at phone size).
   if (uBrush > 0.001) {
     float brushPhase = (vLocal.x * 168.0 + vLocal.z * 26.0) + sin(vLocal.z * 14.0) * 1.4;
     float bw = fwidth(brushPhase);
+    color *= .85 + .14*smoothstep(-.2,.36,vLocal.y) + .09*sin(vLocal.x*4. + vLocal.z);
     float grain = sin(brushPhase) * exp(-0.45 * bw * bw);
     vec3 halfV = normalize(uKey + v);
     float anisoRibbon = pow(max(1.0 - abs(dot(normalize(vec3(1.0, 0.0, 0.16)), halfV)), 0.0), 3.0) * smoothstep(0.35, 0.85, n.y);
@@ -145,6 +146,16 @@ void main() {
   // Subtle pastel sakura-cream grazing rim along the silver bevel.
   float rim = pow(1.0 - facing, 2.8) * smoothstep(-0.15, 0.65, dot(n, normalize(vec3(0.54, 0.50, -0.56))));
   color += vec3(0.11, 0.09, 0.10) * rim;
+  // The lightly domed face catches a broad cool reflection and a thin warm edge.
+  if (uBrush > 0.0) {
+    vec3 refl = reflect(-v, ns);
+    float arc = refl.y + .31 * vLocal.x - .18 * vLocal.z;
+    float sky = smoothstep(.23, .61, arc);
+    vec3 bounce = mix(vec3(.21,.28,.40), vec3(.70,.88,1.), sky);
+    float strip = 1. - smoothstep(.02,.105,abs(arc-.48));
+    color = mix(color, bounce, .53 * uBrush);
+    color += vec3(.44,.35,.26) * strip * shadow;
+  }
   // Optional faint light travelling across the lock frame (idle / settle).
   float coord = (vLocal.x * 0.86 - vLocal.z * 0.5) * 0.62 + 0.5;
   float sweep = exp(-pow((coord - uSweep) / 0.07, 2.0)) * uSweepGain * smoothstep(0.2, 0.6, facing);
@@ -159,6 +170,9 @@ void main() {
   color += vec3(0.10, 0.07, 0.06) * pow(1.0 - facing, 2.8);
 #endif
 #ifdef LOCK_VELVET
+  float edge = smoothstep(.53,1.25,length(vLocal.xz));
+  float nap = sin(vLocal.x * 108. + 1.8 * sin(7. * vLocal.z));
+  color *= vec3(.96,.77,.8) * (1. - .35*edge + .028*nap);
   // Soft rose-blush velvet brightens along grazing contours with a milky sakura-cream rim sheen.
   float graze = pow(clamp(1.0 - facing, 0.0, 1.0), 2.35);
   float keyBias = 0.55 + 0.45 * light;

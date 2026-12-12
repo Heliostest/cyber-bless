@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -94,5 +95,15 @@ export function createChinowaModel() {
   pose(0, 0)
   let disposed = false
   const dispose = () => { if (!disposed) { disposed = true; kayaSuite.dispose() } }
+  subjectFinish.apply(root, 'chinowa-kuguri-surface', [
+    [kaya, `
+      float lit=.45+.28*P.y+.23*keyLight;
+      col*=mix(vec3(.76,.98,.82),vec3(1.24,1.29,1.10),lit);
+      col+=vec3(.95,1.,.48)*(.11*pow(gloss,5.)+.09*rim);
+    `],
+    [postWood, subjectFinish.timber('y', 0x863f23, 0xffcd84)],
+    [footWood, subjectFinish.timber('x', 0x773d24, 0xe7a668)],
+    [rope, subjectFinish.dye(0xb3743a, 0xffedac, 'keyLight')],
+  ])
   return { root, subject, hoop, targets: [hoop, hoop, hoop], roots: [hoop, hoop, hoop], anchors: [[0, 1.38, .15], [0, 1.38, .15], [0, 1.38, .15]] as [number, number, number][], pose, dispose }
 }

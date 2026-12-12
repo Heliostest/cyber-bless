@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { addJumpingJackTree } from './tree-canopy'
@@ -58,5 +59,12 @@ export function createJumpingJackModel() {
     cordEndpoints[4]![0].copy(handle.position);cordEndpoints[4]![1].copy(knots[0]!.position);between(ropes[4]!,...cordEndpoints[4]!);subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'german-jumping-jack-surface', [
+    [coat, subjectFinish.dye(0x107270, 0x49f0c7, '.18+.90*(P.y-1.7)+.2*keyLight') + subjectFinish.polish],
+    [trousers, subjectFinish.dye(0x214977, 0x6ab5eb, '.87+P.y') + subjectFinish.polish],
+    [hatPaint, subjectFinish.dye(0xd44720, 0xffb355, '.25+P.y-3.+.34*keyLight') + subjectFinish.polish],
+    [wood, subjectFinish.timber('x', 0xd59559, 0xffedb9) + `col+=.12*pow(gloss,12.);`],
+    [brass, subjectFinish.brass],
+  ])
   return {subject,fixed,pivots,limbs,attachments,ropes,cordLengths,cordEndpoints,handle,knots,pose,targets:[handle,handle,handle],roots:[handle,handle,handle],anchors:[[0,0,0],[0,0,0],[0,0,0]] as [number,number,number][]}
 }

@@ -1,3 +1,4 @@
+import { finishCraft, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -290,6 +291,17 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   addInteractionCue(stick, { kind: 'drag', label: '向上抽出签棒', enabled: () => canCue() && checkpoint === 1, destination: drawTarget, targetLabel: '向上抽出', priority: 2 })
   addInteractionCue(middle, { kind: 'drag', label: '将纸签收进信封', enabled: () => canCue() && checkpoint === 2, destination: pocket, targetLabel: '信封开口', priority: 2 })
   const ui = createStepOverlay(overlay, { title: COPY.title, stepsAria: COPY.steps, action: COPY.shake }, safe)
+  finishCraft(world,
+    [honey, timber('y', 0xdb822e, .48) + `col+=.065*pow(gloss,9.);`],
+    [[rimWoodTop, rimWoodBottom], timber('x', 0xa85623, .7)],
+    [stickWood, timber('y', 0xffc776, .42)],
+    [slipPaper, woven(0xffe4b9, .24)],
+    [envelopePaper, woven(0x419579, .69) + `col+=.14*P.y;`],
+    [envelopeLining, woven(0x286354, .68)],
+    [sageLight, woven(0x94d5a8, .58)],
+    [sage, woven(0x508b62, .63)],
+  )
+
   const feedback = createSceneFeedback(ctx), ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), start = new THREE.Vector2()
   let travel = 0, held = 0

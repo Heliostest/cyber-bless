@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -112,6 +113,17 @@ export function createHiiragiModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'hiiragi-iwashi', [
+   [/^(roasted-head-body|fish-snout)/, `
+     float toasted = smoothstep(.045,.29,P.y+.08*wash(P.xz*29.));
+     col = mix(col, mix(vec3(1.,.83,.52),vec3(.58,.26,.12),toasted),.65);
+     col *= .78+.29*keyLight+.12*(wash(P.xy*102.)-.5);
+   ` + polish(.42)],
+   [/^fish-eye-(-?\d)/, 'col *= vec3(.41,.38,.39);' + polish(.95)],
+   [/^holly-leaf/, 'col *= vec3(1.08,1.34,1.05); col += vec3(.1,.19,.026)*smoothstep(.07,.38,P.x);' + polish(.43)],
+   [/^door-panel$/, tone(0x7e3925, 0xbf6835, 0xffbe73, '.46*keyLight+.23*P.y+.24', .59) + woodGrain('P.yx', .68)],
+   [/^stone-threshold$/, 'col *= vec3(.88,.91,.94);' + mineral('P.xz', .69)],
+ ])
  return{root,threshold,door,holder,twig,stem,collar,leaves,head,body,joined,seat,targets:[twig,head,twig],roots:[twig,head,twig],anchors:[[.20,.65,.02],[.12,.14,.15],[.20,.65,.02]] as [number,number,number][],pose,dispose(){}}
 }
 

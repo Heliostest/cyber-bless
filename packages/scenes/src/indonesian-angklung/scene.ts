@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -273,6 +274,16 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
     camera.position.set(0, 1.67 + distance * .035, distance); camera.lookAt(0, 1.67, 0); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(subject, 'indonesian-angklung-surface', [
+    [shellMaterial, `
+      float fibre=wash(vec2((P.x+.34*P.z)*119.,P.y*3.2))-.5;
+      col*=mix(vec3(.79,.57,.36),vec3(1.12,1.07,.90),.37*P.y+.37*keyLight+.2*fibre);
+      col+=.12*pow(gloss,7.)+.09*rim;
+    `],
+    [[bamboo, fresh], subjectFinish.timber('y', 0x956528, 0xffdf76)],
+    [gripBamboo, subjectFinish.timber('x', 0x8f5226, 0xffc267)],
+    [[node, tubeNode, rattan, rattanRing], `col*=vec3(.87,.69,.54); col+=.08*rim;`],
+  ])
   return {
     start() {
       if (started || disposed) return

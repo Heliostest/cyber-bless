@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -212,6 +213,18 @@ export function createNavruzSumalak(ctx: SceneContext): SceneInstance {
     destination: () => beads[Math.min(nextBead - 1, 7)].getWorldPosition(new THREE.Vector3()), targetLabel: '沿弧线到这里' })
   addInteractionCue(head, { kind: 'drag', label: '拖木勺盛入陶碗', enabled: () => canCue() && checkpoint === 1, destination: basin, targetLabel: '空陶碗' })
   addInteractionCue(food, { kind: 'drag', label: '把陶碗留给邻里', enabled: () => canCue() && checkpoint === 2, destination: () => projectedGuide(sharingMat.getWorldPosition(new THREE.Vector3()),food.getWorldPosition(new THREE.Vector3()),bowl.getWorldPosition(new THREE.Vector3())), targetLabel: '共食垫' })
+  finishCraft(world,
+    [iron, burnish(0x29323f, 0x587077, 0xa3c1c3, .64) + `
+      col+=vec3(.19,.066,.015)*smoothstep(.16,.94,-N.y);
+    `],
+    [ironRim, burnish(0x354355, 0x8fa2ab, 0xf2ecd1)],
+    [clay, satin(0xa3492d, 0xe69358, .04, .43) + `col+=.078*(wash(P.xy*75.)-.5);`],
+    [clayLight, satin(0xd88044, 0xffce84, .055, .52)],
+    [glaze, satin(0x14777b, 0x98e1d3, .23)],
+    [wood, timber('y', 0xc46a27)],
+    [caramel, satin(0x994214, 0xe4a649, .22, .42)],
+  )
+
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const stirPath = createPathSweep(Array.from({ length: 9 }, (_, i) => { const p = arcPoint(i / 8); return [p.x, p.z] as const }), .09)

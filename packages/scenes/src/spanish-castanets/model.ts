@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original cord-linked shells. Angles are assisted display kinematics, not finger forces. */
@@ -64,5 +65,16 @@ export function createCastanetsModel() {
     poseClosures((step===0||step===2)?pulse:0,(step===1||step===2)?pulse:0)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'spanish-castanets-surface', [
+    [[...upper, ...lower], `
+      vec2 grainUV=vec2(P.x+.055*sin(P.z*4.),P.z);
+      float ring=length(P.xz/vec2(.70,.96));
+      float pores=wash(grainUV*vec2(39.,3.))-.5;
+      float vein=wash(grainUV*vec2(118.,14.))-.5;
+      col*=.71+.26*keyLight+.19*ring+.24*pores+.13*vein;
+      col+=.22*pow(gloss,9.)+.12*ribbon(ring-.85,.012);
+    `],
+    [cordMaterial, subjectFinish.dye(0x144845, 0x71c8af, 'keyLight')],
+  ])
   return {subject,pairs,pivots,upper,lower,eyes,cords,get cordPoints(){return cordPoints},pose,poseClosures,targets:[upper[0]!,upper[1]!,upper[0]!],roots:[upper[0]!,upper[1]!,upper[0]!],anchors:[[0,.30,.30],[0,.30,.30],[0,.30,.30]] as [number,number,number][]}
 }

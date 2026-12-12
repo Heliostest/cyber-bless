@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, weave, polish, mineral } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -125,5 +126,16 @@ export function createEsfandModel(){
   smoke.position.copy(heated).add(V(-.015,.045,0));seedMaterial.color.setHex(checkpoint>=2?0x4e525c:0x765a48);root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'persian-esfand', [
+   [/^esfand-pan(-neck)?$/, reflectMetal(0x364452, 0x7288a1, 0xc3e6ed) + `
+     float radius = length(P.xz);
+     col *= .65+.35*smoothstep(.21,.34,radius);
+     col += .17*ribbon(radius-.327,.006);
+   `],
+   [/^esfand-grip$/, tone(0x75301d, 0xcd6024, 0xffaf49) + woodGrain('P.zx', 1.38)],
+   [/^esfand-seed/, 'col *= vec3(1.25,.94,.81)*(.85+.36*keyLight);' + polish(.35)],
+   [/^esfand-cloth$/, 'col = mix(vec3(L),col,1.32)*vec3(.93,1.,.99);' + weave('P.xz')],
+   [/^esfand-counter-bed/, 'col *= vec3(.91,.89,.93);' + mineral('P.xz', .71)],
+ ])
  return{root,subject,cabinet,counter,door,rail,stove,burner,dial,pan,bowl,neck,grip,seeds,cloth,clothRoot,home,lifted,heated,clothHome,smoke,smokeUniforms:uniforms,pose,tick:(dt:number)=>{uniforms.time.value+=dt;if(burnerGlow.visible)burnerGlowMat.emissiveIntensity=1.45+.22*Math.sin(uniforms.time.value*2.6)},targets:[grip,grip,cloth],roots:[pan,pan,clothRoot],anchors:[V(0,.0375,0),V(0,.0375,0),V(0,.017,0)]}
 }

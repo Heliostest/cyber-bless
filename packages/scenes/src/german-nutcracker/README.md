@@ -1,5 +1,9 @@
 # 木偶开果
 
+## 2026-12-12 器物显示
+
+绿衣与深蓝帽添亮面，扣子与轴钉映出暖光，木台、脸部和果壳分出深浅。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/erzgebirge-nutcracker-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#german-nutcracker)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

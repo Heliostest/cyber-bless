@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -221,6 +222,19 @@ export function createNanakusaModel() {
   servedLeaf.uniforms.uLeafTime.value=0;servedLeaf.uniforms.uLeafAmp.value=0
  }
  pose(0,0)
+ finishParts(root, 'nanakusa-gayu', [
+   [/^porridge-pot$/, tone(0x215258, 0x249487, 0xa9efc6, '.29*keyLight+.76*P.y/.7') + `
+     col += .12*ribbon(P.y-.655,.009) + .034*(wash(P.xz*82.)-.5);
+   ` + polish(.88)],
+   [/^receiving-bowl$/, tone(0x216079, 0x43c0bb, 0xd5f9dd, '.5*keyLight+1.52*P.y') + `
+     col *= .78+.22*smoothstep(.24,.44,length(P.xz));
+     col += .12*ribbon(P.y-.339,.006);
+   ` + polish(.91)],
+   [/^pot-handle/, tone(0x1b464c, 0x248c7c, 0x82d7b9) + polish()],
+   [/^ladle-head$/, tone(0x7f3621, 0xd98335, 0xffce70, 'keyLight+.74*P.y') + woodGrain('P.xz', 1.6)],
+   [/^ladle-(handle|grip)$/, tone(0x6e341a, 0xd97931, 0xffce76) + woodGrain('P.yx', 2)],
+   [/-green-/, tone(0x1d622e, 0x4eae39, 0xcde874)],
+ ])
  return{
   root,board,pot,bowl,ladle,head,handle,headRest,tailRest,park,payload,stock,served,stream,spout,pose,bowlSurface,
   updateLiquid,disturbPot,disturbLadle,disturbBowl,resetLiquid,

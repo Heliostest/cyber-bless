@@ -1,3 +1,4 @@
+import { finishCraft, burnish, paper, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
@@ -106,6 +107,18 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip,{kind:'drag',label:'放入布书签',priority:3,enabled:enabled(1),destination:slot,targetLabel:'页边夹口'})
   addInteractionCue(seal,{kind:'tap',label:'轻点这一页',priority:3,enabled:enabled(2)})
   const source=()=>checkpoint===0?corner:checkpoint===1?grip:seal
+  finishCraft(world,
+    [leather, woven(0x259a8e, .64, 'P.xz') + `
+      float edge=max(abs(P.x)/.575,abs(P.z)/.67);
+      col+=.08*(.2-P.z)-.135*smoothstep(.82,1.,edge);
+    `],
+    [leatherEdge, woven(0x76a893, .49, 'P.xz')],
+    [brass, burnish(0xb65221, 0xf4ae4e, 0xffed92, .68)],
+    [ribbonMat, woven(0xff5941, .72, 'P.xz')],
+    [oak, timber('x', 0xd18947, .62)],
+    [paperMats.stackWarmMat, paper(0xf0bc82, 0xffefc4)],
+  )
+
   const touchTarget=createTouchTarget(canvas,camera,scene)
   const ray=createPointerRay(canvas,camera),down=new THREE.Vector2(),plane=new THREE.Plane(),point=new THREE.Vector3(),offset=new THREE.Vector3()
   const automaticReady = (x: number, y: number) => {

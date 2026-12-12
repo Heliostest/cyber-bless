@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -131,6 +132,18 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
   addInteractionCue(hub, { kind: 'drag', label: '装上彩绘木轮', priority: 3, enabled: enabled(0), destination: axleEnd, targetLabel: '露出的车轴' })
   addInteractionCue(grip, { kind: 'drag', label: '小车移到展垫', priority: 3, enabled: enabled(1), destination: mat, targetLabel: '小车展垫' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点扶手静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [coral, satin(0xb2201d, 0xff7644, .19, .82)],
+    [teal, satin(0x065468, 0x14cabb, .19, .8) + `col+=.12*smoothstep(-.094,.094,P.y)-.053;`],
+    [mustard, satin(0xcd6618, 0xffdf51, .17) + `
+      col+=.114*clamp(P.y*2.,-1.,1.)+.13*ribbon(P.x+.4*P.y+.055,.037);
+    `],
+    [iron, burnish(0x38536a, 0x7596a9, 0xdaebef)],
+    [ink, timber('x', 0x592a1c)],
+    [walnut, timber('x', 0x98401b, .62)],
+    [cream, woven(0xffe1a9, .46, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? looseWheel : cart
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

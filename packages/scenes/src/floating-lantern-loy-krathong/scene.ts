@@ -1,3 +1,4 @@
+import { finishCraft, satin } from '../craft-material-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createSurfaceRipple } from '@wbr/scene-runtime/soft-plume'
 import { bindSceneAttribute } from '../scene-localization'
@@ -280,6 +281,19 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   bindSceneAttribute(ui.titleEl, "title", note)
   let writer: ReturnType<typeof gestures.createWishWrite> | undefined
   const touch = createTouchTarget(canvas, camera, scene)
+  finishCraft(world,
+    [leafFolds, satin(0x0a644b, 0x80d667, .13, .43) + `
+      float tip=smoothstep(.015,.34,P.y);
+      col*=mix(vec3(.54,.73,.74),vec3(1.26,1.2,1.03),tip);
+      col+=.12*tip*vec3(.47,.83,.56);
+    `],
+    [[leafBaseMat, leafBindingMat], satin(0x075545, 0x36a872, .085, .59)],
+    [leafLinerMat, satin(0x308058, 0xbada66, .09, .47)],
+    [outerPetalMat, satin(0xe46a71, 0xffe2ac, .15, .53)],
+    [innerPetalMat, satin(0xffad89, 0xfff6cf, .14, .49)],
+    [candleMat, satin(0xdf984f, 0xffedaf, .1, .47)],
+  )
+
   const ray = createPointerRay(canvas,camera), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const matrices = () => { world.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const resetPose = () => {

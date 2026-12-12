@@ -1,5 +1,9 @@
 # 悬锤纺线 · welsh-drop-spindle
 
+## 2026-12-12 器物显示
+
+纺轮外缘加细亮线，轴根压暗，纱团绕线与上方毛束有不同的绒感。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/welsh-drop-spindle.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#welsh-drop-spindle)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

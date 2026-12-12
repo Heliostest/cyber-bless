@@ -15,6 +15,8 @@
 
 心意为众生祈愿安康，不要求私人愿望输入，不保证效果。来源对悬挂日期的说明有所不同，本场不规定吉日、不代表完整节庆仪轨。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，五色旗保留原有字样与顺序，织纹随布面起伏，顶部压暗，下缘透亮。柱、绳与石脚分别处理。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 来源
 
 - [Tibetan Nuns Project：How to hang and dispose of Tibetan prayer flags respectfully](https://tnp.org/how-to-hang-and-dispose-of-prayer-flags/)，2017-03-13。2026-10-20实际阅读正文的动机、户外、离地、五色与完整旗串段；白棉绳来自机构在该页的回复，单列为回复依据。

@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import {
@@ -1037,6 +1038,20 @@ export function createBaiIndigoCloth(ctx: SceneContext): SceneInstance {
   addInteractionCue(tiedBody, { kind: 'drag', label: '握住扎布', priority: 3, enabled: enabled(0), destination: water, targetLabel: '漂洗盆' })
   addInteractionCue(body, { kind: 'drag', label: '握住蓝白布边', priority: 3, anchor: CLOTH_ANCHOR, enabled: enabled(1), destination: rail, targetLabel: '木晾杆' })
   addInteractionCue(body, { kind: 'tap', label: '轻点布面静看', priority: 3, anchor: CLOTH_ANCHOR, enabled: enabled(2) })
+  finishCraft(world,
+    [blue, woven(0x154491, .64) + `col+=.16*keyLight*keyLight*vec3(.12,.72,1.);`],
+    [body.material, woven(0x316abc, .08, 'U') + `
+      col*=mix(vec3(.76,.94,1.12),vec3(1.05,1.03,1.),smoothstep(.4,.81,L));
+    `],
+    [ceramic, satin(0x357987, 0xd8ffed, .25) + `
+      col*=.77+.23*smoothstep(.01,.35,P.y);
+      col+=.1*ribbon(P.y-.506,.012);
+    `],
+    [oak, timber('y', 0xbc6d30, .64)],
+    [walnut, timber('x', 0x8a411b)],
+    [linen, woven(0xffdda1, .51)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const smoothPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(HUNG.z + 0.14))
   const moving = () => at === 0 ? bundle : cloth

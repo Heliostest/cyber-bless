@@ -1,5 +1,9 @@
 # 毡屋向阳
 
+## 2026-12-12 器物显示
+
+木格和地板加蜜色纹理，红蓝门板映柔光，白毡加强卷边和绒面阴影。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mongolian-ger-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mongolian-felt-ger)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

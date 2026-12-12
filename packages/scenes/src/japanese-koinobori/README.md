@@ -1,5 +1,9 @@
 # 鲤旗迎风
 
+## 2026-12-12 器物显示
+
+青绿色布鲤从头至尾逐渐偏蓝，纤维随布面摆动。保留原鳞片印花，口圈和木杆提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/japanese-koinobori.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#japanese-koinobori)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

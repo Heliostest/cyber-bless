@@ -1,5 +1,9 @@
 # 木版留春
 
+## 2026-12-12 器物显示
+
+纸背与印面加浅杏纸色、纸边压暗和细纤维，保留翻纸与透墨贴图。深浅木纹分出版框和棕擦。仅调整产品美术，文化说明与外链读取状态沿用原记录。见[本组核查](../../../../docs/research/2026-12-12-subjects-3.md)。
+
 ## 2026-11-26 木版、棕擦木件与工作台风格化木纹更新
 
 木版外框拆分为四条独立拼合边框（`woodblock-frame-rail`，前后 `x`、左右 `z` 纹向），并与内芯雕版（`woodblock-carved-block`）、挖刻版面（`woodblock-cut-field`）、不等距手刻刀痕（`woodblock-carving-gouge`）、压纸木条（`woodblock-paper-hinge-clamp`）、棕擦木盖与木柄（`woodblock-rubbing-cap` / `woodblock-rubbing-grip`）以及共享工作台（`cozy-furniture.ts` 的不等宽微倒角拼板桌面、端头横木、立腿、围板与拉档）共同配置差异化的木纹尺度（`scale`）、温润木色、粗糙度与局部空间相位，打破相邻木件的机械重复感并配合流纹／木眼木质着色；宣纸（`woodblock-paper-back`、`woodblock-paper-corner`、`woodblock-print-face`、`woodblock-paper-edge`）与平印渗墨贴图保持完全不变。本次仅为产品表面渲染与几何细节优化，不新增特定树种、传统材质或工艺文化主张；交互步骤、原创枝叶图、来源归属（`chinese-woodblock-print`）、标题、技术 ID 与存档兼容性均保持不变，未重读外链。

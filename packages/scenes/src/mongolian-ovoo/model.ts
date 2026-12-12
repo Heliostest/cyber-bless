@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
   applyStylizedHumanSurfaceHint,
@@ -257,5 +258,14 @@ export function createOvooModel() {
     setArms(hand);root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'mongolian-ovoo', [
+    [/^ovoo-(cairn-core|skirt-stone|stone-|crown|offering)/, `
+      vec3 shadowHue = mix(vec3(.53,.58,.72),vec3(1.03,1.,.91),smoothstep(-.89,.7,P.y));
+      col = mix(vec3(L),col,1.59)*shadowHue + vec3(.12,.08,.026)*keyLight;
+    ` + mineral('P.xy+vec2(.72,.46)*P.z', .66)],
+    [/^ovoo-pole$/, 'col *= vec3(.92,.77,.62);' + woodGrain('P.yx')],
+    [/^ovoo-sash/, tone(0x193d78, 0x0679c1, 0x83e3ff) + weave('P.xy')],
+    [/^ovoo-(jacket|upper-arm|forearm)/, tone(0x9c351e, 0xe96d1f, 0xffbb46, '.71*keyLight+.44*P.y+.04') + weave('P.xy')],
+  ])
   return {root,subject,visitor,stones,cap,land,initial,angle0,radius,targets:stones,roots:stones,anchors:[[0,.05,.02],[0,.05,.02],[0,.05,.02]] as [number,number,number][],pose,dispose(){}}
 }

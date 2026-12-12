@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface, type CraftSurfaceOptions } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -142,5 +143,13 @@ export function createPucaraModel(){
  const bulls=[bull('pucara-bull-left',-.55),bull('pucara-bull-right',.55)]
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);if(step===0)actor.position.set(0,.20+1.10*n,2);else if(step===1)actor.position.set(0,1.30,2*(1-n));else actor.position.set(0,step===2?1.30-.20*n:1.10,0);root.updateMatrixWorld(true)}
  pose(0,0)
+ finishParts(root, 'pucara-rooftop-bulls', [
+   [/-bull-.*-(body|leg|neck|head|muzzle|ear|handle)/, tone(0xb76035, 0xffc774, 0xfff3bd, '.85*keyLight+.16*L') + polish(.72)],
+   [/-bull-.*-(hoof|horn|saddle|rosette|tail)/, tone(0x8d251e, 0xe33c25, 0xff9352) + polish(.78)],
+   [/-bull-.*-tongue/, tone(0xa52a30, 0xe64949, 0xff8878)],
+   [/-carrier-board$/, tone(0x793d24, 0xcb722f, 0xf9bf63) + woodGrain('P.xz')],
+   [/-roof$/, tone(0x943d27, 0xc65637, 0xf69e6b, 'keyLight+.23*P.y')],
+   [/-ridge-pad$/, 'col *= .89+.22*keyLight;'],
+ ])
  return{root,actor,bulls,board,stand,house,roof,pad,pose,targets:[actor,actor,actor],roots:[actor,actor,actor],anchors:[[.65,.04,.525],[.65,.04,.525],[.65,.04,.525]] as[number,number,number][],dispose(){}}
 }

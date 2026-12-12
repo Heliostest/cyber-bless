@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -362,6 +363,18 @@ export function createCatalanFestivalGiant(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '别上小花章', priority: 3, enabled: enabled(0), destination: join, targetLabel: '衣襟上的小扣' })
   addInteractionCue(lift, { kind: 'drag', label: '移到圆形展台', priority: 3, enabled: enabled(1), destination: peg, targetLabel: '右侧圆台' })
   addInteractionCue(lift, { kind: 'tap', label: '轻点底座静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [clay, woven(0xf56444, .5) + `
+      col*=mix(vec3(.85,.45,.56),vec3(1.08,1.12,1.),smoothstep(.11,1.03,P.y));
+      col+=vec3(.07,.046,.037)*keyLight;
+    `],
+    [sage, woven(0x139f96, .68)],
+    [[ochre, hatFelt], woven(0xffbc40, .69)],
+    [rosetteClay, satin(0xd11d3a, 0xff8853, .09)],
+    [padSage, woven(0x327870, .73, 'P.xz')],
+    [walnut, timber('x', 0x974324)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? rosette : figure
   const touchTarget = createTouchTarget(canvas, camera, scene)

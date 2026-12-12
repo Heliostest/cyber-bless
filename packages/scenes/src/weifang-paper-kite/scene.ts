@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createOrganicBambooCulm } from '@wbr/scene-runtime/prop-geometry'
@@ -506,6 +507,17 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
     matrices()
   }
   restore(); sync()
+  subjectFinish.apply(subject, 'weifang-paper-kite-surface', [
+    [[wingLeftMat, wingRightMat, bodyMat], `
+      float pulp=wash(U*vec2(121.,184.))-.5;
+      col=mix(vec3(L),col,1.18)*mix(vec3(.83,.72,.78),vec3(1.07,1.10,.94),clamp(U.y,0.,1.));
+      col+=.055*pulp+.085*rim+.08*pow(gloss,5.);
+    `],
+    [[bamboo, bambooEdge, backBamboo], subjectFinish.timber('x', 0x945223, 0xffce6c)],
+    [wood, subjectFinish.timber('x', 0x954329, 0xffbc66)],
+    [woodEnd, subjectFinish.timber('y', 0xaf6931, 0xffd98e)],
+    [brassCap, subjectFinish.brass],
+  ])
   return {
     start() {
       if (started || disposed) return

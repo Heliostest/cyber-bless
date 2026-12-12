@@ -1,5 +1,9 @@
 # 纸鸢乘风
 
+## 2026-12-12 器物显示
+
+纸翼和燕身沿原印色渐变，竹骨、木线轮和小轴帽分别显纹、映光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/weifang-kite-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#weifang-paper-kite)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 ## 2026-11-29 奶油三渲二色盘提亮与 28° 长焦构图
 
 - **场景 ID**：`weifang-paper-kite`；**来源分类**：继续沿用 `weifang-kite-craft`（[weifang-kite-craft.md](../../../../content/traditions/weifang-kite-craft.md)）。

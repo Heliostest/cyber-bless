@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import {
@@ -503,6 +504,12 @@ export function createSongkranModel(){
   runoffStream.dispose()
  }
  pose(0,0)
+ finishParts(root, 'thai-songkran-elders', [
+   [/^songkran-(basin|bowl)$/, reflectMetal(0x466981, 0x87c3d4, 0xe3fbfc) + 'col *= .82+.19*smoothstep(.0,.12,P.y);'],
+   [/^songkran-(torso|sleeve)/, tone(0xc9753c, 0xffbf64, 0xffefa9, '.68*keyLight+.38*P.y+.11') + weave('P.xy')],
+   [/^songkran-(hips|thigh|shin)/, tone(0x134864, 0x168681, 0x6accae) + weave('P.xy')],
+   [/^songkran-bench-(seat|apron|stretcher)/, 'col *= vec3(.94,.79,.74);' + woodGrain('P.xz')],
+ ])
  return{
   refreshHeldWater:()=>{root.updateMatrixWorld(true);liquid(0);bowlSlosh.addTiltImpulse(.9,.5);root.updateMatrixWorld(true)},
   root,

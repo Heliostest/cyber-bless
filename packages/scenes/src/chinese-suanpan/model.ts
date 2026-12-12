@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -52,5 +53,12 @@ export function createSuanpanModel() {
     lower[5]![0]!.position.z = .41 - .51 * ten
   }
   pose(0, 0, 0)
+  subjectFinish.apply(subject, 'chinese-suanpan-surface', [
+    [frame, subjectFinish.timber('x', 0x6e2e1d, 0xd5864f)],
+    [beadWood, subjectFinish.timber('x', 0x8b3118, 0xfca255) + subjectFinish.polish],
+    [unitWood, subjectFinish.timber('x', 0xe28424, 0xffef9d) + subjectFinish.polish],
+    [brass, subjectFinish.brass],
+    [bamboo, subjectFinish.timber('z', 0xb06f35, 0xffeab9)],
+  ])
   return { subject, pose, targets: [lower[6]![2]!, upper[6]![1]!, lower[5]![0]!], anchors: [[0, .11, 0], [0, .11, 0], [0, .11, 0]] as XYZ[] }
 }

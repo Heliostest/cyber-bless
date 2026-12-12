@@ -1,5 +1,9 @@
 # 木柶行棋
 
+## 2026-12-12 器物显示
+
+木柶顺长轴加深木丝，原平面标志保持。布棋盘带浅绿织纹，棋子加蓝色亮面。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/korean-yutnori.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#korean-yutnori)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

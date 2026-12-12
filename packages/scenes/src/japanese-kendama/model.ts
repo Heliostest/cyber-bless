@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -77,5 +78,14 @@ export function createKendamaModel() {
     p.needsUpdate=true;stringGeometry.computeVertexNormals();stringGeometry.computeBoundingBox();stringGeometry.computeBoundingSphere()
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'japanese-kendama-surface', [
+    [wood, subjectFinish.timber('y', 0xa85d27, 0xffd78a)],
+    [ball, subjectFinish.polish + `
+      float red=1.-smoothstep(.20,.35,diffuse.g);
+      col*=mix(vec3(1.),vec3(1.,.72,.79),red);
+      col+=.19*pow(gloss,32.);
+    `],
+    [clothMat, subjectFinish.fibres + `col*=vec3(.76,.95,.94);`],
+  ])
   return {subject,pose,targets:[handle,handle,handle],anchors:[[0,.5,.1],[0,.5,.1],[0,.5,.1]] as XYZ[]}
 }

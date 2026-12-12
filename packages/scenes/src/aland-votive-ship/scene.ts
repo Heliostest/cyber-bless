@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -973,6 +974,18 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '握住桅杆下端', priority: 3, enabled: cueActive(0), destination: socket, targetLabel: '金色桅座' })
   addInteractionCue(handle, { kind: 'drag', label: '握住甲板木把手', priority: 3, enabled: cueActive(1), destination: cradleTarget, targetLabel: '船架前端木扣' })
   addInteractionCue(handle, { kind: 'tap', label: '轻点舟模细看', priority: 3, enabled: cueActive(2) })
+  finishCraft(world,
+    [hullWood, timber('x', 0xc2642e, .52) + `col+=.096*N.y;`],
+    [strakeWood, timber('x', 0xad5124, .61)],
+    [[deckWood, trimWood], timber('x', 0xffc35d, .58)],
+    [[mastWood, sparWood], timber('y', 0xb05d24, .69)],
+    [cabinWood, timber('x', 0x278e8b, .74)],
+    [brass, burnish(0xb55a21, 0xf5ac41, 0xffed9d)],
+    [sailMaterial, woven(0xffe1af, .48)],
+    [sailHem, woven(0xcf803e, .58)],
+    [teal, woven(0x54a898, .71, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
   const plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const reset = () => { dragging = false; travel = 0; if (!motion) restore() }

@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
 import { addContactShadow } from '../cozy-furniture'
 import { createQuietEnding } from '../quiet-ending'
@@ -286,6 +287,24 @@ export function createLantern(ctx: SceneContext): SceneInstance {
   )
   plaqueZone.position.set(plaqueHome.x, plaqueHome.y - 0.2, plaqueHome.z)
   world.add(plaqueZone)
+
+  finishCraft(world,
+    [shadeMat, `
+      float heart=1.-smoothstep(.0,.55,abs(U.y-.535));
+      float edge=1.-smoothstep(.015,.22,min(U.y,1.-U.y));
+      float fibre=wash(U*vec2(175.,65.))-.5;
+      col*=mix(vec3(1.23,.68,.52),vec3(1.22,1.06,.91),heart);
+      col+=vec3(.125,.08,.033)*heart+vec3(.081,.012,.0)+fibre*.055;
+      col-=edge*.058;
+    `],
+    [ribMat, satin(0x7b331e, 0xca7d38, .07, .58)],
+    [rimMat, satin(0x88201d, 0xe35a32, .22, .78)],
+    [postWoodMat, timber('y', 0xc87643, .48)],
+    [beamWoodMat, timber('x', 0xc57437, .49)],
+    [footWoodMat, timber('z', 0xbc592b, .63)],
+    [plaqueMat, timber('y', 0xffcf81, .63)],
+    [cordMat, woven(0xf95232, .72)],
+  )
 
   const pointer = createPointerRay(canvas, camera)
   const onPlaque = (x: number, y: number) => pointer.hits(x, y, [plaqueZone, board])

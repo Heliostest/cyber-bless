@@ -13,6 +13,7 @@ export type RuyiTone = { lit: THREE.ColorRepresentation; base: THREE.ColorRepres
 const vertex = /* glsl */`
 #ifdef RUYI_JADE
 attribute vec4 ruyiMask;
+varying vec3 vStone;
 varying vec4 vMask;
 #endif
 #ifdef RUYI_WOOD
@@ -27,6 +28,7 @@ void main() {
   vNormalW = normalize(mat3(modelMatrix) * normal);
 #ifdef RUYI_JADE
   vMask = ruyiMask;
+  vStone = position;
 #endif
 #ifdef RUYI_WOOD
   vLocal = position;
@@ -48,6 +50,7 @@ uniform vec3 uKey;
 uniform vec2 uBands;
 #ifdef RUYI_JADE
 uniform vec3 uGlow;
+varying vec3 vStone;
 uniform float uSweep;
 uniform float uSweepGain;
 varying vec4 vMask;
@@ -89,6 +92,7 @@ void main() {
              + cos(along * mix(4.9, 10.4, uWoodVertical) - across.y * 5.2 + sX * 2.1) * 0.5;
   // Calm modulation inside cel shadows while keeping warm honey wood grain clean and legible.
   float litMask = mix(0.68, 1.0, smoothstep(uBands.x - 0.05, uBands.x + 0.12, light));
+  color *= vec3(.91,.63,.39);
   float grain = (-ring * mix(0.74, 0.86, uWoodVertical) + wash * 0.20) * litMask;
   float late = clamp(-grain, 0.0, 1.0);
   float early = clamp(grain, 0.0, 1.0);
@@ -100,7 +104,18 @@ void main() {
   float rim = 1.0 - facing;
   // A narrow inner light band on edges turned from the key light: cloud-lobe
   // rims and the handle end only (vMask.z). Computed from the view, no lamp.
-  float away = smoothstep(0.62, 0.30, light);
+  float away = 1.0 - smoothstep(0.30, 0.62, light);
+  // Pale inclusions stay inside the solid. Let the light wrap the carved edges.
+  vec3 p = vStone * vec3(8., 14., 18.);
+  float haze = sin(p.x + sin(p.z * 1.5)) * cos(p.z + sin(p.y));
+  float vein = sin(p.z * 2.4 + p.y + haze * 3. + p.x * .6);
+  float cloud = smoothstep(-.32,.9,haze+.19*vein);
+  float depth = clamp(.52*light+.14*vMask.x+.23*cloud-.32*rim+.065*sin(9.*vStone.z+vStone.x),0.,1.);
+  vec3 jade = mix(vec3(.016,.25,.23), vec3(.06,.66,.44), smoothstep(.12,.67,depth));
+  jade = mix(jade,vec3(.63,1.,.75),smoothstep(.65,1.,depth));
+  color = mix(color,jade,.86);
+  color += vec3(.07,.10,.09)*pow(max(dot(reflect(-v,n),uKey),0.),6.);
+  color += vec3(.04,.19,.11)*rim*rim;
   float band = smoothstep(0.50, 0.64, rim) * (1.0 - smoothstep(0.78, 0.92, rim));
   color = mix(color, uGlow, band * mix(0.35, 0.9, away) * vMask.z);
   vec3 h = normalize(uKey + v);

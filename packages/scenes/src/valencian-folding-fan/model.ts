@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
@@ -60,6 +61,17 @@ export function createFoldingFanModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'valencian-folding-fan-surface', [
+    [leaves, subjectFinish.fibres + `
+      float span=length(P.xy);
+      float peach=smoothstep(1.54,1.56,span)*(1.-smoothstep(2.49,2.51,span));
+      vec3 cloth=mix(vec3(.88,.27,.23),vec3(1.,.82,.58),span-1.54);
+      col=mix(col,cloth,.67*peach)*(.76+.31*keyLight);
+      col+=.14*ribbon(span-2.47,.009);
+    `],
+    [[wood, guardMat], subjectFinish.timber('y', 0x944a27, 0xffcd86)],
+    [brass, subjectFinish.brass],
+  ])
   return {subject,fan,ribs,joints,leaves,frontCap,shaft,spacing,rows,minSpread,maxSpread,state,pose,
     targets:[ribs[16]!,frontCap,ribs[16]!],roots:[joints[16]!,frontCap,joints[16]!],
     anchors:[[0,2.83,.028],[.035,.025,.026],[0,2.83,.028]] as [number,number,number][]}

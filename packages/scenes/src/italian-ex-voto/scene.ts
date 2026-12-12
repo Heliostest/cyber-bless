@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -189,6 +190,22 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   addInteractionCue(plaque, { kind: 'tap', label: '轻点陶牌静看', priority: 3, enabled: cueActive(2), anchor: [0, 0, .101] })
   const finishPickables: THREE.Object3D[] = [plaque]
   painted.traverse(object => { if ((object as THREE.Mesh).isMesh) finishPickables.push(object) })
+  finishCraft(world,
+    [ceramic, satin(0x7fb3aa, 0xfff9db, .22, .7)],
+    [glaze, satin(0xf6c596, 0xfffce8, .09, .64) + `
+      col+=.061*(wash(P.xy*88.)-.5)+.059*P.y;
+      col-=vec3(.11,.068,.033)*smoothstep(.59,.73,max(abs(P.x),abs(P.y)));
+    `],
+    [blue, satin(0x326483, 0x60bed7, .075, .74)],
+    [terra, satin(0xb53422, 0xff7343, .09, .83) + `col+=.19*smoothstep(2.28,2.49,P.y);`],
+    [gold, satin(0xe6781d, 0xffde54, .14)],
+    [blueLight, satin(0x438ba1, 0xb9e3e1, .09, .61) + `col+=.18*P.y;`],
+    [grass, satin(0x599659, 0xc6e084, .05, .72)],
+    [leaf, satin(0x227864, 0x72bf7b, .05, .8)],
+    [[oak, edge], timber('x', 0xb16b35)],
+    [[oakVertical, edgeVertical], timber('y', 0x914621, .55)],
+  )
+
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), point = new THREE.Vector3(), probe = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const down = new THREE.Vector2()

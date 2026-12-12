@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -51,5 +52,13 @@ export function createJapaneseHamayaModel(){
  const checkpoints=[[-.65,.49,.70],[-.65,1.40,.70],[.65,1.40,0],[.65,1.02,0]]as const
  function pose(step:number,n:number){const s=THREE.MathUtils.clamp(Math.floor(step),0,3),t=THREE.MathUtils.clamp(n,0,1),a=checkpoints[s]!,b=checkpoints[Math.min(s+1,3)]!;arrow.position.set(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);root.updateMatrixWorld(true)}
  pose(0,0)
+ finishParts(root, 'japanese-hamaya', [
+   [/^hamaya-(shaft|tail-cap)/, tone(0x975223, 0xe69a3e, 0xffdd77, '.78*keyLight+.18*P.y+.15') + woodGrain('P.yx', 1.56)],
+   [/^hamaya-(feather-front|feather-side)/, tone(0x9bb4c6, 0xfff3d7, 0xfffdf7, '.61*keyLight+.25+P.y') + 'col += .07*rim;'],
+   [/^hamaya-vane-rib/, 'col *= vec3(.91,.77,.72);'],
+   [/^hamaya-(cord|feather-binding)/, tone(0x9e1d24, 0xf03124, 0xff8152)],
+   [/^hamaya-bell-/, reflectMetal(0x9d4219, 0xef9c29, 0xffe975)],
+   [/^hamaya-(low|high)-(post|lip|foot|shoe|seat|rail)/, 'col *= vec3(.9,.74,.66);' + woodGrain('P.yx')],
+ ])
  return{root,subject,arrow,targets:[arrow,arrow,arrow],roots:[arrow,arrow,arrow],anchors:[[.85,.10,.025],[.85,.10,.025],[.85,.10,.025]]as[number,number,number][],pose}
 }

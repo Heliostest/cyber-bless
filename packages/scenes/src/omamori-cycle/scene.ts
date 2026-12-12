@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -856,6 +857,18 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
       }
     })
   }
+  finishCraft(world,
+    [coral, woven(0xf54238, .42, 'U') + `col*=vec3(1.,.88,.89)+P.y*.31;`],
+    [sage, woven(0x148368, .53, 'U') + `col+=P.y*vec3(.23,.27,.18);`],
+    [indigo, woven(0x4f71d4, .52, 'U') + `col+=P.y*vec3(.22,.32,.23);`],
+    [seam, woven(0xffbf58, .49, 'U')],
+    [cordTipGold, burnish(0xae521e, 0xf6a537, 0xffed96)],
+    [rope, woven(0xffdf99, .43)],
+    [bagMat, woven(0x7fa69a, .52)],
+    [bagEdge, woven(0x315f5a, .68)],
+    [wood, timber('x', 0xc77837, .49)],
+  )
+
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z), point = new THREE.Vector3()
   const resetDrag = () => { dragging = false; startIndex = -1; if (!placing) physicalLayout() }
   const pickPouchIndex = (x: number, y: number) => {

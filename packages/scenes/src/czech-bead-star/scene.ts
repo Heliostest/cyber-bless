@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -131,6 +132,15 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     addInteractionCue(grip, { kind: 'drag', label: '拿起最后一串珠', priority: 3, enabled: enabled(0), destination: joint, targetLabel: '接到这颗银珠' }),
     addInteractionCue(center, { kind: 'rotate', label: COPY.rotate, priority: 3, enabled: () => inputActive() && !transition && checkpoint > 0 && checkpoint < 3 }),
   ]
+  finishCraft(world,
+    [silver, burnish(0x718db4, 0xc6e7f3, 0xfffef5) + `col+=.13*pow(gloss,5.);`],
+    [blue, burnish(0x12488b, 0x138eda, 0x6ae5ff, .92)],
+    [gold, burnish(0x87421a, 0xe7993b, 0xffed9f)],
+    [wireMaterial, satin(0x446b7b, 0xf6f8fc)],
+    [wood, timber('x', 0xc1793e, .61)],
+    [woodEdge, timber('x', 0x92502c, .61)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const hitJoint = (x: number, y: number) => placementHit(canvas, camera, grip, x, y, (px, py) => touch.hit(px, py, joint, { radius: 18, ignore: loose }))

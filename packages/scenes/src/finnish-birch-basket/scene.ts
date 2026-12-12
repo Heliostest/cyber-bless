@@ -1,3 +1,4 @@
+import { finishCraft, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -178,6 +179,18 @@ export function createFinnishBirchBasket(ctx: SceneContext): SceneInstance {
   addInteractionCue(handleGrip, { kind: 'drag', label: '装好提柄', priority: 3, enabled: enabled(0), destination: rimGrip, targetLabel: '桦篮前沿' })
   addInteractionCue(rimGrip, { kind: 'drag', label: '安放桦篮', priority: 3, enabled: enabled(1), destination: seatGripGoal, targetLabel: '篮底落在灰绿布垫' })
   addInteractionCue(rimGrip, { kind: 'tap', label: '轻点桦篮静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [barkStrip, woven(0xffc55e, .33) + `
+      col*=.76+.36*smoothstep(.015,.42,P.y);
+      col+=.04*wash(P.xz*vec2(9.,75.));
+    `],
+    [barkSolid, timber('x', 0xe4a445, .54)],
+    [rimBark, woven(0xffd277, .62)],
+    [footBark, timber('y', 0xb5602a)],
+    [scoopWood, timber('x', 0xc4782d, .63)],
+    [linen, woven(0x529b86, .77, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? handle : basket
   const rimSiblings = rim.children.filter(o => o !== rimGrip)

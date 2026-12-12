@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -361,5 +362,13 @@ export function createSurvakaneModel() {
     root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'bulgarian-survakane', [
+    [/^surva-(grip|wool-loop|tassel|loop-tie)/, 'col = mix(vec3(L),col,1.57)*(.94+.18*keyLight);' + weave('P.xy')],
+    [/^surva-stem|^surva-loop-[0-9]/, 'col = col*vec3(.87,.62,.55)+.074*keyLight;'],
+    [/^surva-popcorn/, tone(0xd08232, 0xffdf8b, 0xfffceb) + polish(.26)],
+    [/^surva-(hips|relative-back|sleeve|forearm)/, tone(0x183e5b, 0x107d89, 0x59d6b1, '.75*keyLight+.16+.21*P.y') + weave('P.xy', .6)],
+    [/^surva-vest-collar/, tone(0x95232d, 0xed432b, 0xff9c58) + weave('P.xy')],
+    [/^surva-(stool-seat|stool-apron|stool-stretcher|branch-rest-(brace|arm)|branch-stand-(cap|tier))/, 'col *= vec3(.96,.81,.72);' + woodGrain('P.xz')],
+  ])
   return {root,subject,stand,targets:[grip,grip,grip],roots:[branch,branch,branch],anchors:[[0,0,.025],[0,0,.025],[0,0,.025]] as [number,number,number][],pose,branch,back,head,touchZ,ready}
 }

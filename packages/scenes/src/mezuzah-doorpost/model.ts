@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createGlyphExtrudeGeometry } from '@wbr/scene-runtime/glyph-kit'
@@ -169,6 +170,13 @@ export function createMezuzahModel() {
     disposeTree(root)
   }
   pose(0, 0)
+  finishParts(root, 'mezuzah-doorpost', [
+    [/^mezuzah-case-body$/, tone(0x0a4060, 0x00a89e, 0x7bf3cb, '.68*keyLight+.46*P.y+.2') + polish(.85)],
+    [/^mezuzah-(brass|shin|door-handle)/, reflectMetal(0x96502b, 0xebb043, 0xffee9e)],
+    [/^mezuzah-(left-jamb|right-jamb)/, tone(0x6f321c, 0xb36032, 0xfcb96e, '.7*keyLight+.22*P.y+.11', .58) + woodGrain('P.yx', .75)],
+    [/^mezuzah-door-.*inset/, tone(0x7e3e28, 0xbd6d36, 0xf7b169, '.48*keyLight+.28+.48*P.y', .56) + woodGrain('P.yx', .67)],
+    [/^mezuzah-door-panel/, 'col += vec3(.12,.14,.1)*keyLight;' + woodGrain('P.yx', .86)],
+  ])
   return {
     root, actor, pose, dispose,
     targets: [actor, actor, actor],

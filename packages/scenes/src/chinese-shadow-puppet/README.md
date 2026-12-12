@@ -1,5 +1,9 @@
 # 影偶小戏 / Chinese shadow puppet
 
+## 2026-12-12 器物显示
+
+纸鸟原色块增加透光感，布幕中心暖亮、边缘收暗，木架沿构件方向显纹，灯罩提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-shadow-puppet.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-shadow-puppet)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

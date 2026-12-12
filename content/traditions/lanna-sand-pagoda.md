@@ -19,6 +19,8 @@
 
 单幡、无文字浅橙纸面和锯尾、纸顶两条固定线环、原创塔形、沙座、暂放木托、侧边插点与深度、三段拖动、时长、方向提示、辅助按钮和声音都是应用安排，不是传统定式。完成计数、静默恢复及回访是产品功能，不表示功德达成。没有心愿输入或效验承诺。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，沙塔沿层级与朝光方向区分暖砂、亮顶和塔脚阴影，沙床加强近塔遮蔽，纸幡保持折痕并添杏橘渐变。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 已读来源
 
 1. Natcha Suwanmalee / Thailand Foundation，[Pi Mai Mueang – Songkran Festival of Northern Thailand](https://thailandfoundation.or.th/pi-mai-mueang-songkran-festival-of-northern-thailand/)，2024-03-29。2026-10-23根与独立实际读 Sand pagodas 及 Wan Phaya Wan（L98–100、121–123）；支持地区、节期、纸竹长幡、装塔、修福及所述信念。署名机构综述，页面声明观点不代表政府；不推统一数量、插点、造型、规则或起源。

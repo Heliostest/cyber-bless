@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original single toy drum; assisted bead paths wrap outside the wooden rim. */
@@ -49,5 +50,16 @@ export function createRattleDrumModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'chinese-rattle-drum-surface', [
+    [[ivory, backSkin], `
+      float radius=length(P.xz);
+      col*=mix(vec3(1.,.99,.94),vec3(.96,.63,.39),.74*pow(radius/.69,3.));
+      col+=.051*(wash(P.xz*93.)-.5)+.1*ribbon(radius-.65,.008);
+    `],
+    [teal, subjectFinish.dye(0x007375, 0x6ddfc2, 'keyLight') + subjectFinish.polish],
+    [coral, subjectFinish.dye(0xc02a26, 0xff9b50, 'keyLight')],
+    [[blue, gold], subjectFinish.polish],
+    [pin, subjectFinish.brass],
+  ])
   return {subject,instrument,beads,cords,pose,targets:[grip,grip,grip],roots:[grip,grip,grip],anchors:[[0,0,.108],[0,0,.108],[0,0,.108]] as [number,number,number][]}
 }

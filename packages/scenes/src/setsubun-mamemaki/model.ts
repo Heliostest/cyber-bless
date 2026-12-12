@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -365,5 +366,13 @@ export function createSetsubunModel() {
     root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'setsubun-mamemaki', [
+    [/^beans-(out|in)(-[0-9]+)?$/, tone(0xa3471c, 0xfba52f, 0xffed93, '.86*keyLight+.14+.15*P.y') + 'col += .048*(wash(P.xy*32.)-.5);' + polish(.42)],
+    [/-hilum/, 'col *= vec3(.76,.5,.43);'],
+    [/^beans-(masu-end|header)/, tone(0x6b2b19, 0xbc5623, 0xee9543) + woodGrain('P.xy')],
+    [/^beans-masu-side/, tone(0x873a1b, 0xcc6723, 0xffbd64) + woodGrain('P.zy')],
+    [/^beans-inside-floor/, 'col *= vec3(.98,.91,.81);' + woodGrain('P.zx', .59)],
+    [/^beans-(fixed-panel|door)$/, 'col *= mix(vec3(.78,.88,.88),vec3(1.,.97,.87),smoothstep(-.78,.64,P.y));'],
+  ])
   return {root,subject,targets,roots:[door.g,...groups],anchors:[[.20,-.12,.04],[0,.05,.04],[0,.05,.04]] as [number,number,number][],pose,bodies,inside,outside,bottomTrack,topTrack}
 }

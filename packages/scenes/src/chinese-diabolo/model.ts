@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
   createRapierSoftBodyHost,
@@ -570,6 +571,16 @@ export function createDiaboloModel(options: DiaboloModelOptions = {}) {
   }
 
   pose(0, 0)
+  subjectFinish.apply(subject, 'chinese-diabolo-surface', [
+    [cap, subjectFinish.timber('x', 0xc87537, 0xffebaf) + `
+      float radius=length(P.xz);
+      col*=.75+.25*smoothstep(.13,.23,radius);
+      col+=.13*ribbon(radius-.46,.014);
+    `],
+    [bamboo, subjectFinish.timber('y', 0xae5421, 0xffcb68)],
+    [teal, subjectFinish.dye(0x06646d, 0x4ee3c5, 'keyLight') + subjectFinish.polish],
+    [coral, subjectFinish.dye(0xdd4131, 0xffad58, 'keyLight')],
+  ])
   return {
     subject,
     pose,

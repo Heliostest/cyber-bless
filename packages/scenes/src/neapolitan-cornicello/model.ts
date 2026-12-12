@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, paperFibres, polish } from '../named-mesh-finishes'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -319,5 +320,15 @@ export function createNeapolitanCornicelloModel(){
   }
   root.updateMatrixWorld(true)
  }
- pose(0,0);return{root,subject,horn,card,giftBox,roots,targets:roots,anchors,pose}
+ pose(0,0);
+ finishParts(root, 'neapolitan-cornicello', [
+   [/^cornicello-horn-surface/, tone(0x961126, 0xf0221c, 0xff8651, '.57*keyLight+1.86*P.y-.18*P.z', .84) +
+     'col *= .7+.3*smoothstep(.0,.047,P.y);' + polish(1.09)],
+   [/^cornicello-box-lining/, tone(0x195757, 0x229481, 0x9adbb6, '.62+.19*P.z-.32*length(P.xz)') + 'col *= .74+.26*smoothstep(.0,.14,.72-max(abs(P.x),abs(P.z)));'],
+   [/^cornicello-box-(base|left|right|front|back)/, tone(0xc78054, 0xffc783, 0xffefbd, 'keyLight+.54*P.y')],
+   [/^cornicello-card-paper/, 'col *= vec3(1.,.94,.86);' + paperFibres('P.xz')],
+   [/^cornicello-card-heart/, tone(0xd9781c, 0xffae22, 0xffcd5a)],
+   [/^cornicello-(card|horn|box)-stand-bed/, 'col *= vec3(.97,.84,.76);' + woodGrain('P.xz')],
+ ])
+ return{root,subject,horn,card,giftBox,roots,targets:roots,anchors,pose}
 }

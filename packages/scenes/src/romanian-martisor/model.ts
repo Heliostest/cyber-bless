@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { addObjectCradle } from '../cozy-furniture'
@@ -564,6 +565,13 @@ export function createMartisorModel() {
     yarnTex.map.dispose()
     yarnTex.bump.dispose()
   }
+  finishParts(root, 'romanian-martisor', [
+    [/^martisor-(red-|gathering|knot-wrap-1)/, tone(0x981128, 0xee2441, 0xff846c, '.82*keyLight+.15') + weave('P.xy', 1.7)],
+    [/^martisor-(white-|knot-binding|knot-wrap-2)/, tone(0x9faac0, 0xfff5e2, 0xfffff8, '.82*keyLight+.12') + weave('P.xy', 1.7)],
+    [/^martisor-(trunk|branch-left|branch-right|twig|bud-spur|support-branch)/, 'col = col*vec3(.75,.57,.55)+vec3(.29,.165,.098)*keyLight;'],
+    [/^martisor-(bud-[0-9]|detail)/, 'col = mix(vec3(L),col,1.67); col += .077*rim;'],
+    [/^martisor-prep-rest-bed/, tone(0x864025, 0xc97c3d, 0xedac5b) + woodGrain('P.xz')],
+  ])
   return {
     root,
     subject,

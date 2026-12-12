@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -97,6 +98,23 @@ export function createNdebelePaintedHouse(ctx: SceneContext): SceneInstance {
   addInteractionCue(colorPanel, { kind: 'drag', label: '放好彩色小板', priority: 3, enabled: enabled(0), destination: slot, targetLabel: '墙面留白处' })
   addInteractionCue(grip, { kind: 'drag', label: '移到右侧展台', priority: 3, enabled: enabled(1), destination: seat, targetLabel: '小屋展台' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点底座静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [cream, satin(0xe2ae85, 0xfff8df, .025, .62) + `
+      col+=.078*(wash(P.xy*68.)-.5);
+      col+=vec3(.012,.062,.081)*clamp(P.y*2.,-1.,1.);
+      col*=1.-.13*smoothstep(.33,.46,P.y);
+    `],
+    [dark, satin(0x372638, 0x7b5041, .02) + `col*=.71+.48*smoothstep(.015,.32,-P.y);`],
+    [terracotta, satin(0xb62720, 0xff7544, .04, .85) + `
+      col+=vec3(.15,.19,.071)*smoothstep(-.4,.48,P.z);
+      col+=.078*(wash(P.xz*55.)-.5);
+    `],
+    [teal, satin(0x005869, 0x1bc5b9, .05, .87) + `col+=.57*P.y+.07*(wash(P.xy*45.)-.5);`],
+    [ochre, satin(0xe27412, 0xffda46, .06)],
+    [ink, satin(0x352536, 0x5e4340, .03)],
+    [walnut, timber('x', 0x994a25, .7)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? panel : house
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

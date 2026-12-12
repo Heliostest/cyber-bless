@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -60,5 +61,18 @@ export function createPlungeChurnModel(){
  function resetLiquid(){liquidClock=0;surgeAccum=0;creamLiquid.reset()}
  function dispose(){if(disposed)return;disposed=true;creamLiquid.dispose()}
  pose(0,0)
+ subjectFinish.apply(subject, 'scottish-plunge-churn-surface', [
+   [body, subjectFinish.timber('y', 0x8b401d, 0xffcb7d) + `
+     float joint=sin(8.*atan(P.x,P.z));
+     float band=min(abs(P.y-.19),min(abs(P.y-1.03),abs(P.y-1.83)));
+     col*=.78+.22*smoothstep(.06,.15,band);
+     col*=1.-.15*ribbon(joint,.045);
+   `],
+   [honey, subjectFinish.timber('x', 0xb5763b, 0xffe699) + `
+     col*=.77+.23*smoothstep(.055,.18,length(P.xz));
+   `],
+   [dark, subjectFinish.timber('y', 0x662712, 0xbc7536)],
+   [iron, subjectFinish.steel],
+ ])
  return{subject,assembly,dasher,body,bottom,hoops,lid,rod,grip,blades,cream,pose,updateLiquid,plungeCream,resetLiquid,dispose,targets:[grip,grip,lid],roots:[grip,grip,lid],anchors:[[.04,.1,.06],[.04,.1,.06],[.52,.051,.22]] as [number,number,number][]}
 }

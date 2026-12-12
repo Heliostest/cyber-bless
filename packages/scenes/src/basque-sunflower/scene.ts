@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -84,7 +85,8 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   box('sunflower-display-foot', [1.83, displayFootH, .67], [.78, (floorY + displayFootTop) / 2, -.12], stone)
   box('sunflower-mount-board', [1.40, 2.18, .15], [.78, 1.20, -.06], walnut)
   for (const x of [.02, 1.54]) box('sunflower-door-jamb', [.14, 2.38, .22], [x, 1.27, -.04], oak)
-  box('sunflower-door-lintel', [1.76, .16, .25], [.78, 2.45, -.02], oak)
+  const crossWood = oak.clone()
+  box('sunflower-door-lintel', [1.76, .16, .25], [.78, 2.45, -.02], crossWood)
   box('sunflower-door-sill', [1.63, .12, .29], [.78, .16, -.01], grain)
   for (const x of [.26, .52, 1.04, 1.30]) {
     const joint = box('sunflower-door-plank-joint', [.009, 2.06, .007], [x, 1.20, .018], grain)
@@ -95,7 +97,7 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   const peg = disc('sunflower-peg-cap', .075, .045, [.78, 1.85, .2625], seedLight)
   const endGrain = add('sunflower-peg-end-ring', new THREE.TorusGeometry(.052, .003, 12, 40), grain, [.78, 1.85, .286])
   endGrain.userData.toonSurface = { outline: false }
-  box('sunflower-work-shelf', [1.63, .09, .82], [-.83, .205, .45], oak)
+  box('sunflower-work-shelf', [1.63, .09, .82], [-.83, .205, .45], crossWood)
   for (const x of [-1.49, -.19]) box('sunflower-work-foot', [.15, workFootH, .58], [x, (floorY + workFootTop) / 2, .44], walnut)
   box('sunflower-center-rest', [.55, .035, .27], [-1.27, .2675, .60], sage)
   box('sunflower-center-rest-back', [.34, .27, .06], [-1.27, .40, .50], grain)
@@ -151,6 +153,17 @@ export function createBasqueSunflower(ctx: SceneContext): SceneInstance {
   addInteractionCue(center, { kind: 'drag', label: '握住花心', priority: 3, enabled: cueActive(0), destination: seat, targetLabel: '尖瓣中央' })
   addInteractionCue(center, { kind: 'drag', label: '把太阳花挂上门钉', priority: 3, enabled: cueActive(1), destination: peg, targetLabel: '门框木钉' })
   addInteractionCue(center, { kind: 'tap', label: '轻点花心静看', priority: 3, enabled: cueActive(2) })
+  finishCraft(world,
+    [paper, woven(0xfff5d8, .59) + `col+=.12*keyLight;`],
+    [innerPaper, woven(0xffce70, .72)],
+    [seed, satin(0xa64a16, 0xfdb638, .1, .71)],
+    [seedLight, timber('x', 0xf8bd51)],
+    [oak, timber('y', 0xd08a49, .63)],
+    [crossWood, timber('x', 0xd08a49, .52)],
+    [walnut, timber('y', 0xac6030, .52)],
+    [sage, woven(0x69a476, .71, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
   const down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? centerPiece : flower

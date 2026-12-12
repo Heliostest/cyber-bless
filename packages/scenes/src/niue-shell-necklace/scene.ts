@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -261,6 +262,19 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     camera.position.set(0, .82 + distance * .93, distance * .37); camera.lookAt(0, .82, 0); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(world, 'niue-shell-necklace-surface', [
+    [[shellMat, ivoryMat], subjectFinish.polish + `
+      col*=mix(vec3(1.,.65,.38),vec3(1.04,1.04,1.08),smoothstep(-.10,.05,P.x));
+      col+=.16*pow(gloss,8.);
+    `],
+    [sutureMat, subjectFinish.dye(0xc6792f, 0xffdd70, 'keyLight')],
+    [trayMat, `
+      float radius=length(P.xy/vec2(1.66,1.28));
+      col*=mix(vec3(1.,1.,.95),vec3(.46,.79,.79),smoothstep(.32,1.,radius));
+      col+=.09*ribbon(radius-.962,.005);
+    `],
+    [trayEdge, subjectFinish.dye(0x266a70, 0x85ccc0, 'keyLight')],
+  ])
   return {
     start() {
       if (started || disposed) return

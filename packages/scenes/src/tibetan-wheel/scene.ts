@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -312,6 +313,18 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   )
   drumZone.position.y = DRUM_Y
   world.add(drumZone)
+
+  finishCraft(world,
+    [goldMat, burnish(0xb55e14, 0xf4ae31, 0xffec8c, .72) + `
+      col+=.046*(wash(P.xy*vec2(13.,156.))-.5);
+    `],
+    [copperMat, burnish(0x8f3b22, 0xed8546, 0xffcc78, .66)],
+    [bronzeMat, burnish(0x9e451b, 0xd58532, 0xffdc71)],
+    [axleMat, burnish(0x764425, 0xb68346, 0xefce83, .62)],
+    [lacquerMat, satin(0x9c1526, 0xf64c2a, .16, .66)],
+    [postMat, timber('y', 0xb34930, .64)],
+    [[beamMat, eaveMat], timber('x', 0xac4229, .52)],
+  )
 
   const pointer = createPointerRay(canvas, camera)
   /** Taps and swipes that start on the drum are the scene's; elsewhere the page scrolls. */

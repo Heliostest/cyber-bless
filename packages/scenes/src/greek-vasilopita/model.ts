@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
@@ -73,5 +74,21 @@ export function createVasilopitaModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'greek-vasilopita', [
+   [/^vasilopita-(cake-piece|slice-)/, `
+     float crust = smoothstep(.18,.24,P.y)+.52*smoothstep(.44,.51,length(P.xz));
+     float crumb = wash((P.xy+P.z*vec2(.94,.25))*95.);
+     vec3 cake = mix(vec3(1.,.76,.36),vec3(.75,.28,.075),clamp(crust,0.,1.));
+     col = mix(col,cake*(.79+.26*keyLight),.72)*(.89+.18*crumb-.16*smoothstep(.75,.88,crumb));
+   `],
+   [/-sugar-/, `
+     float sugar = wash(P.xz*93.);
+     float dust = smoothstep(.32,.49,length(P.xz)+.037*sugar);
+     col *= mix(vec3(.99,.93,.82),vec3(.94,.66,.38),dust)*(.93+.1*sugar);
+   `],
+   [/^vasilopita-(platter|family-plate)/, tone(0x458b92, 0x84d0bc, 0xedf9cd, '.83*keyLight+.19*length(P.xz)') + polish(.63)],
+   [/^vasilopita-coin/, reflectMetal(0xaa5321, 0xeea638, 0xffea74)],
+   [/^vasilopita-(server|grip-rivet)/, reflectMetal(0x577586, 0x9ccade, 0xfff4d9)],
+ ])
  return{root,subject,table,legs,platter,familyPlate,cake,pieces,slice,sliceBottom,sliceMiddle,sliceTop,server,blade,neck,grip,coin,coinMark,home,lifted,served,coinHome,coinEnd,outward,pose,targets:[grip,grip,coin],roots:[server,server,coin],anchors:[V(0,0,0),V(0,0,0),V(0,.004,0)]}
 }

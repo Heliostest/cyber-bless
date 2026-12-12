@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createFontDataTexture } from '@wbr/scene-runtime/glyph-kit'
 import * as THREE from 'three'
@@ -674,6 +675,16 @@ export function createPrayerFlagsModel(options: PrayerFlagsModelOptions = {}) {
   }
 
   pose(0, 0)
+  finishParts(root, 'tibetan-prayer-flags', [
+    [/-flags-(blue|white|red|green|yellow)$/, `
+      float hem = min(U.x,1.-U.x);
+      col = mix(vec3(L),col,1.36)*(.97+.23*(1.-U.y)-.21*smoothstep(.84,.99,U.y));
+      col += .085*ribbon(hem-.024,.008)+.055*smoothstep(.81,.99,1.-U.y);
+    ` + weave('U', .52)],
+    [/-flags-post/, tone(0x803819, 0xbf6229, 0xffbc63, '.78*keyLight+.12*P.y+.08') + woodGrain('P.yx')],
+    [/-flags-(rope|loop)/, 'col *= vec3(1.1,1.05,.93);'],
+    [/-flags-foot/, 'col *= vec3(.83,.86,.86);' + mineral('P.xz')],
+  ])
   return {
     root,
     flags,

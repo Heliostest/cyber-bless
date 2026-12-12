@@ -1,3 +1,4 @@
+import { finishCraft, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -154,6 +155,15 @@ function makeScoop() {
     grain.scale.set(0.012, 0.027, 0.011); grain.rotation.z = a
     grain.castShadow = true; grain.userData.toonSurface = { outline: false }; rice.add(grain)
   }
+  finishCraft(scoop,
+    [bambooWarp, woven(0xffdf88, .62)],
+    [bambooWeft, woven(0xd09234, .58)],
+    [bambooRim, timber('y', 0xc06b26, .62)],
+    [accent, woven(0x509473, .67)],
+    [red, woven(0xdb3b22, .7)],
+    [cord, woven(0xffeac3, .54)],
+  )
+
   return { scoop, rice }
 }
 
@@ -256,6 +266,13 @@ export function createBokjori(ctx: SceneContext): SceneInstance {
   addInteractionCue(source, { kind: 'tap', label: '静看岁首福笊篱', priority: 2, enabled: () => active() && !motion && checkpoint === 2 })
   const pickables: THREE.Object3D[] = []
   scoop.traverse(o => { if ((o as THREE.Mesh).isMesh) pickables.push(o) })
+  finishCraft(world,
+    [wood, timber('y', 0xb66a38, .52)],
+    [paleWood, timber('y', 0xe0a95e, .45)],
+    [railWood, timber('x', 0x9d5029, .57)],
+    [[shelfWood, trayMat], timber('x', 0xc08247, .53)],
+  )
+
   const ray = createPointerRay(canvas, camera)
   const dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3()
   const pointerStart = new THREE.Vector2()

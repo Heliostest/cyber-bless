@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -23,7 +24,7 @@ export function createVillageSwingModel() {
     for(let i=0;i<p.count;i++){const rawY=p.getY(i)+1.73,y=Math.abs(rawY)<1e-6?0:rawY,t=THREE.MathUtils.clamp(y/3.46,0,1);p.setY(i,y);p.setZ(i,p.getZ(i)+(1-t)*z)}
     g.computeVertexNormals();return mesh(`swing-leg-${side}-${leg}`,g,timber,frame,x)
   }))
-  mesh('swing-top-beam',new RoundedBoxGeometry(3.8,.28,.32,3,.028),timber,frame,0,3.42)
+  mesh('swing-top-beam',new RoundedBoxGeometry(3.8,.28,.32,3,.028),honey,frame,0,3.42)
   for(const [i,x]of[-1.65,1.65].entries())mesh(`swing-side-brace-${i}`,new RoundedBoxGeometry(.20,.15,1.58,3,.024),timber,frame,x,1.15)
   const rings: THREE.Mesh<THREE.TorusGeometry,THREE.MeshStandardMaterial>[]=[]
   for(const [i,sign]of[-1,1].entries()){
@@ -49,6 +50,12 @@ export function createVillageSwingModel() {
   }
   pose(0,0)
   const target=planks[3]!
+  subjectFinish.apply(subject, 'estonian-village-swing-surface', [
+    [timber, subjectFinish.timber('y', 0x804125, 0xf2b871)],
+    [armsMaterial, subjectFinish.timber('y', 0xa55326, 0xffc472)],
+    [honey, subjectFinish.timber('x', 0xc07b39, 0xffdf95)],
+    [iron, subjectFinish.steel],
+  ])
   return {subject,frame,joint,platform,legs,arms,armPivots,planks,rings,pinRadius:.06,target,pose,
     targets:[target,target,target],roots:[platform,platform,platform],anchors:[[0,.07,0],[0,.07,0],[0,.07,0]] as [number,number,number][]}
 }

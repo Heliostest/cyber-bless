@@ -1009,7 +1009,8 @@ export function createCozyEnvironment(
     gardenPad = createGardenCourtyardPad({ floor, night, skin: courtyardSkin, spring, gobo: motivatedGobo.uniforms });
     root.add(gardenPad.mesh);
     if (gardenPad.borderMesh) root.add(gardenPad.borderMesh);
-    if (gardenPad.mossMesh) root.add(gardenPad.mossMesh);
+    // The tangram mat lies across the curb. Its raised grass blades would pierce the cloth.
+    if (gardenPad.mossMesh && id !== 'chinese-tangram') root.add(gardenPad.mossMesh);
   }
   if (night && ground.material instanceof THREE.MeshStandardMaterial && ground.material !== grass) {
     applyMotivatedGoboToStandardMaterial(ground.material, motivatedGobo.uniforms);

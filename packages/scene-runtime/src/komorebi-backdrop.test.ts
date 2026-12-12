@@ -109,7 +109,7 @@ describe('Komorebi daylight backdrop calibration', () => {
         expect(compiled.vertexShader).not.toContain('abs(objectNormal.y)');
         expect(compiled.fragmentShader).not.toContain('mix(vec3(.74,.70,.78)');
         expect(compiled.fragmentShader).toContain(
-          'vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+          'vec3 outgoingLight=mix(vec3(0.405,0.43,0.52),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
         );
         expect(compiled.fragmentShader).toContain('kmPigment*=vColor.rgb');
         expect(compiled.fragmentShader).toContain('uKmSunDir');
@@ -121,6 +121,7 @@ describe('Komorebi daylight backdrop calibration', () => {
         expect(range.y).toBeGreaterThan(range.x);
         const strength = compiled.uniforms.uKmAtmosStrength?.value as number;
         expect(strength).toBeGreaterThan(0);
+        expect(strength).toBeLessThan(0.15);
         atmosphereStrengths.set(role, strength);
       } else {
         expect(surface.customProgramCacheKey()).toBe('komorebi-source-diffuse-v2');
@@ -128,7 +129,7 @@ describe('Komorebi daylight backdrop calibration', () => {
         expect(compiled.fragmentShader).not.toContain('mix(vec3(.74,.70,.78)');
         expect(compiled.fragmentShader).not.toContain('uKmWarmMist');
         expect(compiled.fragmentShader).toContain(
-          'vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+          'vec3 outgoingLight=mix(vec3(0.405,0.43,0.52),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
         );
       }
       swappedSurfaces.push(surface);

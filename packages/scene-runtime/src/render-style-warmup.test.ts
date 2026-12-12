@@ -4,7 +4,10 @@ import { createRenderStyle } from "./render-style";
 import { createDebugRenderStyle, getStageWarmup } from "./debug-render-style";
 
 describe("async parallel shader warmup", () => {
-  it("compiles toon-soft, normal pass, custom depth, and fullscreen post passes in parallel while restoring scene state synchronously", async () => {
+  it.each([
+    ["daruma-eye-painting", 6],
+    ["yeondeunghoe", 4],
+  ] as const)("warms the required passes for %s in parallel and restores scene state synchronously", async (sceneId, passCount) => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
     const heroMat = new THREE.MeshStandardMaterial({ color: 0xe68a6a });
@@ -58,7 +61,8 @@ describe("async parallel shader warmup", () => {
       }),
     } as unknown as THREE.WebGLRenderer;
 
-    const style = createRenderStyle(renderer, scene, camera, { sceneId: "daruma-eye-painting" });
+    heroMesh.userData.ritualFocusShell = true;
+    const style = createRenderStyle(renderer, scene, camera, { sceneId });
     style.setStyle("toon-soft");
     style.setEnvironmentTone("komorebi");
 
@@ -73,8 +77,10 @@ describe("async parallel shader warmup", () => {
     expect(renderer.toneMapping).toBe(THREE.ACESFilmicToneMapping);
     expect(currentTarget).toBeNull();
     expect(resolved).toBe(false);
-    // Main pass + MoebiusNormals + customDepthMaterial + fullscreen EffectPass all kicked off in one batch.
-    expect(compiledSnapshots.length).toBeGreaterThanOrEqual(4);
+    // Main, normals, shadows, final grade. Only busy backdrops add two focus passes.
+    expect(compiledSnapshots.length).toBe(passCount);
+    expect(heroMesh.children).toHaveLength(0);
+    expect(compiledSnapshots[0]!.materials).toHaveLength(passCount === 6 ? 2 : 1);
     // First snapshot compiled adapted toon-soft material with NoToneMapping into offscreen inputBuffer.
     expect(compiledSnapshots[0]!.toneMapping).toBe(THREE.NoToneMapping);
     expect(compiledSnapshots[0]!.target).not.toBeNull();

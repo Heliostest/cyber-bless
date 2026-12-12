@@ -10,6 +10,12 @@
 .audio-debug-console > button span:last-child { margin-left: auto; }
 .audio-debug-console:not(:has(section:not([hidden]))) { width: auto; }
 .audio-debug-console section { padding: 0 14px 12px; }
+.audio-debug-console .interaction-debug-controls { border-top: 1px solid #628c7c; padding-top: 10px; }
+.interaction-debug-controls [role="group"] { display: flex; margin-top: 8px; }
+.interaction-debug-controls button { flex: 1; padding: 8px 4px; border: 1px solid #638a7b; background: #2c4d43; }
+.interaction-debug-controls button:first-child { border-radius: 9px 0 0 9px; }
+.interaction-debug-controls button:last-child { border-radius: 0 9px 9px 0; }
+.interaction-debug-controls button[aria-pressed="true"] { color: #172f26; background: #b9e5cc; }
 .audio-debug-console .water-debug-controls:not([hidden]) { border-top: 1px solid #628c7c; padding-top: 10px; }
 .water-debug-controls label { display: block; margin-top: 8px; }
 .water-debug-controls label > span { display: block; margin-bottom: 4px; }

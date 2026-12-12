@@ -4,6 +4,7 @@ import { message, translate as tr } from '@wbr/i18n';
 import { useApp, type InspectableSound } from '../../../packages/app/src/context';
 import { UI_SOUND_FILES } from '../../../packages/app/src/ui-sound-assets';
 import './audio-debug-console.css';
+import { InteractionDebugControls } from './InteractionDebugControls';
 import { WaterDebugControls } from './WaterDebugControls';
 import { TreeDebugControls } from './TreeDebugControls';
 import { EnvironmentToneControls } from './EnvironmentToneControls';
@@ -208,6 +209,7 @@ export default function AudioDebugConsole() {
         <p role="status" aria-live="polite">{status}</p>
         {enabled && <button type="button" className="audio-debug-stop" onClick={() => { setEnabled(false); setStatus(''); }}>{tr('关闭')}</button>}
       </section>}
+      {open && <InteractionDebugControls />}
       <WaterDebugControls anchor={anchor} hidden={!open}/>
       <TreeDebugControls anchor={anchor} hidden={!open}/>
       <GrassDebugControls anchor={anchor} hidden={!open}/>

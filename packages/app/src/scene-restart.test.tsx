@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react';
+import { act, createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createState, reduce, restore, sceneStepCount, type State } from '@wbr/core';
+import { interactionVariant } from '@wbr/shared/interaction-variant';
+import AudioDebugConsole from '../../../apps/cyber-bless/src/AudioDebugConsole';
 import { BlessingApp } from './App';
 import { builtInScenes } from './scene-library';
 import type { Route } from './context';
@@ -32,9 +34,10 @@ function stateFor(id: string, done = true) {
   if (done) state = reduce(state, { type: 'scene.progress', id, progress: sceneStepCount(entry) });
   return state;
 }
-async function open(id: string, state = stateFor(id), route: Partial<Route> = {}) {
+async function open(id: string, state = stateFor(id), route: Partial<Route> = {}, debugOverlay?: ReactNode) {
   let raw = JSON.stringify(state);
   const props = {
+    debugOverlay,
     host: { read: async () => raw, write: async next => { raw = next; } },
     initialRoute: { page: 'scene', id, entry: entryOf(id), replay: true, ...route } as Route,
   };
@@ -43,6 +46,28 @@ async function open(id: string, state = stateFor(id), route: Partial<Route> = {}
   return { ...ui, saved: () => restore(raw), restart: () => ui.host.querySelector<HTMLButtonElement>('.scene-restart')!,
     setActive: (active: boolean) => ui.rerender(createElement(BlessingApp, { ...props, active })) };
 }
+
+it.each(['paper-pinwheel', 'woodfish'])('switches Interaction A/B from the console without resetting %s progress', async id => {
+  const state = reduce(stateFor(id, false), { type: 'scene.progress', id, progress: 1 });
+  const s = await open(id, state, {}, createElement(AudioDebugConsole));
+  const first = engines.mounts.at(-1)!;
+  clickOn(s.host.querySelector('[data-audio-console-toggle]')!);
+  const [a, b] = s.host.querySelectorAll('.interaction-debug-controls button');
+  expect(a.getAttribute('aria-pressed')).toBe('true');
+  clickOn(b); await settle();
+  expect(interactionVariant()).toBe('B');
+  expect(b.getAttribute('aria-pressed')).toBe('true');
+  expect(first.disposed).toBe(true);
+  const second = engines.mounts.at(-1)!;
+  expect(second).not.toBe(first);
+  if (id !== 'woodfish') expect(second.context.progress).toBe(1);
+  clickOn(b); await settle();
+  expect(engines.mounts.at(-1)).toBe(second);
+  clickOn(a); await settle();
+  expect(interactionVariant()).toBe('A');
+  expect(second.disposed).toBe(true);
+  expect(s.saved().sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
+});
 
 describe('restart a completed ritual', () => {
   it.each(builtInScenes.map(entry => entry.id))('offers a fresh run for %s and disposes the completed presentation', async id => {

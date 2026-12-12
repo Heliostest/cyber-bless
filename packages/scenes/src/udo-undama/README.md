@@ -1,5 +1,9 @@
 # udo-undama / 龟岩投愿
 
+## 2026-12-12 器物显示
+
+龟岩方凹内壁收暗，水线附近加冷色石斑。陶玉保留刻印和暖陶色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/udo-undama.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#udo-undama)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

@@ -1,5 +1,9 @@
 # 剪纸开花
 
+## 2026-12-12 器物显示
+
+纸面从茎部的深蓝向花冠的青绿过渡，保留切口、纤维与折痕。剪刃偏冷，握圈改为珊瑚色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/polish-wycinanki.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#polish-paper-cut)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

@@ -1,3 +1,4 @@
+import { finishParts, tone, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -126,6 +127,15 @@ export function createAppleHoneyModel() {
     if(depth<0)honeySurface.triggerRipple(localX,localZ,.76)
   }
   const resetLiquid=()=>{liquidClock=0;honeySurface.reset()}
+  finishParts(root, 'rosh-hashanah-apple-honey', [
+    [/^(apple-red-peel|whole-apple-body)/, tone(0x88162a, 0xec2820, 0xff9c44, '.58*keyLight+.17+.94*P.y') + `
+      float freckle = wash(112.*(P.xy+P.z*vec2(.43,.82)));
+      col += vec3(.11,.22,.09)*smoothstep(.79,.96,freckle);
+    ` + polish(1.05)],
+    [/^apple-flesh/, tone(0xf69350, 0xffdf8c, 0xfffccf, '.69+.86*P.y+.18*keyLight') + 'col += .04*(wash(P.xy*64.)-.5);' + polish(.32)],
+    [/^honey-dish/, tone(0x175660, 0x2cafab, 0xb8f1da, '.42*keyLight+2.3*P.y') + polish(.85)],
+    [/^apple-plate/, 'col *= mix(vec3(.77,.89,.8),vec3(1.),smoothstep(.29,.50,length(P.xz)));' + polish(.62)],
+  ])
   return {
     root,subject,apple,flesh,peel,films,whole,wholeBody,board,plate,bowl,honey,honeySurface:honeySurface.mesh,
     targets:[apple,apple,apple],roots:[apple,apple,apple],anchors:[[0,-.13,.06],[0,-.13,.06],[0,-.13,.06]] as [number,number,number][],

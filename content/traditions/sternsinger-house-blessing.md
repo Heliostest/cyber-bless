@@ -17,6 +17,8 @@ St. Willibrord Merkstein 堂区给出的2026年例式是 `20*C+M+B+26`。年份�
 
 使用上述2026例式，不随设备日期改变既存画面。未呈现祝福粉笔的礼仪、唱诗、逐户拜访及募款全流程；完成只表示写好门上字样，不判断真实宗教仪式是否完成，不承诺护佑结果。没有另设愿望输入框。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，门楣保留深青底，门板与嵌板各自提青并补木纹，白粉笔带冷灰背光，门把提亮。书写内容和既有字迹保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 来源
 
 - [Pfarrei St. Willibrord Merkstein：Sternsinger](https://pfarrei-st-willibrord.de/gruppierungen/gruppierungen-03/sternsinger/)，未标发布日期；2026-10-19已读“Was bedeutet der Segen 20*C+M+B+26?”及其后相关正文（90–106行）。堂区对自身实践的说明，支持粉笔、门上方、2026字样、符号和祝家含义。

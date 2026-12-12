@@ -1,3 +1,4 @@
+import { finishCraft, timber as woodFinish, woven as rushFibre } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -123,6 +124,15 @@ export function createBrigidsCross(ctx: SceneContext): SceneInstance {
   addInteractionCue(crossHit,{kind:'drag',label:'把草编挂上门楣',enabled:()=>canCue()&&step===1,destination:hangTarget,targetLabel:'门楣挂点'})
   addInteractionCue(crossHit,{kind:'tap',label:'轻点草编静看',enabled:()=>canCue()&&step===2})
   const ui=createStepOverlay(overlay,{title:COPY.title,stepsAria:'步骤',action:COPY.weave},shared.assertSafeCopy)
+  finishCraft(world,
+    [rushes[0]!, rushFibre(0xd8b43f, .5) + `col+=.14*keyLight;`],
+    [rushes[1]!, rushFibre(0xa6b94a, .62) + `col+=.13*keyLight;`],
+    [rushes[2]!, rushFibre(0xffdd65, .52) + `col+=.12*keyLight;`],
+    [cord, rushFibre(0xffdf96, .66)],
+    [[timber, edge], woodFinish('x', 0xb26132, .62)],
+    [[postTimber, postEdge], woodFinish('y', 0xa35429, .59)],
+  )
+
   const feedback=createSceneFeedback(ctx), ray=createPointerRay(canvas,camera), touch=createTouchTarget(canvas,camera,scene)
   const plane=new THREE.Plane(), dragPoint=new THREE.Vector3(), offset=new THREE.Vector3()
   const carried=()=>step===0?loose:cross

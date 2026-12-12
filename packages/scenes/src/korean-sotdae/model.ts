@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface, type CraftSurfaceOptions } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -67,5 +68,15 @@ export function createKoreanSotdaeModel(){
  // Use actual transformed collar vertices for the chamfered wooden support contact planes, grounded on courtyard.
  const supports=collars.map((collar,i)=>{const p=collar.geometry.getAttribute('position'),v=new THREE.Vector3();let top=Infinity;for(let j=0;j<p.count;j++)top=Math.min(top,v.fromBufferAttribute(p,j).applyMatrix4(collar.matrixWorld).y);return mesh(root,`sotdae-support-${i}`,new RoundedBoxGeometry(.18,top,.24,3,.018),'#989282',[-.92+[.35,1.05][i]!, top/2,.48])})
  root.updateMatrixWorld(true)
+ finishParts(root, 'korean-sotdae', [
+   [/^sotdae-bird-(body|head)$/, tone(0x8b3e1b, 0xf1a039, 0xffe08a, '.73*keyLight+.12+.28*P.y', .85) + woodGrain('P.zy', .44)],
+   [/^sotdae-bird-(tail|neck)/, tone(0x884026, 0xe48f39, 0xffda77) + woodGrain('P.yx')],
+   [/^sotdae-bird-wing/, tone(0x66281d, 0xb1431d, 0xf98929, '.88*keyLight+.15*P.y', .88) + woodGrain('P.zy', .48)],
+   [/^sotdae-bird-bill/, tone(0x994329, 0xf49329, 0xffdf72) + woodGrain('P.zx')],
+   [/^sotdae-shaft/, tone(0x6d2c21, 0xbb5527, 0xfdab53, '.82*keyLight+.14*P.y+.06') + woodGrain('P.yx', 1.45)],
+   [/^sotdae-collar/, tone(0xb05121, 0xf7aa41, 0xffdc86) + woodGrain('P.xy')],
+   [/^sotdae-support/, tone(0x593329, 0x905130, 0xb87448) + woodGrain('P.yx')],
+   [/^sotdae-earthen-socket$/, 'col *= vec3(.93,.8,.72)*(.67+.33*smoothstep(.085,.17,length(P.xz)));'],
+ ])
  return{root,actor,shaft,collars,supports,ground,pose,targets:[actor,actor,actor],roots:[actor,actor,actor],anchors:[[0,.80,.02],[0,.80,.02],[0,.80,.02]] as [number,number,number][],dispose(){}}
 }

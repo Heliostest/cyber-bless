@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -111,5 +112,15 @@ export function createCanangModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'balinese-canang-sari', [
+   [/^canang-(ceper|leaf-seam|sampiyan|porosan-leaf|pandan-strip)/, `
+     col = mix(vec3(L),col,1.46)*vec3(.86,.99,.78);
+     col *= .77+.25*keyLight+.12*smoothstep(.38,.62,length(P.xz));
+   ` + polish(.26)],
+   [/-flower-(petal|heart|calyx)/, 'col = mix(vec3(L),col,1.68)*(.82+.34*keyLight); col += .084*rim;'],
+   [/^canang-coin$/, reflectMetal(0x905025, 0xe99b26, 0xffe482)],
+   [/^canang-shrine-(tier|recess)/, tone(0x70635a, 0xa1957f, 0xe7d7ae, 'keyLight', .5) + mineral('P.xy')],
+   [/^canang-(tray-pad|shrine)-cap/, 'col *= vec3(.96,.91,.84);' + mineral('P.xz')],
+ ])
  return {root,tray,flower:flowerWhite,targets:[flowerWhite,tray,tray],roots:[flowerWhite,tray,tray],anchors:[[0,.05,0],[0,.13,.55],[0,.13,.55]] as [number,number,number][],pose,dispose(){trayMats.dispose()}}
 }

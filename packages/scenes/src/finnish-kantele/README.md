@@ -1,5 +1,9 @@
 # 五弦轻拨
 
+## 2026-12-12 器物显示
+
+保留音板原纹理，用蜜色晕开音孔周边，压深侧板，金属弦添冷光。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/finnish-kantele.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#finnish-kantele)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

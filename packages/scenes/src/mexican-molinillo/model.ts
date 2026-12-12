@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -133,6 +134,14 @@ export function createMolinilloModel() {
     disposed = true
     cocoaSurface.dispose()
   }
+  subjectFinish.apply(subject, 'mexican-molinillo-surface', [
+    [clay, subjectFinish.dye(0xa22c2a, 0xff965a, '.60*P.y+.53*keyLight') + subjectFinish.polish + `
+      col+=.15*pow(max(0.,1.-abs(R.x+.45)),9.);
+    `],
+    [wood, subjectFinish.timber('y', 0x9b4e23, 0xffdf94)],
+    [darkWood, subjectFinish.timber('x', 0x652e1d, 0xc57238)],
+    [chocolate, `col*=vec3(.92,.77,.67); col+=.095*ribbon(length(P.xy)-.84,.017);`],
+  ])
   return {
     subject, pose, updateLiquid, immerseCocoa, stirCocoa, resetLiquid, dispose,
     targets: [handle, handle, handle], anchors: [[0, .15, 0], [0, .15, 0], [0, .15, 0]] as XYZ[],

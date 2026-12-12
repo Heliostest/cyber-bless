@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createLivingPourStream, createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
 import * as THREE from 'three'
@@ -103,9 +104,10 @@ export function createCoconutOfferingModel() {
     return mesh
   }
   add(whole, 'coconut-shell', coconutSurface(), brown)
+  const splitShells: THREE.Mesh[] = []
   const halves = ([-1, 1] as const).map(sign => {
     const group = new THREE.Group(); group.name = `coconut-half-${sign < 0 ? 'left' : 'right'}`; actor.add(group)
-    add(group, `coconut-half-shell-${sign < 0 ? 'left' : 'right'}`, coconutSurface(sign), [brown, flesh])
+    splitShells.push(add(group, `coconut-half-shell-${sign < 0 ? 'left' : 'right'}`, coconutSurface(sign), [brown, flesh]))
     return group
   })
 
@@ -351,6 +353,20 @@ export function createCoconutOfferingModel() {
   }
   pose(0, 0)
   let disposed = false
+  subjectFinish.apply(root, 'hindu-coconut-offering-surface', [
+    [[brown, ...splitShells], `
+      float stria=wash(vec2(atan(P.x,P.z)*35.,P.y*9.))-.5;
+      float shell=1.-smoothstep(.55,.85,diffuse.r);
+      vec3 husk=mix(vec3(.34,.14,.07),vec3(.94,.61,.30),keyLight+.29*stria);
+      col=mix(col,husk,.72*shell)+.13*pow(gloss,9.)+.06*rim;
+    `],
+    [fiber, subjectFinish.dye(0x8f4523, 0xf5b359, 'keyLight')],
+    [stone, subjectFinish.mineral(0x396378, 0xc6f3e9) + `
+      col*=.8+.20*smoothstep(.10,.32,P.y);
+      col+=.095*ribbon(P.y-.332,.01);
+    `],
+    [ringMaterial, subjectFinish.mineral(0x817664, 0xffebc5)],
+  ])
   return {
     root, actor, pose, updateLiquid, triggerAfterwave, resetLiquid,
     targets: [actor, actor, actor],

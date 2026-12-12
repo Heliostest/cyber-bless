@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -63,13 +64,14 @@ export function createLithuanianStrawGarden(ctx: SceneContext): SceneInstance {
   addCraftTable(world, { name: 'straw-table', topName: 'straw-table', width: 3.3, depth: 1.75, surfaceY: .72, thickness: .12, center: [0,0], support: 'joined', finish: 'birch' })
   const shadow = add(new THREE.PlaneGeometry(3.8, 2.5), new THREE.ShadowMaterial({ opacity: .12 }), [0, getEnvironmentSurfaceY('lithuanian-straw-garden') + .001, 0]); shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false
   // A low temporary jig supports the unfinished garden, and a taller stand receives it.
-  box(.55, .07, .50, walnut, [-1.36, .755, -.32])
+  const armWood = walnut.clone()
+  box(.55, .07, .50, armWood, [-1.36, .755, -.32])
   box(.075, 1.80, .075, walnut, [-1.43, 1.62, -.14])
-  box(.82, .075, .075, walnut, [-1.0575, 2.51, -.14])
+  box(.82, .075, .075, armWood, [-1.0575, 2.51, -.14])
   stem(new THREE.Vector3(-.66, 2.51, -.14), new THREE.Vector3(-.66, 2.51, .12), .012, thread, world)
-  box(.62, .08, .60, walnut, [1.22, .76, -.3])
+  box(.62, .08, .60, armWood, [1.22, .76, -.3])
   box(.095, 2.15, .095, oak, [1.42, 1.835, -.14])
-  box(.87, .095, .095, oak, [1.04, 2.90, -.14])
+  box(.87, .095, .095, armWood, [1.04, 2.90, -.14])
   stem(new THREE.Vector3(.72, 2.89, -.14), new THREE.Vector3(.72, 2.89, .12), .04, walnut, world)
   const peg = bead(.085, [.72, 2.89, .12], 'straw-display-peg', world, sage)
   // Rotate around the real top thread endpoint, which rests on the display peg.
@@ -111,6 +113,17 @@ export function createLithuanianStrawGarden(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '接好小菱形', priority: 3, enabled: enabled(0), destination: join, targetLabel: '中央连接珠' })
   addInteractionCue(lift, { kind: 'drag', label: '挂上工坊木架', priority: 3, enabled: enabled(1), destination: peg, targetLabel: '工坊木架挂点' })
   addInteractionCue(lift, { kind: 'tap', label: '轻点木珠细看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [straw, woven(0xffb22d, .61) + `col+=.19*keyLight+.025;`],
+    [paleStalk, woven(0xffea97, .72) + `col+=.12*keyLight;`],
+    [pale, satin(0xee8c2d, 0xffedb1, .14)],
+    [sage, satin(0x1d685b, 0x74c6a3, .17, .81)],
+    [clothMaterial, woven(0x377c70, .7, 'P.xz')],
+    [armWood, timber('x', 0xad5b28, .62)],
+    [walnut, timber('y', 0x954b22, .57)],
+    [oak, timber('y', 0xae5626, .57)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? pendant : mobile
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

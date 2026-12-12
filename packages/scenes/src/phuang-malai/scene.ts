@@ -1,3 +1,4 @@
+import { finishCraft, satin, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -801,6 +802,17 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   trayStand.position.set(0, 0, 0.68)
   tray.add(trayBase, trayStand)
   world.add(tray)
+
+  finishCraft(world,
+    [cream, satin(0xd99863, 0xffffed, .125, .55) + `
+      col*=mix(vec3(.76,.65,.58),vec3(1.05,1.05,1.04),smoothstep(-.04,.034,P.y));
+    `],
+    [rose, satin(0xa92952, 0xff7496, .17, .68) + `col+=P.y*1.84;`],
+    [thread, woven(0xd49038, .66)],
+    [threadWrap, woven(0xffcf60, .73)],
+    [pedestalMat, satin(0xbb8357, 0xffebc9, .11, .55) + `col*=.87+.13*keyLight;`],
+    [trayMat, satin(0x88351e, 0xcc7f46, .095, .72)],
+  )
 
   const ray = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)

@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
@@ -101,5 +102,21 @@ export function createTurkishNazarBeadModel() {
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'turkish-nazar-bead', [
+   [/^nazar-glass-eye$/, `
+     float radial = length(P.xy);
+     float blue = smoothstep(.12,.42,col.b-col.r) * smoothstep(.22,.34,radial);
+     vec3 ocean = ramp(vec3(.04,.09,.47),vec3(.02,.33,.92),vec3(.18,.75,1.),
+       .44+.93*P.y-.51*P.x+.18*keyLight);
+     col = mix(col,ocean,.63*blue);
+     col += vec3(.15,.48,.52)*ribbon(radial-.357,.009)*smoothstep(.12,.37,-P.y);
+     col += .43*oval(P.xy-vec2(-.16,.22),vec2(.085,.026),.47);
+     col += .54*oval(P.xy-vec2(-.05,.044),vec2(.017,.019),.31);
+   ` + polish(.78)],
+   [/^nazar-hanger-loop/, reflectMetal(0xbd6622, 0xffbf3f, 0xffefa2)],
+   [/^nazar-rest-/, tone(0x739895, 0xb4dbca, 0xfff7dd) + polish(.6)],
+   [/^nazar-stand-(post|finial)/, tone(0x873a21, 0xc45d25, 0xffad4e) + woodGrain('P.yx')],
+   [/^nazar-(stand-base|peg)/, tone(0x914522, 0xd5762d, 0xffc565) + woodGrain('P.xz')],
+ ])
  return{root,subject,charm,targets:[charm,charm,charm],roots:[charm,charm,charm],anchors:[[0,-.04,.11],[0,-.04,.11],[0,-.04,.11]] as [number,number,number][],pose}
 }

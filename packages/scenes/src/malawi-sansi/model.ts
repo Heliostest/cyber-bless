@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -63,5 +64,17 @@ export function createSansiModel() {
     rings.forEach((ring,i)=>{ring.rotation.x=-Math.PI/2+.28+amount*.16*(i?1:-1)})
   }
   pose([])
+  subjectFinish.apply(subject, 'malawi-sansi-surface', [
+    [wood, subjectFinish.timber('z', 0xa24d25, 0xffcf84)],
+    [bridgeWood, subjectFinish.timber('x', 0x60291f, 0xbe703d)],
+    [steel, subjectFinish.steel + `
+      float lengthwise=P.z+.95*P.x;
+      float sheen=smoothstep(-.56,-.12,lengthwise)-smoothstep(-.12,.0,lengthwise);
+      col=mix(col,vec3(.34,.54,.68),.36-.30*sheen);
+      col+=.13*ribbon(lengthwise+.34,.026);
+      col+=.15*ribbon(P.z+.038,.012)+.10*ribbon(abs(P.x)-.075,.006);
+    `],
+    [brass, subjectFinish.brass],
+  ])
   return {subject,pose,targets:tines.map(tine=>tine.mesh),anchors:tines.map(()=>[0,.02,-.035] as XYZ)}
 }

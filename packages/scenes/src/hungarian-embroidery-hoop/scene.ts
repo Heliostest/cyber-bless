@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -389,6 +390,19 @@ export function createHungarianEmbroideryHoop(ctx: SceneContext): SceneInstance 
   addInteractionCue(spoolGrip, { kind: 'drag', label: '拿起线轴', priority: 3, enabled: enabled(0), destination: stitchPoint, targetLabel: '亚麻布留白' })
   addInteractionCue(grip, { kind: 'drag', label: '握住绣圈铜扣', priority: 3, enabled: enabled(1), destination: () => projectedGuide(seat.getWorldPosition(new THREE.Vector3()),grip.getWorldPosition(new THREE.Vector3()),hoop.localToWorld(new THREE.Vector3(0,-.735,0))), targetLabel: '绣圈展托' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点绣圈静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [linen, woven(0xfff7da, .25, 'P.xz') + `
+      float hem=smoothstep(.52,.67,length(P.xz));
+      col*=vec3(1.04,1.,.95)-hem*vec3(.13,.21,.26);
+    `],
+    [[rose, roseDeep], woven(0xe91356, .54)],
+    [[pink, pinkDeep], woven(0xff886e, .69)],
+    [[teal, tealDeep], woven(0x077f70, .65)],
+    [wood, timber('x', 0x92401f, .7)],
+    [brass, burnish(0x8a371a, 0xf39c35, 0xffec92)],
+    [pad, woven(0x529f95, .79, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? spool : hoop
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

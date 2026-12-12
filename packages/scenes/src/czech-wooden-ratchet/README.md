@@ -1,5 +1,9 @@
 # 木齿轻转
 
+## 2026-12-12 器物显示
+
+保留木纹底图，轮齿偏红棕，浅色木舌与框架分出层次，握柄末端保留绿色。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/czech-wooden-ratchet.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#czech-wooden-ratchet)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-26 风格化多部件木作质感微调
 

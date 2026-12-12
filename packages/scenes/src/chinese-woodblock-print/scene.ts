@@ -1,3 +1,4 @@
+import { finishCraft, paper as paperTint, timber, woven } from '../craft-material-finishes'
 import { sceneTemplate } from '../scene-localization'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -583,6 +584,19 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     addInteractionCue(corner, { kind: 'drag', direction: [0, -1], label: '捏纸角，向上揭开', priority: 3, enabled: enabled(1) }),
     addInteractionCue(face, { kind: 'tap', label: '轻点印纸静看', anchor: [.60, .04252, -.35], priority: 3, enabled: enabled(2) }),
   ]
+  finishCraft(world,
+    [[backPaperMat, facePaperMat], paperTint(0xffce96, 0xfffef6) + `
+      col+=L*.045*wash(U*vec2(9.,5.));
+    `],
+    [paperEdge, woven(0xd69c60, .53)],
+    [[railFrontWood, railBackWood, blockWood], timber('x', 0x9c441e, .64)],
+    [[railLeftWood, railRightWood], timber('z', 0xb5572a, .64)],
+    [clampWood, timber('x', 0xf9bd69)],
+    [barenCapWood, timber('x', 0xa54d28)],
+    [[bristle, palmFibre], woven(0xd88132, .7)],
+    [sage, woven(0x40958b, .82)],
+  )
+
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0), point = new THREE.Vector3()
   const paperIgnore: THREE.Object3D[] = [table.root, ...blockFixtures, carving, clampBar]
   const cornerIgnore: THREE.Object3D[] = [back, face, ...edges, ...paperIgnore]

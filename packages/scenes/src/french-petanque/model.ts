@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 export function createPetanqueModel() {
@@ -59,6 +60,15 @@ export function createPetanqueModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0, 0)
+  subjectFinish.apply(subject, 'french-petanque-surface', [
+    [bodies[0]!.mesh, subjectFinish.timber('x', 0xdf571b, 0xffca4f)],
+    [bodies.slice(1).map(b => b.mesh), subjectFinish.steel + `
+      float channel=min(abs(P.y),abs(abs(P.y)-.12));
+      col*=1.-.22*ribbon(channel,.007);
+      col+=.13*ribbon(channel-.01,.003);
+    `],
+    [court, `col*=.89+.11*wash(P.xz*2.3); col+=.055*(wash(P.xz*131.)-.5);`],
+  ])
   return {subject, court, groundHeight, bodies, jack: bodies[0]!.mesh, boules: bodies.slice(1).map(b => b.mesh), pose,
     targets: bodies.map(b => b.mesh), roots: bodies.map(b => b.root), anchors: bodies.map(() => [0, 0, 0] as [number, number, number])}
 }

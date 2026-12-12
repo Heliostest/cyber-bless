@@ -1,5 +1,9 @@
 # 竹音轻摇
 
+## 2026-12-12 器物显示
+
+保留两根竹管的内壁和竹节，沿管身添纵纹和柔光，握把和绑扎处色调偏暖。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/indonesian-angklung.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#indonesian-angklung)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

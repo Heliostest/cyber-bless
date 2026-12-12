@@ -1,3 +1,4 @@
+import { finishParts, tone, weave } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -181,5 +182,17 @@ export function createOplatekModel() {
     if(_update)root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'polish-oplatek-sharing', [
+    [/^oplatek-(main|piece)$/, `
+      float edge = min(.55-abs(P.x),.70-abs(P.z));
+      float crumb = wash(P.xz*168.);
+      vec3 wafer = mix(vec3(.79,.51,.26),vec3(1.,.91,.73),smoothstep(.0,.056,edge));
+      col = mix(col,wafer,.77)*(.87+.12*keyLight+.087*(crumb-.5));
+      col -= .095*smoothstep(.79,.94,crumb);
+    `],
+    [/^oplatek-(star|rim-|line-)/, tone(0x9f5b27, 0xd59c55, 0xffdaa0, '.77*keyLight+.09') + 'col += .046*rim;'],
+    [/^oplatek-linen-(runner-bed|hem)/, tone(0x69838d, 0x9fbfbe, 0xdbe5cf, '.52*keyLight+.11*P.z+.21', .69) + weave('P.xz')],
+    [/^oplatek-.*-sleeve/, 'col = mix(vec3(L),col,1.53);' + weave('P.xy')],
+  ])
   return {root,table,runner,holder,recipient,main,piece,pieceCarrier,holderHand,recipientHand,pose,tick(_dt:number){},targets:[main,main,piece],roots:[waferBody,waferBody,piece],anchors:[new THREE.Vector3(-.25,.015,0),new THREE.Vector3(-.25,.015,0),new THREE.Vector3(.44,.015,-.59)]}
 }

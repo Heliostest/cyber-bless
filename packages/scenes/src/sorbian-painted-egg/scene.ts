@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
@@ -188,6 +189,18 @@ export function createSorbianPaintedEgg(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: paintSurface, targetLabel: '青蓝蛋壳' })
   addInteractionCue(paintSurface, { kind: 'drag', label: '轻托彩蛋', priority: 3, enabled: enabled(1), destination: () => carry.destination(0), targetLabel: '陶杯浅色杯沿' })
   addInteractionCue(paintSurface, { kind: 'tap', label: '轻点彩蛋细看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [blue, satin(0x0d4788, 0x5ee8da, .19, .79) + `
+      col+=.047*(wash(P.xy*98.)-.5);
+      col+=vec3(.01,.07,.12)*smoothstep(.12,.66,N.y);
+      col+=.31*oval(R.xy-vec2(-.52,.52),vec2(.19,.12),.88)*max(R.z,0.);
+    `],
+    [clay, satin(0xb74331, 0xffab71, .21)],
+    [sage, woven(0x69aca2, .62, 'P.xz')],
+    [dark, timber('y', 0x994621)],
+    [gold, satin(0xdb7921, 0xffda74, .17)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? brush : egg
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

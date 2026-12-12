@@ -1,3 +1,4 @@
+import { finishCraft, satin } from '../craft-material-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -259,6 +260,8 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     )
     strand.name = `wreath-stem-${i}`
     wreath.add(strand)
+    const dye = [0x1aaf75, 0xd2ed50, 0x91bf39][i]
+    finishCraft(strand, [strand.material, satin(0x397c3b, dye, .185, .64) + `col+=.079*keyLight;`])
     strands.push(strand)
   })
   const setWeave = (k: number) => {
@@ -412,6 +415,14 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     new THREE.MeshBasicMaterial({ visible: false }),
   )
   world.add(wreathZone)
+
+  finishCraft(wreath,
+    [leafMats, satin(0x166640, 0x92d357, .115, .46)],
+    [petalWhite, satin(0xf0b784, 0xfffbea, .12, .5)],
+    [centerYellow, satin(0xe17c1b, 0xffda32, .11)],
+    [poppyRed, satin(0xbd2038, 0xff6343, .105, .55)],
+    [cornflowerBlue, satin(0x2047ac, 0x85c2fa, .12, .57)],
+  )
 
   const pointer = createPointerRay(canvas, camera)
   /** Taps and drags that start on the wreath are the scene's; elsewhere the page scrolls. */

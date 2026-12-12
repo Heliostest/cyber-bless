@@ -59,3 +59,7 @@ Android 与 iOS 均完成全新的 production `export:embed` 和 `validateMobile
 本次产品显示范围：`wood,trayWood,baseboardWood` 的木面（木地板、工作托盘及踢脚线）；`blue,coral` 的布面（束带、结与蝴蝶结）；`straw,stalkGold,awnGold` 的干茎面（干茎、颖壳和芒，局部轴 y）。保留：grainGold 籽粒；clay 泥灰墙及 plaster 墙面。
 
 程序纹理是产品美术表达，沿用本 README 的既有来源核查；本轮未重读外部链接，不新增木种、釉种、合金、纤维种类、传统技法或功效主张。保持原材质类型、贴图、反射参数和相关光学效果；器形、动作、文案、来源身份、技术 ID 与存档不变。[逐场映射、保留边界与验证记录](../../../../docs/research/2026-11-05-craft-material-rollout.md)。
+
+## 2026-12-12 主体明暗与表面
+
+穗粒、芒尖和麦秆分别用琥珀黄、浅金和麦褐色，蓝腰带和珊瑚结保留织感，台面收暗。本次仅改产品美术，材料身份、文化语境与操作保持。外链未重访，沿用原核查范围与读取状态。见[逐场记录](../../../../docs/research/2026-12-12-subjects-1.md)。

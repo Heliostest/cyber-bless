@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -983,6 +984,20 @@ export function createVenetianGlassBead(ctx: SceneContext): SceneInstance {
   }
 
   restore(); sync()
+  subjectFinish.apply(subject, 'venetian-glass-bead-surface', [
+    [[turquoise, honeyApricot, peachCoral, lemonButter], `
+      float gleam=ribbon(R.y+.48+.18*R.x,.045);
+      col*=mix(vec3(.75,.87,.99),vec3(1.15,1.08,.96),smoothstep(-.88,.87,R.y));
+      col+=vec3(.65,.96,1.)*(.34*rim*rim+.12*gleam+.11*pow(gloss,14.));
+    `],
+    [dishPorcelain, `
+      col*=mix(vec3(1.,.98,.95),vec3(.67,.92,.98),smoothstep(.26,1.1,length(P.xz)));
+      col+=.08*pow(gloss,8.);
+    `],
+    [gripWoodMat, subjectFinish.timber('x', 0xa05a25, 0xffcf83)],
+    [mandrelSteelMat, subjectFinish.steel],
+    [brassMat, subjectFinish.brass],
+  ])
   return {
     start() {
       if (started || disposed) return

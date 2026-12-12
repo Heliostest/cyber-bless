@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -79,5 +80,15 @@ export function createSpanishTwelveGrapesModel(){
    else portion.position.copy(highEnd).lerp(end,(n-.75)*4)
   });root.updateMatrixWorld(true)
  }
- pose(0,0);return{root,subject,portions,grapes,roots,targets:roots,anchors,pose,dialTexture:dial}
+ pose(0,0);
+ finishParts(root, 'spanish-twelve-grapes', [
+   [/^grapes-fruit-/, tone(0x49761b, 0xa9cd26, 0xf1fe71, '.46*keyLight+2.5*P.y', .85) + `
+     col *= .62+.38*smoothstep(.0,.063,P.y);
+     col += vec3(.08,.17,.02)*rim*rim+.04*(wash(P.xy*112.)-.5);
+   ` + polish(.91)],
+   [/^grapes-plate-/, tone(0x3f7376, 0x93d0c4, 0xe8f9cd, '.71*keyLight+.46*length(P.xz)') + polish(.75)],
+   [/^grapes-clock$/, tone(0x64321b, 0xad5625, 0xde8a41, '.8*keyLight+.38*P.y') + woodGrain('P.yx')],
+   [/^grapes-serving-stand-top-board/, 'col *= vec3(.98,.88,.82);' + woodGrain('P.xz', .72)],
+ ])
+ return{root,subject,portions,grapes,roots,targets:roots,anchors,pose,dialTexture:dial}
 }

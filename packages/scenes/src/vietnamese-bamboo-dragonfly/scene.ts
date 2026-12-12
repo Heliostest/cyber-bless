@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bindSceneAttribute } from '../scene-localization'
 import * as THREE from 'three'
@@ -316,6 +317,19 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
     }
   }
   restore(); sync()
+  subjectFinish.apply(subject, 'vietnamese-bamboo-dragonfly-surface', [
+    [wingPaint, `
+      float span=smoothstep(.08,1.47,abs(P.x));
+      vec3 shade=mix(vec3(.52,.65,.82),vec3(1.14,1.1,.86),span);
+      col=mix(vec3(L),col,1.32)*shade;
+      col+=.15*ribbon(span-.71,.042);
+      col+=.095*(wash(vec2(P.x*6.,(P.z-.71*abs(P.x))*117.))-.5)+.22*pow(gloss,6.);
+    `],
+    [tailBamboo, subjectFinish.timber('z', 0x975b2a, 0xffde83)],
+    [[coral, teal], subjectFinish.polish],
+    [stone, subjectFinish.mineral(0x597675, 0xe4edce)],
+    [bamboo, subjectFinish.timber('y', 0x976a29, 0xffdc85)],
+  ])
   return {
     start() {
       if (started || disposed) return

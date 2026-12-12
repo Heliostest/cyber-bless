@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -184,6 +185,15 @@ export function createRatchetModel() {
   }
   const disposeTextures=()=>{ownedTextures.forEach(tex=>tex.dispose())}
   pose(0,0)
+  subjectFinish.apply(subject, 'czech-wooden-ratchet-surface', [
+    [[frontCheekWood, backCheekWood, gripWood], `
+      col*=mix(vec3(.87,.61,.49),vec3(1.10,1.01,.86),.34*keyLight+.37*P.y+.20);
+      col+=.16*pow(gloss,7.)+.05*rim;
+    `],
+    [[cogWood, hubWood, handleWood], subjectFinish.polish + `col*=vec3(1.,.76,.68);`],
+    [sage, subjectFinish.dye(0x1b8073, 0x89e7b7, 'keyLight')],
+    [tongueWood, `col*=vec3(1.08,.96,.84); col+=.08*rim;`],
+  ])
   return {subject,stator,gear,polygon,frame,cheeks,washers,axle,handle,grip,spring,cap,halfGearDepth,cheekDepth,anchorX,length,halfWidth,halfDepth,capRadius,clearance,rowCount,weights,state,pose,disposeTextures,
     targets:[grip,grip,grip],roots:[frame,frame,frame],anchors:[[.15,.06,.30],[.15,.06,.30],[.15,.06,.30]] as [number,number,number][]}
 }

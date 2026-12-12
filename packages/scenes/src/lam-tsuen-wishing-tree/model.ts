@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, paperFibres, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createProgressivePolygonsSlices, layoutTextPolygons } from '@wbr/scene-runtime/glyph-kit'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -612,5 +613,14 @@ export function createLamTsuenModel() {
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'lam-tsuen-wishing-tree', [
+   [/^lamtsuen-(orange|plastic-seam)$/, tone(0xd04b12, 0xff8c12, 0xffe052, '.62*keyLight+1.24*P.y+.21') + polish(1.04)],
+   [/^lamtsuen-paper$/, tone(0xb61024, 0xf62e23, 0xff8751, '.54+.66*P.y-.34*P.x+.14*keyLight') +
+     'col += .12*ribbon(min(.28-abs(P.x),.43-abs(P.y))-.015,.005);' + paperFibres('P.xy')],
+   [/^lamtsuen-(paper-knot|orange-tie|cord)/, tone(0x92152c, 0xed2729, 0xff6742)],
+   [/^lamtsuen-leaf-/, 'col = mix(vec3(L),col,1.18)*vec3(.87,1.03,.88); col += .068*keyLight;'],
+   [/^lamtsuen-(trunk|fork|wish-branch|crown-)/, 'col = col*vec3(.85,.68,.66)+.085*keyLight;' + polish(.32)],
+   [/^lamtsuen-prep-tray-bed/, 'col *= vec3(.98,.88,.79);' + woodGrain('P.xz')],
+ ])
  return {root,subject,targets:[paper,fruit,fruit],roots:[paperRoot,orangeRoot,orangeRoot],anchors:[[0,0,.007],[0,.08,.19],[0,.08,.19]] as [number,number,number][],pose,branch,points}
 }

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { createUndamaStampTexture } from './stamp'
@@ -54,5 +55,16 @@ export function createUndamaModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ subjectFinish.apply(root, 'udo-undama-surface', [
+   [material, subjectFinish.mineral(0x546c75, 0xffdda1) + `
+     vec2 delta=abs(P.xz-vec2(.65,-.45));
+     float edge=max(delta.x,delta.y);
+     col*=mix(.74,1.,smoothstep(.25,.34,edge));
+     col+=.12*ribbon(edge-.30,.014);
+     col*=mix(vec3(.65,.83,.90),vec3(1.),smoothstep(.02,.38,P.y));
+   `],
+   [ledgeMaterial, subjectFinish.mineral(0x887666, 0xffebbd)],
+   [ball, `col*=vec3(1.1,.86,.70)*(.82+.28*keyLight); col+=.14*pow(gloss,7.);`],
+ ])
  return{root,subject:root,rock,ledge,ball,stamp,radius,floor,landed,pose,targets:[ball,ball,ball],roots:[ball,ball,ball],anchors:[[0,0,0],[0,0,0],[0,0,0]] as [number,number,number][]}
 }

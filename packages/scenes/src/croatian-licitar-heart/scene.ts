@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -145,6 +146,22 @@ export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '握住裱花袋', priority: 3, enabled: enabled(0), destination: heartPoint, targetLabel: '红心表面' })
   addInteractionCue(body, { kind: 'drag', label: '轻托彩心', priority: 3, anchor: HEART_ANCHOR, enabled: enabled(1), destination: () => carry.destination(0), targetLabel: '展架木钉' })
   addInteractionCue(body, { kind: 'tap', label: '轻点彩心细看', priority: 3, anchor: HEART_ANCHOR, enabled: enabled(2) })
+  finishCraft(world,
+    [red, satin(0xa61436, 0xff4549, .12, .62) + `
+      float crown=smoothstep(-.5,.57,P.y);
+      col*=mix(vec3(.8,.39,.65),vec3(1.06,1.21,1.),crown);
+      col+=vec3(.1,.14,.088)*smoothstep(.16,.56,P.y);
+      col+=.27*oval(P.xy-vec2(-.327,.436),vec2(.102,.049),.77);
+      col+=.18*oval(P.xy-vec2(.275,.451),vec2(.08,.034),.83);
+      col+=.032*(wash(P.xy*88.)-.5);
+    `],
+    [cream, satin(0xe8b791, 0xfffce8, .17, .48)],
+    [paleMirror, burnish(0x63899c, 0x8bced5, 0xfffef7) + `col+=.21*ribbon(P.x-P.z*.53,.016);`],
+    [oakVertical, timber('y', 0xb66a32, .67)],
+    [walnut, timber('x', 0x974729)],
+    [linen, woven(0x84c5b6, .58, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? cone : heart
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

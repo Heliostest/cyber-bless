@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -107,6 +108,20 @@ export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
   addInteractionCue(pieceGrip, { kind: 'drag', label: '拿起花砖', priority: 3, enabled: enabled(0), destination: socket, targetLabel: '中央空位' })
   addInteractionCue(grip, { kind: 'drag', label: '握住木框', priority: 3, enabled: enabled(1), destination: seat, targetLabel: '花砖展托' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点花砖静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [white, satin(0xa3d2d6, 0xfffdf3, .14, .54) + `
+      float bevel=smoothstep(.126,.152,max(abs(P.x),abs(P.y)));
+      col+=.14*ribbon(P.x-.62*P.y+.064,.021)-bevel*vec3(.23,.17,.13);
+      col*=mix(vec3(.8,.91,.95),vec3(1.04,1.02,1.),smoothstep(-.15,.13,P.y));
+    `],
+    [blue, satin(0x183678, 0x277ee0, .25, .84) + `col+=.25*smoothstep(.03,.133,P.y);`],
+    [teal, satin(0x016771, 0x19d4bb, .21, .89) + `col+=.19*smoothstep(.03,.133,P.y);`],
+    [gold, satin(0xf77a23, 0xffdb66, .26)],
+    [walnut, timber('x', 0x974320, .68)],
+    [clay, satin(0xb45431, 0xe9a762, .05)],
+    [linen, woven(0x5aa89b, .63, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? piece : panel
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 
@@ -492,6 +493,18 @@ export function createDropSpindleModel() {
   }
   pose(0, 0)
 
+  subjectFinish.apply(subject, 'welsh-drop-spindle-surface', [
+    [[whorl, shaft], subjectFinish.timber('x', 0x813320, 0xffb457) + `
+      float radius=length(P.xz);
+      col*=(.76+.24*smoothstep(.09,.29,radius))*(.82+.18*smoothstep(1.04,1.15,P.y));
+      col+=.15*ribbon(radius-.47,.012)+.12*ribbon(radius-.54,.01);
+    `],
+    [copCoreMat, `col*=vec3(.96,.91,.87)*(.84+.20*keyLight);`],
+    [[rovingLight, rovingWarm, rovingSoft, ...copWrapMats], subjectFinish.fibres + `
+      col*=mix(vec3(.89,.81,.78),vec3(1.,1.,.97),keyLight);
+      col+=.13*rim;
+    `],
+  ])
   return {
     subject, tool, wool, shaft, whorl, marker, cop, leader, thread, tufts, draftingCone, pose,
     disposeTextures: () => copMap.dispose(),

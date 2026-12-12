@@ -1,3 +1,4 @@
+import { finishParts, tone, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import {
@@ -528,6 +529,12 @@ export function createBaciModel() {
     cottonTex.bump.dispose()
     baciMat.dispose()
   }
+  finishParts(root, 'lao-baci-wrist', [
+    [/^baci-(cotton|thread-end)/, 'col = mix(col, mix(vec3(.64,.71,.81),vec3(1.,1.,.98),smoothstep(.02,.51,keyLight)),.69);'],
+    [/^baci-sleeve$/, tone(0x145269, 0x119c97, 0x7eecc4, '.73*keyLight+.36*P.z') + weave('P.zx')],
+    [/^baci-cuff$/, tone(0xc75c2d, 0xfaaa42, 0xffe9a6) + weave('P.zx')],
+    [/^baci-(woven-mat|mat-border|mat-weft)/, 'col *= vec3(.92,.81,.75)*(.94+.13*keyLight);'],
+  ])
   return {
     root, subject, thread, wrist, pose,
     targets: [thread, thread, thread],

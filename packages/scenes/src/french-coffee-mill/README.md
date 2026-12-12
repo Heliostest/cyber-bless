@@ -1,5 +1,9 @@
 # 手磨晨光
 
+## 2026-12-12 器物显示
+
+盒身和抽屉显出蜜棕木纹，豆斗与钢轴的反光分冷暖，青绿把手提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/french-coffee-mill.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#french-coffee-mill)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

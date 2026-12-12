@@ -1,5 +1,9 @@
 # 拨浪轻响
 
+## 2026-12-12 器物显示
+
+两面鼓皮向鼓缘渐暗，暖红圈与青色握把、两色木珠各有不同的亮面。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-rattle-drum.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-rattle-drum)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

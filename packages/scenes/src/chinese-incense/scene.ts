@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -844,6 +845,18 @@ export function createChineseIncense(ctx: SceneContext): SceneInstance {
   addInteractionCue(saucer, { kind: 'tap', label: '轻点茶托看烟', anchor: [0, .019, .20], priority: 3, enabled: cueAt(2) })
   const quietObjects: THREE.Object3D[] = [saucer, body]
   cup.traverse(object => { if ((object as THREE.Mesh).isMesh) quietObjects.push(object) })
+  finishCraft(world,
+    [jadeCenserBody, satin(0x15605e, 0x91dbc6, .28, .72) + `
+      col*=.71+.31*smoothstep(.006,.35,P.y);
+      col+=.14*ribbon(P.y-.557,.009);
+    `],
+    [jade, satin(0x226a66, 0x8fdbc2, .2)],
+    [jadeLight, satin(0x67a695, 0xe4ffda, .3)],
+    [jadeDark, satin(0x164846, 0x4d9985, .17)],
+    [paperMat, woven(0xf47852, .32)],
+    [woodTray, timber('x', 0xc58243, .54)],
+  )
+
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const placementReady = (x: number, y: number) => {

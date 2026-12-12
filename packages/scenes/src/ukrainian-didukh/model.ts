@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -312,6 +313,14 @@ export function createDidukhModel() {
     disposeTree(root)
   }
   pose(0, 0)
+  finishParts(root, 'ukrainian-didukh', [
+    [/-kernels$/, tone(0xa75715, 0xf5ad24, 0xffea72, '.67*keyLight+.27*L+.23+.095*P.y') + polish(.31)],
+    [/-awns$/, 'col = mix(col,vec3(1.,.81,.34),.64);'],
+    [/^didukh-(leg|upper-stem|ear-.*-(rachis|glumes))/, tone(0x89401e, 0xe89726, 0xffdf5e, '.8*keyLight+.24')],
+    [/-blue-waist/, tone(0x104b78, 0x108dbc, 0x71def0) + weave('P.xy')],
+    [/-coral-/, tone(0x8b1c29, 0xec3830, 0xff9176) + weave('P.xy')],
+    [/-work-tray$/, 'col *= vec3(.88,.69,.64);' + woodGrain('P.xz')],
+  ])
   return {
     root, actor, pose, dispose,
     targets: [actor, actor, actor],

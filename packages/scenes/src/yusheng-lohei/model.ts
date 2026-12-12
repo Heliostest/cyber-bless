@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, weave, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -257,5 +258,18 @@ export function createYushengModel() {
   }
   pose(0,0)
   const primary=diners[0]!
+  finishParts(root, 'yusheng-lohei', [
+    [/^(vegetable-strip|flour-crisp|coriander-leaf|sesame)/, 'col = mix(vec3(L),col,1.55)*(.8+.35*keyLight);' + polish(.5)],
+    [/^fish-slice/, tone(0xc43425, 0xff7255, 0xffbf8c) + polish(.8)],
+    [/^chopstick-gold/, reflectMetal(0xbb6321, 0xf3ad39, 0xffea9a)],
+    [/^chopstick-/, tone(0x622b20, 0xb64d28, 0xf59a47) + woodGrain('P.yx', 1.7)],
+    [/^(shared-porcelain-platter|side-plate)/, `
+      float well = smoothstep(.45,1.16,length(P.xz));
+      col = mix(col, mix(vec3(.67,.82,.75),vec3(1.,.96,.84),well),.58);
+      col *= .91+.1*keyLight-.11*ribbon(length(P.xz)-1.27,.025);
+    ` + polish(.58)],
+    [/^celadon-platter-band/, tone(0x145769, 0x008d93, 0x5de4c1) + polish()],
+    [/^diner-sleeve/, 'col = mix(vec3(L),col,1.48)*(.83+.42*P.y);' + weave('P.xy')],
+  ])
   return {root,subject,table,plate,food,diners,primary,targets:[primary,primary,primary],roots:[primary,primary,primary],anchors:[[-.1,1.02,.03],[-.1,1.02,.03],[-.1,1.02,.03]] as [number,number,number][],pose,dispose:()=>{}}
 }

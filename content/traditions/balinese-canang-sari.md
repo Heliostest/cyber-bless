@@ -17,6 +17,8 @@ Canang sari 是巴厘印度教徒的日常供品。SAKA Museum 的策展说明�
 
 PHDI 文中特别区分供品材料与经过 puja 的宗教使用。本场未呈现祈祷、净化、点香及完整 puja，结束表示叶盘安放完毕，不判断真实仪式效力。香以未点燃的材料呈现，没有另设愿望输入。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，叶盘与编片保留原有方向和花色，边缘添柔光。花心与花瓣加强层次，石台分明暗，钱币收亮。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 来源
 
 - [Parisada Hindu Dharma Indonesia：Canang Sari Sebagai Persembahan](https://www.phdi.parisada.or.id/artikel.php?id=canang-sari-sebagai-persembahan)，署名 Ida Pandita MPU Jaya Prema Ananda，文末注明来源 mpujayaprema.com，未标文章发布日期。2026-10-19 UTC 实际阅读正文44–57行；支持完整器物配置、花色方位、中央班兰及材料与 puja 的区别。

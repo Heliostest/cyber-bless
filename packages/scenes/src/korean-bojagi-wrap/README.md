@@ -1,5 +1,9 @@
 # 方巾裹礼 / Korean bojagi wrapping cloth
 
+## 2026-12-12 器物显示
+
+原拼布沿缝线分出明暗，系带添杏色亮面，盒盖加柔和渐变。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/korean-bojagi.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#korean-bojagi-wrap)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 ## 2026-12-03 清理末尾空置「完成裹礼」按钮步骤
 
 移除第 6 次收紧布结之后的空置按钮步骤（原 `at === 6`「完成裹礼」及 `.scene-step-action`），步骤圆点由 7 个改为与实际三维操作一致的 6 个；第 6 步（`step === 5` 拉紧布结松手确认）落定后直接报告 `progress = 3` 并派发 `scene:complete`，模块与注册表 `gestures` 同步移除未使用的 `'wishWrite'`（保留 `['drag']`）。旧 `bojagi-step-7` variant 存档自动钳制恢复为完成态 `6`，整数检查点映射为 `0..3 -> [0, 4, 5, 6]`，宿主完成后仍按 `scene-intentions.ts` 提供可选赠礼祝愿。下方历史章节中「第六步后单独点击完成裹礼」为旧实现记录，当前以本节为准。本次仅为产品交互收尾清理，不改变器物、动作顺序、文案、来源绑定（`korean-bojagi`）、技术 ID 或引擎版本；文化外链未重读，详见[全场景空置按钮步骤清理记录](../../../../docs/research/2026-12-03-redundant-step-button-cleanup.md)。

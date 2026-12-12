@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { createBladeLeafGeometry } from '@wbr/scene-runtime/botanical-kit'
 import { applyBotanicalSurface } from '@wbr/scene-runtime/botanical-surfaces'
 import { applyCraftSurface, createCraftMaterial } from '@wbr/scene-runtime/craft-surfaces'
@@ -587,6 +588,21 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     priority: 3,
   })
   addInteractionCue(touch, { kind: 'tap', label: '轻点茶杯静看', enabled: enabled(2), priority: 3 })
+
+  finishCraft(world,
+    [clayBody, satin(0x953d2a, 0xff9664, .095, .64) + `
+      float grit=wash(P.xy*111.)-.5;
+      col*=.66+.35*smoothstep(.01,.25,P.y)+.09*grit;
+      col+=.12*ribbon(P.y-.642,.009)+.07*pow(gloss,5.);
+    `],
+    [clay, satin(0x953822, 0xf2804a, .085, .69)],
+    [clayAccent, satin(0xb34a2a, 0xffb875, .14)],
+    [inside, satin(0x54241f, 0x924526, .02, .89)],
+    [saucerMat, satin(0x337c71, 0x9fe3c6, .2)],
+    [creamCup, satin(0xddbc8c, 0xfffce4, .21, .45)],
+    [trayOuterMat, timber('x', 0xc17839, .61)],
+    [trayDeckMat, timber('x', 0xe3ab64, .5)],
+  )
 
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const source = () => checkpoint === 0 ? grip : checkpoint === 1 ? handle : touch

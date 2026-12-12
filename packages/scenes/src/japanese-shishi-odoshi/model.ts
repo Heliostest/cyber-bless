@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import {applyCraftSurface} from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import {createStylizedWater} from '@wbr/scene-runtime/stylized-water'
@@ -154,5 +155,16 @@ export function createShishiOdoshiModel(){
  }
  const disposeWater=()=>{pool.dispose();inletStream.dispose();outletStream.dispose()}
  pose(0,0)
+ subjectFinish.apply(subject, 'japanese-shishi-odoshi-surface', [
+   [[tube, bambooWet], `
+     float strip=wash(vec2(P.x*4.,(P.y+.45*P.z)*118.));
+     vec3 reed=mix(vec3(.20,.39,.15),vec3(.83,.91,.42),keyLight+.29*(strip-.5));
+     col=mix(col,reed,.68*(1.-smoothstep(.60,.82,diffuse.r)));
+     col+=.22*pow(gloss,6.)+.07*rim;
+   `],
+   [bambooUpright, subjectFinish.timber('y', 0x415529, 0xc8df75)],
+   [node, subjectFinish.dye(0x375522, 0xaece5e, 'keyLight')],
+   [stone, subjectFinish.mineral(0x425b63, 0xc3e2cf) + `col*=.82+.18*smoothstep(.14,.31,P.y);`],
+ ])
  return{subject,fixed,pivot,tube,feed,sleeve,axle,strike,strikePoint,tailContact,liquid,inlet,outlet,spill,pool,pose,targets:[sleeve,tube,tube],roots:[sleeve,tube,tube],anchors:[[-.12,0,.09],[.75,0,.16],[-.75,0,.16]] as[number,number,number][],updateWater,triggerStrikeRipple,disposeWater}
 }

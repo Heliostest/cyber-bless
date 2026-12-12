@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 ﻿import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -250,6 +251,18 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
     [cutAmount, polishAmount] = saved; setShape(motion?.step ?? (dragging ? at as 0 | 1 : undefined)); camera.position.copy(target).addScaledVector(direction, distance); camera.lookAt(target); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(subject, 'peruvian-engraved-gourd-surface', [
+    [shell, `
+      float stripe=wash(U*vec2(108.,7.))-.5;
+      float pores=wash(U*vec2(421.,242.))-.5;
+      col*=mix(vec3(.72,.44,.36),vec3(1.07,1.13,.94),smoothstep(.04,.58,U.y));
+      col*=.86+.22*keyLight+.15*stripe+.095*pores;
+      col+=vec3(1.,.84,.39)*(.21*pow(gloss,10.)+.13*rim);
+    `],
+    [padding, subjectFinish.dye(0x2f716f, 0x9dd7ae, 'keyLight') + subjectFinish.fibres],
+    [toolWood, subjectFinish.timber('y', 0x834127, 0xf3ac61)],
+    [metal, subjectFinish.steel],
+  ])
   return {
     start() {
       if (started || disposed) return

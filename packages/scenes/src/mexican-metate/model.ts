@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -72,5 +73,12 @@ export function createMetateModel(){
   grains.instanceMatrix.needsUpdate=powder.instanceMatrix.needsUpdate=true;Object.assign(state,{z,y,lift,angle});subject.updateMatrixWorld(true)
  }
  pose(0,0)
+ subjectFinish.apply(subject, 'mexican-metate-surface', [
+   [[stone, manoMat], subjectFinish.mineral(0x465667, 0xb1c2bf) + `
+     col+=vec3(.08,.06,.022)*oval(P.xz,vec2(.95,1.37),.48)*smoothstep(.47,.68,P.y);
+   `],
+   [maize, subjectFinish.dye(0xe88509, 0xffed80, 'keyLight') + subjectFinish.polish],
+   [meal, `col+=.04+.12*(wash(P.xz*129.)-.5);`],
+ ])
  return{subject,bed,feet,joint,body,grains,powder,rows,radial,radius,halfLength,heightAt,state,pose,targets:[body,body,body],roots:[joint,joint,joint],anchors:[[.14,.18,.06],[.14,.18,.06],[.14,.18,.06]] as [number,number,number][]}
 }

@@ -1,3 +1,4 @@
+import { finishParts, tone, weave, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createGlyphFlatGeometry } from '@wbr/scene-runtime/glyph-kit'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -793,5 +794,12 @@ export function createGodairikiModel() {
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'sumiyoshi-godairiki', [
+   [/^godairiki-pouch$/, tone(0x104663, 0x009792, 0x75eac3, '.37*keyLight+.82*P.y', .81) + weave('P.xy+vec2(.66*P.z,0.)')],
+   [/^godairiki-(soft-rim|casing-slit)/, tone(0x0c6a75, 0x42b49f, 0xa6efd5) + weave('P.xz')],
+   [/^godairiki-stone-/, tone(0xa06f5c, 0xeacba0, 0xfff7de, '.53*keyLight+2.45*P.y+.19') + mineral('P.xz', 1.25) + polish(.28)],
+   [/^godairiki-(gravel|bed-curb)/, 'col *= vec3(.81,.81,.83);' + mineral('P.xz', .79)],
+   [/^godairiki-cord/, 'col *= vec3(1.03,.86,.65);'],
+ ])
  return{root,subject,roots,targets,pouch,pose,anchors:[[.15,.09,0],[.15,.09,0],[.15,.09,0]] as [number,number,number][]}
 }

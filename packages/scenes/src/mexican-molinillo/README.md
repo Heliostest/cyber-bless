@@ -1,5 +1,9 @@
 # 木旋起沫
 
+## 2026-12-12 器物显示
+
+陶杯从杯足至杯沿渐亮，木柄顺轴显纹，木环和巧克力液面的光泽各异。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/molinillo-chocolate-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#mexican-molinillo)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

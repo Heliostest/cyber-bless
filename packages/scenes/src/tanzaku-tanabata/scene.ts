@@ -1,3 +1,4 @@
+import { finishCraft } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import {
@@ -439,6 +440,10 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
     culmMesh.receiveShadow = true
     culmMesh.userData.toonSurface = { roughness: spec.roughness }
     bamboo.add(culmMesh)
+    finishCraft(culmMesh, [culmMat, `
+      col*=vec3(.83,.99,.89);
+      col+=.12*(wash(P.xy*vec2(185.,4.))-.5)+.11*pow(gloss,6.);
+    `])
 
     const rootPt = spec.waypoints[0]!
     const rootRing = new THREE.Mesh(
@@ -544,6 +549,15 @@ export function createTanzakuTanabata(ctx: SceneContext): SceneInstance {
       thickness: STRIP_THICKNESS,
     })
     const mesh = new THREE.Mesh(surface.geometry, material)
+    finishCraft(mesh,
+      [material, `
+        float v=smoothstep(.0,1.,U.y);
+        float side=smoothstep(.39,.5,abs(U.x-.5));
+        col=mix(col*vec3(.88,.65,.76),mix(col,vec3(1.,.95,.76),.27),v);
+        col+=.081*(wash(U*vec2(35.,93.))-.5)+side*.082;
+      `],
+    )
+
     mesh.name = name
     mesh.castShadow = true
     mesh.receiveShadow = true

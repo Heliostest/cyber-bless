@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { addObjectCradle, addSteppedPedestal } from '../cozy-furniture'
@@ -57,5 +58,13 @@ export function createVietnameseFiveFruitTrayModel(){
  const initial=[[-1.60,.05,-.65],[-1.38,.05,0],[-1.55,.05,.65]],goals=[[.05,.10,.38],[.72,.10,.47],[1.40,.10,.04]]
  function pose(step:number,n:number){const s=THREE.MathUtils.clamp(Math.floor(step),0,3),t=THREE.MathUtils.clamp(n,0,1);fruits.forEach((f,i)=>{const a=initial[i]!,b=goals[i]!;if(i<s||i===s&&t===1)f.position.set(b[0]!,b[1]!,b[2]!);else if(i>s||t===0)f.position.set(a[0]!,a[1]!,a[2]!);else if(t<=.25)f.position.set(a[0]!,a[1]!+.85*t*4,a[2]!);else if(t<=.75){const u=(t-.25)*2;f.position.set(a[0]!+(b[0]!-a[0]!)*u,a[1]!+(b[1]!-a[1]!)*u+.85,a[2]!+(b[2]!-a[2]!)*u)}else f.position.set(b[0]!,b[1]!+.85*(1-(t-.75)*4),b[2]!) });root.updateMatrixWorld(true)}
  pose(0,0)
+ finishParts(root, 'vietnamese-five-fruit-tray', [
+   [/^orange-skin/, tone(0xc33712, 0xff8018, 0xffde5b, '.54*keyLight+1.16*P.y') + 'col += .1*(wash(P.xy*104.)-.5);' + polish(.68)],
+   [/^apple-skin/, tone(0x347332, 0x74c72e, 0xe8f879, '.69*keyLight+.83*P.y') + polish(.97)],
+   [/^pear-skin/, tone(0xbf7225, 0xf0c541, 0xffed8e, '.62*keyLight+.73*P.y') + 'col -= .13*smoothstep(.74,.88,wash(P.xy*115.));' + polish(.49)],
+   [/^pomelo-skin/, tone(0x839321, 0xd3d932, 0xfff575, '.58*keyLight+.78*P.y') + 'col += .087*(wash(P.xy*95.)-.5);' + polish(.42)],
+   [/^banana-[0-9]/, tone(0x386722, 0x75b329, 0xdce855, '.67*keyLight+.94*P.y') + polish(.52)],
+   [/^fruit-red-tray$/, tone(0x962326, 0xd22e21, 0xff7240, '.71*keyLight+.22*P.z+.14') + woodGrain('P.xz', .68) + polish(.52)],
+ ])
  return{root,subject,fruits,targets:fruits,roots:fruits,anchors:[[0,.27,.18],[0,.27,.18],[0,.27,.18]]as[number,number,number][],pose}
 }

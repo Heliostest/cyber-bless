@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, mineral } from '../named-mesh-finishes'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createProgressivePolygonsSlices, layoutTextPolygons } from '@wbr/scene-runtime/glyph-kit'
@@ -116,5 +117,13 @@ export function createSternsingerModel(){
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'sternsinger-house-blessing', [
+   [/^sternsinger-lintel$/, tone(0x13304d, 0x175068, 0x247f86, '.84*keyLight+1.24*P.y') + woodGrain('P.xy', .74)],
+   [/^sternsinger-(jamb--?[0-9]+|door|upper-field|lower-field)$/, tone(0x10516c, 0x15838c, 0x55c4b4, '.72*keyLight+.19*P.y+.18') + woodGrain('P.yx', .81)],
+   [/^sternsinger-(upper|lower)-panel/, tone(0x113d58, 0x146077, 0x3ca6a2, '.57*keyLight+.51*P.y+.21') + woodGrain('P.yx', .68)],
+   [/^sternsinger-chalk-body/, tone(0x98a7ad, 0xfffce5, 0xfffef7) + 'col += .08*(wash(P.xy*176.)-.5);'],
+   [/^sternsinger-handle/, reflectMetal(0x984725, 0xed9b22, 0xffec98)],
+   [/^sternsinger-threshold/, 'col *= vec3(.86,.78,.74);' + mineral('P.xz', .65)],
+ ])
  return {root,subject:root,chalk,chalkBody,door,header,plate,handle,marks,routes,inscription,surfaceZ,floor,rest,first,lastPoint,pose,activeStroke:()=>writing,dispose:()=>{},targets:[chalk,chalk,chalk],anchors:[[0,.16,0],[0,.16,0],[0,.16,0]] as [number,number,number][]}
 }

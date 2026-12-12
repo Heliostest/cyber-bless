@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -112,6 +113,22 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   addInteractionCue(padBody, { kind: 'drag', label: '轻拭铜碗', priority: 3, enabled: enabled(0), destination: () => bowl.localToWorld(new THREE.Vector3(...BOWL_ANCHOR)), targetLabel: '铜碗外壁' })
   addInteractionCue(shell, { kind: 'drag', label: '移到软毡托座', anchor: BOWL_ANCHOR, priority: 3, enabled: enabled(1), destination: () => projectedGuide(cradle.getWorldPosition(new THREE.Vector3()),shell.localToWorld(new THREE.Vector3(...BOWL_ANCHOR)),bowl.getWorldPosition(new THREE.Vector3())), targetLabel: '右侧软毡' })
   addInteractionCue(shell, { kind: 'tap', label: '轻点铜碗静看', anchor: BOWL_ANCHOR, priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [copper, burnish(0x843229, 0xe67548, 0xffcca1, .64) + `
+      float patina=wash((P.xy+P.z)*31.);
+      col+=.067*(patina-.5)+.09*pow(gloss,15.);
+      // The hammer marks catch light along the curve of the copper wall.
+      float band=sin(7.*R.x+.49*patina+.6*R.y);
+      col+=vec3(.12,.15,.13)*band+.19*ribbon(R.x+.44-.19*R.y,.06);
+      col*=1.-.14*smoothstep(.56,.87,U.y);
+      col*=.68+.32*smoothstep(.005,.23,P.y);
+    `],
+    [lipCopper, burnish(0xb6572a, 0xff9e56, 0xffe4ae)],
+    [felt, woven(0x237464, .71, 'P.xz') + `col*=1.-.19*smoothstep(.51,.595,length(P.xz));`],
+    [blue, woven(0x4aadb8, .62, 'P.xz')],
+    [walnut, timber('x', 0x8c4226)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? pad : bowl
   const belongsTo = (object: THREE.Object3D, parent: THREE.Object3D) => { for (let p: THREE.Object3D | null = object; p; p = p.parent) if (p === parent) return true; return false }

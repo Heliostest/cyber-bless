@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -46,5 +47,13 @@ export function createCoffeeMillModel(){
  }
  function pose(step:number,n:number){const t=THREE.MathUtils.clamp(Number.isFinite(n)?n:0,0,1);crank.rotation.y=step===0?(t===1?-.6+Math.PI:-.6+Math.PI*t):step===1?(t===1?-.6+2*Math.PI:-.6+Math.PI+Math.PI*t):-.6+2*Math.PI;drawer.position.z=step<2?0:step===2?.75*t:.75;subject.updateMatrixWorld(true)}
  pose(0,0)
+ subjectFinish.apply(subject, 'french-coffee-mill-surface', [
+   [wood, subjectFinish.timber('x', 0x7b341c, 0xf2af65)],
+   [cut, subjectFinish.timber('z', 0xb96f35, 0xffdf9e)],
+   [brass, subjectFinish.brass + `col*=.7+.3*smoothstep(1.37,1.71,P.y);`],
+   [steel, subjectFinish.steel],
+   [green, subjectFinish.dye(0x105556, 0x59c6a6, 'keyLight+.22*P.y') + subjectFinish.polish],
+   [beanMaterial, subjectFinish.polish],
+ ])
  return{subject,crank,drawer,caseBase,frameSolids,rails,bearing,hopper,shaft,hub,arm,pin,grip,drawerFloor,knob,powder,beans,pose,targets:[grip,grip,knob],roots:[grip,grip,knob],anchors:[[.035,.06,.06],[.035,.06,.06],[.02,0,.075]] as [number,number,number][]}
 }

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { rasterizeFontTextMask } from '@wbr/scene-runtime/glyph-kit'
 import {
@@ -420,6 +421,15 @@ export function createBonfimModel(options: BonfimModelOptions = {}) {
     const range = initial.ranges[step]
     return !!range && face !== undefined && face >= range[0]! * 8 && face < range[1]! * 8
   }
+  subjectFinish.apply(root, 'bonfim-ribbon-surface', [
+    [cloth, `
+      float edge=smoothstep(.22,.47,abs(U.y-.5));
+      col*=mix(vec3(1.34,.74,.38),vec3(1.41,1.32,1.08),edge);
+      col+=vec3(1.,.86,.44)*(.23*keyLight+.14*pow(gloss,6.)+.09*edge);
+    `],
+    [metal, subjectFinish.alloy(0x14414a, 0x2c897d, 0xa7e5c8)],
+    [stone, subjectFinish.mineral(0xa18372, 0xffedcb)],
+  ])
   return {
     root,
     subject: root,

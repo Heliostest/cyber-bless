@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -1734,6 +1735,22 @@ export function createPolishBlessingBasket(ctx: SceneContext): SceneInstance {
   addInteractionCue(breadBody, { kind: 'drag', label: '拖面包入篮', priority: 3, enabled: cueActive(0), destination: breadRest, targetLabel: '篮内衬布' })
   addInteractionCue(eggBody, { kind: 'drag', label: '拖彩蛋入窝', priority: 3, enabled: cueActive(1), destination: nest, targetLabel: '彩蛋蛋窝' })
   addInteractionCue(medallion, { kind: 'tap', label: '静看备好的食物篮', priority: 3, enabled: cueActive(2) })
+  finishCraft(world,
+    [willow.warp, woven(0xe49743, .45)],
+    [willow.weft, woven(0xffcb77, .41)],
+    [willow.handle, woven(0xca762d, .53)],
+    [willow.rim, woven(0xc47838, .62)],
+    [[clothMaterial, liningMaterial], woven(0xffe4bc, .25, 'U')],
+    [crust, satin(0xb5511c, 0xffc054, .06, .72) + `
+      col*=.77+.26*smoothstep(-.9,.32,P.y);
+      col+=.095*(wash(P.xy*63.)-.5);
+    `],
+    [breadCut, satin(0xd98736, 0xffefaf, .06)],
+    [eggRose, satin(0xbe3341, 0xff9980, .22)],
+    [eggBlue, satin(0x3380a6, 0x95e3e5, .22)],
+    [breadBoardMat, timber('x', 0xc27e3e)],
+  )
+
   const ray = createPointerRay(canvas, camera), dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3()
   const down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)

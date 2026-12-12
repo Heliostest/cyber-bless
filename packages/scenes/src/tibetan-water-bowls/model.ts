@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -475,6 +476,13 @@ export function createWaterBowlsModel(){
  }
 
  pose(0,0)
+ finishParts(root, 'tibetan-water-bowls', [
+   [/^offering-bowl-[0-9]+$/, reflectMetal(0x8c311b, 0xe87833, 0xffd890) + 'col *= .71+.32*smoothstep(.1,.185,length(P.xz));'],
+   [/^jug-(body|handle|pouring-lip)/, reflectMetal(0x9d5730, 0xf2b757, 0xffedaf) + 'col *= .83+.17*smoothstep(.0,.21,P.y);'],
+   [/^buddha-(plinth$|lotus-seat|body|arm|forearm|hand|head|ear|neck|ushnisha|thumb)/,
+     tone(0xa95318, 0xf7ab31, 0xffeb85, '.85*keyLight+.15*L') + polish(.54)],
+   [/^buddha-sash/, tone(0xa43e18, 0xdc6c1b, 0xffbd48)],
+ ])
  return{
   root,
   altar,

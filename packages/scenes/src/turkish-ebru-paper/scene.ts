@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import { LIQUID_PRESETS } from '@wbr/scene-runtime/vessel-liquid'
 import { createNoise2D } from 'simplex-noise'
@@ -680,6 +681,22 @@ uniform vec3 wbrEbruFoamColor;
     camera.position.copy(targetPoint).addScaledVector(direction, distance); camera.lookAt(targetPoint); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(world, 'turkish-ebru-paper-surface', [
+    [copper, subjectFinish.alloy(0x883724, 0xd36c43, 0xffc292) + `
+      float streak=P.x+.38*P.z+.42*P.y;
+      col*=.87+.09*sin(3.*streak);
+      col+=.15*pow(max(0.,cos(3.2*streak)),8.);
+    `],
+    [brightCopper, subjectFinish.alloy(0xb4512e, 0xfba668, 0xffe3ac)],
+    [timber, subjectFinish.timber('z', 0x77301a, 0xef9451)],
+    [steel, subjectFinish.steel],
+    [water, `
+      float sheen=.5+.5*sin(6.*U.x+3.6*U.y);
+      col*=mix(vec3(.81,.89,.92),vec3(1.05,1.,.96),sheen);
+      col+=.15*smoothstep(.82,1.,sheen)+.08*ribbon(sheen-.89,.027);
+    `],
+    [[blank, print], `col+=.07*(wash(U*267.)-.5)+.046*rim;`],
+  ])
   return {
     start() {
       if (started || disposed) return

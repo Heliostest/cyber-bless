@@ -1,5 +1,9 @@
 # 椰果献愿 / hindu-coconut-offering
 
+## 2026-12-12 器物显示
+
+褐壳的粗细纵纹向两端收拢，白瓤仍为浅色。青灰石斑和盘沿亮线分出击石与围盘。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/hindu-coconut-offering.md)及[逐场核查](../../../../docs/research/2026-10-23-hindu-coconut-offering.md)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

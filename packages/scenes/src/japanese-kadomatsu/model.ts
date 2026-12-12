@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain } from '../named-mesh-finishes'
 import { applyCraftSurface, type CraftSurfaceOptions } from '@wbr/scene-runtime/craft-surfaces'
 import { createNoise2D } from 'simplex-noise'
 import * as THREE from 'three'
@@ -228,5 +229,18 @@ export function createKadomatsuModel(){
  const left=bundle('kadomatsu-left'),right=bundle('kadomatsu-right'),actor=right.group,fixed=left.group;fixed.position.set(-1.20,.08,0)
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);if(step===0)actor.position.set(-.55,.20+.46*n,1.2);else if(step===1)actor.position.set(-.55+1.75*n,.66,1.2*(1-n));else actor.position.set(1.2,step===2?.66-.58*n:.08,0);root.updateMatrixWorld(true)}
  pose(0,0)
+ finishParts(root, 'japanese-kadomatsu', [
+   [/-bamboo-/, `
+     float fibre = wash(P.yx*vec2(5.,148.));
+     float green = smoothstep(.015,.11,col.g-col.r)*smoothstep(.071,.09,length(P.xz));
+     col = mix(col, ramp(vec3(.07,.30,.16),vec3(.27,.68,.26),vec3(.79,.94,.41),
+       .48*keyLight+.44*P.y+.15*fibre),.76*green);
+     col += (.062*rim+.035*fibre)*green;
+   `],
+   [/-straw/, tone(0x9c4a1e, 0xf0ae42, 0xffeb96, '.77*keyLight + .55*P.y') + woodGrain('P.yx', 1.3)],
+   [/-pine-needles/, 'col *= vec3(.78,1.22,.95); col.g += .05*keyLight;'],
+   [/-cord-/, tone(0x6f311b, 0xb35428, 0xef9a4e)],
+   [/^kadomatsu-wood-door$/, 'col = mix(col, col*vec3(.99,.87,.84),.75);' + woodGrain('P.yx', .69)],
+ ])
  return{root,actor,fixed,base:right.base,stalks:right.stalks,paving,door,tray,pose,targets:[actor,actor,actor],roots:[actor,actor,actor],anchors:[[0,.34,.30],[0,.34,.30],[0,.34,.30]] as[number,number,number][],dispose(){}}
 }

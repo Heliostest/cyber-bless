@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { placementHit } from '../placement-hit'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -238,6 +239,18 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     neighbor.add(new THREE.Mesh(rope.geometry, ropeMat))
     paint(add(new THREE.CircleGeometry(0.13, 20), i === 0 ? green : coral, [0, -0.03, 0.067], neighbor))
   }
+
+  finishCraft(world,
+    [wood, timber('x', 0xfac16c, .35) + `
+      float edge=min(min(.7-abs(P.x),P.y+.5),.6-abs(P.x)*.4857-P.y);
+      col+=.065*P.y-.14*(1.-smoothstep(.0,.081,edge));
+    `],
+    [[neighborWoodLeft, neighborWoodRight], timber('x', 0xb7692e, .56)],
+    [coral, satin(0xcb263b, 0xff6444, .07, .83)],
+    [green, satin(0x246d57, 0x5eae64, .06, .85)],
+    [gold, satin(0xdd8317, 0xffdf44, .1, .8)],
+    [ropeMat, woven(0xffe1a5, .55)],
+  )
 
   const ray = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)

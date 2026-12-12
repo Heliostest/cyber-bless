@@ -1,5 +1,9 @@
 # 短册系竹
 
+## 2026-12-12 器物显示
+
+各色短册以纸端渐变、细纤维与折边光区分薄厚，竹竿加纵向细纹，保留竹叶、挂绳与悬系位置。仅调整产品美术，文化说明与外链读取状态沿用原记录。见[本组核查](../../../../docs/research/2026-12-12-subjects-3.md)。
+
 ## 2026-11-29 奶油三渲二色盘提亮与 28° 长焦构图
 
 - **场景 ID**：`tanzaku-tanabata`；**来源分类**：继续沿用 `tanzaku-tanabata`（[tanzaku-tanabata.md](../../../../content/traditions/tanzaku-tanabata.md)）。

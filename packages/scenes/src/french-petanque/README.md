@@ -1,5 +1,9 @@
 # 银球近靶
 
+## 2026-12-12 器物显示
+
+两枚银球分出天光和地面反射，刻槽随滚动转向，木靶用暖橙木纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/french-petanque.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#french-petanque)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

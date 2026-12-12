@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 
@@ -409,6 +410,12 @@ export function createPinwheelModel() {
   }
   pose(0, 0)
 
+  subjectFinish.apply(root, 'paper-pinwheel-surface', [
+    [coralPaper, subjectFinish.dye(0xc62645, 0xffb283, 'length(P.xy)*.87') + subjectFinish.fibres],
+    [tealPaper, subjectFinish.dye(0x066b82, 0x6fead0, 'length(P.xy)*.93') + subjectFinish.fibres],
+    [wood, subjectFinish.timber('y', 0x9b5427, 0xffdb94)],
+    [metal, subjectFinish.brass],
+  ])
   return {
     root,
     subject: root,

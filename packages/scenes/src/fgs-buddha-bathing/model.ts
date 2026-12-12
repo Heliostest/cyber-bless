@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import {
@@ -518,6 +519,16 @@ export function createBuddhaBathingModel() {
     livingStream.dispose()
   }
   pose(0,0)
+  finishParts(root, 'fgs-buddha-bathing', [
+    [/^bathing-(foot|leg|torso|shoulder|neck|head|ear|up-|down-)/, tone(0xad5416, 0xf5a823, 0xffeb82, '.87*keyLight+.15*L') + polish(.65)],
+    [/^bathing-(robe|sash)/, tone(0xa03814, 0xe37419, 0xffc744) + polish(.51)],
+    [/^bathing-lotus-/, tone(0xac4419, 0xf18821, 0xffdc67) + polish(.72)],
+    [/^bathing-basin(-foot)?$/, tone(0x184667, 0x109693, 0x9eecd0, '.27*keyLight+1.36*P.y-.07') + `
+      col += .084*ribbon(P.y-.592,.007)+.028*(wash(P.xy*98.)-.5);
+    ` + polish(.91)],
+    [/^bathing-basin-rim/, 'col *= vec3(1.02,1.05,.87);' + polish()],
+    [/^bathing-(ladle-cup|handle|grip)/, tone(0x773220, 0xb55e27, 0xf6ae52) + woodGrain('P.yx')],
+  ])
   return {
     root,
     subject,

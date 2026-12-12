@@ -1,5 +1,9 @@
 # 玻珠凝彩
 
+## 2026-12-12 器物显示
+
+青绿主珠和小珠增加弧面反光与边缘透色，芯棒映冷光，浅瓷盘边泛青。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/italian-glass-beads.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-c.md#venetian-glass-bead)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyYutStickVertexColors, createYutCraftMaterials } from './yut-materials'
@@ -88,5 +89,18 @@ export function createYutnoriModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'korean-yutnori-surface', [
+    [stickWoods, `
+      float grain=wash(vec2(P.x*78.,P.z*4.));
+      col*=mix(vec3(.78,.55,.42),vec3(1.10,.98,.84),.33*grain+.67*keyLight);
+      col+=.18*pow(gloss,8.);
+    `],
+    [cloth, subjectFinish.fibres + `
+      float edge=max(abs(P.x),abs(P.z));
+      col*=mix(vec3(1.,.99,.91),vec3(.62,.88,.78),smoothstep(.72,1.44,edge));
+    `],
+    [blue, subjectFinish.dye(0x175d9c, 0x4cdeea, 'keyLight') + subjectFinish.polish],
+    [reed, `col*=vec3(.94,.76,.61);`],
+  ])
   return {subject,pose,targets:[shells[0]!,shells[0]!,token],roots:[sticksGroup,sticksGroup,token],anchors:[[0,.068,0],[0,.068,0],[.06,.061,0]] as [number,number,number][]}
 }

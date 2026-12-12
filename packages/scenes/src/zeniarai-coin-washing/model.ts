@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -137,5 +138,22 @@ export function createCoinWashingModel(){
  }
  function disposeLiquid(){cupLiquid.dispose();pourStream.dispose()}
  pose(0,0)
+ subjectFinish.apply(root, 'zeniarai-coin-washing-surface', [
+   [stone, subjectFinish.mineral(0x657b80, 0xfff1d7) + `
+     float radius=length(P.xz);
+     col*=.76+.24*smoothstep(1.44,1.57,radius);
+     col+=.08*ribbon(radius-1.70,.025);
+   `],
+   [ledgeStone, subjectFinish.mineral(0x948578, 0xffefd5)],
+   [railWood, subjectFinish.timber('x', 0x844020, 0xffcb78)],
+   [sieve, `
+     col*=mix(vec3(.86,.60,.40),vec3(1.06,.93,.84),smoothstep(.75,.89,P.y));
+     col+=.12*pow(gloss,9.);
+   `],
+   [metal, subjectFinish.brass + `
+     col+=.26*ribbon(length(P.xz)-.112,.007)+.12*ribbon(P.x-.39*P.z,.028);
+   `],
+   [clothMat, subjectFinish.dye(0xe9cfaa, 0xfff9e6, 'U.y') + subjectFinish.fibres],
+ ])
  return{root,subject:root,basin,ledge,rails,sieve,coin,ladle,cup,handle,cloth,fill,stream,splashCrown,droplets,pose,updateLiquid,triggerCupSlosh,disposeLiquid,targets:[handle,handle,cloth],roots:[ladle,ladle,cloth],anchors:[[0,.115,.188],[0,.115,.188],[0,.01,0]] as [number,number,number][]}
 }

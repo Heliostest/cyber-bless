@@ -1,3 +1,4 @@
+import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -124,6 +125,18 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   addInteractionCue(wingGrip, { kind: 'drag', label: '接好小翅膀', priority: 3, enabled: enabled(0), destination: joint, targetLabel: '鸟身肩部' })
   addInteractionCue(grip, { kind: 'drag', label: '把小鸟放上栖座', priority: 3, enabled: enabled(1), destination: () => projectedGuide(seat.getWorldPosition(new THREE.Vector3()),grip.getWorldPosition(new THREE.Vector3()),bird.getWorldPosition(new THREE.Vector3())), targetLabel: '木栖座' })
   addInteractionCue(grip, { kind: 'tap', label: '轻点小鸟静看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [steel, burnish(0x253949, 0x778c9c, 0xd5edee, .75) + `col+=.09*pow(rim,1.5);`],
+    [binding, burnish(0x95441a, 0xef8f28, 0xffed93, .77) + `
+      float band=length(P.xz);
+      col+=vec3(.19,.16,.07)*smoothstep(-.1,.085,-P.z-P.x*.44);
+      col+=.13*ribbon(band-.075,.005);
+    `],
+    [linen, woven(0x68b4aa, .71, 'P.xz')],
+    [oak, timber('x', 0xcf8d4e)],
+    [walnut, timber('x', 0x99431c, .69)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => checkpoint === 0 ? wing : bird
   const belongsTo = (object: THREE.Object3D | undefined, target: THREE.Object3D) => { for (let p = object; p; p = p.parent ?? undefined) if (p === target) return true; return false }

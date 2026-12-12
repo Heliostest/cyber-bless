@@ -1,3 +1,4 @@
+import { finishCraft, burnish } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { bindSceneAttribute, bindSceneText } from '../scene-localization'
 import * as THREE from 'three'
@@ -192,6 +193,22 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   )
   token.position.set(1.1, 0.2, 1.1)
   scene.add(token)
+
+  finishCraft(scene,
+    [bank.material, `
+      float d=length(P.xy);
+      float wet=1.-smoothstep(1.35,1.53,d);
+      float moss=wash(P.xy*7.)+.36*wash(P.xy*37.);
+      vec3 green=mix(vec3(.21,.56,.39),vec3(.78,.92,.5),moss*.86);
+      col=mix(col,green,.62);
+      col*=1.-.2*smoothstep(1.95,2.1,d);
+      col=mix(col,vec3(.09,.55,.47),.72*wet);
+      col+=.074*(wash(P.xy*93.)-.5);
+    `],
+    [token.material, burnish(0xa6441a, 0xee962a, 0xffed84, .86) + `
+      col+=.2*pow(gloss,6.);
+    `],
+  )
 
   const moteCount = 60
   const motePositions = new Float32Array(moteCount * 3)

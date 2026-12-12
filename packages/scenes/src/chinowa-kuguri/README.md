@@ -1,5 +1,9 @@
 # 茅环祈安 / chinowa-kuguri
 
+## 2026-12-12 器物显示
+
+保留茅束和绑带细纹，环顶偏嫩黄、环底偏青绿，木柱沿竖向显纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinowa-kuguri.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinowa-kuguri)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

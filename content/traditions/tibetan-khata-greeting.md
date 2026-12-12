@@ -27,6 +27,8 @@ Salisbury University 文化事务办公室在藏族僧人驻校项目的介绍�
 
 用户可连续托起并递出白绢，不要求在空中停下重新拿取；可选择水平转动查看，赠者双手跟随托持点。进入来客接收范围后，双方接触、赠者撤手的交接仍独立保留。连续搬运、可选查看、交接输入和动画时长、双方手的位置、原创服装、比例、场地均不是传统固定规程。没有复刻特定织文、咒语或八吉祥图案；素色是视觉简化，不称为某个历史礼巾等级。场景表达对明确来客的欢迎和幸福祝愿，不宣称由普通赠礼完成宗教加持、入教、授阶或保证现实效果。没有愿望输入。
 
+2026-12-12 的[产品美术调整](../../docs/research/2026-12-12-subjects-1.md)中，白巾沿布长补顺纹、折暗和温白柔光，保留流苏。两人衣袖各用暖橘与青绿过渡，肤色和递接动作保持。上述配色与光影属于产品表达，沿用原核查的读取状态。
+
 ## 来源与读取状态
 
 - **Salisbury University, Office of Cultural Affairs — Offering Scarves (offering of a Kata)**：[正文](https://www.salisbury.edu/academic-offices/liberal-arts/cultural-affairs/monks-residency/offering-scarves.aspx)。无明确发布日期；2026-10-20 实际已读相关正文 L114–121。支持迎客善意、白丝质及选定折法/朝向；师长、送别段只用于区分语境，不移植其回赠加持程序。

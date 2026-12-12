@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, weave } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -135,6 +136,7 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
 
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(sample.flatMap(({ u, v }) => [u, v]), 2))
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geometry.computeVertexNormals()
   const cloth = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .95 }))
@@ -384,6 +386,20 @@ export function createBratBrideModel(options: ClothSmoothingOptions = {}) {
   }
 
   pose(0, 0)
+  finishParts(root, 'brat-bride-cloth', [
+    [/^brat-cloth$/, `
+      float selvage = min(min(U.x,1.-U.x)*1.6,min(U.y,1.-U.y)*.72);
+      float dyeLevel = .28*keyLight+.54*(1.-U.y)+.17*U.x;
+      vec3 clothTint = ramp(vec3(.05,.28,.50),vec3(.06,.67,.74),vec3(.62,.95,.84),dyeLevel);
+      col = mix(col, clothTint*(.69+.63*L), .78*smoothstep(.021,.039,selvage));
+      col += .12*ribbon(selvage-.018,.004);
+    ` + weave('U*vec2(1.6,.72)')],
+    [/^window-night-pane$/, `
+      col += vec3(.08,.19,.29)*(.38+.6*smoothstep(-.6,.55,P.y) + .33*ribbon(P.x-.59*P.y+.23,.18));
+    `],
+    [/^(window-(frame|mullion)|bench-leg)/, tone(0x5f303b, 0xb36646, 0xeaa26b, 'keyLight', .48) + woodGrain('P.yx')],
+    [/^(window-(crossbar|middle-bar)|preparing-bench|bench-apron)/, tone(0x613442, 0xb76d50, 0xf5b684, 'keyLight', .49) + woodGrain('P.xz+vec2(0.,P.y)')],
+  ])
   return {
     root,
     cloth,

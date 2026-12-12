@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original wooden toy; contact, removal and settling follow assisted rigid paths. */
@@ -23,5 +24,16 @@ export function createDarumaOtoshiModel(){
  const mix=(a:number,b:number,t:number)=>t<=0?a:t>=1?b:a+(b-a)*t
  function pose(step:number,n:number){const t=THREE.MathUtils.clamp(Number.isFinite(n)?n:0,0,1);let x=-.96,y=.24,slide=0,drop=0;if(step===0)y=mix(.68,.24,t);else if(step===1){slide=mix(0,1.2,THREE.MathUtils.clamp((t-.2)/.45,0,1));x=t<=.2?mix(-.96,-.59,t/.2):slide===1.2?.61:slide-.59;drop=mix(0,.4,THREE.MathUtils.clamp((t-.7)/.3,0,1))}else{x=.61;y=mix(.24,.70,step===2?t:1);slide=1.2;drop=.4}mallet.position.set(x,y,0);blocks[0]!.position.x=slide;upper.position.y=drop===0?0:-drop;root.updateMatrixWorld(true)}
  pose(0,0)
+ const blockSheen = subjectFinish.polish + `
+   col+=.105*pow(max(0.,1.-abs(R.x+.62)),7.);
+   col*=1.-.18*ribbon(fract((P.y-.04)*2.5+.5)-.5,.05)*(1.-step(1.26,P.y));
+ `
+ subjectFinish.apply(root, 'japanese-daruma-otoshi-surface', [
+   [coral, subjectFinish.dye(0xb6232c, 0xff8960, '(P.y-.82)*.62+.43*keyLight') + blockSheen],
+   [teal, subjectFinish.dye(0x097a7d, 0x79e5c7, '.56*keyLight+P.y-.43') + blockSheen],
+   [ochre, subjectFinish.dye(0xe88521, 0xffe48a, '.54*keyLight+P.y') + blockSheen],
+   [wood, subjectFinish.timber('x', 0xb36329, 0xffda8f)],
+   [inkMaterial, `col*=.54; col+=.14*pow(gloss,12.);`],
+ ])
  return{root,subject:root,upper,mallet,malletHead,handle,blocks,head,face,ink,pose,targets:[handle,handle,handle],roots:[handle,handle,handle],anchors:[[0,0,.6],[0,0,.6],[0,0,.6]] as [number,number,number][]}
 }

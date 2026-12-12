@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bakeCreviceAO } from '@wbr/scene-runtime/prop-geometry'
@@ -588,6 +589,24 @@ export function createDiyaOilLamp(ctx: SceneContext): SceneInstance {
   const ORBIT_GATE_RADIUS = 0.23
   const ORBIT_COMPLETE_TOLERANCE = 0.40
   const orbitSweeps = [1, -1].map(direction => createPathSweep(Array.from({ length: 17 }, (_, i) => { const a = ORBIT_START + direction * i / 16 * Math.PI * 2; return [Math.cos(a) * ORBIT_RADIUS, Math.sin(a) * ORBIT_RADIUS] as const }), ORBIT_GATE_RADIUS))
+  finishCraft(world,
+    [plateMat, burnish(0xb55d2b, 0xf5a63a, 0xffe293, .6) + `
+      float radius=length(P.xz);
+      col+=.084*sin(P.x*7.-P.z*2.)+.052*(wash(P.xz*84.)-.5);
+      col*=mix(vec3(1.,.98,.96),vec3(.96,.78,.6),smoothstep(.66,1.03,radius));
+      col+=.17*ribbon(P.x-.39*P.z+.34,.077)*smoothstep(.64,.89,radius);
+      col-=.13*ribbon(radius-.959,.018);
+    `],
+    [[plateReliefMat, plateBeadMat], burnish(0x9e501f, 0xffbd50, 0xffefae, .68)],
+    [clay, satin(0x9d2424, 0xff7550, .09, .68) + `
+      col*=.73+.27*smoothstep(.02,.146,P.y);
+      col+=.043*(wash(P.xz*75.)-.5);
+    `],
+    [rimClay, satin(0xdf5e31, 0xffb367, .13)],
+    [crimsonPetalMat, satin(0xb9153c, 0xff6c86, .09)],
+    [marigoldPetalMat, satin(0xf47422, 0xffcf44, .13)],
+  )
+
   const ray = createPointerRay(canvas, camera)
   const touch = createTouchTarget(canvas, camera, scene)
   const wickIgnore = [plate, ...lamps.flatMap(l => [l.dish, l.rim, l.oilLiquid.mesh])]

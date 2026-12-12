@@ -1,3 +1,4 @@
+import { finishParts, tone, paperFibres, polish } from '../named-mesh-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
@@ -294,5 +295,19 @@ export function createKagamiModel() {
   });root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'kagami-mochi-offering', [
+   [/^kagami-(large|small)$/, `
+     float h = smoothstep(.0,.23,P.y);
+     vec3 rice = ramp(vec3(.72,.42,.29),vec3(1.,.84,.64),vec3(1.,.99,.88),
+       .42*keyLight+.37*h+.045-.22*P.x-.11*P.z);
+     col = mix(col,rice,.82)*(.76+.24*smoothstep(.0,.052,P.y));
+     col += .054*(wash(P.xz*85.)-.5)+.04*rim*rim;
+     col *= 1.-.074*smoothstep(.29,.62,length(P.xz));
+   `],
+   [/^kagami-orange$/, tone(0xc54412, 0xff8811, 0xffd544, '.52*keyLight+1.49*P.y') + 'col += .1*(wash(P.xy*93.)-.5);' + polish(.74)],
+   [/^kagami-(orange-stem|calyx|leaf)/, tone(0x175333, 0x479239, 0xb5d54a)],
+   [/^kagami-paper$/, 'col *= mix(vec3(.83,.84,.87),vec3(.96,.93,.89),smoothstep(.42,1.18,length(P.xz)));' + paperFibres('P.xz', .75)],
+   [/^kagami-paper-edge/, 'col *= vec3(1.,.74,.61);'],
+ ])
  return {root,subject,targets:[large,small,fruit],roots,anchors:[[0,.18,0],[0,.15,0],[0,.17,0]] as [number,number,number][],pose}
 }

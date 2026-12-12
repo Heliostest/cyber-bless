@@ -20,7 +20,7 @@ import { createLockToonFactory, createOutlineShell } from './toon'
 // Colours are art parameters, not material or craft claims.
 export const LOCK_COLORS = {
   silver: { lit: 0xfffdf9, base: 0xf7f5f2, shade: 0xd8d4e0, horizon: 0xe6eff6, ground: 0xf4decb, niello: 0x96838c, line: 0x685a68, smallLine: 0x766876 },
-  relief: { lit: 0xcfc0c6, base: 0xa5929c, shade: 0x7c6973, horizon: 0x96838c },
+  relief: { lit: 0x977e82, base: 0x705965, shade: 0x553843, horizon: 0x96838c },
   cord: { lit: 0xf47b6b, base: 0xe35d4f, shade: 0xc24942, line: 0x7a4242 },
   whipping: { lit: 0xec6d62, base: 0xd94e45, shade: 0xb23a36, line: 0x7a383a },
   velvet: { lit: 0xf7bac6, base: 0xe898a8, shade: 0xc97b8e, sheen: 0xffe6ee, line: 0x7d4c58 },
@@ -101,7 +101,7 @@ export function createLongevityLockModel(options: LongevityLockModelOptions = {}
     silver: toon.create('longevity-silver-toon', 'silver', C.silver, {
       bend: 1.8, bands: [.64, .89], horizonGain: .34, side: .24, streak: .72, spot: .85,
       streakBand: [.855, .905, .59], horizon: C.silver.horizon, ground: C.silver.ground,
-      niello: C.silver.niello, nielloGain: .22, channelBand: [.054, .064], brush: .55, sweep: true,
+      niello: C.silver.niello, nielloGain: .22, channelBand: [.054, .064], brush: .94, sweep: true,
     }),
     small: toon.create('longevity-silver-small-toon', 'silver', C.silver, {
       bands: [.55, .85], horizonGain: .22, side: .22, spot: .82,

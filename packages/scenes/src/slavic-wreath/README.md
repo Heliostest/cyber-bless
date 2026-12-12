@@ -1,5 +1,9 @@
 # 火边花环
 
+## 2026-12-12 器物显示
+
+原三股茎条按深绿、浅绿、橄榄色区分交织，花瓣和花心加柔亮反光。沿用编入与开花进度，不改河面和火光。仅调整产品美术，文化说明与外链读取状态沿用原记录。见[本组核查](../../../../docs/research/2026-12-12-subjects-3.md)。
+
 ## 2026-12-03 接入顺流自动静驻收尾并移除场内写愿槽与空置按钮
 
 本场在 `scene-intentions.ts` 中无祈愿输入（`optionalWish: false`），现移除场内未使用的 `wishSlot`／`createWishWrite` 及 `.scene-step-action`「目送远去」按钮等待，模块与注册表 `gestures` 同步收敛为 `['drag']`；花环放入水面进入顺流漂远段（`drift`）后立即接入共享 `createQuietEnding`（`duration: 3`，减弱动态 `0.6`，`motion: 'glow'`，目标 `wreath`），伴随河面漂流自动完成，且 `initialProgress >= 3` 静默恢复已完成态。下方历史章节中「目送或附记」为旧实现状态，当前以本节为准。本次仅为产品收尾交互统一，不改变器物、编环与放水动作、历史婚恋占问说明边界、来源绑定（`kupala-wreath`）、技术 ID 或存档兼容；文化外链未重读，详见[全场景空置按钮步骤清理记录](../../../../docs/research/2026-12-03-redundant-step-button-cleanup.md)。

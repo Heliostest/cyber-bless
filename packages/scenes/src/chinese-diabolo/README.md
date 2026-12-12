@@ -1,5 +1,9 @@
 # 空竹轻扬
 
+## 2026-12-12 器物显示
+
+木盖和轴边添木纹与环形明暗，手杆保持竹色，端面的色点和手柄缠线提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/chinese-diabolo.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#chinese-diabolo)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

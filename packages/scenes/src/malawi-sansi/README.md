@@ -1,5 +1,9 @@
 # 铁舌轻鸣
 
+## 2026-12-12 器物显示
+
+琴板纵纹与木桥横纹分开，九根簧片沿长度映出冷光，近端有亮线。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/mbira-sansi-craft.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-b.md#malawi-sansi)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

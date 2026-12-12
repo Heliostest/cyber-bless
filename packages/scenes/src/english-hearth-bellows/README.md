@@ -1,5 +1,9 @@
 # 风囊轻送
 
+## 2026-12-12 器物显示
+
+双木叶沿长边显纹，钉边压暗。皮褶带棕红柔光，黄铜嘴和钉头提亮。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/english-hearth-bellows.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#english-hearth-bellows)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

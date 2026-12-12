@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -33,5 +34,18 @@ export function createBodhranModel(){
   subject.position.y=-minY;subject.updateMatrixWorld(true)
  }
  pose(0,0)
+ subjectFinish.apply(subject, 'irish-bodhran-surface', [
+   [skin, `
+     float radius=length(P.xy);
+     float pores=wash(P.xy*120.)-.5;
+     vec3 hide=mix(vec3(1.,.96,.80),vec3(.76,.45,.24),.54*radius*radius+.33*smoothstep(.79,.88,radius));
+     col=mix(col,hide,.72)+.052*pores+.065*(wash(P.xy*6.)-.5);
+   `],
+   [green, subjectFinish.dye(0x0d5b5a, 0x6dbb94, '.52+.5*P.y') + `
+     col+=.14*ribbon(length(P.xy)-.956,.008);
+   `],
+   [cut, subjectFinish.timber('x', 0xb5763d, 0xffe597)],
+   [dark, subjectFinish.timber('x', 0x67321f, 0xd0783b) + subjectFinish.polish],
+ ])
  return{subject,tipper,frame,head,rim,braces,rod,left,right,headFront,tipperMeshes,pose,targets:[right,left,rim],roots:[right,left,rim],anchors:[[0,.025,.06],[0,.025,.06],[.95,.1,.151]] as [number,number,number][]}
 }

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -565,6 +566,7 @@ function writeBishopCappedTube(
 export function createCharkhaModel() {
   const subject = new THREE.Group(); subject.name = 'charkha-subject'
   const wood = new THREE.MeshStandardMaterial({ color: 0xd8a368, roughness: .82 })
+  const rimWood = wood.clone()
   const darkWood = new THREE.MeshStandardMaterial({ color: 0xa67048, roughness: .85 })
   const iron = new THREE.MeshStandardMaterial({ color: 0x8a979c, roughness: .44, metalness: .36 })
   const clothMat = new THREE.MeshStandardMaterial({ color: 0xb9ccc0, roughness: .97 })
@@ -648,7 +650,7 @@ export function createCharkhaModel() {
   const axle = add('charkha-wheel-axle', new THREE.CylinderGeometry(.035, .035, .70, 24), iron, [.60, 1.12, 0]); axle.rotation.x = Math.PI / 2
   const wheel = new THREE.Group(); wheel.name = 'charkha-wheel'; wheel.position.set(.60, 1.12, 0); subject.add(wheel)
   const hub = add('charkha-hub', new THREE.CylinderGeometry(.12, .12, .27, 32), darkWood, [0, 0, 0], wheel); hub.rotation.x = Math.PI / 2
-  for (const side of [-1, 1]) add('charkha-rim-' + side, new THREE.TorusGeometry(.72, .045, 14, 64), wood, [0, 0, side * .065], wheel)
+  for (const side of [-1, 1]) add('charkha-rim-' + side, new THREE.TorusGeometry(.72, .045, 14, 64), rimWood, [0, 0, side * .065], wheel)
   add('charkha-rim-core', new THREE.TorusGeometry(.72, .033, 14, 64), darkWood, [0, 0, 0], wheel)
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4, spoke = add('charkha-spoke-' + i, new RoundedBoxGeometry(.65, .052, .11, 3, .010), wood, [Math.cos(angle) * .385, Math.sin(angle) * .385, 0], wheel); spoke.rotation.z = angle
@@ -898,5 +900,14 @@ export function createCharkhaModel() {
   }
 
   pose(0, 0)
+  subjectFinish.apply(subject, 'indian-charkha-surface', [
+    [wood, subjectFinish.timber('x', 0x7e351a, 0xfca951) + `col*=.86+.14*keyLight;`],
+    [rimWood, subjectFinish.timber('x', 0x983b18, 0xffbd64) + `
+      col+=.15*ribbon(length(P.xy)-.735,.012);
+    `],
+    [darkWood, subjectFinish.timber('y', 0x541f14, 0xcf6530) + subjectFinish.polish],
+    [iron, subjectFinish.steel],
+    [[cottonMat, draftingMat, cordMat], subjectFinish.fibres + `col*=.84+.20*keyLight; col+=.06*rim;`],
+  ])
   return { subject, pose, targets: [cotton, crank, cotton], anchors: [[0, .5, .4], [0, 0, .13], [0, .5, .4]] as XYZ[] }
 }

@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, paperFibres, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
 import * as THREE from 'three'
@@ -430,5 +431,16 @@ export function createLannaSandPagodaModel() {
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'lanna-sand-pagoda', [
+   [/^lanna-sand-tower$/, tone(0xa64f1c, 0xe6a337, 0xffe18a, '.65*keyLight+.37*P.y+.06', .63) + `
+     vec2 sand = U*vec2(2.35,1.22);
+     col *= .73+.27*smoothstep(.0,.11,P.y);
+     col += .079*(wash(sand*86.)-.5)+.08*rim*rim;
+   `],
+   [/^lanna-sand-bed$/, 'col *= vec3(.94,.85,.73)*(.8+.2*smoothstep(.48,.59,length(P.xz-vec2(-.16,-.18))));'],
+   [/^lanna-tung$/, tone(0xc93b22, 0xff8c38, 0xffec8f, '.73*(P.y-.49)+.29*keyLight', .79) + paperFibres('P.xy')],
+   [/^lanna-(pole|crossbar)/, tone(0x753c1c, 0xc38136, 0xffcb6c) + woodGrain('P.yx')],
+   [/^lanna-sand-curb/, 'col *= vec3(.89,.87,.84);' + mineral('P.xz')],
+ ])
  return{root,subject,flag,targets:[tung,tung,tung],roots:[flag,flag,flag],anchors:[[.17,.98,.02],[.17,.98,.02],[.17,.98,.02]] as [number,number,number][],pose}
 }

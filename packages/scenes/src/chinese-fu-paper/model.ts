@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, paperFibres } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createProgressivePolygonsSlices, layoutTextPolygons } from '@wbr/scene-runtime/glyph-kit'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -292,5 +293,16 @@ export function createChineseFuPaperModel() {
   root.updateMatrixWorld(true)
  }
  pose(0,0)
+ finishParts(root, 'chinese-fu-paper', [
+   [/^fu-red-sheet$/, tone(0xb60d24, 0xee221f, 0xff7845, '.47+.85*P.y-.24*P.x+.13*keyLight', .86) + `
+     float edge = .48-abs(P.x)-abs(P.y);
+     col += .074*ribbon(edge-.012,.004);
+     col *= .87+.13*smoothstep(.0,.018,edge);
+   ` + paperFibres('P.xy', 1.5)],
+   [/^fu-ink-/, 'col *= vec3(.71,.51,.62); col += .038*pow(gloss,8.);'],
+   [/^fu-door-plank/, tone(0x8e472b, 0xca8248, 0xffc177, '.58*keyLight+.15*P.y+.28', .52) + woodGrain('P.yx', .75) + 'col *= .84+.16*smoothstep(.0,.021,.128-abs(P.x));'],
+   [/^fu-frame-(left|right)/, 'col *= vec3(.88,.72,.65);' + woodGrain('P.yx')],
+   [/^fu-(door-handle|handle-mount)/, reflectMetal(0x91431e, 0xe7a03b, 0xffdf88)],
+ ])
  return{root,subject,paper,targets:[paper,paper,paper],roots:[paper,paper,paper],anchors:[[0,0,.012],[0,0,.012],[0,0,.012]] as [number,number,number][],pose}
 }

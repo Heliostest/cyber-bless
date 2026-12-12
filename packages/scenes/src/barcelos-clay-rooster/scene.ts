@@ -1,3 +1,4 @@
+import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -219,6 +220,17 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: paintSurface, targetLabel: '陶鸡胸前' })
   addInteractionCue(paintSurface, { kind: 'drag', label: '轻托陶鸡', priority: 3, enabled: enabled(1), destination: () => carry.destination(0), targetLabel: '圆形展台' })
   addInteractionCue(paintSurface, { kind: 'tap', label: '轻点陶鸡细看', priority: 3, enabled: enabled(2) })
+  finishCraft(world,
+    [charcoal, satin(0x132438, 0x448499, .25, .72) + `
+      col+=vec3(.02,.09,.12)*smoothstep(.08,.5,N.y);
+    `],
+    [red, satin(0xb51d36, 0xff6a40, .22, .81)],
+    [gold, satin(0xc76720, 0xffdd67, .19)],
+    [clay, satin(0xca4929, 0xff9862, .13)],
+    [linen, woven(0x65b299, .62, 'P.xz')],
+    [dark, timber('x', 0x98461d)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? brush : rooster
   const roosterTargets: THREE.Object3D[] = []; rooster.traverse(object => { if ((object as THREE.Mesh).isMesh) roosterTargets.push(object) })

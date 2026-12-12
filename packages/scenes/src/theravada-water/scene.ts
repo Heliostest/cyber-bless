@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin } from '../craft-material-finishes'
 import { bindSceneAttribute, bindSceneText } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -271,6 +272,16 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   petal.position.set(1.25, 0.35, 1.15)
   petal.visible = false
   scene.add(petal)
+
+  finishCraft(scene,
+    [basin.material, burnish(0xb36425, 0xe9ab52, 0xffe6a5, .66) + `
+      col*=.79+.22*smoothstep(-.171,.02,P.y);
+      col+=.09*ribbon(P.y-.163,.011);
+      col+=.041*(wash(vec2(length(P.xz)*72.,P.x*6.))-.5);
+    `],
+    [[pitcher.material, spout.material], burnish(0x45667f, 0x83b7c6, 0xedf8ff, .81)],
+    [petal.material, satin(0xdc3e67, 0xffb9c8, .16) + `col+=.11*U.y;`],
+  )
 
   const moteCount = 55
   const motePositions = new Float32Array(moteCount * 3)

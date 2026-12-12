@@ -1,3 +1,4 @@
+import { finishCraft, timber, woven } from '../craft-material-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -602,6 +603,17 @@ export function createAmazighWovenRug(ctx: SceneContext): SceneInstance {
     addInteractionCue(grip, { kind: 'drag', label: '握住木夹杆', priority: 3, enabled: enabled(1), destination: seat, targetLabel: '织毯展架' }),
     addInteractionCue(grip, { kind: 'tap', label: '轻点织毯静看', priority: 3, enabled: enabled(2) }),
   ]
+  finishCraft(world,
+    [[ivoryWeft, fringeIvory], woven(0xfff9eb, .52)],
+    [[ivory, ivoryWeftAlt, warpFlax], woven(0xf1ca96, .47)],
+    [[ochre, ochreLight], woven(0xffa226, .65)],
+    [[rust, rustShade], woven(0xf14128, .63)],
+    [[indigo, indigoShade], woven(0x176892, .68)],
+    [gapBacking, woven(0xbd8456, .64)],
+    [oak, timber('x', 0xb36b38, .57)],
+    [wood, timber('x', 0xa15127, .71)],
+  )
+
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), plane = new THREE.Plane(), point = new THREE.Vector3(), offset = new THREE.Vector3()
   const moving = () => at === 0 ? shuttle : rug
   const touchTarget = createTouchTarget(canvas, camera, scene)

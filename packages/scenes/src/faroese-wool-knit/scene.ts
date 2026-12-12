@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -540,6 +541,15 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
     camera.position.set(0, .80 + distance * .93, distance * .37); camera.lookAt(0, .80, 0); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(world, 'faroese-wool-knit-surface', [
+    [[cream, grey, ballShade], `
+      float nap=wash((P.xy+P.z*.52)*195.);
+      col*=mix(vec3(.70,.60,.54),vec3(1.,1.,.99),keyLight)+.085*(nap-.5);
+      col+=.13*rim*rim;
+    `],
+    [needleWood, subjectFinish.timber('y', 0x9d4d22, 0xffcb78)],
+    [needleEnd, subjectFinish.timber('x', 0x6c2f1d, 0xd88541)],
+  ])
   return {
     start() {
       if (started || disposed) return

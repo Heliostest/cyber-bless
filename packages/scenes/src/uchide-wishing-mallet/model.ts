@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { applyBoxWoodUVs, applyTurnedShaftUVs, applyTurnedSphereUVs, createStylizedWoodTextures } from './wood-grain'
@@ -164,5 +165,15 @@ export function createWishingMalletModel(){
  const pose=(step:number,t:number)=>{const n=THREE.MathUtils.clamp(t,0,1);actor.position.set(-.55,step===0?.20+.65*n:step===1?.85:step===2?.85-.65*n:.20,.70);actor.rotation.set(0,step===1?-.35*Math.sin(Math.PI*2*n):0,0);root.updateMatrixWorld(true)}
  pose(0,0)
  let disposed=false
+ finishParts(root, 'uchide-wishing-mallet', [
+   [/^uchide-barrel-head$/, tone(0x8e1721, 0xec3525, 0xff9353, '.86*keyLight+.16+.25*P.y-.22*smoothstep(.4,.63,abs(P.x))', .83) + `
+     col *= .94+.07*wash(vec2(P.x*7.,(P.z+P.y)*120.));
+     col += .12*ribbon(abs(P.x)-.467,.006);
+   ` + polish(1.03)],
+   [/^uchide-(head-(cap|band)|tassel-collar)/, reflectMetal(0x97421c, 0xf3a42a, 0xffea85)],
+   [/^uchide-(wood-handle|handle-pommel)/, tone(0x7c351d, 0xe8852a, 0xffce72, 'keyLight', .58) + woodGrain('P.yx')],
+   [/^uchide-(stand-base|handle-rest-foot)/, 'col *= vec3(.88,.75,.77);' + woodGrain('P.xz')],
+   [/^uchide-tassel-(cord|strand)/, tone(0x981e2d, 0xe22a33, 0xff7252)],
+ ])
  return{root,actor,head,handle,pommel,headRest,handleRest,pose,targets:[actor,actor,actor],roots:[actor,actor,actor],anchors:[[0,.425,-.2],[0,.425,-.2],[0,.425,-.2]] as[number,number,number][],dispose(){if(disposed)return;disposed=true;woodTextures.forEach(t=>t.dispose())}}
 }

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 
 /** Original calabash; real hollow wall and cut grooves, with assisted held wooden scraper. */
@@ -57,6 +58,17 @@ export function createGuiroModel() {
     subject.updateMatrixWorld(true)
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'puerto-rican-guiro-surface', [
+    [body, `
+      vec2 meridian=vec2(atan(P.x,P.z),P.y);
+      float streak=wash(meridian*vec2(20.,2.6))-.5;
+      col*=mix(vec3(.84,.51,.44),vec3(1.12,1.08,.94),smoothstep(.0,3.05,P.y));
+      col*=.86+.20*keyLight+.16*streak+.09*(wash(meridian*99.)-.5);
+      col+=.21*pow(gloss,7.)+.065*rim;
+    `],
+    [wood, subjectFinish.timber('y', 0x65291d, 0xc47838) + subjectFinish.polish],
+    [tipMat, subjectFinish.timber('x', 0x9e521c, 0xffd284)],
+  ])
   return {subject,holder,body,profile,outerPoints,baseRadiusAt,innerRadiusAt,radiusAt,contactAt,tipRadius,clearance,scraper,tip,shaft,grip,direction,state,pose,
     targets:[grip,grip,grip],roots:[scraper,scraper,scraper],anchors:[[0,.12,.065],[0,.12,.065],[0,.12,.065]] as [number,number,number][]}
 }

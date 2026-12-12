@@ -1,3 +1,4 @@
+import { finishCraft, satin, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createQuietEnding } from '../quiet-ending'
@@ -709,6 +710,19 @@ export function createClootieWellRag(ctx: SceneContext): SceneInstance {
     cotton.color.setHex(checkpoint === 0 && !motion ? 0xf6e8c9 : 0xd8dfc8)
     world.updateMatrixWorld(true)
   }
+
+  finishCraft(world,
+    [cotton, woven(0xffcc83, .21, 'U') + `
+      float hem=min(min(U.x,1.-U.x),min(U.y,1.-U.y));
+      col*=vec3(1.08,1.,.91)-.14*(1.-smoothstep(.0,.053,hem));
+    `],
+    [stoneColors, satin(0x817873, 0xeee3cc, .045, .43) + `
+      float dust=wash(P.xz*15.)+wash(P.yz*14.1)+wash(P.xy*17.)-1.5;
+      col+=.077*dust+.06*(wash(P.xz*85.)-.5);
+      col*=.84+.16*smoothstep(-.015,.059,P.z);
+      col+=vec3(.024,.047,.057)*N.y;
+    `],
+  )
 
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene)
   const dragPlane = new THREE.Plane(), dragPoint = new THREE.Vector3(), dragOffset = new THREE.Vector3(), dragOrigin = new THREE.Vector3()

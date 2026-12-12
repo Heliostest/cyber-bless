@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -958,6 +959,16 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
     camera.position.set(0, .78 + distance * .93, distance * .37); camera.lookAt(0, .78, 0); matrices()
   }
   restore(); sync()
+  subjectFinish.apply(world, 'polish-paper-cut-surface', [
+    [[fixed, folded, seam, scrap], `
+      float tint=smoothstep(-.93,1.04,P.y);
+      float edge=smoothstep(.13,.25,diffuse.r);
+      col*=mix(vec3(.60,.74,1.07),vec3(1.,1.34,1.05),tint);
+      col+=.08*(wash(U*141.)-.5)+.11*edge+.065*ribbon(P.x,.012);
+    `],
+    [silver, subjectFinish.steel],
+    [handles, subjectFinish.dye(0x923d2d, 0xff8451, 'keyLight') + subjectFinish.polish],
+  ])
   return {
     start() {
       if (started || disposed) return

@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -374,5 +375,16 @@ export function createKanteleModel() {
   const pose=(at:number,n:number)=>{const step=THREE.MathUtils.clamp(Math.floor(at),0,3),amount=THREE.MathUtils.clamp(n,0,1);for(let i=0;i<5;i++)deform(i,step<3&&i===step*2?displacement(amount)*(step===1?1:-1):0);subject.updateMatrixWorld(true)}
   pose(0,0)
   const targets=[wires[0]!,wires[2]!,wires[4]!],anchors:[number,number,number][]=[[-.05,0,0],[.09,0,0],[.23,0,0]]
+  subjectFinish.apply(subject, 'finnish-kantele-surface', [
+    [topWood, `
+      float bore=length(P.xz-vec2(.20,.635));
+      float glaze=.48+.31*sin(P.x*2.+P.z);
+      col*=mix(vec3(1.,.74,.58),vec3(1.,1.,.93),glaze);
+      col*=.73+.27*smoothstep(.083,.145,bore);
+      col+=.14*ribbon(bore-.103,.006)+.14*pow(gloss,6.);
+    `],
+    [[rimWood, bridgeWood, pegWood], `col*=vec3(.85,.63,.54); col+=.12*pow(gloss,8.);`],
+    [steel, subjectFinish.steel],
+  ])
   return{subject,fixed,rim,top,wires,pegs,bar,radius,pose,targets,roots:targets,anchors}
 }

@@ -1,3 +1,4 @@
+import { finishParts, tone, reflectMetal, woodGrain, polish, mineral } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -49,5 +50,18 @@ export function createPomegranateModel(){
   }root.updateMatrixWorld(true)
  }
  pose(0,0);let disposed=false;const dispose=()=>{if(!disposed){disposed=true;texture.dispose()}}
+ finishParts(root, 'greek-new-year-pomegranate', [
+   [/^pomegranate-(peel-|crown)/, `
+     #ifdef USE_MAP
+       ${tone(0x850e31, 0xe42139, 0xff9461, '.56*keyLight+.74*P.y+.19', .59)}
+       col *= .75+.25*smoothstep(-.35,-.16,P.y);
+       ${polish(.83)}
+     #endif
+   `],
+   [/^pomegranate-aril-/, tone(0x850c30, 0xe41a45, 0xff6c69) + polish(.95)],
+   [/^pomegranate-door$/, tone(0x12536b, 0x128e9f, 0x6be1ca, '.59*keyLight+.34*P.y+.23') + woodGrain('P.yx', .67)],
+   [/^pomegranate-knob$/, reflectMetal(0xa9531b, 0xeea228, 0xffe678)],
+   [/^pomegranate-threshold$/, 'col *= vec3(.96,.89,.84);' + mineral('P.xz', .66)],
+ ])
  return{root,subject:root,fruit,peels,seeds,crown,step,door,posts,header,knob,texture,floor,initial,raised,aligned,impact,pose,dispose,targets:[fruit,fruit,fruit],roots:[fruit,fruit,fruit],anchors:[[0,.02,.35],[0,.02,.35],[0,.02,.35]] as [number,number,number][]}
 }

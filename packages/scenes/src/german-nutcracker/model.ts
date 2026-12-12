@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -79,6 +80,13 @@ export function createNutcrackerModel() {
     kernel.position.copy(new THREE.Vector3(0,.125,.49).applyAxisAngle(new THREE.Vector3(1,0,0),joint.rotation.x).add(joint.position));kernel.rotation.x=joint.rotation.x
   }
   pose(0,0)
+  subjectFinish.apply(subject, 'german-nutcracker-surface', [
+    [green, subjectFinish.dye(0x0e6458, 0x67d59e, 'keyLight+.30*P.y') + subjectFinish.polish],
+    [dark, subjectFinish.dye(0x192a41, 0x465978, 'keyLight') + subjectFinish.polish],
+    [gold, subjectFinish.brass],
+    [wood, subjectFinish.timber('x', 0xdd9f66, 0xffdf9b)],
+    [brown, subjectFinish.timber('y', 0x914128, 0xe79f52)],
+  ])
   return {subject,pose,targets:[lever,walnut,lever],anchors:[[0,-.66,-1.03],[0,.35,.6],[0,-.66,-1.03]] as XYZ[],
     placement:{object:joint,anchor:[0,.19,.42] as XYZ,radius:.23}}
 }

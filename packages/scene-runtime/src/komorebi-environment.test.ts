@@ -164,6 +164,25 @@ it('grows dense near-field Komorebi grass up to courtyard paths, garden curbs, a
   veranda.dispose();
 });
 
+it('keeps grass outside the tangram mat while retaining the adjacent garden', () => {
+  const garden = createKomorebiMeadow({ kind: 'garden', floor: -.04, id: 'chinese-tangram' });
+  const matrix = new THREE.Matrix4(), p = new THREE.Vector3();
+  let aroundMat = 0;
+  garden.root.traverse(object => {
+    if (!(object instanceof THREE.InstancedMesh)) return;
+    for (let i = 0; i < object.count; i++) {
+      object.getMatrixAt(i, matrix);
+      p.setFromMatrixPosition(matrix);
+      if (Math.abs(p.x) < 3.6 && Math.abs(p.z - .52) < 3) {
+        expect(Math.abs(p.x) < 2.92 && Math.abs(p.z - .52) < 2.42).toBe(false);
+        aroundMat++;
+      }
+    }
+  });
+  expect(aroundMat).toBeGreaterThan(10);
+  garden.dispose();
+});
+
 it('calms Komorebi meadow tufts near the workbench and owns disposable ground strokes', () => {
   expect(meadowCalm(0, 0)).toBe(1);
   expect(meadowCalm(2.4, 0)).toBe(1);

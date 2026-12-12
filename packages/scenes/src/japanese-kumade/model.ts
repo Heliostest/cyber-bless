@@ -1,3 +1,4 @@
+import { finishParts, tone, woodGrain, paperFibres, polish } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -66,5 +67,12 @@ export function createJapaneseKumadeModel(){
  const initial=[[-1.65,.43,.04],[-1.20,.43,.04],[-.75,.43,.04]]as const,goals=[[.24,1.68,.06],[1.06,1.68,.06],[.65,1,.06]]as const
  function pose(step:number,n:number){const s=THREE.MathUtils.clamp(Math.floor(step),0,3),t=THREE.MathUtils.clamp(n,0,1);tags.forEach((tag,i)=>{const a=initial[i]!,b=goals[i]!;if(i<s||i===s&&t===1)tag.position.set(b[0],b[1],b[2]);else if(i!==s||t===0)tag.position.set(a[0],a[1],a[2]);else{const points=[a,[a[0],2.75,.55],[b[0],2.75,.55],b],k=t<.25?0:t<.75?1:2,u=k===0?t*4:k===1?(t-.25)*2:(t-.75)*4,p=points[k]!,q=points[k+1]!;tag.position.set(p[0]!+(q[0]!-p[0]!)*u,p[1]!+(q[1]!-p[1]!)*u,p[2]!+(q[2]!-p[2]!)*u)}});root.updateMatrixWorld(true)}
  pose(0,0)
+ finishParts(root, 'japanese-kumade', [
+   [/^kumade-bamboo-body$/, tone(0x8d4718, 0xe49428, 0xffdb6a, '.34*keyLight+.29*P.y+.08', .55) + woodGrain('P.yx/(1.+max(P.y,0.))', 2.2)],
+   [/^kumade-tag-surface/, tone(0xb85218, 0xffb325, 0xfff19b, '.39*keyLight+.37+1.63*P.y-.54*P.x') + paperFibres('P.xy') + polish(.33)],
+   [/^kumade-(holder-plinth|preparation-foot|preparation-panel)/, tone(0x6c3422, 0xa64e25, 0xea8945) + woodGrain('P.xy')],
+   [/^kumade-(holder-base|preparation-shelf)/, 'col *= vec3(.91,.7,.56);' + woodGrain('P.xz')],
+   [/^kumade-preparation-trim/, tone(0xa52525, 0xe14127, 0xff7a39)],
+ ])
  return{root,subject,tags,targets:tags,roots:tags,anchors:[[0,0,.035],[0,0,.035],[0,0,.035]]as[number,number,number][],pose}
 }

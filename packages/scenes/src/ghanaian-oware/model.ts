@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -79,5 +80,13 @@ export function createOwareModel() {
   }
   pose(0,0)
   const targets=[moving[0]!,moving[0]!,moving[2]!]
+  subjectFinish.apply(subject, 'ghanaian-oware-surface', [
+    [wood, subjectFinish.timber('x', 0xa35027, 0xffca77)],
+    [cup, subjectFinish.timber('x', 0x7d311b, 0xf09c4b) + `
+      col*=.67+.33*smoothstep(.12,.34,P.y);
+      col+=.15*ribbon(P.y-.33,.009);
+    `],
+    [seedMat, subjectFinish.dye(0x375858, 0xa3c2a4, 'keyLight') + subjectFinish.polish],
+  ])
   return {subject,board,pits,seeds,moving,carry,centers,bowlHeight,counts,pose,targets,roots:targets,anchors:targets.map(()=>[.05,.04,.03] as [number,number,number])}
 }

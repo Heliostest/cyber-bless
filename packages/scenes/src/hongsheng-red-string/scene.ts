@@ -1,3 +1,4 @@
+import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
@@ -230,6 +231,16 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
     setSafeText(ui.hintEl, motion ? COPY.moving : [COPY.wind, COPY.clasp, returning ? COPY.returning : COPY.quiet, COPY.done][checkpoint], safe)
     ending.sync(checkpoint === 2 && !motion)
   }
+  finishCraft(world,
+    [red, woven(0xff382f, .57) + `col+=.18*pow(gloss,4.)+.06*keyLight;`],
+    [redTwist, woven(0xb4153d, .71)],
+    [maple, timber('x', 0xbd632e, .69)],
+    [mapleLight, timber('x', 0xf8bd66, .55)],
+    [cream, satin(0xf0b168, 0xfff8dc, .18)],
+    [brass, burnish(0xac4a18, 0xffad35, 0xffeb8d)],
+    [padMat, woven(0x82b6ae, .73, 'P.xz')],
+  )
+
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), dragPoint = new THREE.Vector3(), offset = new THREE.Vector3(), down = new THREE.Vector2()
   const touch = createTouchTarget(canvas, camera, scene)
   const braceletStrands = [...strands, ...twistStrands], windIgnore = [tip, feed, ring], claspIgnore = [claspHead, tail]

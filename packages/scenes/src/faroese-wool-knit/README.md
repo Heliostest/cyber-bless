@@ -1,5 +1,9 @@
 # 毛线织暖
 
+## 2026-12-12 器物显示
+
+米白和灰色针圈加细绒与交叠阴影，线团分出绕线层次，两根木针显纹。这些调整只涉及产品美术。文化说明与读取状态沿用[来源卡](../../../../content/traditions/faroese-wool-knitting.md)及[逐场核查](../../../../docs/research/2026-10-20-scene-narratives-a.md#faroese-wool-knit)。见[本组实现与验证](../../../../docs/research/2026-12-12-subjects-2.md)。
+
 
 ## 2026-11-06 Komorebi 默认画风
 

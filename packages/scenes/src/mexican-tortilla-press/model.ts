@@ -1,3 +1,4 @@
+import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -92,5 +93,14 @@ export function createTortillaPressModel() {
   }
   pose(0,0)
   const targets=[knob,grip,grip],roots=[lidJoint,leverJoint,leverJoint]
+  subjectFinish.apply(subject, 'mexican-tortilla-press-surface', [
+    [honey, subjectFinish.timber('z', 0x9e4822, 0xffbd62)],
+    [pale, subjectFinish.timber('x', 0xba7037, 0xffde9e) + `
+      col+=.075*ribbon(max(abs(P.x),abs(P.z))-1.051,.013);
+    `],
+    [teal, subjectFinish.dye(0x006f72, 0x67e7c4, 'keyLight') + subjectFinish.polish],
+    [steel, subjectFinish.steel],
+    [doughMat, `col*=vec3(1.,.97,.88); col+=.08*(wash(P.xz*45.)-.5);`],
+  ])
   return {subject,pose,targets,roots,anchors:[[.08,.02,.04],[.10,.08,.04],[.10,.08,.04]] as [number,number,number][],lower,upper,masa,lowerLiner,topLiner,lidJoint,leverJoint,bar,grip,roller,rollerCenter,state,contactAngle}
 }

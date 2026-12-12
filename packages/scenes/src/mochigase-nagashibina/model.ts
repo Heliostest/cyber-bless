@@ -1,3 +1,4 @@
+import { finishParts, tone, weave, paperFibres } from '../named-mesh-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -85,5 +86,12 @@ export function createNagashibinaModel() {
     root.updateMatrixWorld(true)
   }
   pose(0,0)
+  finishParts(root, 'mochigase-nagashibina', [
+    [/^hina-male-folded/, tone(0x294e87, 0x248fcc, 0x98e3f4, '.46*keyLight+1.7*P.y') + paperFibres('P.xy')],
+    [/^hina-female-folded/, tone(0xb72b43, 0xf6474d, 0xffb08d, '.46*keyLight+1.7*P.y') + paperFibres('P.xy')],
+    [/^round-straw-base/, tone(0x905127, 0xd38433, 0xffd474, '.69*keyLight+.26*length(P.xz)') + weave('P.xz')],
+    [/^straw-(bundle|bound-rim)/, tone(0x9f571d, 0xf3a635, 0xffed9c) + weave('P.xy')],
+    [/^straw-tie/, 'col *= vec3(.86,.65,.57);'],
+  ])
   return {root,subject,tray,base,figures,water,targets:[tray,tray,tray],roots:[tray,tray,tray],anchors:[[0,.075,.37],[0,.075,.37],[0,.075,.37]] as [number,number,number][],pose,triggerRipple:(x:number,z:number,strength?:number,radius?:number)=>water.triggerRipple(x,z,strength,radius),update:(dt:number,reduced=false)=>water.update(dt,reduced),dispose:()=>water.dispose()}
 }

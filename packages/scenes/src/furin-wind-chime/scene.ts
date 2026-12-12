@@ -222,7 +222,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   pivot.add(cord)
 
   const bellMat = createRitualMaterial({
-    color: 0xd4effe,
+    color: 0xafe5fc,
     emissive: 0x8ac8e8,
     emissiveIntensity: 0.04,
     metalness: 0,
@@ -239,6 +239,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     bellMat,
   )
   bell.name = 'furin-bell'
+  bell.userData.ritualFocusShell = true
   bell.position.y = -0.52
   pivot.add(bell)
 
@@ -260,7 +261,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   bell.add(createFurinPaintedFlowers(BELL_RADIUS))
 
   // A restrained blue glass edge, as in the icon, stays legible against clouds.
-  const profileMat = new THREE.LineBasicMaterial({ color: 0x81c4e3, transparent: true, opacity: .72 })
+  const profileMat = new THREE.LineBasicMaterial({ color: 0x348dbe, transparent: true, opacity: .72 })
   for (const side of [-1, 1]) {
     const points = Array.from({ length: 49 }, (_, i) => {
       const theta = BELL_SWEEP * i / 48, r = BELL_RADIUS + .0015
@@ -317,7 +318,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   }
 
   const ribbonMat = createRitualMaterial({
-    color: 0xf7b8c6,
+    color: 0xf59cb1,
     roughness: 0.94,
     side: THREE.DoubleSide,
   }, {
@@ -335,7 +336,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     },
   })
   const ribbonEdgeMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xf7b8c6).lerp(new THREE.Color(0xfbf1e6), 0.62),
+    color: new THREE.Color(0xf59cb1).lerp(new THREE.Color(0xfbf1e6), 0.62),
     roughness: 0.96,
     side: THREE.DoubleSide,
   })

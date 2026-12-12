@@ -256,13 +256,13 @@ export function createKomorebiMeadow({
   groundMap.name = 'painted-meadow-patches'; groundMap.colorSpace = THREE.SRGBColorSpace;
   groundMap.magFilter = THREE.LinearFilter; groundMap.minFilter = THREE.LinearMipmapLinearFilter; groundMap.generateMipmaps = true;
   let disposed = false;
-  let deliveryPalette: boolean | undefined;
+  let activeTone: EnvironmentTone | undefined;
   function setTone(tone: EnvironmentTone) {
     if (disposed) return;
     const delivery = tone === 'tiny-delivery';
-    if (deliveryPalette === delivery) return;
-    deliveryPalette = delivery;
-    const mapKey = `${seed}:${delivery ? 1 : 0}`;
+    if (activeTone === tone) return;
+    activeTone = tone;
+    const mapKey = `${seed}:${tone}`;
     let cachedMap = GROUND_MAP_CACHE.get(mapKey);
     if (!cachedMap) {
       cachedMap = new Uint8Array(size * size * 4);
@@ -271,6 +271,9 @@ export function createKomorebiMeadow({
         const value=meadowSurfaceTint(x,z,seed);
         if (delivery) color.set(0x83bf3b).multiplyScalar(.78+value*.27);
         else color.setRGB(0x78/255*(.88+value*.22),0xa4/255*(.80+value*.18),0x6b/255*(.78+value*.18));
+        if (tone === 'komorebi') {
+          color.r *= .925; color.g *= 1.032; color.b *= 1.13;
+        }
         const rgb=color.getRGB({r:0,g:0,b:0},THREE.SRGBColorSpace), at=(row*size+col)*4;
         cachedMap.set([rgb.r*255,rgb.g*255,rgb.b*255,255],at);
       }
@@ -282,6 +285,9 @@ export function createKomorebiMeadow({
       points.forEach(([x,z],i) => {
         const tint=meadowInstanceTint(x,z,seed);
         color.setRGB(tint[0],tint[1],tint[2]);
+        if (tone === 'komorebi') {
+          color.r *= .91; color.g *= 1.025; color.b = color.b * 1.12 + .11;
+        }
         if (delivery) color.multiply(new THREE.Color(1.07,1.02,.8));
         else color.multiply(new THREE.Color(.96,1.00,.92));
         mesh.setColorAt(i,color);

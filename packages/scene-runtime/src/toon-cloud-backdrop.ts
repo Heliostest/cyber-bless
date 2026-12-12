@@ -35,9 +35,9 @@ const NIGHT_COLORS = [0x26395f, 0x304569, 0x3c5277, 0x4a6289, 0x5c769d, 0x708eb7
 // to white there. Display-referred crests keep the near crest near L*95 and the distant
 // bands bluer; beneath each local crest the body turns to a cool base.
 const KOMOREBI_DAY = [
-  { crest: 0xb5d2e8, base: 0xa3bfd8 },
-  { crest: 0xc2dbec, base: 0xa9c4da },
-  { crest: 0xcfe2ef, base: 0xafc8dc },
+  { crest: 0xcbe7fa, base: 0x90bbde },
+  { crest: 0xdcf1fc, base: 0xa9c4da },
+  { crest: 0xe8f6ff, base: 0xafc8dc },
   { crest: 0xdae8f1, base: 0xb5ccde },
   { crest: 0xe4edf1, base: 0xbbd0df },
   { crest: 0xf0f1ec, base: 0xc2d3df },
@@ -122,7 +122,7 @@ void main() {
   point.y += uCeiling;
   float distance = Layer(point,layerTime);
   // A one-CSS-pixel minimum keeps the outer edge independent of buffer DPR.
-  float softness = max(uSoftness,3.5/uPixelScale);
+  float softness = max(uSoftness*0.21,3.5/uPixelScale);
   float alpha = 1.0-smoothstep(0.0,max(softness,0.0001),distance);
   if (alpha < 0.001) discard;
   vec3 color = uColor;

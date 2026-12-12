@@ -36,11 +36,11 @@ const FLOWER_CALIBRATION_ROLES = new Set<BackdropRole>(['flower', 'bloom', 'blos
 
 type AtmosphereProfile = { readonly near: number; readonly far: number; readonly strength: number };
 const ATMOSPHERE_PROFILES: Partial<Record<BackdropRole, AtmosphereProfile>> = {
-  foliage: { near: 10, far: 44, strength: 0.24 },
-  stone: { near: 10, far: 44, strength: 0.22 },
-  hill: { near: 12, far: 46, strength: 0.34 },
-  distantHill: { near: 14, far: 48, strength: 0.46 },
-  farRidge: { near: 16, far: 52, strength: 0.58 },
+  foliage: { near: 10, far: 44, strength: 0.06 },
+  stone: { near: 10, far: 44, strength: 0.055 },
+  hill: { near: 12, far: 46, strength: 0.085 },
+  distantHill: { near: 14, far: 48, strength: 0.115 },
+  farRidge: { near: 16, far: 52, strength: 0.145 },
 };
 
 // Matches Komorebi's elevated daylight upper-left key sun direction (-6.2, 10.2, 5.2).
@@ -63,7 +63,7 @@ function calibrateFlowerSurface(surface: THREE.MeshPhongMaterial) {
       '#include <beginnormal_vertex>\nobjectNormal = normalize(vec3(objectNormal.x * 0.55, abs(objectNormal.y) * 0.5 + 0.55, objectNormal.z * 0.55));',
     );
     shader.fragmentShader = shader.fragmentShader.replace(
-      'vec3 outgoingLight=mix(vec3(0.68,0.65,0.72),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
+      'vec3 outgoingLight=mix(vec3(0.405,0.43,0.52),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
       'vec3 outgoingLight=mix(vec3(.74,.70,.78),vec3(1.0),clamp(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,0.0,1.0))*kmPigment',
     );
   };

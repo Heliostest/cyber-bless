@@ -120,6 +120,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
     const wick = add(new THREE.CylinderGeometry(.012, .012, .063, 16), material(0x7a695c), [0, .973, 0], group)
     const flame = new THREE.Group(); flame.position.y = .982; group.add(flame)
     const outerFlame = add(flameGeo, fireMat, [0, 0, 0], flame); outerFlame.userData.toonSurface = { outline: false }
+    outerFlame.userData.ritualFocusShell = true
     const core = add(flameGeo, coreMat, [0, .015, .005], flame); core.scale.set(.47, .65, .47); core.userData.toonSurface = { outline: false }
     flame.visible = lit
     const halo = createLampHalo(0xffb85e, .58); halo.sprite.position.y = 1.12; halo.material.opacity = haloBaseOpacity

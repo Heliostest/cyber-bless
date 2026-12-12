@@ -99,19 +99,21 @@ describe("a scene's surrounding world", () => {
     await world.ready; world.dispose(); expect(subject.parent).toBe(scene);
     subject.geometry.dispose(); (subject.material as THREE.Material).dispose();
   });
-  it("keeps the workbench clear and reduces far haze only in the shared daylight scenes", async () => {
+  it("keeps the workbench clear with a slightly denser coastal horizon", async () => {
     const day = new THREE.Scene(), coast = new THREE.Scene();
     const worlds = [
       createCozyEnvironment(day, { id: "furin-wind-chime", loadSky: async () => new THREE.DataTexture() })!,
       createCozyEnvironment(coast, { id: "udo-undama", loadSky: async () => new THREE.DataTexture() })!,
     ];
     try {
-      const daylight = day.fog as THREE.Fog, preserved = coast.fog as THREE.Fog;
+      const daylight = day.fog as THREE.Fog, coastal = coast.fog as THREE.Fog;
       expect(THREE.MathUtils.smoothstep(8, daylight.near, daylight.far)).toBe(0);
       const distantHaze = THREE.MathUtils.smoothstep(40, daylight.near, daylight.far);
       expect(distantHaze).toBeGreaterThan(0);
-      expect(distantHaze).toBeLessThan(.3);
-      expect(THREE.MathUtils.smoothstep(40, preserved.near, preserved.far)).toBeGreaterThan(.5);
+      expect(distantHaze).toBeLessThan(.02);
+      const coastalHaze = THREE.MathUtils.smoothstep(40, coastal.near, coastal.far);
+      expect(coastalHaze).toBeGreaterThan(distantHaze);
+      expect(coastalHaze).toBeLessThan(.12);
       await Promise.all(worlds.map(world => world.ready));
     } finally { worlds.forEach(world => world.dispose()); }
   });
@@ -469,7 +471,7 @@ describe("a scene's surrounding world", () => {
     world!.dispose();
   });
 
-  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s an elevated high-key pastel daylight sun, creamy ambient/hemi fill, and soft sakura-blush rim light", async id => {
+  it.each(["faroese-wool-knit", "shinto-torii"])("gives %s a bright daylight key, restrained sky fill, and a warm rim", async id => {
     const scene = new THREE.Scene();
     const ambient = new THREE.AmbientLight(), sky = new THREE.HemisphereLight();
     const sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(), extra = new THREE.DirectionalLight();
@@ -480,13 +482,13 @@ describe("a scene's surrounding world", () => {
     const world = createCozyEnvironment(scene, { id, loadSky: async () => new THREE.DataTexture() })!;
     const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
     world.prepare(renderer);
-    expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);
-    expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);
-    expect(sky.color.getHex()).toBe(0x9bc6f0);
+    expect(sun.intensity).toBeCloseTo(0.96 * Math.PI);
+    expect(sky.intensity).toBeCloseTo(0.44 * Math.PI);
+    expect(sky.color.getHex()).toBe(0x96c6fb);
     expect(sky.groundColor.getHex()).toBe(0xe6d3bc);
     expect(ambient.color.getHex()).toBe(0xfff6eb);
-    expect(ambient.intensity).toBeCloseTo(0.32);
-    expect(fill.intensity).toBeCloseTo(0.24 * Math.PI);
+    expect(ambient.intensity).toBeCloseTo(0.18);
+    expect(fill.intensity).toBeCloseTo(0.18 * Math.PI);
     expect(fill.color.getHex()).toBe(0xfff0ec);
     expect(extra.intensity).toBe(0);
     expect(sun.position.x).toBeLessThan(-2);
@@ -501,10 +503,10 @@ describe("a scene's surrounding world", () => {
     fill.position.set(0, 1, 0); fill.intensity = 0;
     world.prepare(renderer);
     expect(sun.position.clone().normalize().distanceTo(direction)).toBeLessThan(.0001);
-    expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);
-    expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);
-    expect(ambient.intensity).toBeCloseTo(0.32);
-    expect(fill.intensity).toBeCloseTo(0.24 * Math.PI);
+    expect(sun.intensity).toBeCloseTo(0.96 * Math.PI);
+    expect(sky.intensity).toBeCloseTo(0.44 * Math.PI);
+    expect(ambient.intensity).toBeCloseTo(0.18);
+    expect(fill.intensity).toBeCloseTo(0.18 * Math.PI);
     expect(fill.position.x).toBeGreaterThan(2);
     await world.ready; world.dispose();
     expect(fill.position.toArray()).toEqual([-2, 3, 4]);
@@ -1215,7 +1217,7 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
     }
   });
 
-  it('gives night+warmLight scenes dreamy lilac illustration-night lighting with creamy peach lamp pools, and preserves daylight warmLight', async () => {
+  it('separates cool night shadows from amber lamp pools and keeps a warm daylight key', async () => {
     const renderer = { shadowMap: { enabled: false, type: THREE.PCFShadowMap } } as THREE.WebGLRenderer;
 
     for (const id of ['diya-oil-lamp', 'floating-lantern-loy-krathong'] as const) {
@@ -1237,15 +1239,15 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
         world.prepare(renderer, 'toon-soft', { advanceMotion: false });
 
         expect(ambient.color.getHex(), id).toBe(0xb8b0eb);
-        expect(ambient.intensity, id).toBeCloseTo(0.40, 5);
-        expect(hemi.color.getHex(), id).toBe(0xc6c0f5);
+        expect(ambient.intensity, id).toBeCloseTo(0.30, 5);
+        expect(hemi.color.getHex(), id).toBe(0xadcafa);
         expect(hemi.groundColor.getHex(), id).toBe(0x6e5f8c);
-        expect(hemi.intensity, id).toBeCloseTo(0.64, 5);
+        expect(hemi.intensity, id).toBeCloseTo(0.83, 5);
         expect(key.color.getHex(), id).toBe(0xe4deff);
-        expect(key.intensity, id).toBeCloseTo(0.64, 5);
+        expect(key.intensity, id).toBeCloseTo(0.79, 5);
         expect(key.castShadow, id).toBe(true);
-        expect(rim.color.getHex(), id).toBe(0xffd6ea);
-        expect(rim.intensity, id).toBeCloseTo(0.34, 5);
+        expect(rim.color.getHex(), id).toBe(0xffc48b);
+        expect(rim.intensity, id).toBeCloseTo(0.53, 5);
         expect(rim.castShadow, id).toBe(false);
 
         const pool = scene.getObjectByName('night-lamp-pool') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -1271,9 +1273,9 @@ describe('directional painted sky, layered mountain ridges, shared wind bus, lig
       dayWarmWorld.prepare(renderer, 'toon-soft', { advanceMotion: false });
       expect(dayWarmScene.userData.environmentNight).toBe(false);
       expect(dayAmb.color.getHex()).toBe(0xffe0b9);
-      expect(dayAmb.intensity).toBeCloseTo(0.36, 5);
+      expect(dayAmb.intensity).toBeCloseTo(0.24, 5);
       expect(dayKey.color.getHex()).toBe(0xffd19a);
-      expect(dayKey.intensity).toBeCloseTo(1.15, 5);
+      expect(dayKey.intensity).toBeCloseTo(1.25, 5);
     } finally {
       dayWarmWorld.dispose();
     }

@@ -86,7 +86,7 @@ it('uses source daylight levels and restores ground material and sky direction f
   expect(strokes).toBeInstanceOf(THREE.DataTexture);
   expect(strokes.name).toBe('komorebi-ground-strokes');
   const strokesDispose = vi.spyOn(strokes, 'dispose');
-  expect(sky.intensity).toBeCloseTo(0.58 * Math.PI);expect(sun.intensity).toBeCloseTo(0.88 * Math.PI);expect(ambient.intensity).toBeCloseTo(0.32);
+  expect(sky.intensity).toBeCloseTo(0.44 * Math.PI);expect(sun.intensity).toBeCloseTo(0.96 * Math.PI);expect(ambient.intensity).toBeCloseTo(0.18);
   expect(sky.position.toArray()).toEqual([.2,1,.3]);
   world.setGrassMethod('original');expect(ground.material).not.toBe(original);
   expect((ground.material as THREE.MeshStandardMaterial).color.getHex()).toBe(0xffffff);

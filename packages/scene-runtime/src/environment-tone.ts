@@ -33,6 +33,7 @@ export function createEnvironmentTone(root: THREE.Group, night = false) {
       target.setHex(KOMOREBI_NIGHT_CANOPY).multiplyScalar(.88);
     } else {
       target.setHex((tone === 'komorebi' ? KOMOREBI_PALETTE : DELIVERY_PALETTE)[role ?? (green ? 'foliage' : neutral ? 'stone' : 'wood')]);
+      if (night && role === 'grass' && tone === 'komorebi') target.setHex(0x79bd89);
       if (night) target.multiplyScalar(options?.treeCanopy ? .84 : .78);
     }
     // Preserve source variation so tree crowns and small stones retain their facets.

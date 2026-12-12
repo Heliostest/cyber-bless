@@ -168,25 +168,25 @@ function createSkyBackdrop(clear = false, night = false, delivery = false, komor
     const celestialPhi = Math.atan2(celestialDir.z, celestialDir.x);
 
     const zenithCool = hexToSrgbTuple(
-      night ? (delivery ? 0x3b486c : 0x4b467a) : komorebi ? 0x84b8e6 : delivery ? 0x1e85de : clear ? 0x2086df : 0x3794db,
+      night ? (delivery ? 0x3b486c : 0x142045) : komorebi ? 0x639fe3 : delivery ? 0x1e85de : clear ? 0x2086df : 0x3794db,
     );
     const zenithWarm = hexToSrgbTuple(
-      night ? (delivery ? 0x4d5c84 : 0x5c548e) : komorebi ? 0x9bc8ee : delivery ? 0x3ca2ee : clear ? 0x3ea0ee : 0x56afe6,
+      night ? (delivery ? 0x4d5c84 : 0x222c60) : komorebi ? 0x83b8ef : delivery ? 0x3ca2ee : clear ? 0x3ea0ee : 0x56afe6,
     );
     const midCool = hexToSrgbTuple(
-      night ? (delivery ? 0x546894 : 0x6b6aa4) : komorebi ? 0xa2cfe8 : delivery ? 0x4bb6f2 : clear ? 0x4db1f4 : 0x70bfe9,
+      night ? (delivery ? 0x546894 : 0x303f72) : komorebi ? 0x88c6ed : delivery ? 0x4bb6f2 : clear ? 0x4db1f4 : 0x70bfe9,
     );
     const midWarm = hexToSrgbTuple(
-      night ? (delivery ? 0x6a7ea8 : 0x827ab8) : komorebi ? 0xc4e0f0 : delivery ? 0x82cff5 : clear ? 0x7fc9f3 : 0x9cd4ec,
+      night ? (delivery ? 0x6a7ea8 : 0x465292) : komorebi ? 0xbce1f4 : delivery ? 0x82cff5 : clear ? 0x7fc9f3 : 0x9cd4ec,
     );
     const horizonCool = hexToSrgbTuple(
-      night ? (delivery ? 0x7488b4 : 0x948ec6) : komorebi ? 0xbde0f0 : delivery ? 0x5dc4fa : clear ? 0x67c2fb : 0x91d3ee,
+      night ? (delivery ? 0x7488b4 : 0x7068a6) : komorebi ? 0x90d2fb : delivery ? 0x5dc4fa : clear ? 0x67c2fb : 0x91d3ee,
     );
     const horizonWarm = hexToSrgbTuple(
-      night ? (delivery ? 0x949ec2 : 0xb59ec8) : komorebi ? 0xfbe9d6 : delivery ? 0xf2e1c1 : clear ? 0xedddb9 : 0xf0e2c4,
+      night ? (delivery ? 0x949ec2 : 0xbb8298) : komorebi ? 0xfee6c6 : delivery ? 0xf2e1c1 : clear ? 0xedddb9 : 0xf0e2c4,
     );
     const groundTint = hexToSrgbTuple(
-      night ? (delivery ? 0x3d4868 : 0x524c78) : komorebi ? 0xa4c898 : delivery ? 0x8fb57d : 0x8cb089,
+      night ? (delivery ? 0x3d4868 : 0x202d58) : komorebi ? 0xa4c898 : delivery ? 0x8fb57d : 0x8cb089,
     );
     const glowTint = hexToSrgbTuple(night ? 0xffebd2 : 0xfff5dc);
 
@@ -238,7 +238,7 @@ function createSkyBackdrop(clear = false, night = false, delivery = false, komor
           } else {
             const aureole = 0.13 * Math.pow(sd, 3) + 0.16 * Math.pow(sd, 10) + 0.12 * Math.pow(sd, 36);
             const horizonBloom = Math.exp(-wy * 8.5) * Math.pow(az, 2.2) * 0.16;
-            const tGlow = Math.min(0.42, aureole + horizonBloom);
+            const tGlow = (komorebi ? 0.48 : 1) * Math.min(0.42, aureole + horizonBloom);
             r += (glowTint[0] - r) * tGlow;
             g += (glowTint[1] - g) * tGlow;
             b += (glowTint[2] - b) * tGlow;
@@ -773,10 +773,10 @@ export function createCozyEnvironment(
   if (clouds) root.add(clouds.root);
   const clearDay = !night && !!clouds;
   let windTime = 0, lastFrame = 0;
-  const horizon = night ? (clouds ? 0x6d689e : 0x7670a6) : clearDay ? 0xcce8f4 : 0xc4e2f0;
+  const horizon = night ? (clouds ? 0x394677 : 0x7670a6) : clearDay ? 0xcce8f4 : 0xc4e2f0;
   scene.background = new THREE.Color(horizon);
   // Atmospheric perspective belongs to the far tree line, not the workbench.
-  scene.fog = new THREE.Fog(horizon, night ? 7 : clearDay ? 24 : 18, night ? 24 : clearDay ? 80 : 55);
+  scene.fog = new THREE.Fog(horizon, night ? 14 : clearDay ? 36 : 28, night ? 48 : clearDay ? 115 : 90);
   scene.backgroundIntensity = night ? 0.065 : 1;
   scene.backgroundBlurriness = night ? 0.015 : 0;
   scene.environmentIntensity = night ? 0.16 : warmLight ? 0.25 : 0.22;
@@ -1424,7 +1424,7 @@ export function createCozyEnvironment(
     } else if (next === 'komorebi') {
       komorebiBackdrop ??= createSkyBackdrop(clearDay, night, false, true);
       scene.background = komorebiBackdrop; scene.backgroundIntensity = 1; scene.backgroundBlurriness = 0;
-      scene.fog?.color.setHex(night ? 0x6d689e : KOMOREBI_PALETTE.horizon);
+      scene.fog?.color.setHex(night ? 0x394677 : KOMOREBI_PALETTE.horizon);
       scene.environmentIntensity = .16;
     } else {
       if (!backdrop && (!night || clouds)) {
@@ -1573,29 +1573,29 @@ export function createCozyEnvironment(
           if (night) {
             // Dreamy lilac-periwinkle illustration night fill replacing murky darkroom indigo.
             object.color.set(0xb8b0eb);
-            object.intensity = 0.40;
+            object.intensity = komorebi ? 0.30 : 0.40;
           } else if (komorebi) {
             object.color.set(warmLight ? 0xffe0b9 : 0xfff6eb);
-            object.intensity = warmLight ? 0.36 : 0.32;
+            object.intensity = warmLight ? 0.24 : 0.18;
           } else {
             object.color.set(warmLight ? 0xffe0b9 : delivery ? 0xffedcf : 0xfff8ee);
             object.intensity = warmLight ? 0.35 : paintedDay ? .26 : delivery ? .2 : .18;
           }
         } else if (object instanceof THREE.HemisphereLight) {
           if (night) {
-            object.color.set(0xc6c0f5);
+            object.color.set(komorebi ? 0xadcafa : 0xc6c0f5);
             object.groundColor.set(0x6e5f8c);
-            object.intensity = 0.64;
+            object.intensity = komorebi ? 0.83 : 0.64;
             if (hemiDirections.has(object)) {
               object.position.copy(hemiDirections.get(object)!); hemiDirections.delete(object);
             }
           } else {
-            object.color.set(komorebi ? 0x9bc6f0 : delivery ? 0xc8e6e6 : 0xd8eeff);
+            object.color.set(komorebi ? 0x96c6fb : delivery ? 0xc8e6e6 : 0xd8eeff);
             object.groundColor.set(warmLight ? 0xd9c2a3 : komorebi ? 0xe6d3bc : delivery ? 0x9fa77c : 0xb9ad8b);
             object.intensity = warmLight ? 0.6 : paintedDay ? 1 : delivery ? .65 : .6;
             if (komorebi) {
               if (!hemiDirections.has(object)) hemiDirections.set(object,object.position.clone());
-              object.intensity=.58*Math.PI; object.position.set(.2,1,.3);
+              object.intensity=.44*Math.PI; object.position.set(.2,1,.3);
             } else if (hemiDirections.has(object)) {
               object.position.copy(hemiDirections.get(object)!); hemiDirections.delete(object);
             }
@@ -1607,22 +1607,23 @@ export function createCozyEnvironment(
           if (night) {
             if (key) {
               object.color.set(0xe4deff);
-              object.intensity = 0.64;
+              object.intensity = komorebi ? 0.79 : 0.64;
             } else if (rim) {
-              object.color.set(0xffd6ea);
-              object.intensity = 0.34;
+              object.color.set(komorebi ? 0xffc48b : 0xffd6ea);
+              object.intensity = komorebi ? 0.53 : 0.34;
             } else {
               object.color.set(0xffd6ea);
               object.intensity = 0;
             }
           } else if (key) {
             object.color.set(warmLight ? 0xffd19a : komorebi ? 0xfff5e6 : delivery ? 0xfff0d5 : 0xfff4e5);
-            object.intensity = warmLight ? 1.15 : komorebi ? 0.88 * Math.PI : paintedDay ? 2.9 : delivery ? 3.25 : 3.8;
+            object.intensity = komorebi ? (warmLight ? 1.25 : 0.96 * Math.PI)
+              : warmLight ? 1.15 : paintedDay ? 2.9 : delivery ? 3.25 : 3.8;
           } else if (rim) {
-            // Soft milky sakura-blush back-rim lift to separate hero silhouettes without 3D gold glare.
+            // Keep a narrow warm rim and leave the shaded side legible.
             object.color.set(komorebi ? 0xfff0ec : 0xffdfae);
             object.intensity = komorebi
-              ? (kind === 'table' ? 0.20 * Math.PI : 0.24 * Math.PI)
+              ? (kind === 'table' ? 0.15 * Math.PI : 0.18 * Math.PI)
               : paintedDay ? 0.35 : 0.55;
           } else {
             object.color.set(komorebi ? 0xfff0ec : 0xffdfae);

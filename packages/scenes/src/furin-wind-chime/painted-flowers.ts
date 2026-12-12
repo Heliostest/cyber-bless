@@ -5,8 +5,8 @@ import * as THREE from 'three';
  */
 export function createFurinPaintedFlowers(radius: number) {
   const root = new THREE.Group(); root.name = 'furin-painted-flowers';
-  const coral = new THREE.MeshStandardMaterial({ color: 0xf48b81, roughness: .78, metalness: 0, side: THREE.DoubleSide });
-  const pink = new THREE.MeshStandardMaterial({ color: 0xf59a8d, roughness: .78, metalness: 0, side: THREE.DoubleSide });
+  const coral = new THREE.MeshStandardMaterial({ color: 0xef564c, roughness: .78, metalness: 0, side: THREE.DoubleSide });
+  const pink = new THREE.MeshStandardMaterial({ color: 0xfe7061, roughness: .78, metalness: 0, side: THREE.DoubleSide });
   const petal = new THREE.Shape();
   petal.moveTo(0, .009);
   petal.bezierCurveTo(-.014, .017, -.024, .033, -.016, .050);

@@ -29,6 +29,7 @@ test('iOS distribution uses its native build setting for both internal tools and
     const tools = mobileTools({ updatesEnabled });
     assert.equal(tools.internalToolsEnabled, updatesEnabled);
     assert.equal(tools.internalUpdatesEnabled, updatesEnabled);
+    assert.equal(tools.debugConsoleEnabled, updatesEnabled);
   }
 });
 
@@ -37,6 +38,7 @@ test('development and Android retain feedback access independently of update tra
     const tools = mobileTools(options);
     assert.equal(tools.internalToolsEnabled, true);
     assert.equal(tools.internalUpdatesEnabled, false);
+    assert.equal(tools.debugConsoleEnabled, !!options.dev);
   }
 });
 
@@ -45,6 +47,7 @@ test('the shared kill switch still closes both tools on every platform', () => {
     const tools = mobileTools({ enabled: false, updatesEnabled: true, platform, dev });
     assert.equal(tools.internalToolsEnabled, false);
     assert.equal(tools.internalUpdatesEnabled, false);
+    assert.equal(tools.debugConsoleEnabled, false);
   }
 });
 
@@ -57,6 +60,11 @@ test('the native bridge exposes internal actions only while enabled, and web kee
     assert.ok(native.includes(`${action}={internalToolsEnabled ? ${action} : undefined}`), action);
   }
   assert.match(native, /requestInternalUpdate=\{internalUpdatesEnabled \? requestInternalUpdate : undefined\}/);
+  assert.match(native, /debugConsoleEnabled && debug && <MobileDebugConsole/);
+  assert.match(native, /debugRequest=\{debugConsoleEnabled \? debug\?\.request : undefined\}/);
+  assert.match(native, /onDebugScene=\{debugConsoleEnabled \? debug\?\.report : undefined\}/);
+  assert.match(dom, /internalToolsEnabled && debugRequest && onDebugScene/);
+  assert.doesNotMatch(dom, /AB_WEBHOOK|ab-verdict-queue|MobileDebugConsole/);
   assert.match(dom, /testFeedback: internalToolsEnabled \? feedbackHost : undefined/);
   assert.match(browser, /if \(INTERNAL_TOOLS_ENABLED\) host\.testFeedback/);
   assert.match(browser, /internalToolsEnabled=\{INTERNAL_TOOLS_ENABLED\}/);

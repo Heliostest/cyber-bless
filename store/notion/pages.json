@@ -34,5 +34,277 @@
       "anonymousAccessVerified": true
     }
   ],
-  "appStoreSavedAt": "2026-10-13T08:48:28.454Z"
+  "appStoreSavedAt": "2026-10-13T08:48:28.454Z",
+  "localizationsVerifiedAt": "2026-12-02T07:58:44.925Z",
+  "localizations": {
+    "zh-Hant": {
+      "privacy": {
+        "title": "一日一念 · 隱私政策",
+        "source": "store/notion/privacy.zh-Hant.md",
+        "pageId": "42ab5fdf-16fd-81f5-b67c-c6213893ee6a",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81f5b67cc6213893ee6a?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81f5b67cc6213893ee6a",
+        "headings": [
+          "本機紀錄",
+          "刪除、遷移和系統服務",
+          "權限與回饋",
+          "聯絡開發者"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "917e239a3ebb40410ccaeb4ac2eaf3c4fb7830c5256a7492151fb4820bd25ff5"
+      },
+      "support": {
+        "title": "一日一念 · 技術支援",
+        "source": "store/notion/support.zh-Hant.md",
+        "pageId": "42ab5fdf-16fd-811a-bc96-dd23f6c1c8fa",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd811abc96dd23f6c1c8fa?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd811abc96dd23f6c1c8fa",
+        "headings": [
+          "使用與回饋",
+          "儲存與離線",
+          "桌面小工具",
+          "聯絡開發者"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "2d8ded255f1e49edb3156d0dc8bbc0b1a1d309e0d5d7478909bdd3e3b6bc6ce8"
+      }
+    },
+    "en-US": {
+      "privacy": {
+        "title": "One Day, One Thought · Privacy policy",
+        "source": "store/notion/privacy.en.md",
+        "pageId": "42ab5fdf-16fd-81a3-bbf5-e6d6d1a807a1",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81a3bbf5e6d6d1a807a1?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81a3bbf5e6d6d1a807a1",
+        "headings": [
+          "Records on this device",
+          "Deletion, migration and system services",
+          "Permissions and feedback",
+          "Contact the developer"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "2a7dd4322d02f865d7fd7dc3088cb74e5383f9f2a4fdbb4263c01837451f9b8e"
+      },
+      "support": {
+        "title": "One Day, One Thought · Support",
+        "source": "store/notion/support.en.md",
+        "pageId": "42ab5fdf-16fd-81de-b0d1-dd8ae0b4630e",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81deb0d1dd8ae0b4630e?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81deb0d1dd8ae0b4630e",
+        "headings": [
+          "Use and feedback",
+          "Saving and offline use",
+          "Home-screen widgets",
+          "Contact the developer"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "0073c5f538b1f627784260706683e149eda5025cf7843d55e4da995c1171b12f"
+      }
+    },
+    "ja": {
+      "privacy": {
+        "title": "一日一念 · プライバシーポリシー",
+        "source": "store/notion/privacy.ja.md",
+        "pageId": "42ab5fdf-16fd-8121-880d-f4df0237e54f",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd8121880df4df0237e54f?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd8121880df4df0237e54f",
+        "headings": [
+          "この端末の記録",
+          "削除、移行、システムサービス",
+          "権限とフィードバック",
+          "開発者へのお問い合わせ"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "7a603676af72e89d6120fad2a09db2c12dbafd07082888cb363a9688498fa03f"
+      },
+      "support": {
+        "title": "一日一念 · テクニカルサポート",
+        "source": "store/notion/support.ja.md",
+        "pageId": "42ab5fdf-16fd-81c2-8f1f-fd870fe16f1f",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81c28f1ffd870fe16f1f?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81c28f1ffd870fe16f1f",
+        "headings": [
+          "使い方とフィードバック",
+          "保存とオフライン利用",
+          "ホーム画面ウィジェット",
+          "開発者へのお問い合わせ"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "477662fee7c3b5c8ae59627139960f99fc4abdb0676e6ec05f3f6c89119a4b03"
+      }
+    },
+    "ko": {
+      "privacy": {
+        "title": "하루 한 생각 · 개인정보처리방침",
+        "source": "store/notion/privacy.ko.md",
+        "pageId": "42ab5fdf-16fd-815a-9011-fa52facb6af6",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd815a9011fa52facb6af6?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd815a9011fa52facb6af6",
+        "headings": [
+          "이 기기의 기록",
+          "삭제, 이전과 시스템 서비스",
+          "권한과 피드백",
+          "개발자에게 문의하기"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "e6ab2c8be04ae2795dff2fa8e51560d6264d6d784d34acd804d36fb418cf7579"
+      },
+      "support": {
+        "title": "하루 한 생각 · 기술 지원",
+        "source": "store/notion/support.ko.md",
+        "pageId": "42ab5fdf-16fd-81ec-915d-d3ef0a0d36e2",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81ec915dd3ef0a0d36e2?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81ec915dd3ef0a0d36e2",
+        "headings": [
+          "사용과 피드백",
+          "저장과 오프라인",
+          "홈 화면 위젯",
+          "개발자에게 문의하기"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "b57c5488778a5a004e80f04cb5a98b9524443346eb764419a51cf59b1fc70399"
+      }
+    },
+    "es-ES": {
+      "privacy": {
+        "title": "Un día, un pensamiento · Política de privacidad",
+        "source": "store/notion/privacy.es.md",
+        "pageId": "42ab5fdf-16fd-81fb-b45a-f824ea76f422",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81fbb45af824ea76f422?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81fbb45af824ea76f422",
+        "headings": [
+          "Registros en este dispositivo",
+          "Eliminación, migración y servicios del sistema",
+          "Permisos y comentarios",
+          "Contactar con el desarrollador"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "431fe471c7c0a8eb168d05f6162ec61f0e838e2ab0e7e0968e5ae284bd28aa3a"
+      },
+      "support": {
+        "title": "Un día, un pensamiento · Soporte técnico",
+        "source": "store/notion/support.es.md",
+        "pageId": "42ab5fdf-16fd-814d-84dc-fc2ce28e2547",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd814d84dcfc2ce28e2547?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd814d84dcfc2ce28e2547",
+        "headings": [
+          "Uso y comentarios",
+          "Guardado y uso sin conexión",
+          "Widgets de pantalla de inicio",
+          "Contactar con el desarrollador"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "d375e137fea30f90499bf50694c1c389177c0c2af202d0ed8b8386163c2c5e27"
+      }
+    },
+    "pt-BR": {
+      "privacy": {
+        "title": "Um dia, um pensamento · Política de privacidade",
+        "source": "store/notion/privacy.pt.md",
+        "pageId": "42ab5fdf-16fd-814b-9397-fbbba66e2803",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd814b9397fbbba66e2803?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd814b9397fbbba66e2803",
+        "headings": [
+          "Registos neste dispositivo",
+          "Eliminação, transferência e serviços do sistema",
+          "Permissões e comentários",
+          "Fale com o desenvolvedor"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "d8be4d685364d6149d961f3581e755201e26fd3eb8a624f0fa62e468cdcbebbe"
+      },
+      "support": {
+        "title": "Um dia, um pensamento · Suporte técnico",
+        "source": "store/notion/support.pt.md",
+        "pageId": "42ab5fdf-16fd-81be-a811-d57669b9dd94",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81bea811d57669b9dd94?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81bea811d57669b9dd94",
+        "headings": [
+          "Utilização e comentários",
+          "Guardar e usar sem ligação",
+          "Widgets de ecrã inicial",
+          "Fale com o desenvolvedor"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "70061f812e120b2422e34d34556704cbeb54782a6f5679e47e6e3f9453c5a3dd"
+      }
+    },
+    "fr-FR": {
+      "privacy": {
+        "title": "Un jour, une pensée · Politique de confidentialité",
+        "source": "store/notion/privacy.fr.md",
+        "pageId": "42ab5fdf-16fd-811d-8c8d-ed61561af27f",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd811d8c8ded61561af27f?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd811d8c8ded61561af27f",
+        "headings": [
+          "Données sur cet appareil",
+          "Suppression, transfert et services système",
+          "Autorisations et retours",
+          "Contacter le développeur"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "460f5b998f7680c1a8c494ac40fb59f1777ed5aa5b900db366fc3ab0894cc815"
+      },
+      "support": {
+        "title": "Un jour, une pensée · Assistance",
+        "source": "store/notion/support.fr.md",
+        "pageId": "42ab5fdf-16fd-81ea-93f0-f4027a1cb1f6",
+        "workspaceUrl": "https://app.notion.com/p/42ab5fdf16fd81ea93f0f4027a1cb1f6?pvs=204",
+        "publicUrl": "https://alive-resonance-9ba.notion.site/42ab5fdf16fd81ea93f0f4027a1cb1f6",
+        "headings": [
+          "Utilisation et retours",
+          "Enregistrement et utilisation hors ligne",
+          "Widgets d’écran d’accueil",
+          "Contacter le développeur"
+        ],
+        "anonymousAccessVerified": true,
+        "anonymousHttpStatus": 200,
+        "publicRenderVerified": true,
+        "contentReadbackVerified": true,
+        "sourceSha256": "b71dd7648bdab87f63f69b5f9961e335ad55b441624e34ce1a4afba0a0a4f805"
+      }
+    }
+  },
+  "localizationsAppStoreSavedAt": "2026-12-02T08:00:20.154Z",
+  "localizationsAppStoreVersion": "1.0.0",
+  "localizationsContentCheckedAt": "2026-12-06T12:16:26.693Z"
 }

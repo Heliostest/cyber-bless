@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-10-26T14:47:45.015Z",
-  "completedAt": "2026-10-26T14:46:19.505Z",
+  "checkedAt": "2026-12-06T12:41:03.116Z",
+  "completedAt": "2026-12-06T12:41:03.116Z",
   "appId": "6821271597",
   "bundleId": "com.helio.cyberbless",
   "version": "1.0.0",
@@ -8,20 +8,20 @@
   "locale": "zh-Hans",
   "appStoreState": "PREPARE_FOR_SUBMISSION",
   "releaseType": "MANUAL",
-  "source": "iOS 26.5 Simulator / native Release / Xcode26.6 / Maestro 2.3.0 XCTest",
-  "sourceCommit": "7cf95e9f31eea3463c4624ad5b00cc21493245e4",
-  "buildNumber": "12",
+  "source": "iOS 26.5 Simulator / native Release / Xcode 27.2 / Maestro 2.3.0",
+  "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+  "buildNumber": "34",
   "nativeStatusBar": true,
   "totalGroups": 2,
   "totalScreenshotSets": 8,
   "totalScreenshots": 10,
   "addedScreenshots": 10,
-  "removedObsoleteScreenshots": 40,
-  "preservedOldSourceFiles": 40,
+  "removedObsoleteScreenshots": 10,
+  "preservedOldSourceFiles": 80,
   "allComplete": true,
   "orderVerified": true,
   "independentReadbackVerified": true,
-  "previousScreenshotArchive": "artifacts/store-refresh-20261026/backup",
+  "previousScreenshotArchive": "artifacts/store-refresh-build34/backup",
   "emptyDisplayTypes": [
     "APP_IPHONE_35",
     "APP_IPHONE_55",
@@ -36,51 +36,60 @@
       "setId": "c57bd4cf-09fa-40f0-81c8-55c596eac4cc",
       "width": 1206,
       "height": 2622,
-      "legacy": false,
       "screenshots": [
         {
-          "id": "ad000019-6945-882d-8002-12ac231e2357",
-          "fileName": "20261026-01-today.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/20261026-01-today.png",
-          "bytes": 919977,
-          "checksum": "9c270c8027b3dea06bc9fffb01b0bddc",
-          "sha256": "5108fafaefb0017bc162c8c3d44bdefadb3494144023cbc5b0786d060b339181",
+          "id": "2b800019-6945-882d-802f-c1e7757470a0",
+          "file": "store/screenshots/ios/zh-Hans/20261206-01-today.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/20261206-01-today.png",
+          "fileName": "20261206-01-today.png",
+          "bytes": 995941,
+          "sourceFileChecksum": "75240806dce77cd2bd28f98b6420268f",
+          "checksum": "75240806dce77cd2bd28f98b6420268f",
+          "sha256": "eb6b58f209072684705c301de36f1f80e79881a8fc78cd7a11dbd721590b2794",
           "state": "COMPLETE"
         },
         {
-          "id": "b4000019-6945-882d-801a-b6e1cfd427b2",
-          "fileName": "20261026-02-wishes.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/20261026-02-wishes.png",
-          "bytes": 624036,
-          "checksum": "7e964db25216d0e041d6806d3c6a8dc5",
-          "sha256": "46696671f4f74018411cc0f587d50b10f2d5eb6c640eebc62530169e52f41037",
+          "id": "8c400019-6945-882d-800d-840c90a965de",
+          "file": "store/screenshots/ios/zh-Hans/20261206-02-wishes.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/20261206-02-wishes.png",
+          "fileName": "20261206-02-wishes.png",
+          "bytes": 393000,
+          "sourceFileChecksum": "79b567025a03a0f54cc7606cda993a92",
+          "checksum": "79b567025a03a0f54cc7606cda993a92",
+          "sha256": "3f6388edee34b07efd30395474b9ed6ab38864765ce5b3108df5fead860b995b",
           "state": "COMPLETE"
         },
         {
-          "id": "4b000019-6945-882d-8024-ace41de7422e",
-          "fileName": "20261026-03-windchime.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/20261026-03-windchime.png",
-          "bytes": 830813,
-          "checksum": "ff36e0f97ab748ee70faff5973fdbd7b",
-          "sha256": "15ff67e7130f3bf6e057892166517f77d034971251cf4541ea7e2d9aa0a73176",
+          "id": "32800019-6945-882d-802e-dd981e3bb305",
+          "file": "store/screenshots/ios/zh-Hans/20261206-03-windchime.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/20261206-03-windchime.png",
+          "fileName": "20261206-03-windchime.png",
+          "bytes": 946981,
+          "sourceFileChecksum": "f7555779674181ecd7c0bd5de2d287f6",
+          "checksum": "f7555779674181ecd7c0bd5de2d287f6",
+          "sha256": "1aab77654dbd1253b63761603481162b82bba0442e855482b0d67345cdb39593",
           "state": "COMPLETE"
         },
         {
-          "id": "b9400019-6945-882d-8031-e49b7663a507",
-          "fileName": "20261026-04-crane.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/20261026-04-crane.png",
-          "bytes": 1010454,
-          "checksum": "9f72ba84b4bbd18a569c8db03dbaba41",
-          "sha256": "aa971c772f77382ab789b75e1fa2a3484229bf714a01aa71e95a448aa082c32e",
+          "id": "92800019-6945-882d-803a-9ffdadef51f6",
+          "file": "store/screenshots/ios/zh-Hans/20261206-04-crane.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/20261206-04-crane.png",
+          "fileName": "20261206-04-crane.png",
+          "bytes": 1151059,
+          "sourceFileChecksum": "1389a77b60df4a85d61a3f5d28a2bfa0",
+          "checksum": "1389a77b60df4a85d61a3f5d28a2bfa0",
+          "sha256": "dd0edb47d0af2cbaeb36ba031accd2e4d193cd9f90d0b72c8fc8def59dac20af",
           "state": "COMPLETE"
         },
         {
-          "id": "7ac00019-6945-882d-8028-24725e93aae9",
-          "fileName": "20261026-05-world.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/20261026-05-world.png",
-          "bytes": 705411,
-          "checksum": "8f068d44715f71646e1a184da3be783b",
-          "sha256": "33d8f0743e1904d2385ecc05d0764a7a4678081133c5e8a10a5c8510b717df37",
+          "id": "bfc00019-6945-882d-8001-24ac01bea320",
+          "file": "store/screenshots/ios/zh-Hans/20261206-05-world.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/20261206-05-world.png",
+          "fileName": "20261206-05-world.png",
+          "bytes": 736021,
+          "sourceFileChecksum": "5201d029c07ccf6bd4e378705af10a36",
+          "checksum": "5201d029c07ccf6bd4e378705af10a36",
+          "sha256": "f80c174a002181826088f2f169263894fdef13d3a1b05d6e21ff57bf9f96cd13",
           "state": "COMPLETE"
         }
       ]
@@ -90,55 +99,1142 @@
       "setId": "c32c3cb6-6c0b-4e19-8370-4103a154279b",
       "width": 1320,
       "height": 2868,
-      "legacy": false,
       "screenshots": [
         {
-          "id": "42800019-6945-882d-8037-5da32fa9fab8",
-          "fileName": "20261026-01-today.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261026-01-today.png",
-          "bytes": 986152,
-          "checksum": "cd4b042485d2c8594b74b65225057582",
-          "sha256": "a9ba6abd5e54057fbc67926c47097a0dd964db2fde672d57888b5d39bd55e0b5",
+          "id": "e8800019-6945-882d-802e-32e2c1a6efcc",
+          "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-01-today.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-01-today.png",
+          "fileName": "20261206-01-today.png",
+          "bytes": 1122211,
+          "sourceFileChecksum": "50cbfa0069a1345bb2a0865082c26b3a",
+          "checksum": "50cbfa0069a1345bb2a0865082c26b3a",
+          "sha256": "5abb0b44dc7315ac6c60067b831c51c2297fcfc761a248159fd61f2cb3cab18d",
           "state": "COMPLETE"
         },
         {
-          "id": "5b800019-6945-882d-800b-862877f55af9",
-          "fileName": "20261026-02-wishes.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261026-02-wishes.png",
-          "bytes": 665684,
-          "checksum": "cb9cab3924f466f835f2ce516bbcba8e",
-          "sha256": "450db1438533f47b8a3cd81b56141e0357c62f5a0162290564fe03e7f3167222",
+          "id": "c7800019-6945-882d-8032-a45780c67d87",
+          "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-02-wishes.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-02-wishes.png",
+          "fileName": "20261206-02-wishes.png",
+          "bytes": 437544,
+          "sourceFileChecksum": "5f259314193f8356cf45d26382fb9cc9",
+          "checksum": "5f259314193f8356cf45d26382fb9cc9",
+          "sha256": "6b3ec09a054634a73b3fae1474c6de9947387691e41c3ed90d7d6977bcf30335",
           "state": "COMPLETE"
         },
         {
-          "id": "67400019-6945-882d-8007-6ff5ea88dc55",
-          "fileName": "20261026-03-windchime.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261026-03-windchime.png",
-          "bytes": 973327,
-          "checksum": "1bb742ea00ab0d7755bb7d9965f03662",
-          "sha256": "f395eefd95fdb2a4bafb908d14489518a85b0fa34692d241a0c91ec2388e8f00",
+          "id": "e6000019-6945-882d-803e-636c70e68d27",
+          "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-03-windchime.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-03-windchime.png",
+          "fileName": "20261206-03-windchime.png",
+          "bytes": 1204101,
+          "sourceFileChecksum": "ad26c6420a75d317b141ffdb9e22e1e2",
+          "checksum": "ad26c6420a75d317b141ffdb9e22e1e2",
+          "sha256": "4f76fdc348c9ecf8df8a5d96277cc0c84f3c82f861d6a5c63a77d7e24bdeaefa",
           "state": "COMPLETE"
         },
         {
-          "id": "d6000019-6945-882d-8004-9b1db48c074b",
-          "fileName": "20261026-04-crane.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261026-04-crane.png",
-          "bytes": 1157861,
-          "checksum": "b01ae8192580bda93e5ef76ab3652e2a",
-          "sha256": "2c9c685b7a2de0c9d7fb1f4992d23194ad8abdeb86a3ced692b8eb23bff2f1bc",
+          "id": "31800019-6945-882d-8037-8cf5f17a1cb3",
+          "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-04-crane.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-04-crane.png",
+          "fileName": "20261206-04-crane.png",
+          "bytes": 1468710,
+          "sourceFileChecksum": "578df54f1c026858306b77c65ed22725",
+          "checksum": "578df54f1c026858306b77c65ed22725",
+          "sha256": "9483d697b2d364fc29c4f18a99ffdf8f5e94dc56070865e864b7ea7345bbe408",
           "state": "COMPLETE"
         },
         {
-          "id": "8ec00019-6945-882d-801b-0830af80d3ed",
-          "fileName": "20261026-05-world.png",
-          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261026-05-world.png",
-          "bytes": 767938,
-          "checksum": "0ab8aa2daf089802425b6156d65f77b4",
-          "sha256": "027dc27bb33a623ca84930952be49efb9173ac9853361768945937266114dcb8",
+          "id": "13000019-6945-882d-8005-4b503b9832aa",
+          "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-05-world.png",
+          "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-05-world.png",
+          "fileName": "20261206-05-world.png",
+          "bytes": 789368,
+          "sourceFileChecksum": "2b8de73c2c126c026a15412548ca7f91",
+          "checksum": "2b8de73c2c126c026a15412548ca7f91",
+          "sha256": "9e6848fa142f638b83e90e8762c13792a1ad99e90eb0cb2bb811490e6dc2d253",
           "state": "COMPLETE"
         }
       ]
     }
   ],
-  "appReviewSubmitted": false
+  "appReviewSubmitted": false,
+  "localizationsCheckedAt": "2026-12-06T12:41:03.116Z",
+  "localizations": {
+    "zh-Hans": {
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "c57bd4cf-09fa-40f0-81c8-55c596eac4cc",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "2b800019-6945-882d-802f-c1e7757470a0",
+              "file": "store/screenshots/ios/zh-Hans/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 995941,
+              "sourceFileChecksum": "75240806dce77cd2bd28f98b6420268f",
+              "checksum": "75240806dce77cd2bd28f98b6420268f",
+              "sha256": "eb6b58f209072684705c301de36f1f80e79881a8fc78cd7a11dbd721590b2794",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "8c400019-6945-882d-800d-840c90a965de",
+              "file": "store/screenshots/ios/zh-Hans/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 393000,
+              "sourceFileChecksum": "79b567025a03a0f54cc7606cda993a92",
+              "checksum": "79b567025a03a0f54cc7606cda993a92",
+              "sha256": "3f6388edee34b07efd30395474b9ed6ab38864765ce5b3108df5fead860b995b",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "32800019-6945-882d-802e-dd981e3bb305",
+              "file": "store/screenshots/ios/zh-Hans/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 946981,
+              "sourceFileChecksum": "f7555779674181ecd7c0bd5de2d287f6",
+              "checksum": "f7555779674181ecd7c0bd5de2d287f6",
+              "sha256": "1aab77654dbd1253b63761603481162b82bba0442e855482b0d67345cdb39593",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "92800019-6945-882d-803a-9ffdadef51f6",
+              "file": "store/screenshots/ios/zh-Hans/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1151059,
+              "sourceFileChecksum": "1389a77b60df4a85d61a3f5d28a2bfa0",
+              "checksum": "1389a77b60df4a85d61a3f5d28a2bfa0",
+              "sha256": "dd0edb47d0af2cbaeb36ba031accd2e4d193cd9f90d0b72c8fc8def59dac20af",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "bfc00019-6945-882d-8001-24ac01bea320",
+              "file": "store/screenshots/ios/zh-Hans/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 736021,
+              "sourceFileChecksum": "5201d029c07ccf6bd4e378705af10a36",
+              "checksum": "5201d029c07ccf6bd4e378705af10a36",
+              "sha256": "f80c174a002181826088f2f169263894fdef13d3a1b05d6e21ff57bf9f96cd13",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "c32c3cb6-6c0b-4e19-8370-4103a154279b",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "e8800019-6945-882d-802e-32e2c1a6efcc",
+              "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1122211,
+              "sourceFileChecksum": "50cbfa0069a1345bb2a0865082c26b3a",
+              "checksum": "50cbfa0069a1345bb2a0865082c26b3a",
+              "sha256": "5abb0b44dc7315ac6c60067b831c51c2297fcfc761a248159fd61f2cb3cab18d",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "c7800019-6945-882d-8032-a45780c67d87",
+              "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 437544,
+              "sourceFileChecksum": "5f259314193f8356cf45d26382fb9cc9",
+              "checksum": "5f259314193f8356cf45d26382fb9cc9",
+              "sha256": "6b3ec09a054634a73b3fae1474c6de9947387691e41c3ed90d7d6977bcf30335",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "e6000019-6945-882d-803e-636c70e68d27",
+              "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1204101,
+              "sourceFileChecksum": "ad26c6420a75d317b141ffdb9e22e1e2",
+              "checksum": "ad26c6420a75d317b141ffdb9e22e1e2",
+              "sha256": "4f76fdc348c9ecf8df8a5d96277cc0c84f3c82f861d6a5c63a77d7e24bdeaefa",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "31800019-6945-882d-8037-8cf5f17a1cb3",
+              "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1468710,
+              "sourceFileChecksum": "578df54f1c026858306b77c65ed22725",
+              "checksum": "578df54f1c026858306b77c65ed22725",
+              "sha256": "9483d697b2d364fc29c4f18a99ffdf8f5e94dc56070865e864b7ea7345bbe408",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "13000019-6945-882d-8005-4b503b9832aa",
+              "file": "store/screenshots/ios/zh-Hans/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/zh-Hans/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 789368,
+              "sourceFileChecksum": "2b8de73c2c126c026a15412548ca7f91",
+              "checksum": "2b8de73c2c126c026a15412548ca7f91",
+              "sha256": "9e6848fa142f638b83e90e8762c13792a1ad99e90eb0cb2bb811490e6dc2d253",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "zh-Hant": {
+      "infoLocalizationId": "22ce0a58-b51a-4710-88db-4c3ad3a502e0",
+      "versionLocalizationId": "c598549e-bccd-45b0-9f61-e19d271decf2",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "4af9cdc7-57fe-4080-a043-460edb427c7c",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "e8c00019-6945-882d-800b-be28d291e054",
+              "file": "store/screenshots/ios/zh-Hant/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1001579,
+              "sourceFileChecksum": "d69b58106bb1b484c3bf38b24e135fb4",
+              "checksum": "d69b58106bb1b484c3bf38b24e135fb4",
+              "sha256": "7ca69a4bb150f5ac697a12e951e8ac7d9ab4a56eab99dafcd5c2c24d98475faa",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "f1400019-6945-882d-802b-e087a264211f",
+              "file": "store/screenshots/ios/zh-Hant/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 386558,
+              "sourceFileChecksum": "977c320f196b48a6c96087e243016cb8",
+              "checksum": "977c320f196b48a6c96087e243016cb8",
+              "sha256": "a1a96c258e62cbf8480cb2f41beb8ee036fa4da5ce10b79215ee857cce340537",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "61c00019-6945-882d-8027-d3a4d86a3b06",
+              "file": "store/screenshots/ios/zh-Hant/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 952970,
+              "sourceFileChecksum": "3de6b4cb56c90e8cc44ecb9ab1adcd2e",
+              "checksum": "3de6b4cb56c90e8cc44ecb9ab1adcd2e",
+              "sha256": "e99eac17fab5c79ac9813d92abf92ea26b59457f38dc8a6239a50b7a5da07a40",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "de000019-6945-882d-8025-5aa2ebfd8d39",
+              "file": "store/screenshots/ios/zh-Hant/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1155442,
+              "sourceFileChecksum": "da5b9bfdae7fd2bc0904391df8cfb870",
+              "checksum": "da5b9bfdae7fd2bc0904391df8cfb870",
+              "sha256": "409352467e0f105fe7f47ead7cff4d7eccf15f9869eb2eba80e232335af5ef34",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "7c400019-6945-882d-8031-764ea0dfe937",
+              "file": "store/screenshots/ios/zh-Hant/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 738066,
+              "sourceFileChecksum": "5c8dca7cf23f67ddf03748b56e59b10c",
+              "checksum": "5c8dca7cf23f67ddf03748b56e59b10c",
+              "sha256": "02e970cc63b210b2c800e9de2a5c4a7cbca5b9648021b9f3dfa9a9ea2ea9dace",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "132ca53a-e726-40a9-a740-7c574d2359fb",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "ef400019-6945-882d-8031-a8d6ba7498b8",
+              "file": "store/screenshots/ios/zh-Hant/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1129365,
+              "sourceFileChecksum": "991b20286e1ef058047bc4e17924a764",
+              "checksum": "991b20286e1ef058047bc4e17924a764",
+              "sha256": "f180e55e0d7bb14880a8cc3d5260086b35d4c1b16189bb72a322931818e59aa2",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "c6800019-6945-882d-801c-b59bd8929849",
+              "file": "store/screenshots/ios/zh-Hant/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 440098,
+              "sourceFileChecksum": "6d04fb255241062735417cd0fb0ae57c",
+              "checksum": "6d04fb255241062735417cd0fb0ae57c",
+              "sha256": "bbc3fd7a2cfcec109420c87bd6ffeeedd5da8e85adc8eb9f0ee269e2fd448cb1",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "5bc00019-6945-882d-8015-a5f9a7dcd9b7",
+              "file": "store/screenshots/ios/zh-Hant/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1210659,
+              "sourceFileChecksum": "c447fc3a82e63058a6b607b00d7bbaed",
+              "checksum": "c447fc3a82e63058a6b607b00d7bbaed",
+              "sha256": "954b00c1100c3e6920410868d232ab0b0cb859bf8b44d123069b15251cab1284",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "67800019-6945-882d-802c-d2752e782101",
+              "file": "store/screenshots/ios/zh-Hant/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1473907,
+              "sourceFileChecksum": "a0ec13716116c917cd602a9f65549fc7",
+              "checksum": "a0ec13716116c917cd602a9f65549fc7",
+              "sha256": "e6fac55899f6a0fd5842dbe0aae48b1e81bf1381350f8f511377d4b0b8d44ed7",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "8ac00019-6945-882d-8016-8d9ade5534df",
+              "file": "store/screenshots/ios/zh-Hant/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/zh-Hant/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 791742,
+              "sourceFileChecksum": "732eea2a136b3ab13d991d950b823d5e",
+              "checksum": "732eea2a136b3ab13d991d950b823d5e",
+              "sha256": "57ca607c9d1b12e3e14e1da3c3cb389ebd7d8420d04410fb4576fe80dca8370d",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "en-US": {
+      "infoLocalizationId": "f3c097e8-d263-4470-9dde-4a1a41aee315",
+      "versionLocalizationId": "a8622c32-5509-4758-958d-72e4e8d6f7bd",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "17c300d3-ecba-4d9d-b10a-c905b1668a8f",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "2a400019-6945-882d-8029-c931f04227c3",
+              "file": "store/screenshots/ios/en-US/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/en-US/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1011421,
+              "sourceFileChecksum": "b7b508d6c5e6c592586cd3bb82600332",
+              "checksum": "b7b508d6c5e6c592586cd3bb82600332",
+              "sha256": "854fa0f675e89b486924cfd2a2a9ba0c130e47039ce358aa780c4fcd42389af4",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "25c00019-6945-882d-8004-47611dd02e57",
+              "file": "store/screenshots/ios/en-US/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/en-US/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 395730,
+              "sourceFileChecksum": "ca2fdc531094ef21e30000b52aca7f4a",
+              "checksum": "ca2fdc531094ef21e30000b52aca7f4a",
+              "sha256": "fa897f9b2c3d3d2f92bce300834c7955a96330d05a534fa42db3329417c0a244",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "9cc00019-6945-882d-8015-c19d9944def6",
+              "file": "store/screenshots/ios/en-US/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/en-US/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 942851,
+              "sourceFileChecksum": "4dfbe1d05703e291b798b45345b00400",
+              "checksum": "4dfbe1d05703e291b798b45345b00400",
+              "sha256": "c48bea1d53be6ae29f1fbc1409ca6ffd614086334d57d7ec7cc1ec168478ef8c",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "65c00019-6945-882d-803b-381cbbfe0c48",
+              "file": "store/screenshots/ios/en-US/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/en-US/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1087684,
+              "sourceFileChecksum": "52851403054e73755e23ce6d27e1008c",
+              "checksum": "52851403054e73755e23ce6d27e1008c",
+              "sha256": "342e54e39a1f77b841b1e86821f93c9d92e6420b81909f79916ca3e925667995",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "a9000019-6945-882d-802b-b1908b450ff7",
+              "file": "store/screenshots/ios/en-US/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/en-US/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 741056,
+              "sourceFileChecksum": "519604a85d182e7f1112c5c4c72cb01e",
+              "checksum": "519604a85d182e7f1112c5c4c72cb01e",
+              "sha256": "2f69ce8cec284bb7d80695f777cf11d9219a079ff9b4e16e947f270ede794a6d",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "739f0780-2cac-4d3f-9ba7-3acb9e3b2ba6",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "76400019-6945-882d-8002-09c036c316c9",
+              "file": "store/screenshots/ios/en-US/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/en-US/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1121581,
+              "sourceFileChecksum": "90c1d70238726134e4ab48a180bbdaf4",
+              "checksum": "90c1d70238726134e4ab48a180bbdaf4",
+              "sha256": "86a924dff9b8d4fdba152913b8d815c3845ff6b8d8e973ca5e4a5df82bdfe77e",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "6e000019-6945-882d-8015-f161a25b2801",
+              "file": "store/screenshots/ios/en-US/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/en-US/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 439479,
+              "sourceFileChecksum": "4f04832cb643ac6e4a8cd87296f75706",
+              "checksum": "4f04832cb643ac6e4a8cd87296f75706",
+              "sha256": "0e5b69953f67cd54f88c046f0b4d5b546c77d57f2636d7c787c21ff30591890a",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "4dc00019-6945-882d-8011-6341b8a51411",
+              "file": "store/screenshots/ios/en-US/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/en-US/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1187364,
+              "sourceFileChecksum": "3d131e519afd0a1582a24c829e8d6325",
+              "checksum": "3d131e519afd0a1582a24c829e8d6325",
+              "sha256": "99dac436b07e0147a96f8e19b46b9eceb9cc0a37815751d028aaa101ec0e08c9",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ccc00019-6945-882d-8036-61aae4cf836b",
+              "file": "store/screenshots/ios/en-US/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/en-US/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1445914,
+              "sourceFileChecksum": "2504c3a521b94aa741a6fe103b4f248c",
+              "checksum": "2504c3a521b94aa741a6fe103b4f248c",
+              "sha256": "da1a0c3bff713373e32c02a1b05151befe3050e3767f1203ffb78bed16e2b2a5",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "bac00019-6945-882d-800a-9f69fcd4b03c",
+              "file": "store/screenshots/ios/en-US/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/en-US/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 789406,
+              "sourceFileChecksum": "9fd309893b21eca197d321d6414589d4",
+              "checksum": "9fd309893b21eca197d321d6414589d4",
+              "sha256": "6288b27a48abbbaa5846df9053dbce17f0f4c4f4fbb72c1b6adcce7ab27e6523",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "infoLocalizationId": "2aa816bb-e7f2-4b84-b903-8476495cde7a",
+      "versionLocalizationId": "bfb4ed26-9074-4fe6-bbd0-83d0a493e77d",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "f7ed8f8b-741c-41ef-9d30-fa59bb90a144",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "04800019-6945-882d-8020-ebf0ab7f34e1",
+              "file": "store/screenshots/ios/ja/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/ja/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1048078,
+              "sourceFileChecksum": "1a3201cf6a24557217ea2a515171e31a",
+              "checksum": "1a3201cf6a24557217ea2a515171e31a",
+              "sha256": "7ad4ed0a154fd459aa4fae624b89a1a23e1ab468abf3d8a38259de951edc729c",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "b1000019-6945-882d-8027-2702cfa0d9a9",
+              "file": "store/screenshots/ios/ja/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/ja/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 425150,
+              "sourceFileChecksum": "f647ff6131760852eda1f4c29bebb382",
+              "checksum": "f647ff6131760852eda1f4c29bebb382",
+              "sha256": "5370a994bbff0cd64526b771574871f90fc011c7676a04e57744ae4b17bf5208",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ca400019-6945-882d-8013-22ec904d23af",
+              "file": "store/screenshots/ios/ja/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/ja/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 976947,
+              "sourceFileChecksum": "0b31371ba3029e2bdba58101a34c00c5",
+              "checksum": "0b31371ba3029e2bdba58101a34c00c5",
+              "sha256": "4692aa95169c5a9192f3a8ea5a1aea7f318b013f0e057c433ffe9db7ce10156b",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "b1400019-6945-882d-8004-9f2eebc1b53d",
+              "file": "store/screenshots/ios/ja/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/ja/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1181908,
+              "sourceFileChecksum": "5ade12bf030a408394212a94c219234b",
+              "checksum": "5ade12bf030a408394212a94c219234b",
+              "sha256": "e24a7da0ef303ad815ed33f71cb979ad8bdb7929db940791d19dd6a371c02c3a",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "80400019-6945-882d-8015-7691d15a39b6",
+              "file": "store/screenshots/ios/ja/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/ja/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 753476,
+              "sourceFileChecksum": "8811772c9cec9368c0d48177a5fd7cbd",
+              "checksum": "8811772c9cec9368c0d48177a5fd7cbd",
+              "sha256": "dd9f1e6ebf8c505474f2e449bcdaf142df7ec4c9173e87e60fb2ccf832b60355",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "47d03d73-9973-4ad2-9aa0-1220b93902ab",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "62400019-6945-882d-803b-f4c0c80e3005",
+              "file": "store/screenshots/ios/ja/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/ja/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1180406,
+              "sourceFileChecksum": "79b577e7680a206b214bbaa59ecb28ce",
+              "checksum": "79b577e7680a206b214bbaa59ecb28ce",
+              "sha256": "a3d8efc8611877e39a3b931436f14c1a46c685551d33ec45dc623499a6089e19",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ba800019-6945-882d-800d-3a758ee640f8",
+              "file": "store/screenshots/ios/ja/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/ja/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 474299,
+              "sourceFileChecksum": "75cf5738240696ecf46c288276532a3d",
+              "checksum": "75cf5738240696ecf46c288276532a3d",
+              "sha256": "5d87d271e147d1ff78f28d95d66c63a5c19282e686f17140a44e45ba2ec75280",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "05c00019-6945-882d-801b-2ddfad6b14a7",
+              "file": "store/screenshots/ios/ja/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/ja/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1233287,
+              "sourceFileChecksum": "775adc891adad1ca733d0aa172d7d190",
+              "checksum": "775adc891adad1ca733d0aa172d7d190",
+              "sha256": "1f11c08d8a511f9bf0892e2485d4464a58b0a230bb96c149116acb76fb80e31b",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "9a800019-6945-882d-803b-c513c6feeddf",
+              "file": "store/screenshots/ios/ja/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/ja/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1495485,
+              "sourceFileChecksum": "64b514f6210da8419cde041a88746cb6",
+              "checksum": "64b514f6210da8419cde041a88746cb6",
+              "sha256": "687485fa6d552dbad9c8fe3b7f41864d04b91615c3233891a94163ea2d83b633",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "27800019-6945-882d-8037-57d02399e8fd",
+              "file": "store/screenshots/ios/ja/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/ja/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 811802,
+              "sourceFileChecksum": "9288822c313c69725a43c3c99f677413",
+              "checksum": "9288822c313c69725a43c3c99f677413",
+              "sha256": "20460c67290a1da90690f777d47051505594d4ce7f4dfbd571af127b0ba734e4",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "fr-FR": {
+      "infoLocalizationId": "5ab00728-2221-4a4f-8f9e-0975faf0182d",
+      "versionLocalizationId": "41592f84-1129-4c17-b218-7732ec1a7069",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "ba485991-c2f0-4b7f-8b41-d3a02390bc52",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "fc400019-6945-882d-801c-f594068df3d2",
+              "file": "store/screenshots/ios/fr-FR/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 996654,
+              "sourceFileChecksum": "98194ebd2422d98a92ce01e0e9f46601",
+              "checksum": "98194ebd2422d98a92ce01e0e9f46601",
+              "sha256": "b8dcda7b2f5ff1d144dc9599a09fdc70cef9d8fa915d6fbb161b2b9346ab4bf6",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "f1800019-6945-882d-8003-5fc480b1aa74",
+              "file": "store/screenshots/ios/fr-FR/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 391385,
+              "sourceFileChecksum": "5775b06f0888d5570554a9df96cca787",
+              "checksum": "5775b06f0888d5570554a9df96cca787",
+              "sha256": "49599a10b2524112e68a8978bfa748ea658034deb0e10c9277070169e441bbec",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "5cc00019-6945-882d-8038-e5d2f61a0a0a",
+              "file": "store/screenshots/ios/fr-FR/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 899798,
+              "sourceFileChecksum": "567df1f64f8c5a374ed0ddc6ffb87d04",
+              "checksum": "567df1f64f8c5a374ed0ddc6ffb87d04",
+              "sha256": "61ca6b29eb486ae86586e30b3515d5fb07f2590f5e8980eeecfd22f2940f6138",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "38c00019-6945-882d-801b-e267b5bb11dd",
+              "file": "store/screenshots/ios/fr-FR/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1133735,
+              "sourceFileChecksum": "57bc570a62b155751711cd14f3225db4",
+              "checksum": "57bc570a62b155751711cd14f3225db4",
+              "sha256": "fa60a347c54863d7671890871617c567a5607405c707106f1b0d3374f57ade7f",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "36400019-6945-882d-8006-e062d06a30fb",
+              "file": "store/screenshots/ios/fr-FR/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 732298,
+              "sourceFileChecksum": "bd545a6f8017e723259ac7730919cc48",
+              "checksum": "bd545a6f8017e723259ac7730919cc48",
+              "sha256": "2499177c25a3711bc5a052781e0af7dc7da860a465b7e0c2c57fd155527a3858",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "9d58095f-4fd5-4c08-8c57-2ff218f069d3",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "58400019-6945-882d-803d-731362e80f5b",
+              "file": "store/screenshots/ios/fr-FR/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1113084,
+              "sourceFileChecksum": "735252de8b33cfe80deaf58de6494566",
+              "checksum": "735252de8b33cfe80deaf58de6494566",
+              "sha256": "ae3cd72d07f54812178c974f167dba2399a76dd281f7b3b102342ce635731abe",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "07c00019-6945-882d-8016-9ffc9bc0a686",
+              "file": "store/screenshots/ios/fr-FR/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 431321,
+              "sourceFileChecksum": "b09507b0aa54c4094b18688644669009",
+              "checksum": "b09507b0aa54c4094b18688644669009",
+              "sha256": "9c56cb378a3fed81b3d7c3646284b741f4759888953ba697bc7567d555cc96ac",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "5dc00019-6945-882d-8037-f3803d8dd7cd",
+              "file": "store/screenshots/ios/fr-FR/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1165879,
+              "sourceFileChecksum": "f462a27ffd89be3e2e13be32dbb5a1a5",
+              "checksum": "f462a27ffd89be3e2e13be32dbb5a1a5",
+              "sha256": "78f32551e35e8cd84c62d97028e1c6cebd00778ea60a44b948f4fd997d385856",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "e6000019-6945-882d-8024-51591cf96ff4",
+              "file": "store/screenshots/ios/fr-FR/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1454755,
+              "sourceFileChecksum": "73a306ba516e18b016ebec0db17c6516",
+              "checksum": "73a306ba516e18b016ebec0db17c6516",
+              "sha256": "61fab927e7cc5a2aafd0068e1734f9b2ee506f618927c5bada31d5a68ba1fd6f",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "c9000019-6945-882d-8019-83970fdaa107",
+              "file": "store/screenshots/ios/fr-FR/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/fr-FR/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 798360,
+              "sourceFileChecksum": "fc8f0f6e7fb34f27fd7c6b1ee3b6fda7",
+              "checksum": "fc8f0f6e7fb34f27fd7c6b1ee3b6fda7",
+              "sha256": "dcdc9d39d4d3e8e9b67c522d5341d58c2cc818d7d4ccde1757fccb1a40dfad7c",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "infoLocalizationId": "617273f5-cfb1-4b99-94a6-e5097b36c993",
+      "versionLocalizationId": "7508ad34-e05e-46e3-b7e7-14fa3a29210f",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "75d51543-b68c-44ca-9d09-d9abb3abd639",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "14800019-6945-882d-803a-799b9dbbd986",
+              "file": "store/screenshots/ios/ko/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/ko/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 988310,
+              "sourceFileChecksum": "3f2bf016679b6c9e3c96677ed52bc555",
+              "checksum": "3f2bf016679b6c9e3c96677ed52bc555",
+              "sha256": "2ad78848f121566a0334dc48821ab0c2c417b7bd969987cedc4189500d307099",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "fd800019-6945-882d-800a-ac30d379f35d",
+              "file": "store/screenshots/ios/ko/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/ko/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 375394,
+              "sourceFileChecksum": "6f07834121e3934286baafe0a14b5891",
+              "checksum": "6f07834121e3934286baafe0a14b5891",
+              "sha256": "412f12f4709c3f696c3664610b8f25650beb3255c40010f076d7ca0b74c7028a",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ea800019-6945-882d-8004-3f5e36c76a3c",
+              "file": "store/screenshots/ios/ko/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/ko/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 937784,
+              "sourceFileChecksum": "098651d0c0a175aba3163050e0b59022",
+              "checksum": "098651d0c0a175aba3163050e0b59022",
+              "sha256": "4ae96af1179d5f73bc37bda68556a212658792bce37b08a0636fa2a75e625cb6",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "fb400019-6945-882d-8011-19f8eef56db7",
+              "file": "store/screenshots/ios/ko/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/ko/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1148813,
+              "sourceFileChecksum": "b1c4d93126d2a74ad2227e8bbf98fad7",
+              "checksum": "b1c4d93126d2a74ad2227e8bbf98fad7",
+              "sha256": "d16ff36f957d3bd562d85e9e2089084d4d25d5011b7f7c200fc9a14cb474d8f3",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ad800019-6945-882d-8015-21a6289d0d44",
+              "file": "store/screenshots/ios/ko/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/ko/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 723128,
+              "sourceFileChecksum": "4384a3b9ebb14847afa9abde8672ea15",
+              "checksum": "4384a3b9ebb14847afa9abde8672ea15",
+              "sha256": "8ad0b9e9d74e46ba2301f3bcd861bae5086d666f4344ea5a6fcdc03be1ec2a61",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "33910d2d-c7eb-4cdb-88c5-97e83efc1746",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "49800019-6945-882d-8017-803e38c56573",
+              "file": "store/screenshots/ios/ko/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/ko/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1110680,
+              "sourceFileChecksum": "06817b93c32072133e8daa0063c56780",
+              "checksum": "06817b93c32072133e8daa0063c56780",
+              "sha256": "e0f0a68c39c5e1bae10fd915897c0ad458d1e327885b043cfc318ee0601775bc",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "46800019-6945-882d-8006-f778587b1ddf",
+              "file": "store/screenshots/ios/ko/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/ko/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 420819,
+              "sourceFileChecksum": "c02860d8b07fc07b3a239eb02b57e420",
+              "checksum": "c02860d8b07fc07b3a239eb02b57e420",
+              "sha256": "f1d2989570dce00d64fedc0040acdb68b95fe6b19e3911bd2f5f933f360e7da1",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "37c00019-6945-882d-8031-b30aa8b297d6",
+              "file": "store/screenshots/ios/ko/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/ko/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1194749,
+              "sourceFileChecksum": "680c131ee6cd29b022522be0a86f669a",
+              "checksum": "680c131ee6cd29b022522be0a86f669a",
+              "sha256": "ac8e41ffb26d5502f6f15ddfdb1b078ee5d5e84ef398c513a9b78ae862af5a82",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "e9000019-6945-882d-8039-0f9437df333a",
+              "file": "store/screenshots/ios/ko/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/ko/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1465647,
+              "sourceFileChecksum": "3a965244ab252cc946685ebd1c6c92d8",
+              "checksum": "3a965244ab252cc946685ebd1c6c92d8",
+              "sha256": "1792f699d82057260d36f3ead0f880d9ca03b487975a2b2bb0389d659ae8ac38",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "05000019-6945-882d-8023-c3eb65e2c0b4",
+              "file": "store/screenshots/ios/ko/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/ko/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 773140,
+              "sourceFileChecksum": "d32dace9b0f45bb3aed6be979a886dea",
+              "checksum": "d32dace9b0f45bb3aed6be979a886dea",
+              "sha256": "8f72234a5063bc239539c5280debaeeb954c68feaadb4aa7eff87cc9df0f6483",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "es-ES": {
+      "infoLocalizationId": "690f151a-e4bb-4236-9288-53b62e67127a",
+      "versionLocalizationId": "77c8ed1c-6aaa-4ef1-b1cb-148c8e6a9972",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "b4a9c322-9ded-416b-9de5-d10fbf28247c",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "54000019-6945-882d-8020-26e1f19e6d2e",
+              "file": "store/screenshots/ios/es-ES/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/es-ES/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1004805,
+              "sourceFileChecksum": "65b24ba58da2a3be85e4200c81f59bc3",
+              "checksum": "65b24ba58da2a3be85e4200c81f59bc3",
+              "sha256": "cea96a51f8785e6ba86f1e789d65c9c94acc9d9a3796b7c345e1fda873dcc296",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "9b400019-6945-882d-802c-540a92dcd3e9",
+              "file": "store/screenshots/ios/es-ES/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/es-ES/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 397265,
+              "sourceFileChecksum": "98bafe25928c4dccdc548eb58c77e77c",
+              "checksum": "98bafe25928c4dccdc548eb58c77e77c",
+              "sha256": "b21da0cec7dd924ef4570441dbd77c8f7325d0470001a9ff16832a84127d0854",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "28800019-6945-882d-8038-0f6fc399f34c",
+              "file": "store/screenshots/ios/es-ES/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/es-ES/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 901129,
+              "sourceFileChecksum": "9a921f27a5ae7b51566907dc670c998e",
+              "checksum": "9a921f27a5ae7b51566907dc670c998e",
+              "sha256": "a4e46a88b5054ec4a8de179a5d33a4bdb6c315094f006957cb9853479b516c3c",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "d9c00019-6945-882d-8015-0f68a7d53e8a",
+              "file": "store/screenshots/ios/es-ES/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/es-ES/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1089341,
+              "sourceFileChecksum": "d60d87300a7e0d4bfb85632f7531844e",
+              "checksum": "d60d87300a7e0d4bfb85632f7531844e",
+              "sha256": "defa5d295b0f729b5764a4be0683d5542387278f21b9868eb6aee08430f11cd9",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "50800019-6945-882d-8033-9f9ee51b2b76",
+              "file": "store/screenshots/ios/es-ES/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/es-ES/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 738243,
+              "sourceFileChecksum": "2d09eaec065a0be88d0aeaec420432e6",
+              "checksum": "2d09eaec065a0be88d0aeaec420432e6",
+              "sha256": "fe49f49cbdfa37f87c27f3b49f5cd4357d85230d7c9962dd076523395f130a58",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "6cdbc05a-cfb9-4a83-89f3-e0df208f1291",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "95000019-6945-882d-8026-197a6c17849f",
+              "file": "store/screenshots/ios/es-ES/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/es-ES/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1119150,
+              "sourceFileChecksum": "9849ff26d52c8e9f934b5402336a9597",
+              "checksum": "9849ff26d52c8e9f934b5402336a9597",
+              "sha256": "f5149cd099ef5c41b7789aa27d5ea3bfa583ad94fc65201d78dec12ef56c1b11",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "f0800019-6945-882d-8001-29a7f22ea9f7",
+              "file": "store/screenshots/ios/es-ES/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/es-ES/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 441914,
+              "sourceFileChecksum": "28adc9578dc0df66169dcdb62169b997",
+              "checksum": "28adc9578dc0df66169dcdb62169b997",
+              "sha256": "212a494acd71936fa916325b8427bab0d3e3aa0d59a06793460b31fb942a65a8",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "f9400019-6945-882d-8025-bae8df523886",
+              "file": "store/screenshots/ios/es-ES/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/es-ES/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1150626,
+              "sourceFileChecksum": "da853c0a1033e230073c1f76d845d562",
+              "checksum": "da853c0a1033e230073c1f76d845d562",
+              "sha256": "aae02a6b09494212250426dae4ba8966feb3c95e92c18764f90c2e85c87a427b",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "19000019-6945-882d-8019-5cb84bfddbb5",
+              "file": "store/screenshots/ios/es-ES/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/es-ES/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1457170,
+              "sourceFileChecksum": "bca8ee0ce390619c9599eff834001896",
+              "checksum": "bca8ee0ce390619c9599eff834001896",
+              "sha256": "8d860099cf4d83cd5866bcbae043bf1fa0c8f7ddd88d332b7786b78a3ba3ea2a",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "a4400019-6945-882d-8015-6861529923c3",
+              "file": "store/screenshots/ios/es-ES/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/es-ES/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 824389,
+              "sourceFileChecksum": "e9b0863987d71c2aa80af09f4a77772b",
+              "checksum": "e9b0863987d71c2aa80af09f4a77772b",
+              "sha256": "57dfc68fdc72880f74f4c804d3ff7a23c607d07ddb30e2771ea28f4cd3a3ae8e",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    },
+    "pt-BR": {
+      "infoLocalizationId": "5dfba396-7831-499a-9261-e16aa0f70a90",
+      "versionLocalizationId": "f1e12ce9-08b5-45ac-ab27-3601fa1830cc",
+      "sourceCommit": "59aab99ecd72d08dd429e2c42efe1512853a8b24",
+      "captureBuild": "34",
+      "groups": [
+        {
+          "displayType": "APP_IPHONE_61",
+          "setId": "1b5d20a1-c44c-4f08-a2af-0ea07c91ea57",
+          "width": 1206,
+          "height": 2622,
+          "screenshots": [
+            {
+              "id": "04000019-6945-882d-8029-20a4fb56e855",
+              "file": "store/screenshots/ios/pt-BR/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1004587,
+              "sourceFileChecksum": "b769d4be0170b9ab53d25d83501c0c07",
+              "checksum": "b769d4be0170b9ab53d25d83501c0c07",
+              "sha256": "a496b94b1373377e469b94e34889241a18216c14ed3575b22f45b489591e9e7d",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "a3400019-6945-882d-8034-02c7131e7f15",
+              "file": "store/screenshots/ios/pt-BR/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 404405,
+              "sourceFileChecksum": "d2ec3b871eae7c0a41e15105b26d26aa",
+              "checksum": "d2ec3b871eae7c0a41e15105b26d26aa",
+              "sha256": "2534bd855ccc9b12a32544315ffa721774d1ad76f37eb22c6ee1de6fb3ca4932",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "1d400019-6945-882d-8020-bdf063389bd1",
+              "file": "store/screenshots/ios/pt-BR/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 941287,
+              "sourceFileChecksum": "c725c236a345c6355e7b81d868309279",
+              "checksum": "c725c236a345c6355e7b81d868309279",
+              "sha256": "4da80ae508204ce1e4c4be43f23124c5ba62795251aa7f45c0ec18e4e21436bd",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "49c00019-6945-882d-800f-4ced0bce4f17",
+              "file": "store/screenshots/ios/pt-BR/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1146718,
+              "sourceFileChecksum": "7a6b5e7e9ad082c85d816e99d7c6a5e7",
+              "checksum": "7a6b5e7e9ad082c85d816e99d7c6a5e7",
+              "sha256": "ae7328f1d7a971fc966361ab76af82e4e46cfc8e5713ae6d332184f32029bece",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "2bc00019-6945-882d-802f-6092f0897a5b",
+              "file": "store/screenshots/ios/pt-BR/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 750656,
+              "sourceFileChecksum": "41db418b2b799561cb5959fcc447b9f9",
+              "checksum": "41db418b2b799561cb5959fcc447b9f9",
+              "sha256": "7226691cea6de574e142b3dd8f0ab04c720c30daa6a4765d71ea4e1b9a863d33",
+              "state": "COMPLETE"
+            }
+          ]
+        },
+        {
+          "displayType": "APP_IPHONE_67",
+          "setId": "de3a8aa9-a844-4ba3-8e94-4d5462b9eb34",
+          "width": 1320,
+          "height": 2868,
+          "screenshots": [
+            {
+              "id": "41c00019-6945-882d-8006-008e7ce72115",
+              "file": "store/screenshots/ios/pt-BR/iphone-67/20261206-01-today.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/iphone-67/20261206-01-today.png",
+              "fileName": "20261206-01-today.png",
+              "bytes": 1121489,
+              "sourceFileChecksum": "c3ff0be169bc4db668c8866ecb1585db",
+              "checksum": "c3ff0be169bc4db668c8866ecb1585db",
+              "sha256": "eee5d47920e7e62680f5cc3c807670b990097456cd7df0f12eb99f252436bdbf",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "ad400019-6945-882d-8000-4e7dd2f41435",
+              "file": "store/screenshots/ios/pt-BR/iphone-67/20261206-02-wishes.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/iphone-67/20261206-02-wishes.png",
+              "fileName": "20261206-02-wishes.png",
+              "bytes": 452283,
+              "sourceFileChecksum": "be6caadcf3e76a7fdf5d6f86806c3ab3",
+              "checksum": "be6caadcf3e76a7fdf5d6f86806c3ab3",
+              "sha256": "31b384447548b3ca71510a49dbaf78633086054b8db53fa34ad613c250026f22",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "fc000019-6945-882d-8030-af6170fbf4a2",
+              "file": "store/screenshots/ios/pt-BR/iphone-67/20261206-03-windchime.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/iphone-67/20261206-03-windchime.png",
+              "fileName": "20261206-03-windchime.png",
+              "bytes": 1195212,
+              "sourceFileChecksum": "c7a99cb3e4c6235c98629c5dafbbf135",
+              "checksum": "c7a99cb3e4c6235c98629c5dafbbf135",
+              "sha256": "e8ff8c74dbeb3eab15dbcfc635b2d68a5ad4d2d8bbf49d1ce92c610da8a69168",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "97400019-6945-882d-8028-de3e905765fc",
+              "file": "store/screenshots/ios/pt-BR/iphone-67/20261206-04-crane.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/iphone-67/20261206-04-crane.png",
+              "fileName": "20261206-04-crane.png",
+              "bytes": 1456254,
+              "sourceFileChecksum": "9eaa69523cb5a1d6cec0325046de0cea",
+              "checksum": "9eaa69523cb5a1d6cec0325046de0cea",
+              "sha256": "00e60930eee63c8229473c955dd715426f4a5e8df8eec818bf60393ffc72773c",
+              "state": "COMPLETE"
+            },
+            {
+              "id": "9f400019-6945-882d-8026-8429ef369df1",
+              "file": "store/screenshots/ios/pt-BR/iphone-67/20261206-05-world.png",
+              "sourceFile": "store/screenshots/ios/pt-BR/iphone-67/20261206-05-world.png",
+              "fileName": "20261206-05-world.png",
+              "bytes": 814742,
+              "sourceFileChecksum": "4fa398658a5de3aec350028d2a8b04d3",
+              "checksum": "4fa398658a5de3aec350028d2a8b04d3",
+              "sha256": "059e0b3cb2c286f1fa9bd2d77c25b90134183dd8c8ae5fb7130bd35fdfe2002b",
+              "state": "COMPLETE"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "totalsAcrossLocalizations": {
+    "localizations": 8,
+    "groups": 16,
+    "screenshots": 80
+  }
 }

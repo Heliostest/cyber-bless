@@ -1,8 +1,8 @@
 # 一日一念移动应用
 
-2026-11-02 发布策略：所有仪式与资源内置，扩展仪式库通过更新 App；完成一次仪式即可永久解锁对应玩家入口，无需领取小物。“我的 → 场景目录”仅保留给开发环境和 TestFlight，正式版隐藏入口并阻止直接访问。内测目录不受玩家解锁进度限制。原生环境识别需要新的原生构建，Windows 导出检查不能替代 TestFlight/App Store 真机验证。详见[当前规格](superpowers/specs/2026-11-02-bundled-rituals-internal-catalog.md)。
+所有仪式与资源内置，扩展仪式库通过更新 App。完成一次仪式即可永久解锁对应玩家入口，无需领取小物。内测目录不受玩家解锁进度限制。详见[内置仪式规格](superpowers/specs/2026-11-02-bundled-rituals-internal-catalog.md)。
 
-iOS 发行环境由本地 Expo 模块 `blessing-runtime` 查询已验证且 bundle ID 匹配的 StoreKit `AppTransaction.shared`，只有 sandbox 环境开放内测入口；App Store production 环境关闭。同一上传构建转为正式分发时不依赖编译期标记。该 API 自 iOS 16 可用，符合项目最低 16.4；查询可能需要网络，失败时关闭入口并在下一次进入前台重试，不阻塞读档或游玩。[Apple shared](https://developer.apple.com/documentation/storekit/apptransaction/shared)、[environment](https://developer.apple.com/documentation/storekit/apptransaction/environment)、[Expo 本地模块](https://docs.expo.dev/modules/get-started/)（2026-11-02 已读相关正文；Apple 通过官方 Markdown 正文读取）。
+iOS 内测入口按[实际构建开关](../apps/mobile-expo/internal-tools.ts)决定，不查询 StoreKit 收据。共享开关开启时，开发模式和启用内测更新的安装包开放“我的 → 场景目录”。普通 `production` 包即使通过 TestFlight 安装也不显示 A/B 面板。需要单独开启 A/B 时使用 [TestFlight 调试包](mobile-debug-console.md)。**禁止把调试包提交 App Store 审核，切换分发渠道不会自动关闭控制台。**
 
 2026-10-13 首发范围已改为“体验后永久买断”。新增实现、SDK 补丁版本、真实验证与待确认项见 [mobile-paid-unlock.md](mobile-paid-unlock.md)。当前买断实现仍在隔离工作目录，尚未完成体验门槛、真实购买测试和新构建；下列10月10日构建记录属于旧免费包。
 

@@ -26,7 +26,9 @@ import { SafeAreaBackground } from './SafeAreaBackground';
 import { shareImage } from './share-image';
 import { shareLink } from './share-link';
 import { readUiSound } from './ui-sound';
-import { internalToolsEnabled, internalUpdatesEnabled } from './internal-tools';
+import { debugConsoleEnabled, internalToolsEnabled, internalUpdatesEnabled } from './internal-tools';
+import { useDebugBridge } from './use-debug-bridge';
+import { MobileDebugConsole } from './MobileDebugConsole';
 import { readTestFeedback, writeTestFeedback, flushTestFeedbackWrites, submitTestFeedback, fetchTestFeedbackStatus, testFeedbackInfo } from './test-feedback';
 import {createNativeUpdateHost} from './internal-updates';
 import {resolveBundledAssetUris} from './bundled-assets';
@@ -79,6 +81,7 @@ function Shell() {
   const [backRequest, setBackRequest] = useState(0);
   const [generation, setGeneration] = useState(0);
   const domGeneration=useRef(0);
+  const debug = useDebugBridge(debugConsoleEnabled, domGeneration);
   const [domHealthy,setDomHealthy]=useState(false);
   const [nativeApplying,setNativeApplying]=useState(false);
   const applyingRef=useRef(false);
@@ -215,7 +218,7 @@ function Shell() {
       <SafeAreaBackground />
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
-      {ready && assetMap!==null && !failed && <BlessingDom
+      {ready && (!debug || debug.request) && assetMap!==null && !failed && <BlessingDom
         key={generation}
         domSession={generation}
         onDomReady={onDomReady}
@@ -232,6 +235,8 @@ function Shell() {
         releaseSceneAssets={releaseSceneAssets}
         maintainSceneCache={maintainSceneCache}
         internalToolsEnabled={internalToolsEnabled}
+        debugRequest={debugConsoleEnabled ? debug?.request : undefined}
+        onDebugScene={debugConsoleEnabled ? debug?.report : undefined}
         feedbackInfo={internalToolsEnabled ? feedbackInfo : undefined}
         readTestFeedback={internalToolsEnabled ? readTestFeedback : undefined}
         writeTestFeedback={internalToolsEnabled ? writeTestFeedback : undefined}
@@ -244,7 +249,7 @@ function Shell() {
         readUiSound={Platform.OS === 'ios' && !__DEV__ ? readUiSound : undefined}
         publicShareBaseUrl={process.env.EXPO_PUBLIC_SHARE_BASE_URL ?? ''}
         onCanGoBack={onCanGoBack}
-        active={active}
+        active={active && !debug?.visible}
         preferredLanguages={languages}
         localePreference={preference}
         systemHour12={hour12}
@@ -295,6 +300,8 @@ function Shell() {
         </ScrollView>
       )}
     </SafeAreaView>
+    {debugConsoleEnabled && debug && <MobileDebugConsole bridge={debug} locale={resolved}
+      info={feedbackInfo} active={active} available={domHealthy && !failed && !nativeApplying}/>}
     </View>
   );
 }

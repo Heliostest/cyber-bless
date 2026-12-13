@@ -69,6 +69,32 @@ it.each(['paper-pinwheel', 'woodfish'])('switches Interaction A/B from the conso
   expect(s.saved().sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
 });
 
+it('gates native review, jumps to a hidden paper scene and switches only its stage', async () => {
+  const id = 'paper-pinwheel';
+  let raw = JSON.stringify(reduce(stateFor(id, false), { type: 'scene.progress', id, progress: 1 }));
+  const host = { read: async () => raw, write: async (value: string) => { raw = value; } };
+  const onChange = vi.fn();
+  const app = (enabled: boolean, variant: 'A' | 'B', target?: string) => createElement(BlessingApp, {
+    host, internalToolsEnabled: enabled, sceneReview: { variant, target, onChange },
+  });
+  const ui = renderUI(app(false, 'B', id));
+  live.push(ui); await settle();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(interactionVariant()).toBe('A');
+  expect(engines.mounts).toHaveLength(0);
+  ui.rerender(app(true, 'A', id)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith(id, 'A');
+  const first = engines.mounts.at(-1)!;
+  expect(first.context.progress).toBe(1);
+  ui.rerender(app(true, 'B')); await settle();
+  expect(onChange).toHaveBeenLastCalledWith(id, 'B');
+  expect(window.localStorage.getItem('cyber-bless:interaction-variant')).toBe('B');
+  expect(first.disposed).toBe(true);
+  expect(engines.mounts.at(-1)!.context.progress).toBe(1);
+  expect(restore(raw).sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
+  ui.rerender(app(true, 'A')); await settle();
+});
+
 describe('restart a completed ritual', () => {
   it.each(builtInScenes.map(entry => entry.id))('offers a fresh run for %s and disposes the completed presentation', async id => {
     const s = await open(id), old = engines.mounts.at(-1)!;

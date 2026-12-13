@@ -12,6 +12,8 @@ import type { LocalePreference } from '@wbr/i18n/locales';
 import type {InternalUpdateAction,InternalUpdateState} from '@wbr/runtime';
 import {installNativeAssetMap} from '@wbr/scene-runtime/asset-urls';
 import {DomHealthBoundary} from './dom-health';
+import { interactionVariant, setInteractionVariant } from '@wbr/shared/interaction-variant';
+import type { DebugRequest, DebugReport } from './use-debug-bridge';
 export default function BlessingDom({
   assetMap,
   domSession,onDomReady,onDomFailure,
@@ -38,6 +40,9 @@ export default function BlessingDom({
   releaseSceneAssets,
   maintainSceneCache,
   internalToolsEnabled,
+  debugConsoleEnabled,
+  debugRequest,
+  onDebugScene,
   feedbackInfo,
   readTestFeedback,
   writeTestFeedback,
@@ -66,6 +71,9 @@ export default function BlessingDom({
   systemHour12?: boolean;
   backRequest: number;
   internalToolsEnabled: boolean;
+  debugConsoleEnabled: boolean;
+  debugRequest?: DebugRequest;
+  onDebugScene?: DebugReport;
   feedbackInfo?: TestFeedbackInfo;
   readTestFeedback?(): Promise<string | null>;
   writeTestFeedback?(raw: string): Promise<void>;
@@ -78,6 +86,17 @@ export default function BlessingDom({
   // Register URI indirection before any App/font/Three loader renders. HTTP
   // Metro previews retain public paths; only file-hosted DOM can read files.
   useMemo(()=>installNativeAssetMap(window.location.protocol==='file:'?assetMap:{}),[assetMap]);
+  const sceneReview = debugConsoleEnabled && debugRequest && onDebugScene ? {
+    ...debugRequest,
+    onChange(sceneId: string | null, variant: DebugRequest['variant']) {
+      void onDebugScene(domSession, sceneId, variant).catch(() => {});
+    },
+  } : undefined;
+  // An internal install and a store install can share WebView storage. Restore
+  // the public default before loading the save if a test choice survived.
+  useEffect(() => {
+    if (!sceneReview && interactionVariant() !== 'A') setInteractionVariant('A');
+  }, []);
   useEffect(()=>{void onDomReady(domSession).catch(()=>{})},[domSession]);
   useEffect(() => {
     const meta = document.querySelector('meta[name="viewport"]') ?? document.createElement('meta');
@@ -156,6 +175,8 @@ export default function BlessingDom({
     <DomHealthBoundary onFailure={()=>{void onDomFailure(domSession).catch(()=>{})}}><BlessingApp
       host={host}
       internalToolsEnabled={internalToolsEnabled}
+      sceneReviewEnabled={debugConsoleEnabled}
+      sceneReview={sceneReview}
       systemHour12={systemHour12}
       content={{
         io: contentIO,

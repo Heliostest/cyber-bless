@@ -26,7 +26,7 @@ const compiled = {};
 for (const locale of locales) {
   const input=path.join(scratch,`${locale}-input.json`),output=path.join(scratch,`${locale}.json`);
   await writeFile(input,JSON.stringify(data[locale]));
-  const result=spawnSync(process.execPath,[path.join(root,'node_modules/@formatjs/cli/bin/formatjs'),'compile',input,'--format','simple','--ast','--out-file',output],{encoding:'utf8',windowsHide:true});
+  const result=spawnSync(process.execPath,[path.join(root,'node_modules/@formatjs/cli/bin/formatjs'),'compile',input,'--format','simple','--ast','--out-file',output],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']});
   if(result.error||result.status!==0)throw Error(`FormatJS ${locale} compilation failed: ${result.error??result.stderr}`);
   compiled[locale]=JSON.parse(await readFile(output,'utf8'));
   if(Object.keys(compiled[locale]).length!==Object.keys(data[locale]).length)throw Error(`FormatJS ${locale} silently omitted messages`);

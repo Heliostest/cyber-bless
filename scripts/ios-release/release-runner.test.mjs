@@ -152,15 +152,20 @@ test('unsupported stages fail before touching the build directory', async () => 
   await assert.rejects(runReleaseStage({}, '/unused.json', 'publish'), /stage|Usage/i);
 });
 
-test('stage environments derive the update flag from frozen config instead of ambient process settings', async t => {
+test('release stages pin the console flag off and derive updates only from the frozen config', async t => {
   const { runReleaseStage } = await import('./release-runner.mjs');
-  const root = await temporary(t), previous = process.env.EXPO_INTERNAL_UPDATES;
-  process.env.EXPO_INTERNAL_UPDATES = '1';
-  try {
-    for (const [mode, expected] of [[undefined, '0'], [false, '0'], [true, '1']]) {
-      await runReleaseStage({ repo: root, buildRoot: root, nodeBinary: process.execPath, internalUpdates: mode }, path.join(root, 'config.json'), 'prepare', {
-        run: async (_command, _args, options) => { assert.equal(options.env.EXPO_INTERNAL_UPDATES, expected); },
-      });
-    }
-  } finally { if (previous === undefined) delete process.env.EXPO_INTERNAL_UPDATES; else process.env.EXPO_INTERNAL_UPDATES = previous; }
+  const root = await temporary(t);
+  for (const key of ['EXPO_INTERNAL_UPDATES', 'EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE']) {
+    const previous = process.env[key];
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+    process.env[key] = '1';
+  }
+  for (const [mode, expected] of [[undefined, '0'], [false, '0'], [true, '1']]) {
+    await runReleaseStage({ repo: root, buildRoot: root, nodeBinary: process.execPath, internalUpdates: mode }, path.join(root, 'config.json'), 'build', {
+      run: async (_command, _args, options) => {
+        assert.equal(options.env.EXPO_INTERNAL_UPDATES, expected);
+        assert.equal(options.env.EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE, '0');
+      },
+    });
+  }
 });

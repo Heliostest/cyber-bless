@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>器物小样 · 六场仪式的材质与光色</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e3935;--soft:#62716e;--line:#d8d8ca;--paper:#f7f6ef;--green:#176458}
+body{margin:auto;max-width:1540px;padding:34px clamp(15px,3.1vw,50px) 85px;background:var(--paper);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+header,nav,.rowhead,footer,dialog header,.caption{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.rowhead,dialog header,footer{justify-content:space-between}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Songti SC","SimSun",serif;letter-spacing:.04em}
+h1{font-size:clamp(28px,3vw,40px);line-height:1.28}
+h2{font-size:24px}
+.small{font-size:12px;font-weight:650;color:#a45b3a;letter-spacing:.17em;margin-bottom:6px}
+p{color:var(--soft)}header p{margin:8px 0 0}
+.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+.legend b{display:inline-block;text-align:center;width:23px;border-radius:50%;background:#d9e8db;margin-right:6px}
+.legend span:nth-child(2) b{background:#f2d4c4;color:#91362a}.legend span:nth-child(3) b{background:#304856;color:#fae1a8}
+button,select{cursor:pointer;background:none;color:inherit;font:inherit;font-size:14px;border-radius:30px;border:1px solid #cacfbe;padding:6px 14px}
+button:hover,select:hover{border-color:var(--green)}
+button[aria-pressed=true],button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ec955d;outline-offset:3px}
+nav{position:sticky;z-index:2;top:0;padding:14px 0;background:var(--paper);border-bottom:1px solid var(--line);margin-top:12px}
+nav p{margin-left:auto;font-size:13px}
+section{border-bottom:1px solid var(--line);padding:23px 0 28px}
+.rowhead{margin:0 0 12px;justify-content:flex-start;gap:15px}
+.rowhead span{font-size:14px;letter-spacing:.07em;color:#a45b3a;font-weight:bold}
+.rowhead p{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,18px)}
+article{min-width:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px #243b3310}
+article.chosen{outline:3px solid var(--green)}
+.pic{padding:0;display:block;width:100%;border:0;border-radius:0;position:relative;overflow:hidden;cursor:zoom-in}
+img{display:block;width:100%;aspect-ratio:346/332;object-fit:contain}
+.pic span{display:block;position:absolute;bottom:8px;right:8px;padding:3px 9px;font-size:12px;border-radius:16px;color:white;background:#172d2cbf;opacity:0}
+.pic:hover span,.pic:focus-visible span{opacity:1}
+.caption{padding:10px 11px;justify-content:space-between;gap:5px}
+.caption button{padding:3px 9px;font-size:13px}
+.caption strong{font-size:14px;display:flex;align-items:center;gap:7px}
+.caption b{color:#a45b3a}
+footer{position:fixed;bottom:0;left:0;width:100%;padding:10px max(3.1vw,(100vw - 1450px)/2);background:#fffcf6f7;border-top:1px solid var(--line);z-index:3}
+output{font-size:14px;user-select:all}
+dialog{padding:15px;background:var(--paper);color:var(--ink);width:min(96vw,705px);max-height:96dvh;border:0;border-radius:15px}
+dialog::backdrop{background:#112721c9}
+dialog header{margin-bottom:10px}dialog header button{padding:4px 13px}
+#experience{width:min(100%,70dvh);margin:auto}
+#experience img,iframe{width:100%;aspect-ratio:346/332;border:0;display:block;border-radius:10px}
+#zoomOptions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+#zoomOptions button{padding:4px 10px}
+@media(max-width:940px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav p{display:none}.rowhead p{width:100%}.rowhead{gap:6px 12px}header{gap:17px}.legend{font-size:13px}footer{gap:8px}output{font-size:12px}}
+@media(max-width:560px){body{padding-top:20px;padding-bottom:120px}nav{gap:6px;flex-wrap:nowrap;justify-content:space-between}nav button,select{font-size:12px;padding:6px}h2{font-size:20px}.caption{padding:7px;display:block}.caption button{width:100%;margin-top:6px}.caption strong{font-size:13px}.rowhead p{font-size:13px}header p{font-size:14px}footer button{font-size:12px}.legend{gap:8px}}
+[hidden]{display:none!important}
+body.sheet{width:1270px;padding:24px 27px 30px}.sheet nav,.sheet footer,.sheet .caption button,.sheet .small,.sheet .pic span{display:none}
+.sheet h1{font-size:29px}.sheet h2{font-size:22px}.sheet .rowhead{margin-bottom:8px}.sheet section{padding:12px 0 14px}.sheet .caption{padding:6px 12px}.sheet header{margin-bottom:6px}.sheet header p{margin-top:3px}
+.sheet article{border-radius:9px}.sheet .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+</style>
+<header>
+  <div><div class="small">材质与光色研究　 /　 01 — 06</div><h1>仪式器物 · 精修小样</h1><p>左起为当前版与三款候选。六个场景可分别挑选。</p></div>
+  <div class="legend"><span><b>A</b>温润手作</span><span><b>B</b>明快彩绘</span><span><b>C</b>深色描金</span></div>
+</header>
+<nav>
+  <select id="filter" aria-label="筛选场景"><option value="all">全部场景</option></select>
+  <button id="end" aria-pressed="true">展示状态</button>
+  <button id="start" aria-pressed="false">初始状态</button>
+  <p id="help">点击图片放大，左右键切换版本</p>
+</nav>
+<main></main>
+<footer><output>选好后可复制搭配</output><div><button id="reset">清空</button> <button class="primary" id="copy">复制搭配</button></div></footer>
+<dialog>
+  <header><strong id="zoomName"></strong><div><button id="live" hidden>从头试玩</button> <button id="close">关闭</button></div></header>
+  <div id="experience"></div>
+  <div id="zoomOptions"></div>
+</dialog>
+<script>
+const rows=[
+ ['woodfish','木鱼','看鱼身和槌头的木纹方向、接触处的暗部与坐垫配色。',['蜂蜜木纹','朱橙花绘','深木金线']],
+ ['furin-wind-chime','风铃','挂起后，三版都稍微降低机位、拉近镜头，让铃口避开屋檐。',['晴空珊瑚','青碧水纹','夜蓝流金']],
+ ['daruma-eye-painting','达摩','眉须改为贴合曲面的收锋笔触，点睛后可看墨色高光。',['朱砂纸感','杏红花绘','绛红亮漆']],
+ ['crane','纸鹤','切换初始状态，看同一张纸的渐变或印花如何随折面展开。',['樱粉晕染','橘红印花','靛蓝星砂']],
+ ['shrine-suzu-bell','金铃','看铃腹的明暗反射、开口和编绳的质感差异。',['暖金与松绿','亮金与朱蓝','墨绿嵌金']],
+ ['votive-candle-catholic','烛台','切换初始状态，对比点火前后蜡身的透光与拱门上的反光。',['暖石蜜蜡','青瓷色与橘红','深蓝星光']]
+]
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const codes=['base','a','b','c'], labels=['现版','A','B','C']
+const online=location.protocol.startsWith('http')
+const dialog=$('dialog')
+let picks={}, initial=false, active=0, variant=0, playing=false
+try{picks=JSON.parse(localStorage.getItem('ritual-subject-study-1')||'{}')}catch{}
+if(online){$('#live').hidden=false;$('#help').textContent='点击图片可放大或试玩，左右键切换版本'}
+function imagePath(r,k){return rows[r][0]+'-'+codes[k]+(initial&&![0,4].includes(r)?'-start':'')+'.png'}
+function caption(r,k){return k?labels[k]+' · '+rows[r][3][k-1]:'当前版'}
+rows.forEach(([id,name,note,names],r)=>{
+  $('#filter').add(new Option(name,String(r)))
+  const section=document.createElement('section')
+  section.innerHTML='<div class="rowhead"><span>0'+(r+1)+'</span><h2>'+name+'</h2><p>'+note+'</p></div><div class="grid"></div>'
+  codes.forEach((key,k)=>{
+    const card=document.createElement('article')
+    card.dataset.r=r;card.dataset.k=k
+    card.innerHTML='<button class="pic"><img alt="'+name+' '+caption(r,k)+'" src="'+imagePath(r,k)+'"><span>放大查看</span></button><div class="caption"><strong><b>'+labels[k]+'</b>'+(k?names[k-1]:'')+'</strong><button class="choose">选这版</button></div>'
+    card.querySelector('.pic').onclick=()=>{active=r;variant=k;playing=false;drawZoom();dialog.showModal()}
+    card.querySelector('.choose').onclick=()=>choose(r,k)
+    section.querySelector('.grid').append(card)
+  })
+  $('main').append(section)
+})
+function summary(){return rows.flatMap((row,r)=>picks[r]===undefined?[]:[row[1]+' '+labels[picks[r]]]).join('，')}
+function sync(){
+  all('article').forEach(card=>{
+    const yes=picks[card.dataset.r]===Number(card.dataset.k)
+    card.classList.toggle('chosen',yes)
+    const key=card.querySelector('.choose')
+    key.setAttribute('aria-pressed',yes)
+    key.textContent=yes?'已选 ✓':'选这版'
+  })
+  $('output').textContent=summary()||'可逐场选择，搭配仅保存到本机。'
+  try{localStorage.setItem('ritual-subject-study-1',JSON.stringify(picks))}catch{}
+}
+function choose(r,k){if(picks[r]===k)delete picks[r];else picks[r]=k;sync()}
+function showStart(flag){
+  initial=flag
+  $('#end').setAttribute('aria-pressed',!flag)
+  $('#start').setAttribute('aria-pressed',flag)
+  all('article').forEach(card=>{const {r,k}=card.dataset;card.querySelector('img').src=imagePath(Number(r),Number(k))})
+}
+function drawZoom(){
+  $('#zoomName').textContent=rows[active][1]+'  /  '+caption(active,variant)
+  $('#live').textContent=playing?'返回图片':'从头试玩'
+  const slot=$('#experience')
+  if(playing){
+    const frame=document.createElement('iframe')
+    frame.title=$('#zoomName').textContent
+    frame.src='/?scene='+rows[active][0]+'&finish='+codes[variant]+'&progress=0'
+    slot.replaceChildren(frame)
+  }else{
+    const img=new Image();img.src=imagePath(active,variant);img.alt=$('#zoomName').textContent
+    slot.replaceChildren(img)
+  }
+  const options=$('#zoomOptions')
+  options.replaceChildren()
+  labels.forEach((label,k)=>{
+    const key=document.createElement('button')
+    key.textContent=label;key.setAttribute('aria-pressed',k===variant)
+    key.onclick=()=>{variant=k;drawZoom()};options.append(key)
+  })
+  const pick=document.createElement('button')
+  pick.className='primary';pick.textContent=picks[active]===variant?'取消选择':'选这版'
+  pick.onclick=()=>{choose(active,variant);dialog.close()};options.append(pick)
+}
+$('#live').onclick=()=>{playing=!playing;drawZoom()}
+$('#close').onclick=()=>dialog.close()
+dialog.onclose=()=>$('#experience').replaceChildren()
+dialog.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();variant=(variant+(e.key==='ArrowLeft'?3:1))%4;drawZoom()}
+})
+$('#start').onclick=()=>showStart(true)
+$('#end').onclick=()=>showStart(false)
+$('#filter').onchange=e=>all('section').forEach((el,r)=>el.hidden=e.target.value!=='all'&&e.target.value!==String(r))
+$('#copy').onclick=async()=>{
+ if(!summary())return
+ try{await navigator.clipboard.writeText(summary());$('#copy').textContent='已复制'}
+ catch{window.getSelection().selectAllChildren($('output'));$('#copy').textContent='已选中文本'}
+ setTimeout(()=>$('#copy').textContent='复制搭配',1800)
+}
+$('#reset').onclick=()=>{picks={};sync()}
+sync()
+</script></html>

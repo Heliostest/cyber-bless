@@ -41,6 +41,14 @@
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.003Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
+      },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "targetHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -98,6 +106,14 @@
         "reviewedAt": "2026-12-12T19:02:40.889Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+      },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "26b586f5a1dde20936131579bc779b115476390afdc524fb6cbc75be1979bf64",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.006Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -157,6 +173,14 @@
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "9e8c85376da18be1760f88801591be58ffd7358974ee52f698e6341fec4d9d01",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.010Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
+      },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "targetHash": "72ca2840c663fc98990aa9e5a0827bdfe1fd57fc7a07a56a74e48b406480062a",
@@ -214,6 +238,14 @@
         "reviewedAt": "2026-12-12T19:02:40.897Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+      },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "556348cdf4f82cdcb10a3bb910ba7fa7b22820bd8fbab5afaec6953ca51c2f3e",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.013Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -273,6 +305,14 @@
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "f351974727bd4099b857fadba7a4d12460119125ef340ccc2c79738e8883c4c2",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.017Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
+      },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "targetHash": "a58bf1bf95c25f2a47a3a4fa8a482191aea021148686a08af018fe483bc179dd",
@@ -330,6 +370,14 @@
         "reviewedAt": "2026-12-12T19:02:40.905Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+      },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "b3111baf6fe3e237827cd0225f34e8476cf85be71e314bded900ccd5b624a704",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.021Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -389,6 +437,14 @@
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "66e365c4c091bc5c5f35b6da5f4fc6cef2cd7f4ffac8e2c7b83fa4f94f1fc64f",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.032Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
+      },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
         "targetHash": "2e0bc0c22da6c406f141f4d9e004ab0944c1a9f569966d823a54cdc735be9123",
@@ -446,6 +502,14 @@
         "reviewedAt": "2026-12-12T19:02:40.914Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+      },
+      "mobile-debug": {
+        "sourceHash": "9b6ffa8d32fc8472e8e568c53dcf1b977f0e20bd77181b41ef87dbe6ca11acea",
+        "targetHash": "c1f9d7177f9291c38ebafa4008ed8ca8e3e4c9b7edcec004009cb2c2c1d13258",
+        "messages": 37,
+        "reviewedAt": "2026-12-13T04:00:58.036Z",
+        "review": "agent-lqa-review",
+        "reviewer": "Codex review of mobile console labels, interaction tags, queue states and sharing copy"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",

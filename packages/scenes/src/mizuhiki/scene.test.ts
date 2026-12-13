@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -531,5 +532,36 @@ describe('mizuhiki paper-cord craft geometry and continuity', () => {
     expect(progress).toEqual([1, 2, 3])
     expect(button.hidden).toBe(true)
     expect(button.classList.contains('scene-step-action')).toBe(false)
+  })
+})
+
+describe('B cord ownership', () => {
+  beforeEach(() => setInteractionVariant('B'))
+  afterEach(() => setInteractionVariant('A'))
+
+  it('accepts a fresh id after suspension with missing ends', () => {
+    let active = true
+    const s = mount(0, { isActive: () => active, isReducedMotion: () => true })
+    const [start] = route(s)
+    pointer(s, 'pointerdown', start, 9)
+    active = false
+    s.instance.update(0)
+    pointer(s, 'pointerdown', start, 10)
+    active = true
+    s.instance.update(0)
+    follow(s)
+    expect(s.progress).toEqual([1])
+  })
+
+  it('unwinds an uncaptured preview on a sibling release', () => {
+    const s = mount()
+    s.hit.setPointerCapture = () => { throw new Error('no capture') }
+    const [start, next] = route(s)
+    pointer(s, 'pointerdown', start)
+    pointer(s, 'pointermove', next)
+    s.canvas.dispatchEvent(Object.assign(new Event('pointerup'), { pointerId: 1 }))
+    s.button.click()
+    s.run()
+    expect(s.progress).toEqual([1])
   })
 })

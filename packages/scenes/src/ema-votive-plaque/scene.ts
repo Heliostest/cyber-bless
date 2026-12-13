@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { placementHit } from '../placement-hit'
 import * as THREE from 'three'
@@ -56,6 +57,7 @@ function leafGeometry() {
 }
 
 export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
@@ -266,6 +268,11 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene)
   const matrices = () => { scene.updateMatrixWorld(); camera.updateMatrixWorld() }
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -HELD.z), point = new THREE.Vector3()
+  const turning = () => variantB && turnT < 1
+  const flipDistance = () => {
+    const threshold = Math.max(36, canvas.getBoundingClientRect().width * .14)
+    return variantB ? Math.min(64, threshold) : threshold
+  }
   const resetDrag = () => {
     dragging = false
     if (!hanging && step < 3) { plaque.position.copy(HELD); plaque.rotation.y = angleTarget }
@@ -275,14 +282,14 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     && placementHit(canvas, camera, body, x, y, (px, py) => ray.hits(px, py, [target]))
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: canAct,
-    canStart(x, y) { matrices(); return !hanging && (step === 0 || step === 2 || returning && step === 1) && touch.hit(x, y, plaque, { radius: 22 }) },
+    canStart(x, y) { matrices(); return !turning() && !hanging && (step === 0 || step === 2 || returning && step === 1) && touch.hit(x, y, plaque, { radius: 22 }) },
     onStart(x, y) {
       dragging = true; downX = x; downY = y; feedback.prepare()
       if (step === 2 && ray.aim(x, y).ray.intersectPlane(plane, point)) dragOffset.copy(plaque.position).sub(point)
     },
     onMove(x, y) {
       if (step === 0) {
-        plaque.rotation.y = Math.PI * THREE.MathUtils.clamp((x - downX) / Math.max(canvas.getBoundingClientRect().width * 0.35, 1), -1, 1)
+        plaque.rotation.y = Math.PI * THREE.MathUtils.clamp((x - downX) / (variantB ? flipDistance() : Math.max(canvas.getBoundingClientRect().width * 0.35, 1)), -1, 1)
       } else if (step === 2 && ray.aim(x, y).ray.intersectPlane(plane, point)) {
         point.add(dragOffset)
         plaque.position.set(THREE.MathUtils.clamp(point.x, -1.1, 1.1), THREE.MathUtils.clamp(point.y, 0.4, 2.15), HELD.z)
@@ -291,7 +298,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     },
     onRelease(x, y) {
       dragging = false
-      if (step === 0 && Math.abs(x - downX) >= Math.max(36, canvas.getBoundingClientRect().width * 0.14) && Math.abs(x - downX) > Math.abs(y - downY)) {
+      if (step === 0 && Math.abs(x - downX) >= flipDistance() && Math.abs(x - downX) > Math.abs(y - downY)) {
         flip(x < downX ? -1 : 1)
       } else if (step === 1 && returning && Math.hypot(x - downX, y - downY) < 12) {
         matrices()
@@ -305,11 +312,11 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   })
   const sync = () => {
     ui.renderDots(step, 3); ui.actionBtn.hidden = step === 3
-    ui.actionBtn.disabled = hanging; ui.actionBtn.setAttribute('aria-disabled', String(hanging))
+    ui.actionBtn.disabled = hanging || turning(); ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled))
     ui.actionBtn.classList.toggle('scene-step-action', step === 1 && !returning)
-    wishSlot.hidden = step !== 1 || returning; guide.visible = step === 2 && !hanging
-    writer?.setEnabled(step === 1 && !returning && canAct())
-    ui.hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !hanging ? 'auto' : 'none'
+    wishSlot.hidden = step !== 1 || returning || turning(); guide.visible = step === 2 && !hanging && !turning()
+    writer?.setEnabled(step === 1 && !returning && canAct() && !turning())
+    ui.hitLayer.style.pointerEvents = (step === 0 || step === 2 || returning && step === 1) && !hanging && !turning() ? 'auto' : 'none'
     setSafeText(ui.hintEl, step === 0 ? COPY.front : step === 1 ? returning ? COPY.return : COPY.write : step === 2 ? hanging ? COPY.hanging : COPY.ready : COPY.done, safe)
     setSafeText(ui.actionBtn, step === 0 ? COPY.flip : step === 1 ? returning ? COPY.acknowledge : COPY.blank : COPY.hang, safe)
   }
@@ -324,7 +331,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     feedback.impact({ freqs: [523.25, 659.25], duration: 0.2, gain: 0.022, type: 'triangle' })
   }
   function leave(text = '') {
-    if (!canAct() || pointer.isBusy() || step !== 1) return
+    if (!canAct() || pointer.isBusy() || turning() || step !== 1) return
     const line = text.trim()
     // Move phase before host callbacks so repeated and reentrant submissions cannot save twice.
     step = 2; written.visible = Boolean(line) && !returning
@@ -341,13 +348,13 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     overlay.dispatchEvent(new CustomEvent('scene:complete', { bubbles: true }))
   }
   function hang(arrived = false) {
-    if (!canAct() || (pointer.isBusy() && !arrived) || step !== 2 || hanging) return
+    if (!canAct() || (pointer.isBusy() && !arrived) || step !== 2 || hanging || turning()) return
     dragging = false; hanging = true; hangT = 0; hangFrom.copy(plaque.position)
     sync()
     if (reduced()) complete()
   }
   const action = () => {
-    if (!canAct() || pointer.isBusy() || hanging) return
+    if (!canAct() || pointer.isBusy() || hanging || turning()) return
     feedback.prepare()
     if (step === 0) flip(); else if (step === 1) leave(); else if (step === 2) hang()
   }
@@ -378,12 +385,14 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
     update(dt) {
       if (!started || disposed) return
       if (!canAct()) { pointer.cancel(); writer?.setEnabled(false); return }
-      writer?.setEnabled(step === 1 && !returning); writer?.update(dt)
+      writer?.setEnabled(step === 1 && !returning && !turning()); writer?.update(dt)
       const delta = Math.min(Math.max(dt, 0), 0.05), quiet = reduced()
       if (!dragging) {
+        const wasTurning = turning()
         turnT = quiet ? 1 : Math.min(1, turnT + delta / 0.65)
         const eased = turnT * turnT * (3 - 2 * turnT)
         plaque.rotation.y = THREE.MathUtils.lerp(turnFrom, angleTarget, eased)
+        if (wasTurning && !turning()) sync()
       }
       if (hanging) {
         hangT = quiet ? 1 : Math.min(1, hangT + delta / 0.8)

@@ -1,5 +1,7 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin } from '../craft-material-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
+import { createObjectPointer } from '../object-pointer'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -86,6 +88,7 @@ class WovenStrand extends THREE.Curve<THREE.Vector3> {
 }
 
 export function createSlavicWreath(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -536,7 +539,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   }
 
   const onActionTap = () => {
-    if (disposed || interactionPointerId !== null) return
+    if (disposed || interactionPointerId !== null || tapPointer?.isBusy()) return
     fx.prepare()
     if (step === 'weave') startWeave()
     else if (step === 'place') goDrift()
@@ -546,7 +549,10 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   let downX = 0
   let downY = 0
   let interactionPointerId: number | null = null
+  let tapPointer: ReturnType<typeof createObjectPointer> | undefined
+  let tapMoved = false
   const onHitDown = (e: PointerEvent) => {
+    if (interactionB && step === 'weave') return
     if (!canAct() || interactionPointerId !== null || !onWreath(e.clientX, e.clientY)) return
     interactionPointerId = e.pointerId
     fx.prepare()
@@ -578,6 +584,18 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
   const onInputBlur = () => onHitCancel()
 
   const wireGestures = () => {
+    if (interactionB) tapPointer = createObjectPointer(hitLayer, {
+      isActive: () => !disposed && canAct() && step === 'weave' && !weaving,
+      canStart: onWreath,
+      onStart(x,y) {
+        downX = x
+        downY = y
+        tapMoved = false
+        fx.prepare()
+      },
+      onMove(x,y) { tapMoved ||= Math.hypot(x-downX, y-downY) >= 12 },
+      onRelease(x,y) { if (!tapMoved && onWreath(x,y)) startWeave() },
+    })
     hitLayer.addEventListener('pointerdown', onHitDown)
     hitLayer.addEventListener('pointercancel', onHitCancel)
     hitLayer.addEventListener('lostpointercapture', onHitCancel)
@@ -627,6 +645,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
     update(dt: number) {
       if (disposed || !started) return
       if (!canAct()) {
+        tapPointer?.cancel()
         onHitCancel()
         dragHandle?.setEnabled(false)
         return
@@ -726,6 +745,7 @@ export function createSlavicWreath(ctx: SceneContext): SceneInstance {
       ending?.dispose()
       stopResize()
       stopClaim()
+      tapPointer?.dispose()
       hitLayer.removeEventListener('pointerdown', onHitDown)
       hitLayer.removeEventListener('pointermove', onHitMove)
       hitLayer.removeEventListener('pointerup', onHitUp)

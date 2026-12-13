@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { bindSceneAttribute } from '../scene-localization'
@@ -7,7 +8,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { createBalanceMotion } from './balance-motion'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
@@ -25,6 +26,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original contemporary Thach Xa public craft study with a simplified damped balance. */
 export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -186,7 +188,21 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o)
     })
-    return ray.aim(x, y).intersectObjects(meshes, false)[0]
+    const direct = ray.aim(x, y).intersectObjects(meshes, false)[0]
+    if (!interactionB || at === 0 || belongs(direct?.object, pivot)) return direct
+    if (!insideCanvas(canvas, x, y) || touch.occluded(x, y, pivot)) return undefined
+    // Search from the finger outwards. Retain an actual visible contact for
+    // the lever arm, and keep foreground objects in every depth test.
+    const depth = (p: THREE.Vector3) => p.clone().applyMatrix4(camera.matrixWorldInverse).z
+    for (const radius of [4, 8, 12, 15, 18]) {
+      for (let i = 0; i < 16; i++) {
+        const px = x + radius * Math.cos(i * Math.PI / 8), py = y + radius * Math.sin(i * Math.PI / 8)
+        if (!insideCanvas(canvas, px, py)) continue
+        const hit = ray.aim(px, py).intersectObjects(meshes, false)[0]
+        if (hit && belongs(hit.object, pivot) && (!direct || depth(direct.point) <= depth(hit.point) + .002)) return hit
+      }
+    }
+    return undefined
   }
   const reset = () => {
     if (at === 0) carried.cancel()
@@ -227,7 +243,9 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
         grabWorld.copy(hit.point); grabPoint.copy(pivot.worldToLocal(hit.point.clone())); grabAngle.copy(balance.angle); grabVelocity.copy(balance.velocity)
         dragOrigin.copy(balance.angle)
         grabInverse.copy(pivot.quaternion).invert()
-        grabPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), grabWorld); lastPointer.set(x, y); lastMoveTime = performance.now()
+        grabPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), grabWorld)
+        if (interactionB) ray.aim(x, y).ray.intersectPlane(grabPlane, grabWorld)
+        lastPointer.set(x, y); lastMoveTime = performance.now()
       }
     },
     onMove(x, y) {
@@ -236,11 +254,11 @@ export function createVietnameseBambooDragonfly(ctx: SceneContext): SceneInstanc
       const dx = x - down.x, dy = y - down.y
       along = dx; maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along)
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(dy)); moved ||= maxTravel > 0
-      if (dragging) dragBalance(x,y)
+      if (dragging && (!interactionB || insideCanvas(canvas, x, y))) dragBalance(x,y)
     },
     onRelease(x, y) {
       const dx = x - down.x, dy = y - down.y, end = at === 0 ? -dy : dx
-      const valid = Number.isFinite(x) && Number.isFinite(y) && dragging && (at === 0 ? carried.move(x,y) : true)
+      const valid = (!interactionB || insideCanvas(canvas, x, y)) && Number.isFinite(x) && Number.isFinite(y) && dragging && (at === 0 ? carried.move(x,y) : true)
       if (!valid) { reset(); return }
       if (at > 0) {
         dragBalance(x, y)

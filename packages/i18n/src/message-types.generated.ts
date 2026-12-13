@@ -786,6 +786,10 @@ export interface MessageArguments {
   "developer.audio.clip": {  };
   "developer.audio.synth": {  };
   "developer.audio.synthSource": {  };
+  "developer.interaction.title": {  };
+  "developer.interaction.current": {  };
+  "developer.interaction.improved": {  };
+  "developer.interaction.help": {  };
   "developer.water.title": {  };
   "developer.environment.title": {  };
   "developer.environment.empty": {  };

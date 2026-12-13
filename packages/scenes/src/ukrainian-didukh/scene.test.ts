@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -327,4 +328,20 @@ describe('Didukh home blessing', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B lowers a temporary guide and removes it on cancellation', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2), start = s.point(targetName(2), anchor(2))
+    const guide = s.scene.getObjectByName('didukh-lowering-guide')!
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointermove', [start[0], start[1] + 20])
+    expect(guide.visible).toBe(true)
+    const before = guide.position.y
+    event(s.hit, 'pointermove', [start[0], start[1] + 45])
+    expect(guide.position.y).toBeLessThan(before)
+    event(s.hit, 'pointercancel', start)
+    expect(guide.visible).toBe(false)
+  } finally { setInteractionVariant('A') }
 })

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneJoin, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -22,6 +23,7 @@ const FINISHING = '木柄慢慢收低，木珠垂回鼓旁……'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChineseRattleDrum(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, FINISHING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -95,6 +97,10 @@ export function createChineseRattleDrum(ctx: SceneContext): SceneInstance {
     if (!inputActive() || !motion) return
     const playedStep = motion.step; acceptedActions++; at = ((playedStep + 1) % 3) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => {
+      if (variantB) {
+        ctx.onVariantChange?.(`drum-${acceptedActions}-${at}`)
+        if (!callbackActive()) return
+      }
       ctx.onProgress?.(acceptedActions >= 3 ? 2 : 1); if (!callbackActive()) return
       feedback.impact({ freqs: [523.25], duration: .09, gain: .003, type: 'sine' })
 
@@ -136,6 +142,15 @@ export function createChineseRattleDrum(ctx: SceneContext): SceneInstance {
       if (started || disposed) return
       started = true; const initial = ctx.initialProgress ?? 0; at = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
       acceptedActions = at === 3 ? 3 : at === 2 ? 3 : at
+      if (variantB && (at === 1 || at === 2)) {
+        const saved = /^drum-([1-9]\d{0,14})-([012])$/.exec(ctx.initialVariant ?? '')
+        // A legacy checkpoint 2 means a complete cycle and an unlocked Finish.
+        if (at === 2) at = 0
+        if (saved && (Number(saved[1]) >= 3) === (acceptedActions >= 3) && Number(saved[1]) % 3 === Number(saved[2])) {
+          acceptedActions = Number(saved[1])
+          at = Number(saved[2]) as Checkpoint
+        }
+      }
       restore(); resize(); stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
       ui.actionBtn.addEventListener('click', action); finishBtn.addEventListener('click', finish); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
     },
@@ -149,7 +164,7 @@ export function createChineseRattleDrum(ctx: SceneContext): SceneInstance {
       if (closing) {
         closing.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, closing.time + delta / .6)
         poseClosing(ease(closing.time)); if (closing.time === 1) completeFinish()
-      } else if (motion) { motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / .85); pose(motion.step, THREE.MathUtils.lerp(motion.from, 1, ease(motion.time))); if (motion.time === 1) settle() }
+      } else if (motion) { motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / (variantB ? Math.max(.1, .85 * (1 - motion.from)) : .85)); pose(motion.step, THREE.MathUtils.lerp(motion.from, 1, ease(motion.time))); if (motion.time === 1) settle() }
       if (active()) { matrices(); style.render() }
     },
     dispose() {

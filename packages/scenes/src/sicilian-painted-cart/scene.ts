@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -24,6 +25,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original everyday carretto craft miniature; not a religious triumphal float. */
 export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -160,6 +162,10 @@ export function createSicilianPaintedCart(ctx: SceneContext): SceneInstance {
     const target = checkpoint === 0 ? axleEnd : mat, ignore = moving()
     if (touch.occluded(x, y, target, { ignore })) return false
     const contact = projectTouchPoint(canvas, camera, checkpoint === 0 ? hub : grip)
+    if (interactionB && checkpoint === 1) {
+      const goal = projectTouchPoint(canvas, camera, mat)
+      if (!goal || !contact || Math.hypot(contact.x - goal.x, contact.y - goal.y) > 22) return false
+    }
     return !!contact && touch.hit(contact.x, contact.y, target, { ignore })
   }
   const reset = () => { dragging = false; maxTravel = 0; dropFeedback.clear(); if (!transition) restore() }

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Isolate the existing object, geometry and callback contract from the ending clock.
 // Real automatic endings are covered by quiet-ending-legacy-scenes and the craft integration suites.
@@ -245,4 +246,23 @@ describe('milagros craft', () => {
     pointer(s.hit, 'pointerup', alignedPin, 2)
     expect(s.onProgress).toHaveBeenLastCalledWith(2)
   })
+})
+
+it('B discards a cancelled selection and an out-and-back tap', () => {
+  setInteractionVariant('B')
+  try {
+    const onVariantChange = vi.fn()
+    const s = mount(0, { initialVariant: 'flower', onVariantChange })
+    const p = s.point('milagros-symbol-1')
+    pointer(s.hit, 'pointerdown', p)
+    pointer(s.hit, 'pointercancel', p)
+    pointer(s.hit, 'pointerdown', p)
+    pointer(s.hit, 'pointermove', [p[0] + 20, p[1]])
+    pointer(s.hit, 'pointerup', p)
+    expect(onVariantChange).not.toHaveBeenCalled()
+    expect(s.onProgress).not.toHaveBeenCalled()
+    pointer(s.hit, 'pointerdown', p)
+    pointer(s.hit, 'pointerup', p)
+    expect(onVariantChange).toHaveBeenCalledExactlyOnceWith('hand')
+  } finally { setInteractionVariant('A') }
 })

@@ -1,20 +1,29 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { interactionVariant, subscribeInteractionVariant } from "@wbr/shared/interaction-variant";
 import { SceneBadge } from "./scene-icons";
 
-/** Keep page copy inside the card without adding React children to an engine-owned host. */
-export function SceneStageCard({
-  children,
-  intention,
-  sceneId,
-  stage = "day",
-  reducedMotion = false,
-}: {
+type SceneStageCardProps = {
   children: ReactNode;
   intention?: ReactNode;
   sceneId?: string;
   stage?: "day" | "night";
   reducedMotion?: boolean;
-}) {
+};
+
+export function SceneStageCard(props: SceneStageCardProps) {
+  const variant = useSyncExternalStore(subscribeInteractionVariant, interactionVariant, interactionVariant);
+  // Recreate the engine and its loading curtain without restarting the visit or losing its checkpoint.
+  return <SceneStage key={variant} {...props} />;
+}
+
+/** Keep page copy inside the card without adding React children to an engine-owned host. */
+function SceneStage({
+  children,
+  intention,
+  sceneId,
+  stage = "day",
+  reducedMotion = false,
+}: SceneStageCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [unveiled, setUnveiled] = useState(!sceneId);
 

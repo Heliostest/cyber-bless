@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const MOVING = ['橙子从准备板抬起，轻轻移入盘中……', '青苹�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createVietnameseFiveFruitTray(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -35,6 +37,8 @@ export function createVietnameseFiveFruitTray(ctx: SceneContext): SceneInstance 
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createVietnameseFiveFruitTrayModel(); scene.add(model.root)
+  // Keep the first pickup clear of the apple in front, including its drag anchor.
+  if (interactionB) model.anchors[0] = [-.09, .40, .06]
   const placement = createPosePlacement(canvas, camera, model, scene), spatialSteps = new Set([0,1,2])
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }

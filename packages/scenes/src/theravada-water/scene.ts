@@ -1,5 +1,7 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin } from '../craft-material-finishes'
 import { bindSceneAttribute, bindSceneText } from '../scene-localization'
+import { createObjectPointer } from '../object-pointer'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -42,6 +44,7 @@ function setSafeText(
 }
 
 export function createTheravadaWater(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -464,7 +467,7 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   }
 
   const onActionTap = () => {
-    if (disposed || !canAct() || interactionPointerId !== null) return
+    if (disposed || !canAct() || interactionPointerId !== null || tapPointer?.isBusy() || pourPointer?.isBusy()) return
     if (step === 'tilt') goDrag()
     else if (step === 'drag') goAnjali()
     else if (step === 'anjali') completeScene()
@@ -483,7 +486,11 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
     pourStream.reset()
     setHint(COPY.hintTilt)
   }
+  let pourPointer: ReturnType<typeof createObjectPointer> | undefined
+  let tapPointer: ReturnType<typeof createObjectPointer> | undefined
+  let tapMoved = false
   const onHitDown = (e: PointerEvent) => {
+    if (interactionB && step !== 'drag') return
     if (interactionPointerId !== null) return
     downX = e.clientX
     downY = e.clientY
@@ -533,30 +540,58 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
   const onInputBlur = () => onHitCancel()
 
   const wireGestures = () => {
+    if (interactionB) tapPointer = createObjectPointer(hitLayer, {
+      isActive: () => !disposed && canAct() && step === 'anjali',
+      canStart: onOffering,
+      onStart(x,y) {
+        downX = x
+        downY = y
+        tapMoved = false
+      },
+      onMove(x,y) { tapMoved ||= Math.hypot(x-downX, y-downY) >= 12 },
+      onRelease(x,y) { if (!tapMoved && onOffering(x,y)) completeScene() },
+    })
     hitLayer.addEventListener('pointerdown', onHitDown)
     hitLayer.addEventListener('pointercancel', onHitCancel)
     hitLayer.addEventListener('lostpointercapture', onHitCancel)
     window.addEventListener('blur', onInputBlur)
     stopClaim = claimObjectTouches(hitLayer, onInteractiveObject)
-    tiltHandle = gestures.createTilt({
-      startsOn: (x, y) => canAct() && step === 'tilt' && onPitcher(x, y),
-      pourAngleDeg: 40,
-      holdMs: 0,
-      onAngle: (deg) => {
-        if (!canAct() || step !== 'tilt') return
-        const t = Math.min(1, Math.abs(deg) / 40)
-        pourProgress = t
-        pitcherGroup.rotation.z = -THREE.MathUtils.degToRad(Math.min(Math.abs(deg), 70) * 0.7)
-        pourFlow = t > 0.45 ? THREE.MathUtils.clamp((t - 0.45) / 0.55, 0, 1) : 0
-        if (t > 0.6) setHint(COPY.hintPouring)
-      },
-      onPour: () => {
-        if (step !== 'tilt') return
-        goDrag()
-      },
-    })
-    tiltHandle.mount(hitLayer, {})
-    handles.push(tiltHandle)
+    const previewPour = (deg: number) => {
+      if (!canAct() || step !== 'tilt') return
+      const t = Math.min(1, Math.abs(deg) / 40)
+      pourProgress = t
+      pitcherGroup.rotation.z = -THREE.MathUtils.degToRad(Math.min(Math.abs(deg), 70) * 0.7)
+      pourFlow = t > 0.45 ? THREE.MathUtils.clamp((t - 0.45) / 0.55, 0, 1) : 0
+      if (t > 0.6) setHint(COPY.hintPouring)
+    }
+    if (interactionB) {
+      pourPointer = createObjectPointer(hitLayer, {
+        isActive: () => !disposed && canAct() && step === 'tilt',
+        canStart: onPitcher,
+        onStart(x,y) { downX = x; downY = y; tilting = true },
+        onMove(x,y) {
+          const dy = Math.abs(y-downY)
+          if (Math.abs(x-downX) > Math.max(20, dy/2)) { resetUnfinishedPour(); return }
+          previewPour(dy)
+          if (dy >= 40 && pourPointer?.finish()) goDrag()
+        },
+        onRelease: () => onHitCancel(),
+        onCancel: () => onHitCancel(),
+      })
+    } else {
+      tiltHandle = gestures.createTilt({
+        startsOn: (x, y) => canAct() && step === 'tilt' && onPitcher(x, y),
+        pourAngleDeg: 40,
+        holdMs: 0,
+        onAngle: previewPour,
+        onPour: () => {
+          if (step !== 'tilt') return
+          goDrag()
+        },
+      })
+      tiltHandle.mount(hitLayer, {})
+      handles.push(tiltHandle)
+    }
 
     dragHandle = gestures.createDrag({
       startsOn: (x, y) => canAct() && step === 'drag' && onPetal(x, y),
@@ -600,6 +635,8 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
     update(dt: number) {
       if (disposed || !started) return
       if (!canAct()) {
+        tapPointer?.cancel()
+        pourPointer?.cancel()
         onHitCancel()
         tiltHandle?.setEnabled(false)
         dragHandle?.setEnabled(false)
@@ -685,6 +722,8 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
       resizeObserver?.disconnect()
       resizeObserver = null
       stopClaim()
+      tapPointer?.dispose()
+      pourPointer?.dispose()
       hitLayer.removeEventListener('pointerdown', onHitDown)
       hitLayer.removeEventListener('pointermove', onHitMove)
       hitLayer.removeEventListener('pointerup', onHitUp)

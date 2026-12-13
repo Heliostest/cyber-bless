@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -26,6 +27,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original open six-point beadwork; no borrowed artisan ornament pattern. */
 export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, checkpoint: Checkpoint = 0
@@ -135,7 +137,7 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   const enabled = (step: number) => () => inputActive() && !transition && checkpoint === step
   const removeCues = [
     addInteractionCue(grip, { kind: 'drag', label: '拿起最后一串珠', priority: 3, enabled: enabled(0), destination: joint, targetLabel: '接到这颗银珠' }),
-    addInteractionCue(center, { kind: 'rotate', label: COPY.rotate, priority: 3, enabled: () => inputActive() && !transition && checkpoint > 0 && checkpoint < 3 }),
+    interactionB ? () => {} : addInteractionCue(center, { kind: 'rotate', label: COPY.rotate, priority: 3, enabled: () => inputActive() && !transition && checkpoint > 0 && checkpoint < 3 }),
   ]
   finishCraft(world,
     [silver, burnish(0x718db4, 0xc6e7f3, 0xfffef5) + `col+=.13*pow(gloss,5.);`],
@@ -167,7 +169,7 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => ui.hitLayer.addEventListener(type, guardCallbackInput, true))
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
-    isActive: inputActive,
+    isActive: () => inputActive() && (!interactionB || checkpoint === 0),
     canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return touch.hit(x, y, checkpoint === 0 ? loose : star, { radius: 22 }) },
     onStart(x, y) {
       withHostCallbacks(() => feedback.prepare()); if (!inputActive()) { pointer.cancel(); return }
@@ -209,8 +211,8 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
     ui.renderDots(checkpoint === 0 ? 0 : checkpoint === 3 ? 2 : 1, 2); ui.actionBtn.hidden = checkpoint === 3; ui.actionBtn.disabled = !inputActive() || !!transition || checkpoint === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !transition && checkpoint < 3 ? 'auto' : 'none'
     setSafeText(ui.actionBtn, checkpoint === 0 ? COPY.assembleAction : COPY.quietAction, safe)
-    setSafeText(ui.hintEl, transition ? COPY.moving : checkpoint === 0 ? COPY.assemble : checkpoint < 3 ? COPY.rotate : COPY.done, safe)
-    setPlacementInspectionHelp(ui.hintEl,!transition&&checkpoint>0&&checkpoint<3)
+    setSafeText(ui.hintEl, transition ? COPY.moving : checkpoint === 0 ? COPY.assemble : checkpoint < 3 ? (interactionB ? COPY.quiet : COPY.rotate) : COPY.done, safe)
+    setPlacementInspectionHelp(ui.hintEl,!interactionB&&!transition&&checkpoint>0&&checkpoint<3)
     ending.sync(checkpoint > 0 && checkpoint < 3 && !transition)
   }
   // Keep acceptance atomic across synchronous host input, update, and disposal.
@@ -256,7 +258,7 @@ export function createCzechBeadStar(ctx: SceneContext): SceneInstance {
       started = true; const initial = ctx.initialProgress ?? 0
       checkpoint = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
       restore(); resize(); stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
-      ui.actionBtn.addEventListener('click', action); ui.actionBtn.addEventListener('keydown', inspectKey); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
+      ui.actionBtn.addEventListener('click', action); if (!interactionB) ui.actionBtn.addEventListener('keydown', inspectKey); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
     },
     update(dt) {
       if (!started || disposed || notifying) return

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -23,6 +24,7 @@ const MOVING = ['水勺带起清水……', '清水流过筛中的硬币……',
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createZeniaraiCoinWashing(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -55,6 +57,11 @@ export function createZeniaraiCoinWashing(ctx: SceneContext): SceneInstance {
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => pose(at, 0)
+  if (interactionB) {
+    // The pour animation starts its stream at this local point on the cup.
+    model.targets[1] = model.cup
+    model.anchors[1] = [-.13, .16, 0]
+  }
   const placementRoots=model.roots,placementAnchors=model.anchors
   const isPlacementStep=(step:number)=>true
   const placement=createPosePlacement(canvas,camera,{pose:model.pose,roots:placementRoots,targets:model.targets,anchors:placementAnchors},scene, {destination(step,goal){

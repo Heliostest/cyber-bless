@@ -1,3 +1,4 @@
+import { completeQuietly } from './pointer-guards'
 import * as THREE from 'three'
 import type { SceneContext } from './contract'
 import type { StepOverlay } from './procedural-kit'
@@ -122,7 +123,7 @@ export function createQuietEnding(ctx: Context, options: Options) {
       if (!active() || phase !== 'running' || p < 1) return
       // Set the terminal phase before callbacks which may reenter, pause or dispose.
       phase = 'finished'; completing = true; restore(); status.hidden = true; delete overlay.dataset.quietEnding
-      try { options.complete() } finally { completing = false }
+      try { completeQuietly(ui.hitLayer, () => options.complete()) } finally { completing = false }
     },
     dispose() {
       if (disposed) return

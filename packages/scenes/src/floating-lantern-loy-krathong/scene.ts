@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin } from '../craft-material-finishes'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
 import { createSurfaceRipple } from '@wbr/scene-runtime/soft-plume'
@@ -11,7 +12,7 @@ import { addInteractionCue } from '../scene-localization'
 import { createStylizedWater } from '@wbr/scene-runtime/stylized-water'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import { addStageLights, CEL_STYLE, createLampHalo, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import {
@@ -38,6 +39,7 @@ type Motion = { step: number; t: number; from: THREE.Vector3; text: string }
 
 /** Original folded banana-leaf float; the Thai festival branch only. */
 export function createFloatingLantern(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   const returning = ctx.returning === true
   const returnHint = '把叶舟拖向涟漪，以这一点光留下感谢。'
@@ -322,10 +324,13 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
     }
     // Terminal state precedes host callbacks: quiet and returning paths never submit text.
     if (step === 3 && text && !returning) ctx.saveWish?.(text)
+    if (interactionB && !active()) return
     ctx.onProgress?.(step)
+    if (interactionB && !active()) return
     const cue = step === 1 ? 'paper' : step === 2 ? 'air' : 'water'
     const cueStrength = step === 1 ? 0.52 : step === 2 ? 0.58 : 0.65
     feedback.impact({ freqs: step === 3 ? [392, 587] : [440, 660], duration: .25, gain: .02, cue, cueStrength })
+    if (interactionB && !active()) return
     if (step === 3) overlay.dispatchEvent(new CustomEvent('scene:complete',{bubbles:true}))
   }
   function begin(text = '', arrived = false) {
@@ -336,7 +341,12 @@ export function createFloatingLantern(ctx: SceneContext): SceneInstance {
   }
   const trackTravel = (x:number,y:number) => { maxTravel = Math.max(maxTravel,Math.hypot(x-down.x,y-down.y)) }
   const placementReady = (x: number, y: number) => step !== 1 && maxTravel > 0
-    && placementHit(canvas, camera, step === 0 ? flowerSource : boatSource, x, y, (px, py) => ray.hits(px, py, [step === 0 ? flowerSeat : waterTarget]))
+    && placementHit(canvas, camera, step === 0 ? flowerSource : boatSource, x, y, (px, py) => {
+      if (ray.hits(px, py, [step === 0 ? flowerSeat : waterTarget])) return true
+      if (!interactionB || step !== 0 || !insideCanvas(canvas, px, py)) return false
+      const seat = projectTouchPoint(canvas, camera, flowerSeat)
+      return !!seat && Math.hypot(px - seat.x, py - seat.y) <= 16
+    })
   const pointer = createObjectPointer(ui.hitLayer,{
     isActive:active,
     canStart(x,y) { matrices(); return ready() && step<3 && touch.hit(x,y,step===0?flower:step===1?[wickSource,candle]:[boat,flower],{radius:22}) },

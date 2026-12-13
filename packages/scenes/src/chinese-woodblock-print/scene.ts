@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, paper as paperTint, timber, woven } from '../craft-material-finishes'
 import { sceneTemplate } from '../scene-localization'
 import { createQuietEnding } from '../quiet-ending'
@@ -319,6 +320,7 @@ function makePaperDataTexture(pixels: Uint8Array<ArrayBuffer>): THREE.DataTextur
 
 /** A secular original branch print: the materials and transfer, not a ritual reproduction. */
 export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, locked = false, suspended = false, at: Checkpoint = 0
@@ -614,6 +616,45 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
     return belongsTo(ray.aim(x, y).intersectObjects(meshes, false)[0]?.object, target)
   }
   let acceptedRub = 0, acceptedMinX = Infinity, acceptedMaxX = -Infinity
+  const previous = new THREE.Vector2()
+  let peelDrift = 0
+  const sampleRub = (x: number, y: number) => {
+    const contact = visibleHit(x, y, paper, pad)
+    if (!ray.aim(x, y).ray.intersectPlane(plane, point)) return
+    pad.position.copy(point); pad.position.y += .095
+    if (contact) {
+      if (lastContact) rubTravel += lastContact.distanceTo(point)
+      lastContact = point.clone()
+      minRubX = Math.min(minRubX, point.x)
+      maxRubX = Math.max(maxRubX, point.x)
+    } else lastContact = null
+  }
+  // Clip to the stage before resampling, including the segment from pickup.
+  // Only consecutive visible contacts on the paper contribute distance.
+  const rubSegment = (x: number, y: number) => {
+    const r = canvas.getBoundingClientRect(), dx = x - previous.x, dy = y - previous.y
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) { lastContact = null; return }
+    let start = 0, end = 1
+    for (const [origin, delta, min, max] of [[previous.x, dx, r.left, r.left + r.width], [previous.y, dy, r.top, r.top + r.height]]) {
+      if (delta === 0) {
+        if (origin < min || origin > max) end = -1
+        continue
+      }
+      const a = (min - origin) / delta, b = (max - origin) / delta
+      start = Math.max(start, Math.min(a, b))
+      end = Math.min(end, Math.max(a, b))
+    }
+    if (start > 0) lastContact = null
+    if (end >= start) {
+      const count = Math.max(1, Math.ceil(Math.hypot(dx, dy) * (end - start) / 4))
+      for (let i = 0; i <= count; i++) {
+        const t = start + (end - start) * i / count
+        sampleRub(previous.x + t * dx, previous.y + t * dy)
+      }
+    }
+    if (end < 1) lastContact = null
+    previous.set(x, y)
+  }
   const rubComplete = () => rubTravel + 1e-6 >= .75 && maxRubX - minRubX + 1e-6 >= .45
   const reset = () => {
     dragging = false; travel = upward = 0; lastContact = null
@@ -635,23 +676,22 @@ export function createChineseWoodblockPrint(ctx: SceneContext): SceneInstance {
         : at === 1 ? touch.hit(x, y, corner, { ignore: cornerIgnore })
           : touch.hit(x, y, paper, { ignore: paperIgnore })
     },
-    onStart(x, y) { callbackBoundary(() => feedback.prepare()); if (!inputActive()) { pointer.cancel(); return }; down.set(x, y); dragging = at < 2; travel = upward = 0; lastContact = null },
+    onStart(x, y) { callbackBoundary(() => feedback.prepare()); if (!inputActive()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); peelDrift = 0; dragging = at < 2; travel = upward = 0; lastContact = null },
     onMove(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
       if (at === 0 && dragging) {
-        const contact = visibleHit(x, y, paper, pad)
-        if (ray.aim(x, y).ray.intersectPlane(plane, point)) {
-          pad.position.copy(point); pad.position.y += .095
-          if (contact) { if (lastContact) rubTravel += lastContact.distanceTo(point); lastContact = point.clone(); minRubX = Math.min(minRubX, point.x); maxRubX = Math.max(maxRubX, point.x) } else lastContact = null
-        }
-      } else if (at === 1 && dragging) { upward = Math.max(0, down.y - y); bend(THREE.MathUtils.clamp(upward / 64, 0, 1)) }
+        if (variantB) rubSegment(x, y)
+        else sampleRub(x, y)
+      } else if (at === 1 && dragging) {
+        if (variantB) peelDrift = Math.max(peelDrift, Math.abs(x - down.x))
+        upward = Math.max(0, down.y - y); bend(THREE.MathUtils.clamp(upward / 64, 0, 1)) }
       matrices()
       if (at === 0) sync()
     },
     onRelease(x, y) {
       matrices()
       const valid = at === 0 ? dragging && travel >= 8 && rubComplete() && visibleHit(x, y, paper, pad)
-        : at === 1 ? dragging && upward >= 42 && down.y - y >= 42 && Math.abs(x - down.x) < Math.max(70, upward * .8)
+        : at === 1 ? dragging && upward >= 42 && down.y - y >= 42 && (variantB ? peelDrift <= Math.max(22, upward * .6) : Math.abs(x - down.x) < Math.max(70, upward * .8))
           : travel < 12 && Math.hypot(x - down.x, y - down.y) < 12 && touch.hit(x, y, paper, { ignore: paperIgnore }) && !touch.occluded(x, y, paper, { ignore: paperIgnore })
       // A released contact stroke stays on the paper. Cancellation or a drop
       // away from it discards this stroke, preserving earlier accepted work.

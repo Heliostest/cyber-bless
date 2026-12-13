@@ -9,6 +9,7 @@ vi.mock('../quiet-ending', () => ({
   createQuietEnding: () => ({ sync() {}, update() {}, dispose() {}, completing: true, running: false }),
 }))
 
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Shared from '@wbr/shared'
@@ -285,4 +286,22 @@ describe('an original contemporary cloth banner', () => {
     const ray = new THREE.Raycaster(center, new THREE.Vector3(0, 0, -1))
     expect(ray.intersectObjects([sunMesh, clothMesh], false)[0]?.object.name).toBe('banner-original-sun')
   })
+})
+
+it('B keeps all four staff pickup offsets reachable', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1,{isReducedMotion: () => true},320)
+    const {object,cue} = enabledCues(s)[0]!
+    const p = object.localToWorld(new THREE.Vector3(...cue.anchor!)).project(s.camera)
+    const r = s.host.querySelector('canvas')!.getBoundingClientRect()
+    const capture = vi.spyOn(s.hit,'setPointerCapture')
+    for (const [dx,dy] of [[0,-16],[0,16],[-16,0],[16,0]]) {
+      const a: [number,number] = [r.left+(1+p.x)*r.width/2+dx, r.top+(1-p.y)*r.height/2+dy]
+      pointer(s.hit,'pointerdown',a)
+      expect(capture, String([dx,dy])).toHaveBeenCalledOnce()
+      pointer(s.hit,'pointercancel',a)
+      capture.mockClear()
+    }
+  } finally { setInteractionVariant('A') }
 })

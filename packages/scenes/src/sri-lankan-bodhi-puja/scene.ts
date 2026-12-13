@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -15,6 +16,7 @@ const MOVING = ['水壶缓缓离开石托……','壶口移近菩提树的根土
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createBodhiPuja(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -41,7 +43,8 @@ export function createBodhiPuja(ctx: SceneContext): SceneInstance {
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(true); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
+  let pendingSlosh = 0
+  const reset = () => { pendingSlosh = 0; moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(true); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -58,7 +61,9 @@ export function createBodhiPuja(ctx: SceneContext): SceneInstance {
       const prevAmount = amount
       const nextAmount = THREE.MathUtils.clamp(along / 60, 0, 1) * .20
       pose(at, nextAmount)
-      if (!(ctx.isReducedMotion?.() ?? false) && Math.abs(nextAmount - prevAmount) > .005) {
+      if (interactionB) {
+        if (!ctx.isReducedMotion?.()) pendingSlosh += nextAmount - prevAmount
+      } else if (!(ctx.isReducedMotion?.() ?? false) && Math.abs(nextAmount - prevAmount) > .005) {
         const impulse = (nextAmount - prevAmount) * 14
         model.triggerSlosh(at === 1 ? -impulse : impulse * .5, at === 0 ? -impulse * .5 : impulse * .35, .35)
       }
@@ -125,6 +130,12 @@ export function createBodhiPuja(ctx: SceneContext): SceneInstance {
       if (suspended) { suspended = false; sync() }
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       const quiet = ctx.isReducedMotion?.() ?? false
+      if (interactionB && (quiet || !!motion)) pendingSlosh = 0
+      if (Math.abs(pendingSlosh) >= .005) {
+        const impulse = THREE.MathUtils.clamp(pendingSlosh * 14, -.7, .7)
+        pendingSlosh = 0
+        model.triggerSlosh(at === 1 ? -impulse : impulse * .5, at === 0 ? -impulse * .5 : impulse * .35, .35)
+      }
       if (motion) {
         motion.time = quiet ? 1 : Math.min(1, motion.time + delta / 2.5)
         const eased=ease(motion.time)

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -33,8 +34,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -378,3 +379,12 @@ describe('free object inspection without forced route checkpoints',()=>{
     expect(s.complete).toHaveBeenCalledOnce()
   })
 });
+
+it('B allows an in-bounds cloth stroke on a short stage', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true }, 320, 224)
+    drag(s, 2, 0, 34, false)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
+})

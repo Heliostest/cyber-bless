@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -15,6 +16,7 @@ const MOVING = ['闭合的经盒缓缓离开准备托……','经盒移近右门
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createMezuzah(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -38,9 +40,29 @@ export function createMezuzah(ctx: SceneContext): SceneInstance {
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[0,-1],[1,0],[0,1]]
-  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const arrows = directions.map(([x,y]): [number,number] => [x,y])
+  function updateArrows() {
+    const savedAmount = amount
+    const { width, height } = canvas.getBoundingClientRect()
+    for (const i of [1]) {
+      const endpoint = (t: number) => {
+        pose(i,t)
+        return model.targets[i]!.localToWorld(new THREE.Vector3(...model.anchors[i]!)).project(camera)
+      }
+      const delta = endpoint(1).sub(endpoint(0))
+      const axis = new THREE.Vector2(delta.x * width, -delta.y * height).normalize()
+      if (axis.lengthSq()) axis.toArray(arrows[i]!)
+    }
+    pose(at, savedAmount)
+  }
+  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: interactionB ? arrows[i] : directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
-  const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
+  const axes = (dx: number, dy: number) => {
+    const original = directionalAxes(directions[at]!, dx, dy)
+    if (!interactionB || at !== 1) return original
+    const projected = directionalAxes(arrows[at]!, dx, dy)
+    return projected[0] > original[0] ? projected : original
+  }
   const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -92,6 +114,7 @@ export function createMezuzah(ctx: SceneContext): SceneInstance {
     // Include the lifting and doorway placement path at phone and desktop aspect ratios.
     for(const x of[-1.65,1.65])for(const y of[0,3.25])for(const z of[-.65,1.4]){const p=new THREE.Vector3(x,y,z).sub(target).applyQuaternion(inverse);distance=Math.max(distance,p.z+Math.abs(p.x)/(tangent*aspect*.86),p.z+Math.abs(p.y)/(tangent*.86))}
     camera.position.copy(target).addScaledVector(direction,distance);camera.lookAt(target);matrices()
+    if (interactionB) updateArrows()
   }
   restore(); sync()
   return {

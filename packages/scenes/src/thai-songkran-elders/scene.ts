@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -22,6 +23,7 @@ const MOVING = ['捧起清水碗……', '移到长辈手边……', '缓缓浇�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createSongkran(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -58,10 +60,11 @@ export function createSongkran(ctx: SceneContext): SceneInstance {
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const inspectRotate = (dx:number,dy:number) => { if (!carrying()) return; placement.rotate(dx*.012,0); model.refreshHeldWater(); matrices() }
+  let pouring = false
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if(isPlacementStep(at) && !placement.begin(carryStep(),x,y))pointer.cancel(); },
+    canStart(x, y) { if (pouring || motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
+    onStart(x, y) { pouring = interactionB && !carrying(); if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if(isPlacementStep(at) && !placement.begin(carryStep(),x,y))pointer.cancel(); },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
       if(isPlacementStep(at)){const ready=placement.move(x,y);model.refreshHeldWater();if(!invalid && ready && pointer.finish()){placement.capture();advance(true)};return}
@@ -73,13 +76,14 @@ export function createSongkran(ctx: SceneContext): SceneInstance {
       updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
     },
     onRelease(x, y) {
+      pouring = false
       if(isPlacementStep(at)){if(!invalid && placement.move(x,y)){placement.capture();advance()}else if(!invalid && insideCanvas(canvas,x,y))placement.release();else reset();return}
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
       const valid = !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel })
       if (valid) advance(); else reset()
     }, onRotate: inspectRotate,
     onRebase(x,y) { if (carrying()) placement.rebase(x,y) },
-    onInspectEnd() { if (carrying()) { placement.release(); model.refreshHeldWater(); } else reset() }, onCancel: reset,
+    onInspectEnd() { pouring = false; if (carrying()) { placement.release(); model.refreshHeldWater(); } else reset() }, onCancel() { pouring = false; reset() },
   })
   const sync = () => {
     if (motion || at === 3) delete ui.hintEl.dataset.ready

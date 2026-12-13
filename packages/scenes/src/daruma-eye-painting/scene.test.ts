@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -597,4 +598,19 @@ describe('Daruma eye painting', () => {
     pointer(ret.hit, 'pointerup', secondEye)
     expect(ret.progress).toEqual([1, 2])
   })
+})
+
+it('B requires a real eye tap when the brush was not picked up', async () => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount(0, { isReducedMotion: () => true })
+    const eye = s.point('daruma-eye-target-first')
+    pointer(s.hit,'pointerdown',eye)
+    pointer(s.hit,'pointermove',[eye[0]+60,eye[1]])
+    pointer(s.hit,'pointerup',eye)
+    expect(s.progress).toEqual([])
+    pointer(s.hit,'pointerdown',eye)
+    pointer(s.hit,'pointerup',eye)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

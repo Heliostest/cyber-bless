@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -53,6 +54,7 @@ function hexagon(radius: number, height: number, bevel = 0.012) {
 
 /** Three quiet object gestures, with an original reflection instead of a fortune grade. */
 export function createOmikuji(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let checkpoint: Checkpoint = 0, started = false, disposed = false, completed = false, dragging = false
@@ -308,7 +310,9 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
   const carried = () => checkpoint === 0 ? box : checkpoint === 1 ? stick : paper
   const source = () => checkpoint === 0 ? body : checkpoint === 1 ? stick : middle
   const destination = () => checkpoint === 0 ? tiltTarget : checkpoint === 1 ? drawTarget : pocket
+  let liftLocked = false, liftRejected = false
   const placementReady = (x: number, y: number) => travel > 0
+    && (!variantB || checkpoint !== 1 || (liftLocked && !liftRejected && Math.abs(x - start.x) <= 20))
     && placementHit(canvas, camera, source(), x, y, (px, py) => ray.hits(px, py, [destination()]))
   const matrix = () => { world.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const sync = () => {
@@ -373,6 +377,7 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
       })
     },
     onStart(x, y) {
+      liftLocked = liftRejected = false
       dragging = true; travel = 0; start.set(x, y); feedback.prepare()
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), carried().position)
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(carried().position).sub(point)
@@ -380,6 +385,13 @@ export function createOmikuji(ctx: SceneContext): SceneInstance {
     onMove(x, y) {
       if (!dragging) return
       travel = Math.max(travel, Math.hypot(x - start.x, y - start.y))
+      if (variantB && checkpoint === 1) {
+        if (liftRejected || travel < 8) return
+        const cross = Math.abs(x - start.x)
+        if (!liftLocked && start.y - y <= cross) { liftRejected = true; return }
+        if (cross > 20) return
+        liftLocked = true
+      }
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) {
         carried().position.copy(point).add(offset)
         if (checkpoint === 1) { stick.position.x = STICK.x; stick.position.z = STICK.z; stick.position.y = THREE.MathUtils.clamp(stick.position.y, STICK.y, DRAW.y + 0.16) }

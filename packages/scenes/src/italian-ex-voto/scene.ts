@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -13,7 +14,7 @@ import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
 import { createPathSweep } from '../path-sweep'
 import { addOfferingTable } from '../cozy-furniture'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import {
   addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage,
@@ -38,6 +39,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 
 /** Original ceramic studio miniature, inspired by painting as a record of thanks. */
 export function createItalianExVoto(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0
@@ -216,13 +218,22 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
   const ray = createPointerRay(canvas, camera), plane = new THREE.Plane(), point = new THREE.Vector3(), probe = new THREE.Vector3(), offset = new THREE.Vector3()
   const touch = createTouchTarget(canvas, camera, scene)
   const down = new THREE.Vector2()
-  const windowPath = createPathSweep(Array.from({ length: 5 }, (_, i) => { const p = WINDOW_START.clone().lerp(WINDOW_END, i / 4); return [p.x, p.y] as const }), .20)
-  const windowReady = (x: number, y: number) => (ray.aim(x, y).ray.intersectPlane(plane, probe) !== null && windowPath.complete([probe.x, probe.y], .30))
-    || (windowPath.progress === 1 && touch.hit(x, y, windowEnd, { ignore: [brush, windowLight] }))
+  const traceAxis = new THREE.Vector2()
+  const gateRadius = variantB ? .75 * WINDOW_START.distanceTo(WINDOW_END) / 4 : .20
+  const windowPath = createPathSweep(Array.from({ length: 5 }, (_, i) => { const p = WINDOW_START.clone().lerp(WINDOW_END, i / 4); return [p.x, p.y] as const }), gateRadius)
+  const windowReady = (x: number, y: number) => {
+    if (variantB) {
+      const progress = new THREE.Vector2(x - down.x, y - down.y).dot(traceAxis)
+      return progress >= .6 * traceAxis.lengthSq() && windowPath.complete([brush.position.x, brush.position.y])
+    }
+    return (ray.aim(x, y).ray.intersectPlane(plane, probe) !== null && windowPath.complete([probe.x, probe.y], .30))
+      || (windowPath.progress === 1 && touch.hit(x, y, windowEnd, { ignore: [brush, windowLight] }))
+  }
   const routeHit = (px: number, py: number) => !touch.occluded(px, py, routeOrigin, { ignore: brush }) && touch.hit(px, py, routeOrigin, { ignore: brush })
   const resetDrag = () => { dragging = false; maxTravel = 0; traceMoved = false; windowPath.reset(); if (!motion) { restorePose(); sync() } }
   const traceAt = (x: number, y: number) => {
     if (!ray.aim(x, y).ray.intersectPlane(plane, point)) return
+    if (variantB) point.add(offset)
     traceMoved = true; windowPath.sample([point.x, point.y]); brush.position.copy(point)
     windowLight.visible = true
     windowLight.geometry.setDrawRange(0, Math.floor(windowLight.geometry.index!.count * windowPath.progress / 3) * 3)
@@ -239,7 +250,16 @@ export function createItalianExVoto(ctx: SceneContext): SceneInstance {
     },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; traceMoved = false; windowPath.reset(); feedback.prepare()
-      if (checkpoint === 1) plane.set(new THREE.Vector3(0, 0, 1), -WINDOW_START.z)
+      if (checkpoint === 1) {
+        plane.set(new THREE.Vector3(0, 0, 1), -WINDOW_START.z)
+        if (variantB) {
+          const start = projectTouchPoint(canvas, camera, tip)
+          const end = projectTouchPoint(canvas, camera, windowEnd)
+          if (!start || !end || !ray.aim(x, y).ray.intersectPlane(plane, point)) { pointer.cancel(); return }
+          traceAxis.set(end.x - start.x, end.y - start.y)
+          offset.copy(brush.position).sub(point)
+        }
+      }
       else if (checkpoint === 0) {
         plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), tip.getWorldPosition(new THREE.Vector3()))
         if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(brush.position).sub(point)

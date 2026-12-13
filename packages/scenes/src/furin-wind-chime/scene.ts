@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishFurin } from './finish'
 import { createFurinPaintedFlowers } from './painted-flowers'
 import { createFurinHandling } from './handling'
@@ -49,6 +50,7 @@ const BELL_SWEEP = Math.PI * 0.55
 const PREVIEW_SECONDS = 3.2
 
 export function createFurinWindChime(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -91,6 +93,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   })
   const syncOverlayForStep = () => {
     if (handling && !handling.isHung()) { handling.sync(); return }
+    if (interactionB) delete hintEl.dataset.ready
     ui.actionBtn.disabled = false
     ui.actionBtn.setAttribute('aria-disabled', 'false')
     ui.renderDots(
@@ -560,8 +563,10 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
   let downX = 0
   let downY = 0
   let gestureOwned = false
+  let peakDrift = 0, peakCross = 0
   const onHitDown = (x: number, y: number) => {
     gestureOwned = true
+    if (interactionB) peakDrift = peakCross = 0
     tiltHandle?.setEnabled(step === 'idle')
     if (!prepareInput()) { objectPointer?.cancel(); return }
     downX = x
@@ -576,7 +581,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     dragSwing = 0
     gestureOwned = false
     const moved = Math.hypot(x - downX, y - downY)
-    if (moved >= 12 || !bellHitTest(x, y)) return
+    if ((interactionB && peakDrift >= 12) || moved >= 12 || !bellHitTest(x, y)) return
     if (step === 'idle') goRing()
     else if (step === 'listen') completeScene()
   }
@@ -587,6 +592,11 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
       isActive: () => !!handling?.isHung() && started && !disposed && !restoring && canAct(),
       canStart: (x, y) => (step === 'idle' || step === 'listen') && bellHitTest(x, y),
       onStart: onHitDown,
+      onMove: interactionB ? (x, y) => {
+        peakCross = Math.max(peakCross, Math.abs(x - downX))
+        peakDrift = Math.max(peakDrift, Math.hypot(x - downX, y - downY))
+        if (gestureOwned && step === 'idle' && downY - y >= 30 && peakCross <= 24) goRing()
+      } : undefined,
       onRelease: onHitUp,
       onCancel: onHitCancel,
     })
@@ -601,7 +611,9 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
         )
       },
       onPour: () => {
-        if (!canAct() || step !== 'idle') return
+        // B validates the upward stroke in object coordinates above. The tilt
+        // helper still drives the preview and accepts either sign for A.
+        if (interactionB || !canAct() || step !== 'idle') return
         goRing()
       },
     })
@@ -612,7 +624,7 @@ export function createFurinWindChime(ctx: SceneContext): SceneInstance {
     actionBtn.addEventListener('click', onActionTap)
   }
 
-  handling = createFurinHandling({ canvas, scene, camera, actor: pivot, world, ui,
+  handling = createFurinHandling({ interactionB, canvas, scene, camera, actor: pivot, world, ui,
     isActive: () => started && !disposed && !restoring && canAct(),
     isReducedMotion: () => !!ctx.isReducedMotion?.(), hit: bellHitTest,
     prepare: prepareInput,

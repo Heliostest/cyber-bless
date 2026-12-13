@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -442,6 +443,7 @@ function createStylizedWoodTextures(spec: StylizedWoodSpec): { map: THREE.DataTe
 
 /** A contemporary, original craft model; no church donation or sacrament is enacted. */
 export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -970,8 +972,24 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
     if (reduced()) { breezeGust = 0; updateSailSurface(0, 0, 0) }
     matrices()
   }
+  const contactDot = interactionB ? new THREE.Mesh(
+    new THREE.SphereGeometry(.035, 16, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffdf94, transparent: true, depthTest: false, depthWrite: false })
+  ) : null
+  if (contactDot) {
+    contactDot.visible = false
+    contactDot.renderOrder = 12
+    contactDot.raycast = () => {}
+    grip.add(contactDot)
+  }
+  const pickup = new THREE.Vector2()
+  function mastGuide() {
+    const goal = socket.getWorldPosition(new THREE.Vector3()).project(camera)
+    if (dragging) { goal.x += pickup.x; goal.y += pickup.y }
+    return goal.unproject(camera)
+  }
   const cueActive = (step: number) => () => active() && !motion && at === step
-  addInteractionCue(grip, { kind: 'drag', label: '握住桅杆下端', priority: 3, enabled: cueActive(0), destination: socket, targetLabel: '金色桅座' })
+  addInteractionCue(grip, { kind: 'drag', label: '握住桅杆下端', priority: 3, enabled: cueActive(0), destination: interactionB ? mastGuide : socket, targetLabel: '金色桅座' })
   addInteractionCue(handle, { kind: 'drag', label: '握住甲板木把手', priority: 3, enabled: cueActive(1), destination: cradleTarget, targetLabel: '船架前端木扣' })
   addInteractionCue(handle, { kind: 'tap', label: '轻点舟模细看', priority: 3, enabled: cueActive(2) })
   finishCraft(world,
@@ -1001,6 +1019,10 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
     canStart(x, y) { if (motion || at === 3) return false; matrices(); return touch.hit(x, y, at === 0 ? mast : at === 1 ? ship : [ship, mast], { radius: 22 }) },
     onStart(x, y) {
       feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2
+      if (interactionB && at === 0) {
+        const p = grip.getWorldPosition(new THREE.Vector3()).project(camera), r = canvas.getBoundingClientRect()
+        pickup.set(2*(x-r.left)/r.width-1-p.x, 1-2*(y-r.top)/r.height-p.y)
+      }
       const moving = at === 0 ? mast : ship
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), (at===0?grip:handle).getWorldPosition(new THREE.Vector3()))
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving.position).sub(point)
@@ -1103,6 +1125,7 @@ export function createAlandVotiveShip(ctx: SceneContext): SceneInstance {
       }
       ending.update(dt)
       if (disposed || !active()) return
+      if (contactDot) contactDot.visible = dragging && at === 0
       matrices(); style.render()
     },
     dispose() {

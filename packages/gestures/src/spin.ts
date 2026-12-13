@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { bindGesturePointer, capturePointer } from './pointer-ownership'
 import type { GestureHandle } from './types'
 
 export type SpinOpts = {
@@ -10,6 +12,7 @@ export type SpinOpts = {
 /** One full element width of horizontal drag ≈ one revolution (2π rad). */
 export function createSpin(opts: SpinOpts): GestureHandle {
   let el: HTMLElement | null = null
+  let binding: ReturnType<typeof bindGesturePointer> | undefined
   let enabled = true
   let tracking = false
   let owner: number | undefined
@@ -25,7 +28,7 @@ export function createSpin(opts: SpinOpts): GestureHandle {
     owner = e.pointerId
     moved = false
     lastX = e.clientX
-    el?.setPointerCapture(e.pointerId)
+    capturePointer(el, e.pointerId)
   }
 
   const onMove = (e: PointerEvent) => {
@@ -48,7 +51,8 @@ export function createSpin(opts: SpinOpts): GestureHandle {
 
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== owner) return
-    if (moved && e.clientX !== lastX) onMove(e)
+    const changed = e.clientX !== lastX
+    if (changed && (isInteractionB() ? Number.isFinite(e.clientX) && (moved || Math.abs(e.clientX - lastX) >= 12) : moved)) onMove(e)
     if (e.pointerId === owner) reset()
   }
   const onCancel = (e: PointerEvent) => { if (e.pointerId === owner) reset() }
@@ -56,28 +60,22 @@ export function createSpin(opts: SpinOpts): GestureHandle {
   return {
     mount(target) {
       el = target
-      el.addEventListener('pointerdown', onDown)
-      el.addEventListener('pointermove', onMove)
-      el.addEventListener('pointerup', onUp)
-      el.addEventListener('pointercancel', onCancel)
-      el.addEventListener('lostpointercapture', onCancel)
-      window.addEventListener('blur', reset)
+      binding = bindGesturePointer(target, {
+        owner: () => owner, enabled: () => enabled,
+        down: onDown, move: onMove, up: onUp, cancel: onCancel, reset,
+      })
     },
     update() {},
     dispose() {
       if (!el) return
-      el.removeEventListener('pointerdown', onDown)
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerup', onUp)
-      el.removeEventListener('pointercancel', onCancel)
-      el.removeEventListener('lostpointercapture', onCancel)
-      window.removeEventListener('blur', reset)
+      binding?.dispose()
+      binding = undefined
       el = null
       reset()
     },
     setEnabled(on) {
       enabled = on
-      if (!on) reset()
+      if (!on) (binding?.clear ?? reset)()
     },
   }
 }

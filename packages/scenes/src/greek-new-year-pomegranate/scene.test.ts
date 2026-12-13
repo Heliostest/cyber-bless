@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -355,4 +356,17 @@ describe('Greek household New Year pomegranate fragment', () => {
     expect(s.progress).toEqual([2, 3])
     expect(s.complete).toHaveBeenCalledOnce()
   })
+})
+
+it('B restores the same placement instruction and inspection help on cancel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), start = s.point(targetName(0), anchor(0))
+    const hint = s.overlay.querySelector<HTMLElement>('.scene-hint')!, text = hint.textContent
+    expect(text).not.toContain('提到')
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointercancel', start)
+    expect(hint.textContent).toBe(text)
+    expect(hint.dataset.placementInspection).toBe('true')
+  } finally { setInteractionVariant('A') }
 })

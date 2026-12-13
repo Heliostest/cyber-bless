@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -34,8 +35,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, completeInspection = true) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, completeInspection = true, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : width === 284 ? 390 : 408), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -550,4 +551,15 @@ describe('whole-carrier pickup', () => {
       expect(carrier.position.distanceTo(before), name).toBeLessThan(1e-9); expect(s.progress).toEqual([])
     }
   })
+})
+
+it('B uses the long pickup span for the placement radius on a short canvas', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, true, 224)
+    const [dx, dy] = placementDelta(s, 0)
+    const fraction = 1 - 18 / Math.hypot(dx, dy)
+    drag(s, 0, dx * fraction, dy * fraction, false)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

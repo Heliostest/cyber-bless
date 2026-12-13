@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
@@ -25,6 +26,7 @@ const SHELL_ANCHOR: XYZ = [.0125, 0, .07848191718467962]
 
 /** Prepared yellow land-snail shells on an original shallow display tray. */
 export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -166,15 +168,33 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
 
   const spatialTargets=[lastBody,grip],spatialAnchors:XYZ[]=[SHELL_ANCHOR,[0,0,.018]]
   const spatialGoals=spatialTargets.map((target,i)=>{threadAmount=1;gatherAmount=i===1?1:0;setShape();return target.localToWorld(new THREE.Vector3(...spatialAnchors[i]!))});threadAmount=gatherAmount=0;setShape()
+  const threadGuide = interactionB ? new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+    new THREE.LineBasicMaterial({color: 0xffcf79, transparent: true, opacity: .9, depthTest: false, depthWrite: false})
+  ) : null
+  if (threadGuide) {
+    threadGuide.renderOrder = 10
+    threadGuide.visible = false
+    scene.add(threadGuide)
+  }
   const railStart=new THREE.Vector2(),railPath=new THREE.Vector2();let railRadius=0,spatialInvalid=false
   const project=(p:THREE.Vector3)=>{const q=p.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(q.x+1)*r.width/2,r.top+(1-q.y)*r.height/2)}
   const prepareRail=(x:number,y:number)=>{spatialInvalid=false;const from=project(spatialTargets[at]!.localToWorld(new THREE.Vector3(...spatialAnchors[at]!))),goal=project(spatialGoals[at]!.clone());railStart.set(x,y);railPath.copy(goal).sub(from);railRadius=Math.min(22,railPath.length()*.42)}
-  const moveRail=(x:number,y:number)=>{if(spatialInvalid||!insideCanvas(canvas,x,y))return false;const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railStart).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1);if(at===0)setThread(n);else setGather(n);matrices();return n>0&&project(spatialTargets[at]!.localToWorld(new THREE.Vector3(...spatialAnchors[at]!))).distanceTo(project(spatialGoals[at]!.clone()))<=railRadius&&!touch.occluded(x,y,spatialTargets[at]!,{ignore:world})}
+  const moveRail=(x:number,y:number)=>{if(spatialInvalid||!insideCanvas(canvas,x,y))return false
+    const delta = new THREE.Vector2(x,y).sub(railStart)
+    if (interactionB && at === 1) {
+      const axis = railPath.clone().normalize()
+      if (Math.abs(delta.cross(axis)) > Math.max(12, delta.dot(axis)*.2)) {
+        setGather(0); matrices()
+        return false
+      }
+    }
+    const n=THREE.MathUtils.clamp(delta.dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1);if(at===0)setThread(n);else setGather(n);matrices();return n>0&&project(spatialTargets[at]!.localToWorld(new THREE.Vector3(...spatialAnchors[at]!))).distanceTo(project(spatialGoals[at]!.clone()))<=railRadius&&!touch.occluded(x,y,spatialTargets[at]!,{ignore:world})}
 
   const enabled = (step: number) => () => inputActive() && !motion && at === step
   const removeCues = [
     addInteractionCue(lastBody, { kind: 'drag', destination:()=>spatialGoals[0]!.clone(),targetLabel:'串末穿孔位置', label: '向左穿入小螺壳', anchor: SHELL_ANCHOR, priority: 3, enabled: enabled(0) }),
-    addInteractionCue(grip, { kind: 'drag', destination:()=>spatialGoals[1]!.clone(),targetLabel:'线端收拢位置', label: '向上拉拢线端', anchor: [0, 0, .018], priority: 3, enabled: enabled(1) }),
+    addInteractionCue(grip, { kind: 'drag', destination:()=>spatialGoals[1]!.clone(),targetLabel: interactionB ? undefined : '线端收拢位置', label: interactionB ? '线端收拢位置' : '向上拉拢线端', anchor: [0, 0, .018], priority: 3, enabled: enabled(1) }),
     addInteractionCue(quietBody, { kind: 'tap', label: '轻点贝链静看', anchor: SHELL_ANCHOR, priority: 3, enabled: enabled(2) }),
   ]
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2()
@@ -191,7 +211,7 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
   }
   const visibleHit = (x: number, y: number, target: THREE.Object3D) => touch.hit(x, y, target)
   const necklaceHit = (x: number, y: number) => touch.hit(x, y, [last, ...shells])
-  const reset = () => { dragging = false; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0; if (!motion && !disposed) restore() }
+  const reset = () => { if (threadGuide) threadGuide.visible = false; dragging = false; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0; if (!motion && !disposed) restore() }
   // Guard before the pointer controller: its inactive move path would otherwise
   // cancel the original owner during synchronous prepareFeedback reentry.
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -206,10 +226,15 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       down.set(x, y); dragging = at < 2; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0;if(at<2)prepareRail(x,y)
+      if (threadGuide && at === 1) {
+        threadGuide.geometry.setFromPoints([grip.localToWorld(new THREE.Vector3(...spatialAnchors[1]!)), spatialGoals[1]!])
+        threadGuide.geometry.computeBoundingSphere()
+        threadGuide.visible = true
+      }
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)){spatialInvalid=true;return}
-      if(dragging&&at<2){if(moveRail(x,y)&&pointer.finish()){dragging=false;begin(true)};return}
+      if(dragging&&at<2){if(moveRail(x,y)&&pointer.finish()){if (threadGuide) threadGuide.visible = false; dragging=false;begin(true)};return}
       const dx = x - down.x, dy = y - down.y
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(at === 0 ? dy : dx))
       moved = at === 0 ? -dx : -dy
@@ -217,6 +242,7 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
       matrices()
     },
     onRelease(x, y) {
+      if (threadGuide) threadGuide.visible = false
       if(at<2){const valid=dragging&&moveRail(x,y);dragging=false;if(valid)begin();else reset();return}
       matrices(); const dx = x - down.x, dy = y - down.y
       const valid = !spatialInvalid && maxTravel < 12 && Math.hypot(dx, dy) < 12 && necklaceHit(x,y)
@@ -229,8 +255,8 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     wishSlot.hidden = returning || at !== 2; writer?.setEnabled(inputActive() && !returning && at === 2 && !motion)
-    setSafeText(ui.actionBtn, at === 0 ? '向左穿入最后一枚螺壳' : at === 1 ? '向上拉拢线端' : '轻点贝链静看', safe)
-    setSafeText(ui.hintEl, motion ? motion.step === 0 ? COPY.threading : COPY.gathering : at === 0 ? COPY.thread : at === 1 ? COPY.gather : at === 2 ? returning ? COPY.returning : COPY.quiet : COPY.done, safe)
+    setSafeText(ui.actionBtn, at === 0 ? '向左穿入最后一枚螺壳' : at === 1 ? (interactionB ? '线端收拢位置' : '向上拉拢线端') : '轻点贝链静看', safe)
+    setSafeText(ui.hintEl, motion ? motion.step === 0 ? COPY.threading : COPY.gathering : at === 0 ? COPY.thread : at === 1 ? (interactionB ? '线端收拢位置' : COPY.gather) : at === 2 ? returning ? COPY.returning : COPY.quiet : COPY.done, safe)
     ending.sync(at === 2 && !motion)
   }
   function withHostCallbacks(work: () => void) { notifying = true; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
@@ -308,7 +334,7 @@ export function createNiueShellNecklace(ctx: SceneContext): SceneInstance {
       if (disposed) return
       ending.dispose(); disposed = true; lifecycleVersion++; pointer.dispose(); stopResize(); writer?.dispose(); writer = null; feedback.dispose(); removeCues.forEach(remove => remove()); ui.actionBtn.removeEventListener('click', action)
       guardedEvents.forEach(type => { window.removeEventListener(type, guardCallbackInput, true); ui.hitLayer.removeEventListener(type, guardCallbackInput, true) })
-      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); disposeTree(world); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
+      window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); threadGuide?.geometry.dispose(); threadGuide?.material.dispose(); disposeTree(world); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage')
     },
   }
 }

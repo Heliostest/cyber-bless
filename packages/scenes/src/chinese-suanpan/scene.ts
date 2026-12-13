@@ -1,7 +1,9 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
+import { createTouchTarget } from '../touch-target'
 import { createObjectPointer } from '../object-pointer'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createSuanpanModel } from './model'
@@ -18,6 +20,7 @@ const MOVING = ['三颗下珠沿竹杆靠近横梁……', '一颗上珠向横�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChineseSuanpan(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -49,13 +52,44 @@ export function createChineseSuanpan(ctx: SceneContext): SceneInstance {
     scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
+  const touch = variantB ? createTouchTarget(canvas, camera, scene) : null
+  const picksBead = (x: number, y: number) => {
+    const bead = model.targets[at]!, hit = nearest(x, y)
+    if (hit === bead) return true
+    if (!touch) return false
+    const center = screen(bead.localToWorld(new THREE.Vector3(...model.anchors[at]!)))
+    const distance = center.distanceTo(new THREE.Vector2(x, y))
+    if (distance > 22) return false
+    // Keep the halo on this rod, and respect taps nearer another bead.
+    const rod = bead.name.split('-')[2]
+    if (hit && /^abacus-(upper|lower|bamboo-rod)-/.test(hit.name)) {
+      if (!hit.name.startsWith('abacus-bamboo-rod-')) {
+        if (hit.name.split('-')[2] !== rod) return false
+        const other = screen(hit.localToWorld(new THREE.Vector3(...model.anchors[at]!)))
+        // Prefer the marked bead when the two projected distances differ by at most 2 px.
+        if (Math.hypot(other.x - x, other.y - y) + 2 < distance) return false
+      } else if (!hit.name.endsWith('-' + rod)) return false
+    }
+    return touch.hit(x, y, bead)
+  }
+  let locked = false
   const reset = () => { moved = invalid = false; if (!motion && !disposed) restore() }
   const slide = (x: number, y: number) => {
     if (invalid || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false
     const r = canvas.getBoundingClientRect()
     if (x < r.left || x > r.left + r.width || y < r.top || y > r.top + r.height) return false
     moved ||= x !== down.x || y !== down.y
-    const n = new THREE.Vector2(x - down.x, y - down.y).dot(rail) / rail.lengthSq()
+    const delta = new THREE.Vector2(x - down.x, y - down.y)
+    if (variantB) {
+      if (!locked && delta.length() < 8) return false
+      const cross = Math.abs(delta.cross(rail))
+      if ((!locked && delta.dot(rail) <= cross) || cross > 12 * rail.length()) {
+        invalid = true
+        return false
+      }
+      locked = true
+    }
+    const n = delta.dot(rail) / rail.lengthSq()
     pose(at, THREE.MathUtils.clamp(n, 0, 1))
     // The bead remains attached to its rod; acceptance reads its real beam-side
     // position, rather than the length or direction history of the finger path.
@@ -67,10 +101,10 @@ export function createChineseSuanpan(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return nearest(x, y) === model.targets[at] },
+    canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return picksBead(x, y) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
-      down.set(x, y); moved = invalid = false
+      down.set(x, y); locked = false; moved = invalid = false
       const source = model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))
       rail.copy(screen(goals[at]!)).sub(screen(source))
     },

@@ -1,9 +1,11 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
+import { createTouchTarget } from '../touch-target'
 import { createObjectPointer } from '../object-pointer'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createAngklungMaterials, type ResonatorFaceRole, writeResonatorVertexColor } from './angklung-materials'
@@ -18,6 +20,7 @@ const COPY = {
 
 /** Original object study: one angklung, one pitch with a quiet octave overtone. */
 export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -178,12 +181,14 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
     addInteractionCue(grip, { kind: 'drag', direction: [1, 0], label: '按住竹架或竹管，反复轻摇', anchor: [0, 0, .10], priority: 3, enabled: () => inputActive() && at < 3 }),
   ]
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), lastPointer = new THREE.Vector2()
+  const touch = variantB ? createTouchTarget(canvas, camera, scene) : null
+  const peak = new THREE.Vector2()
   const refreshMotionMode = () => {
     const next = ctx.isReducedMotion?.() ?? false
     if (next === reducedMode) return false
     reducedMode = next; restore()
     if (dragging) {
-      down.copy(lastPointer); dragOrigin.copy(offset); beatOrigin.copy(offset); strokeDirection.set(0, 0); lastMove = performance.now()
+      down.copy(lastPointer); dragOrigin.copy(offset); beatOrigin.copy(offset); peak.copy(offset); strokeDirection.set(0, 0); lastMove = performance.now()
       savedOffset.copy(offset); savedVelocity.copy(velocity); savedSway.copy(sway); savedSwayVelocity.copy(swayVelocity)
     }
     return true
@@ -207,11 +212,11 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return belongs(nearestHit(x, y)?.object, frame) },
+    canStart(x, y) { if (at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return belongs(nearestHit(x, y)?.object, frame) || !!touch?.hit(x, y, grip, { radius: 20 }) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       refreshMotionMode(); lastPointer.set(x, y)
-      down.set(x, y); dragging = true; dragOrigin.copy(offset); beatOrigin.copy(offset); strokeDirection.set(0, 0); lastMove = performance.now()
+      down.set(x, y); dragging = true; dragOrigin.copy(offset); beatOrigin.copy(offset); peak.copy(offset); strokeDirection.set(0, 0); lastMove = performance.now()
       savedOffset.copy(offset); savedVelocity.copy(velocity); savedSway.copy(sway); savedSwayVelocity.copy(swayVelocity); sync()
     },
     onMove(x, y) {
@@ -221,8 +226,20 @@ export function createIndonesianAngklung(ctx: SceneContext): SceneInstance {
       offset.set(THREE.MathUtils.clamp(dragOrigin.x + (x - down.x) * .004 * scale, -.28 * scale, .28 * scale), THREE.MathUtils.clamp(dragOrigin.y - (y - down.y) * .003 * scale, -.20 * scale, .20 * scale))
       const delta = offset.clone().sub(before), distance = Math.hypot(delta.x / (.004 * scale), delta.y / (.003 * scale))
       if (distance < .01) return
-      if (strokeDirection.dot(delta) < 0) beatOrigin.copy(before)
-      strokeDirection.copy(delta)
+      if (variantB) {
+        const change = offset.clone().sub(peak)
+        if (strokeDirection.dot(change) >= 0) {
+          peak.copy(offset)
+          strokeDirection.copy(delta)
+        } else if (Math.hypot(change.x / (.004 * scale), change.y / (.003 * scale)) >= 4) {
+          beatOrigin.copy(peak)
+          peak.copy(offset)
+          strokeDirection.copy(change)
+        }
+      } else {
+        if (strokeDirection.dot(delta) < 0) beatOrigin.copy(before)
+        strokeDirection.copy(delta)
+      }
       const now = performance.now(), dt = THREE.MathUtils.clamp((now - lastMove) / 1000, 1 / 120, .1)
       velocity.copy(delta).divideScalar(dt).clampScalar(-1.2, 1.2)
       sway.lerp(new THREE.Vector2(THREE.MathUtils.clamp(-velocity.x * .13, -.09 * scale, .09 * scale), THREE.MathUtils.clamp(velocity.y * .10, -.06 * scale, .06 * scale)), 1 - Math.exp(-18 * dt))

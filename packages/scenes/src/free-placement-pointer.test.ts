@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFreePlacementPointer } from './free-placement-pointer'
 
@@ -136,4 +137,51 @@ describe('free placement pointer ownership', () => {
     input(s.layer,'pointerdown'); input(s.layer,'pointermove',{x:90}); input(s.layer,'pointerup',{x:90})
     expect(s.start).not.toHaveBeenCalled(); expect(s.move).not.toHaveBeenCalled(); expect(s.release).not.toHaveBeenCalled()
   })
+})
+
+it.each([1, 6])('B waits for 6px of deliberate post-inspection travel, ending at %ipx', delta => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    input(s.layer,'pointerdown'); input(s.layer,'pointerdown',{id:2,x:70,primary:false})
+    input(s.layer,'pointerup',{id:2,x:70,primary:false})
+    input(s.layer,'pointermove',{x:51})
+    expect(s.move).not.toHaveBeenCalled()
+    input(s.layer,'pointerup',{x:50+delta})
+    expect(s.release).toHaveBeenCalledTimes(delta === 6 ? 1 : 0)
+    expect(s.inspectEnd).toHaveBeenCalledTimes(delta === 6 ? 0 : 1)
+  } finally { setInteractionVariant('A') }
+})
+
+it('B rejects inspection on a single-finger step through both lifts and cancels a captured far release', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), hint = document.createElement('div')
+    hint.className = 'scene-hint'; s.layer.after(hint)
+    input(s.layer,'pointerdown'); input(s.layer,'pointerdown',{id:2,x:70,primary:false})
+    input(s.layer,'pointermove',{x:95}); input(s.layer,'pointerup',{id:2,x:70})
+    expect(s.cancel).toHaveBeenCalledOnce()
+    expect(s.pointer.isBusy()).toBe(true)
+    input(s.layer,'pointerup',{x:96})
+    expect(s.release).not.toHaveBeenCalled(); expect(s.rotate).not.toHaveBeenCalled()
+    input(s.layer,'pointerdown'); input(s.layer,'pointerup',{x:400})
+    expect(s.release).not.toHaveBeenCalled(); expect(s.cancel).toHaveBeenCalledTimes(2)
+    hint.dataset.placementInspection = 'true'
+    input(s.layer,'pointerdown'); input(s.layer,'pointerdown',{id:2,x:70,primary:false})
+    input(s.layer,'pointermove',{x:95})
+    expect(s.rotate).toHaveBeenCalledOnce()
+  } finally { setInteractionVariant('A') }
+})
+
+it('B clears a consumed contact even if the quiet overlay stops its up', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    input(s.layer,'pointerdown')
+    expect(s.pointer.finish()).toBe(true)
+    document.body.addEventListener('pointerup', e => e.stopPropagation(), { capture:true, once:true })
+    input(s.layer,'pointerup')
+    expect(s.pointer.isBusy()).toBe(false)
+    expect(s.release).not.toHaveBeenCalled()
+  } finally { setInteractionVariant('A') }
 })

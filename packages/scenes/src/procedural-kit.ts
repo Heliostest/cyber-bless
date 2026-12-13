@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { acquireWarmWebGLRenderer } from '@wbr/scene-runtime'
 import {
@@ -682,7 +683,18 @@ export function createCameraStageFraming(
 /** Track the rendered canvas box: a tray can change it without resizing its host. */
 export function observeCanvasResize(canvas: HTMLCanvasElement, resize: () => void) {
   if (typeof ResizeObserver === 'undefined') return () => {}
-  const ro = new ResizeObserver(() => resize())
+  const variantB = isInteractionB()
+  let width = variantB ? canvas.clientWidth : 0, height = variantB ? canvas.clientHeight : 0
+  const ro = new ResizeObserver(() => {
+    if (variantB) {
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return
+      width = canvas.clientWidth; height = canvas.clientHeight
+      // Refit callbacks sample scripted poses. Release the grab and restore
+      // its baseline before those samples replace the current translation.
+      canvas.dispatchEvent(new Event('scene:before-resize'))
+    }
+    resize()
+  })
   ro.observe(canvas)
   return () => ro.disconnect()
 }

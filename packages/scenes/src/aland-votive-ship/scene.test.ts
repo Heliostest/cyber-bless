@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Preserve this suite's geometry, pointer and callback contract in isolation.
 // The real animation clock and legacy-input lock are covered in quiet-ending-atelier-scenes.test.ts.
@@ -339,4 +340,20 @@ describe('Åland original wooden sailing model', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const [type, listener, opts] of registrations) expect(removed.mock.calls.some(([t, l, o]) => t === type && l === listener && capture(o) === capture(opts)), type).toBe(true)
   })
+})
+
+it('B guides an off-center mast grab to the socket', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0,{isReducedMotion: () => true},320)
+    const [x,y] = s.point('ship-mast-grip')
+    event(s.hit,'pointerdown',[x,y-16])
+    const destination = cues(s)[0]!.cue.destination
+    if (typeof destination !== 'function') throw Error('Missing offset guide')
+    const r = s.host.querySelector('canvas')!.getBoundingClientRect(), p = destination().project(s.camera)
+    const target: [number,number] = [r.left+(1+p.x)*r.width/2, r.top+(1-p.y)*r.height/2]
+    event(s.hit,'pointermove',target)
+    event(s.hit,'pointerup',target)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

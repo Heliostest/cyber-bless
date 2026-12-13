@@ -1,10 +1,11 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createTouchTarget } from '../touch-target'
-import { completesDirectionalDrag } from '../directional-drag'
+import { completesDirectionalDrag, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createDiaboloModel } from './model'
 
@@ -20,6 +21,7 @@ const MOVING = ['提杆牵绳，双轮轻转……', '空竹轻轻飞起，再�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -56,8 +58,9 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
     matrices()
   }
   const restore = () => pose(at, 0)
-  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: i === 1 ? [-1, 0] : [0, i === 2 ? 1 : -1], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
-  removeCues.push(addInteractionCue(model.targets[1]!, { kind: 'drag', direction: [-1, 0], label: ACTIONS[1]!, anchor: model.anchors[1], priority: 3, enabled: () => inputActive() && !motion && at === 2 }))
+  const showStick = (step: number) => !variantB || !ui.hintEl.dataset.ready || gestureStep === step
+  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: i === 1 ? [-1, 0] : [0, i === 2 ? 1 : -1], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i && showStick(i) }))
+  removeCues.push(addInteractionCue(model.targets[1]!, { kind: 'drag', direction: [-1, 0], label: ACTIONS[1]!, anchor: model.anchors[1], priority: 3, enabled: () => inputActive() && !motion && at === 2 && showStick(1) }))
   const ray = createPointerRay(canvas, camera), touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const nearest = (x: number, y: number) => {
     const meshes: THREE.Object3D[] = []
@@ -65,7 +68,9 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
   const axes = (dx: number, dy: number) => gestureStep === 0 ? [-dy, dx] : gestureStep === 1 ? [-dx, dy] : [dy, dx]
-  const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
+  const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore()
+    if (variantB) updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe)
+  }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -87,6 +92,10 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // Reserve the visible assisted sequence for release, even when a fast drag arrives in one event.
       pose(gestureStep, THREE.MathUtils.clamp(along / 60, 0, 1) * .35, at === 2 && gestureStep === 1)
+      if (variantB) {
+        const ready = !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel })
+        updateDirectionalDragHint(ui.hintEl, ready, HINTS[at]!, safe)
+      }
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
@@ -95,6 +104,7 @@ export function createChineseDiabolo(ctx: SceneContext): SceneInstance {
     }, onCancel: reset,
   })
   const sync = () => {
+    if (variantB && (motion || at === 3)) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'

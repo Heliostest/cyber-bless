@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -338,3 +339,16 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', end);
   expect(s.progress).toEqual([at + 1]);
 });
+
+it('B explains automatic placement for each part', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    for (const at of [0, 1, 2]) {
+      expect(cues(s)[0]?.cue.label).toContain('靠近后自动放好')
+      expect(s.overlay.querySelector('.scene-hint')?.textContent).not.toContain('松手')
+      s.button.click()
+      expect(s.progress.at(-1)).toBe(at + 1)
+    }
+  } finally { setInteractionVariant('A') }
+})

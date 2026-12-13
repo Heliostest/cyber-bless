@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { createQuietEnding } from '../quiet-ending'
@@ -8,6 +9,7 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { createTouchTarget } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -156,6 +158,7 @@ function updatePliedTubeInPlace(mesh: THREE.Mesh<THREE.TubeGeometry>, points: XY
 
 /** An original swatch and one ordinary knit stitch, not an exclusive regional technique. */
 export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -468,8 +471,8 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
   const enabled = (step: number) => () => inputActive() && !motion && at === step
   const quietStitch = swatch.getObjectByName('wool-stitch-3-3')!
   const removeCues = [
-    addInteractionCue(grip, { kind: 'drag', direction: [-1, -1], label: '拿住木针，向左上穿入', anchor: [0, 0, .047], priority: 3, enabled: enabled(0) }),
-    addInteractionCue(grip, { kind: 'drag', direction: [1, 1], label: '向右下抽出新线圈', anchor: [0, 0, .047], priority: 3, enabled: enabled(1) }),
+    addInteractionCue(grip, { kind: 'drag', direction: variantB ? [-.8, -.6] : [-1, -1], label: '拿住木针，向左上穿入', anchor: [0, 0, .047], priority: 3, enabled: enabled(0) }),
+    addInteractionCue(grip, { kind: 'drag', direction: variantB ? [42, 46] : [1, 1], label: '向右下抽出新线圈', anchor: [0, 0, .047], priority: 3, enabled: enabled(1) }),
     addInteractionCue(quietStitch, { kind: 'tap', label: '轻点织片静看', anchor: [.046, .025, .202], priority: 3, enabled: enabled(2) }),
   ]
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2()
@@ -482,6 +485,9 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
     })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]
   }
+  const touch = variantB ? createTouchTarget(canvas, camera, scene) : null
+  const previous = new THREE.Vector2()
+  let pathTravel = 0
   const direction = () => at === 0 ? new THREE.Vector2(-.8, -.6) : new THREE.Vector2(42, 46).normalize()
   const reset = () => { dragging = moved = false; maxTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
   // Stop callback-dispatched input before the pointer controller can cancel its owner.
@@ -490,21 +496,27 @@ export function createFaroeseWoolKnit(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3) return false; matrices(); const hit = nearestHit(x, y); return at < 2 ? belongs(hit?.object, needle) : belongs(hit?.object, swatch) },
+    canStart(x, y) { if (motion || at === 3) return false; matrices(); const hit = nearestHit(x, y); return at < 2 ? belongs(hit?.object, needle) || !!touch?.hit(x, y, needle) : belongs(hit?.object, swatch) },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
+      previous.set(x, y)
+      pathTravel = 0
       down.set(x, y); dragging = at < 2; moved = false; maxTravel = maxCross = maxAlong = minAlong = backtrack = along = 0
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return
       const dx = x - down.x, dy = y - down.y, dir = direction()
+      if (variantB && dragging) {
+        pathTravel += Math.hypot(x - previous.x, y - previous.y)
+        previous.set(x, y)
+      }
       along = dx * dir.x + dy * dir.y; maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along)
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(dx * dir.y - dy * dir.x)); moved ||= maxTravel > 0
       if (dragging) { const amount = THREE.MathUtils.clamp(along / (at === 0 ? 60 : 62.29), 0, 1); at === 0 ? pose(amount, 0, 0, 0) : pose(1, amount, 1, 0) }
     },
     onRelease(x, y) {
       const dx = x - down.x, dy = y - down.y, dir = direction(), end = dx * dir.x + dy * dir.y
-      const valid = at < 2 ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: dx * dir.y - dy * dir.x, travel: maxTravel }, 42, at === 0 ? 60 : 62.29)
+      const valid = at < 2 ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: dx * dir.y - dy * dir.x, travel: variantB ? pathTravel : maxTravel }, 42, at === 0 ? 60 : 62.29)
         : maxTravel < 12 && Math.hypot(dx, dy) < 12 && belongs(nearestHit(x, y)?.object, swatch)
       dragging = false; if (valid) advance(); else reset()
     }, onCancel: reset,

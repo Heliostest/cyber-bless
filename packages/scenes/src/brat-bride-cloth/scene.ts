@@ -1,6 +1,7 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
@@ -23,6 +24,7 @@ const TOUCHDOWN_RATIO = .66
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at = 0
@@ -73,9 +75,19 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
   const resetPlacement = () => { clearCarryState(); placement.cancel(); model.pose(at, 0); placement.restoreCheckpoint(at); lastCarryPos.copy(model.cloth.position); matrices(); markDirty() }
   const canPlace = () => inputActive() && phase === 'placement' && !handoff
   const canSmooth = () => inputActive() && phase === 'smoothing' && !handoff
+  const sweepAnchor: [number,number,number] = [0,.05,0]
+  const sweepDirection: [number,number] = [1,0]
+  function showCoverage() {
+    if (!interactionB) return
+    if (phase !== 'smoothing') { delete ui.hintEl.dataset.progress; return }
+    const percent = Math.min(100, Math.floor(model.smoothing.progress() * 100 / .82))
+    ui.hintEl.dataset.progress = 'true'
+    setSafeText(ui.hintEl, sceneJoin(COPY.smooth, ` ↔ ${percent}%`), safe)
+    sweepAnchor[2] = model.smoothing.nextStrip()
+  }
   const removeCues = [
     addInteractionCue(model.cloth, { kind: 'drag', label: COPY.place, anchor: [0, .03, 0], priority: 3, destination: () => placement.destination(2), targetLabel: '当前安放位置', enabled: canPlace }),
-    addInteractionCue(model.cloth, { kind: 'drag', label: COPY.smooth, anchor: [0, .05, 0], direction: [1, 0], priority: 3, enabled: canSmooth }),
+    addInteractionCue(model.cloth, { kind: 'drag', label: COPY.smooth, anchor: sweepAnchor, direction: sweepDirection, priority: 3, enabled: canSmooth }),
   ]
   function sync() {
     markDirty()
@@ -87,6 +99,7 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
     ui.actionBtn.setAttribute('aria-disabled', String(!interactive)); ui.hitLayer.style.pointerEvents = interactive ? 'auto' : 'none'
     setSafeText(ui.actionBtn, phase === 'placement' || phase === 'settling' ? COPY.place : COPY.smooth, safe)
     setSafeText(ui.hintEl, phase === 'placement' ? COPY.carry : phase === 'smoothing' ? COPY.smoothing : phase === 'done' ? COPY.done : phase === 'finishing' ? COPY.finishing : COPY.settling, safe)
+    showCoverage()
   }
   function callbacks(work: () => void) { notifying = true; callbackVersion = lifecycle; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepare() { const version = lifecycle; callbacks(() => feedback.prepare()); return inputActive() && version === lifecycle }
@@ -192,12 +205,13 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
     matrices(); sync()
   }
 
-  function surfacePoint(x: number, y: number, clampNear = false) {
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !insideCanvas(canvas, x, y)) return undefined
+  function surfacePoint(x: number, y: number, clampNear = false, raw = false) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || (!raw && !insideCanvas(canvas, x, y))) return undefined
     matrices(); const rect = canvas.getBoundingClientRect()
     ndc.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2); ray.setFromCamera(ndc, camera)
     const world = ray.ray.intersectPlane(plane, new THREE.Vector3()); if (!world) return undefined
     const local = model.cloth.worldToLocal(world)
+    if (raw) return new THREE.Vector2(local.x,local.z)
     if (Math.abs(local.x) <= .86 && Math.abs(local.z) <= .41) {
       return new THREE.Vector2(THREE.MathUtils.clamp(local.x, -.825, .825), THREE.MathUtils.clamp(local.z, -.37, .37))
     }
@@ -206,11 +220,33 @@ export function createBratBrideCloth(ctx: SceneContext): SceneInstance {
       : undefined
   }
   let stroke: { saved: ReturnType<typeof model.smoothing.snapshot>; last: THREE.Vector2 | undefined; painted: boolean } | undefined
-  const cancelStroke = () => { if (stroke) { model.smoothing.restore(stroke.saved); stroke = undefined; markDirty() } }
+  const cancelStroke = () => { if (stroke) { model.smoothing.restore(stroke.saved); stroke = undefined; markDirty(); showCoverage() } }
   function sample(x: number, y: number) {
     if (!stroke) return
-    const next = surfacePoint(x, y, true)
-    if (next && stroke.last && model.smoothing.stroke(stroke.last, next)) { stroke.painted = true; markDirty() }
+    const next = surfacePoint(x, y, true, interactionB)
+    if (next && stroke.last) {
+      let from = stroke.last, to = next
+      if (interactionB) {
+        // Clip the full sample to both hems. Keep the raw end for re-entry.
+        const delta = next.clone().sub(from)
+        let enter = 0, exit = 1
+        for (const axis of ['x','y'] as const) {
+          const limit = axis === 'x' ? .825 : .37
+          if (!delta[axis]) {
+            if (Math.abs(from[axis]) > limit) exit = -1
+            continue
+          }
+          const a = (-limit-from[axis])/delta[axis], b = (limit-from[axis])/delta[axis]
+          enter = Math.max(enter, Math.min(a,b))
+          exit = Math.min(exit, Math.max(a,b))
+        }
+        if (exit <= enter) { stroke.last = next; return }
+        to = from.clone().addScaledVector(delta, exit)
+        from = from.clone().addScaledVector(delta, enter)
+        sweepDirection[0] = delta.x > 0 ? -1 : 1
+      }
+      if (model.smoothing.stroke(from, to)) { stroke.painted = true; markDirty(); showCoverage() }
+    }
     stroke.last = next
   }
   function finishSmoothing() {

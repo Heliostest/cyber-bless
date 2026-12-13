@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Isolate the existing object, geometry and callback contract from the ending clock.
@@ -331,3 +332,32 @@ it.each(['theravada-water', 'tibetan-wheel', 'furin-wind-chime', 'yeondeunghoe']
     }
   },
 )
+
+it.each(['shinto-torii', 'tanzaku-tanabata'])('B releases both %s owners when capture throws and up lands on the page', async id => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount(id, 1, true)
+    s.layer.setPointerCapture = () => { throw new Error('capture denied') }
+    s.pointer('pointerdown', s.source('drag'))
+    document.body.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 1 }))
+    expect(s.progress).toEqual([])
+    if (id === 'tanzaku-tanabata') s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap')!.click()
+    else {
+      const [x,y] = s.source('drag')
+      s.pointer('pointerdown', [x,y], 2); s.pointer('pointerup', [x,y+90], 2)
+    }
+    s.run(3)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
+})
+
+it.each(['furin-wind-chime','tibetan-wheel','theravada-water'])('B recognizes a release-only stroke on %s', async id => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount(id)
+    const [x,y] = s.source(id === 'furin-wind-chime' ? 'drag' : undefined)
+    s.pointer('pointerdown', [x,y])
+    s.pointer('pointerup', id === 'tibetan-wheel' ? [x-40,y] : [x,y-55])
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
+})

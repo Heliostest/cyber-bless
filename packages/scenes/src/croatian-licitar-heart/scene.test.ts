@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Preserve this suite's geometry, pointer and callback contract in isolation.
 // The real animation clock and legacy-input lock are covered in quiet-ending-atelier-scenes.test.ts.
@@ -36,8 +37,8 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : 560, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390, stageHeight?: number) {
+  const height = stageHeight ?? (width === 1280 ? 600 : 560), left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -344,4 +345,17 @@ describe('physical craft and owned resources', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const [type, listener, opts] of registrations) expect(removed.mock.calls.some(([t, l, o]) => t === type && l === listener && capture(o) === capture(opts)), type).toBe(true)
   })
+})
+
+it('B rejects a stationary placement and accepts the marked drag on a short stage', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const start = s.point('licitar-icing-grip')
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointerup', start)
+    expect(s.progress).toEqual([])
+    drag(s)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

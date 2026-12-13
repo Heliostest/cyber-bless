@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -317,4 +318,29 @@ describe('Valencian artisan folding fan', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B settles a fully extended stroke in 100 ms and preserves helper timing', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    const tip = s.scene.getObjectByName(targetName(0))!
+    const rest = tip.localToWorld(new THREE.Vector3(...anchor(0)))
+    const guide = cues(s)[0]!.object
+    expect(guide.getWorldPosition(new THREE.Vector3()).distanceTo(rest)).toBeLessThan(1e-5)
+    const [x, y] = s.point(targetName(0), anchor(0))
+    event(s.hit, 'pointerdown', [x, y])
+    event(s.hit, 'pointermove', [x + 60, y])
+    expect(tip.localToWorld(new THREE.Vector3(...anchor(0))).distanceTo(rest)).toBeGreaterThan(.5)
+    expect(guide.getWorldPosition(new THREE.Vector3()).distanceTo(rest)).toBeLessThan(1e-5)
+    event(s.hit, 'pointerup', [x + 60, y])
+    expect(s.progress).toEqual([])
+    s.run(.125)
+    expect(s.progress).toEqual([1])
+    s.button.click()
+    s.run(.125)
+    expect(s.progress).toEqual([1])
+    s.run()
+    expect(s.progress).toEqual([1, 2])
+  } finally { setInteractionVariant('A') }
 })

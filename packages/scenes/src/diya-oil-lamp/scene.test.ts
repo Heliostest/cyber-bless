@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
@@ -446,4 +447,32 @@ it('provides generous 22px wick and lamp touch targets and forgiving circular tr
  }
  fire('pointerup',finger)
  expect(progress).toEqual([1,2,3])
+})
+
+describe('B lamp gestures', () => {
+  beforeEach(() => setInteractionVariant('B'))
+  afterEach(() => setInteractionVariant('A'))
+
+  it('credits the visible orbit on the outer edge of the band', () => {
+    const s = mount(1, { isReducedMotion: () => true })
+    pointer(s, 'pointerdown', project(s, object('diya-held-target')))
+    let p: Point = [0, 0]
+    for (let i = 1; i <= 64; i++) {
+      const a = Math.PI / 2 + i * Math.PI / 32
+      const v = new THREE.Vector3(.9 * Math.cos(a), .84, .9 * Math.sin(a)).project(drawn.camera!)
+      p = [(1 + v.x) * 195, (1 - v.y) * 260]
+      pointer(s, 'pointermove', p)
+    }
+    pointer(s, 'pointerup', p)
+    expect(s.progress).toEqual([2])
+  })
+
+  it('lights a wick crossed between samples when released beyond it', () => {
+    const s = mount()
+    const a = project(s, object('diya-wick-target-0')), b = project(s, object('diya-wick-target-1'))
+    pointer(s, 'pointerdown', a)
+    pointer(s, 'pointerup', [b[0] + (b[0] - a[0]) * .65, b[1] + (b[1] - a[1]) * .65])
+    tapWick(s, 2)
+    expect(s.progress).toEqual([1])
+  })
 })

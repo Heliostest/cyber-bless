@@ -53,5 +53,9 @@
   "最后一个": "developer.SceneReview.13dfaa70",
   "重新开始": "developer.SceneReview.cc92cb4b",
   "每次切换从头体验 · 独立测试记录": "developer.SceneReview.2ecc082f",
-  "本应用以互动场景呈现器物、文化与日常心意，不替代真实宗教仪式，也不承诺宗教效力。": "developer.disclaimer.3fb5c5b7"
+  "本应用以互动场景呈现器物、文化与日常心意，不替代真实宗教仪式，也不承诺宗教效力。": "developer.disclaimer.3fb5c5b7",
+  "互动 A/B": "developer.interaction.title",
+  "A · 当前版": "developer.interaction.current",
+  "B · 改进版": "developer.interaction.improved",
+  "切换时会重新加载当前场景。": "developer.interaction.help"
 }

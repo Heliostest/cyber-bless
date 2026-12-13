@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -30,6 +31,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original carved gift spoon inspired by public Welsh craft; no copied maker design. */
 export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -196,8 +198,15 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
     const first = ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
     return (Array.isArray(targets) ? targets : [targets]).some(target => belongsTo(first, target))
   }
+  let snapRadius = 0
+  const clothGap = () => {
+    const source = projectTouchPoint(canvas, camera, clothGrip)
+    const goal = projectTouchPoint(canvas, camera, bowl)
+    return source && goal ? Math.hypot(source.x - goal.x, source.y - goal.y) : Infinity
+  }
   const automaticReady = (x: number, y: number) => {
     if (at >= 2 || !insideCanvas(canvas, x, y)) return false
+    if (variantB && at === 0 && !(Math.hypot(x - down.x, y - down.y) >= 10 && clothGap() <= snapRadius)) return false
     const contact = projectTouchPoint(canvas, camera, at === 0 ? clothGrip : spoon, [0,0,0])
     return !!contact && !touch.occluded(x,y,at === 0 ? bowl : seat,{ignore:moving()}) && touch.hit(contact.x, contact.y, at === 0 ? bowl : seat, { ignore: moving() })
   }
@@ -205,7 +214,9 @@ export function createWelshLoveSpoon(ctx: SceneContext): SceneInstance {
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) { if (motion || at === 3) return false; matrices(); return touch.hit(x, y, at === 0 ? cloth : spoon) },
-    onStart(x, y) { feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2; plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), moving().position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving().position).sub(point) },
+    onStart(x, y) {
+      if (variantB && at === 0) snapRadius = Math.min(22, .42 * clothGap())
+      feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2; plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), moving().position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving().position).sub(point) },
     onMove(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
       if (!dragging || !ray.aim(x, y).ray.intersectPlane(plane, point)) return

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { insideCanvas } from '../touch-target'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -20,6 +21,7 @@ const MOVING = ['从托架提起红色福字纸……', '把福字平稳移到�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChineseFuPaper(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, CARRY_HINT].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -44,7 +46,12 @@ export function createChineseFuPaper(ctx: SceneContext): SceneInstance {
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
   const restore = () => { pose(at, 0);; placement.restoreCheckpoint(at); matrices() }
-  const placement = createPosePlacement(canvas, camera, model, scene)
+  // All three legacy pickup poses now share one destination. Let placement
+  // measure the span from the restored checkpoint to that final contact.
+  const placement = createPosePlacement(canvas, camera, variantB ? {
+    ...model,
+    pose: (step, n) => model.pose(n === 1 ? 2 : step, n),
+  } : model, scene)
   const directions: [number, number][] = [[0,-1],[1,0],[0,-1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', destination: () => placement.destination(2), targetLabel: '当前安放位置', label: ACTIONS[2]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && canPlace() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
@@ -60,7 +67,7 @@ export function createChineseFuPaper(ctx: SceneContext): SceneInstance {
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
       invalid = false
-      if (!placement.begin(2, x, y)) pointer.cancel()
+      if (!placement.begin(variantB ? at : 2, x, y)) pointer.cancel()
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }

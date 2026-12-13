@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -20,6 +21,7 @@ const MOVING = ['跨过茅环，向左绕行……', '跨过茅环，向右绕�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChinowaKuguri(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -95,7 +97,19 @@ export function createChinowaKuguri(ctx: SceneContext): SceneInstance {
       if (valid) advance(); else reset()
     }, onCancel: reset,
   })
+  const pass = interactionB ? document.createElement('progress') : null
+  if (pass) {
+    const status = document.createElement('div')
+    status.className = 'scene-ending-status'
+    status.setAttribute('aria-hidden', 'true')
+    status.append(pass)
+    overlay.append(status)
+  }
   const sync = () => {
+    if (pass) {
+      pass.parentElement!.hidden = !motion
+      pass.value = motion?.time ?? 0
+    }
     if (motion || at === 3) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
@@ -133,6 +147,7 @@ export function createChinowaKuguri(ctx: SceneContext): SceneInstance {
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       if (motion) {
         motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / 5)
+        if (pass) pass.value = motion.time
         const eased=ease(motion.time)
         pose(motion.step, motion.from+(1-motion.from)*eased); if (motion.time === 1) settle()
       }

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // Isolate the existing object, geometry and callback contract from the ending clock.
 // Real automatic endings are covered by quiet-ending-legacy-scenes and the craft integration suites.
@@ -401,4 +402,17 @@ describe('omamori companion', () => {
       expect(pouchMat.userData.craftSurface).toBeUndefined()
     }
   })
+})
+
+it('B ignores a returning swipe over a pouch', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(), name = 'omamori-pouch-body-sage', start = s.point(name)
+    pointer(s.hit, 'pointerdown', start)
+    pointer(s.hit, 'pointermove', [start[0] + 35, start[1]])
+    pointer(s.hit, 'pointerup', start)
+    expect(s.progress).toEqual([])
+    tap(s, name)
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

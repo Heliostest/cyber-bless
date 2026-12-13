@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -219,4 +220,15 @@ describe('Sansi free performance', () => {
     const buttons=keys(s),renderer=rendered.renderer as THREE.WebGLRenderer;s.instance.dispose();s.instance.dispose();buttons.forEach(b=>b.click());s.button.click();s.instance.update(.05)
     expect(freed.size).toBe(resources.size);expect([...freed.values()].every(n=>n===1)).toBe(true);expect(renderer.dispose).toHaveBeenCalledOnce();expect(s.overlay.childElementCount).toBe(0);expect(s.haptic).not.toHaveBeenCalled()
   })
+})
+
+it('B plays a light downward pluck but ignores sideways motion', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount()
+    drag(s, 0, 20, 0)
+    expect(s.progress).toEqual([])
+    drag(s, 0, 0, 20)
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

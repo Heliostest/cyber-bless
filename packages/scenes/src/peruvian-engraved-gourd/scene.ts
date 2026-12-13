@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 ﻿import * as THREE from 'three'
@@ -7,7 +8,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { completesDirectionalDrag } from '../directional-drag'
+import { completesDirectionalDrag, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 
 type XYZ = [number, number, number]
@@ -32,6 +33,7 @@ const ANCHORS: XYZ[] = [surfacePoint(-.47, 1.05).toArray(), surfacePoint(.17, 1.
 
 /** Original leaf and hill study on a dried gourd, inspired by public Peruvian mate burilado craft. */
 export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -172,7 +174,9 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
     })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
-  const reset = () => { dragging = moved = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
+  const reset = () => {
+    if (interactionB && !disposed && ui.hintEl.dataset.ready) updateDirectionalDragHint(ui.hintEl, false, at === 0 ? COPY.cut : COPY.polish, safe)
+    dragging = moved = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -193,6 +197,12 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { pointer.cancel(); return }
       sample(x, y); moved ||= pathTravel > 0
+      if (interactionB && dragging) {
+        const ready = moved && completesDirectionalDrag({
+          along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: at === 0 ? y - down.y : x - down.x, travel: pathTravel,
+        }, 40, 75)
+        updateDirectionalDragHint(ui.hintEl, ready, at === 0 ? COPY.cut : COPY.polish, safe)
+      }
       if (dragging) { if (at === 0) cutAmount = THREE.MathUtils.clamp(along / 75, 0, 1); else polishAmount = THREE.MathUtils.clamp(along / 75, 0, 1); setShape(at as 0 | 1) }
     },
     onRelease(x, y) {
@@ -205,6 +215,7 @@ export function createPeruvianEngravedGourd(ctx: SceneContext): SceneInstance {
   })
   const ending = createQuietEnding(ctx, { ui, isActive: inputActive, duration: 3, motion: 'glow', targets: () => [shell], cancelInput: () => pointer.cancel(), complete: () => finish() })
   const sync = () => {
+    if (interactionB && (motion || !active() || at === 3)) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'

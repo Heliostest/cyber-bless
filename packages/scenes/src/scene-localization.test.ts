@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { configureLocale } from '@wbr/i18n'
 import { Object3D } from 'three'
@@ -95,4 +96,34 @@ describe('explicit scene copy bindings', () => {
     expect(button.textContent).toBe('Dejarlo aquí')
     stop()
   })
+})
+
+it('B follows the selected cue when the live priority and compactness switch', () => {
+  setInteractionVariant('B')
+  try {
+    let selected = 0
+    const objects = [new Object3D(),new Object3D()]
+    objects.forEach((object,i) => addInteractionCue(object, {kind:'tap', label:'写好了', enabled:()=>true,
+      get priority() { return selected === i ? 2 : 1 }, get compact() { return selected !== i } }))
+    const main = () => objects.map(o => o.userData.interactionCues[0] as InteractionCue)
+      .map(cue => [cue.priority,cue.compact])
+    expect(main()).toEqual([[2,false],[1,true]])
+    selected = 1
+    expect(main()).toEqual([[1,true],[2,false]])
+  } finally { setInteractionVariant('A') }
+})
+
+it('B shows the localized action alongside Assist without changing the accessible name', () => {
+  setInteractionVariant('B')
+  const button = document.createElement('button'); button.className = 'scene-bow-tap'
+  const stop = localizeSceneOverlay(button)
+  try {
+    bindSceneText(button,'写好了')
+    expect(button.querySelector('.scene-helper-label')?.textContent).toContain('写好了')
+    configureLocale('en')
+    expect(button.querySelector('.scene-helper-label')?.textContent).toContain('Done writing')
+    expect(button.getAttribute('aria-label')).toBe('Done writing')
+    button.classList.add('scene-continuous-finish'); bindSceneText(button,'结束仪式')
+    expect(button.querySelector('.scene-helper-label')).toBeNull()
+  } finally { stop(); setInteractionVariant('A') }
 })

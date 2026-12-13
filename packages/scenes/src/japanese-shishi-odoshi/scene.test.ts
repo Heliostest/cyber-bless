@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -287,4 +288,15 @@ describe('Gesture-assisted bamboo tipping water feature', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B rejects a second front pull when the tail is marked', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    drag(s, 1, 0, 48)
+    expect(s.progress).toEqual([])
+    drag(s, 2, 0, 48)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { sceneTemplate } from '../scene-localization'
@@ -11,7 +12,7 @@ import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { placementHit } from '../placement-hit'
 import { createPathSweep } from '../path-sweep'
-import { createTouchTarget, insideCanvas } from '../touch-target'
+import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay,
   createWarmStage, disposeTree, observeCanvasResize, portraitBoost, setSafeText, sizeStage } from '../procedural-kit'
 import {
@@ -45,6 +46,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 
 /** Personal red-cord handwork, without a traditional ritual provenance claim. */
 export function createHongshengRedString(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, inactiveRendered = false, checkpoint: Checkpoint = 0
@@ -253,9 +255,12 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene)
   const braceletStrands = [...strands, ...twistStrands], windIgnore = [tip, feed, ring], claspIgnore = [claspHead, tail]
   const windPath = createPathSweep(Array.from({ length: 13 }, (_, i) => { const p = arcPoint(i / 12); return [p.x, p.y] as const }), .18)
-  const windReady = (x: number, y: number) => insideCanvas(canvas, x, y)
-    && !touch.occluded(x, y, beads[11]!, { ignore: windIgnore })
-    && (windPath.complete(undefined, .32) || (windPath.progress === 1 && touch.hit(x, y, beads[11]!, { ignore: windIgnore })))
+  const windReady = (x: number, y: number) => {
+    if (!insideCanvas(canvas, x, y) || touch.occluded(x, y, beads[11]!, { ignore: windIgnore })) return false
+    const contact = interactionB ? projectTouchPoint(canvas, camera, tip) : { x, y }
+    if (!contact || (interactionB && touch.occluded(contact.x, contact.y, beads[11]!, { ignore: windIgnore }))) return false
+    return windPath.complete(undefined, .32) || (windPath.progress === 1 && touch.hit(contact.x, contact.y, beads[11]!, { ignore: windIgnore }))
+  }
   const claspReady = (x: number, y: number) => maxTravel > 0
     && placementHit(canvas, camera, claspHead, x, y, (px, py) => !touch.occluded(px, py, claspSocket, { ignore: claspIgnore }) && touch.hit(px, py, claspSocket, { ignore: claspIgnore }))
   const resetDrag = () => { dragging = false; windPath.reset(); nextBead = 1; maxTravel = 0; beads.forEach(bead => (bead.material as THREE.MeshStandardMaterial).color.setHex(0xfcf0d6)); if (!motion) { pose(); sync() } }
@@ -272,7 +277,13 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
     },
     onStart(x, y) {
       dragging = true; windPath.reset(); nextBead = 1; maxTravel = 0; down.set(x, y); feedback.prepare()
-      if (checkpoint === 0) plane.set(new THREE.Vector3(0, 0, 1), -CENTER.z)
+      if (checkpoint === 0) {
+        plane.set(new THREE.Vector3(0, 0, 1), -CENTER.z)
+        if (interactionB) {
+          if (!ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) { pointer.cancel(); return }
+          offset.copy(tip.position).sub(dragPoint)
+        }
+      }
       else if (checkpoint === 1) {
         plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), claspHead.position)
         if (ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) offset.copy(claspHead.position).sub(dragPoint)
@@ -283,11 +294,13 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
       maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y))
       if (checkpoint === 0) {
         if (!ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) return
+        if (interactionB) dragPoint.add(offset)
         windPath.sample([dragPoint.x, dragPoint.y]); nextBead = windPath.next
         winding(windPath.progress)
         cordSim.update(0, { checkpoint, claspPos: claspHead.position, windProgress: currentWind, windingActive: true, claspMoving: false })
         beads.forEach((bead, i) => (bead.material as THREE.MeshStandardMaterial).color.setHex(i < nextBead - 1 ? 0x8ec498 : 0xfcf0d6))
         ui.hintEl.dataset.progress = 'true'
+        if (interactionB) tip.position.copy(dragPoint)
         setSafeText(ui.hintEl, windReady(x, y) ? '红绳已绕好，松手即可。' : windPath.progress === 1 ? '红绳已绕好，回到最后一处圆点附近松手。' : sceneTemplate("已绕好 {p0}%，沿浅色圆点继续。", { p0: Math.round(windPath.progress * 100) }), safe)
         tip.position.copy(dragPoint); matrices()
       } else if (checkpoint === 1 && ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) {
@@ -301,6 +314,7 @@ export function createHongshengRedString(ctx: SceneContext): SceneInstance {
     },
     onRelease(x, y) {
       if (dragging && checkpoint === 0 && Number.isFinite(x) && Number.isFinite(y) && ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) {
+        if (interactionB) tip.position.copy(dragPoint.add(offset))
         windPath.sample([dragPoint.x, dragPoint.y]); nextBead = windPath.next
       } else if (dragging && checkpoint === 1 && ray.aim(x, y).ray.intersectPlane(plane, dragPoint)) {
         claspHead.position.copy(dragPoint).add(offset)

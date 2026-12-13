@@ -137,7 +137,7 @@ export function createAppleHoneyModel() {
     [/^apple-plate/, 'col *= mix(vec3(.77,.89,.8),vec3(1.),smoothstep(.29,.50,length(P.xz)));' + polish(.62)],
   ])
   return {
-    root,subject,apple,flesh,peel,films,whole,wholeBody,board,plate,bowl,honey,honeySurface:honeySurface.mesh,
+    root,subject,apple,flesh,peel,films,whole,wholeBody,board,plate,bowl,honey,honeySurface:honeySurface.mesh,honeyRadius:honeyRadius-.002,
     targets:[apple,apple,apple],roots:[apple,apple,apple],anchors:[[0,-.13,.06],[0,-.13,.06],[0,-.13,.06]] as [number,number,number][],
     pose,updateLiquid,dipHoney,resetLiquid,
     dispose:()=>{if(disposed)return;disposed=true;honeySurface.dispose()},

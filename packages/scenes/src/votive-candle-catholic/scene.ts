@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishVotive } from './finish'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -27,6 +28,7 @@ const COPY = {
 }
 
 export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx
   const safe = shared.assertSafeCopy
   ;[COPY.title, COPY.returning, ...COPY.hints, ...COPY.actions].forEach(safe)
@@ -220,6 +222,7 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
   main.group.position.copy(step ? placed : start)
   const matrices = () => { world.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const reset = () => { placement.cancel(); dragging = false; if (!step) main.group.position.copy(start) }
+  let wickX = 0, wickY = 0, wickMoved = false
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x,y) {
@@ -228,15 +231,18 @@ export function createVotiveCandleCatholic(ctx: SceneContext): SceneInstance {
       if (step === 1) return hitsWick(x, y)
       return false
     },
-    onStart(x,y) { dragging = true; feedback.prepare(); if(step===0 && !placement.begin(0,x,y))pointer.cancel() },
+    onStart(x,y) {
+      wickX = x; wickY = y; wickMoved = false
+      dragging = true; feedback.prepare(); if(step===0 && !placement.begin(0,x,y))pointer.cancel() },
     onMove(x,y) {
+      if (interactionB && step === 1) wickMoved ||= Math.hypot(x-wickX, y-wickY) >= 12
       if (step || !dragging) return
       if (placement.move(x,y) && pointer.finish()) { dragging=false; placement.capture(); advance(true) }
     },
     onRelease(x,y) {
       dragging = false; matrices()
       if (!step && placement.move(x,y)) { placement.capture(); advance() }
-      else if (step === 1 && hitsWick(x,y)) advance()
+      else if (step === 1 && !wickMoved && hitsWick(x,y)) advance()
       else if (step === 2 && ctx.returning && hitsCandle(x,y)) finish()
       else reset()
     },

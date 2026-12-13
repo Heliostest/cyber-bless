@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import * as gestures from '@wbr/gestures'
 import * as shared from '@wbr/shared'
@@ -48,6 +49,22 @@ function mount(progress = 0, extra: Partial<SceneContext> = {}) {
   }
   return { instance, scene, camera, overlay, saved, complete, run, button, object, project, pointer, inspect }
 }
+it('B rings on an upward ribbon stroke only', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    const p = s.project(s.object('furin-ribbon-joint-1').localToWorld(new THREE.Vector3(0, -.065, 0)))
+    for (const [dx, dy] of [[0, 32], [30, -32], [0, -32]]) {
+      expect(s.saved).toEqual([])
+      const to = [p[0] + dx, p[1] + dy]
+      s.pointer('pointerdown', p)
+      s.pointer('pointermove', to)
+      s.pointer('pointerup', to)
+    }
+    expect(s.saved).toContain(3)
+  } finally { setInteractionVariant('A') }
+})
+
 describe('handle, hang and listen', () => {
   it('stops ring checkpoints when feedback disposes the scene', () => {
     let s: ReturnType<typeof mount>

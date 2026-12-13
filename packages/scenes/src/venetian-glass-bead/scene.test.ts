@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -418,3 +419,15 @@ it.each([0, 1])('accepts a deliberate release when the browser coalesces all mov
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', [p[0] + dx, p[1] + dy]);
   expect(s.progress).toEqual([at + 1]);
 });
+
+it('B rejects a crosswise swipe before accepting the rail direction', () => {
+  setInteractionVariant('B')
+  try {
+    const at = 1, s = mount(at, { isReducedMotion: () => true })
+    const [dx, dy] = delta(at, s)
+    drag(s, at, dx - dy * 1.5, dy + dx * 1.5, false)
+    expect(s.progress).toEqual([])
+    step(s, at, false)
+    expect(s.progress).toEqual([at + 1])
+  } finally { setInteractionVariant('A') }
+})

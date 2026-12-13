@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -20,6 +21,7 @@ const MOVING = ['木柄轻转，曲柄带着钢轴缓缓行过半周……', '�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createFrenchCoffeeMill(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -46,12 +48,22 @@ export function createFrenchCoffeeMill(ctx: SceneContext): SceneInstance {
   const limitPoints=model.targets.map((target,i)=>{model.pose(i,1);return target!.localToWorld(new THREE.Vector3(...model.anchors[i]!))})
   model.pose(0,0)
   const railStart=new THREE.Vector2(),railPath=new THREE.Vector2()
-  let railRadius=0
+  let railRadius = 0, railLocked = false
   const screenPoint=(point:THREE.Vector3)=>{const p=point.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2)}
-  const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))),b=screenPoint(limitPoints[at]!.clone());railStart.set(x,y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
+  const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))),b=screenPoint(limitPoints[at]!.clone());railLocked = false; railStart.set(x, y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
   const moveRail=(x:number,y:number)=>{
     if(!insideCanvas(canvas,x,y))return false
-    const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railStart).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1)
+    const displacement = new THREE.Vector2(x, y).sub(railStart)
+    if (variantB) {
+      if (!railLocked && displacement.length() < 8) return false
+      const cross = Math.abs(displacement.cross(railPath))
+      if ((!railLocked && displacement.dot(railPath) <= cross) || cross > 20 * railPath.length()) {
+        invalid = true
+        return false
+      }
+      railLocked = true
+    }
+    const n = THREE.MathUtils.clamp(displacement.dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
     pose(at,n)
     const contact=screenPoint(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))),goal=screenPoint(limitPoints[at]!.clone())
     return n>0 && contact.distanceTo(goal)<=railRadius && !touch.occluded(x,y,model.targets[at]!,{ignore:model.subject})

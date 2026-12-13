@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createQuietEnding } from '../quiet-ending'
@@ -32,6 +33,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** An original contemporary workshop homage to Barcelos ceramic figures. */
 export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -223,7 +225,15 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   const restore = (resetFluid = false) => { rooster.position.copy(at >= 2 ? SEATED : HOME); brush.position.copy(BRUSH_HOME); motif.visible = at >= 1; if (resetFluid || reduced()) { liquidClock = 0; dipCooldown = 0; dyePoolLiquid.reset() }; matrices() }
   const carry=createPosePlacement(canvas,camera,{pose(_step,n){rooster.position.lerpVectors(HOME,SEATED,n);matrices()},roots:[rooster],targets:[paintSurface]},scene)
   const enabled = (step: number) => () => active() && !motion && at === step
-  addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: paintSurface, targetLabel: '陶鸡胸前' })
+  const paintGuide = () => {
+    const goal = paintSurface.getWorldPosition(new THREE.Vector3()).project(camera)
+    const handle = grip.getWorldPosition(new THREE.Vector3()).project(camera)
+    const contact = tip.getWorldPosition(new THREE.Vector3()).project(camera)
+    goal.x += handle.x - contact.x
+    goal.y += handle.y - contact.y
+    return goal.unproject(camera)
+  }
+  addInteractionCue(grip, { kind: 'drag', label: '握住画笔木柄', priority: 3, enabled: enabled(0), destination: interactionB ? paintGuide : paintSurface, targetLabel: '陶鸡胸前' })
   addInteractionCue(paintSurface, { kind: 'drag', label: '轻托陶鸡', priority: 3, enabled: enabled(1), destination: () => carry.destination(0), targetLabel: '圆形展台' })
   addInteractionCue(paintSurface, { kind: 'tap', label: '轻点陶鸡细看', priority: 3, enabled: enabled(2) })
   finishCraft(world,
@@ -242,9 +252,15 @@ export function createBarcelosClayRooster(ctx: SceneContext): SceneInstance {
   const roosterTargets: THREE.Object3D[] = []; rooster.traverse(object => { if ((object as THREE.Mesh).isMesh) roosterTargets.push(object) })
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const visibleHit = (x: number, y: number, targets: THREE.Object3D[], held?: THREE.Object3D) => touch.hit(x, y, targets, { ignore: held })
-  const placementReady = (x: number, y: number) => at === 1 ? carry.move(x,y) : at < 2
+  const placementReady = (x: number, y: number) => {
+    if (interactionB && at === 0) {
+      return Math.hypot(x-down.x,y-down.y) >= 12 && placementHit(canvas,camera,tip,x,y,
+        (px,py) => touch.hit(px,py,paintSurface,{ ignore: brush, radius: 18 }))
+    }
+    return at === 1 ? carry.move(x,y) : at < 2
     && !touch.occluded(x, y, at === 0 ? rooster : [plinthTop, plinthEdge], { ignore: moving() })
     && placementHit(canvas, camera, at === 0 ? tip : paintSurface, x, y, (px, py) => visibleHit(px, py, at === 0 ? roosterTargets : [plinthTop, plinthEdge], moving()))
+  }
   const reset = () => { carry.cancel(); dropFeedback.clear(); dragging = false; travel = 0; if (!motion) restore(true) }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,

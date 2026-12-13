@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -154,4 +155,35 @@ it('finishes the App basket presentation when deferred writing supplies no nativ
   expect(s.overlay.querySelector('input,textarea')).toBeNull()
   s.run(3.1)
   expect(s.complete).toHaveBeenCalledOnce(); expect(s.saveWish).not.toHaveBeenCalled()
+})
+
+it('B completes a restored ending once while a new page contact is held', async () => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount('andalusian-ceramic-tile', 2, { deferWishWriting: true })
+    s.run(.15)
+    document.body.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { pointerId: 7, button: 0 }))
+    s.run(3)
+    expect(s.onProgress).toHaveBeenCalledExactlyOnceWith(3)
+    document.body.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 7 }))
+    s.run(4)
+    expect(s.complete).toHaveBeenCalledOnce()
+    expect(s.onProgress).toHaveBeenCalledOnce()
+  } finally { setInteractionVariant('A') }
+})
+
+it('B keeps Finish enabled through a frame and accepts its immediate click', async () => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount('czech-wooden-ratchet', 2, { isReducedMotion: () => true })
+    s.overlay.querySelector<HTMLButtonElement>('.scene-bow-tap:not(.scene-continuous-finish)')!.click()
+    const button = s.overlay.querySelector<HTMLButtonElement>('.scene-continuous-finish')!
+    expect(button.hidden).toBe(false)
+    button.dispatchEvent(Object.assign(new Event('pointerdown', { bubbles: true }), { pointerId: 7, button: 0 }))
+    s.instance.update(.025)
+    expect(button.disabled).toBe(false)
+    button.dispatchEvent(Object.assign(new Event('pointerup', { bubbles: true }), { pointerId: 7 }))
+    button.click()
+    expect(s.onProgress).toHaveBeenCalledExactlyOnceWith(3)
+  } finally { setInteractionVariant('A') }
 })

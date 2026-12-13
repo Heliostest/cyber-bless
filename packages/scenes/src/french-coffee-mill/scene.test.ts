@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -319,3 +320,15 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
   event(s.hit, 'pointerdown', p); event(s.hit, 'pointerup', [p[0] + dx, p[1] + dy]);
   expect(s.progress).toEqual([at + 1]);
 });
+
+it('B rejects a crosswise swipe before accepting the rail direction', () => {
+  setInteractionVariant('B')
+  try {
+    const at = 2, s = mount(at, { isReducedMotion: () => true })
+    const [dx, dy] = delta(at, s)
+    drag(s, at, dx - dy * 1.5, dy + dx * 1.5, false)
+    expect(s.progress).toEqual([])
+    step(s, at, false)
+    expect(s.progress).toEqual([at + 1])
+  } finally { setInteractionVariant('A') }
+})

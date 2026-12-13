@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -333,4 +334,19 @@ describe('Greek Orthodox family Vasilopita sharing', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B cancels competing touches on the coin and permits a fresh carry', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    const start = s.point(targetName(2), anchor(2)), [dx, dy] = spatialDelta(s, 2)
+    event(s.hit, 'pointerdown', start, 1)
+    event(s.hit, 'pointerdown', start, 2)
+    event(s.hit, 'pointerup', start, 2)
+    event(s.hit, 'pointerup', [start[0] + dx, start[1] + dy], 1)
+    expect(s.progress).toEqual([])
+    step(s, 2, false)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

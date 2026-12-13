@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneJoin } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -21,6 +22,7 @@ const MOVING = ['细绳带着木肢慢慢垂回……', '两臂与双腿沿着�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createGermanJumpingJack(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -51,6 +53,7 @@ export function createGermanJumpingJack(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const pullTargets = [model.handle, model.ropes[4]!]
   const axes = (dx: number, dy: number) => directionalAxes(directions[phase]!, dx, dy)
+  const phaseHint = () => readyToFinish ? sceneJoin(HINTS[phase]!, ' 可以继续操作，想收尾时点「结束仪式」。') : HINTS[phase]!
   const reset = () => { moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[phase]!, safe); if (!disposed) sync() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -66,7 +69,7 @@ export function createGermanJumpingJack(ctx: SceneContext): SceneInstance {
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // A held pull rotates four rigid limbs through length-conserving cords; release returns gently to rest.
       pose(phase, THREE.MathUtils.clamp(along / 60, 0, 1) * .6)
-      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
+      updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), interactionB ? phaseHint() : HINTS[at]!, safe)
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
@@ -80,7 +83,7 @@ export function createGermanJumpingJack(ctx: SceneContext): SceneInstance {
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
-    setSafeText(ui.actionBtn, ACTIONS[phase]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : at === 3 ? HINTS[3]! : readyToFinish ? sceneJoin(HINTS[phase]!, ' 可以继续操作，想收尾时点「结束仪式」。') : HINTS[phase]!, safe)
+    setSafeText(ui.actionBtn, ACTIONS[phase]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : at === 3 ? HINTS[3]! : phaseHint(), safe)
     finishBtn.hidden = !readyToFinish || at === 3; finishBtn.disabled = !inputActive() || !!motion || controlsBusy || at === 3; finishBtn.setAttribute('aria-disabled', String(finishBtn.disabled))
     if (!finishBtn.hidden) ui.hintEl.dataset.notice = 'true'; else delete ui.hintEl.dataset.notice
   }

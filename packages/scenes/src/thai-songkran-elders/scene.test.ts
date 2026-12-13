@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -357,3 +358,19 @@ describe('free object inspection without forced route checkpoints',()=>{
     expect(object.position.distanceTo(home)).toBeLessThan(1e-7);expect(object.quaternion.angleTo(rotation)).toBeLessThan(1e-7);expect(s.progress).toEqual([]);
   });
 });
+
+it('B rejects paired pours until both fingers lift', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    const [x,y] = s.point(targetName(2), anchor(2))
+    event(s.hit,'pointerdown',[x,y-20])
+    event(s.hit,'pointerdown',[x,y+20],2)
+    event(s.hit,'pointerup',[x,y-20])
+    event(s.hit,'pointermove',[x,y+21],2)
+    event(s.hit,'pointerup',[x,y+21],2)
+    expect(s.progress).toEqual([])
+    step(s,2)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
+})

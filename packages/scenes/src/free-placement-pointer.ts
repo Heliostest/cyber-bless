@@ -1,3 +1,5 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
+import { isQuietCompletion, outsideStage } from './pointer-guards'
 import { claimObjectTouches } from './procedural-kit'
 import { insideCanvas } from './touch-target'
 
@@ -8,6 +10,7 @@ export type FreePlacementPointerOptions = {
   onMove?(x: number, y: number): void
   onRelease?(x: number, y: number): void
   onCancel?(): void
+  canInspect?(): boolean
   onRotate?(dx: number, dy: number): void
   onRebase?(x: number, y: number): void
   onInspectEnd?(): void
@@ -20,6 +23,15 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
   let blocked = false, consumed = false, disposed = false, releasing = false
   let inspect = false, inspected = false, translated = false, pairX = 0, pairY = 0, generation = 0
   const active = () => !disposed && options.isActive()
+  let rebaseX = 0, rebaseY = 0
+  const canInspect = () => {
+    if (!isInteractionB()) return true
+    if (options.canInspect) return options.canInspect()
+    // Existing scenes publish the current step's inspection capability with
+    // setPlacementHint. Bare controllers can opt in with a rotation handler.
+    const hint = layer.parentElement?.querySelector<HTMLElement>('.scene-hint')
+    return !!options.onRotate && (!hint || hint.dataset.placementInspection === 'true')
+  }
   const finite = (event: PointerEvent) => Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
   const releaseCapture = (id: number) => { try { layer.releasePointerCapture?.(id) } catch { /* Embedded browsers can omit capture. */ } }
   const capture = (id: number) => { try { layer.setPointerCapture?.(id) } catch { /* Whole-page end listeners retain ownership. */ } }
@@ -51,7 +63,8 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
     // Only a second touch which starts on the already held object can inspect
     // it. A page touch, a third finger or an unrelated initial touch cancels.
     if (pointers.size !== 2 || owner === null || !primary || primary.type !== 'touch' || event.pointerType !== 'touch'
-      || !layer.contains(event.target as Node) || !finite(event) || !options.canStart(event.clientX, event.clientY)) { reject(); return }
+      || !(event.target instanceof Node && layer.contains(event.target)) || !finite(event)
+      || !canInspect() || (isInteractionB() && !insideCanvas(canvas, event.clientX, event.clientY)) || !options.canStart(event.clientX, event.clientY)) { reject(); return }
     pair = [owner, event.pointerId]
     pairX = (primary.x + event.clientX) / 2; pairY = (primary.y + event.clientY) / 2
     inspected = inspect = true; translated = false
@@ -65,6 +78,7 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
     if (!finite(event) || !options.canStart(event.clientX, event.clientY)) return
     owner = event.pointerId
     inspect = event.pointerType === 'mouse' && (event.button === 2 || event.shiftKey)
+    if (inspect && !canInspect()) { reject(); return }
     inspected = inspect; translated = false
     capture(owner)
     options.onStart?.(event.clientX, event.clientY)
@@ -72,7 +86,7 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
   const move = (event: PointerEvent) => {
     if (!active()) { cancel(); return }
     if (blocked || owner === null || !pointers.has(event.pointerId)) return
-    if (!finite(event)) { reject(); return }
+    if (!finite(event) || outsideStage(canvas, event.clientX, event.clientY)) { reject(); return }
     const contact = pointers.get(event.pointerId)!, oldX = contact.x, oldY = contact.y
     contact.x = event.clientX; contact.y = event.clientY
     if (pair) {
@@ -87,13 +101,16 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
     const rotating = contact.type === 'mouse' && (contact.button === 2 || event.shiftKey)
     if (inspect && !rotating) {
       inspect = false; translated = false
+      rebaseX = contact.x; rebaseY = contact.y
       options.onRebase?.(contact.x, contact.y)
       return
     }
     if (rotating) {
+      if (!canInspect()) { reject(); return }
       inspect = inspected = true; translated = false
       if (contact.x !== oldX || contact.y !== oldY) options.onRotate?.(contact.x - oldX, contact.y - oldY)
     } else if (contact.x !== oldX || contact.y !== oldY) {
+      if (isInteractionB() && inspected && !translated && Math.hypot(contact.x - rebaseX, contact.y - rebaseY) < 6) return
       translated = true
       options.onMove?.(contact.x, contact.y)
     }
@@ -119,6 +136,7 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
         inspect = false; translated = false
         releaseCapture(event.pointerId)
         const contact = pointers.get(remaining)!
+        rebaseX = contact.x; rebaseY = contact.y
         options.onRebase?.(contact.x, contact.y)
         return
       }
@@ -143,17 +161,24 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
     if (event.type === 'lostpointercapture' && blocked) return
     pointers.delete(event.pointerId); unlock()
   }
+  const captureEnds = isInteractionB()
   const windowEnd = (event: PointerEvent) => {
-    if (!layer.contains(event.target as Node) && (owner === event.pointerId || pair?.includes(event.pointerId))) reject()
+    // The quiet overlay and unrelated page controls can stop propagation.
+    // Leave live on-layer releases intact for final sampling at the target.
+    const inside = captureEnds ? event.composedPath().includes(layer) : layer.contains(event.target as Node)
+    if (captureEnds && inside && owner !== null) return
+    if (!inside && (owner === event.pointerId || pair?.includes(event.pointerId))) reject()
     pointers.delete(event.pointerId); unlock()
   }
   const contextmenu = (event: Event) => event.preventDefault()
+  const beforeResize = () => { if (owner !== null) reject() }
+  if (isInteractionB()) canvas.addEventListener('scene:before-resize', beforeResize)
   const stopTouches = claimObjectTouches(layer, (x,y) => active() && !blocked && options.canStart(x,y))
   layer.addEventListener('pointerdown', down); layer.addEventListener('pointermove', move)
   layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', cancelled)
   layer.addEventListener('lostpointercapture', cancelled); layer.addEventListener('contextmenu', contextmenu)
   window.addEventListener('pointerdown', track, true)
-  window.addEventListener('pointerup', windowEnd); window.addEventListener('pointercancel', windowEnd)
+  window.addEventListener('pointerup', windowEnd, captureEnds); window.addEventListener('pointercancel', windowEnd, captureEnds)
   window.addEventListener('blur', clear)
   return {
     cancel,
@@ -163,15 +188,16 @@ export function createFreePlacementPointer(layer: HTMLElement, canvas: HTMLCanva
       releaseCapture(id)
       return true
     },
-    isBusy: () => !disposed && (blocked || owner !== null || pointers.size > 0),
+    isBusy: () => !disposed && !isQuietCompletion(layer) && (blocked || owner !== null || pointers.size > 0),
     dispose() {
       if (disposed) return
       disposed = true; generation++; clear(); stopTouches()
+      canvas.removeEventListener('scene:before-resize', beforeResize)
       layer.removeEventListener('pointerdown', down); layer.removeEventListener('pointermove', move)
       layer.removeEventListener('pointerup', up); layer.removeEventListener('pointercancel', cancelled)
       layer.removeEventListener('lostpointercapture', cancelled); layer.removeEventListener('contextmenu', contextmenu)
       window.removeEventListener('pointerdown', track, true)
-      window.removeEventListener('pointerup', windowEnd); window.removeEventListener('pointercancel', windowEnd)
+      window.removeEventListener('pointerup', windowEnd, captureEnds); window.removeEventListener('pointercancel', windowEnd, captureEnds)
       window.removeEventListener('blur', clear)
     },
   }

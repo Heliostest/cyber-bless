@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -23,6 +24,7 @@ const MOVING = ['秤砣沿木杆移动，两端慢慢找平……', '提环升�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createChineseSteelyard(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -48,21 +50,52 @@ export function createChineseSteelyard(ctx: SceneContext): SceneInstance {
   const restore = () => {  model.roots.forEach((root,i) => root.quaternion.copy(canonicalRotations[i]!)); pose(at, 0) ; placement.restoreCheckpoint(at); matrices() }
   const freePlacementStep = (step: number) => step === 1 || step === 2
   const placementStep = (step: number): 0 | 1 | 2 => step === 0 ? 0 : 2
-  const placementHint = () => HINTS[at === 3 ? 3 : placementStep(at)]!
+  let departed = false
+  const lifting = () => interactionB && at === 1 && !departed
+  const placementHint = () => HINTS[lifting() ? 1 : at === 3 ? 3 : placementStep(at)]!
   const placementAction = () => at === 0 ? ACTIONS[0]! : sceneJoin(ACTIONS[1]!, ACTIONS[2]!)
   const placementRoots=[model.weight,model.root,model.root],placementAnchors=model.anchors
   const isPlacementStep=(step:number)=>step>0
-  const placement=createPosePlacement(canvas,camera,{pose:model.pose,roots:placementRoots,targets:model.targets,anchors:placementAnchors},scene,{requireDeparture:()=>at===1})
+  const placement=createPosePlacement(canvas,camera,{pose:model.pose,roots:placementRoots,targets:model.targets,anchors:placementAnchors},scene,{requireDeparture:()=>at===1 && (!interactionB || !departed)})
   const railFrom=new THREE.Vector2(),railPath=new THREE.Vector2()
   let railRadius=0
   const screenPoint=(value:THREE.Vector3)=>{const p=value.project(camera),r=canvas.getBoundingClientRect();return new THREE.Vector2(r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2)}
   const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[0]!.localToWorld(new THREE.Vector3(...placementAnchors[0]!))),b=screenPoint(placement.destination(0));railFrom.set(x,y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
-  const moveRail=(x:number,y:number)=>{const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railFrom).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1);pose(0,n);const a=screenPoint(model.targets[0]!.localToWorld(new THREE.Vector3(...placementAnchors[0]!))),b=screenPoint(placement.destination(0));return n>0 && a.distanceTo(b)<=railRadius}
+  const moveRail = (x: number, y: number) => {
+    const delta = new THREE.Vector2(x, y).sub(railFrom)
+    if (interactionB && (!insideCanvas(canvas, x, y) || Math.abs(delta.cross(railPath)) > 24 * railPath.length())) return false
+    const n = THREE.MathUtils.clamp(delta.dot(railPath) / Math.max(railPath.lengthSq(), 1e-9), 0, 1)
+    pose(0, n)
+    const a = screenPoint(model.targets[0]!.localToWorld(new THREE.Vector3(...placementAnchors[0]!)))
+    return n > 0 && a.distanceTo(screenPoint(placement.destination(0))) <= railRadius
+  }
+  const ringGoal = () => {
+    const home = placement.destination(2)
+    if (!lifting()) return home
+    const height = canvas.getBoundingClientRect().height
+    home.project(camera)
+    home.y += 56 / Math.max(1, height)
+    return home.unproject(camera)
+  }
+  const moveScale = (x: number, y: number) => {
+    const ready = placement.move(x, y)
+    if (lifting() && Math.hypot(x - down.x, y - down.y) >= 24) {
+      departed = true
+      setSafeText(ui.hintEl, placementHint(), safe)
+    }
+    return ready
+  }
   const directions: [number, number][] = [[1,0],[0,-1],[0,1]]
-  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(isPlacementStep(i) || i===0 ? {destination:()=>placement.destination(placementStep(i)),targetLabel:'靠近后停稳'} : {direction:directions[i]}), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && placementStep(at) === i }))
+  const removeCues = model.targets.map((target, i) => addInteractionCue(target!, {
+    kind: 'drag', anchor: model.anchors[i], priority: 3,
+    destination: () => interactionB && i === 2 ? ringGoal() : placement.destination(placementStep(i)),
+    get targetLabel() { return i === 2 && lifting() ? ACTIONS[1]! : '靠近后停稳' },
+    get label() { return i === 2 && lifting() ? placementAction() : ACTIONS[i]! },
+    enabled: () => inputActive() && !motion && at < 3 && placementStep(at) === i,
+  }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
+  const reset = () => { departed = false; placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -70,8 +103,18 @@ export function createChineseSteelyard(ctx: SceneContext): SceneInstance {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0 ; if(isPlacementStep(at) && !placement.begin(placementStep(at),x,y))pointer.cancel(); if(at===0)prepareRail(x,y); },
-    onMove(x, y) {if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}if(at===0){if(!invalid&&moveRail(x,y)&&pointer.finish())advance(true)}else if(!invalid&&placement.move(x,y)&&pointer.finish()){placement.capture();advance(true)}},
-    onRelease(x, y) {if(at===0){if(!invalid&&moveRail(x,y))advance();else reset()}else if(!invalid&&placement.move(x,y)){placement.capture();advance(true)}else if(!invalid&&insideCanvas(canvas,x,y)&&freePlacementStep(at))placement.release();else reset()},
+    onMove(x, y) {if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}if(at===0){if(!invalid&&moveRail(x,y)&&pointer.finish())advance(true)}else if(!invalid&&moveScale(x,y)&&pointer.finish()){placement.capture();advance(true)}},
+    onRelease(x, y) {
+      if (at === 0) {
+        if (!invalid && moveRail(x, y)) advance()
+        else reset()
+      } else if (!invalid && moveScale(x, y)) {
+        placement.capture()
+        advance(true)
+      } else if (!invalid && insideCanvas(canvas, x, y) && freePlacementStep(at) && !lifting()) {
+        placement.release()
+      } else reset()
+    },
     onRebase(x,y) { if (freePlacementStep(at)) placement.rebase(x,y); else reset() },
     onInspectEnd() { if (freePlacementStep(at)) placement.release(); else reset() },
     onCancel: reset,

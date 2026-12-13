@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -33,8 +34,9 @@ vi.mock('@wbr/scene-runtime/debug-render-style', async () => {
 })
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
-function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
-  const height = width === 1280 ? 600 : width === 284 ? 390 : 408, left = 17, top = 91
+function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390,
+  height = width === 1280 ? 600 : width === 284 ? 390 : 408) {
+  const left = 17, top = 91
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -316,4 +318,18 @@ describe('Sakaki branch offering with prayer', () => {
     event(s2.hit, 'pointerdown', halo); event(s2.hit, 'pointermove', [halo[0] + dx2, halo[1] + dy2]); event(s2.hit, 'pointerup', [halo[0] + dx2, halo[1] + dy2])
     expect(s2.progress).toEqual([at + 1])
   })
+})
+
+it.each([[320, 224], [390, 408], [768, 440]])('B separates the final seat from a pickup at %i × %i', (width, height) => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true }, width, height)
+    const [dx, dy] = delta(2, s)
+    const span = Math.hypot(dx, dy)
+    expect(span).toBeGreaterThanOrEqual(28)
+    drag(s, 2, dx * 3 / span, dy * 3 / span)
+    expect(s.progress).toEqual([])
+    drag(s, 2, dx, dy)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
 })

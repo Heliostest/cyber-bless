@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -439,4 +440,17 @@ describe('Polish seasonal family basket', () => {
     expect(freed.size).toBe(6)
     expect([...freed.values()].every((n) => n === 1)).toBe(true)
   })
+})
+
+it('B checks bread proximity to the lining marker before snapping', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true }, 320, 224)
+    const [x, y] = s.point('basket-bread-body'), [gx, gy] = s.point('basket-bread-rest')
+    pointer(s.hit, 'pointerdown', [x, y])
+    pointer(s.hit, 'pointerup', [x + (gx - x) / 3, y + (gy - y) / 3])
+    expect(s.progress).toEqual([])
+    drag(s, 'basket-bread-body', 'basket-bread-rest')
+    expect(s.progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

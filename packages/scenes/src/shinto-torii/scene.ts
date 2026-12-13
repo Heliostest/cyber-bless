@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentProfile } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -78,6 +79,7 @@ function emaGeometry() {
 }
 
 export function createShintoTorii(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -531,18 +533,21 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   }
 
   const onActionTap = () => {
-    if (disposed) return
+    if (disposed || (variantB && interactionPointerId !== null)) return
     fx.prepare()
     if (step === 'approach') startWalk()
     else if (step === 'bow') startBow()
     else if (step === 'ema') completeScene()
   }
 
+  let downStep: Step = 'approach'
   let downX = 0
   let downY = 0
   let interactionPointerId: number | null = null
   const onHitDown = (e: PointerEvent) => {
     if (!canAct() || interactionPointerId !== null || !onTorii(e.clientX, e.clientY)) return
+    if (variantB && (walking || bowing)) return
+    downStep = step
     interactionPointerId = e.pointerId
     fx.prepare()
     downX = e.clientX
@@ -551,6 +556,7 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   const onHitUp = (e: PointerEvent) => {
     if (e.pointerId !== interactionPointerId) return
     interactionPointerId = null
+    if (variantB && step !== downStep) return
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY)
     if (moved < 12 && step === 'approach' && onTorii(e.clientX, e.clientY)) {
       startWalk()
@@ -562,6 +568,23 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
   }
   const onInputBlur = () => onHitCancel()
 
+  // A stopped sensor must not let the frame clock finish a partial hold.
+  let sampleAge = Infinity, sampledAt = -Infinity
+  const stale = () => sampleAge > .25 || performance.now() - sampledAt > 250
+  const resetGyro = () => {
+    sampleAge = Infinity
+    gyroHandle?.setEnabled(false)
+  }
+  const onOrientation = (event: DeviceOrientationEvent) => {
+    if (!canAct() || step !== 'bow' || bowing || !Number.isFinite(event.beta)) return
+    if (stale()) {
+      resetGyro()
+      gyroHandle?.setEnabled(true)
+    }
+    sampleAge = 0
+    sampledAt = performance.now()
+  }
+
   const wireGestures = () => {
     hitLayer.addEventListener('pointerdown', onHitDown)
     hitLayer.addEventListener('pointercancel', onHitCancel)
@@ -571,9 +594,11 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
     // Swipe up = step forward; swipe down = lower the head. Either swipe must
     // start on the torii, so scrolling past the stage never walks or bows.
     dragHandle = gestures.createDrag({
-      startsOn: (x, y) => canAct() && onTorii(x, y),
-      hitTest: (_x, y) =>
-        step === 'approach' ? downY - y > SWIPE_PX : step === 'bow' && y - downY > SWIPE_PX,
+      startsOn: (x, y) => canAct() && (!variantB || interactionPointerId !== null) && onTorii(x, y),
+      hitTest: (x, y) => {
+        if (variantB && (interactionPointerId === null || downStep !== step || Math.abs(x - downX) >= Math.abs(y - downY))) return false
+        return step === 'approach' ? downY - y > SWIPE_PX : step === 'bow' && y - downY > SWIPE_PX
+      },
       onDrop: (hit) => {
         if (!hit) return
         if (step === 'approach') startWalk()
@@ -589,10 +614,12 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
     gyroHandle = gestures.createGyro({
       // Near-upright and held: a deliberate raise, not the usual reading angle.
       bowBetaDeg: 60,
+      ...(variantB ? { riseDeg: 12 } : {}),
       holdMs: 600,
       fallbackTapSelector: '[data-gyro-fallback]',
       onHold: () => startBow(),
     })
+    if (variantB) window.addEventListener('deviceorientation', onOrientation, true)
     gyroHandle.mount(overlay, {})
     gyroHandle.setEnabled(false)
     handles.push(gyroHandle)
@@ -643,12 +670,17 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
       if (disposed || !started) return
       if (!canAct()) {
         onHitCancel()
+        sampleAge = Infinity
         dragHandle?.setEnabled(false)
         gyroHandle?.setEnabled(false)
         return
       }
       dragHandle?.setEnabled(step === 'approach' || step === 'bow')
       gyroHandle?.setEnabled(step === 'bow' && !bowing)
+      if (variantB && step === 'bow' && !bowing && sampleAge !== Infinity) {
+        sampleAge += dt
+        if (stale()) resetGyro()
+      }
       for (const h of handles) h.update(dt)
       const reduced = ctx.isReducedMotion?.() ?? false
       const t = reduced ? 0 : performance.now() * 0.001
@@ -697,6 +729,7 @@ export function createShintoTorii(ctx: SceneContext): SceneInstance {
       disposed = true
       stopResize()
       stopClaim()
+      if (variantB) window.removeEventListener('deviceorientation', onOrientation, true)
       hitLayer.removeEventListener('pointerdown', onHitDown)
       hitLayer.removeEventListener('pointerup', onHitUp)
       hitLayer.removeEventListener('pointercancel', onHitCancel)

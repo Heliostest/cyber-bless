@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -190,4 +191,31 @@ describe('tanzaku-tanabata arched sasa bamboo & planter craftsmanship', () => {
     }
     expect(loose.position.y).toBeCloseTo(0.88, 2)
   })
+})
+
+it('B commits pickup only after a confirmed tap or deliberate carry', () => {
+  setInteractionVariant('B')
+  try {
+    const progress: number[] = []
+    const { scene, camera, instance } = mount(0, [320, 224], { onProgress: n => progress.push(n) })
+    const hit = document.querySelector<HTMLElement>('.scene-hit-layer')!
+    hit.setPointerCapture = () => {}
+    const loose = scene.getObjectByName('tanzaku-loose-strip')!
+    const start = loose.position.clone()
+    const point = loose.localToWorld(new THREE.Vector3(0, -.21, 0)).project(camera)
+    const send = (type: string, dx = 0) => hit.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), {
+      clientX: (point.x + 1) * 160 + dx, clientY: (1 - point.y) * 112, pointerId: 1,
+      pointerType: 'touch', button: 0, buttons: type === 'pointermove' || type === 'pointerdown' ? 1 : 0,
+    }))
+    send('pointerdown')
+    send('pointermove', 4)
+    send('pointercancel')
+    instance.update(.05)
+    expect(progress).toEqual([])
+    expect(loose.position).toEqual(start)
+    send('pointerdown')
+    expect(progress).toEqual([])
+    send('pointerup')
+    expect(progress).toEqual([1])
+  } finally { setInteractionVariant('A') }
 })

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -18,6 +19,7 @@ const MOVING = ['托起切好的新年糕……', '把这一份送到家人盘�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createVasilopita(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -70,6 +72,7 @@ export function createVasilopita(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const inspectRotate = (dx:number,dy:number) => { if (freePlacementStep(at)) { const before = model.server.matrixWorld.clone(); placement.rotate(dx*.012,dy*.012); transportSlice(before) } }
   const pointer = createFreePlacementPointer(ui.hitLayer, canvas, {
+    canInspect: () => !variantB || freePlacementStep(at),
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, at < 2 ? [model.server, model.slice] : [model.coin], { radius: 22 }) },
     onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (spatialSteps.has(at) && !placement.begin(placementStep(at), x, y)) pointer.cancel() },

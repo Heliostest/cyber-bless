@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { bindSceneAttribute, sceneProductCopy, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -10,6 +11,7 @@ import { addStageLights, CEL_STYLE, createPointerRay, createChimeAudio, createSc
 import { createSansiModel, SANSI_KEYS } from './model'
 
 export function createMalawiSansi(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   let started=false,disposed=false,suspended=false,notifying=false,controlsBusy=false,at=0,lifecycleVersion=0,callbackVersion=0
   let stopResize=()=>{},candidate=-1,held=-1,amount=0,invalid=false,moved=false,along=0,pathTravel=0,maxCross=0,maxAlong=0,minAlong=0,backtrack=0
@@ -72,6 +74,7 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
     }
     return best
   }
+  let peakDrift = 0
   const reset=()=>{held=-1;amount=0;moved=invalid=false;pathTravel=maxCross=maxAlong=minAlong=backtrack=along=0;if(!disposed){paint();sync()}}
   const guardedEvents=['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']
   const guardCallbackInput=(event:Event)=>{if(notifying)event.stopImmediatePropagation()}
@@ -79,18 +82,22 @@ export function createMalawiSansi(ctx: SceneContext): SceneInstance {
   const pointer=createObjectPointer(ui.hitLayer,{
     isActive:inputActive,
     canStart(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return false;matrices();candidate=pickTine(x,y);return candidate>=0},
-    onStart(x,y){const key=candidate;if(!prepareInput()){pointer.cancel();return};held=key;amount=0;down.set(x,y);previous.copy(down);moved=invalid=false;pathTravel=maxCross=maxAlong=minAlong=backtrack=along=0;sync()},
+    onStart(x,y){const key=candidate;if(!prepareInput()){pointer.cancel();return};held=key;amount=0;peakDrift=0;down.set(x,y);previous.copy(down);moved=invalid=false;pathTravel=maxCross=maxAlong=minAlong=backtrack=along=0;sync()},
     onMove(x,y){
       if(!Number.isFinite(x)||!Number.isFinite(y)){invalid=true;return}
+      if (interactionB) peakDrift = Math.max(peakDrift, Math.hypot(x - down.x, y - down.y))
       pathTravel+=Math.hypot(x-previous.x,y-previous.y);previous.set(x,y);along=y-down.y;moved=true
       maxAlong=Math.max(maxAlong,along);minAlong=Math.min(minAlong,along);backtrack=Math.max(backtrack,maxAlong-along);maxCross=Math.max(maxCross,Math.abs(x-down.x))
       amount=THREE.MathUtils.clamp(along/60,0,1);paint()
     },
     onRelease(x,y){
       const key=held,end=y-down.y,cross=x-down.x,travel=pathTravel+Math.hypot(x-previous.x,y-previous.y)
-      const tap=Number.isFinite(x)&&Number.isFinite(y)&&travel<=8&&down.distanceTo(new THREE.Vector2(x,y))<=8
+      const tap=Number.isFinite(x)&&Number.isFinite(y)&&(interactionB ? peakDrift : travel)<=8&&down.distanceTo(new THREE.Vector2(x,y))<=8
       const drag=moved&&completesDirectionalDrag({along,end,maxAlong,minAlong,backtrack,maxCross,cross,travel})
-      const force=tap ? .65 : Math.max(.5,amount);const valid=!invalid&&key>=0&&(tap||drag)
+      const light = interactionB && moved && end > 8 && end < 40 && maxCross <= end * .75
+        && minAlong >= -4 && backtrack <= 8 && travel <= end * 2 + 8
+      const force = tap ? .65 : light ? .25 + end / 96 : Math.max(.5, amount)
+      const valid = !invalid && key >= 0 && (tap || light || drag)
       held=-1;amount=0;if(valid)play(key,force);else reset()
     },onCancel:reset,
   })

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createObjectPointer } from './object-pointer'
 import { addInteractionCue, bindSceneAttribute } from './scene-localization'
@@ -42,7 +43,7 @@ export function createCloseInspection(options: Options) {
   Object.values(COPY).forEach(options.safe)
   let phase: Phase = 'ready', completed = false, disposed = false, elapsed = 0, handoffPending = false
   let manual = false, yaw = 0, elevation = .55, radius = 1, lastX = 0, lastY = 0
-  let backgroundTap = false
+  let backgroundTap = false, pickupTap = false
   let snapshot: {
     actorPosition: THREE.Vector3
     actorQuaternion: THREE.Quaternion
@@ -161,10 +162,11 @@ export function createCloseInspection(options: Options) {
     isActive: () => interactive() && (phase === 'ready' || phase === 'viewing'),
     canStart: (x,y) => phase === 'viewing' ? insideCanvas(canvas,x,y) : hit(x,y),
     onStart(x,y) {
-      lastX = x; lastY = y
+      lastX = x; lastY = y; pickupTap = true
       backgroundTap = phase === 'viewing' && !hitsViewedObject(x,y)
     },
     onMove(x,y) {
+      if (isInteractionB() && phase === 'ready' && Math.hypot(x - lastX, y - lastY) > 10) pickupTap = false
       if (phase !== 'viewing') return
       if (backgroundTap && Math.hypot(x - lastX, y - lastY) <= BACKGROUND_TAP_SLOP) return
       backgroundTap = false
@@ -173,10 +175,13 @@ export function createCloseInspection(options: Options) {
     },
     onRelease(x,y) {
       if (!insideCanvas(canvas,x,y)) return
-      if (phase === 'ready') begin()
+      if (phase === 'ready' && pickupTap) begin()
       else if (phase === 'viewing' && backgroundTap && !hitsViewedObject(x,y)) leave()
     },
-    onCancel: cancel,
+    onCancel() {
+      if (isInteractionB() && phase === 'viewing') { backgroundTap = false; return }
+      cancel()
+    },
   })
   const click = (event: MouseEvent) => {
     if (disposed || completed) return

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as gestures from '@wbr/gestures'
@@ -23,10 +24,9 @@ vi.mock('@wbr/scene-runtime/debug-render-style', () => ({
 import { createPaperPinwheel } from './scene'
 const live: SceneInstance[] = []
 afterEach(() => { live.splice(0).forEach(scene => scene.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(progress = 0, extra: Partial<SceneContext> = {}, width = 390) {
+function mount(progress = 0, extra: Partial<SceneContext> = {}, width = 390, height = width === 1280 ? 600 : 420) {
   const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
   host.append(canvas, overlay); document.body.append(host)
-  const height = width === 1280 ? 600 : 420
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height }) as DOMRect
   const saved: number[] = [], complete = vi.fn(), haptic = vi.fn()
@@ -196,4 +196,26 @@ describe('continuous pinwheel handling', () => {
     s.instance.dispose(); s.instance.dispose(); button.click(); s.pointer('pointerdown', from); s.pointer('pointerup', [from[0] + 45, from[1]]); s.run(2)
     expect(s.saved).toEqual([]); expect(s.overlay.childElementCount).toBe(0)
   })
+})
+
+it('B separates the handle poses and ignores out-and-back jitter', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true }, 320, 224)
+    const handle = s.object('pinwheel-handle')
+    const cue = (handle.userData.interactionCues as InteractionCue[]).find(c => c.enabled())!
+    const start = s.point(handle.name, cue.anchor!)
+    const end = s.project((cue.destination as () => THREE.Vector3)())
+    expect(Math.hypot(end[0] - start[0], end[1] - start[1])).toBeGreaterThanOrEqual(24)
+    s.pointer('pointerdown', start)
+    s.pointer('pointerup', [start[0], start[1] + 5])
+    const p = s.playPoint()
+    s.pointer('pointerdown', p)
+    s.pointer('pointermove', [p[0] + 4, p[1]])
+    s.pointer('pointerup', p)
+    expect(s.saved).toEqual([])
+    s.play(20)
+    expect(s.saved).toEqual([2])
+    s.place(false)
+  } finally { setInteractionVariant('A') }
 })

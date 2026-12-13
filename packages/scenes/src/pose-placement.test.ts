@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { createPosePlacement } from './pose-placement'
@@ -172,5 +173,52 @@ describe('physical pose placement', () => {
     s.root.position.set(4, 5, 6)
     s.placement.settle(0.5)
     expect(s.root.position.distanceTo(new THREE.Vector3(4, 5, 6))).toBeLessThan(1e-8)
+  })
+})
+
+describe('B carried grip recovery and swept arrival', () => {
+  it('accepts a sparse crossing at the interpolated anchor with an offset grip', () => {
+    setInteractionVariant('B')
+    try {
+      const s = mount(), [x,y] = s.source(), [gx,gy] = s.project(s.placement.destination(0))
+      const slope = (gy-y)/(gx-x)
+      s.placement.begin(0,x+10,y-7)
+      expect(s.placement.move(gx+45,gy-7+35*slope)).toBe(true)
+      s.placement.capture(); s.placement.settle(0)
+      expect(s.source()[0]).toBeCloseTo(gx,5)
+      expect(s.source()[1]).toBeCloseTo(gy,5)
+    } finally { setInteractionVariant('A') }
+  })
+  it.each(['occluded','invalid','rebase','outside','overshoot','cancel'] as const)('B excludes %s segments from a swept drop', reason => {
+    setInteractionVariant('B')
+    try {
+      const s = mount(), [gx,gy] = s.project(s.placement.destination(0))
+      s.placement.begin(0,...s.source())
+      expect(s.placement.move(gx-30,gy)).toBe(false)
+      if (reason === 'occluded') {
+        const wall = new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}))
+        wall.position.copy(s.placement.destination(0)); wall.position.z += 1
+        s.scene.add(wall)
+      }
+      if (reason === 'invalid') s.placement.move(NaN,gy)
+      if (reason === 'outside') s.placement.move(0,gy)
+      if (reason === 'rebase') s.placement.rebase(gx-30,gy)
+      if (reason === 'cancel') s.placement.cancel()
+      expect(s.placement.move(gx+(reason === 'overshoot' ? 45 : 30),gy)).toBe(false)
+    } finally { setInteractionVariant('A') }
+  })
+  it('restores the most recent reachable pose on a missed edge drop', () => {
+    setInteractionVariant('B')
+    try {
+      const s = mount(), [x,y] = s.source()
+      s.placement.begin(0,x+19,y+19)
+      s.placement.move(x+40,y+50)
+      const safe = s.root.position.clone()
+      s.placement.move(18,90)
+      expect(s.source()[0]).toBeLessThan(17)
+      s.placement.release()
+      expect(s.root.position.distanceTo(safe)).toBeCloseTo(0,6)
+      expect(s.placement.begin(0,...s.source())).toBe(true)
+    } finally { setInteractionVariant('A') }
   })
 })

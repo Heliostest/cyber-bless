@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -20,6 +21,7 @@ const MOVING = ['木扇沿着滑轨向右移开……', '炒豆越过门槛，�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createSetsubunMamemaki(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -51,7 +53,15 @@ export function createSetsubunMamemaki(ctx: SceneContext): SceneInstance {
   const prepareRail=(x:number,y:number)=>{const a=screenPoint(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))),b=screenPoint(limitPoints[at]!.clone());railStart.set(x,y);railPath.copy(b).sub(a);railRadius=Math.min(22,railPath.length()*.42)}
   const moveRail=(x:number,y:number)=>{
     if(!insideCanvas(canvas,x,y))return false
-    const n=THREE.MathUtils.clamp(new THREE.Vector2(x,y).sub(railStart).dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1)
+    const delta = new THREE.Vector2(x,y).sub(railStart)
+    if (interactionB && at === 0) {
+      const axis = railPath.clone().normalize()
+      if (delta.x <= Math.abs(delta.y) || Math.abs(delta.cross(axis)) > Math.max(22, delta.dot(axis) / 2)) {
+        pose(at, 0)
+        return false
+      }
+    }
+    const n=THREE.MathUtils.clamp(delta.dot(railPath)/Math.max(railPath.lengthSq(),1e-9),0,1)
     pose(at,n)
     const contact=screenPoint(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))),goal=screenPoint(limitPoints[at]!.clone())
     return n>0 && contact.distanceTo(goal)<=railRadius && !touch.occluded(x,y,model.targets[at]!,{ignore:model.subject})

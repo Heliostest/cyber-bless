@@ -16,6 +16,7 @@
     "vitest": "^3.0.0"
   },
   "dependencies": {
-    "@wbr/i18n": "*"
+    "@wbr/i18n": "*",
+    "@wbr/shared": "*"
   }
 }

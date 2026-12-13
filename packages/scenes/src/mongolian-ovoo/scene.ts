@@ -1,6 +1,7 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneTemplate } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
@@ -15,6 +16,7 @@ const MOVING = ['携石绕行第一圈……','携石绕行第二圈……','携
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -67,17 +69,19 @@ export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
       if (valid) advance(); else reset()
     }, onCancel: reset,
   })
+  const canSettle = () => variantB && !!motion && motion.time >= 1 / 6 - 1e-8
   const sync = () => {
     if (motion || at === 3) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
-    ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
+    ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || (!!motion && !canSettle()) || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
-    setSafeText(ui.actionBtn, ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : HINTS[at]!, safe)
+    setSafeText(ui.actionBtn, canSettle() ? sceneTemplate('完成第 {count} 圈', { count: at + 1 }) : ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : HINTS[at]!, safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }
   function settle() {
     if (!inputActive() || !motion) return
+    if (variantB) ui.actionBtn.style.removeProperty('background-image')
     at = (motion.step + 1) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => {
       ctx.onProgress?.(at); if (!callbackActive()) return
@@ -86,7 +90,11 @@ export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
     })
   }
   function advance() { if (!inputActive() || pointer.isBusy() || motion || at === 3) return; motion = { step: at, time: 0, from: amount }; sync(); if (ctx.isReducedMotion?.()) settle() }
-  const action = () => { if (!inputActive() || pointer.isBusy() || motion || at === 3 || !prepareInput()) return; advance() }
+  const action = () => {
+    if (!inputActive() || pointer.isBusy() || (motion && !canSettle()) || at === 3 || !prepareInput()) return
+    if (canSettle()) settle()
+    else advance()
+  }
   const blur = () => { lifecycleVersion++; pointer.cancel(); sync() }, focus = () => { if (!disposed) sync() }
   const resize = () => {
     const aspect = sizeStage(canvas, renderer, style, camera)
@@ -120,7 +128,13 @@ export function createMongolianOvoo(ctx: SceneContext): SceneInstance {
       if (suspended) { suspended = false; sync() }
       const delta = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .05) : 0
       if (motion) {
+        const wasReady = canSettle()
         motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / 6)
+        if (variantB && motion.time < 1) {
+          if (canSettle() !== wasReady) sync()
+          const percent = Math.floor(100 * motion.time)
+          ui.actionBtn.style.backgroundImage = `linear-gradient(to right, rgba(218, 155, 71, .28) ${percent}%, transparent ${percent}%)`
+        }
         const eased=ease(motion.time)
         pose(motion.step, motion.from+(1-motion.from)*eased); if (motion.time === 1) settle()
       }

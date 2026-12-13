@@ -1,6 +1,7 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createTouchTarget } from '../touch-target'
@@ -22,6 +23,7 @@ const MOVING = ['木格慢慢展开，留下明亮的空隙……', '顶圈升�
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createMongolianFeltGer(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...DRAG_LABELS, ...READY, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -45,7 +47,9 @@ export function createMongolianFeltGer(ctx: SceneContext): SceneInstance {
   const pose = (step: number, n: number, held?: THREE.Vector3) => { amount = n; model.pose(step > 0 ? 1 : n, step > 1 ? 1 : step === 1 ? n : 0, step === 2 ? n : step > 2 ? 1 : 0, step, held); matrices() }
   const restore = () => { pose(at, 0); model.highlightDrop(false) }
   const dropPoint = (step: number = at) => model.placements[step]!.object.localToWorld(new THREE.Vector3(...model.placements[step]!.anchor))
-  const dropCues = model.targets.map((_,i) => ({ kind: 'drag' as const, destination: () => dropPoint(i), label: DRAG_LABELS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const placementLabel = (i: number) => variantB ? sceneJoin(ACTIONS[i]!, ' · ', '靠近后自动放好') : DRAG_LABELS[i]!
+  const placementHint = () => variantB && at < 3 ? placementLabel(at) : HINTS[at]!
+  const dropCues = model.targets.map((_,i) => ({ kind: 'drag' as const, destination: () => dropPoint(i), label: placementLabel(i), anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const removeCues = model.targets.map((target,i) => addInteractionCue(target!,dropCues[i]!))
   const touch = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), from = new THREE.Vector2(), to = new THREE.Vector2()
@@ -70,7 +74,7 @@ export function createMongolianFeltGer(ctx: SceneContext): SceneInstance {
     scene.traverseVisible(o => { const m = o as THREE.Mesh; if (!m.isMesh) return; const materials = Array.isArray(m.material) ? m.material : [m.material]; if (materials.some(m => m.visible && (!m.transparent || m.opacity >= 1))) meshes.push(o) })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
-  const reset = () => { moved = invalid = dragging = false; if (!motion && !disposed) { restore(); if(at<3)dropCues[at]!.label=DRAG_LABELS[at]!;setSafeText(ui.hintEl,HINTS[at]!,safe) } }
+  const reset = () => { moved = invalid = dragging = false; if (!motion && !disposed) { restore(); if(at<3)dropCues[at]!.label=placementLabel(at);setSafeText(ui.hintEl,placementHint(),safe) } }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
@@ -96,8 +100,8 @@ export function createMongolianFeltGer(ctx: SceneContext): SceneInstance {
       const path=to.clone().sub(from), fraction=new THREE.Vector2(x-down.x,y-down.y).dot(path)/Math.max(path.lengthSq(),1)
       pose(at,THREE.MathUtils.clamp(fraction,0,at===2?.8:1),held)
       const ready=!invalid && insideStage(x,y) && project(model.targets[at]!.localToWorld(new THREE.Vector3(...model.anchors[at]!))).distanceTo(to)<=arrivalRadius && placementHit(canvas,camera,model.targets[at]!,x,y,overDrop,model.anchors[at])
-      model.highlightDrop(ready);dropCues[at]!.label=ready?READY[at]!:DRAG_LABELS[at]!
-      setSafeText(ui.hintEl,ready?READY[at]!:HINTS[at]!,safe)
+      model.highlightDrop(ready);dropCues[at]!.label=ready && !variantB ? READY[at]! : placementLabel(at)
+      setSafeText(ui.hintEl,ready && !variantB ? READY[at]! : placementHint(),safe)
       if(ready && pointer.finish()){dragging=false;advance(true)}
     },
     onRelease(x, y) {
@@ -111,7 +115,7 @@ export function createMongolianFeltGer(ctx: SceneContext): SceneInstance {
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'
     model.placements.forEach(({object},i) => { object.visible=inputActive() && !motion && at===i })
-    setSafeText(ui.actionBtn, ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : HINTS[at]!, safe)
+    setSafeText(ui.actionBtn, ACTIONS[Math.min(at, 2)]!, safe); setSafeText(ui.hintEl, motion ? MOVING[motion.step]! : placementHint(), safe)
   }
   function withHostCallbacks(work: () => void) { notifying = true; callbackVersion = lifecycleVersion; sync(); try { work() } finally { notifying = false; if (!disposed) sync() } }
   function prepareInput() { const version = lifecycleVersion; withHostCallbacks(() => feedback.prepare()); return inputActive() && version === lifecycleVersion }

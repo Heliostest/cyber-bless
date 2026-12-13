@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -67,6 +68,7 @@ const REVERSE_HINT_SECONDS = 2.5
 type Unit = { unit: THREE.Group; drum: THREE.Group }
 
 export function createTibetanWheel(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -427,6 +429,13 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   let downY = 0
   let downOnDrum = false
   let drumPointerId: number | null = null
+  let peakDrift = 0, startDistance = 0, strokeAngle = 0, pushed = false, multi = false
+  const trackDrift = (e: PointerEvent) => {
+    if (e.pointerId === drumPointerId) peakDrift = Math.max(peakDrift, Math.hypot(e.clientX - downX, e.clientY - downY))
+  }
+  const trackOverlap = (e: PointerEvent) => {
+    if (drumPointerId !== null && e.pointerId !== drumPointerId) multi = true
+  }
   const onHitDown = (e: PointerEvent) => {
     if (drumPointerId !== null) return
     fx.prepare()
@@ -434,12 +443,22 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
     downY = e.clientY
     downOnDrum = canAct() && onDrum(e.clientX, e.clientY)
     drumPointerId = downOnDrum ? e.pointerId : null
+    if (interactionB && downOnDrum) {
+      peakDrift = 0
+      pushed = multi = false
+      strokeAngle = lastSpinAngle
+      const left = drumZone.localToWorld(new THREE.Vector3(-DRUM_R, 0, 0)).project(camera)
+      const right = drumZone.localToWorld(new THREE.Vector3(DRUM_R, 0, 0)).project(camera)
+      const width = Math.abs(right.x - left.x) * canvas.getBoundingClientRect().width / 2
+      startDistance = THREE.MathUtils.clamp(width * .4, 24, 40)
+    }
     reverseAccum = 0
   }
   const onHitUp = (e: PointerEvent) => {
     if (e.pointerId !== drumPointerId) return
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY)
-    if (downOnDrum && moved < 12 && onDrum(e.clientX, e.clientY)) {
+    const tap = interactionB ? !multi && !pushed && Math.max(peakDrift, moved) < 10 : moved < 12
+    if (downOnDrum && tap && onDrum(e.clientX, e.clientY)) {
       if (step !== 'done') push(TAP_PUSH)
     }
     downOnDrum = false
@@ -453,6 +472,10 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   const onInputBlur = () => onHitCancel()
 
   const wireGestures = () => {
+    if (interactionB) {
+      hitLayer.addEventListener('pointermove', trackDrift)
+      window.addEventListener('pointerdown', trackOverlap, true)
+    }
     hitLayer.addEventListener('pointerdown', onHitDown)
     hitLayer.addEventListener('pointercancel', onHitCancel)
     hitLayer.addEventListener('lostpointercapture', onHitCancel)
@@ -466,6 +489,19 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
         if (settling) return
         const drive = clockwiseImpulse(delta)
         if (drive > 0) {
+          if (interactionB) {
+            if (multi || drumPointerId === null) return
+            if (step === 'ready' || step === 'still') {
+              // The gesture reports angle relative to layer width. Convert
+              // back to net CSS pixels so a slow push cannot decay mid-drag.
+              const distance = (strokeAngle - angle) * (hitLayer.clientWidth || 1) / (2 * Math.PI)
+              if (distance + 1e-6 < startDistance) return
+              pushed = true
+              push(START_SPEED * Math.max(1, distance / startDistance))
+              return
+            }
+            pushed = true
+          }
           push(drive * SWIPE_GAIN)
           return
         }
@@ -555,6 +591,10 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
       disposed = true
       stopResize()
       stopClaim()
+      if (interactionB) {
+        hitLayer.removeEventListener('pointermove', trackDrift)
+        window.removeEventListener('pointerdown', trackOverlap, true)
+      }
       hitLayer.removeEventListener('pointerdown', onHitDown)
       hitLayer.removeEventListener('pointerup', onHitUp)
       hitLayer.removeEventListener('pointercancel', onHitCancel)

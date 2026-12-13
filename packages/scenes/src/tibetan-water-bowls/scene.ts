@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneProductCopy, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -5,7 +6,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createWaterBowlsModel } from './model'
 import { createSurfaceRipple } from '@wbr/scene-runtime/soft-plume'
@@ -20,6 +21,7 @@ const movingCopy = (i: number) => i === 0 ? '提起盛着清水的水壶……' 
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createTibetanWaterBowls(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   const ACTIONS = Array.from({ length: TOTAL_STEPS }, (_, i) => actionCopy(i))
   ;[...ACTIONS, ...Array.from({ length: TOTAL_STEPS + 1 }, (_, i) => hintCopy(i)), ...Array.from({ length: TOTAL_STEPS }, (_, i) => movingCopy(i))].forEach(safe)
@@ -53,24 +55,59 @@ export function createTibetanWaterBowls(ctx: SceneContext): SceneInstance {
     anchors: ACTIONS.map(() => model.anchors[0]!),
     pose(step, n) { pose(step, phase(step) === 1 ? .12 * n : n) },
   }, scene)
-  const removeCues = ACTIONS.map((label, i) => addInteractionCue(model.jug, { kind: 'drag', destination: () => placement.destination(i), targetLabel: i > 0 && i < 8 ? sceneTemplate("第{p0}碗上方", { p0: i }) : '水壶落位处', label, anchor: model.anchors[0], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const tiltStart = new THREE.Vector2(), tiltAxis = new THREE.Vector2()
+  let heldGuide: THREE.Vector3 | undefined
+  const isTilt = (step: number) => interactionB && phase(step) === 1
+  function tiltGuide(i: number) {
+    if (heldGuide) return heldGuide.clone()
+    const rect = canvas.getBoundingClientRect()
+    const from = model.jug.localToWorld(new THREE.Vector3(...model.anchors[0]!)).project(camera)
+    const goal = placement.destination(i).project(camera)
+    const axis = new THREE.Vector2((goal.x-from.x)*rect.width, (from.y-goal.y)*rect.height).normalize()
+    return from.set(from.x + axis.x * 40 / rect.width, from.y - axis.y * 40 / rect.height, from.z).unproject(camera)
+  }
+  function moveJug(x: number, y: number) {
+    if (!isTilt(at)) return placement.move(x,y)
+    if (!insideCanvas(canvas,x,y)) return false
+    const delta = new THREE.Vector2(x,y).sub(tiltStart)
+    const along = delta.dot(tiltAxis)
+    const aligned = Math.abs(delta.cross(tiltAxis)) <= 12
+    pose(at, aligned ? .12 * THREE.MathUtils.clamp(along / 20, 0, 1) : 0)
+    return aligned && along >= 20 - 1e-6
+  }
+  const removeCues = ACTIONS.map((label, i) => addInteractionCue(model.jug, { kind: 'drag', destination: () => isTilt(i) ? tiltGuide(i) : placement.destination(i), targetLabel: i > 0 && i < 8 ? sceneTemplate("第{p0}碗上方", { p0: i }) : '水壶落位处', label, anchor: model.anchors[0], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene)
-  const reset = () => { placement.cancel(); invalid = false; if (!motion && !disposed) restore() }
+  const reset = () => { heldGuide = undefined; placement.cancel(); invalid = false; if (!motion && !disposed) restore() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === TOTAL_STEPS || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[phase(at)]!, { radius: 22 }) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; invalid = false; if (!placement.begin(at, x, y)) pointer.cancel() },
+    onStart(x, y) {
+      if (!prepareInput()) { pointer.cancel(); return }
+      invalid = false
+      if (isTilt(at)) {
+        tiltStart.set(x,y)
+        heldGuide = tiltGuide(at)
+        const from = model.jug.localToWorld(new THREE.Vector3(...model.anchors[0]!)).project(camera)
+        const goal = placement.destination(at).project(camera), rect = canvas.getBoundingClientRect()
+        tiltAxis.set((goal.x-from.x)*rect.width, (from.y-goal.y)*rect.height).normalize()
+      } else if (!placement.begin(at, x, y)) pointer.cancel()
+    },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (!invalid && placement.move(x, y) && pointer.finish()) { placement.capture(); advance(true) }
+      if (!invalid && moveJug(x, y) && pointer.finish()) commitJug()
     },
     onRelease(x, y) {
-      if (!invalid && placement.move(x, y)) { placement.capture(); advance(true) } else reset()
+      if (!invalid && moveJug(x, y)) commitJug(); else reset()
     }, onCancel: reset,
   })
+  function commitJug() {
+    heldGuide = undefined
+    if (!isTilt(at)) placement.capture()
+    advance(true)
+  }
   const sync = () => {
     if (motion || at === TOTAL_STEPS) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
@@ -149,7 +186,7 @@ export function createTibetanWaterBowls(ctx: SceneContext): SceneInstance {
         const pouring = phase(motion.step) === 1
         motion.time = ctx.isReducedMotion?.() ? 1 : Math.min(1, motion.time + delta / (pouring ? 1 : motion.placed ? .35 : 1.2))
         const eased = ease(motion.time)
-        if (motion.placed && pouring) {
+        if (motion.placed && pouring && !interactionB) {
           if (motion.time <= .2) { const entering = ease(motion.time / .2); pose(motion.step, .12 * entering); placement.settle(entering) }
           else { placement.settle(1); pose(motion.step, .12 + .88 * ease((motion.time - .2) / .8)) }
         } else { pose(motion.step, motion.from + (1 - motion.from) * eased); placement.settle(eased) }

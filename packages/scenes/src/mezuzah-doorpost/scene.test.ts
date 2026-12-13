@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -331,4 +332,19 @@ describe('Mezuzah placement', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B accepts both the projected arrow and the original swipe', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1,{ isReducedMotion: () => true },320)
+    const [x,y] = cues(s)[0]!.cue.direction!
+    expect(Math.abs(x)).toBeGreaterThan(.1)
+    expect(Math.abs(y)).toBeGreaterThan(.1)
+    drag(s,1,x*60,y*60)
+    expect(s.progress).toEqual([2])
+    const original = mount(1,{ isReducedMotion: () => true },320)
+    step(original,1)
+    expect(original.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

@@ -1,4 +1,5 @@
 ﻿// @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 // jsdom has no Canvas 2D; exercise the explicit unavailable-texture fallback quietly.
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
@@ -346,4 +347,18 @@ describe('an original open-wire bird', () => {
     const capture = (o: boolean | EventListenerOptions | undefined) => typeof o === 'boolean' ? o : o?.capture ?? false
     for (const [type, listener, opts] of registrations) expect(removed.mock.calls.some(([t, l, o]) => t === type && l === listener && capture(o) === capture(opts)), type).toBe(true)
   })
+})
+
+it('B requires the bird to reach the perch', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(1, { isReducedMotion: () => true }, 320, 224)
+    const p = s.point('wire-bird-grip'), q = dropPoint(s, 'wire-bird-grip', 'wire-perch-seat')
+    const span = Math.hypot(q[0] - p[0], q[1] - p[1])
+    pointer(s.hit, 'pointerdown', p)
+    pointer(s.hit, 'pointerup', [p[0] + (q[0] - p[0]) * 8 / span, p[1] + (q[1] - p[1]) * 8 / span])
+    expect(s.progress).toEqual([])
+    drag(s, 'wire-bird-grip', 'wire-perch-seat')
+    expect(s.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
 })

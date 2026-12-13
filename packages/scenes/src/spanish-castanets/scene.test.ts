@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -302,4 +303,25 @@ describe('Cord-linked hollow castanets', () => {
     expect(freed.size).toBe(resources.size); expect([...freed.values()].every(n => n === 1)).toBe(true); expect(renderer.dispose).toHaveBeenCalledOnce(); expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
     expect(s.overlay.childElementCount).toBe(0); expect(s.host.querySelector('.scene-object-cues')).toBeNull(); for (const o of cued) expect(o.userData.interactionCues).toEqual([])
   })
+})
+
+it('B accepts light guided presses and independent overlapping free beats', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    drag(s, 0, 0, 14)
+    drag(s, 1, 0, 14)
+    expect(s.progress).toEqual([1, 2])
+    s.haptic.mockClear()
+    const left = s.point(targetName(0), anchor(0)), right = s.point(targetName(1), anchor(1))
+    event(s.hit, 'pointerdown', left, 4)
+    event(s.hit, 'pointerdown', right, 5)
+    event(s.hit, 'pointerup', left, 4)
+    finish(s).click()
+    expect(s.progress).toEqual([1, 2])
+    event(s.hit, 'pointerup', right, 5)
+    expect(s.haptic).toHaveBeenCalledTimes(2)
+    finish(s).click()
+    expect(s.progress).toEqual([1, 2, 3])
+  } finally { setInteractionVariant('A') }
 })

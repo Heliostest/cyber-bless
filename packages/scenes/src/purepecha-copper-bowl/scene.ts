@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -47,6 +48,7 @@ function bowlGeometry() {
 
 /** Public copper craft appreciation, with no ritual or wish-writing claim. */
 export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -113,6 +115,16 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
     copper.color.setHex(checkpoint >= 1 ? 0xe69f72 : 0xdc9367)
     matrices()
   }
+  const contactDot = interactionB ? new THREE.Mesh(
+    new THREE.SphereGeometry(.035, 16, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffdf94, transparent: true, depthTest: false, depthWrite: false })
+  ) : null
+  if (contactDot) {
+    contactDot.visible = false
+    contactDot.renderOrder = 12
+    contactDot.raycast = () => {}
+    padBody.add(contactDot)
+  }
   const enabled = (at: number) => () => active() && !transition && checkpoint === at
   addInteractionCue(padBody, { kind: 'drag', label: '轻拭铜碗', priority: 3, enabled: enabled(0), destination: () => bowl.localToWorld(new THREE.Vector3(...BOWL_ANCHOR)), targetLabel: '铜碗外壁' })
   addInteractionCue(shell, { kind: 'drag', label: '移到软毡托座', anchor: BOWL_ANCHOR, priority: 3, enabled: enabled(1), destination: () => projectedGuide(cradle.getWorldPosition(new THREE.Vector3()),shell.localToWorld(new THREE.Vector3(...BOWL_ANCHOR)),bowl.getWorldPosition(new THREE.Vector3())), targetLabel: '右侧软毡' })
@@ -138,8 +150,10 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   const belongsTo = (object: THREE.Object3D, parent: THREE.Object3D) => { for (let p: THREE.Object3D | null = object; p; p = p.parent) if (p === parent) return true; return false }
   const touchTarget = createTouchTarget(canvas, camera, scene)
   const hitsVisible = (x: number, y: number, target: THREE.Object3D, held?: THREE.Object3D) => touchTarget.hit(x, y, target, { ignore: held })
+  const wipeDirection = new THREE.Vector2()
   const automaticReady = (x: number, y: number) => {
     if (checkpoint >= 2 || !insideCanvas(canvas, x, y)) return false
+    if (interactionB && checkpoint === 0 && (x-down.x)*wipeDirection.x + (y-down.y)*wipeDirection.y < 12) return false
     const contact = projectTouchPoint(canvas, camera, checkpoint === 0 ? padBody : bowl, [0,0,0])
     return !!contact && !touchTarget.occluded(x,y,checkpoint === 0 ? shell : cradle,{ignore:moving()}) && touchTarget.hit(contact.x, contact.y, checkpoint === 0 ? shell : cradle, { ignore: moving() })
   }
@@ -147,7 +161,14 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return hitsVisible(x, y, checkpoint === 0 ? pad : bowl) },
-    onStart(x, y) { down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare(); const object = moving(); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), object.position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(object.position).sub(point) },
+    onStart(x, y) { down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()
+      if (interactionB && checkpoint === 0) {
+        const goal = bowl.localToWorld(new THREE.Vector3(...BOWL_ANCHOR)).project(camera)
+        const start = padBody.getWorldPosition(new THREE.Vector3()).project(camera)
+        const r = canvas.getBoundingClientRect()
+        wipeDirection.set((goal.x-start.x)*r.width,(start.y-goal.y)*r.height).normalize()
+      }
+      const object = moving(); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), object.position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(object.position).sub(point) },
     onMove(x, y) { maxTravel = Math.max(maxTravel, Math.hypot(x - down.x, y - down.y)); if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) moving().position.copy(point).add(offset); matrices(); if (dragging && automaticReady(x, y) && pointer.finish()) { dragging = false; advance(true) }
     },
     onRelease(x, y) {
@@ -204,6 +225,7 @@ export function createPurepechaCopperBowl(ctx: SceneContext): SceneInstance {
       if (!active()) return
       ending.update(dt)
       if (!active()) return
+      if (contactDot) contactDot.visible = dragging && checkpoint === 0
       scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); style.render()
     },
     dispose() { if (disposed) return; ending.dispose(); disposed = true; pointer.dispose(); stopResize(); feedback.dispose(); ui.actionBtn.removeEventListener('click', action); window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); style.dispose(); disposeTree(world); Object.values(lights).forEach(light => light.dispose()); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); overlay.replaceChildren(); overlay.classList.remove('scene-overlay', 'scene-overlay--stage') },

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Shared from '@wbr/shared'
@@ -112,4 +113,46 @@ describe('Theravada water pouring interaction', () => {
     expect(s.progress).toEqual([2, 3])
     expect(s.complete).toHaveBeenCalledOnce()
   })
+})
+
+it('B recovers from page releases and rejects a returning drag or a second contact', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2, { isReducedMotion: () => true })
+    const hit = s.hit
+    const p = s.project(s.scene.children.find(o => (o as THREE.Mesh).isMesh && Math.abs(o.position.y-.22)<.02)!)
+    pointer(hit,'pointerdown',p)
+    pointer(document.body,'pointerup',p)
+    pointer(hit,'pointerdown',p,2)
+    pointer(hit,'pointermove',[p[0]+60,p[1]],2)
+    pointer(hit,'pointerup',p,2)
+    pointer(hit,'pointerdown',p)
+    pointer(hit,'pointerdown',p,2)
+    pointer(hit,'pointerup',p)
+    pointer(hit,'pointerup',p,2)
+    expect(s.progress).toEqual([])
+    pointer(hit,'pointerdown',p)
+    pointer(hit,'pointerup',p)
+    expect(s.progress).toEqual([3])
+  } finally { setInteractionVariant('A') }
+})
+
+it('B rejects horizontal travel but allows vertical pouring in either direction', () => {
+  setInteractionVariant('B')
+  try {
+    for (const dy of [-40,40]) {
+      const s = mount(0,{isReducedMotion: () => true})
+      const pitcher = s.scene.children.find(o => o instanceof THREE.Group && o.position.x < -1)!
+      const [x,y] = s.project(pitcher)
+      pointer(s.hit,'pointerdown',[x,y])
+      pointer(s.hit,'pointermove',[x+150,y+dy])
+      pointer(s.hit,'pointerup',[x+150,y+dy])
+      expect(s.progress).toEqual([])
+      pointer(s.hit,'pointerdown',[x,y])
+      pointer(s.hit,'pointermove',[x,y+dy])
+      pointer(s.hit,'pointerup',[x,y+dy])
+      expect(s.progress).toEqual([1])
+      s.instance.dispose()
+    }
+  } finally { setInteractionVariant('A') }
 })

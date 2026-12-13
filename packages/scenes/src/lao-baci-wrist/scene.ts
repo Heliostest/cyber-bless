@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -16,6 +17,7 @@ const MOVING = ['白棉线轻轻提起……','白线绕过腕部……','线头
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -44,6 +46,24 @@ export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const matSupport = model.subject.children.filter(o => o.name.startsWith('baci-woven-mat') || o.name.startsWith('baci-mat-'))
   const axes = (dx: number, dy: number) => [dx*directions[at]![0]+dy*directions[at]![1],-dx*directions[at]![1]+dy*directions[at]![0]]
+  const approachStart = new THREE.Vector3()
+  const threadGrip = () => model.thread.localToWorld(new THREE.Vector3(...model.anchors[1]!)).applyMatrix4(camera.matrixWorldInverse)
+  // The first fifth of the wrap is linear in camera space. Invert perspective
+  // interpolation to cap the visible travel without changing the carry path.
+  const previewApproach = (n: number) => {
+    pose(1, n)
+    const end = threadGrip(), start = approachStart.clone()
+    const z0 = -start.z, z1 = -end.z
+    start.applyMatrix4(camera.projectionMatrix)
+    end.applyMatrix4(camera.projectionMatrix)
+    const r = canvas.getBoundingClientRect()
+    const span = Math.hypot((end.x - start.x) * r.width / 2, (end.y - start.y) * r.height / 2)
+    const max = 1.25 * Math.max(0, along)
+    if (span > max) {
+      const fraction = max / span
+      pose(1, n * fraction * z0 / (z1 * (1 - fraction) + fraction * z0))
+    }
+  }
   const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }
@@ -55,7 +75,9 @@ export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
       matrices()
       return touch.hit(x, y, model.roots[at]!, { radius: 22, ignore: matSupport })
     },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (spatialSteps.has(at) && !placement.begin(at, x, y)) pointer.cancel() },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return };
+      if (variantB && at === 1) approachStart.copy(threadGrip())
+      down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (spatialSteps.has(at) && !placement.begin(at, x, y)) pointer.cancel() },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
       if (spatialSteps.has(at)) { if (!invalid && placement.move(x, y) && pointer.finish()) { placement.capture(); advance(true) }; return }
@@ -63,7 +85,9 @@ export function createLaoBaciWrist(ctx: SceneContext): SceneInstance {
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
       // Held movement previews the current object; cancellation restores all contents.
-      pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
+      const preview = THREE.MathUtils.clamp(along / 60, 0, 1) * .20
+      if (variantB && at === 1) previewApproach(preview)
+      else pose(at, preview)
       updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
     },
     onRelease(x, y) {

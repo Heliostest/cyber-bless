@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -385,4 +386,19 @@ describe('Chinese hollow diabolo and handsticks', () => {
     for (let i = 0; i < 10; i++) live.instance.update(1 / 60)
     expect(cordMid.position.y).toBe(redY)
   })
+})
+
+it('B marks only the active repeat stick as ready, then clears on cancel', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(2)
+    const start = s.point(targetName(1), anchor(1))
+    event(s.hit, 'pointerdown', start)
+    event(s.hit, 'pointermove', [start[0] - 40, start[1]])
+    expect(s.overlay.querySelector('.scene-hint')?.getAttribute('data-ready')).toBe('true')
+    expect(cues(s).map(entry => entry.object.name)).toEqual([targetName(1)])
+    event(s.hit, 'pointercancel', start)
+    expect(s.overlay.querySelector('.scene-hint')?.hasAttribute('data-ready')).toBe(false)
+    expect(cues(s)).toHaveLength(2)
+  } finally { setInteractionVariant('A') }
 })

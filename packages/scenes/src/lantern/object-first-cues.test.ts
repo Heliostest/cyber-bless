@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Isolate the existing object, geometry and callback contract from the ending clock.
 // Real automatic endings are covered by quiet-ending-legacy-scenes and the craft integration suites.
@@ -442,4 +443,34 @@ it.each([
   dragCue(s, cue)
   expect(s.progress).toEqual([reports])
   s.instance.dispose()
+})
+
+it.each(['yeondeunghoe','crane','lantern'])('B rejects a returning swipe on %s and still allows the intended input', async id => {
+  setInteractionVariant('B')
+  try {
+    const s = await mount(id, 0, {deferWishWriting:true})
+    const cue = s.enabled()[0]!, p = anchorWorld(cue).project(s.camera)
+    const x = (p.x+1)*150, y = (1-p.y)*150
+    pointerAt(s,'pointerdown',x,y)
+    pointerAt(s,'pointermove',x+60,y)
+    pointerAt(s,'pointerup',x,y)
+    expect(s.progress).toEqual([])
+    expect(s.haptic).not.toHaveBeenCalled()
+    if (id === 'yeondeunghoe') {
+      for (const [dx,dy] of [[0,60],[35,-50],[0,-41]]) {
+        pointerAt(s,'pointerdown',x,y)
+        pointerAt(s,'pointermove',x+dx,y+dy)
+        pointerAt(s,'pointerup',x+dx,y+dy)
+        expect(s.progress).toEqual(dx === 0 && dy < 0 ? [1] : [])
+      }
+    } else {
+      tapCue(s,cue)
+      if (id === 'crane') expect(s.haptic).toHaveBeenCalledOnce()
+      else {
+        expect(s.enabled()[0]?.options.kind).toBe('drag')
+        expect(s.overlay.querySelector('.scene-hint')?.textContent).toBe('把木牌拖到灯下')
+      }
+    }
+    s.instance.dispose()
+  } finally { setInteractionVariant('A') }
 })

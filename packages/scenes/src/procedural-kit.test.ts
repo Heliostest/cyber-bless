@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
+import { createObjectPointer } from './object-pointer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const renderer = vi.hoisted(() => ({
@@ -574,4 +576,30 @@ describe('createCameraStageFraming', () => {
     expect(teleCam.position.distanceTo(pos1)).toBeLessThan(1e-6)
     expect(teleCam.fov).toBe(28)
   })
+})
+
+it('B skips unchanged resize notifications and cancels a held object before camera refit', () => {
+  setInteractionVariant('B')
+  let notify = () => {}, width = 320
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { notify = callback }
+    observe() {}
+    disconnect() {}
+  })
+  const host = document.createElement('div'), canvas = document.createElement('canvas'), overlay = document.createElement('div')
+  const { hitLayer } = createStepOverlay(overlay, {title:'',action:'',stepsAria:''}, () => {})
+  host.append(canvas,overlay)
+  Object.defineProperties(canvas, {clientWidth:{ get: () => width }, clientHeight:{value:224}})
+  const calls: string[] = []
+  const pointer = createObjectPointer(hitLayer, { isActive: () => true, canStart: () => true,
+    onRelease: () => calls.push('release'), onCancel: () => calls.push('cancel') })
+  const stop = observeCanvasResize(canvas, () => calls.push('refit'))
+  try {
+    const send = (type: string) => hitLayer.dispatchEvent(Object.assign(new Event(type),{pointerId:1,clientX:90,clientY:80}))
+    send('pointerdown'); notify()
+    expect(calls).toEqual([])
+    width = 390; notify(); send('pointerup')
+    expect(calls).toEqual(['cancel','refit'])
+    expect(pointer.isBusy()).toBe(false)
+  } finally { stop(); pointer.dispose(); setInteractionVariant('A') }
 })

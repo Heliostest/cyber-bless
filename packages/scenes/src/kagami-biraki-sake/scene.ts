@@ -1,10 +1,11 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, insideCanvas } from '../touch-target'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createKagamiBirakiModel } from './model'
@@ -17,6 +18,7 @@ const MOVING = ['拿起系着红白带的木槌……','轻叩盖缝，樽盖缓
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createKagamiBirakiSake(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -48,6 +50,17 @@ export function createKagamiBirakiSake(ctx: SceneContext): SceneInstance {
   const directions: [number, number][] = [[0,-1],[0,1],[-1,0]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(placementSteps.has(i) ? { destination: () => placement.destination(i), targetLabel: '当前安放位置' } : { direction: directions[i] }), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
+  const lift = new THREE.Vector2()
+  function movePlacement(x: number, y: number) {
+    if (placement.move(x,y)) return true
+    if (!interactionB || at !== 0 || !insideCanvas(canvas,x,y)) return false
+    const delta = new THREE.Vector2(x-down.x,y-down.y)
+    const target = placement.destination(0).project(camera)
+    const r = canvas.getBoundingClientRect()
+    const goalX = r.left + (1+target.x)*r.width/2, goalY = r.top + (1-target.y)*r.height/2
+    return delta.dot(lift) > lift.lengthSq() / 2 && delta.distanceTo(lift) <= 12
+      && !touch.occluded(x,y,model.roots[0]!) && !touch.occluded(goalX,goalY,model.roots[0]!)
+  }
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
   const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, HINTS[at]!, safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -56,10 +69,19 @@ export function createKagamiBirakiSake(ctx: SceneContext): SceneInstance {
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
     canStart(x, y) { if (motion || at === 3 || !Number.isFinite(x) || !Number.isFinite(y)) return false; matrices(); return touch.hit(x, y, model.roots[at]!, { radius: 22 }) },
-    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (placementSteps.has(at)) placement.begin(at,x,y) },
+    onStart(x, y) { if (!prepareInput()) { pointer.cancel(); return }; down.set(x, y); previous.copy(down); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (placementSteps.has(at)) {
+        const began = placement.begin(at,x,y)
+        if (interactionB && !began) { pointer.cancel(); return }
+        if (interactionB && at === 0) {
+          const start = model.targets[0]!.localToWorld(new THREE.Vector3(...model.anchors[0]!)).project(camera)
+          const goal = placement.destination(0).project(camera), r = canvas.getBoundingClientRect()
+          lift.set((goal.x-start.x)*r.width/2,(start.y-goal.y)*r.height/2)
+        }
+      }
+    },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) { invalid = true; return }
-      if (placementSteps.has(at)) { if (!invalid && placement.move(x,y) && pointer.finish()) { placement.capture(); advance(true) }; return }
+      if (placementSteps.has(at)) { if (!invalid && movePlacement(x,y) && pointer.finish()) { placement.capture(); advance(true) }; return }
       pathTravel += Math.hypot(x - previous.x, y - previous.y); previous.set(x, y)
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
@@ -69,7 +91,7 @@ export function createKagamiBirakiSake(ctx: SceneContext): SceneInstance {
     },
     onRelease(x, y) {
       const [end, cross] = axes(x - down.x, y - down.y), travel = pathTravel + Math.hypot(x - previous.x, y - previous.y)
-      const valid = placementSteps.has(at) ? !invalid && placement.move(x,y) : !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel })
+      const valid = placementSteps.has(at) ? !invalid && movePlacement(x,y) : !invalid && moved && completesDirectionalDrag({ along, end: end!, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel })
       if (valid) { if (placementSteps.has(at)) placement.capture(); advance(true) } else reset()
     }, onCancel: reset,
   })

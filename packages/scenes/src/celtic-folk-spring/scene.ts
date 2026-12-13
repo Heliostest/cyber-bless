@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { bindSceneAttribute, bindSceneText } from '../scene-localization'
@@ -7,6 +8,7 @@ import { addInteractionCue } from '../scene-localization'
 import { createStylizedWater } from '@wbr/scene-runtime/stylized-water'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
+import { createTouchTarget } from '../touch-target'
 import { claimObjectTouches } from '../procedural-kit'
 
 type Step = 'gyro' | 'drag' | 'wishWrite' | 'done'
@@ -40,6 +42,7 @@ function setSafeText(
 }
 
 export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx
   const { assertSafeCopy } = shared
 
@@ -104,6 +107,31 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   }
 
   const setHint = (text: string) => setSafeText(hintEl, text, assertSafeCopy)
+  const bow = { bowBetaDeg: 60, riseDeg: 30, holdMs: 800 }
+  const hold = interactionB ? document.createElement('progress') : null
+  if (hold) {
+    const status = document.createElement('div')
+    status.className = 'scene-ending-status'
+    status.setAttribute('aria-hidden', 'true')
+    status.hidden = true
+    hold.max = bow.holdMs
+    status.append(hold)
+    overlay.append(status)
+  }
+  let lowestBeta = Infinity
+  const clearHold = () => {
+    if (!hold || hold.parentElement!.hidden) return
+    hold.parentElement!.hidden = true
+    delete hintEl.dataset.progress
+    if (step === 'gyro') setHint(COPY.hintGyro)
+  }
+  // Gyro owns permissions, arming and completion. Its callbacks omit the
+  // release, so observe the same tilt threshold only to retire the hint.
+  const observeTilt = ({ beta }: DeviceOrientationEvent) => {
+    if (step !== 'gyro' || !canAct() || beta == null) return
+    lowestBeta = Math.min(lowestBeta, beta)
+    if (beta < bow.bowBetaDeg || beta - lowestBeta < bow.riseDeg) clearHold()
+  }
 
   const ending = createQuietEnding(ctx, { ui: { hitLayer, actionBtn: bowBtn, hintEl }, isActive: () => started && !disposed && canAct(),
     duration: 3, motion: 'bob', targets: () => [token], cancelInput: () => { onOverlayCancel() }, complete: () => completeScene(),
@@ -303,7 +331,9 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
     object.updateWorldMatrix(true, false)
     return raycaster.intersectObject(object, false).length > 0
   }
-  const onToken = (x: number, y: number) => hitsObject(token, x, y)
+  const touch = interactionB ? createTouchTarget(canvas, camera, scene) : null
+  const onToken = (x: number, y: number) => touch
+    ? touch.hit(x, y, token, { radius: 20 }) : hitsObject(token, x, y)
   const onBank = (x: number, y: number) => hitsObject(bank, x, y)
   const onInteractiveObject = (x: number, y: number) => !disposed && canAct() &&
     (step === 'gyro' ? onBank(x, y) : step === 'drag' && onToken(x, y))
@@ -333,7 +363,12 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   const goDrag = () => {
     if (!restoring && ctx.isActive && !ctx.isActive()) return
     if (step !== 'gyro') return
+    if (interactionB && tappedBank) onOverlayCancel()
     step = 'drag'
+    if (interactionB) {
+      clearHold()
+      window.removeEventListener('deviceorientation', observeTilt)
+    }
     gyroHandle?.setEnabled(false)
     bowBtn.hidden = true
     dragHandle?.setEnabled(true)
@@ -375,7 +410,7 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   let tappedBank = false
   let interactionPointerId: number | null = null
   const onOverlayDown = (e: PointerEvent) => {
-    if (interactionPointerId !== null) return
+    if (interactionPointerId !== null || e === rejectedBankDown) return
     downX = e.clientX
     downY = e.clientY
     tappedBank = canAct() && step === 'gyro' && onBank(e.clientX, e.clientY)
@@ -386,6 +421,9 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       if(raycaster.ray.intersectPlane(dragPlane,hitPoint))grabOffset.copy(token.position).sub(hitPoint)
     }
     interactionPointerId = tappedBank || grabbed ? e.pointerId : null
+    if (interactionB && tappedBank) {
+      try { hitLayer.setPointerCapture?.(e.pointerId) } catch { /* Window end fallback below. */ }
+    }
   }
   const carriedReady = (x:number,y:number) => {
     const rect=canvas.getBoundingClientRect()
@@ -403,7 +441,10 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
     if (e.pointerId !== interactionPointerId) return
     const tap=tappedBank && Math.hypot(e.clientX-downX,e.clientY-downY)<12 && onBank(e.clientX,e.clientY)
     interactionPointerId=null
-    if(tap)onActionTap()
+    if (tap) {
+      if (!interactionB) onActionTap()
+      else if (step === 'gyro' && canAct()) goDrag()
+    }
     tappedBank = false
     interactionPointerId = null
     grabbed = false
@@ -411,28 +452,52 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
   }
   const onOverlayCancel = (e?: PointerEvent) => {
     if (e && e.pointerId !== interactionPointerId) return
+    if (interactionB && tappedBank && interactionPointerId !== null) {
+      const owner = interactionPointerId
+      tappedBank = false
+      try { hitLayer.releasePointerCapture?.(owner) } catch { /* Already released. */ }
+    }
     tappedBank = false
     interactionPointerId = null
     grabbed = false
     if(step==='drag'){dragTarget.copy(tokenHome);token.position.copy(tokenHome)}
   }
   const onInputBlur = () => onOverlayCancel()
+  const cancelOtherContact = (e: PointerEvent) => {
+    if (tappedBank && e.pointerId !== interactionPointerId) {
+      onOverlayCancel()
+      // This down must not arm another rim tap.
+      rejectedBankDown = e
+    }
+  }
+  let rejectedBankDown: PointerEvent | undefined
+  const endBankOutside = (e: PointerEvent) => {
+    if (tappedBank && !e.composedPath().includes(hitLayer)) onOverlayCancel(e)
+  }
 
   const wireGestures = () => {
     hitLayer.addEventListener('pointerdown', onOverlayDown)
     hitLayer.addEventListener('pointercancel', onOverlayCancel)
     hitLayer.addEventListener('lostpointercapture', onOverlayCancel)
     window.addEventListener('blur', onInputBlur)
+    if (interactionB) {
+      window.addEventListener('pointerdown', cancelOtherContact, true)
+      window.addEventListener('pointerup', endBankOutside, true)
+      window.addEventListener('pointercancel', endBankOutside, true)
+    }
     stopClaim = claimObjectTouches(hitLayer, onInteractiveObject)
     gyroHandle = gestures.createGyro({
       // Lean forward, come back near upright and hold: a deliberate move, so
       // a phone simply held to read (beta ≈ 45–90°) never ends the step.
-      bowBetaDeg: 60,
-      riseDeg: 30,
-      holdMs: 800,
+      ...bow,
       fallbackTapSelector: '[data-gyro-fallback]',
       onBow: () => {
         if (step !== 'gyro') return
+        if (hold) {
+          hold.value = 0
+          hold.parentElement!.hidden = false
+          hintEl.dataset.progress = 'true'
+        }
         setHint(COPY.hintHolding)
       },
       onHold: () => {
@@ -440,6 +505,7 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       },
     })
     gyroHandle.mount(overlay, {})
+    if (interactionB) window.addEventListener('deviceorientation', observeTilt)
     handles.push(gyroHandle)
 
     bowBtn.addEventListener('click', onActionTap)
@@ -506,6 +572,7 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       if (disposed || !started) return
       if (!canAct()) {
         onOverlayCancel()
+        if (interactionB) { lowestBeta = Infinity; clearHold() }
         gyroHandle?.setEnabled(false)
         dragHandle?.setEnabled(false)
         return
@@ -513,6 +580,7 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       gyroHandle?.setEnabled(step === 'gyro')
       dragHandle?.setEnabled(step === 'drag')
       for (const h of handles) h.update(dt)
+      if (hold && !disposed && !hold.parentElement!.hidden) hold.value += dt * 1000
       const reduced = ctx.isReducedMotion?.() ?? false
       const t = reduced ? 0 : performance.now() * 0.001
       const visualDt = reduced ? 0 : dt
@@ -578,6 +646,13 @@ export function createCelticFolkSpring(ctx: SceneContext): SceneInstance {
       hitLayer.removeEventListener('pointercancel', onOverlayCancel)
       hitLayer.removeEventListener('lostpointercapture', onOverlayCancel)
       window.removeEventListener('blur', onInputBlur)
+      if (interactionB) {
+        onOverlayCancel()
+        window.removeEventListener('deviceorientation', observeTilt)
+        window.removeEventListener('pointerdown', cancelOtherContact, true)
+        window.removeEventListener('pointerup', endBankOutside, true)
+        window.removeEventListener('pointercancel', endBankOutside, true)
+      }
       for (const h of handles) h.dispose()
       handles.length = 0
       styleRenderer.dispose()

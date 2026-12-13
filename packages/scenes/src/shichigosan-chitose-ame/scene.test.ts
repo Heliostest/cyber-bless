@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -448,4 +449,14 @@ describe('close inspection before placement', () => {
     expect(progress).toEqual([3])
     expect(complete).toHaveBeenCalledOnce()
   })
+})
+
+it('B labels the carry as a handoff', () => {
+  setInteractionVariant('B')
+  try {
+    const s = mount(0, { isReducedMotion: () => true })
+    expect(cues(s)[0]?.cue.label).toBe('递到孩子面前')
+    expect(s.button.textContent).toContain('递到孩子面前')
+    expect(s.overlay.querySelector('.scene-hint')?.textContent).not.toContain('放低')
+  } finally { setInteractionVariant('A') }
 })

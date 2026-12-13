@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -27,11 +28,14 @@ const SCREEN_Z = -.16
 
 /** An original public craft appreciation: pierced paper bird, rods and cloth. */
 export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
   let stopResize = () => {}, writer: GestureHandle | null = null, lifecycleVersion = 0
   let motion: { step: 0 | 1; time: number; lift: number; turn: number } | null = null
+  const previous = new THREE.Vector2()
+  let pathLength = 0
   let dragging = false, maxTravel = 0, maxCross = 0, moved = 0, maxAlong = 0, minAlong = 0, backtrack = 0, liftAmount = 0, turnAmount = 0
   const returning = ctx.returning === true, active = () => started && !disposed && (ctx.isActive?.() ?? true)
   const inputActive = () => active() && !notifying, reduced = () => ctx.isReducedMotion?.() ?? false
@@ -314,12 +318,17 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
+      previous.set(x,y); pathLength = 0
       down.set(x, y); dragging = at < 2; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return
       const dx = x - down.x, dy = y - down.y
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(at === 0 ? dx : dy))
+      if (interactionB && dragging) {
+        pathLength += Math.hypot(x-previous.x, y-previous.y)
+        previous.set(x,y)
+      }
       moved = at === 0 ? -dy : dx
       maxAlong = Math.max(maxAlong, moved); minAlong = Math.min(minAlong, moved); backtrack = Math.max(backtrack, maxAlong - moved)
       if (dragging && at === 0) setLift(THREE.MathUtils.clamp(moved / 60, 0, 1))
@@ -329,7 +338,7 @@ export function createChineseShadowPuppet(ctx: SceneContext): SceneInstance {
     onRelease(x, y) {
       matrices(); const dx = x - down.x, dy = y - down.y
       const along = at === 0 ? -dy : dx, cross = at === 0 ? Math.abs(dx) : Math.abs(dy)
-      const valid = at < 2 ? dragging && completesDirectionalDrag({ along: moved, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: maxTravel })
+      const valid = at < 2 ? dragging && completesDirectionalDrag({ along: moved, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: interactionB ? pathLength : maxTravel })
         : maxTravel < 12 && Math.hypot(dx, dy) < 12 && (birdHit(x, y))
       dragging = false; if (valid) { if (at < 2) begin(); else finish() } else reset()
     }, onCancel: reset,

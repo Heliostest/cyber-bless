@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -7,7 +8,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
 import { placementHit } from '../placement-hit'
 import { addCraftTable } from '../cozy-furniture'
@@ -28,6 +29,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original framed ceramic panel: a contemporary craft exercise, not a religious object. */
 export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -132,7 +134,13 @@ export function createAndalusianCeramicTile(ctx: SceneContext): SceneInstance {
   const visibleHit = (x: number, y: number, targets: THREE.Object3D | THREE.Object3D[], held?: THREE.Object3D) => touch.hit(x, y, targets, { ignore: held })
   const placementReady = (x: number, y: number) => at < 2
     && !touch.occluded(x, y, at === 0 ? socket : seat, { ignore: moving() })
-    && placementHit(canvas, camera, at === 0 ? pieceGrip : grip, x, y, (px, py) => visibleHit(px, py, at === 0 ? socket : seat, moving()), [0, 0, 0])
+    && placementHit(canvas, camera, at === 0 ? pieceGrip : grip, x, y, (px, py) => {
+      if (interactionB && at === 1) {
+        const goal = projectTouchPoint(canvas, camera, seat)
+        if (!goal || Math.hypot(px - goal.x, py - goal.y) > 22) return false
+      }
+      return visibleHit(px, py, at === 0 ? socket : seat, moving())
+    }, [0, 0, 0])
   const reset = () => { dropFeedback.clear(); dragging = false; travel = 0; if (!motion) restore() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
@@ -15,6 +16,7 @@ const MOVING = ['带着穗头的麦秆渐渐收拢……','彩带围住麦腰，
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createDidukh(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -34,9 +36,31 @@ export function createDidukh(ctx: SceneContext): SceneInstance {
   lights.key.castShadow = true; lights.key.shadow.mapSize.set(1024, 1024); lights.key.shadow.bias = -.0004; lights.key.shadow.normalBias = .008; lights.key.shadow.radius = 4.8
   Object.assign(lights.key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .1, far: 15 })
   const model = createDidukhModel(); scene.add(model.root)
+  // Keep the physical sheaf clear of the tray. A translucent ring descends
+  // over its footprint while the player pulls, before the full carry plays.
+  const landing = variantB ? new THREE.Group() : null
+  const ghost = variantB ? new THREE.Mesh(new THREE.RingGeometry(.29, .36, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffdf91, transparent: true, opacity: .46, depthWrite: false })) : null
+  if (landing && ghost) {
+    model.pose(2, 1)
+    landing.name = 'didukh-landing-guide'
+    ghost.name = 'didukh-lowering-guide'
+    landing.position.copy(model.actor.position)
+    landing.position.y += .01
+    model.pose(0, 0)
+    const floor = new THREE.Mesh(new THREE.RingGeometry(.38, .42, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffcb68, transparent: true, opacity: .85, depthWrite: false }))
+    floor.rotation.x = ghost.rotation.x = -Math.PI / 2
+    landing.add(floor, ghost)
+    landing.visible = false
+    model.root.add(landing)
+  }
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const pose = (step: number, n: number) => { amount = n; model.pose(step,n); matrices() }
-  const restore = () => pose(at, 0)
+  const restore = () => {
+    if (ghost) ghost.visible = false
+    pose(at, 0)
+  }
   const directions: [number, number][] = [[0,-1],[1,0],[0,1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
@@ -54,7 +78,10 @@ export function createDidukh(ctx: SceneContext): SceneInstance {
       pathTravel += Math.hypot(x - previous.x, y - previous.y); previous.set(x, y)
       const [a, cross] = axes(x - down.x, y - down.y); along = a!; moved = true
       maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along); maxCross = Math.max(maxCross, Math.abs(cross!))
-      // Preview the wheat sheaf; cancellation restores the committed checkpoint.
+      if (ghost && at === 2) {
+        ghost.visible = along > 0
+        ghost.position.y = .64 * (1 - THREE.MathUtils.clamp(along / 60, 0, 1)) + .02
+      }
       pose(at, THREE.MathUtils.clamp(along / 60, 0, 1) * .20)
       updateDirectionalDragHint(ui.hintEl, !invalid && completesDirectionalDrag({ along, end: along, maxAlong, minAlong, backtrack, maxCross, cross: cross!, travel: pathTravel }), HINTS[at]!, safe)
     },
@@ -65,6 +92,7 @@ export function createDidukh(ctx: SceneContext): SceneInstance {
     }, onCancel: reset,
   })
   const sync = () => {
+    if (landing) landing.visible = inputActive() && at === 2 && !motion
     if (motion || at === 3) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3

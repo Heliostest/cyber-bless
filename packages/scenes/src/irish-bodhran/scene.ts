@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { sceneJoin, sceneTemplate } from '../scene-localization'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
@@ -22,6 +23,7 @@ const FINISHING = '鼓框慢慢转过，木槌安静停下……'
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createIrishBodhran(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   ;[...ACTIONS, ...HINTS, ...MOVING, FINISHING].forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -50,7 +52,20 @@ export function createIrishBodhran(ctx: SceneContext): SceneInstance {
   const restore = () => pose(at, 0)
   const directions: [number, number][] = [[0,1],[0,-1],[0,1]]
   const targets = [model.right, model.left, model.right], roots = targets, anchors: [number, number, number][] = [[0,.025,.06],[0,.025,.06],[0,.025,.06]]
-  const removeCues = targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: anchors[i], priority: 3, enabled: () => inputActive() && !motion && at === i }))
+  const starts = interactionB ? targets.map((target,i) => {
+    pose(i,0)
+    const start = new THREE.Object3D()
+    start.position.copy(target.localToWorld(new THREE.Vector3(...anchors[i]!)))
+    scene.add(start)
+    return start
+  }) : []
+  const trackEnd = (i: number) => {
+    const point = starts[i]!.position.clone().project(camera)
+    point.y -= directions[i]![1] * 80 / Math.max(1,canvas.getBoundingClientRect().height)
+    return point.unproject(camera)
+  }
+  const removeCues = targets.map((target, i) => addInteractionCue(starts[i] ?? target!, { kind: 'drag', direction: directions[i], label: ACTIONS[i]!, anchor: interactionB ? undefined : anchors[i],
+    destination: interactionB ? () => trackEnd(i) : undefined, priority: 3, enabled: () => inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene)
   const ray = createPointerRay(canvas, camera), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const nearest = (x: number, y: number) => {
@@ -97,6 +112,10 @@ export function createIrishBodhran(ctx: SceneContext): SceneInstance {
     if (!inputActive() || !motion) return
     const playedStep = motion.step; acceptedActions++; at = (playedStep === 0 ? 1 : playedStep === 1 ? 2 : 1) as Checkpoint; motion = null; restore()
     withHostCallbacks(() => {
+      if (interactionB) {
+        ctx.onVariantChange?.(`bodhran-${Math.min(3,acceptedActions)}-${at}`)
+        if (!callbackActive()) return
+      }
       ctx.onProgress?.(acceptedActions >= 3 ? 2 : 1); if (!callbackActive()) return
       feedback.impact({ freqs: [[329.63,392,440][playedStep] ?? 329.63], duration: .09, gain: .003, type: 'sine' })
 
@@ -138,6 +157,13 @@ export function createIrishBodhran(ctx: SceneContext): SceneInstance {
       if (started || disposed) return
       started = true; const initial = ctx.initialProgress ?? 0; at = (Number.isFinite(initial) ? THREE.MathUtils.clamp(Math.floor(initial), 0, 3) : 0) as Checkpoint
       acceptedActions = at === 3 ? 3 : at === 2 ? 3 : at
+      if (interactionB) {
+        const saved = /^bodhran-([1-3])-([12])$/.exec(ctx.initialVariant ?? '')
+        if (saved && (at === 1 && saved[1] !== '3' || at === 2 && saved[1] === '3')) {
+          acceptedActions = Number(saved[1])
+          at = saved[2] === '1' ? 1 : 2
+        }
+      }
       restore(); resize(); stopResize = observeCanvasResize(canvas, () => { if (!disposed) resize() })
       ui.actionBtn.addEventListener('click', action); finishBtn.addEventListener('click', finish); window.addEventListener('blur', blur); window.addEventListener('focus', focus); sync()
     },

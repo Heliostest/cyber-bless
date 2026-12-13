@@ -9,6 +9,7 @@ vi.mock('../quiet-ending', () => ({
   createQuietEnding: () => ({ sync() {}, update() {}, dispose() {}, completing: true, running: false }),
 }))
 
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
 import * as Shared from '@wbr/shared'
@@ -28,7 +29,7 @@ vi.mock('@wbr/scene-runtime/debug-render-style', () => ({ createDebugRenderStyle
 } }))
 const instances: SceneInstance[] = []
 afterEach(() => { instances.splice(0).forEach(s => s.dispose()); document.body.replaceChildren(); vi.restoreAllMocks() })
-function mount(step = 0, width = 360, height = 360) {
+function mount(step = 0, width = 360, height = 360, extra: Partial<SceneContext> = {}) {
   const canvas = document.createElement('canvas'), overlay = document.createElement('div')
   document.body.append(canvas, overlay)
   Object.defineProperties(canvas, { clientWidth: { value: width }, clientHeight: { value: height } })
@@ -37,7 +38,7 @@ function mount(step = 0, width = 360, height = 360) {
   const progress = vi.fn(), saveWish = vi.fn(), complete = vi.fn()
   overlay.addEventListener('scene:complete', complete)
   const ctx: SceneContext = { canvas, overlay, gestures: Gestures, shared: Shared, initialProgress: step, onProgress: progress,
-    saveWish, isActive: () => active, isReducedMotion: () => true, isSoundEnabled: () => false }
+    saveWish, isActive: () => active, isReducedMotion: () => true, isSoundEnabled: () => false, ...extra }
   const instance = mod.create(ctx); instances.push(instance); instance.start(); instance.update(0)
   const scene = built.scene as THREE.Scene, camera = built.camera as THREE.Camera
   const hit = overlay.querySelector<HTMLElement>('.scene-hit-layer')!
@@ -164,4 +165,18 @@ it('grounds all four table legs and doorway posts, seats loose rushes on the pad
   const loop=s2.scene.getObjectByName('brigid-cross')!.localToWorld(new THREE.Vector3(0,.98,.02))
   expect(pegBox.max.z).toBeGreaterThan(loop.z)
   expect(pegBox.min.z).toBeLessThan(.03)
+})
+
+it('B numbers and resumes the next bundle', () => {
+  setInteractionVariant('B')
+  try {
+    let saved = ''
+    const s = mount(0,360,360,{onVariantChange: value => { saved = value }})
+    s.button(); s.button()
+    expect(saved).toBe('brigid-bundle-2')
+    const resumed = mount(0,360,360,{initialVariant:saved})
+    expect(resumed.cues()[0]!.cue.label).toContain('3/4')
+    resumed.button(); resumed.button()
+    expect(resumed.progress).toHaveBeenCalledWith(1)
+  } finally { setInteractionVariant('A') }
 })

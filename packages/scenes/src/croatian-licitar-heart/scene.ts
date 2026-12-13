@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, satin, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { applyCraftSurface } from '@wbr/scene-runtime/craft-surfaces'
@@ -9,7 +10,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
-import { createTouchTarget } from '../touch-target'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
 import { placementHit } from '../placement-hit'
 import { createPosePlacement } from '../pose-placement'
@@ -32,6 +33,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original licitar-inspired gift craft; no borrowed workshop motif or enacted religious rite. */
 export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, at: Checkpoint = 0, inactiveRendered = false
@@ -166,14 +168,23 @@ export function createCroatianLicitarHeart(ctx: SceneContext): SceneInstance {
   const moving = () => at === 0 ? cone : heart
   const touch = createTouchTarget(canvas, camera, scene), dropFeedback = createDropFeedback(ui.hintEl, safe)
   const visibleHit = (x: number, y: number, targets: THREE.Object3D | THREE.Object3D[], held?: THREE.Object3D) => touch.hit(x, y, targets, { ignore: held })
+  let snapRadius = 0
+  const icingGap = () => {
+    const source = projectTouchPoint(canvas, camera, grip)
+    const goal = projectTouchPoint(canvas, camera, body, HEART_ANCHOR)
+    return source && goal ? Math.hypot(source.x - goal.x, source.y - goal.y) : Infinity
+  }
   const placementReady = (x: number, y: number) => at === 1 ? carry.move(x,y) : at === 0
+    && (!variantB || at !== 0 || (Math.hypot(x - down.x, y - down.y) >= 8 && icingGap() <= snapRadius))
     && !touch.occluded(x, y, at === 0 ? body : peg, { ignore: moving() })
     && placementHit(canvas, camera, at === 0 ? grip : body, x, y, (px, py) => visibleHit(px, py, at === 0 ? body : peg, moving()), at === 0 ? [0, 0, 0] : HEART_ANCHOR)
   const reset = () => { carry.cancel(); dropFeedback.clear(); dragging = false; travel = 0; if (!motion) restore() }
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: active,
     canStart(x, y) { if (motion || at === 3) return false; matrices(); return visibleHit(x, y, at === 0 ? grip : heart) },
-    onStart(x, y) { dropFeedback.clear(); feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2; if(at===1)carry.begin(0,x,y); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), moving().position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving().position).sub(point) },
+    onStart(x, y) {
+      if (variantB && at === 0) snapRadius = Math.min(22, .42 * icingGap())
+      dropFeedback.clear(); feedback.prepare(); down.set(x, y); travel = 0; dragging = at < 2; if(at===1)carry.begin(0,x,y); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), moving().position); if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(moving().position).sub(point) },
     onMove(x, y) {
       travel = Math.max(travel, Math.hypot(x - down.x, y - down.y))
       if (!dragging || !ray.aim(x, y).ray.intersectPlane(plane, point)) return

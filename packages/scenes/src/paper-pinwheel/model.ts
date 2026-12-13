@@ -338,7 +338,7 @@ function buildSpacerBead(radiusXY: number, halfDepthZ: number, zCenter: number):
 }
 
 /** Original pre-bent paper toy with assisted rotation; no airflow or folding solver. */
-export function createPinwheelModel() {
+export function createPinwheelModel(liftHeight = .18) {
   const root = new THREE.Group()
   root.name = 'pinwheel-subject'
 
@@ -406,7 +406,7 @@ export function createPinwheelModel() {
   // The scene owns the freely rotating rotor; placement only moves the rigid toy.
   function pose(step: number, n: number) {
     const t = THREE.MathUtils.clamp(Number.isFinite(n) ? n : 0, 0, 1)
-    root.position.y = step === 0 ? 0.18 * t : step === 1 ? 0.18 : step === 2 ? 0.18 * (1 - t) : 0
+    root.position.y = step === 0 ? liftHeight * t : step === 1 ? liftHeight : step === 2 ? liftHeight * (1 - t) : 0
     rotor.rotation.z = 0
     root.updateMatrixWorld(true)
   }

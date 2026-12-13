@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -378,3 +379,24 @@ it('prepares feedback and invalidates finish when prepareFeedback pauses the sce
   prepareFeedback.mockImplementation(() => {});
   finish.click(); expect(prepareFeedback).toHaveBeenCalledTimes(2); expect(s.complete).toHaveBeenCalledOnce();
 });
+
+it('B resumes the next stroke independently of Finish eligibility', () => {
+  setInteractionVariant('B')
+  try {
+    let saved = ''
+    const s = mount(0, { onVariantChange: value => { saved = value } })
+    step(s, 0, false)
+    s.run(.125)
+    expect(s.progress).toEqual([1])
+    step(s, 1)
+    expect(s.progress).toEqual([1, 1])
+    s.instance.dispose()
+    const resumed = mount(1, { initialVariant: saved, isReducedMotion: () => true })
+    step(resumed, 2)
+    expect(resumed.progress).toEqual([2])
+    resumed.instance.dispose()
+    const legacy = mount(2, { isReducedMotion: () => true })
+    step(legacy, 0)
+    expect(legacy.progress).toEqual([2])
+  } finally { setInteractionVariant('A') }
+})

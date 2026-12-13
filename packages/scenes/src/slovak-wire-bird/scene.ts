@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import * as THREE from 'three'
@@ -24,6 +25,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 /** Original contemporary wire sculpture, appreciating public Drotárstvo craft. */
 export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -145,6 +147,11 @@ export function createSlovakWireBird(ctx: SceneContext): SceneInstance {
   const automaticReady = (x: number, y: number) => {
     if (checkpoint >= 2 || !insideCanvas(canvas, x, y)) return false
     const contact = projectTouchPoint(canvas, camera, checkpoint === 0 ? wingGrip : bird, [0,0,0])
+    if (interactionB && checkpoint === 1) {
+      const perch = projectTouchPoint(canvas, camera, seat)
+      if (!contact || !perch || Math.hypot(x - down.x, y - down.y) < 12
+        || Math.hypot(contact.x - perch.x, contact.y - perch.y) > 20) return false
+    }
     return !!contact && !touchTarget.occluded(x,y,checkpoint === 0 ? joint : seat,{ignore:moving()}) && touchTarget.hit(contact.x, contact.y, checkpoint === 0 ? joint : seat, { ignore: moving() })
   }
   const reset = () => { dragging = false; maxTravel = 0; if (!transition) restore() }

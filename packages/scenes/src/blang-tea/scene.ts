@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, timber } from '../craft-material-finishes'
 import { createBladeLeafGeometry } from '@wbr/scene-runtime/botanical-kit'
 import { applyBotanicalSurface } from '@wbr/scene-runtime/botanical-surfaces'
@@ -218,6 +219,7 @@ function createBambooScoopGripGeometry(): THREE.BufferGeometry {
 
 /** Original modern tea ware; ecology appreciation, never a Tea Ancestor rite. */
 export function createBlangTea(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
@@ -234,10 +236,12 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
   renderer.shadowMap.type = THREE.PCFShadowMap
   const camera = new THREE.PerspectiveCamera(28, 1, .1, 60)
 
+  const pickup = new THREE.Vector2()
   const projectedGuide = (goal: THREE.Vector3, grip: THREE.Vector3, contact: THREE.Vector3) => {
     camera.updateMatrixWorld(true)
     const g = goal.project(camera), a = grip.project(camera), b = contact.project(camera)
     g.x += a.x - b.x; g.y += a.y - b.y
+    if (interactionB && dragging && checkpoint === 1) { g.x += pickup.x; g.y += pickup.y }
     return g.unproject(camera)
   }
   const style = createDebugRenderStyle(renderer, scene, camera, { id: ctx.sceneId ?? 'blang-tea', label: COPY.title })
@@ -579,6 +583,17 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
 
   const enabled = (at: number) => () => active() && !transition && checkpoint === at
   addInteractionCue(grip, { kind: 'drag', label: '添入茶叶', enabled: enabled(0), destination: mouth, targetLabel: '敞开的壶口', priority: 3 })
+  const contactDot = interactionB ? new THREE.Mesh(
+    new THREE.SphereGeometry(.035, 16, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffdf94, transparent: true, depthTest: false, depthWrite: false })
+  ) : null
+  if (contactDot) {
+    contactDot.visible = false
+    contactDot.renderOrder = 12
+    contactDot.raycast = () => {}
+    contactDot.position.copy(SPOUT_TIP)
+    pot.add(contactDot)
+  }
   addInteractionCue(handle, {
     kind: 'drag',
     label: '握壶把倒茶',
@@ -625,6 +640,10 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
     canStart(x, y) { if (transition || checkpoint === 3) return false; matrices(); return hitsVisible(x, y, source()) },
     onStart(x, y) {
       down.set(x, y); maxTravel = 0; dragging = checkpoint < 2; feedback.prepare()
+      if (interactionB && checkpoint === 1) {
+        const p = handle.getWorldPosition(new THREE.Vector3()).project(camera), r = canvas.getBoundingClientRect()
+        pickup.set(2*(x-r.left)/r.width-1-p.x, 1-2*(y-r.top)/r.height-p.y)
+      }
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), checkpoint === 0 ? scoop.position : pot.position)
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) offset.copy(checkpoint === 0 ? scoop.position : pot.position).sub(point)
     },
@@ -800,6 +819,7 @@ export function createBlangTea(ctx: SceneContext): SceneInstance {
       cupRipple.update(delta, reduced())
       ending.update(dt)
       if (!active()) return
+      if (contactDot) contactDot.visible = dragging && checkpoint === 1
       scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); style.render()
     },
     dispose() {

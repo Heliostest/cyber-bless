@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
@@ -12,6 +13,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
 import { createPosePlacement } from '../pose-placement'
+import { createTouchTarget, projectTouchPoint } from '../touch-target'
 import { completesDirectionalDrag } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import {
@@ -133,6 +135,7 @@ function createReelCradleCheekGeometry(): THREE.ExtrudeGeometry {
 
 /** Original swallow paper kite; a public-craft appreciation, not a heritage tutorial. */
 export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -445,6 +448,9 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
     })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]
   }
+  const touch = variantB ? createTouchTarget(canvas, camera, scene) : null
+  const previous = new THREE.Vector2()
+  let pathTravel = 0, minimum = 42
   const direction = () => at === 0 ? new THREE.Vector2(-.8, -.6) : new THREE.Vector2(0, 1)
   const reset = () => { carried.cancel(); dragging = moved = false; maxTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed && at < 2) restore() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -452,22 +458,37 @@ export function createWeifangPaperKite(ctx: SceneContext): SceneInstance {
   guardedEvents.forEach(type => { window.addEventListener(type, guardCallbackInput, true); ui.hitLayer.addEventListener(type, guardCallbackInput, true) })
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: inputActive,
-    canStart(x, y) { if (motion || at === 3) return false; matrices(); const hit = nearestHit(x, y); return belongs(hit?.object, at === 0 ? prepared : at === 1 ? reel : body) },
+    canStart(x, y) { if (motion || at === 3) return false; matrices(); const hit = nearestHit(x, y)
+      if (belongs(hit?.object, at === 0 ? prepared : at === 1 ? reel : body)) return true
+      if (!touch || at !== 1) return false
+      const center = projectTouchPoint(canvas, camera, grip, [0, 0, .075])
+      return !!center && Math.hypot(x - center.x, y - center.y) <= 22 && touch.hit(x, y, reel)
+    },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
+      previous.set(x, y)
+      pathTravel = 0
+      if (variantB && at === 1) {
+        const rect = canvas.getBoundingClientRect()
+        minimum = THREE.MathUtils.clamp(.8 * (rect.top + rect.height - y), 24, 42)
+      }
       down.set(x, y); dragging = at < 2; moved = false; maxTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (at===0) carried.begin(0,x,y)
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return
       if (at===0) { if (carried.move(x,y) && pointer.finish()) { carried.capture(); dragging=false; advance(true) }; return }
       const dx = x - down.x, dy = y - down.y, dir = direction()
+      if (variantB && dragging) {
+        pathTravel += Math.hypot(x - previous.x, y - previous.y)
+        previous.set(x, y)
+      }
       along = dx * dir.x + dy * dir.y; maxAlong = Math.max(maxAlong, along); minAlong = Math.min(minAlong, along); backtrack = Math.max(backtrack, maxAlong - along)
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(dx * dir.y - dy * dir.x)); moved ||= maxTravel > 0
       if (dragging) { const amount = THREE.MathUtils.clamp(along / 60, 0, 1); pose(1, amount) }
     },
     onRelease(x, y) {
       const dx = x - down.x, dy = y - down.y, dir = direction(), end = dx * dir.x + dy * dir.y
-      const valid = at === 0 ? dragging && carried.move(x,y) : at < 2 ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: dx * dir.y - dy * dir.x, travel: maxTravel }, 42)
+      const valid = at === 0 ? dragging && carried.move(x,y) : at < 2 ? dragging && moved && completesDirectionalDrag({ along, end, maxAlong, minAlong, backtrack, maxCross, cross: dx * dir.y - dy * dir.x, travel: variantB ? pathTravel : maxTravel }, minimum)
         : maxTravel < 12 && Math.hypot(dx, dy) < 12 && belongs(nearestHit(x, y)?.object, body)
       dragging = false; if (valid) { if (at===0) carried.capture(); advance(true) } else reset()
     }, onCancel: reset,

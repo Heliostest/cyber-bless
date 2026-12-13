@@ -1,8 +1,9 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, satin, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
-import { addInteractionCue } from '../scene-localization'
+import { addInteractionCue, sceneJoin } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createTouchTarget, insideCanvas, projectTouchPoint } from '../touch-target'
 import { createDropFeedback } from '../drop-feedback'
@@ -346,6 +347,7 @@ type Motion = {
 }
 
 export function createPhuangMalai(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx
   const { assertSafeCopy } = shared
   Object.values(COPY).forEach(assertSafeCopy)
@@ -823,7 +825,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
   const reduced = () => ctx.isReducedMotion?.() ?? false
   const cueActive = () => active() && !motion && !completed && !placed && pointers.size <= 1
   clusters.forEach((cluster, index) => addInteractionCue(cluster.flowers, {
-    kind: 'drag', label: '拖茉莉到花环', anchor: [0, 0, 0.095], priority: 2,
+    kind: 'drag', label: interactionB ? sceneJoin('拖茉莉到花环', ` ${index+1}/${CLUSTERS}`) : '拖茉莉到花环', anchor: [0, 0, 0.095], priority: 2,
     enabled: () => cueActive() && checkpoint === 0 && assembled === index,
     destination: nextSegment, targetLabel: '花环空段',
   }))
@@ -914,6 +916,7 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       cluster.group.rotation.z = 0
       cluster.group.scale.setScalar(1)
       assembled++
+      if (interactionB) ctx.onVariantChange?.(`malai-cluster-${assembled % CLUSTERS}`)
       if (assembled === CLUSTERS) checkpointReached(1)
     } else if (ended.kind === 'tie') {
       garland.position.copy(HELD)
@@ -1079,9 +1082,10 @@ export function createPhuangMalai(ctx: SceneContext): SceneInstance {
       started = true
       // Restoration applies state directly; no action handlers or callbacks.
       checkpoint = Math.min(3, Math.max(0, Math.floor(ctx.initialProgress ?? 0)))
-      if (checkpoint >= 1) {
-        assembled = CLUSTERS
-        for (const cluster of clusters) {
+      const partial = interactionB ? Number(/^malai-cluster-([0-3])$/.exec(ctx.initialVariant ?? '')?.[1] ?? 0) : 0
+      if (checkpoint >= 1 || partial) {
+        assembled = checkpoint >= 1 ? CLUSTERS : partial
+        for (const cluster of clusters.slice(0,assembled)) {
           cluster.group.position.copy(cluster.ring)
           cluster.group.scale.setScalar(1)
           cluster.group.rotation.z = 0

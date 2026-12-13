@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { turnedSolid } from '../turned-solid'
 import * as subjectFinish from '../part-finishes'
 import { createRitualMaterial } from '@wbr/scene-runtime/ritual-optics'
@@ -30,6 +31,7 @@ const W = 2.94, D = 1.9, WATER_Y = .45
 
 /** Original contemporary appreciation of pigment floating on liquid and transferring by contact. */
 export function createTurkishEbruPaper(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -581,6 +583,8 @@ uniform vec3 wbrEbruFoamColor;
     })
     return ray.aim(x, y).intersectObjects(meshes, false)[0]?.object
   }
+  const previousStroke = new THREE.Vector2()
+  let pathTravel = 0
   const target = () => at === 0 ? grip : at === 1 ? paperEdge : print
   const reset = () => { dragging = false; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0; if (!motion && !disposed) restore() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -595,11 +599,16 @@ uniform vec3 wbrEbruFoamColor;
     },
     onStart(x, y) {
       if (!prepareInput()) { pointer.cancel(); return }
+      if (interactionB) { previousStroke.set(x, y); pathTravel = 0 }
       down.set(x, y); dragging = at < 2; maxTravel = maxCross = moved = maxAlong = minAlong = backtrack = 0
     },
     onMove(x, y) {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return
       const dx = x - down.x, dy = y - down.y
+      if (interactionB) {
+        pathTravel += Math.hypot(x - previousStroke.x, y - previousStroke.y)
+        previousStroke.set(x, y)
+      }
       maxTravel = Math.max(maxTravel, Math.hypot(dx, dy)); maxCross = Math.max(maxCross, Math.abs(at === 0 ? dy : dx)); moved = at === 0 ? dx : -dy
       maxAlong = Math.max(maxAlong, moved); minAlong = Math.min(minAlong, moved); backtrack = Math.max(backtrack, maxAlong - moved)
       if (dragging && at === 0) combAmount = THREE.MathUtils.clamp(moved / 60, 0, 1)
@@ -608,7 +617,7 @@ uniform vec3 wbrEbruFoamColor;
     },
     onRelease(x, y) {
       matrices(); const dx = x - down.x, dy = y - down.y, along = at === 0 ? dx : -dy, cross = at === 0 ? Math.abs(dy) : Math.abs(dx)
-      const valid = at < 2 ? dragging && completesDirectionalDrag({ along: moved, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: maxTravel })
+      const valid = at < 2 ? dragging && completesDirectionalDrag({ along: moved, end: along, maxAlong, minAlong, backtrack, maxCross, cross, travel: interactionB ? pathTravel + Math.hypot(x - previousStroke.x, y - previousStroke.y) : maxTravel })
         : maxTravel < 12 && Math.hypot(dx, dy) < 12 && nearestHit(x, y) === print
       dragging = false; if (valid) { if (at < 2) begin(); else finish() } else reset()
     }, onCancel: reset,

@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { springSettleEase } from './procedural-kit'
 import { insideCanvas } from './touch-target'
@@ -28,6 +29,9 @@ const belongs = (object: THREE.Object3D, root: THREE.Object3D) => {
  * at the canonical initial pose; the end poses provide real target anchors. */
 export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Camera, model: PoseModel, scene?: THREE.Object3D,
   options: { destination?(step: number, defaultGoal: THREE.Vector3): THREE.Vector3; planeNormal?: THREE.Vector3; requireDeparture?: boolean | ((step: number) => boolean) } = {}) {
+  const variantB = isInteractionB()
+  type Sample = { x: number; y: number; contact: { x: number; y: number } }
+  let previous: Sample | null = null, reachable: Transform | null = null
   const goals: THREE.Vector3[] = [], starts: THREE.Vector3[] = [], ends: Transform[] = [], anchors: THREE.Vector3[] = []
   const checkpointTransforms: Map<THREE.Object3D,Transform>[]=[]
   const objects=new Set<THREE.Object3D>()
@@ -89,6 +93,47 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     // can hover over a receiving vessel's rim while foreground blockers still fail.
     return hitDepth <= goalDepth + margin
   }
+  function sample(x: number, y: number): Sample | null {
+    if (!held || !insideCanvas(canvas,x,y)) return null
+    const contact = project(held.root.localToWorld(local.copy(anchors[held.step]!)))
+    return contact && insideCanvas(canvas,contact.x,contact.y) ? { x, y, contact } : null
+  }
+  function rememberGrip() {
+    if (!held) return
+    const grip = project(held.root.localToWorld(local.copy(anchors[held.step]!)))
+    const r = canvas.getBoundingClientRect()
+    if (grip && grip.x >= r.left + 16 && grip.x <= r.left + r.width - 16
+      && grip.y >= r.top + 16 && grip.y <= r.top + r.height - 16) reachable = transform(held.root)
+  }
+  function positionAt(root: THREE.Object3D, x: number, y: number) {
+    aim(x, y)
+    if (!ray.ray.intersectPlane(plane, point)) return false
+    point.add(offset)
+    if (root.parent) root.parent.worldToLocal(point)
+    root.position.copy(point); root.updateWorldMatrix(true, true)
+    return true
+  }
+  // Test the carried anchor, then replay the corresponding finger sample on
+  // the drag plane so bounds, departure and both occlusion rays still apply.
+  function sweptArrival(from: Sample, to: Sample) {
+    if (!held || !held.departed) return false
+    const goal = project(goals[held.step]!)
+    if (!goal) return false
+    const dx = to.contact.x - from.contact.x, dy = to.contact.y - from.contact.y
+    const lengthSq = dx*dx + dy*dy
+    if (!lengthSq) return false
+    const t = ((goal.x - from.contact.x)*dx + (goal.y - from.contact.y)*dy) / lengthSq
+    if (t <= 0 || t >= 1 || (1-t)*Math.sqrt(lengthSq) > 40) return false
+    const x = from.x + (to.x - from.x)*t, y = from.y + (to.y - from.y)*t
+    const endpoint = held.root.position.clone()
+    const travel = held.travel, departed = held.departed, moved = held.moved
+    const distance = Math.hypot(x - held.x, y - held.y)
+    held.travel = Math.max(travel, distance); held.moved ||= distance > 0
+    if (positionAt(held.root,x,y) && ready(x,y)) return true
+    held.root.position.copy(endpoint); held.root.updateWorldMatrix(true,true)
+    held.travel = travel; held.departed = departed; held.moved = moved
+    return false
+  }
   function ready(x: number, y: number) {
     if (!held?.moved || !held.departed || !insideCanvas(canvas, x, y)) return false
     const goal = goals[held.step]!, target = project(goal)
@@ -107,6 +152,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
   return {
     destination: (step: number) => goals[step]!.clone(),
     begin(step: number, x: number, y: number) {
+      previous = null; reachable = null
       if (!insideCanvas(canvas, x, y) || !model.roots[step]) return false
       const root = model.roots[step]!
       root.updateWorldMatrix(true, false); camera.updateWorldMatrix(true, false)
@@ -124,15 +170,21 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       const canonicalFrom = project(starts[step]!) ?? from
       const radius = requireDeparture ? 22 : Math.min(22, Math.hypot(to.x - canonicalFrom.x, to.y - canonicalFrom.y) * .42)
       held = { step, root, home: transform(root), radius, requireDeparture, x, y, travel: 0, moved: false, departed: !requireDeparture }; settling = null
+      if (variantB) { previous = sample(x,y); rememberGrip() }
       return true
     },
     move(x: number, y: number) {
-      if (!held || !Number.isFinite(x) || !Number.isFinite(y)) return false
-      aim(x, y)
-      if (!ray.ray.intersectPlane(plane, point)) return false
-      point.add(offset)
-      if (held.root.parent) held.root.parent.worldToLocal(point)
-      held.root.position.copy(point); held.root.updateWorldMatrix(true, true)
+      const from = previous
+      previous = null
+      if (!held || !Number.isFinite(x) || !Number.isFinite(y) || !positionAt(held.root,x,y)) return false
+      if (variantB) {
+        previous = sample(x,y)
+        if (from && previous && sweptArrival(from, previous)) {
+          previous = null
+          return true
+        }
+        rememberGrip()
+      }
       const inspection=inspections.get(held.root)
       if(inspection){const position=held.root.getWorldPosition(new THREE.Vector3()),delta=position.clone().sub(inspection.lastPosition);inspection.pivot.add(delta);inspection.floor+=delta.y;inspection.lastPosition.copy(position)}
       held.moved ||= x !== held.x || y !== held.y
@@ -146,6 +198,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
      * or ratcheting upwards during repeated keyboard/touch inspection. */
     rotate(yaw: number, pitch: number) {
       if (!held || !Number.isFinite(yaw) || !Number.isFinite(pitch)) return false
+      previous = null
       const root = held.root
       root.updateWorldMatrix(true, false); camera.updateWorldMatrix(true, false)
       const position=root.getWorldPosition(new THREE.Vector3()),currentRotation=root.getWorldQuaternion(new THREE.Quaternion())
@@ -169,6 +222,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       setWorldPosition(root,root.getWorldPosition(new THREE.Vector3()).add(inspection.pivot.clone().sub(center)))
       bounds.setFromObject(root,true)
       if(!bounds.isEmpty()&&bounds.min.y<inspection.floor)setWorldPosition(root,root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,inspection.floor-bounds.min.y,0)))
+      if (variantB) rememberGrip()
       inspection.lastPosition.copy(root.getWorldPosition(new THREE.Vector3()));inspection.lastRotation.copy(root.getWorldQuaternion(new THREE.Quaternion()))
       return true
     },
@@ -176,6 +230,7 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
      * modifier mode. The next pointer sample cannot jump or inherit readiness. */
     rebase(x: number, y: number) {
       if (!held || !Number.isFinite(x) || !Number.isFinite(y)) return false
+      previous = null
       const root = held.root
       root.updateWorldMatrix(true, false); camera.updateWorldMatrix(true, false)
       const contact = root.localToWorld(local.copy(anchors[held.step]!))
@@ -190,9 +245,16 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
     },
     /** A deliberate inspection release keeps the current view available for
      * another grab, without accepting a placement or restoring its home. */
-    release() { held = null; settling = null },
+    release() {
+      if (variantB && held) {
+        rememberGrip()
+        apply(held.root, reachable ?? held.home)
+      }
+      previous = null; reachable = null; held = null; settling = null
+    },
     ready,
     capture(step?: number) {
+      previous = null; reachable = null
       if (!held) {
         if (step !== undefined && Number.isInteger(step) && model.roots[step] && ends[step]) {
           const root = model.roots[step]!
@@ -234,6 +296,6 @@ export function createPosePlacement(canvas: HTMLCanvasElement, camera: THREE.Cam
       for(const[object,state]of saved){object.position.copy(state.position);object.quaternion.copy(state.quaternion);object.scale.copy(state.scale)}
       inspections.clear();(model.root??model.roots[0])?.updateWorldMatrix(true,true)
     },
-    cancel() { if (held) apply(held.root, held.home); held = null; settling = null;inspections.clear() },
+    cancel() { previous = null; reachable = null; if (held) apply(held.root, held.home); held = null; settling = null;inspections.clear() },
   }
 }

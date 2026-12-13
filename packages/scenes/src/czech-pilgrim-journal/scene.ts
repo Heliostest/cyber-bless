@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, paper, timber, woven } from '../craft-material-finishes'
 import { createQuietEnding } from '../quiet-ending'
 import { createVesselLiquid } from '@wbr/scene-runtime/vessel-liquid'
@@ -28,6 +29,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 
 /** A contemporary traveller's book, not a historic liturgical object or prayer script. */
 export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
+  const interactionB = isInteractionB()
   const { canvas, overlay, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, checkpoint: Checkpoint = 0, inactiveRendered = false
@@ -134,6 +136,14 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
 
   const touchTarget=createTouchTarget(canvas,camera,scene)
   const ray=createPointerRay(canvas,camera),down=new THREE.Vector2(),plane=new THREE.Plane(),point=new THREE.Vector3(),offset=new THREE.Vector3()
+  const coverReady = (x: number, y: number) => {
+    if (maxTravel < 8) return false
+    if (interactionB && insideCanvas(canvas,x,y) && hinge.rotation.z >= Math.PI * .95) {
+      const target = projectTouchPoint(canvas,camera,coverRest)
+      if (target && Math.abs(target.y-y) <= 32) return true
+    }
+    return touchTarget.hit(x,y,coverRest,{ignore:hinge})
+  }
   const automaticReady = (x: number, y: number) => {
     const contact=projectTouchPoint(canvas,camera,grip)
     return checkpoint===1 && insideCanvas(canvas,x,y) && !!contact && !touchTarget.occluded(x,y,slot,{ignore:ribbon}) && touchTarget.hit(contact.x,contact.y,slot,{ignore:ribbon})
@@ -155,7 +165,7 @@ export function createCzechPilgrimJournal(ctx: SceneContext): SceneInstance {
     },
     onRelease(x,y){
       maxTravel=Math.max(maxTravel,Math.hypot(x-down.x,y-down.y));matrices()
-      const valid=checkpoint<2?dragging&&(checkpoint===1?automaticReady(x,y):maxTravel>=8&&touchTarget.hit(x,y,coverRest,{ignore:hinge})):maxTravel<12&&touchTarget.hit(x,y,seal)
+      const valid=checkpoint<2?dragging&&(checkpoint===1?automaticReady(x,y):coverReady(x,y)):maxTravel<12&&touchTarget.hit(x,y,seal)
       dragging=false;if(valid)advance();else reset()
     },onCancel:reset,
   })

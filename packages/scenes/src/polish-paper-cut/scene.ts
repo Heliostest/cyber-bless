@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as subjectFinish from '../part-finishes'
 import * as THREE from 'three'
 import { createQuietEnding } from '../quiet-ending'
@@ -8,6 +9,7 @@ import { addInteractionCue } from '../scene-localization'
 import type { GestureHandle } from '@wbr/gestures'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createObjectPointer } from '../object-pointer'
+import { updateDirectionalDragHint } from '../directional-drag'
 import { createTouchTarget } from '../touch-target'
 import { addStageLights, CEL_STYLE, createPointerRay, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 
@@ -718,6 +720,7 @@ function createOffcutShadowTexture(): THREE.DataTexture {
 
 /** A small original floral cutout, folded at its own stem; no artisan pattern is reproduced. */
 export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, shared, gestures } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   let started = false, disposed = false, suspended = false, notifying = false, at: Checkpoint = 0
@@ -888,7 +891,16 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
   }
   const touch = createTouchTarget(canvas, camera, scene)
   const visibleHit = (x: number, y: number, target: THREE.Object3D) => touch.hit(x, y, target)
-  const reset = () => { dragging = false; maxTravel = maxCross = moved = 0; if (!motion && !disposed) restore() }
+  const strokeReady = (dx: number, dy: number) => {
+    const along = at === 0 ? -dy : -dx, cross = at === 0 ? dx : dy
+    const minimum = at === 0 ? 42 : 48, full = at === 0 ? 64 : 72
+    const limit = Math.max(20, along * (at === 0 ? .55 : .45))
+    return dragging && moved >= minimum && along >= minimum
+      && ((moved >= full && along >= full) || maxCross <= limit) && Math.abs(cross) <= limit
+  }
+  const reset = () => {
+    if (variantB && at < 2) updateDirectionalDragHint(ui.hintEl, false, at === 0 ? COPY.cut : COPY.unfold, safe)
+    dragging = false; maxTravel = maxCross = moved = 0; if (!motion && !disposed) restore() }
   // Guard before the pointer controller: its inactive move path would otherwise
   // cancel the original owner during synchronous prepareFeedback reentry.
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
@@ -911,18 +923,19 @@ export function createPolishPaperCut(ctx: SceneContext): SceneInstance {
       moved = at === 0 ? -dy : -dx
       if (dragging && at === 0) setCut(THREE.MathUtils.clamp(moved / 64, 0, 1))
       else if (dragging && at === 1) setFold(THREE.MathUtils.clamp(moved / 72, 0, 1))
+      if (variantB && dragging) updateDirectionalDragHint(ui.hintEl, strokeReady(dx, dy), at === 0 ? COPY.cut : COPY.unfold, safe)
       matrices()
     },
     onRelease(x, y) {
       matrices(); const dx = x - down.x, dy = y - down.y
-      const valid = at === 0 ? dragging && moved >= 42 && -dy >= 42 && (moved >= 64 && -dy >= 64 || maxCross <= Math.max(20, -dy * .55)) && Math.abs(dx) <= Math.max(20, -dy * .55)
-        : at === 1 ? dragging && moved >= 48 && -dx >= 48 && (moved >= 72 && -dx >= 72 || maxCross <= Math.max(20, -dx * .45)) && Math.abs(dy) <= Math.max(20, -dx * .45)
-          : maxTravel < 12 && Math.hypot(dx, dy) < 12 && (visibleHit(x, y, fixed) || visibleHit(x, y, folded))
+      const valid = at < 2 ? strokeReady(dx, dy)
+        : maxTravel < 12 && Math.hypot(dx, dy) < 12 && (visibleHit(x, y, fixed) || visibleHit(x, y, folded))
       dragging = false; if (valid) { if (at < 2) begin(); else finish() } else reset()
     }, onCancel: reset,
   })
   const ending = createQuietEnding(ctx, { ui, isActive: inputActive, duration: 3, motion: 'glow', targets: () => [fixed, folded], cancelInput: () => pointer.cancel(), complete: () => finish() })
   const sync = () => {
+    if (variantB && (motion || at >= 2)) delete ui.hintEl.dataset.ready
     if (cueLayer) cueLayer.hidden = !active()
     ui.renderDots(at, 3); ui.actionBtn.hidden = at === 3; ui.actionBtn.disabled = !inputActive() || !!motion || at === 3
     ui.actionBtn.setAttribute('aria-disabled', String(ui.actionBtn.disabled)); ui.hitLayer.style.pointerEvents = inputActive() && !motion && at < 3 ? 'auto' : 'none'

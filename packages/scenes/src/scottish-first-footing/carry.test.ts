@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { createFirstFootingModel } from './model'
 import { createFirstFootingCarry } from './carry'
 
-function mount(at=0){
+function mount(at=0, interactionB=false){
   const canvas=document.createElement('canvas');canvas.getBoundingClientRect=()=>({left:17,top:89,width:390,height:408}) as DOMRect
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,390/408,.1,40);camera.position.set(.4,4.5,7);camera.lookAt(0,.9,.15);camera.updateMatrixWorld(true)
-  const model=createFirstFootingModel();scene.add(model.root);const carry=createFirstFootingCarry(canvas,camera,model,scene);model.pose(at,0);carry.reset(at)
+  const model=createFirstFootingModel();scene.add(model.root);const carry=createFirstFootingCarry(canvas,camera,model,scene,interactionB);model.pose(at,0);carry.reset(at)
   const project=(point:THREE.Vector3):[number,number]=>{const p=point.clone().project(camera);return[17+(p.x+1)*390/2,89+(1-p.y)*408/2]}
   const source=()=>{model.root.updateMatrixWorld(true);return project(model.coal.localToWorld(new THREE.Vector3(0,.23,.16)))}
   const move=(x:number,z:number)=>carry.move(...project(new THREE.Vector3(x,.73,z+.16)))
@@ -58,4 +58,27 @@ describe('continuous coal carry through the actual doorway and hearth',()=>{
     for(let i=0;i<=100;i++){s.carry.animateAssisted(i/100);s.clear()}
     expect(s.model.coal.position.distanceTo(s.model.seat)).toBeLessThan(1e-7)
   })
+})
+
+it('B restores an inset grip after an offset edge drop and can still assist', () => {
+  const s = mount(0, true)
+  const [x,y] = s.source()
+  expect(s.carry.begin(0,x-35,y)).toBe(true)
+  for (let n=1;n<=25;n++) s.carry.move(x-35+(406-x+35)*n/25,y+(496-y)*n/25)
+  s.carry.release()
+  expect(s.source()[0]).toBeLessThanOrEqual(395)
+  expect(s.source()[1]).toBeLessThanOrEqual(485)
+  s.clear()
+  expect(s.carry.assist()).toBe(true)
+})
+
+it('B routes a centered grip through the doorway using only the displayed destinations', () => {
+  const s = mount(0, true)
+  expect(s.carry.begin(0,...s.source())).toBe(true)
+  let ready = false
+  for (let n=0;n<6 && !ready;n++) {
+    ready = s.carry.move(...s.project(s.carry.destination()))
+    s.clear()
+  }
+  expect(ready).toBe(true)
 })

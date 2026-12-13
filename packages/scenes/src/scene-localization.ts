@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { getLocale, subscribeLocale, translate, translateScene, type MessageValues } from '@wbr/i18n'
 import { addInteractionCue as addRuntimeInteractionCue, type InteractionCue } from '@wbr/scene-runtime/interaction-cues'
 import type { Object3D } from 'three'
@@ -59,6 +60,17 @@ function explicitAction(el: HTMLElement) {
 function renderText(el: HTMLElement, value: string) {
   if (el.classList.contains('scene-bow-tap') && !explicitAction(el)) {
     let helper = el.querySelector<HTMLElement>(':scope > .scene-helper-label')
+    if (isInteractionB()) {
+      if (!helper) {
+        helper = document.createElement('span'); helper.className = 'scene-helper-label'
+        helper.setAttribute('aria-hidden', 'true')
+        helper.style.whiteSpace = 'normal'
+        el.replaceChildren(helper)
+      }
+      helper.textContent = translate('辅助') + ' · ' + value
+      el.setAttribute('aria-label', value)
+      return
+    }
     let action = el.querySelector<HTMLElement>(':scope > .scene-helper-action')
     if (!helper || !action) {
       helper = document.createElement('span'); helper.className = 'scene-helper-label'; helper.setAttribute('aria-hidden', 'true')
@@ -105,7 +117,7 @@ export function localizeSceneOverlay(root: HTMLElement): () => void {
 export function addInteractionCue(object: Object3D, cue: InteractionCue) {
   let label = cue.label, labelCopy = descriptor(label)
   let targetLabel = cue.targetLabel, targetCopy = targetLabel ? descriptor(targetLabel) : undefined
-  return addRuntimeInteractionCue(object, {
+  const localized = {
     ...cue,
     get label() {
       if (cue.label !== label) { label = cue.label; labelCopy = descriptor(label) }
@@ -115,6 +127,11 @@ export function addInteractionCue(object: Object3D, cue: InteractionCue) {
       if (cue.targetLabel !== targetLabel) { targetLabel = cue.targetLabel; targetCopy = targetLabel ? descriptor(targetLabel) : undefined }
       return targetCopy ? renderCopy(targetCopy) : undefined
     },
+  }
+  if (isInteractionB()) Object.defineProperties(localized, {
+    priority: { enumerable: true, get: () => cue.priority },
+    compact: { enumerable: true, get: () => cue.compact },
   })
+  return addRuntimeInteractionCue(object, localized)
 }
 export type { InteractionCue }

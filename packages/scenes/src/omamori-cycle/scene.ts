@@ -1,3 +1,4 @@
+import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { finishCraft, burnish, timber, woven } from '../craft-material-finishes'
 import { getEnvironmentSurfaceY } from '@wbr/scene-runtime'
 import { createQuietEnding } from '../quiet-ending'
@@ -518,6 +519,7 @@ function seatOnPouchFront(mesh: THREE.Object3D, x: number, y: number, zOffset: n
 }
 
 export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
+  const variantB = isInteractionB()
   const { canvas, overlay, gestures, shared } = ctx, safe = shared.assertSafeCopy
   Object.values(COPY).forEach(safe)
   const returning = ctx.returning === true
@@ -890,6 +892,7 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
     if (touch.hit(x, y, others, { radius: 0 })) return false
     return touch.hit(x, y, allowReturnBox ? [pouches[selected].root, returnBox] : pouches[selected].root, { radius: 22 })
   }
+  let selectionTravel = 0
   const pointer = createObjectPointer(ui.hitLayer, {
     isActive: canAct,
     canStart(x, y) {
@@ -898,6 +901,7 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
       return step === 0 ? pickPouchIndex(x, y) >= 0 : hitsSelectedOrFinish(x, y, returning && step === 2)
     },
     onStart(x, y) {
+      selectionTravel = 0
       matrices(); downX = x; downY = y; feedback.prepare()
       startIndex = step === 0 ? pickPouchIndex(x, y) : selected
       dragging = step === 1
@@ -905,6 +909,7 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
       if (dragging && ray.aim(x, y).ray.intersectPlane(plane, point)) dragOffset.copy(pouches[selected].root.position).sub(point)
     },
     onMove(x, y) {
+      if (variantB && step === 0) selectionTravel = Math.max(selectionTravel, Math.hypot(x - downX, y - downY))
       if (!dragging || step !== 1) return
       if (ray.aim(x, y).ray.intersectPlane(plane, point)) {
         point.add(dragOffset)
@@ -918,7 +923,7 @@ export function createOmamoriCycle(ctx: SceneContext): SceneInstance {
         pouches[selected].root.position.copy(point);pouches[selected].root.position.x=THREE.MathUtils.clamp(point.x,-1.35,1.35);pouches[selected].root.position.y=THREE.MathUtils.clamp(point.y,.8,1.9)
       }
       const index = startIndex; dragging = false; startIndex = -1; matrices()
-      if (step === 0 && index >= 0 && Math.hypot(x - downX, y - downY) < 12 && pickPouchIndex(x, y) === index) choose(index)
+      if (step === 0 && index >= 0 && selectionTravel < 12 && Math.hypot(x - downX, y - downY) < 12 && pickPouchIndex(x, y) === index) choose(index)
       else if (step === 1 && placementReady(x,y)) place()
       else if (step === 2 && Math.hypot(x - downX, y - downY) < 12 && hitsSelectedOrFinish(x, y, returning)) finish()
       else resetDrag()

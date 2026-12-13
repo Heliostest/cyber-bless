@@ -17,6 +17,7 @@ const COPY = {
   target: '木檐挂钩',
 }
 type Options = {
+  interactionB?: boolean
   canvas: HTMLCanvasElement; scene: THREE.Scene; camera: THREE.PerspectiveCamera
   world: THREE.Group; actor: THREE.Group; ui: StepOverlay
   isActive(): boolean; isReducedMotion(): boolean; hit(x: number, y: number): boolean
@@ -147,6 +148,10 @@ export function createFurinHandling(options: Options) {
     sync() {
       if (disposed) return
       target.visible = active() && at === 1 && !motion
+      if (options.interactionB) {
+        if (ready && active() && at === 1 && !motion) ui.hintEl.dataset.ready = 'true'
+        else delete ui.hintEl.dataset.ready
+      }
       targetMat.color.setHex(ready ? 0xf2bb6d : 0x80cdb9)
       if (at === 0) inspection.decorate(false)
       else {

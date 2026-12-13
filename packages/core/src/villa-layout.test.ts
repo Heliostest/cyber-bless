@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createState, reduce, restore, VILLA_COLLECTIBLE_PROFILES, VILLA_FLOORS, VILLA_SLOTS, villaSlotFits, type Collectible } from './index';
+import { createState, reduce, restore, VILLA_COLLECTIBLE_PROFILES, VILLA_FLOORS, VILLA_SLOTS, villaExhibition, villaSlotFits, type Collectible } from './index';
 import { BLESSING_SCENE_IDS, WISH_SCENE_IDS, builtInScenes, isSceneVisibleInApp } from './daily-scenes';
 
 const at = '2026-12-06T10:00:00.000Z';
@@ -11,6 +11,38 @@ const sample = () => ({ ...createState(), collectibles: [crane, otherCrane, chim
 const caseCrane = { collectibleId: crane.id, roomId: 'gallery', slotId: 'case' } as const;
 const tableCrane = { collectibleId: crane.id, roomId: 'tea', slotId: 'table-right' } as const;
 const hookChime = { collectibleId: chime.id, roomId: 'tea', slotId: 'hook' } as const;
+
+describe('the fixed exhibition', () => {
+  it('reserves exactly one stable spot for each current type, including undiscovered ones', () => {
+    const empty = villaExhibition([]);
+    const keys = empty.flatMap(room => room.rows.flat().map(spot => spot.key));
+    expect(keys.sort()).toEqual([...VILLA_COLLECTIBLE_PROFILES.keys()].sort());
+    expect(keys).toHaveLength(92);
+    expect(empty.every(room => room.found === 0 && room.rows.every(row => row.length <= 4))).toBe(true);
+    const filled = villaExhibition(sample().collectibles);
+    for (const room of empty) {
+      const next = filled.find(entry => entry.id === room.id)!;
+      room.rows.forEach((row, i) => {
+        expect(next.rows[i].map(spot => spot.key)).toEqual(row.map(spot => spot.key));
+      });
+    }
+    expect(filled.find(room => room.id === 'gallery')).toMatchObject({ found: 1, total: 11 });
+    expect(filled.find(room => room.id === 'gallery')?.rows[0][1].items).toEqual([crane, otherCrane]);
+    expect(filled.find(room => room.id === 'tea')?.rows[0][1].items).toEqual([chime]);
+  });
+
+  it('shows spent, retired and historical collectibles without mutating their records or displacing current types', () => {
+    const spent = { ...crane, spentAt: at };
+    const oldCrane = { ...otherCrane, kind: 'crane' as const, sceneId: undefined };
+    const retired = { ...chime, sceneId: 'unknown-old-scene' };
+    const items = [spent, oldCrane, retired, oldLantern];
+    const exhibition = villaExhibition(items);
+    expect(exhibition.find(room => room.id === 'gallery')?.rows[0][1].items).toEqual([spent, oldCrane]);
+    expect(exhibition.find(room => room.id === 'collection')?.rows[2][0].items).toEqual([retired]);
+    expect(exhibition.find(room => room.id === 'wishes')?.rows[3][0].items).toEqual([oldLantern]);
+    expect(items).toEqual([spent, oldCrane, retired, oldLantern]);
+  });
+});
 
 describe('villa placements in the personal save', () => {
   it('has one usable primary room for every current ritual collectible and wish badge', () => {

@@ -241,6 +241,7 @@ describe("今日's daily set", () => {
 
     await ui.tap(ui.button(SCENE_DAILY_CTA, ".scene-done-row"));
     expect(ui.page()).toBe("world");
+    expect(ui.host.querySelector(`[data-destination] [data-reward-collectible="${dailyCollectibleId(WISH_DAY, sceneId)}"]`)).not.toBeNull();
     // The sticker landed on its new shelf slot.
     expect(
       ui.host.querySelector(
@@ -394,6 +395,8 @@ describe("今日's daily set", () => {
     // 收下它 flies the sticker into 小天地; 今日 knows the walk is collected.
     await ui.tap(ui.button(SCENE_DAILY_CTA, ".scene-done-row"));
     expect(ui.page()).toBe("world");
+    expect(ui.host.querySelector('[data-destination] [data-reward-collectible]')?.getAttribute('data-reward-collectible'))
+      .toBe(saved.collectibles[0].id);
     await ui.tap(ui.host.querySelector('[data-tab="today"]')!);
     const card = ui.host.querySelector(`.daily-set-primary[data-scene="${sceneId}"]`)!;
     expect(card.querySelector("small")!.textContent!.trim()).toBe("今天已收下");
@@ -676,6 +679,7 @@ describe("legacy in-progress ritual-wish visits", () => {
       status: "fulfilled",
       returnMethod: "kindness",
     });
+    expect(ui.host.querySelector('.villa-delivery [data-villa-room="wishes"][data-destination]')).not.toBeNull();
     // The 如愿 badge joins the spent keepsake, and no merit was ever given.
     expect(saved.collectibles.map((c) => c.kind)).toEqual(["scene", "badge"]);
     expect(saved.ledger).toEqual([]);

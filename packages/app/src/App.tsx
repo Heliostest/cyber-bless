@@ -15,7 +15,7 @@ import type { AudioInspector } from './context';
 import { Context, type Route, type FulfillmentDraft } from "./context";
 import { Icon } from "./art";
 import { CollectionDetail, History, Me, Wishes, World } from "./pages";
-import { VillaRoom } from "./world-villa";
+import { VillaDelivery, VillaRoom } from "./world-villa";
 import { Today, ritualTitle } from "./home";
 import { NewWish, WishDetail, WishNote, FulfillWish } from "./wishes";
 import { fontStyles } from "./assets";
@@ -103,6 +103,8 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     const [fulfillmentDrafts, setFulfillmentDrafts] = useState<Record<string, FulfillmentDraft>>({});
     // One reward's trip home, and what shows once it lands. The flight lives
     // outside <main>, so the per-route remount never interrupts it.
+    const [delivery, setDelivery] = useState<string>();
+    const dismissDelivery = useCallback(() => setDelivery(undefined), []);
     const [flight, setFlight] = useState<RewardFlight | null>(null);
     const [arrival, setArrival] = useState<RewardArrival | null>(null);
     const [announcement, setAnnouncement] = useState<{
@@ -211,12 +213,13 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         }finally{if(!restarting){updateReload.current=false;if(mounted.current)setUpdateReloadPending(false)}}
     }
     const state = snapshot.state;
+    const delivered = delivery && state?.collectibles.find(item => item.id === delivery);
     const immersive = !!state && ["scene", "ritual", "complete"].includes(route.page);
     useSceneViewport(shell, immersive);
     useAppLayout(shell);
     const openingActive = !!state?.opening && state.opening.status !== 'complete';
     const roots = ["today", "wishes", "world", "me"];
-    const canBack = routes.length > 1 || route.page !== "today";
+    const canBack = !!delivered || routes.length > 1 || route.page !== "today";
     function go(next: Route, options?: { sound?: 'navigate' | 'back' | false }) {
         if(updateReload.current)return;
         if (!internalToolsEnabled && isInternalRoute(next)) return;
@@ -245,6 +248,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     }
     function back(options?: { sound?: boolean }) {
         if(updateReload.current)return;
+        if (delivery) { dismissDelivery(); return; }
         const feedbackClose = shell.current?.querySelector<HTMLButtonElement>('.test-feedback-dialog[open] [data-feedback-close]');
         if (feedbackClose) { feedbackClose.click(); return; }
         if (dismissLanguageSetting(shell.current))
@@ -447,7 +451,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
       </div>);
     const section = route.page === "wish" || route.page === "new"
         ? "wishes"
-        : route.page === "collection" || route.page === "villa-room" || route.page === "villa-edit"
+        : route.page === "collection" || route.page === "villa-room"
             ? "world"
             : route.page === "history"
                 ? "world"
@@ -477,7 +481,9 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         skippedRoute.current = routeKey;
         skipNextPageIn.current = false;
     }
-    const skipPageIn = skippedRoute.current === routeKey;
+    // The room has its own entrance and reveal. A second fade would briefly
+    // blank the screen between the zoomed house and the highlighted shelf.
+    const skipPageIn = skippedRoute.current === routeKey || (route.page === 'villa-room' && !!route.focusId);
     // What shows at landing: a hop on the tab the reward belongs to, and a
     // butter +1 on 心愿 (a note) or, when nothing landed in the room itself,
     // on 小天地 (the ✕ / back flight).
@@ -498,9 +504,9 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     };
     const world = <World />;
     const villaId = route.id as VillaRoomId;
-    const villaRoute = route.page === 'villa-room' || route.page === 'villa-edit';
+    const villaRoute = route.page === 'villa-room';
     const page = villaRoute ? VILLA_FLOORS.flat().includes(villaId)
-        ? <VillaRoom key={routeKey} id={villaId} editing={route.page === 'villa-edit'} /> : world
+        ? <VillaRoom key={routeKey} id={villaId} focusId={route.focusId} /> : world
         : route.page === 'privacy' || route.page === 'support' ? <LegalInformation kind={route.page}/> :
         route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? world : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
     return (<IntlProvider locale={formatLocale} defaultLocale="zh-Hans" messages={catalogData[locale]}><ContentContext.Provider value={content ?? {}}>
@@ -542,6 +548,9 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                     setError("");
                     const after = store.getSnapshot().state;
                     if (after === before) return false;
+                    if (action.type === 'opening.collect' || action.type === 'wish.fulfill') {
+                        setDelivery(after?.collectibles.at(-1)?.id);
+                    }
                     if (savesWish) pendingSaveSound.current = true;
                     if (action.type === 'settings' && before?.settings[action.key] !== after?.settings[action.key]) {
                         // The new setting is already live; muting therefore stays completely quiet.
@@ -590,7 +599,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             onPointerDownCapture={prepareUiFeedback} onKeyDownCapture={event => {
                 if (event.key === 'Enter' || event.key === ' ') prepareUiFeedback();
             }}>
-            <WidgetNavigation request={navigationRequest} route={route} saved={snapshot.status === 'saved'} busy={!!flight||updateReloadPending} onConsumed={onNavigationConsumed}/>
+            <WidgetNavigation request={navigationRequest} route={route} saved={snapshot.status === 'saved'} busy={!!flight||!!delivered||updateReloadPending} onConsumed={onNavigationConsumed}/>
             {!roots.includes(route.page) && (<header className={`app-topbar${route.page === "complete" ? " completion-topbar" : ""}${route.page === "scene" || route.page === "ritual" ? " scene-topbar" : " page-topbar"}`}>
                 <button data-audio-cue={route.page === 'complete' ? state.sessions.some(session => session.id === route.id) ? 'collect' : undefined : canBack ? 'back' : undefined} className="back-button" aria-label={route.page === "complete" ? tr("\u5173\u95ED\u5B8C\u6210\u9875") : tr("\u8FD4\u56DE")} onClick={route.page === "complete"
                 ? closeComplete
@@ -616,6 +625,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             <main className="app-content" key={route.page + (route.id ?? "")} style={skipPageIn ? { animation: "none" } : undefined}>
               {page}
             </main>
+            {delivered && <VillaDelivery key={delivered.id} item={delivered} dismiss={dismissDelivery}/>}
             {flight && (<RewardFlightLayer flight={flight} reducedMotion={shouldReduceMotion(state.settings.reducedMotion)} onLand={onRewardLand}/>)}
             {roots.includes(route.page) && !openingActive && (<nav className="bottom-nav" aria-label={tr("\u4E3B\u5BFC\u822A")}>
                 {[

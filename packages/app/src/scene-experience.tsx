@@ -310,7 +310,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
             kind: "scene",
             sceneId: entry.id,
             from: rewardOriginOf(collectCta.current),
-            collectibleId: dailyCollectibleId(daily!, entry.id),
+            collectibleId: dailyKeepsake.current,
             tab: "world",
             announce: sceneDailyAnnounce(entry.title),
         });

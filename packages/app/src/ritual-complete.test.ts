@@ -179,6 +179,20 @@ describe("the settle beat (P0)", () => {
     expect(
       ui.host.querySelector<HTMLElement>(".app-content")!.style.animation,
     ).toBe("none");
+    expect(ui.host.querySelector('[data-villa-room="gallery"] [data-reward-collectible="ritual:s1"]')).not.toBeNull();
+    expect(ui.host.querySelector('.villa-cutaway[data-zoom]')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(600));
+    expect(pageOf(ui)).toBe('villa-room');
+    expect(ui.host.querySelector<HTMLElement>('.app-content')!.style.animation).toBe('none');
+    const placed = ui.host.querySelector('[data-villa-stage="gallery"] [data-villa-placed="ritual:s1"]')!;
+    expect(placed.hasAttribute('data-focused')).toBe(true);
+    expect(placed.querySelector('.new-mark')?.textContent).toBe('新');
+    expect(placed.querySelector('.villa-cover .villa-question')).not.toBeNull();
+    expect(placed.querySelector('.villa-cover img')?.getAttribute('src'))
+      .toBe(placed.querySelector(':scope > .collectible-cutout img')?.getAttribute('src'));
+    clickOn(ui.host.querySelector('.back-button')!);
+    act(() => vi.advanceTimersByTime(600));
+    expect(pageOf(ui)).toBe('world');
     // …and only for it: a later dock visit to 小天地 gets its page-in back.
     clickOn(ui.host.querySelector('[data-tab="today"]')!);
     await settle();
@@ -188,6 +202,26 @@ describe("the settle beat (P0)", () => {
       ui.host.querySelector<HTMLElement>(".app-content")!.style.animation,
     ).toBe("");
     ui.unmount();
+  });
+
+  it('skips the house animation for reduced motion and cancels a pending room visit on tab change', async () => {
+    for (const reduced of [true, false]) {
+      const state = withSession('crane', 3);
+      state.settings.reducedMotion = reduced;
+      const ui = await openApp(state);
+      await openRitual(ui);
+      await settleRitual(ui);
+      clickOn(ui.host.querySelector('.completion .button.primary')!);
+      if (reduced) {
+        expect(pageOf(ui)).toBe('villa-room');
+        expect(ui.host.querySelector('[data-villa-placed="ritual:s1"][data-focused]')).not.toBeNull();
+      } else {
+        clickOn(ui.host.querySelector('[data-tab="today"]')!);
+        act(() => vi.advanceTimersByTime(900));
+        expect(pageOf(ui)).toBe('today');
+      }
+      ui.unmount();
+    }
   });
 
   it("keeps a 12/12 woodfish open until explicit finish, then waits for its mallet", async () => {

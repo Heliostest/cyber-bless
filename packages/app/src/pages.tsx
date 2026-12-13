@@ -95,6 +95,7 @@ export function World() {
       {items.length ? (<div className="collection-grid">
           {items.map((c) => {
                 const slot = slotState(c.id);
+                const room = villaCollectibleProfile(c).roomId;
                 const sceneId = collectibleSceneId(c);
                 const sceneEntry = sceneId ? entries.find((e) => e.id === sceneId) : undefined;
                 const favorite = sceneEntry ? isSceneFavorite(state, sceneEntry.id) : false;
@@ -102,9 +103,13 @@ export function World() {
                 <button data-audio-cue="navigate" type="button" className={`collection-card${slot === "landed" ? " reward-landed" : ""}`} data-collectible-id={c.id} onClick={() => go(collectibleRoute(c, state), { sound: 'navigate' })}>
                   <CollectibleArt item={c} small lazy/>
                   <strong>{localizedTitle(c)}</strong>
-                  <span className="villa-collection-room">{villaRoomName(villaCollectibleProfile(c).roomId)}</span>
                   <small>{formatDate(c.at)}</small>
                   {slot === 'landed' && <span className="new-mark">{tr("新")}</span>}
+                </button>
+                <button type="button" data-audio-cue="navigate" className="villa-collection-room"
+                  aria-label={message('app.villa.locate', { name: localizedTitle(c), room: villaRoomName(room) })}
+                  onClick={() => go({ page: 'villa-room', id: room, focusId: c.id }, { sound: 'navigate' })}>
+                  {villaRoomName(room)}<Icon name="arrow" />
                 </button>
                 {sceneEntry && (<button data-audio-cue={favorite ? "toggleOff" : "toggleOn"} type="button" className="collection-favorite" aria-label={tr("\u6536\u85CF{p0}", { p0: localizedTitle(sceneEntry) })} aria-pressed={favorite} onClick={() => dispatch({ type: "scene.favorite", id: sceneEntry.id, favorite: !favorite })}>
                   <span aria-hidden="true"><Icon name="heart"/></span>

@@ -43,7 +43,7 @@ import { ARRIVAL_LINGER_MS, rewardOriginOf, shouldReduceMotion, type RewardFligh
 const isInternalRoute = (route: Route) => route.page === 'scenes' || route.page === 'cache';
 const permittedRoute = (route: Route, internalToolsEnabled: boolean): Route =>
     !internalToolsEnabled && isInternalRoute(route) ? { page: 'me' } : route;
-export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack, content, navigationRequest, onNavigationConsumed, initialRoute, systemLocales, systemHour12, internalToolsEnabled = INTERNAL_TOOLS_ENABLED, debugOverlay, sceneReview, }: {
+export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack, content, navigationRequest, onNavigationConsumed, initialRoute, systemLocales, systemHour12, internalToolsEnabled = INTERNAL_TOOLS_ENABLED, debugOverlay, sceneReviewEnabled = internalToolsEnabled, sceneReview, }: {
     host: Host;
     active?: boolean;
     backRequest?: number;
@@ -57,6 +57,8 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     systemHour12?: boolean;
     /** The host owns this runtime distribution decision; saves and URLs cannot enable it. */
     internalToolsEnabled?: boolean;
+    /** Native A/B testing can be enabled independently of feedback and settings routes. */
+    sceneReviewEnabled?: boolean;
     sceneReview?: SceneReviewControl;
     /** Optional developer UI. The production and native hosts never supply it. */
     debugOverlay?: ReactNode;
@@ -590,7 +592,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                 if (event.key === 'Enter' || event.key === ' ') prepareUiFeedback();
             }}>
             <WidgetNavigation request={navigationRequest} route={route} saved={snapshot.status === 'saved'} busy={!!flight||updateReloadPending} onConsumed={onNavigationConsumed}/>
-            {internalToolsEnabled && sceneReview && <InternalSceneReview control={sceneReview}
+            {sceneReviewEnabled && sceneReview && <InternalSceneReview control={sceneReview}
               busy={!!flight || updateReloadPending}
               sceneId={route.page === 'ritual' ? ritualId : route.page === 'scene' ? ribbonEntry?.id ?? null : null}/>}
             {!roots.includes(route.page) && (<header className={`app-topbar${route.page === "complete" ? " completion-topbar" : ""}${route.page === "scene" || route.page === "ritual" ? " scene-topbar" : " page-topbar"}`}>

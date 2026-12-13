@@ -34,6 +34,7 @@
     "mobile:eas:android": "node scripts/run-mobile-eas.mjs build -p android --profile production",
     "mobile:eas:ios": "node scripts/run-mobile-eas.mjs build -p ios --profile production",
     "mobile:eas:ios:testflight": "node scripts/run-mobile-eas.mjs build -p ios --profile production --auto-submit",
+    "mobile:eas:ios:testflight:debug": "node scripts/run-mobile-eas.mjs build -p ios --profile testflight-debug --auto-submit",
     "mobile:eas:android:internal": "node scripts/run-mobile-eas.mjs build -p android --profile production --auto-submit",
     "mobile:eas:submit:ios": "node scripts/submit-mobile.mjs ios",
     "mobile:eas:submit:android": "node scripts/submit-mobile.mjs android",

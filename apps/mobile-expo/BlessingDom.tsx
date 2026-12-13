@@ -40,6 +40,7 @@ export default function BlessingDom({
   releaseSceneAssets,
   maintainSceneCache,
   internalToolsEnabled,
+  debugConsoleEnabled,
   debugRequest,
   onDebugScene,
   feedbackInfo,
@@ -70,6 +71,7 @@ export default function BlessingDom({
   systemHour12?: boolean;
   backRequest: number;
   internalToolsEnabled: boolean;
+  debugConsoleEnabled: boolean;
   debugRequest?: DebugRequest;
   onDebugScene?: DebugReport;
   feedbackInfo?: TestFeedbackInfo;
@@ -84,7 +86,7 @@ export default function BlessingDom({
   // Register URI indirection before any App/font/Three loader renders. HTTP
   // Metro previews retain public paths; only file-hosted DOM can read files.
   useMemo(()=>installNativeAssetMap(window.location.protocol==='file:'?assetMap:{}),[assetMap]);
-  const sceneReview = internalToolsEnabled && debugRequest && onDebugScene ? {
+  const sceneReview = debugConsoleEnabled && debugRequest && onDebugScene ? {
     ...debugRequest,
     onChange(sceneId: string | null, variant: DebugRequest['variant']) {
       void onDebugScene(domSession, sceneId, variant).catch(() => {});
@@ -173,6 +175,7 @@ export default function BlessingDom({
     <DomHealthBoundary onFailure={()=>{void onDomFailure(domSession).catch(()=>{})}}><BlessingApp
       host={host}
       internalToolsEnabled={internalToolsEnabled}
+      sceneReviewEnabled={debugConsoleEnabled}
       sceneReview={sceneReview}
       systemHour12={systemHour12}
       content={{

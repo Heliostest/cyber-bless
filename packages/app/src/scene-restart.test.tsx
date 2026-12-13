@@ -69,13 +69,13 @@ it.each(['paper-pinwheel', 'woodfish'])('switches Interaction A/B from the conso
   expect(s.saved().sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
 });
 
-it('gates native review, jumps to a hidden paper scene and switches only its stage', async () => {
+it.each([true, false])('gates native review, jumps to a hidden paper scene and switches only its stage (other tools %s)', async otherTools => {
   const id = 'paper-pinwheel';
   let raw = JSON.stringify(reduce(stateFor(id, false), { type: 'scene.progress', id, progress: 1 }));
   const host = { read: async () => raw, write: async (value: string) => { raw = value; } };
   const onChange = vi.fn();
   const app = (enabled: boolean, variant: 'A' | 'B', target?: string) => createElement(BlessingApp, {
-    host, internalToolsEnabled: enabled, sceneReview: { variant, target, onChange },
+    host, internalToolsEnabled: otherTools, sceneReviewEnabled: enabled, sceneReview: { variant, target, onChange },
   });
   const ui = renderUI(app(false, 'B', id));
   live.push(ui); await settle();

@@ -73,7 +73,7 @@ function Shell() {
   const activeRef=useRef(active);activeRef.current=active;
   const [feedbackInfo, setFeedbackInfo] = useState<TestFeedbackInfo>({ platform: Platform.OS === 'ios' ? 'ios' : 'android', appVersion: 'unknown', buildNumber: 'unknown', osVersion: String(Platform.Version) });
   useEffect(() => {
-    if (!internalToolsEnabled) return;
+    if (!internalToolsEnabled && !debugConsoleEnabled) return;
     let disposed = false;
     void testFeedbackInfo().then(info => { if (!disposed) setFeedbackInfo(info); });
     return () => { disposed = true; };
@@ -235,6 +235,7 @@ function Shell() {
         releaseSceneAssets={releaseSceneAssets}
         maintainSceneCache={maintainSceneCache}
         internalToolsEnabled={internalToolsEnabled}
+        debugConsoleEnabled={debugConsoleEnabled}
         debugRequest={debugConsoleEnabled ? debug?.request : undefined}
         onDebugScene={debugConsoleEnabled ? debug?.report : undefined}
         feedbackInfo={internalToolsEnabled ? feedbackInfo : undefined}

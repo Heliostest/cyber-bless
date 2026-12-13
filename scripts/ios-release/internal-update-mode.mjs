@@ -6,7 +6,11 @@ export function internalUpdatesEnabled(input = {}) {
 }
 
 export function releaseUpdateEnvironment(input) {
-  return { EXPO_INTERNAL_UPDATES: internalUpdatesEnabled(input) ? '1' : '0' };
+  return {
+    EXPO_INTERNAL_UPDATES: internalUpdatesEnabled(input) ? '1' : '0',
+    // The TestFlight debug profile is EAS-only. Never inherit a shell override.
+    EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: '0',
+  };
 }
 
 export function assertInternalUpdateMode(expected, actual) {

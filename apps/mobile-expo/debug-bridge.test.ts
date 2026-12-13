@@ -9,23 +9,31 @@ const storage = vi.hoisted(() => ({
 }));
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: storage }));
 
-afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe('internal build gate', () => {
   it.each([
-    ['ios', false, true, true, false],
-    ['android', false, true, true, false],
-    ['ios', true, false, false, false],
-    ['android', true, false, false, false],
-    ['android', true, false, true, true],
-    ['ios', true, true, false, true],
-  ] as const)('platform %s, tools %s, dev %s, updates %s', async (platform, enabled, dev, updates, expected) => {
+    ['ios', false, true, true, '1', false],
+    ['android', false, true, true, '1', false],
+    ['ios', true, false, false, undefined, false],
+    ['android', true, false, false, undefined, false],
+    ['ios', true, false, false, '1', true],
+    ['android', true, false, false, '1', true],
+    ['ios', true, false, false, 'true', false],
+    ['android', true, false, false, '0', false],
+    ['android', true, false, true, undefined, true],
+    ['ios', true, true, false, undefined, true],
+  ] as const)('platform %s, tools %s, dev %s, updates %s, flag %s', async (platform, enabled, dev, updates, flag, expected) => {
     vi.resetModules();
     vi.stubGlobal('__DEV__', dev);
+    vi.stubEnv('EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE', flag);
     vi.doMock('react-native', () => ({ Platform: { OS: platform } }));
     vi.doMock('@wbr/app/internal-tools-config', () => ({ INTERNAL_TOOLS_ENABLED: enabled }));
     vi.doMock('expo-updates', () => ({ isEnabled: updates }));
-    expect((await import('./internal-tools')).debugConsoleEnabled).toBe(expected);
+    const tools = await import('./internal-tools');
+    expect(tools.debugConsoleEnabled).toBe(expected);
+    expect(tools.internalUpdatesEnabled).toBe(enabled && updates);
+    expect(tools.internalToolsEnabled).toBe(enabled && (platform === 'android' || dev || updates));
   });
 });
 

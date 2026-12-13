@@ -37,6 +37,13 @@
         "EXPO_APPLE_TEAM_ID": "6PG2WW6L6N",
         "EXPO_APPLE_TEAM_TYPE": "INDIVIDUAL"
       }
+    },
+    "testflight-debug": {
+      "extends": "production",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE": "1"
+      }
     }
   },
   "submit": {
@@ -52,6 +59,9 @@
       "android": {
         "track": "internal"
       }
+    },
+    "testflight-debug": {
+      "extends": "production"
     }
   }
 }

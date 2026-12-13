@@ -9,6 +9,7 @@
     "preandroid": "npm run assets:prepare",
     "preios": "npm run assets:prepare",
     "preweb": "npm run assets:prepare",
+    "eas-build-pre-install": "node ../../scripts/mobile-build-guard.mjs",
     "eas-build-post-install": "npm --prefix ../.. run mobile:widgets:check && npm --prefix ../.. run i18n:verify && npm run assets:prepare",
     "start": "expo start --go",
     "android": "expo start --android",

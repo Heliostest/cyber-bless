@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from "react";
+import { createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderUI, settle } from "./dom-test-utils";
 import { RewardFlightLayer } from "./reward-flight-layer";
@@ -235,6 +235,26 @@ describe("RewardFlightLayer", () => {
     expect(onLand).toHaveBeenCalledTimes(1);
     delete (Element.prototype as { animate?: unknown }).animate;
     ui.unmount();
+  });
+
+  it("does not signal a landing during StrictMode effect cleanup", async () => {
+    placeSlot();
+    const animate = vi.fn(() => ({ finished: new Promise<void>(() => {}) }));
+    Element.prototype.animate = animate as unknown as typeof Element.prototype.animate;
+    const onLand = vi.fn();
+    const ui = renderUI(createElement(StrictMode, null, createElement(RewardFlightLayer, {
+      flight: flight({ collectibleId: 'ritual:s1' }), reducedMotion: false, onLand,
+    })));
+    try {
+      await settle();
+      expect(animate).toHaveBeenCalledTimes(2);
+      expect(onLand).not.toHaveBeenCalled();
+      document.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      expect(onLand).toHaveBeenCalledOnce();
+    } finally {
+      ui.unmount();
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
   });
 
   it("sends one leaf to the 心愿 tab afterwards, only when a wish is linked", async () => {

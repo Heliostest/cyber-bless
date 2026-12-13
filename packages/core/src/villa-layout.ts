@@ -13,6 +13,7 @@ export type VillaSlot = { id: string; kind: 'surface' | 'hook' };
 export type VillaPlacement = { collectibleId: string; roomId: VillaRoomId; slotId: string };
 export type VillaLayout = { version: 1; placements: VillaPlacement[] };
 
+// v1 placement compatibility only. Current displays are derived from ownership below.
 const surfaces = [
   { id: 'left', kind: 'surface' },
   { id: 'center', kind: 'surface' },
@@ -39,58 +40,74 @@ export const VILLA_SLOTS: Record<VillaRoomId, readonly VillaSlot[]> = {
   garden: [...surfaces, hook, { id: 'hook-right', kind: 'hook' }],
 };
 
-// Each collectible type has one room. Historical types without an explicit
-// assignment can still be displayed in the collection room.
-const mainDisplay: Partial<Record<VillaRoomId, Partial<Record<VillaDisplay, readonly string[]>>>> = {
-  tea: {
-    object: ['nanakusa-gayu', 'yusheng-lohei', 'kagami-biraki-sake', 'rosh-hashanah-apple-honey', 'greek-vasilopita', 'vietnamese-five-fruit-tray', 'spanish-twelve-grapes', 'greek-new-year-pomegranate', 'polish-blessing-basket', 'navruz-sumalak'],
-    hang: ['furin-wind-chime'],
-  },
-  foyer: {
-    object: ['brat-bride-cloth', 'mezuzah-doorpost', 'hiiragi-iwashi', 'japanese-hamaya', 'sternsinger-house-blessing', 'chinowa-kuguri', 'shrine-suzu-bell', 'shinto-torii'],
-  },
-  collection: {
-    object: ['korean-sotdae', 'japanese-kumade', 'aland-votive-ship', 'woodfish'],
-  },
-  garden: {
-    object: ['japanese-kadomatsu', 'ukrainian-didukh', 'finnish-virpominen', 'bulgarian-survakane', 'japanese-koinobori', 'phuang-malai', 'basque-sunflower', 'slavic-wreath'],
-    hang: ['romanian-martisor', 'lithuanian-straw-garden'],
-  },
-  gallery: {
-    object: ['pucara-rooftop-bulls', 'alasita-miniature-house', 'scottish-first-footing', 'kameido-usokae', 'shichigosan-chitose-ame', 'neapolitan-cornicello', 'barcelos-clay-rooster', 'sorbian-painted-egg', 'crane'],
-    hang: ['turkish-nazar-bead', 'horseshoe-doorway-luck'],
-  },
-  wishes: {
-    object: ['chinese-longevity-lock', 'uchide-wishing-mallet', 'chinese-ruyi-scepter', 'daruma-eye-painting', 'badge', 'lam-tsuen-wishing-tree', 'ema-votive-plaque', 'tanzaku-tanabata'],
-    hang: ['croatian-licitar-heart'],
-  },
-  water: {
-    object: ['sri-lankan-bodhi-puja', 'tibetan-water-bowls', 'mochigase-nagashibina', 'fgs-buddha-bathing', 'zeniarai-coin-washing', 'floating-lantern-loy-krathong', 'clootie-well-rag'],
-  },
-  prayer: {
-    object: ['kitano-nadeushi', 'mongolian-ovoo', 'sumiyoshi-godairiki', 'bonfim-ribbon', 'udo-undama', 'italian-ex-voto', 'omamori-cycle', 'milagros'],
-  },
-  ceremony: {
-    object: ['lao-baci-wrist', 'tamagushi-offering', 'tibetan-prayer-flags', 'thai-songkran-elders', 'tibetan-khata-greeting', 'balinese-canang-sari', 'hindu-coconut-offering', 'tibetan-wheel'],
-  },
-  light: {
-    object: ['persian-esfand', 'chinese-incense', 'diya-oil-lamp', 'votive-candle-catholic', 'yeondeunghoe'],
-  },
-  season: {
-    object: ['lanna-sand-pagoda', 'setsubun-mamemaki', 'kagami-mochi-offering', 'polish-oplatek-sharing', 'st-brigids-cross', 'bokjori'],
-  },
-  library: {
-    object: ['chinese-fu-paper', 'welsh-love-spoon', 'omikuji', 'mizuhiki', 'korean-bojagi-wrap'],
-  },
+// Rows run from the top shelf down, in reading order. A type's key is also
+// its permanent spot. Neither acquisition order nor v1 placements move it.
+const shelves: Record<VillaRoomId, string[][]> = {
+  foyer: [
+    ['brat-bride-cloth', 'mezuzah-doorpost', 'hiiragi-iwashi'],
+    ['japanese-hamaya', 'sternsinger-house-blessing', 'chinowa-kuguri'],
+    ['shrine-suzu-bell', 'shinto-torii'],
+  ],
+  gallery: [
+    ['turkish-nazar-bead', 'crane', 'horseshoe-doorway-luck'],
+    ['pucara-rooftop-bulls', 'alasita-miniature-house', 'scottish-first-footing', 'kameido-usokae'],
+    ['shichigosan-chitose-ame', 'neapolitan-cornicello', 'barcelos-clay-rooster', 'sorbian-painted-egg'],
+  ],
+  tea: [
+    ['nanakusa-gayu', 'furin-wind-chime', 'yusheng-lohei'],
+    ['kagami-biraki-sake', 'rosh-hashanah-apple-honey', 'greek-vasilopita', 'vietnamese-five-fruit-tray'],
+    ['spanish-twelve-grapes', 'greek-new-year-pomegranate', 'polish-blessing-basket', 'navruz-sumalak'],
+  ],
+  collection: [
+    ['korean-sotdae', 'japanese-kumade'],
+    ['woodfish', 'aland-votive-ship'],
+  ],
+  water: [
+    ['sri-lankan-bodhi-puja', 'tibetan-water-bowls', 'mochigase-nagashibina'],
+    ['fgs-buddha-bathing', 'zeniarai-coin-washing'],
+    ['floating-lantern-loy-krathong', 'clootie-well-rag'],
+  ],
+  light: [
+    ['persian-esfand', 'chinese-incense', 'diya-oil-lamp'],
+    ['votive-candle-catholic', 'yeondeunghoe'],
+  ],
+  season: [
+    ['lanna-sand-pagoda', 'setsubun-mamemaki', 'kagami-mochi-offering'],
+    ['polish-oplatek-sharing', 'st-brigids-cross', 'bokjori'],
+  ],
+  ceremony: [
+    ['lao-baci-wrist', 'tamagushi-offering', 'tibetan-prayer-flags'],
+    ['thai-songkran-elders', 'tibetan-khata-greeting', 'balinese-canang-sari'],
+    ['hindu-coconut-offering', 'tibetan-wheel'],
+  ],
+  prayer: [
+    ['kitano-nadeushi', 'mongolian-ovoo', 'sumiyoshi-godairiki'],
+    ['bonfim-ribbon', 'udo-undama', 'italian-ex-voto'],
+    ['omamori-cycle', 'milagros'],
+  ],
+  library: [
+    ['chinese-fu-paper', 'welsh-love-spoon', 'omikuji'],
+    ['mizuhiki', 'korean-bojagi-wrap'],
+  ],
+  wishes: [
+    ['chinese-longevity-lock', 'badge', 'croatian-licitar-heart'],
+    ['uchide-wishing-mallet', 'chinese-ruyi-scepter', 'daruma-eye-painting'],
+    ['lam-tsuen-wishing-tree', 'ema-votive-plaque', 'tanzaku-tanabata'],
+  ],
+  garden: [
+    ['romanian-martisor', 'japanese-kadomatsu', 'lithuanian-straw-garden'],
+    ['ukrainian-didukh', 'finnish-virpominen', 'bulgarian-survakane'],
+    ['japanese-koinobori', 'phuang-malai', 'basque-sunflower', 'slavic-wreath'],
+  ],
 };
+
+const hanging = new Set(['turkish-nazar-bead', 'horseshoe-doorway-luck', 'furin-wind-chime',
+  'romanian-martisor', 'lithuanian-straw-garden', 'croatian-licitar-heart']);
 export const VILLA_COLLECTIBLE_PROFILES = new Map<string, { roomId: VillaRoomId; display: VillaDisplay }>();
 for (const roomId of VILLA_FLOORS.flat()) {
-  const groups = mainDisplay[roomId];
-  for (const display of ['object', 'hang'] as const) {
-    for (const key of groups?.[display] ?? []) {
-      if (VILLA_COLLECTIBLE_PROFILES.has(key)) throw new Error(`Duplicate villa profile: ${key}`);
-      VILLA_COLLECTIBLE_PROFILES.set(key, { roomId, display });
-    }
+  for (const key of shelves[roomId].flat()) {
+    if (VILLA_COLLECTIBLE_PROFILES.has(key)) throw new Error(`Duplicate villa profile: ${key}`);
+    VILLA_COLLECTIBLE_PROFILES.set(key, { roomId, display: hanging.has(key) ? 'hang' : 'object' });
   }
 }
 
@@ -100,10 +117,34 @@ const legacyDisplay = new Map<string, { roomId: VillaRoomId; display: VillaDispl
   ['uzbek-clay-bowl', { roomId: 'garden', display: 'object' }],
 ]);
 
+const displayKey = (item: Collectible) => item.kind === 'scene' ? item.sceneId || item.id : item.kind;
+
 export function villaCollectibleProfile(item: Collectible) {
-  const key = item.kind === 'scene' ? item.sceneId ?? '' : item.kind;
+  const key = displayKey(item);
   return VILLA_COLLECTIBLE_PROFILES.get(key) ?? legacyDisplay.get(key)
     ?? { roomId: 'collection' as const, display: 'object' as const };
+}
+
+export type VillaExhibit = { key: string; items: Collectible[] };
+
+/** Old, retired types get a separate shelf only when owned. No new save data. */
+export function villaExhibition(collectibles: readonly Collectible[]) {
+  const owned = new Map<string, Collectible[]>();
+  for (const item of collectibles) {
+    const key = displayKey(item);
+    const group = owned.get(key) ?? [];
+    group.push(item);
+    owned.set(key, group);
+  }
+  const extra = [...owned.keys()].filter(key => !VILLA_COLLECTIBLE_PROFILES.has(key)).sort();
+  const exhibit = (key: string): VillaExhibit => ({ key, items: owned.get(key) ?? [] });
+  return [...VILLA_FLOORS].reverse().flat().map(id => {
+    const rows = shelves[id].map(row => row.map(exhibit));
+    const legacy = extra.filter(key => villaCollectibleProfile(owned.get(key)![0]).roomId === id);
+    for (let i = 0; i < legacy.length; i += 3) rows.push(legacy.slice(i, i + 3).map(exhibit));
+    const spots = rows.flat();
+    return { id, rows, found: spots.filter(spot => spot.items.length > 0).length, total: spots.length };
+  });
 }
 
 export function villaSlotFits(roomId: VillaRoomId, slot: VillaSlot, item: Collectible) {

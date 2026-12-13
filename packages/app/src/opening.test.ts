@@ -68,6 +68,9 @@ it('completes three real walks, permits an empty wish, then opens a home with th
     expect(ui.host.querySelectorAll('.favorite-chip')).toHaveLength(1);
     await ui.tap('[data-opening-collect]');
     expect(ui.state().collectibles).toHaveLength(index + 1);
+    const room = ['tea', 'foyer', 'gallery'][index];
+    expect(ui.host.querySelector(`.villa-delivery [data-villa-room="${room}"][data-destination]`)).not.toBeNull();
+    await ui.tap('.villa-delivery');
   }
   expect(ui.state().wishes).toHaveLength(0);
   expect(ui.host.querySelector('.opening-summary')).not.toBeNull();

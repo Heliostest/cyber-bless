@@ -1,56 +1,62 @@
 import type { VillaRoomId } from '@wbr/core';
 
-export type VillaAnchor = { x: number; y: number; width: number; light: number; cast: number };
-
-export const VILLA_STOREYS_ART = [
-  { top: 70.7, height: 19.8 },
-  { top: 52.5, height: 17 },
-  { top: 34.1, height: 17.2 },
-  { top: 14.5, height: 18.2 },
-];
-export const VILLA_BAYS_ART = [
-  { left: 7.4, width: 27.5 },
-  { left: 37.6, width: 25.8 },
-  { left: 66.7, width: 25.9 },
-];
-
-const position = (x: number, y: number, width: number, light = 1.02, cast = 8): VillaAnchor => ({ x, y, width, light, cast });
-const shelf = (y: number, width = 18, light = 1.02, cast = 8) => ({
-  left: position(25, y, width, light, cast),
-  center: position(50, y, width, light, cast),
-  right: position(75, y, width, light, cast),
-});
-
-export const VILLA_ROOM_ART: Record<VillaRoomId, Record<string, VillaAnchor>> = {
-  foyer: { left: position(42, 60, 17), center: position(62, 60, 17), right: position(82, 60, 17) },
-  gallery: {
-    case: position(50.5, 73.4, 28),
-    'left-niche': position(58.7, 40.2, 16, 1.05, 1),
-    'right-niche': position(81.4, 40.2, 16, 1.05, 1),
-    hook: position(24.5, 19.5, 15),
-  },
-  tea: {
-    hook: position(63.9, 19.4, 24),
-    'table-left': position(41.8, 65.4, 17, 1.035),
-    'table-right': position(58.3, 65.8, 17, 1.035),
-  },
-  collection: shelf(61.8, 17),
-  water: shelf(65.7, 19),
-  light: {
-    left: position(26, 59.6, 18, 1.07, 2),
-    center: position(52.5, 59.6, 18, 1.07, 2),
-    right: position(79, 59.6, 18, 1.07, 2),
-  },
-  season: shelf(66, 18),
-  ceremony: shelf(60.7, 19),
-  prayer: shelf(59.7, 17, 1.04, 2),
-  library: { left: position(31, 57, 17), center: position(55, 57, 17), right: position(78, 57, 17) },
-  wishes: {
-    left: position(29, 61, 17), center: position(51, 61, 17), right: position(72, 61, 17),
-    hook: position(79, 39.4, 11),
-  },
-  garden: { ...shelf(62.6), hook: position(32, 18.5, 16), 'hook-right': position(67.5, 18.5, 16) },
+type VillaLight = {
+  kind: 'lamplight' | 'water' | 'glass' | 'leaf-shadow';
+  bounds: readonly [left: number, top: number, width: number, height: number];
+  angle?: number;
+  phase?: number;
 };
+
+// The header and the first shelf share a 4:3 lighting plane. The window
+// centres sit at 20% and 80% in every room, independently of shelf count.
+export const VILLA_ROOM_LIGHTS: Record<VillaRoomId, readonly VillaLight[]> = {
+  foyer: [],
+  gallery: [],
+  tea: [{ kind: 'water', bounds: [43, 16, 14, 7], phase: -1 }],
+  collection: [{ kind: 'glass', bounds: [13, 6, 14, 16], angle: -28 }],
+  water: [
+    { kind: 'water', bounds: [39, 16, 22, 8], phase: -2 },
+    { kind: 'water', bounds: [43, 18, 14, 6], angle: 8, phase: -3.8 },
+  ],
+  light: [
+    { kind: 'lamplight', bounds: [35, 6, 15, 19], phase: -1.1 },
+    { kind: 'lamplight', bounds: [43, 12, 14, 18], phase: -2.5 },
+    { kind: 'lamplight', bounds: [50, 6, 15, 19], phase: -3.2 },
+  ],
+  season: [],
+  ceremony: [{ kind: 'lamplight', bounds: [43, 8, 14, 16], phase: -2.9 }],
+  prayer: [{ kind: 'glass', bounds: [73, 6, 14, 16], angle: -27, phase: -3 }],
+  library: [],
+  wishes: [{ kind: 'leaf-shadow', bounds: [0, 12, 21, 22], angle: 14, phase: -2.8 }],
+  garden: [{ kind: 'leaf-shadow', bounds: [0, 10, 29, 27], angle: -12, phase: -2 }],
+};
+
+type VillaBeam = {
+  from: readonly [x: number, y: number];
+  to: readonly [x: number, y: number];
+  width: number;
+  strength: number;
+};
+
+const windowBeam: VillaBeam = { from: [20, 10], to: [52, 91], width: 48, strength: .8 };
+
+export function villaRoomBeam(id: VillaRoomId): VillaBeam {
+  if (id === 'garden' || id === 'water' || id === 'tea') return { ...windowBeam, width: 55, strength: 1 };
+  if (id === 'light' || id === 'prayer') return { ...windowBeam, strength: .5 };
+  return windowBeam;
+}
+
+export const VILLA_BEAM_DUST = [
+  { x: 48, y: 20, size: 1.9, dx: 5, dy: -14, seconds: 5.9, phase: -1.5 },
+  { x: 44, y: 36, size: 2.6, dx: -7, dy: -19, seconds: 7.2, phase: -2 },
+  { x: 57, y: 33, size: 1.6, dx: 5, dy: -14, seconds: 6.4, phase: -4.4 },
+  { x: 39, y: 51, size: 2.1, dx: -8, dy: -19, seconds: 8.4, phase: -3.3 },
+  { x: 52, y: 49, size: 2.3, dx: 7, dy: -20, seconds: 6.5, phase: -1 },
+  { x: 62, y: 63, size: 2.8, dx: 9, dy: -24, seconds: 9, phase: -5 },
+  { x: 47, y: 69, size: 1.8, dx: -6, dy: -16, seconds: 7.8, phase: -5.3 },
+  { x: 32, y: 65, size: 1.7, dx: 5, dy: -14, seconds: 6, phase: -3.6 },
+  { x: 55, y: 78, size: 2.2, dx: -10, dy: -22, seconds: 8.4, phase: -4.1 },
+] as const;
 
 // A transparent icon's contact point is relative to its original square canvas.
 export const VILLA_ICON_ANCHORS: Record<string, number> = {

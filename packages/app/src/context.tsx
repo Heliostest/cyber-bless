@@ -20,7 +20,6 @@ export type Route = {
     | "wishes"
     | "world"
     | "villa-room"
-    | "villa-edit"
     | "me"
     | "new"
     | "wish"
@@ -31,6 +30,8 @@ export type Route = {
     | "collection"
     | "history";
   id?: string;
+  /** An owned instance to spotlight on this visit to its room. */
+  focusId?: string;
   wishId?: string;
   entry?: CatalogEntry;
   /** A walk of 今日's daily set: the local day, so the keepsake lands once. */

@@ -7,7 +7,7 @@ export { sceneProgress, sceneStepCount } from './scene-steps';
 import { isVisualSceneId, isVisualStyle, normalizeStyleParameters, normalizeVisualPreference, restoreVisualStyles, type VisualStylePreference, type VisualPreferenceInput } from "./visual-style";
 import { openingCollectibleId, replaceHiddenOpeningScenes, validOpeningSceneIds, validOpeningState, validOpeningDay, type OpeningState } from './opening';
 import { placeVillaCollectible, restoreVillaLayout, type VillaLayout, type VillaPlacement } from './villa-layout';
-export { VILLA_FLOORS, VILLA_SLOTS, VILLA_COLLECTIBLE_PROFILES, villaCollectibleProfile, villaSlotFits,
+export { VILLA_FLOORS, VILLA_SLOTS, VILLA_COLLECTIBLE_PROFILES, villaCollectibleProfile, villaSlotFits, villaExhibition, type VillaExhibit,
     type VillaRoomId, type VillaSlot, type VillaPlacement } from './villa-layout';
 export { chooseOpeningScenes, openingCollectibleId, openingExclusions } from './opening';
 export type { OpeningState } from './opening';

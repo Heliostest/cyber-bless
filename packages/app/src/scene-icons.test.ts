@@ -311,7 +311,7 @@ describe("historical ritual keepsake illustrations", () => {
     const src = `/scene-icons/soft3d/${kind}.webp`;
     const world = render(createElement(World), state);
     expect(world.querySelector(`[data-collectible-id="${id}"] img.scene-icon`)?.getAttribute("src")).toBe(src);
-    const room = render(createElement(VillaRoom, { id: roomId, editing: false }), state);
+    const room = render(createElement(VillaRoom, { id: roomId }), state);
     expect(room.querySelector(`[data-villa-placed="${id}"] .collectible-cutout > img`)?.getAttribute("src")).toBe(src);
     const detail = render(createElement(CollectionDetail, { id }), state);
     expect(detail.querySelector("img.scene-icon")?.getAttribute("src")).toBe(src);

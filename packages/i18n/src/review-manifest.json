@@ -10,10 +10,10 @@
   "catalogs": {
     "zh-Hans": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.831Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.757Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -76,10 +76,10 @@
     },
     "zh-Hant": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "88891887aae292a9cdcf290b50c111469e72584075d10838c82091dc51d6b1af",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.835Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "303ec5e0d5ca56c0d5c35dafc4307281513f7078eb80a37ef1fd01d600dac6b7",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.761Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -142,10 +142,10 @@
     },
     "en": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "7b2c6c04e93d76d322faf281332906d3a78791b5c39d0daa59e7eb282ae01a01",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.839Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "1fc567cab7e1041a3626ee032297c88208c02091797c1c2c84f6a6f5d6598f8e",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.763Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -208,10 +208,10 @@
     },
     "ja": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "690d403368d0ab7b184d6cbafcd61ac7c17045ac7fd86464f08c14b71dcc5b2a",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.843Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "b9b72ed371be61bed0930638158178b65e7342be07f02411576dea783fbf58b5",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.765Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -274,10 +274,10 @@
     },
     "ko": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "dc0b341ea0d828eac1b88dd1182ab7303a1f3b5ca1a211bc094f8c9ce83b3080",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.847Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "12628501d3300b0780f93ea7ce79ef6e80ccf34c396b170a662f494f68863983",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.768Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -340,10 +340,10 @@
     },
     "es": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "3317b4aab32b1fe48def2b66ab81b2cc21d09851cb279ff0ab50acedd7ff681b",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.851Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "74c6c83dfc3f4c63ad0f390e690cd294b58f101f89a5a0587a55433fb91401d2",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.770Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -406,10 +406,10 @@
     },
     "pt": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "9e5cbe952d0a66c613464b9f33154aed38575eb100c9aeb502971a8f1b91fc4e",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.855Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "8f638d7bf3585567fb0bc139dfd220b89d5ad7946b1e23c6666833f2305b39eb",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.773Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -472,10 +472,10 @@
     },
     "fr": {
       "app": {
-        "sourceHash": "314985e7b1c75338c381d1ee3540b5c3c3a4e0ac4e7f7aa5d65fa1ac23858fc3",
-        "targetHash": "d1d8f34c2b8fb5dfaa0e8cbe5b1b89f6fed35f91cc7c88b33acb3ef59ba30503",
-        "messages": 634,
-        "reviewedAt": "2026-12-07T02:49:02.859Z",
+        "sourceHash": "6350e74884139c848768c59ca02d5dba31cfc305a3eaf8ce58bd6bbff3eca6b4",
+        "targetHash": "3db73bfb28118bbb93da5a8e2b160a31339517af1885ea651e8c62ec4038927e",
+        "messages": 620,
+        "reviewedAt": "2026-12-13T09:38:56.775Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },

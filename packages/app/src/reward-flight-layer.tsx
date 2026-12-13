@@ -75,12 +75,17 @@ export function RewardFlightLayer({
         .catch(finish);
       capTimer = window.setTimeout(finish, 1200);
     };
-    function finish() {
-      if (done) return;
+    // Effect cleanup also runs on React's development remount. Cancelling
+    // that first frame must not report a landing before the trip starts.
+    function cancel() {
       done = true;
       window.clearTimeout(capTimer);
       cancelAnimationFrame(raf);
       document.removeEventListener("pointerdown", finish, true);
+    }
+    function finish() {
+      if (done) return;
+      cancel();
       onLand();
     }
     document.addEventListener("pointerdown", finish, true);
@@ -96,7 +101,7 @@ export function RewardFlightLayer({
       !target.el
     ) {
       finish();
-      return () => finish();
+      return;
     }
     // First: the ghost sits exactly on the measured sticker. The new page
     // is already rendered — launchReward() is called right before go().
@@ -132,6 +137,7 @@ export function RewardFlightLayer({
       }
       const landed = () => {
         if (done) return;
+        window.clearTimeout(capTimer);
         const bounds = ghostOuter.getBoundingClientRect();
         flyLeaf(
           bounds.left || to.x + to.width / 2,
@@ -143,7 +149,7 @@ export function RewardFlightLayer({
         .catch(landed);
       capTimer = window.setTimeout(landed, plan.duration + 700);
     });
-    return () => finish();
+    return cancel;
   }, [flight, reducedMotion, onLand]);
   return (
     <div className="reward-flight-layer" aria-hidden="true">

@@ -35,7 +35,7 @@ describe('ritual-specific wish badges', () => {
   it('opens the complete wish record from both the room and collection-grid badge', () => {
     const state = badgeState('tanzaku-tanabata');
     state.villaLayout = { version: 1, placements: [{ roomId: 'wishes', slotId: 'center', collectibleId: 'wish:wish' }] };
-    const go = vi.fn(), ui = renderUI(provider(<><World /><VillaRoom id="wishes" editing={false} /></>, state, go));
+    const go = vi.fn(), ui = renderUI(provider(<><World /><VillaRoom id="wishes" /></>, state, go));
     try {
       const buttons = ui.host.querySelectorAll<HTMLButtonElement>('[data-collectible-id="wish:wish"], [data-villa-placed="wish:wish"]');
       expect(buttons).toHaveLength(2);
@@ -58,7 +58,7 @@ describe('ritual-specific wish badges', () => {
       const initial = badgeState(sceneId);
       initial.villaLayout = { version: 1, placements: [{ roomId: 'wishes', slotId: 'center', collectibleId: 'wish:wish' }] };
       const state = restore(JSON.stringify(initial)), before = JSON.stringify(state);
-      const world = render(<><World /><VillaRoom id="wishes" editing={false} /></>, state), detail = render(<CollectionDetail id="wish:wish" />, state);
+      const world = render(<><World /><VillaRoom id="wishes" /></>, state), detail = render(<CollectionDetail id="wish:wish" />, state);
       const badges = [...world.querySelectorAll('.art-badge'), ...detail.querySelectorAll('.art-badge')];
       expect(badges).toHaveLength(3);
       for (const badge of badges) {

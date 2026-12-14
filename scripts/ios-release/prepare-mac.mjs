@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
-import { internalUpdatesEnabled, releaseUpdateEnvironment, inspectEvaluatedReleaseUpdateConfig } from './internal-update-mode.mjs';
+import webhook from './ab-webhook.cjs';
+import { internalUpdatesEnabled, releaseBundleSettings, releaseUpdateEnvironment, inspectEvaluatedReleaseUpdateConfig } from './internal-update-mode.mjs';
 import { assertIOSSceneLifecycle, readIOSInfoPlist } from './scene-lifecycle.mjs';
 
 export function validateGitPreparation(config) {
@@ -26,7 +27,7 @@ export function releaseWarmupArguments(config) {
     '-scheme', 'app', '-configuration', 'Release', '-sdk', 'iphoneos',
     '-destination', 'generic/platform=iOS', '-derivedDataPath', config.derivedData,
     '-disableAutomaticPackageResolution', '-skipPackageUpdates', '-jobs', '4',
-    'CODE_SIGNING_ALLOWED=NO',
+    'CODE_SIGNING_ALLOWED=NO', ...releaseBundleSettings(config),
   ];
 }
 
@@ -48,6 +49,7 @@ export async function main(configFile) {
   for (const file of ['source-post-prebuild.json', 'prepare-result.json']) {
     await unlink(path.join(output, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
   }
+  if (internalUpdatesEnabled(config)) webhook.readToken();
   const tooling = await inspectToolchain(config);
   await mkdir(output, { recursive: true });
   await writeFile(path.join(output, 'source-verification-mac.json'), JSON.stringify({ checkedAt: new Date().toISOString(), ...identity, commit: manifest.commit, filesChecked: manifest.fileCount, allSourceHashesVerified: true }, null, 2) + '\n');

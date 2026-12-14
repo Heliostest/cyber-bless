@@ -20,7 +20,22 @@ git push origin refs/tags/ios-v1.0.0-build.19
 
 `release-input.json` 中的 `internalUpdates` 是冻结的 iOS 内测功能开关，必须为布尔值，缺省按 `false` 兼容历史输入。新建正式包的输入使用 `false`，同时关闭手动更新、邀请码反馈和内测场景目录。指定内测接入包需要审阅并提交 `internalUpdates:true`，同时源码内测总开关必须开启；不能用机器配置或 SSH 环境临时开启。runner、资产准备、prebuild、Pods 和 Xcode 归档统一从该字段设置 `EXPO_INTERNAL_UPDATES=0|1`，实际求值的非公开 Expo 配置检查及各阶段回执必须与其一致。完整求值配置只在内存中检查，日志仅保存模式、runtime 策略和签名 key ID。安装包中的 `X-Feedback-Token` 仅为空字符串占位符，真实邀请码由手机运行时覆盖；不得把邀请码写入冻结输入或原生配置。内测使用真实 fingerprint runtime，新增原生依赖、桥或证书会改变兼容身份；此前未包含接入能力的原生包必须先换装，新包后再验证 A→B→回退→断网启动。
 
-Mac 各阶段固定 `EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE=0`，不接受 EAS profile 或 shell 中的调试开关。正式包保持 `internalUpdates:false`，冻结为 `true` 的内测包仍会通过内测更新条件开放 A/B。仅需 A/B 时按 [TestFlight 调试包说明](../../docs/mobile-debug-console.md)使用 EAS，核对两边的构建号。调试包不得用于 App Store 提审。
+## 手机 A/B 调试台
+
+Mac mini 用 `internalUpdates` 同时控制原生内测更新和手机调试台。两种包都使用 `syncEasCounter: false`，禁用 dotenv，清除继承的 Webhook 和打包开关。无需 EAS 登录或云端配置。
+
+- **正式包**使用 `false`。不读取密钥，不注入接收地址和密钥，调试台关闭。
+- **内部 TestFlight 包**使用 `true`。在分配编号前准备好下述文件，并先核对小组件预览。热身构建和归档从同一个冻结输入设置调试开关。Xcode 导出使用 `testFlightInternalTestingOnly: true`。只给本 App 现有的内部组，不能选入商店版本、提交审核或用于外部测试。
+
+密钥文件固定在 Mac 的 `/Users/heli/.wbr/testflight-20261026/ab-webhook-token`。由 `heli` 持有，权限设为 `600`，使用独立普通文件。只放单行原始令牌，可带末尾换行，不能加引号、空格、变量名或 `Bearer` 前缀。通过安全渠道放置文件，勿把值写入命令行、仓库、发布输入、machine.json、tag、回执或日志。用项目外的专用可轮换测试密钥，拿到内测包的人可以提取它。
+
+在 Mac 上进入已经合并该流程的干净源码目录，使用下文的 Node 路径。检查命令只报告文件是否可用，不回显值，不向接收端发请求。
+
+```bash
+node scripts/ios-release/ab-webhook.cjs
+```
+
+缺失、空白、格式错误、权限过宽或文件链接都会阻止内测包准备。仅在 iOS 内测打包时，Metro 在内存中为原生调试台写入 `https://ab.heliosoft.win/` 和文件里的令牌，禁用该次转换的持久缓存。Xcode 命令和环境只携带开关。导出和上传前均核对 IPA 内的原生 JS，内测包要求地址和当前令牌匹配，正式包拒绝包含该接收地址。上传后 runner 校验 [ASC 的内部测试范围](https://developer.apple.com/documentation/appstoreconnectapi/buildaudiencetype) 为 `INTERNAL_ONLY`，并检查目标组和可测试状态。手机操作及接收端验收见[调试台说明](../../docs/mobile-debug-console.md)。
 
 ## Mac 获取与配置
 

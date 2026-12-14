@@ -167,8 +167,8 @@ function delivery() {
   return { release, manifest, receipts: {
     verified: { ...common, filesChecked: 1, allSourceHashesVerified: true },
     prepared: { ...common, sourceFilesChecked: 1, allBusinessSourceHashesVerified: true, tooling },
-    report: { ...common, tooling, nativeInputs: { sha256: '9'.repeat(64) }, keychainSearchListRestored: true, isolatedKeychainLocked: true, ipa: path.join(release.output, 'blessing-27.ipa'), sha256: 'f'.repeat(64), bytes: 123 },
-    offline: { ...common, nativeInputsSha256: '9'.repeat(64), ipaSha256: 'f'.repeat(64), ipaBytes: 123, ipaMatchesBuildReport: true, offlineAssetsMatchPackagedDom: true, widgetCoverHashesVerified: true, validatorSourceSha256: 'e'.repeat(64) },
+    report: { ...common, testFlightInternalTestingOnly: false, tooling, nativeInputs: { sha256: '9'.repeat(64) }, keychainSearchListRestored: true, isolatedKeychainLocked: true, ipa: path.join(release.output, 'blessing-27.ipa'), sha256: 'f'.repeat(64), bytes: 123 },
+    offline: { ...common, debugConsoleEnabled: false, webhookVerified: true, nativeInputsSha256: '9'.repeat(64), ipaSha256: 'f'.repeat(64), ipaBytes: 123, ipaMatchesBuildReport: true, offlineAssetsMatchPackagedDom: true, widgetCoverHashesVerified: true, validatorSourceSha256: 'e'.repeat(64) },
   } };
 }
 
@@ -181,12 +181,36 @@ test('delivery evidence cannot mix formal and internal update modes', () => {
   for (const mode of [false, true]) {
     const { release, manifest, receipts } = delivery(); release.internalUpdates = mode;
     for (const receipt of Object.values(receipts)) receipt.internalUpdates = mode;
+    receipts.report.testFlightInternalTestingOnly = mode;
+    receipts.offline.debugConsoleEnabled = mode;
     assert.doesNotThrow(() => assertDeliveryReceipts(release, manifest, receipts));
     for (const kind of ['verified', 'prepared', 'report', 'offline']) {
       const changed = { ...receipts, [kind]: { ...receipts[kind], internalUpdates: !mode } };
       assert.throws(() => assertDeliveryReceipts(release, manifest, changed), /internal.*update|mode/i);
     }
   }
+});
+
+test('delivery requires an actual webhook check and matching export audience', () => {
+  for (const mutate of [
+    receipts => { delete receipts.offline.webhookVerified; },
+    receipts => { receipts.offline.debugConsoleEnabled = true; },
+    receipts => { receipts.report.testFlightInternalTestingOnly = true; },
+  ]) {
+    const { release, manifest, receipts } = delivery();
+    mutate(receipts);
+    assert.throws(() => assertDeliveryReceipts(release, manifest, receipts), /webhook/);
+  }
+});
+
+test('an otherwise ready debug build must be internal-only on ASC', () => {
+  const internal = { ...config, internalUpdates: true };
+  const state = ready();
+  assert.throws(() => assertReady(internal, state), /internal-only/);
+  state.build.buildAudienceType = 'APP_STORE_ELIGIBLE';
+  assert.throws(() => assertReady(internal, state), /internal-only/);
+  state.build.buildAudienceType = 'INTERNAL_ONLY';
+  assert.doesNotThrow(() => assertReady(internal, state));
 });
 
 test('delivery rejects offline checks against different native compilation inputs', () => {

@@ -6,11 +6,19 @@ export function internalUpdatesEnabled(input = {}) {
 }
 
 export function releaseUpdateEnvironment(input) {
+  const flag = internalUpdatesEnabled(input) ? '1' : '0';
   return {
-    EXPO_INTERNAL_UPDATES: internalUpdatesEnabled(input) ? '1' : '0',
-    // The TestFlight debug profile is EAS-only. Never inherit a shell override.
-    EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: '0',
+    EXPO_INTERNAL_UPDATES: flag,
+    EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: flag,
   };
+}
+
+// Xcode script phases get only non-secret flags, including on warm-up.
+export function releaseBundleSettings(input) {
+  const flags = releaseUpdateEnvironment(input);
+  return Object.entries({
+    ...flags, EXPO_NO_DOTENV: '1', WBR_MAC_AB_INTERNAL: flags.EXPO_INTERNAL_UPDATES,
+  }).map(([key, value]) => key + '=' + value);
 }
 
 export function assertInternalUpdateMode(expected, actual) {

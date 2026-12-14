@@ -14,6 +14,12 @@ if (process.env.WBR_METRO_CACHE) {
   const { FileStore } = require('metro-cache');
   config.cacheStores = [new FileStore({ root: process.env.WBR_METRO_CACHE })];
 }
+// Only the Mac internal archive uses this transformer. Do not persist a
+// transformed credential or reuse a cached console after a token rotation.
+if (process.env.WBR_MAC_AB_INTERNAL === '1') {
+  config.transformer.babelTransformerPath = require.resolve('../../scripts/ios-release/ab-transformer.cjs');
+  config.cacheStores = [];
+}
 const originalEnhanceMiddleware = config.server.enhanceMiddleware;
 config.server.enhanceMiddleware = (middleware, server) =>
   createDomBootstrapMiddleware(

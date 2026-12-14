@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { assertReleaseSource, assertSourceReceipt, sourceReceipt } from './source-identity.mjs';
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import { assertNativeInputs } from './native-inputs.mjs';
-import { assertInternalUpdateMode } from './internal-update-mode.mjs';
+import { assertInternalUpdateMode, internalUpdatesEnabled } from './internal-update-mode.mjs';
 
 const json = async file => JSON.parse(await readFile(file, 'utf8'));
 async function save(file, value) { await writeFile(file + '.tmp', JSON.stringify(value, null, 2) + '\n', { mode: 0o600 }); await rename(file + '.tmp', file); }
@@ -119,7 +119,7 @@ export async function readState(config, request, mode) {
     const pre = builds.included.find(v => v.type === 'preReleaseVersions' && v.id === build.relationships?.preReleaseVersion?.data?.id)?.attributes;
     if (!distribution && (!pre?.version || !pre.platform)) throw Error('ASC build has no verifiable release version or platform');
     const beta = builds.included.find(v => v.type === 'buildBetaDetails' && v.id === build.relationships?.buildBetaDetail?.data?.id)?.attributes;
-    return { id: build.id, buildNumber: build.attributes.version, version: pre?.version, platform: pre?.platform, processingState: build.attributes.processingState, internalBuildState: beta?.internalBuildState ?? null, expired: build.attributes.expired, expirationDate: build.attributes.expirationDate, uploadedDate: build.attributes.uploadedDate };
+    return { id: build.id, buildNumber: build.attributes.version, version: pre?.version, platform: pre?.platform, processingState: build.attributes.processingState, buildAudienceType: build.attributes.buildAudienceType, internalBuildState: beta?.internalBuildState ?? null, expired: build.attributes.expired, expirationDate: build.attributes.expirationDate, uploadedDate: build.attributes.uploadedDate };
   }).filter(build => build.version === config.version && build.platform === 'IOS');
   const matching = mapped.filter(build => build.buildNumber === String(config.buildNumber));
   if (matching.length > 1) throw Error('Multiple matching builds');
@@ -127,6 +127,7 @@ export async function readState(config, request, mode) {
   const state = { ...sourceReceipt(config.sourceManifest), checkedAt: new Date().toISOString(), appId: config.appId, bundleIdentifier: config.bundleIdentifier, appleTeamId: config.appleTeamId, version: config.version, buildNumber: String(config.buildNumber), builds: mapped,
     uploads: uploads.data.filter(u => u.attributes.cfBundleShortVersionString === config.version && u.attributes.platform === 'IOS').map(u => ({ id: u.id, ...u.attributes })), build };
   if (!distribution) return state;
+  if (build?.processingState === 'VALID') assertInternalAudience(config, build);
   const [group, groupApp, members, groupBuilds, versions] = await Promise.all([
     request('/v1/betaGroups/' + config.groupId), request('/v1/betaGroups/' + config.groupId + '/relationships/app'),
     list(request, '/v1/betaGroups/' + config.groupId + '/betaTesters?fields[betaTesters]=state&limit=200'),
@@ -143,7 +144,14 @@ export async function readState(config, request, mode) {
     formalSelection: versions.data.map(v => ({ versionId: v.id, version: v.attributes.versionString, appStoreState: v.attributes.appStoreState, releaseType: v.attributes.releaseType, buildId: v.relationships?.build?.data?.id ?? null })) };
 }
 
+function assertInternalAudience(config, build) {
+  if (internalUpdatesEnabled(config) && build?.buildAudienceType !== 'INTERNAL_ONLY') {
+    throw Error('ASC did not confirm an internal-only TestFlight build');
+  }
+}
+
 export function assertReady(config, state, requireDistribution = true) {
+  assertInternalAudience(config, state.build);
   if (state.appId !== config.appId || state.build?.buildNumber !== String(config.buildNumber) || state.build.version !== config.version || state.build.platform !== 'IOS' ||
       state.build.processingState !== 'VALID' || state.build.expired !== false || Date.parse(state.build.expirationDate) <= Date.now() || !Number.isFinite(Date.parse(state.build.expirationDate)) ||
       !(requireDistribution ? ['IN_BETA_TESTING'] : ['READY_FOR_BETA_TESTING', 'IN_BETA_TESTING']).includes(state.build.internalBuildState) ||
@@ -159,6 +167,9 @@ export function assertDeliveryReceipts(config, manifest, { verified, prepared, r
     if (receipt.sourceArchiveSha256 !== undefined || receipt.archiveSha256 !== undefined) throw Error('Legacy source identity is unsupported for delivery');
     if (Number(receipt.buildNumber) !== config.buildNumber || ['version', 'bundleIdentifier', 'appId', 'appleTeamId'].some(field => receipt[field] !== config[field])) throw Error('Delivery receipt App, version or build number differs from this release');
   }
+  const internal = internalUpdatesEnabled(config);
+  if (report.testFlightInternalTestingOnly !== internal || offline.debugConsoleEnabled !== internal || offline.webhookVerified !== true)
+    throw Error('Missing or inconsistent TestFlight audience or A/B webhook verification');
   if (verified.filesChecked !== manifest.files.length || verified.allSourceHashesVerified !== true || prepared.sourceFilesChecked !== manifest.files.length || prepared.allBusinessSourceHashesVerified !== true) throw Error('Source preparation verification does not match this release');
   if (!prepared.tooling || !isDeepStrictEqual(prepared.tooling, report.tooling)) throw Error('Build tooling differs from source preparation');
   if (!/^[a-f0-9]{64}$/.test(report.nativeInputs?.sha256 ?? '') || offline.nativeInputsSha256 !== report.nativeInputs.sha256) throw Error('Offline validation belongs to different native inputs');

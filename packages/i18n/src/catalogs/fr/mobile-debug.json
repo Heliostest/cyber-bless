@@ -10,7 +10,7 @@
   "debug.A": "A · Originale",
   "debug.B": "B · Révisée",
   "debug.tried": "Variantes testées",
-  "debug.switch": "Le changement de version recharge la scène et conserve la progression enregistrée.",
+  "debug.switch": "Entrer dans A ou B relance le rituel depuis le début.",
   "debug.verdict": "Verdict",
   "debug.verdict.B": "B est meilleure",
   "debug.verdict.A": "A est meilleure",
@@ -39,7 +39,7 @@
   "debug.nextShort": "Suiv.",
   "debug.next": "Scène suivante : {title}",
   "debug.nextWrap": "Dernière scène. Revenir à la première : {title}",
-  "debug.triggerA": "Version A affichée. Touchez pour passer à B ; touchez deux fois pour ouvrir le verdict.",
+  "debug.triggerA": "Version A affichée. Touchez pour tester B depuis le début.",
   "debug.triggerB": "Version B affichée. Touchez pour ouvrir le verdict.",
-  "debug.flow": "Chaque scène commence par A. Touchez le bouton flottant pour passer à B, puis touchez-le à nouveau pour ouvrir ce panneau. Une double touche l’ouvre directement."
+  "debug.flow": "Chaque scène commence par A. Touchez le bouton flottant dans l’ordre : passer à B, ouvrir ce panneau, puis après fermeture, passer à la scène suivante."
 }

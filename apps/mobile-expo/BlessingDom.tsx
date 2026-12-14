@@ -88,8 +88,8 @@ export default function BlessingDom({
   useMemo(()=>installNativeAssetMap(window.location.protocol==='file:'?assetMap:{}),[assetMap]);
   const sceneReview = debugConsoleEnabled && debugRequest && onDebugScene ? {
     ...debugRequest,
-    onChange(sceneId: string | null, variant: DebugRequest['variant']) {
-      void onDebugScene(domSession, sceneId, variant).catch(() => {});
+    onChange(sceneId: string | null, variant: DebugRequest['variant'], run?: number) {
+      void onDebugScene(domSession, sceneId, variant, run).catch(() => {});
     },
   } : undefined;
   // An internal install and a store install can share WebView storage. Restore

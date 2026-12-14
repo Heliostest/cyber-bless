@@ -10,7 +10,7 @@
   "debug.A": "A · 原版",
   "debug.B": "B · 調整版",
   "debug.tried": "試過的版本",
-  "debug.switch": "切換後會重新載入場景，保留已儲存的進度。",
+  "debug.switch": "進入 A 或 B 時都會從頭開始目前儀式。",
   "debug.verdict": "比較結果",
   "debug.verdict.B": "B 較好",
   "debug.verdict.A": "A 較好",
@@ -36,10 +36,10 @@
   "debug.variantError": "無法讀寫版本偏好，重新啟動後請再次確認。",
   "debug.shareError": "無法開啟分享面板，請再試一次。",
   "debug.version": "App 版本",
-  "debug.nextShort": "下一個",
+  "debug.nextShort": "下一步",
   "debug.next": "下一個場景：{title}",
   "debug.nextWrap": "已是最後一個，回到第一個場景：{title}",
-  "debug.triggerA": "正在看 A。點一下切到 B，點兩下開啟比較結果。",
+  "debug.triggerA": "正在看 A。點一下從頭體驗 B。",
   "debug.triggerB": "正在看 B。點一下開啟比較結果。",
-  "debug.flow": "進入場景先看 A。點浮動按鈕切到 B，再點一下開啟此面板；點兩下可直接開啟。"
+  "debug.flow": "進入場景先看 A。依序點浮動按鈕：切到 B → 開啟此面板 → 關閉後進入下一步。"
 }

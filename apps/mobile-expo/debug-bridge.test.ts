@@ -49,7 +49,7 @@ it('exposes no bridge or storage operations when disabled', async () => {
   ui.unmount();
 });
 
-it('restores the native choice, waits for the DOM and remembers trials by scene across visits', async () => {
+it('restores the native choice, issues monotonic fresh-run tokens and remembers trials by scene', async () => {
   let bridge!: DebugBridge;
   const generation = { current: 0 };
   function Shell() {
@@ -61,36 +61,42 @@ it('restores the native choice, waits for the DOM and remembers trials by scene 
   expect(bridge.request).toEqual({ variant: 'B' });
   await act(() => bridge.report(0, null, 'B'));
   expect(bridge.ready).toBe(true);
-  // A directory entry always starts on A, even when B was remembered.
+  // A directory entry always starts fresh on A, even when B was remembered.
   act(() => bridge.jump('paper-pinwheel'));
-  expect(bridge.request).toEqual({ variant: 'A', target: 'paper-pinwheel' });
+  expect(bridge.request).toEqual({ variant: 'A', target: 'paper-pinwheel', run: 1 });
   expect(bridge.trial).toBeUndefined();
   await settle();
   expect(storage.setItem).toHaveBeenLastCalledWith('cyber-bless:interaction-variant', 'A');
-  await act(() => bridge.report(0, 'paper-pinwheel', 'A'));
-  expect(bridge.request).toEqual({ variant: 'A' });
+  await act(() => bridge.report(0, 'paper-pinwheel', 'A', 1));
+  expect(bridge.request).toEqual({ variant: 'A', run: 1 });
   expect(bridge.ready).toBe(true);
   act(() => bridge.select('B'));
+  expect(bridge.request).toEqual({ variant: 'B', run: 2 });
   await settle();
   expect(storage.setItem).toHaveBeenLastCalledWith('cyber-bless:interaction-variant', 'B');
   expect(bridge.ready).toBe(false);
-  await act(() => bridge.report(0, 'paper-pinwheel', 'B'));
+  // Stale reports from an earlier run are ignored until run 2 reports back.
+  await act(() => bridge.report(0, 'paper-pinwheel', 'A', 1));
+  expect(bridge.ready).toBe(false);
+  await act(() => bridge.report(0, 'paper-pinwheel', 'B', 2));
   expect(bridge.ready).toBe(true);
   expect(bridge.trial?.variantsTried).toEqual(['A', 'B']);
-  // The next scene starts on A again.
+  // The next scene starts fresh on A again.
   act(() => bridge.jump('crane'));
-  expect(bridge.request).toEqual({ variant: 'A', target: 'crane' });
+  expect(bridge.request).toEqual({ variant: 'A', target: 'crane', run: 3 });
   expect(bridge.ready).toBe(false);
-  await act(() => bridge.report(0, 'crane', 'A'));
+  await act(() => bridge.report(0, 'crane', 'A', 3));
+  expect(bridge.ready).toBe(true);
   expect(bridge.trial?.variantsTried).toEqual(['A']);
   generation.current++;
-  await act(() => bridge.report(1, 'paper-pinwheel', 'A'));
-  await act(() => bridge.report(0, 'crane', 'B'));
+  await act(() => bridge.report(1, 'paper-pinwheel', 'A', 3));
+  await act(() => bridge.report(0, 'crane', 'B', 3));
   expect(bridge.trial?.variantsTried).toEqual(['A', 'B']);
   ui.unmount();
 });
 
-it('re-entering the open scene from the directory reloads it on A without a navigation target', async () => {
+it('re-entering the open scene or re-selecting the active variant requests a fresh run', async () => {
+  storage.getItem.mockResolvedValueOnce('A');
   let bridge!: DebugBridge;
   const generation = { current: 0 };
   function Shell() {
@@ -99,14 +105,19 @@ it('re-entering the open scene from the directory reloads it on A without a navi
   }
   const ui = renderUI(createElement(Shell));
   await settle();
-  await act(() => bridge.report(0, 'crane', 'B'));
-  expect(bridge.ready).toBe(true);
-  act(() => bridge.jump('crane'));
-  expect(bridge.request).toEqual({ variant: 'A' });
-  expect(bridge.visible).toBe(false);
-  expect(bridge.ready).toBe(false);
   await act(() => bridge.report(0, 'crane', 'A'));
   expect(bridge.ready).toBe(true);
+  act(() => bridge.jump('crane'));
+  expect(bridge.request).toEqual({ variant: 'A', run: 1 });
+  expect(bridge.visible).toBe(false);
+  expect(bridge.ready).toBe(false);
+  await act(() => bridge.report(0, 'crane', 'A', 1));
+  expect(bridge.ready).toBe(true);
   expect(bridge.trial?.currentVariant).toBe('A');
+  act(() => bridge.select('A'));
+  expect(bridge.request).toEqual({ variant: 'A', run: 2 });
+  expect(bridge.ready).toBe(false);
+  await act(() => bridge.report(0, 'crane', 'A', 2));
+  expect(bridge.ready).toBe(true);
   ui.unmount();
 });

@@ -10,7 +10,7 @@
   "debug.A": "A · 原版",
   "debug.B": "B · 调整版",
   "debug.tried": "已试版本",
-  "debug.switch": "切换后会重新加载场景，保留已保存的进度。",
+  "debug.switch": "进入 A 或 B 时都会从头开始当前仪式。",
   "debug.verdict": "对比结果",
   "debug.verdict.B": "B 更好",
   "debug.verdict.A": "A 更好",
@@ -36,10 +36,10 @@
   "debug.variantError": "无法读写版本偏好，重启后请重新确认。",
   "debug.shareError": "无法打开分享面板，请重试。",
   "debug.version": "应用版本",
-  "debug.nextShort": "下一个",
+  "debug.nextShort": "下一步",
   "debug.next": "下一个场景：{title}",
   "debug.nextWrap": "已是最后一个，回到第一个场景：{title}",
-  "debug.triggerA": "正在看 A。点一下切到 B，双击打开对比结果。",
+  "debug.triggerA": "正在看 A。点一下从头体验 B。",
   "debug.triggerB": "正在看 B。点一下打开对比结果。",
-  "debug.flow": "进入场景先看 A。点浮动按钮切到 B，再点一下打开此面板；双击可直接打开。"
+  "debug.flow": "进入场景先看 A。依次点浮动按钮：切到 B → 打开此面板 → 关闭后进入下一步。"
 }

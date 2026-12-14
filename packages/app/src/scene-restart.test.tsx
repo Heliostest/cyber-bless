@@ -2,14 +2,14 @@
 import { act, createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createState, reduce, restore, sceneStepCount, type State } from '@wbr/core';
-import { interactionVariant } from '@wbr/shared/interaction-variant';
+import { interactionVariant, setInteractionVariant } from '@wbr/shared/interaction-variant';
 import AudioDebugConsole from '../../../apps/cyber-bless/src/AudioDebugConsole';
 import { BlessingApp } from './App';
 import { builtInScenes } from './scene-library';
 import type { Route } from './context';
 import { clickOn, renderUI, settle } from './dom-test-utils';
 
-type Given = { progress?: number; checkpoint?(n: number): void; saveWish?(line: string): void; onVariantChange?(variant: string): void };
+type Given = { progress?: number; initialVariant?: string; checkpoint?(n: number): void; saveWish?(line: string): void; onVariantChange?(variant: string): void };
 const engines = vi.hoisted(() => ({ mounts: [] as { context: Given; disposed: boolean; fail(error?: unknown): void }[] }));
 vi.mock('@wbr/scene-runtime', async original => ({
   ...(await original<typeof import('@wbr/scene-runtime')>()),
@@ -25,7 +25,7 @@ const live: ReturnType<typeof renderUI>[] = [];
 const AT = '2026-11-05T08:00:00.000Z';
 const entryOf = (id: string) => builtInScenes.find(entry => entry.id === id)!;
 beforeEach(() => { engines.mounts.length = 0; vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
-afterEach(() => { live.splice(0).forEach(ui => ui.unmount()); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
+afterEach(() => { live.splice(0).forEach(ui => ui.unmount()); setInteractionVariant('A'); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 function stateFor(id: string, done = true) {
   const entry = entryOf(id), initial = createState();
   initial.settings.reducedMotion = true; initial.settings.sound = false; initial.settings.haptics = false;
@@ -69,30 +69,57 @@ it.each(['paper-pinwheel', 'woodfish'])('switches Interaction A/B from the conso
   expect(s.saved().sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
 });
 
-it.each([true, false])('gates native review, jumps to a hidden paper scene and switches only its stage (other tools %s)', async otherTools => {
+it.each([true, false])('gates native review, jumps to a hidden paper scene and restarts from scratch on entering A or B (other tools %s)', async otherTools => {
   const id = 'paper-pinwheel';
-  let raw = JSON.stringify(reduce(stateFor(id, false), { type: 'scene.progress', id, progress: 1 }));
+  let state = reduce(stateFor(id, false), { type: 'scene.progress', id, progress: 1 });
+  state = reduce(reduce(state, { type: 'scene.visit', entry: entryOf('crane'), at: AT }), {
+    type: 'scene.variant', id: 'crane', variant: 'crane-fold-2',
+  });
+  let raw = JSON.stringify(state);
   const host = { read: async () => raw, write: async (value: string) => { raw = value; } };
   const onChange = vi.fn();
-  const app = (enabled: boolean, variant: 'A' | 'B', target?: string) => createElement(BlessingApp, {
-    host, internalToolsEnabled: otherTools, sceneReviewEnabled: enabled, sceneReview: { variant, target, onChange },
+  const app = (enabled: boolean, variant: 'A' | 'B', target?: string, run?: number) => createElement(BlessingApp, {
+    host, internalToolsEnabled: otherTools, sceneReviewEnabled: enabled, sceneReview: { variant, target, run, onChange },
   });
-  const ui = renderUI(app(false, 'B', id));
+  const ui = renderUI(app(false, 'B', id, 1));
   live.push(ui); await settle();
   expect(onChange).not.toHaveBeenCalled();
   expect(interactionVariant()).toBe('A');
   expect(engines.mounts).toHaveLength(0);
-  ui.rerender(app(true, 'A', id)); await settle();
-  expect(onChange).toHaveBeenLastCalledWith(id, 'A');
+
+  // Entering A from the directory resets saved progress to 0 while keeping favorites.
+  ui.rerender(app(true, 'A', id, 1)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith(id, 'A', 1);
   const first = engines.mounts.at(-1)!;
-  expect(first.context.progress).toBe(1);
-  ui.rerender(app(true, 'B')); await settle();
-  expect(onChange).toHaveBeenLastCalledWith(id, 'B');
+  expect(first.context.progress).toBe(0);
+  expect(restore(raw).sceneRecords.find(record => record.id === id)).toMatchObject({ id, progress: 0, favorite: true });
+
+  // Advance A to completion, then enter B: B disposes A, clears completion UI and starts from 0.
+  act(() => first.context.checkpoint!(3)); await settle();
+  expect(ui.host.querySelector('.scene-done-row')).not.toBeNull();
+  ui.rerender(app(true, 'B', undefined, 2)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith(id, 'B', 2);
   expect(window.localStorage.getItem('cyber-bless:interaction-variant')).toBe('B');
   expect(first.disposed).toBe(true);
-  expect(engines.mounts.at(-1)!.context.progress).toBe(1);
-  expect(restore(raw).sceneRecords[0]).toMatchObject({ id, progress: 1, favorite: true });
-  ui.rerender(app(true, 'A')); await settle();
+  const second = engines.mounts.at(-1)!;
+  expect(second).not.toBe(first);
+  expect(second.context.progress).toBe(0);
+  expect(ui.host.querySelector('.scene-done-row')).toBeNull();
+  expect(restore(raw).sceneRecords.find(record => record.id === id)).toMatchObject({ id, progress: 0, favorite: true });
+
+  // Advance B partially, then return to A (or re-select with a new run): starts from 0 again.
+  act(() => second.context.checkpoint!(2)); await settle();
+  ui.rerender(app(true, 'A', undefined, 3)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith(id, 'A', 3);
+  expect(second.disposed).toBe(true);
+  expect(engines.mounts.at(-1)!.context.progress).toBe(0);
+
+  // Partial substep variants (e.g. crane folds at integer checkpoint 0) also reset on entry.
+  ui.rerender(app(true, 'B', 'crane', 4)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith('crane', 'B', 4);
+  expect(engines.mounts.at(-1)!.context).toMatchObject({ progress: 0, initialVariant: 'crane-fold-0' });
+  ui.rerender(app(true, 'A', undefined, 5)); await settle();
+  expect(onChange).toHaveBeenLastCalledWith('crane', 'A', 5);
 });
 
 describe('restart a completed ritual', () => {

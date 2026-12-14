@@ -7,9 +7,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import type { SupportedLocale } from '@wbr/i18n/locales';
 import type { TestFeedbackInfo } from '@wbr/runtime';
+import type { InteractionVariant } from '@wbr/shared/interaction-variant';
 import { buildVerdict, shareVerdictText, tags, verdicts, type Tag, type Verdict } from './ab-verdict';
 import { createVerdictQueue, type PendingVerdict } from './ab-verdict-queue';
-import { DebugTrigger } from './DebugTrigger';
+import { DebugTrigger, type TriggerStep } from './DebugTrigger';
 import { debugCopy, type DebugCopy } from './debug-copy';
 import { nextScene, sceneTitle, searchScenes } from './debug-scenes';
 import type { DebugBridge } from './use-debug-bridge';
@@ -55,6 +56,7 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
   const { trial, visible, setVisible } = bridge;
   const copy = debugCopy[locale];
   const [directory, setDirectory] = useState(false);
+  const [advanceToNext, setAdvanceToNext] = useState(false);
   const [verdict, setVerdict] = useState<Verdict>();
   const [selected, setSelected] = useState<Tag[]>([]);
   const [note, setNote] = useState('');
@@ -64,6 +66,8 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
   const [retrying, setRetrying] = useState(false);
   const [count, setCount] = useState(0);
   const submission = useRef<PendingVerdict | undefined>(undefined);
+  const pendingNextOnClose = useRef(false);
+  const wasVisible = useRef(visible);
   // This component mounts only in internal builds. Configuration stays in RN.
   const [queue] = useState(() => createVerdictQueue({
     url: process.env.EXPO_PUBLIC_AB_WEBHOOK_URL,
@@ -71,16 +75,38 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
     storage: AsyncStorage, fetch, onCount: setCount,
   }));
 
+  const currentVariant = trial?.currentVariant ?? bridge.request?.variant ?? 'A';
+
   function edited() {
     submission.current = undefined;
     setSubmitted(false);
     setStatus(undefined);
   }
   useEffect(() => {
+    pendingNextOnClose.current = false;
+    setAdvanceToNext(false);
     setVerdict(undefined); setSelected([]); setNote(''); setDirectory(false);
   }, [trial?.sceneId]);
+  useEffect(() => {
+    if (currentVariant === 'A') {
+      pendingNextOnClose.current = false;
+      setAdvanceToNext(false);
+    }
+  }, [currentVariant]);
+  useEffect(() => {
+    if (wasVisible.current && !visible && pendingNextOnClose.current) {
+      pendingNextOnClose.current = false;
+      setAdvanceToNext(true);
+    }
+    wasVisible.current = visible;
+  }, [visible]);
   useEffect(edited, [trial?.sceneId, trial?.currentVariant, locale]);
-  useEffect(() => { if (!available && visible) setVisible(false); }, [available, visible, setVisible]);
+  useEffect(() => {
+    if (!available && visible) {
+      pendingNextOnClose.current = false;
+      setVisible(false);
+    }
+  }, [available, visible, setVisible]);
 
   const retry = useCallback(async (manual = false) => {
     setRetrying(true);
@@ -133,15 +159,30 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
 
   if (!available) return null;
   const close = () => { setVisible(false); setDirectory(false); };
+  const jumpTo = (id: string) => {
+    pendingNextOnClose.current = false;
+    setAdvanceToNext(false);
+    setDirectory(false);
+    bridge.jump(id);
+  };
+  const selectVariant = (variant: InteractionVariant) => {
+    pendingNextOnClose.current = false;
+    setAdvanceToNext(false);
+    bridge.select(variant);
+  };
   const upcoming = trial && nextScene(locale, trial.sceneId);
   const next = upcoming && {
     label: copy[upcoming.wrapped ? 'debug.nextWrap' : 'debug.next'].replace('{title}', upcoming.title),
-    go() { setDirectory(false); bridge.jump(upcoming.id); },
+    go() { jumpTo(upcoming.id); },
   };
+  const step: TriggerStep = currentVariant === 'A' ? 'A' : advanceToNext && next ? 'next' : 'B';
   return <>
-    <DebugTrigger copy={copy} ready={bridge.ready} next={next}
-      variant={trial?.currentVariant ?? bridge.request?.variant ?? 'A'}
-      switchToB={() => bridge.select('B')} openFeedback={() => setVisible(true)}/>
+    <DebugTrigger copy={copy} ready={bridge.ready} hasScene={Boolean(trial)} next={next} step={step}
+      switchToB={() => selectVariant('B')}
+      openFeedback={() => {
+        if (trial && step === 'B') pendingNextOnClose.current = true;
+        setVisible(true);
+      }}/>
     <Modal transparent animationType="fade" visible={visible} onRequestClose={close}>
       <SafeAreaView style={styles.scrim}>
         <KeyboardAvoidingView style={styles.sheet} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -149,7 +190,7 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
             <Text style={styles.title}>{directory ? copy['debug.directory'] : copy['debug.title']}</Text>
             <Button label={copy['debug.close']} press={close}/>
           </View>
-          {directory ? <Directory locale={locale} jump={id => { setDirectory(false); bridge.jump(id); }}/> :
+          {directory ? <Directory locale={locale} jump={jumpTo}/> :
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
               <Button label={copy['debug.directory']} press={() => setDirectory(true)} primary/>
               {bridge.storageError && <Text style={styles.problem}>{copy['debug.variantError']}</Text>}
@@ -159,7 +200,7 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
                   <Text style={styles.detail}>{trial.sceneId}</Text>
                   <View style={styles.row}>
                     {(['A', 'B'] as const).map(variant => <Button key={variant} label={copy[`debug.${variant}`]}
-                      selected={trial.currentVariant === variant} press={() => bridge.select(variant)}/>)}
+                      selected={trial.currentVariant === variant} press={() => selectVariant(variant)}/>)}
                   </View>
                   <Text style={styles.detail}>{copy['debug.tried']} · {trial.variantsTried.join(' / ')}</Text>
                   <Text style={styles.detail}>{copy['debug.switch']}</Text>

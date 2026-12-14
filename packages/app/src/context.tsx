@@ -48,6 +48,8 @@ export type Route = {
   revealReward?: boolean;
   /** This visit's local frame, never persisted in the save. */
   shareSnapshot?: string;
+  /** Transient fresh-start counter for internal A/B scene review; never persisted. */
+  run?: number;
 };
 export type AppContext = {
   state: State;

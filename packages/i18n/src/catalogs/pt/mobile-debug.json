@@ -10,7 +10,7 @@
   "debug.A": "A · Original",
   "debug.B": "B · Revisada",
   "debug.tried": "Versões testadas",
-  "debug.switch": "Ao trocar de versão, a cena é recarregada e o progresso salvo é mantido.",
+  "debug.switch": "Ao entrar em A ou B, o ritual recomeça do início.",
   "debug.verdict": "Resultado",
   "debug.verdict.B": "B é melhor",
   "debug.verdict.A": "A é melhor",
@@ -39,7 +39,7 @@
   "debug.nextShort": "Próx.",
   "debug.next": "Próxima cena: {title}",
   "debug.nextWrap": "Última cena. Voltar à primeira: {title}",
-  "debug.triggerA": "Vendo A. Toque para trocar para B; toque duas vezes para abrir o resultado.",
+  "debug.triggerA": "Vendo A. Toque para testar B do início.",
   "debug.triggerB": "Vendo B. Toque para abrir o resultado.",
-  "debug.flow": "Cada cena começa em A. Toque no botão flutuante para trocar para B e toque de novo para abrir este painel. Um toque duplo abre direto."
+  "debug.flow": "Cada cena começa em A. Toque no botão flutuante em ordem: mudar para B, abrir este painel e, ao fechar, ir para a próxima cena."
 }

@@ -230,7 +230,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         if (!internalToolsEnabled && isInternalRoute(next)) return;
         const same = route.page === next.page && route.id === next.id && route.entry?.id === next.entry?.id
             && route.wishId === next.wishId && route.vessel === next.vessel && route.daily === next.daily
-            && route.replay === next.replay && route.opening === next.opening;
+            && route.replay === next.replay && route.opening === next.opening && route.run === next.run;
         if (!same && options?.sound) uiSound(options.sound);
         setError("");
         setRoutes((old) => {
@@ -510,7 +510,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     const page = villaRoute ? VILLA_FLOORS.flat().includes(villaId)
         ? <VillaRoom key={routeKey} id={villaId} focusId={route.focusId} /> : world
         : route.page === 'privacy' || route.page === 'support' ? <LegalInformation kind={route.page}/> :
-        route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? world : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
+        route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience key={route.run ? `${route.id ?? ""}:${route.run}` : undefined} entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? world : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
     return (<IntlProvider locale={formatLocale} defaultLocale="zh-Hans" messages={catalogData[locale]}><ContentContext.Provider value={content ?? {}}>
       <Context.Provider value={{
             state,
@@ -604,6 +604,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             <WidgetNavigation request={navigationRequest} route={route} saved={snapshot.status === 'saved'} busy={navigationBusy} onConsumed={onNavigationConsumed}/>
             {sceneReviewEnabled && sceneReview && <InternalSceneReview control={sceneReview}
               busy={navigationBusy}
+              routeRun={route.run}
               sceneId={route.page === 'ritual' ? ritualId : route.page === 'scene' ? ribbonEntry?.id ?? null : null}/>}
             {!roots.includes(route.page) && (<header className={`app-topbar${route.page === "complete" ? " completion-topbar" : ""}${route.page === "scene" || route.page === "ritual" ? " scene-topbar" : " page-topbar"}`}>
                 <button data-audio-cue={route.page === 'complete' ? state.sessions.some(session => session.id === route.id) ? 'collect' : undefined : canBack ? 'back' : undefined} className="back-button" aria-label={route.page === "complete" ? tr("\u5173\u95ED\u5B8C\u6210\u9875") : tr("\u8FD4\u56DE")} onClick={route.page === "complete"

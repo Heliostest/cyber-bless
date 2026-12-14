@@ -2,9 +2,9 @@
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { builtInScenes } from '@wbr/core/daily-scenes';
+import type { SupportedLocale } from '@wbr/i18n/locales';
 import { clickOn, renderUI, settle, typeInto } from '../../packages/app/src/dom-test-utils';
 import { MobileDebugConsole } from './MobileDebugConsole';
-import { doubleTapMs } from './DebugTrigger';
 import { recordTrial } from './ab-verdict';
 import { sceneTitle } from './debug-scenes';
 import type { DebugBridge } from './use-debug-bridge';
@@ -28,7 +28,7 @@ vi.mock('react-native', async () => {
   const View = ({ children }: Box) => h('div', {}, children);
   return {
     View, ScrollView: View, KeyboardAvoidingView: View,
-    // Keep only the weight so tests can see which variant letter is emphasized.
+    // Keep only the weight so tests can see which segment is emphasized.
     Text: ({ children, style }: Box & { style?: unknown }) => h('span', {
       style: { fontWeight: [style].flat(Infinity).reduce<string | undefined>((weight, item) =>
         (item ? (item as { fontWeight?: string }).fontWeight : undefined) ?? weight, undefined) },
@@ -60,22 +60,28 @@ afterEach(() => {
   vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks();
 });
 
-function open({ sceneId = 'crane', variant = 'A' as 'A' | 'B', visible = true } = {}) {
+function open({
+  sceneId = 'crane' as string | null,
+  variant = 'A' as 'A' | 'B',
+  visible = true,
+  locale = 'en' as SupportedLocale,
+} = {}) {
   const bridge: DebugBridge = {
-    visible, ready: true, request: { variant }, trial: recordTrial(undefined, sceneId, variant),
+    visible, ready: true, request: { variant },
+    trial: sceneId ? recordTrial(undefined, sceneId, variant) : undefined,
     jump: vi.fn(), report: vi.fn(), select: vi.fn(), setVisible: vi.fn(), storageError: false,
   };
   const app = (active = true, shown = visible, override: Partial<DebugBridge> = {}) => createElement(MobileDebugConsole, {
-    bridge: { ...bridge, visible: shown, ...override }, locale: 'en', active, available: true,
+    bridge: { ...bridge, visible: shown, ...override }, locale, active, available: true,
     info: { platform: 'ios', osVersion: '17', appVersion: '1.0', buildNumber: '2' },
   });
   const ui = renderUI(app());
   mounted.push(ui);
   const button = (text: string) => [...ui.host.querySelectorAll('button')].find(b => b.textContent === text)!;
-  const labelled = (label: string) => ui.host.querySelector<HTMLButtonElement>(`button[aria-label^="${label}"]`)!;
-  const weight = (letter: 'A' | 'B') => [...labelled('Viewing').querySelectorAll('span')]
-    .find(span => span.textContent === letter)!.style.fontWeight;
-  return { ...ui, button, labelled, weight, bridge, app };
+  const trigger = () => ui.host.querySelector('button')!;
+  const weight = (part: string) => [...trigger().querySelectorAll('span')]
+    .find(span => span.textContent === part)!.style.fontWeight;
+  return { ...ui, button, trigger, weight, bridge, app };
 }
 
 it('keeps localized Share available with an empty webhook configuration', async () => {
@@ -97,68 +103,108 @@ it('searches the directory and forwards a paper scene ID to the host', async () 
   expect(ui.bridge.jump).toHaveBeenCalledWith('paper-pinwheel');
 });
 
-it('goes to the next scene in full directory order and wraps from the last to the first', async () => {
+it('renders a single three-part A/B/下一步 floating control in directory scenes', async () => {
+  const zh = open({ visible: false, locale: 'zh-Hans' }); await settle();
+  expect(zh.host.querySelectorAll('button')).toHaveLength(1);
+  expect(zh.trigger().textContent).toBe('A/B/下一步');
+  expect(zh.weight('A')).toBe('900');
+  expect(zh.weight('B')).toBe('400');
+  expect(zh.weight('下一步')).toBe('400');
+
+  const en = open({ visible: false, locale: 'en' }); await settle();
+  expect(en.host.querySelectorAll('button')).toHaveLength(1);
+  expect(en.trigger().textContent).toBe('A/B/Next');
+});
+
+it('advances single taps through A → B → feedback dialog → Next → jump next scene on A', async () => {
   const index = builtInScenes.findIndex(scene => scene.id === 'crane');
   const following = builtInScenes[index + 1].id;
-  const ui = open(); await settle();
-  const label = `Next scene: ${sceneTitle('en', following)}`;
-  // Both the floating button beside A/B and the panel button jump directly.
-  const floating = ui.labelled(label);
-  expect(floating.textContent).toBe('Next');
-  clickOn(floating);
-  expect(ui.bridge.jump).toHaveBeenLastCalledWith(following);
-  clickOn(ui.button(label));
-  expect(ui.bridge.jump).toHaveBeenLastCalledWith(following);
+  const ui = open({ sceneId: 'crane', visible: false }); await settle();
 
-  const last = builtInScenes[builtInScenes.length - 1].id, first = builtInScenes[0].id;
-  const end = open({ sceneId: last, visible: false }); await settle();
-  clickOn(end.labelled(`Last scene. Back to the first: ${sceneTitle('en', first)}`));
-  expect(end.bridge.jump).toHaveBeenCalledWith(first);
-});
-
-it('hides the next-scene button outside a directory scene', async () => {
-  const ui = open({ sceneId: 'not-in-directory', visible: false }); await settle();
-  expect(ui.host.querySelector('button[aria-label^="Next scene"]')).toBeNull();
-  expect(ui.labelled('Viewing A')).toBeTruthy();
-});
-
-it('starts on A with A bold, then one tap switches to B', async () => {
-  vi.useFakeTimers();
-  const ui = open({ visible: false }); await settle();
+  // Step 1: starts on A with A bold; one tap switches to B.
+  expect(ui.host.querySelectorAll('button')).toHaveLength(1);
   expect(ui.weight('A')).toBe('900');
   expect(ui.weight('B')).toBe('400');
-  expect(ui.labelled('Viewing A').getAttribute('aria-label')).toContain('Tap to switch to B');
-  clickOn(ui.labelled('Viewing A'));
-  expect(ui.bridge.select).not.toHaveBeenCalled();
-  vi.advanceTimersByTime(doubleTapMs);
+  expect(ui.weight('Next')).toBe('400');
+  expect(ui.trigger().getAttribute('aria-label')).toContain('Viewing A');
+  clickOn(ui.trigger());
   expect(ui.bridge.select).toHaveBeenCalledExactlyOnceWith('B');
   expect(ui.bridge.setVisible).not.toHaveBeenCalled();
-});
 
-it('bolds B after the switch and opens the existing verdict panel on the next tap', async () => {
-  const ui = open({ visible: false }); await settle();
-  ui.rerender(ui.app(true, false, { request: { variant: 'B' }, trial: recordTrial(ui.bridge.trial, 'crane', 'B') }));
-  expect(ui.weight('B')).toBe('900');
+  // Step 2: B is now bold; one tap opens the existing verdict dialog without pre-filling verdict.
+  const trialB = recordTrial(ui.bridge.trial, 'crane', 'B');
+  ui.rerender(ui.app(true, false, { request: { variant: 'B' }, trial: trialB }));
   expect(ui.weight('A')).toBe('400');
-  clickOn(ui.labelled('Viewing B'));
+  expect(ui.weight('B')).toBe('900');
+  expect(ui.weight('Next')).toBe('400');
+  expect(ui.trigger().getAttribute('aria-label')).toContain('Viewing B');
+  clickOn(ui.trigger());
   expect(ui.bridge.setVisible).toHaveBeenCalledExactlyOnceWith(true);
-  expect(ui.bridge.select).not.toHaveBeenCalled();
-  // The panel opened is the existing verdict form.
-  ui.rerender(ui.app(true, true, { request: { variant: 'B' }, trial: recordTrial(ui.bridge.trial, 'crane', 'B') }));
+  expect(ui.bridge.select).toHaveBeenCalledTimes(1);
+
+  ui.rerender(ui.app(true, true, { request: { variant: 'B' }, trial: trialB })); await settle();
   expect(ui.button('B is better')).toBeTruthy();
-  expect(ui.button('Send verdict')).toBeTruthy();
+  expect(ui.button('Send verdict').disabled).toBe(true);
+
+  // Step 3: closing the dialog advances bold to Next; one tap jumps to the next scene.
+  clickOn(ui.button('Close'));
+  expect(ui.bridge.setVisible).toHaveBeenLastCalledWith(false);
+  ui.rerender(ui.app(true, false, { request: { variant: 'B' }, trial: trialB }));
+  expect(ui.weight('A')).toBe('400');
+  expect(ui.weight('B')).toBe('400');
+  expect(ui.weight('Next')).toBe('900');
+  expect(ui.trigger().getAttribute('aria-label')).toBe(`Next scene: ${sceneTitle('en', following)}`);
+
+  clickOn(ui.trigger());
+  expect(ui.bridge.jump).toHaveBeenCalledExactlyOnceWith(following);
+
+  // Step 4: entering the next scene resets bold back to A.
+  ui.rerender(ui.app(true, false, { request: { variant: 'A' }, trial: recordTrial(undefined, following, 'A') }));
+  expect(ui.weight('A')).toBe('900');
+  expect(ui.weight('B')).toBe('400');
+  expect(ui.weight('Next')).toBe('400');
 });
 
-it.each(['A', 'B'] as const)('opens the verdict panel at once on a double tap from %s', async variant => {
-  vi.useFakeTimers();
-  const ui = open({ variant, visible: false }); await settle();
-  const trigger = ui.labelled(`Viewing ${variant}`);
-  clickOn(trigger);
-  vi.advanceTimersByTime(doubleTapMs / 2);
-  clickOn(trigger);
-  vi.advanceTimersByTime(doubleTapMs * 2);
-  expect(ui.bridge.setVisible).toHaveBeenCalledWith(true);
-  expect(ui.bridge.select).not.toHaveBeenCalled();
+it('wraps from the last directory scene back to the first and keeps manual panel actions aligned', async () => {
+  const last = builtInScenes[builtInScenes.length - 1].id, first = builtInScenes[0].id;
+  const trialB = recordTrial(recordTrial(undefined, last, 'A'), last, 'B');
+  const ui = open({ sceneId: last, variant: 'B', visible: false }); await settle();
+
+  // Open feedback from B, then pick B manually in the panel: stays on B rather than skipping to Next.
+  clickOn(ui.trigger());
+  ui.rerender(ui.app(true, true, { request: { variant: 'B' }, trial: trialB })); await settle();
+  clickOn(ui.button('B · Revised'));
+  expect(ui.bridge.select).toHaveBeenCalledExactlyOnceWith('B');
+  ui.rerender(ui.app(true, false, { request: { variant: 'B' }, trial: trialB }));
+  expect(ui.weight('B')).toBe('900');
+  expect(ui.weight('Next')).toBe('400');
+
+  // Open feedback from B again and close normally: Next bolds and wraps to the first scene.
+  clickOn(ui.trigger());
+  ui.rerender(ui.app(true, true, { request: { variant: 'B' }, trial: trialB })); await settle();
+  ui.rerender(ui.app(true, false, { request: { variant: 'B' }, trial: trialB }));
+  expect(ui.weight('Next')).toBe('900');
+  expect(ui.trigger().getAttribute('aria-label')).toBe(`Last scene. Back to the first: ${sceneTitle('en', first)}`);
+  clickOn(ui.trigger());
+  expect(ui.bridge.jump).toHaveBeenCalledExactlyOnceWith(first);
+});
+
+it('omits the Next segment outside a directory scene and opens the panel directly when no scene is open', async () => {
+  const custom = open({ sceneId: 'not-in-directory', variant: 'B', visible: false }); await settle();
+  expect(custom.host.querySelectorAll('button')).toHaveLength(1);
+  expect(custom.trigger().textContent).toBe('A/B');
+  expect(custom.weight('B')).toBe('900');
+  clickOn(custom.trigger());
+  custom.rerender(custom.app(true, true)); await settle();
+  custom.rerender(custom.app(true, false));
+  expect(custom.trigger().textContent).toBe('A/B');
+  expect(custom.weight('B')).toBe('900');
+
+  const idle = open({ sceneId: null, visible: false }); await settle();
+  expect(idle.trigger().textContent).toBe('A/B');
+  clickOn(idle.trigger());
+  expect(idle.bridge.setVisible).toHaveBeenCalledExactlyOnceWith(true);
+  expect(idle.bridge.select).not.toHaveBeenCalled();
 });
 
 it('shows a successful send and accepts another verdict only after an edit', async () => {

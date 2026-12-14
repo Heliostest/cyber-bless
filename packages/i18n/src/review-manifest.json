@@ -42,12 +42,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.401Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -108,12 +108,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "1a26e9b942ddc8f112850091d9a6e56ca778969fa71a9a2e3dfe3c4939e1c630",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "81a5c9e5720fdf4b48d0656d8e057df0102ac7f93b2eca13565a597020c2dce9",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.405Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -174,12 +174,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "4585866aa522cf9068ba4397a9f8237d07db1de4b1125aacc781734d0c92566a",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "721f4e9f54cd6451d9200dbf960571753ec479efc94c0b106c38517dc8cfc6cc",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.409Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -240,12 +240,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "af1edc51726e761f6b75aec9c2058b5597282ef35e759d7cef222077425627fe",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "d51e7376451ffeb6d6788bedfa35b2f950dae3bc76e8e81e9a3ddf93deb3a145",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.413Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -306,12 +306,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "27bd3817e7275e4162530b83838472eb5b996cf6503cca3cad26b7fd9e1921bf",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "29b28a8976eb1341098570afa07755f98cb5d6101eb963b659d8177000bbb9c9",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.418Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -372,12 +372,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "41381dad34450404d43cda8d480d1726e123e66b71b796697fab970b0210cbca",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "038c1852b604cc68ef72d6e8ae9ee1ce347bda84b24a9b41b70931663b5b1ded",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.423Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -438,12 +438,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "66be5057cc8930cc6f11ba8dc6c6264cbdfb448faa17a91d1b8c93619dde2b2b",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "7aa3b0d936f966abcd5baaa80971ec7943a30bf997904491987e5fdafa41bc78",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.428Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -504,12 +504,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "cbab5587b3a5553200b6b8251e7f1929ee801a8bfd804042469e974fd0445920",
-        "targetHash": "e5a3eebe9a6755e9adb0fee737f1163dd5e0338a6da453c3520e7176e95fc3b8",
+        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
+        "targetHash": "6652b248741d51c1639853033ea4802773392f83daf2ff88705d66a8e84e41b5",
         "messages": 43,
-        "reviewedAt": "2026-12-14T14:05:23.413Z",
+        "reviewedAt": "2026-12-14T16:42:24.432Z",
         "review": "agent-lqa-review",
-        "reviewer": "Agent review of added next-scene and A/B trigger labels; earlier mobile console copy unchanged from the Codex review"
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",

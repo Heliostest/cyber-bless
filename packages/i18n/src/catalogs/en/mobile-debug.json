@@ -35,5 +35,11 @@
   "debug.storageError": "Cannot access the retry queue. Please share the verdict.",
   "debug.variantError": "Variant preference unavailable. Check it after restarting.",
   "debug.shareError": "Could not open sharing. Try again.",
-  "debug.version": "App version"
+  "debug.version": "App version",
+  "debug.nextShort": "Next",
+  "debug.next": "Next scene: {title}",
+  "debug.nextWrap": "Last scene. Back to the first: {title}",
+  "debug.triggerA": "Viewing A. Tap to switch to B; double-tap to open the verdict.",
+  "debug.triggerB": "Viewing B. Tap to open the verdict.",
+  "debug.flow": "Each scene starts on A. Tap the floating button to switch to B, then tap it again to open this panel. Double-tap opens it directly."
 }

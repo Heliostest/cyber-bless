@@ -35,5 +35,11 @@
   "debug.storageError": "Não foi possível acessar a fila. Compartilhe o resultado.",
   "debug.variantError": "Não foi possível acessar a preferência de versão. Confira ao reiniciar.",
   "debug.shareError": "Não foi possível abrir o menu de compartilhamento. Tente novamente.",
-  "debug.version": "Versão do app"
+  "debug.version": "Versão do app",
+  "debug.nextShort": "Próx.",
+  "debug.next": "Próxima cena: {title}",
+  "debug.nextWrap": "Última cena. Voltar à primeira: {title}",
+  "debug.triggerA": "Vendo A. Toque para trocar para B; toque duas vezes para abrir o resultado.",
+  "debug.triggerB": "Vendo B. Toque para abrir o resultado.",
+  "debug.flow": "Cada cena começa em A. Toque no botão flutuante para trocar para B e toque de novo para abrir este painel. Um toque duplo abre direto."
 }

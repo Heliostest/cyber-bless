@@ -35,5 +35,11 @@
   "debug.storageError": "无法读写重试队列，请分享结果。",
   "debug.variantError": "无法读写版本偏好，重启后请重新确认。",
   "debug.shareError": "无法打开分享面板，请重试。",
-  "debug.version": "应用版本"
+  "debug.version": "应用版本",
+  "debug.nextShort": "下一个",
+  "debug.next": "下一个场景：{title}",
+  "debug.nextWrap": "已是最后一个，回到第一个场景：{title}",
+  "debug.triggerA": "正在看 A。点一下切到 B，双击打开对比结果。",
+  "debug.triggerB": "正在看 B。点一下打开对比结果。",
+  "debug.flow": "进入场景先看 A。点浮动按钮切到 B，再点一下打开此面板；双击可直接打开。"
 }

@@ -35,5 +35,11 @@
   "debug.storageError": "No se puede acceder a la cola. Comparte el resultado.",
   "debug.variantError": "No se puede acceder a la preferencia de versión. Revísala al reiniciar.",
   "debug.shareError": "No se pudo abrir el menú para compartir. Inténtalo de nuevo.",
-  "debug.version": "Versión de la app"
+  "debug.version": "Versión de la app",
+  "debug.nextShort": "Sig.",
+  "debug.next": "Siguiente escena: {title}",
+  "debug.nextWrap": "Última escena. Volver a la primera: {title}",
+  "debug.triggerA": "Viendo A. Toca para cambiar a B; toca dos veces para abrir el resultado.",
+  "debug.triggerB": "Viendo B. Toca para abrir el resultado.",
+  "debug.flow": "Cada escena empieza en A. Toca el botón flotante para cambiar a B y vuelve a tocarlo para abrir este panel. Con un doble toque se abre directamente."
 }

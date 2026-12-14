@@ -859,6 +859,12 @@ export interface MessageArguments {
   "debug.variantError": {  };
   "debug.shareError": {  };
   "debug.version": {  };
+  "debug.nextShort": {  };
+  "debug.next": { "title": string | number | boolean | Date | null | undefined };
+  "debug.nextWrap": { "title": string | number | boolean | Date | null | undefined };
+  "debug.triggerA": {  };
+  "debug.triggerB": {  };
+  "debug.flow": {  };
   "scene.nanakusa-gayu.narrative.094e40b1": {  };
   "scene.brat-bride-cloth.narrative.1f2193d9": {  };
   "scene.korean-sotdae.narrative.bff5c305": {  };

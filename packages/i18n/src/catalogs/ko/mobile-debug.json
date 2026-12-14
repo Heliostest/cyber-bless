@@ -35,5 +35,11 @@
   "debug.storageError": "재시도 대기열에 접근할 수 없어요. 결과를 공유해 주세요.",
   "debug.variantError": "버전 설정을 읽거나 저장할 수 없어요. 재시작 후 확인해 주세요.",
   "debug.shareError": "공유 화면을 열 수 없어요. 다시 시도해 주세요.",
-  "debug.version": "앱 버전"
+  "debug.version": "앱 버전",
+  "debug.nextShort": "다음",
+  "debug.next": "다음 장면: {title}",
+  "debug.nextWrap": "마지막 장면이에요. 처음으로: {title}",
+  "debug.triggerA": "A 보는 중. 탭하면 B로 바뀌고, 두 번 탭하면 비교 결과가 열려요.",
+  "debug.triggerB": "B 보는 중. 탭하면 비교 결과가 열려요.",
+  "debug.flow": "장면은 A부터 시작해요. 떠 있는 버튼을 탭하면 B로 바뀌고, 한 번 더 탭하면 이 패널이 열려요. 두 번 탭하면 바로 열려요."
 }

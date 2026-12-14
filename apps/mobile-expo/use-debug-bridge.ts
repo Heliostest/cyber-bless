@@ -37,19 +37,25 @@ export function useDebugBridge(enabled: boolean, generation: { current: number }
   }, [enabled, generation]);
 
   if (!enabled) return undefined;
+  const persist = (variant: InteractionVariant) => {
+    writes.current = writes.current.then(() => AsyncStorage.setItem(variantKey, variant))
+      .then(() => setStorageError(false), () => setStorageError(true));
+  };
   const trial = current?.session === generation.current ? current.trial : undefined;
   return {
     request, report, visible, setVisible, storageError, trial,
     ready: current?.session === generation.current && !request?.target && (!trial || trial.currentVariant === request?.variant),
+    /** Directory and next-scene entries always start on A, including a
+     * re-entry into the scene that is already open. */
     jump(target: string) {
-      if (target !== trial?.sceneId) setRequest(old => old && { ...old, target });
+      setRequest(old => old && (target !== trial?.sceneId ? { variant: 'A', target } : { variant: 'A' }));
       setVisible(false);
+      persist('A');
     },
     select(variant: InteractionVariant) {
       setRequest({ variant });
       setVisible(false);
-      writes.current = writes.current.then(() => AsyncStorage.setItem(variantKey, variant))
-        .then(() => setStorageError(false), () => setStorageError(true));
+      persist(variant);
     },
   };
 }

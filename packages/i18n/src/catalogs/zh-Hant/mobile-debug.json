@@ -35,5 +35,11 @@
   "debug.storageError": "無法讀寫重試佇列，請分享結果。",
   "debug.variantError": "無法讀寫版本偏好，重新啟動後請再次確認。",
   "debug.shareError": "無法開啟分享面板，請再試一次。",
-  "debug.version": "App 版本"
+  "debug.version": "App 版本",
+  "debug.nextShort": "下一個",
+  "debug.next": "下一個場景：{title}",
+  "debug.nextWrap": "已是最後一個，回到第一個場景：{title}",
+  "debug.triggerA": "正在看 A。點一下切到 B，點兩下開啟比較結果。",
+  "debug.triggerB": "正在看 B。點一下開啟比較結果。",
+  "debug.flow": "進入場景先看 A。點浮動按鈕切到 B，再點一下開啟此面板；點兩下可直接開啟。"
 }

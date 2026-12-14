@@ -35,5 +35,11 @@
   "debug.storageError": "File d’attente inaccessible. Veuillez partager le verdict.",
   "debug.variantError": "Préférence de version inaccessible. Vérifiez-la après le redémarrage.",
   "debug.shareError": "Impossible d’ouvrir le menu de partage. Réessayez.",
-  "debug.version": "Version de l’application"
+  "debug.version": "Version de l’application",
+  "debug.nextShort": "Suiv.",
+  "debug.next": "Scène suivante : {title}",
+  "debug.nextWrap": "Dernière scène. Revenir à la première : {title}",
+  "debug.triggerA": "Version A affichée. Touchez pour passer à B ; touchez deux fois pour ouvrir le verdict.",
+  "debug.triggerB": "Version B affichée. Touchez pour ouvrir le verdict.",
+  "debug.flow": "Chaque scène commence par A. Touchez le bouton flottant pour passer à B, puis touchez-le à nouveau pour ouvrir ce panneau. Une double touche l’ouvre directement."
 }

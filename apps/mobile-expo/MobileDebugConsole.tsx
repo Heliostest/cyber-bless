@@ -11,7 +11,7 @@ import { buildVerdict, shareVerdictText, tags, verdicts, type Tag, type Verdict 
 import { createVerdictQueue, type PendingVerdict } from './ab-verdict-queue';
 import { DebugTrigger } from './DebugTrigger';
 import { debugCopy, type DebugCopy } from './debug-copy';
-import { sceneTitle, searchScenes } from './debug-scenes';
+import { nextScene, sceneTitle, searchScenes } from './debug-scenes';
 import type { DebugBridge } from './use-debug-bridge';
 
 function Button({ label, press, selected, disabled = false, primary = false }: {
@@ -133,8 +133,15 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
 
   if (!available) return null;
   const close = () => { setVisible(false); setDirectory(false); };
+  const upcoming = trial && nextScene(locale, trial.sceneId);
+  const next = upcoming && {
+    label: copy[upcoming.wrapped ? 'debug.nextWrap' : 'debug.next'].replace('{title}', upcoming.title),
+    go() { setDirectory(false); bridge.jump(upcoming.id); },
+  };
   return <>
-    <DebugTrigger copy={copy} ready={bridge.ready} open={() => setVisible(true)}/>
+    <DebugTrigger copy={copy} ready={bridge.ready} next={next}
+      variant={trial?.currentVariant ?? bridge.request?.variant ?? 'A'}
+      switchToB={() => bridge.select('B')} openFeedback={() => setVisible(true)}/>
     <Modal transparent animationType="fade" visible={visible} onRequestClose={close}>
       <SafeAreaView style={styles.scrim}>
         <KeyboardAvoidingView style={styles.sheet} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -156,6 +163,7 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
                   </View>
                   <Text style={styles.detail}>{copy['debug.tried']} · {trial.variantsTried.join(' / ')}</Text>
                   <Text style={styles.detail}>{copy['debug.switch']}</Text>
+                  <Text style={styles.detail}>{copy['debug.flow']}</Text>
                 </View>
                 <Text style={styles.heading}>{copy['debug.verdict']}</Text>
                 <View style={styles.row}>
@@ -178,6 +186,7 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
                     disabled={!verdict || sending || !queue.configured || submitted}/>
                   <Button label={copy['debug.share']} press={share} disabled={!verdict}/>
                 </View>
+                {next && <Button label={next.label} press={next.go}/>}
               </> : <Text style={styles.detail}>{copy['debug.start']}</Text>}
               {!queue.configured && <Text style={styles.problem}>{copy['debug.unconfigured']}</Text>}
               {status && <Text accessibilityLiveRegion="polite" style={styles.detail}>{copy[status]}</Text>}

@@ -35,5 +35,11 @@
   "debug.storageError": "再送キューにアクセスできません。結果を共有してください。",
   "debug.variantError": "設定を読み書きできません。再起動後にバージョンを確認してください。",
   "debug.shareError": "共有画面を開けませんでした。もう一度お試しください。",
-  "debug.version": "アプリのバージョン"
+  "debug.version": "アプリのバージョン",
+  "debug.nextShort": "次へ",
+  "debug.next": "次のシーン：{title}",
+  "debug.nextWrap": "最後のシーンです。最初に戻る：{title}",
+  "debug.triggerA": "A を表示中。タップで B に切り替え、ダブルタップで比較結果を開きます。",
+  "debug.triggerB": "B を表示中。タップで比較結果を開きます。",
+  "debug.flow": "シーンは A から始まります。フローティングボタンをタップすると B に切り替わり、もう一度タップするとこのパネルが開きます。ダブルタップですぐに開きます。"
 }

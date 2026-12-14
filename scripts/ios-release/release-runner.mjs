@@ -89,8 +89,12 @@ export async function runReleaseStage(config, configFile, stage, options = {}) {
   if (!steps) throw Error('Unsupported release stage');
   if (stage === 'build' && config.syncEasCounter === true) steps = [...steps.slice(0, 2), ['counter.mjs', 'status'], ...steps.slice(2)];
   return withReleaseLock(config.buildRoot, async lease => {
+    const env = { ...process.env, ...releaseUpdateEnvironment(config), EXPO_NO_DOTENV: '1', WBR_RELEASE_LOCK_TOKEN: lease.token };
+    for (const key of Object.keys(env)) {
+      if (/^(EXPO_PUBLIC_AB_WEBHOOK_(URL|TOKEN)|WBR_MAC_AB_INTERNAL)$/i.test(key)) delete env[key];
+    }
     for (const [script, mode] of steps) {
-      await (options.run ?? run)(config.nodeBinary, [path.join(config.repo, 'scripts/ios-release', script), configFile, ...(mode ? [mode] : [])], { cwd: config.repo, env: { ...process.env, ...releaseUpdateEnvironment(config), WBR_RELEASE_LOCK_TOKEN: lease.token } });
+      await (options.run ?? run)(config.nodeBinary, [path.join(config.repo, 'scripts/ios-release', script), configFile, ...(mode ? [mode] : [])], { cwd: config.repo, env });
     }
   });
 }

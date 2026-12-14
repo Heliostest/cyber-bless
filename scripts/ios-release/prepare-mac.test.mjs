@@ -51,7 +51,8 @@ test('native preparation warms the exact Release workspace without signing or ar
     '-scheme', 'app', '-configuration', 'Release', '-sdk', 'iphoneos',
     '-destination', 'generic/platform=iOS', '-derivedDataPath', config.derivedData,
     '-disableAutomaticPackageResolution', '-skipPackageUpdates', '-jobs', '4',
-    'CODE_SIGNING_ALLOWED=NO',
+    'CODE_SIGNING_ALLOWED=NO', 'EXPO_INTERNAL_UPDATES=0', 'EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE=0',
+    'EXPO_NO_DOTENV=1', 'WBR_MAC_AB_INTERNAL=0',
   ]);
   assert.throws(() => releaseWarmupArguments({ ...config, derivedData: path.join(repo, 'outside-cache') }), /cache/i);
 });

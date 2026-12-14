@@ -10,7 +10,7 @@ import { assertReleaseSource, assertSourceReceipt, sourceReceipt } from './sourc
 import { inspectToolchain } from './dependencies.mjs';
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import { assertNativeInputs, captureNativeInputs, assertNativeWriteTargets } from './native-inputs.mjs';
-import { assertInternalUpdateMode, internalUpdatesEnabled, releaseUpdateEnvironment } from './internal-update-mode.mjs';
+import { assertInternalUpdateMode, internalUpdatesEnabled, releaseBundleSettings, releaseUpdateEnvironment } from './internal-update-mode.mjs';
 
 // Run only after the caller has installed dependencies, prepared assets and
 // generated the iOS workspace/Pods. This script never invokes npm or prebuild.
@@ -220,12 +220,14 @@ try {
   await writeFile(path.join(output, 'signed-native-inputs.json'), JSON.stringify({ ...sourceReceipt(manifest), capturedAt: new Date().toISOString(), nativeInputs: signedNativeInputs }, null, 2) + '\n');
   await assertReleaseSource(release, { entrypoint: import.meta.url, allowPrebuildChanges: true, requirePrepared: true });
   console.log(`Archiving ${bundleIdentifier} ${version} (${buildNumber}) with its widget extension. See xcode-archive.log.`);
-  await run('/usr/bin/xcodebuild', ['archive', '-workspace', workspace, '-scheme', 'app', '-configuration', 'Release', '-sdk', 'iphoneos', '-destination', 'generic/platform=iOS', '-archivePath', archive, '-derivedDataPath', derivedData, '-disableAutomaticPackageResolution', '-skipPackageUpdates', '-jobs', '4'], { cwd: ios, log: 'xcode-archive.log' });
+  await run('/usr/bin/xcodebuild', ['archive', '-workspace', workspace, '-scheme', 'app', '-configuration', 'Release', '-sdk', 'iphoneos', '-destination', 'generic/platform=iOS', '-archivePath', archive, '-derivedDataPath', derivedData, '-disableAutomaticPackageResolution', '-skipPackageUpdates', '-jobs', '4', ...releaseBundleSettings(release)], { cwd: ios, log: 'xcode-archive.log' });
   if (!(await stat(path.join(archive, 'Products/Applications/app.app'))).isDirectory()) throw Error('Archive application missing');
   console.log('Completed archive retained; shared DerivedData retained for the next build.');
   const exportOptions = path.join(output, 'ExportOptions.plist');
+  const testFlightInternalTestingOnly = internalUpdatesEnabled(release);
   await writeFile(exportOptions, plist.build({
     method: 'app-store-connect', destination: 'export', signingStyle: 'manual',
+    testFlightInternalTestingOnly,
     signingCertificate: identity, teamID: appleTeamId,
     provisioningProfiles: Object.fromEntries([...profiles].map(([id, value]) => [id, value.profile.UUID])),
     stripSwiftSymbols: true, manageAppVersionAndBuildNumber: false, uploadSymbols: false,
@@ -289,7 +291,7 @@ try {
   if (domBundles.length !== 1 || !(await readdir(domBundles[0])).length) throw Error('Missing or ambiguous DOM www.bundle');
   await run('/bin/cp', ['-c', exportedIpa, ipa]);
   await assertNativeInputs(repo, signedNativeInputs);
-  report = { ...sourceReceipt(manifest), builtAt: new Date().toISOString(), version, buildNumber, bundleIdentifier, appId: release.appId, appleTeamId: release.appleTeamId, internalUpdates: internalUpdatesEnabled(release), builtApp, ipa, bytes: (await stat(ipa)).size, sha256: await hashFile(ipa), targets: summaries, runtime: { nativeJsBytes, domBundle: path.relative(builtApp, domBundles[0]) }, derivedDataRemovedAfterArchive: false, derivedData, tooling, nativeInputs: signedNativeInputs };
+  report = { ...sourceReceipt(manifest), builtAt: new Date().toISOString(), version, buildNumber, bundleIdentifier, appId: release.appId, appleTeamId: release.appleTeamId, internalUpdates: internalUpdatesEnabled(release), testFlightInternalTestingOnly, builtApp, ipa, bytes: (await stat(ipa)).size, sha256: await hashFile(ipa), targets: summaries, runtime: { nativeJsBytes, domBundle: path.relative(builtApp, domBundles[0]) }, derivedDataRemovedAfterArchive: false, derivedData, tooling, nativeInputs: signedNativeInputs };
 } catch (error) { failure = error; }
 finally {
   try { await run('/usr/bin/security', ['list-keychains', '-d', 'user', '-s', ...originalKeychains]); }

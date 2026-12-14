@@ -152,10 +152,10 @@ test('unsupported stages fail before touching the build directory', async () => 
   await assert.rejects(runReleaseStage({}, '/unused.json', 'publish'), /stage|Usage/i);
 });
 
-test('release stages pin the console flag off and derive updates only from the frozen config', async t => {
+test('release stages pin both flags and strip all inherited webhook settings', async t => {
   const { runReleaseStage } = await import('./release-runner.mjs');
   const root = await temporary(t);
-  for (const key of ['EXPO_INTERNAL_UPDATES', 'EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE']) {
+  for (const key of ['EXPO_INTERNAL_UPDATES', 'EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE', 'EXPO_PUBLIC_AB_WEBHOOK_TOKEN', 'EXPO_PUBLIC_AB_WEBHOOK_URL', 'WBR_MAC_AB_INTERNAL']) {
     const previous = process.env[key];
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
     process.env[key] = '1';
@@ -164,7 +164,11 @@ test('release stages pin the console flag off and derive updates only from the f
     await runReleaseStage({ repo: root, buildRoot: root, nodeBinary: process.execPath, internalUpdates: mode }, path.join(root, 'config.json'), 'build', {
       run: async (_command, _args, options) => {
         assert.equal(options.env.EXPO_INTERNAL_UPDATES, expected);
-        assert.equal(options.env.EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE, '0');
+        assert.equal(options.env.EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE, expected);
+        assert.equal(options.env.EXPO_NO_DOTENV, '1');
+        for (const key of ['EXPO_PUBLIC_AB_WEBHOOK_TOKEN', 'EXPO_PUBLIC_AB_WEBHOOK_URL', 'WBR_MAC_AB_INTERNAL']) {
+          assert.equal(options.env[key], undefined);
+        }
       },
     });
   }

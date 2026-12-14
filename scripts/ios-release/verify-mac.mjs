@@ -1,3 +1,4 @@
+import webhook from './ab-webhook.cjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -74,6 +75,15 @@ if (!domBundleSegment) throw Error('Validated DOM page is not inside www.bundle'
 const nativeJs = path.join(builtApp, 'main.jsbundle');
 const nativeBundleBytes = (await stat(nativeJs)).size;
 if (!nativeBundleBytes) throw Error('Native main.jsbundle is empty');
+// Check the signed IPA itself, not just the directory extracted during export.
+// Never include child-process output (which can be a partial bundle) in errors.
+let signedJs;
+try {
+  signedJs = execFileSync('/usr/bin/unzip', ['-p', ipa, `Payload/${path.basename(builtApp)}/main.jsbundle`],
+    { maxBuffer: nativeBundleBytes, stdio: ['ignore', 'pipe', 'ignore'] });
+} catch { throw Error('Cannot inspect signed native bundle; output withheld'); }
+if (!signedJs.equals(await readFile(nativeJs))) throw Error('Signed and extracted native bundles differ');
+const consoleCheck = webhook.verifyBundle(signedJs, internalUpdatesEnabled(release));
 
 const coversManifestFile = path.join(repo, 'assets/widgets/today/manifest.json');
 const coversManifestBytes = await readFile(coversManifestFile);
@@ -105,7 +115,7 @@ const result = {
   ...sourceReceipt(sourceManifest),
   checkedAt: new Date().toISOString(),
   version: report.version, buildNumber: report.buildNumber, bundleIdentifier: report.bundleIdentifier, appId: release.appId, appleTeamId: release.appleTeamId,
-  internalUpdates: internalUpdatesEnabled(release),
+  internalUpdates: internalUpdatesEnabled(release), ...consoleCheck,
   appSceneDelegates,
   ipa: report.ipa, ipaBytes: report.bytes, ipaSha256: report.sha256, ipaMatchesBuildReport: true,
   ...validation,

@@ -7,7 +7,7 @@ test('frozen update mode defaults off, requires a boolean, and creates explicit 
   const { internalUpdatesEnabled, releaseUpdateEnvironment, assertInternalUpdateMode } = await import('./internal-update-mode.mjs');
   assert.equal(internalUpdatesEnabled({}), false);
   assert.deepEqual(releaseUpdateEnvironment({}), { EXPO_INTERNAL_UPDATES: '0', EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: '0' });
-  assert.deepEqual(releaseUpdateEnvironment({ internalUpdates: true }), { EXPO_INTERNAL_UPDATES: '1', EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: '0' });
+  assert.deepEqual(releaseUpdateEnvironment({ internalUpdates: true }), { EXPO_INTERNAL_UPDATES: '1', EXPO_PUBLIC_MOBILE_DEBUG_CONSOLE: '1' });
   for (const value of ['1', 'false', 0, 1, null]) assert.throws(() => internalUpdatesEnabled({ internalUpdates: value }), /boolean/i);
   assert.throws(() => assertInternalUpdateMode({ internalUpdates: true }, {}), /internal.*update|mode/i);
   assert.throws(() => assertInternalUpdateMode({}, { internalUpdates: true }), /internal.*update|mode/i);

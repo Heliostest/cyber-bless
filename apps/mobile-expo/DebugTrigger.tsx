@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { DebugCopy } from './debug-copy';
@@ -21,10 +21,12 @@ type Props = {
   openFeedback(): void;
   /** Present while a directory scene is open. */
   next?: { label: string; go(): void };
+  /** Sibling overlay, outside the pill's drag responder. */
+  renderHint?: (trigger: { top: number; bottom: number }) => ReactNode;
 };
 
 /** Single floating pill: A → (tap) B → (tap) feedback → (close) Next → (tap) next scene on A. */
-export function DebugTrigger({ copy, ready, hasScene, step, switchToB, openFeedback, next }: Props) {
+export function DebugTrigger({ copy, ready, hasScene, step, switchToB, openFeedback, next, renderHint }: Props) {
   const { width, height: screen } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [boxWidth, setBoxWidth] = useState(next ? 88 : size);
@@ -78,8 +80,7 @@ export function DebugTrigger({ copy, ready, hasScene, step, switchToB, openFeedb
   }
 
   // Keep the chosen position across the brief wait for a DOM acknowledgement.
-  if (!ready) return null;
-  return <View style={[styles.target, { left: x, top: y }]}
+  const button = ready && <View style={[styles.target, { left: x, top: y }]}
     onLayout={event => setBoxWidth(Math.max(size, Math.ceil(event.nativeEvent.layout.width)))}
     {...responder.panHandlers}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={press} style={styles.button}>
@@ -91,10 +92,11 @@ export function DebugTrigger({ copy, ready, hasScene, step, switchToB, openFeedb
       </Text>
     </Pressable>
   </View>;
+  return <>{button}{renderHint?.({ top: y, bottom: y + size })}</>;
 }
 
 const styles = StyleSheet.create({
-  target: { position: 'absolute', minWidth: size, height: size },
+  target: { position: 'absolute', zIndex: 1, minWidth: size, height: size },
   button: { minWidth: size, height: size, alignItems: 'center', justifyContent: 'center' },
   badge: {
     backgroundColor: '#fff4d6', color: '#704021', fontSize: 12, fontWeight: '900',

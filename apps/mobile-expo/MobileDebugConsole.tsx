@@ -11,6 +11,7 @@ import type { InteractionVariant } from '@wbr/shared/interaction-variant';
 import { buildVerdict, shareVerdictText, tags, verdicts, type Tag, type Verdict } from './ab-verdict';
 import { createVerdictQueue, type PendingVerdict } from './ab-verdict-queue';
 import { DebugTrigger, type TriggerStep } from './DebugTrigger';
+import { DebugHint } from './DebugHint';
 import { debugCopy, type DebugCopy } from './debug-copy';
 import { nextScene, sceneTitle, searchScenes } from './debug-scenes';
 import type { DebugBridge } from './use-debug-bridge';
@@ -178,6 +179,9 @@ export function MobileDebugConsole({ bridge, locale, info, active, available }: 
   const step: TriggerStep = currentVariant === 'A' ? 'A' : advanceToNext && next ? 'next' : 'B';
   return <>
     <DebugTrigger copy={copy} ready={bridge.ready} hasScene={Boolean(trial)} next={next} step={step}
+      renderHint={trigger => trial && <DebugHint key={`${trial.sceneId}:${trial.currentVariant}:${bridge.request?.run}`}
+        trigger={trigger} sceneId={trial.sceneId} copy={copy}
+        visible={active && bridge.ready && !visible && step !== 'next'}/>}
       switchToB={() => selectVariant('B')}
       openFeedback={() => {
         if (trial && step === 'B') pendingNextOnClose.current = true;

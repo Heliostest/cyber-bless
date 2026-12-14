@@ -42,12 +42,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.401Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.331Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -108,12 +108,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "81a5c9e5720fdf4b48d0656d8e057df0102ac7f93b2eca13565a597020c2dce9",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.405Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "143db01cd21a7e871ef7cd26c6a8889945158fb38dfdb758365ae5682c7c0032",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.335Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -174,12 +174,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "721f4e9f54cd6451d9200dbf960571753ec479efc94c0b106c38517dc8cfc6cc",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.409Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "301390e6264e7489995668964b098054e5dcc7465be278dd00a35af51f828137",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.340Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -240,12 +240,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "d51e7376451ffeb6d6788bedfa35b2f950dae3bc76e8e81e9a3ddf93deb3a145",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.413Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "1a376384133a33b9f281c62f1b52b7bce6e588c02d4ffa2d4493088e928fc69e",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.345Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -306,12 +306,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "29b28a8976eb1341098570afa07755f98cb5d6101eb963b659d8177000bbb9c9",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.418Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "8bbb8d5c1b31503e68e3e64703917b449072762f78681baa0f068b0572d82520",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.349Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -372,12 +372,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "038c1852b604cc68ef72d6e8ae9ee1ce347bda84b24a9b41b70931663b5b1ded",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.423Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "297cb939b9d6dc7b8d59fefd6a28a875c056add127881d5966c40ae28b161722",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.354Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -438,12 +438,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "7aa3b0d936f966abcd5baaa80971ec7943a30bf997904491987e5fdafa41bc78",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.428Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "5c38dfbd3560f6fb255abfa1c596aa2b4eb19fa8530d0476ebbb3251a880c1ef",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.359Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
@@ -504,12 +504,12 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "mobile-debug": {
-        "sourceHash": "800b78039b2de2604d1c41b752e4d5e2e5d0f8d676a06000249a953aab71b79e",
-        "targetHash": "6652b248741d51c1639853033ea4802773392f83daf2ff88705d66a8e84e41b5",
-        "messages": 43,
-        "reviewedAt": "2026-12-14T16:42:24.432Z",
+        "sourceHash": "1f9f35044154b01c97b73941bd6b9aca77bdde232cdc175de409717ca119b8f9",
+        "targetHash": "e7b732a86ec1323926a74dac115712f181e70127d0a10bb5fdb8acc013bde4a0",
+        "messages": 184,
+        "reviewedAt": "2026-12-14T17:08:53.365Z",
         "review": "agent-lqa-review",
-        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
+        "reviewer": "Codex reviewed B hint copy against the interaction audit and checked locale coverage"
       },
       "narratives": {
         "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",

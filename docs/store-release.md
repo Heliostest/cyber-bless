@@ -502,7 +502,7 @@ iOS内部Ad Hoc安装是另一条路径：[preview构建页](https://expo.dev/ac
 
 凭据就绪后只上传已完成的AAB3：`npm run mobile:eas:submit:android -- e48070df-7315-47c1-b014-fc07cf76fb4d`。本轮没有执行该上传，因为账号尚无法创建应用。核对实际versionCode3、包名、internal轨道、release状态及可加入测试入口。后续新版本使用mobile:eas:android:internal构建并自动提交，production公开轨道必须另获明确授权。
 
-商店中文名称、简介、说明、图标/置顶图与手机截图准备在store/android和store/screenshots/android；隐私、无广告、无登录的应用访问说明与Data safety依据本审计填写。内容分级需要在控制台完成真实问卷，不能将Apple9+直接当作IARC结果。目标受众与地区需用户确认，未宣称儿童专用；闭测/生产访问也未申请。
+商店中文名称、简介、说明、图标与手机截图保存在 `store/android` 和 `store/screenshots/android`。旧版 Google Play 置顶图已移除，发布前需另行准备。隐私、无广告、无登录的应用访问说明与 Data safety 依据本审计填写。内容分级需要在控制台完成真实问卷，不能将 Apple 9+ 直接当作 IARC 结果。目标受众与地区需用户确认，未宣称儿童专用。闭测和生产访问也未申请。
 
 新个人账号的后续公开生产访问通常要求至少12位测试者连续加入封闭测试14天，并通过生产访问申请；以当前账号实际控制台要求为准，[Google官方说明](https://support.google.com/googleplay/android-developer/answer/14151465)。internal测试不替代此闭测要求，本轮范围止于internal。
 

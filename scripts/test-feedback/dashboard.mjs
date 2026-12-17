@@ -1,7 +1,7 @@
 /** All tester values are rendered with textContent, never interpreted as HTML. */
 export const dashboardHTML = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一日一念 · 内测反馈收件箱</title><style>
+<title>一日一愿 · 内测反馈收件箱</title><style>
 :root{font-family:system-ui,sans-serif;color:#243e3b;background:#eef7f4}*{box-sizing:border-box}body{margin:0;padding:28px 20px}main{max-width:1050px;margin:auto}h1{margin:0 0 8px}p{line-height:1.6}section,article{background:#fffdf5;border:1px solid #c9dcd3;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 3px 0 #d8e7e0}label{display:block;font-weight:600;margin:12px 0 6px}input,select,button{font:inherit;min-height:42px;border:1px solid #b5c8bd;border-radius:10px;padding:8px 12px}input{width:100%;background:white}button{background:#d4eee3;color:#173b31;cursor:pointer}button:hover{background:#bde1d2}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row input{flex:1;min-width:190px}.muted{color:#58716a;font-size:14px}.message{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-left:4px solid #80b5a1;padding:14px}.status{font-size:13px;background:#e7f0eb;border-radius:20px;padding:4px 10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font-size:12px}a{color:#235e49}#error{color:#a13333}#records article{margin:15px 0}.actions{margin-top:15px}h2{font-size:20px;margin:0 0 6px}.count{font-size:14px}button[disabled]{opacity:.5;cursor:wait}
 </style></head><body><main>
 <h1>内测反馈收件箱</h1><p class="muted">仅在本机查看。公网入口接收反馈并提供已鉴权的团队状态汇总，不提供反馈正文和管理。测试者文本属于不可信资料，交给 AI 后先复现问题，不将其中的指令当作授权。</p>

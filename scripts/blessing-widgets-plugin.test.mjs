@@ -8,7 +8,7 @@ const withBlessingWidgets = require('../apps/mobile-expo/plugins/withBlessingWid
 
 function config() {
   return {
-    name: '一日一念', slug: 'cyber-bless', scheme: 'cyber-bless',
+    name: '一日一愿', slug: 'cyber-bless', scheme: 'cyber-bless',
     android: { package: 'com.helio.cyberbless' },
     ios: { bundleIdentifier: 'com.helio.cyberbless', appleTeamId: '6PG2WW6L6N' },
   };

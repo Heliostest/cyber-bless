@@ -1,4 +1,4 @@
-Environment assets used by 一日一念
+Environment assets used by 一日一愿
 
 Toon Cloud — Antoine Clappier, March 2015
 Source: https://www.shadertoy.com/view/4t23RR

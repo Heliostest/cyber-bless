@@ -1,4 +1,4 @@
-# One Day, One Thought · Support
+# One Day, One Wish · Support
 
 Effective date: 2026-11-02
 

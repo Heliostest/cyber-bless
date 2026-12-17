@@ -1,9 +1,9 @@
 {
   "ios": {
-    "CFBundleDisplayName": "One Day, One Thought",
-    "CFBundleName": "One Day, One Thought"
+    "CFBundleDisplayName": "One Day, One Wish",
+    "CFBundleName": "One Day, One Wish"
   },
   "android": {
-    "app_name": "One Day, One Thought"
+    "app_name": "One Day, One Wish"
   }
 }

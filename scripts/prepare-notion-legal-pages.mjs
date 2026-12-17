@@ -184,7 +184,7 @@ for (const locale of SUPPORTED_LOCALES) {
         const id = source[text];
         let translated = translate(text);
         if (id === 'app.legal-content.a91df627c1') {
-          translated = translated.replace(translate('一日一念'), appName);
+          translated = translated.replace(translate('一日一愿'), appName);
         }
         const addContext = publicParagraphs[id];
         return addContext ? addContext(copy, translated) : [translated];

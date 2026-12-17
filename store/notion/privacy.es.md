@@ -1,4 +1,4 @@
-# Un día, un pensamiento · Política de privacidad
+# Un día, un deseo · Política de privacidad
 
 Fecha de entrada en vigor: 2026-11-02
 
@@ -8,7 +8,7 @@ Correo de contacto: [heliosthu@163.com](mailto:heliosthu@163.com)
 
 ## Registros en este dispositivo
 
-Un día, un pensamiento ofrece registros de deseos, rituales lúdicos y escenas culturales interactivas, sin necesidad de registrarse ni iniciar sesión. Tú haces realidad tus deseos a tu propio ritmo.
+Un día, un deseo ofrece registros de deseos, rituales lúdicos y escenas culturales interactivas, sin necesidad de registrarse ni iniciar sesión. Tú haces realidad tus deseos a tu propio ritmo.
 
 Los deseos, el progreso de los rituales, la colección y los ajustes como el sonido se guardan en este dispositivo. Esta versión no incluye cuentas del desarrollador, sincronización en la nube, publicidad, seguimiento, análisis ni SDK de informes de fallos. No se suben automáticamente tus deseos, datos de contacto, ubicación ni identificadores publicitarios.
 

@@ -7,7 +7,7 @@ export function Home() {
   useDeveloperLocale()
   return (
     <main className="page">
-      <h1>{tr('赛博祈福')}</h1>
+      <h1>{tr('一日一愿 - 祈福物语')}</h1>
       <p className="muted">{tr('以小小仪式，安放日常心意')}</p>
       <p className="disclaimer" role="note">
         {tr(GLOBAL_DISCLAIMER)}

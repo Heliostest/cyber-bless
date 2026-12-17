@@ -1,4 +1,4 @@
-# 一日一念移动应用
+# 一日一愿移动应用
 
 所有仪式与资源内置，扩展仪式库通过更新 App。完成一次仪式即可永久解锁对应玩家入口，无需领取小物。内测目录不受玩家解锁进度限制。详见[内置仪式规格](superpowers/specs/2026-11-02-bundled-rituals-internal-catalog.md)。
 
@@ -48,7 +48,7 @@ Expo 官方 `expo install --check` 已通过。实际开发 HTML 仍存在原生
 
 | 项目 | 本应用值 |
 | --- | --- |
-| 显示名 / 版本 | 一日一念 / 1.0.0 |
+| 简中桌面名称 / 商店名称 | 一日一愿 / 一日一愿 - 祈福物语 |
 | Expo owner / slug | cheblito / cyber-bless |
 | EAS projectId | 8bd96afd-5d35-4c3c-8ccc-3735696a4973 |
 | iOS bundleIdentifier | com.helio.cyberbless |

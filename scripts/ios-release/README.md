@@ -4,6 +4,8 @@
 
 ## 提交并固定发布输入
 
+桌面图标下使用品牌短名（简中为「一日一愿」），商店和应用内完整标题可附加「 - 祈福物语」。改名时同步 `store/ios` 八语标题、应用翻译、Expo 和 EAS 配置，并运行 `node scripts/generate-widget-localization.mjs`。准备阶段会检查这些名称。构建后及上传前还会直接校验签名 IPA 的默认显示名和八份本地化 `InfoPlist.strings`，有缺失或不一致时停止发布。
+
 1. 用现有商店状态入口核对 ASC 已用编号，更新 `store/ios/release-input.json` 的版本、构建号与工具链。当前仅用 Xcode 构建，`syncEasCounter:false`，不要求 EAS 登录。只有继续混用 EAS 构建时，才同时核对 EAS 占用并开启计数同步。初始 `buildNumber:null` 故意阻止未分配的新发布。
 2. 审阅并提交本次业务源码、素材、全部发布工具、`package-lock.json`、`Gemfile`／`Gemfile.lock`、`store/ios/Podfile.lock`。不笼统提交其他任务的工作。
 3. 合并 `master`，验证准确的合并提交，包含项目规定检查及 `npm run ios:release:test`。检查后再修改输入，就重新提交、验证。

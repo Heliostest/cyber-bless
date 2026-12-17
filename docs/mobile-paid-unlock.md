@@ -8,7 +8,7 @@
 
 | 项目 | 已核实的值或状态 |
 | --- | --- |
-| App / bundle | 一日一念 / `com.helio.cyberbless` |
+| App / bundle | 一日一愿 / `com.helio.cyberbless` |
 | ASC App | `6821271597` |
 | EAS project | `8bd96afd-5d35-4c3c-8ccc-3735696a4973` |
 | 一次性商品 SKU | `com.helio.cyberbless.full_unlock`，独立于其他应用 |

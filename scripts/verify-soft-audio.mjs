@@ -52,7 +52,7 @@ try {
   }
   await writeFile(path.join(out, 'preview.wav'), wav(Buffer.concat(preview), 24000));
   const labels = ['完成', '收下', '保存成功', '木鱼', '折纸', '倒水', '木碰', '撒豆'];
-  await writeFile(path.join(out, 'listen.html'), `<!doctype html><meta charset="utf-8"><title>一日一念 · 音效试听</title><style>body{max-width:650px;margin:50px auto;padding:0 24px;background:#f8f4e9;color:#3e584b;font:16px system-ui}h1{font-size:26px}section{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:12px 0;padding:15px;border-radius:20px;background:#fffdf6}audio{width:280px}</style><h1>一日一念 · 轻柔音效</h1><p>完成、收下与小小动作的声音。</p>${rendered.map((item, index) => `<section><span>${labels[index]}</span><audio controls preload="none" src="${item.sound}.wav"></audio></section>`).join('')}`);
+  await writeFile(path.join(out, 'listen.html'), `<!doctype html><meta charset="utf-8"><title>一日一愿 · 音效试听</title><style>body{max-width:650px;margin:50px auto;padding:0 24px;background:#f8f4e9;color:#3e584b;font:16px system-ui}h1{font-size:26px}section{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:12px 0;padding:15px;border-radius:20px;background:#fffdf6}audio{width:280px}</style><h1>一日一愿 · 轻柔音效</h1><p>完成、收下与小小动作的声音。</p>${rendered.map((item, index) => `<section><span>${labels[index]}</span><audio controls preload="none" src="${item.sound}.wav"></audio></section>`).join('')}`);
   await renderPage.close();
 
   for (const scene of ['crane', 'tibetan-water-bowls', 'zeniarai-coin-washing', 'kagami-biraki-sake', 'setsubun-mamemaki']) {

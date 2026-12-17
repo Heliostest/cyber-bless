@@ -1,4 +1,4 @@
-# One Day, One Thought · Privacy policy
+# One Day, One Wish · Privacy policy
 
 Effective date: 2026-11-02
 
@@ -8,7 +8,7 @@ Contact email: [heliosthu@163.com](mailto:heliosthu@163.com)
 
 ## Records on this device
 
-One Day, One Thought offers wish records, playful rituals and interactive cultural scenes, with no registration or login required. Wishes are for you to work toward at your own pace.
+One Day, One Wish offers wish records, playful rituals and interactive cultural scenes, with no registration or login required. Wishes are for you to work toward at your own pace.
 
 Wish text, ritual progress, collections, and settings such as sound are stored on this device. This version has no developer-provided accounts, cloud sync, advertising, tracking, analytics, or crash-collection SDKs. Your wishes, contact details, location, and advertising identifiers are not uploaded automatically.
 

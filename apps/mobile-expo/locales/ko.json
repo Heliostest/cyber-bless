@@ -1,9 +1,9 @@
 {
   "ios": {
-    "CFBundleDisplayName": "하루 한 생각",
-    "CFBundleName": "하루 한 생각"
+    "CFBundleDisplayName": "하루 한 소원",
+    "CFBundleName": "하루 한 소원"
   },
   "android": {
-    "app_name": "하루 한 생각"
+    "app_name": "하루 한 소원"
   }
 }

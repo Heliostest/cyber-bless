@@ -1,4 +1,4 @@
-# Um dia, um pensamento · Política de privacidade
+# Um dia, um desejo · Política de privacidade
 
 Data de entrada em vigor: 2026-11-02
 
@@ -8,7 +8,7 @@ E-mail de contato: [heliosthu@163.com](mailto:heliosthu@163.com)
 
 ## Registos neste dispositivo
 
-Um dia, um pensamento permite registar desejos, realizar rituais lúdicos e explorar cenas culturais interativas, sem registo nem início de sessão. Cabe a si concretizar os seus desejos, ao seu ritmo.
+Um dia, um desejo permite registar desejos, realizar rituais lúdicos e explorar cenas culturais interativas, sem registo nem início de sessão. Cabe a si concretizar os seus desejos, ao seu ritmo.
 
 O texto dos desejos, o progresso dos rituais, a coleção e definições como o som ficam guardados neste dispositivo. Esta versão não inclui contas fornecidas pelo programador, sincronização na nuvem, publicidade, monitorização de utilizadores, análise de comportamento nem SDK de recolha de falhas; não envia automaticamente os seus desejos, contactos, localização ou identificadores de publicidade.
 

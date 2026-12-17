@@ -7,6 +7,7 @@ import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import webhook from './ab-webhook.cjs';
 import { internalUpdatesEnabled, releaseBundleSettings, releaseUpdateEnvironment, inspectEvaluatedReleaseUpdateConfig } from './internal-update-mode.mjs';
 import { assertIOSSceneLifecycle, readIOSInfoPlist } from './scene-lifecycle.mjs';
+import { checkDisplayNameSources } from './display-names.mjs';
 
 export function validateGitPreparation(config) {
   internalUpdatesEnabled(config);
@@ -49,6 +50,7 @@ export async function main(configFile) {
   for (const file of ['source-post-prebuild.json', 'prepare-result.json']) {
     await unlink(path.join(output, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
   }
+  checkDisplayNameSources(repo);
   if (internalUpdatesEnabled(config)) webhook.readToken();
   const tooling = await inspectToolchain(config);
   await mkdir(output, { recursive: true });

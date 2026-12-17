@@ -17,7 +17,7 @@ const AudioDebugConsole = import.meta.env.DEV ? lazy(() => import('./AudioDebugC
 
 export function App() {
   const locale = useDeveloperLocale();
-  useEffect(() => { document.documentElement.lang = locale; document.title = tr('一日一念'); }, [locale]);
+  useEffect(() => { document.documentElement.lang = locale; document.title = tr('一日一愿'); }, [locale]);
   useEffect(() => {
     const follow = () => configureLocale(getLocalePreference(), navigator.languages ?? [navigator.language]);
     window.addEventListener('languagechange', follow);

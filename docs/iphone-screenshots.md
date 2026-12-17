@@ -1,4 +1,4 @@
-# 一日一念 iPhone 商店截图
+# 一日一愿 iPhone 商店截图
 
 当前复用入口是导入实际 iOS Simulator 中运行的原生 Release 应用截图。规格见 [Apple 截图要求](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)，项目为竖屏、仅 iPhone；配置位于 `store/ios/screenshot-sizes.json`。
 

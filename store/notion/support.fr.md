@@ -1,4 +1,4 @@
-# Un jour, une pensée · Assistance
+# Un jour, un vœu · Assistance
 
 Date d’entrée en vigueur : 2026-11-02
 

@@ -31,7 +31,7 @@ it('switches and persists language without replacing the store, route or user te
   expect(document.activeElement).toBe(trigger);
   expect(trigger.textContent).toContain('Français');
   expect(document.documentElement.lang).toBe('fr');
-  expect(document.title).toBe(translate('一日一念'));
+  expect(document.title).toBe('Un jour, un vœu');
   expect(ui.host.querySelector('[data-tab="today"] span')?.textContent).toBe('Jour');
   expect(ui.host.querySelector('[data-tab="today"]')?.getAttribute('aria-label')).toBe('Aujourd’hui');
   expect(ui.host.querySelector('.app-shell')?.getAttribute('data-page')).toBe('me');

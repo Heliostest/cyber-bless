@@ -1,4 +1,4 @@
-# Um dia, um pensamento · Suporte técnico
+# Um dia, um desejo · Suporte técnico
 
 Data de entrada em vigor: 2026-11-02
 

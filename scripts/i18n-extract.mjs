@@ -66,7 +66,7 @@ export function auditSourceText(file, text, registry) {
   function check(node, source, sink, raw = false) {
     if (!meaningful(source)) return; // Whitespace, punctuation and fixed numeric decoration.
     if (raw && source === 'MiB') { record('exemptions', node, source, { reason: 'IEC binary-size unit symbol', sink }); return; }
-    if (raw && file === 'packages/app/src/App.tsx' && sink === 'JSX:text' && source === 'CYBER BLESS · A LITTLE EVERY DAY' && insideClass(node, 'desktop-note')) {
+    if (raw && file === 'packages/app/src/App.tsx' && sink === 'JSX:text' && source === 'ONE DAY, ONE WISH' && insideClass(node, 'desktop-note')) {
       record('exemptions', node, source, { reason: 'Exact desktop brand lockup; adjacent product tagline is localized', sink }); return;
     }
     if (raw && artifact(node, source)) {

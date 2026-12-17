@@ -1,4 +1,4 @@
-# Un jour, une pensée · Politique de confidentialité
+# Un jour, un vœu · Politique de confidentialité
 
 Date d’entrée en vigueur : 2026-11-02
 
@@ -8,7 +8,7 @@ E-mail de contact : [heliosthu@163.com](mailto:heliosthu@163.com)
 
 ## Données sur cet appareil
 
-Un jour, une pensée propose un carnet de vœux, des rituels ludiques et des scènes culturelles interactives, sans inscription ni connexion. Vos vœux se réalisent pas à pas, à votre rythme.
+Un jour, un vœu propose un carnet de vœux, des rituels ludiques et des scènes culturelles interactives, sans inscription ni connexion. Vos vœux se réalisent pas à pas, à votre rythme.
 
 Les vœux, la progression des rituels, la collection et les réglages comme le son sont stockés sur cet appareil. Cette version n’intègre ni compte fourni par le développeur, ni synchronisation cloud, publicité, suivi, analyse d’usage ou SDK de collecte des plantages. Vos vœux, coordonnées, position et identifiants publicitaires ne sont pas envoyés automatiquement.
 

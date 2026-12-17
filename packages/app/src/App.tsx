@@ -96,7 +96,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     }, [snapshot.state?.settings.locale, languageSignature, active, host]);
     useEffect(() => {
         document.documentElement.lang = locale; document.documentElement.dir = 'ltr';
-        document.title = tr('一日一念');
+        document.title = tr('一日一愿');
     }, [locale]);
     const [routes, setRoutes] = useState<Route[]>(() => [permittedRoute(initialRoute ?? { page: "today" }, internalToolsEnabled)]);
     useEffect(() => {
@@ -445,7 +445,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         <style>{fontStyles()}</style>
         <div className="loading-screen">
           <Icon name="leaf"/>
-          <p className="eyebrow">{tr("\u4E00\u65E5\u4E00\u5FF5 \u00B7 \u8D5B\u535A\u7948\u798F")}</p>
+          <p className="eyebrow">{tr("一日一愿 - 祈福物语")}</p>
           <h1>
             {snapshot.status === "load-error"
                 ? tr("\u5148\u628A\u56DE\u5FC6\u627E\u56DE\u6765\u3002") : tr("\u4E3A\u4ECA\u5929\uFF0C\u7559\u4E00\u70B9\u6E29\u67D4\u3002")}
@@ -592,10 +592,10 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         <TestFeedbackProvider host={host.testFeedback} enabled={internalToolsEnabled} active={active&&!updateReloadPending}><SceneLibraryProvider><div className={`bless-app${state.settings.reducedMotion ? " reduce-motion" : ""}`} inert={updateReloadPending?true:undefined}>
           <style>{fontStyles()}</style>
           <div className="desktop-note">
-            <span className="brand-mark">{tr("\u5FF5")}</span>
-            <strong>{tr("\u4E00\u65E5\u4E00\u5FF5")}</strong>
+            <span className="brand-mark">{tr("愿")}</span>
+            <strong>{tr("一日一愿")}</strong>
             <p>{tr("\u628A\u5C0F\u5C0F\u7684\u4EEA\u5F0F\uFF0C")}<br />{tr("\u8FC7\u6210\u6E29\u67D4\u7684\u65E5\u5E38\u3002")}</p>
-            <span>CYBER BLESS · A LITTLE EVERY DAY</span>
+            <span>ONE DAY, ONE WISH</span>
           </div>
           <div className="app-shell" data-page={route.page} data-immersive={immersive ? '' : undefined} data-opening={openingActive ? '' : undefined} ref={shell}
             onPointerDownCapture={prepareUiFeedback} onKeyDownCapture={event => {

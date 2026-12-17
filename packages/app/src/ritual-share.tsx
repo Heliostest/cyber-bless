@@ -84,7 +84,7 @@ function ShareButton({ sceneId, title, snapshot, className = '' }: {
       const root = trigger.current?.closest('.scene-experience');
       const frame = snapshot ?? (root ? captureSceneImage(root) : undefined);
       if (!frame) throw new Error('Scene frame unavailable');
-      const prepared = await createRitualShareCard({ snapshot: frame, sceneId, title, brand: tr('一日一念'), completed: tr('已完成') });
+      const prepared = await createRitualShareCard({ snapshot: frame, sceneId, title, brand: tr('一日一愿'), completed: tr('已完成') });
       if (currentRequest(request)) setImage(prepared);
     } catch {
       if (currentRequest(request)) setStatus(tr('画面暂时无法生成，请重试。'));

@@ -67,7 +67,7 @@ test('module copy constants are followed, while numeric composition stays outsid
 });
 
 test('a fixed brand lockup exemption cannot hide copy in a different UI sink', () => {
-  const source = 'CYBER BLESS · A LITTLE EVERY DAY';
+  const source = 'ONE DAY, ONE WISH';
   const original = auditSourceText('packages/app/src/App.tsx', `<div className="desktop-note"><span>${source}</span></div>`, registry);
   assert.deepEqual(original.issues, []);
   const moved = auditSourceText('packages/app/src/App.tsx', `<button>${source}</button>`, registry);

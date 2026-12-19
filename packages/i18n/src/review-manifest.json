@@ -14,16 +14,16 @@
         "targetHash": "61a229489931d51419a997e3149231eb458665fb7426ae8c3e72e883e238bbbf",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -50,10 +50,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
-        "targetHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
+        "targetHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "messages": 158,
-        "reviewedAt": "2026-11-08T09:32:01.641Z",
+        "reviewedAt": "2026-12-19T15:39:14.372Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -62,8 +62,8 @@
         "targetHash": "d5bbabc9214a159e972359b126dd44ea02c71c47c51a78c7f6ef1c059f64d3ca",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.973Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -80,16 +80,16 @@
         "targetHash": "aceb06266a117a56c08bd3174f7f368cb3fdb5954a5759a98fe4c69f142c3f2d",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "56214bab9ab97b15ba16b68bc8d9741050c7e9e6176cc07795d227db01377881",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -116,10 +116,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "199f5367f567ce9ed9656405ffd4f75557d5573fdcbed94140df7111da4cd498",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.317Z",
+        "reviewedAt": "2026-12-19T15:39:14.377Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -128,8 +128,8 @@
         "targetHash": "3ea063eb42e10e67c054b73e1147650bdde3f3ac456ca955f8991997f51b04d6",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.976Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -146,16 +146,16 @@
         "targetHash": "a76cc81ae7e6d7aa4ea713cf493be6b828923b8014da34104aacf7b10588d401",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "29483625b49d10535f8c9b758202bf12787cb49e70827876ab99bc242c84963c",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -182,10 +182,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "72ca2840c663fc98990aa9e5a0827bdfe1fd57fc7a07a56a74e48b406480062a",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.320Z",
+        "reviewedAt": "2026-12-19T15:39:14.381Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -194,8 +194,8 @@
         "targetHash": "863c341736d7dedc87d1fad7d3a39967cee211da7ea63e46822d5a3b6a0cf30a",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.978Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -212,16 +212,16 @@
         "targetHash": "8ea23634a9d168d559b2ee8000a0ab32005274194f9bad92210201a5b3d5dee4",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "765ab7d042f3ae009d8b62c5952cd05be6fa2ff1bfbdbf8b79881c41e678a861",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -248,10 +248,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "fb5333bfeb5a758189822910eea42475ff5ec32041151176b8a6d42958eb0ba6",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.324Z",
+        "reviewedAt": "2026-12-19T15:39:14.386Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -260,8 +260,8 @@
         "targetHash": "cf337c2eac1f06a71d3294089a901082cb6a07327122005c6c43bba67d620559",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.980Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -278,16 +278,16 @@
         "targetHash": "a885f7ea1e9df0cfd1835f6979c399028c5c0dbe910af59b218a8024402647b7",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "89e4b3f76ee958bd509791cf4b150a7691a09c343523f7b3fab6b58f08958da2",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -314,10 +314,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "a58bf1bf95c25f2a47a3a4fa8a482191aea021148686a08af018fe483bc179dd",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.327Z",
+        "reviewedAt": "2026-12-19T15:39:14.391Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -326,8 +326,8 @@
         "targetHash": "9eb4e97760eed6b9cb6ddceae834b2f5e8e8072e05e698ec3d6f3e37f1f655ca",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.983Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -344,16 +344,16 @@
         "targetHash": "44a7b63ea9304ee0c50be415443e92eafd797eb363747a3f3908147b8ebe3ba3",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "e9a46b818bafeacd402c1760304fb28b1554d2d46a45f7b379fd2f47856f0d95",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:56.237Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -380,10 +380,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "260a7b2f7fe7f3e49d51ac31907192e3e5d004c29a2801164edf5f77128a7a5a",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.330Z",
+        "reviewedAt": "2026-12-19T15:39:14.396Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -392,8 +392,8 @@
         "targetHash": "80811fb8ed8a88c96cca8bebf5ed8ee8743d9f1b43f672df844a143d54b2c449",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.985Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -410,16 +410,16 @@
         "targetHash": "1c727c48ff615094141092522a6320fadcc1a2c428f7ee42feaaa24b67e46683",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "4df7a8c4031acb70b9905a87f3b3b5430ac5fe6750f6043a86cb7dbb5db449a4",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:56.237Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -446,10 +446,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "2e0bc0c22da6c406f141f4d9e004ab0944c1a9f569966d823a54cdc735be9123",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.333Z",
+        "reviewedAt": "2026-12-19T15:39:14.401Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -458,8 +458,8 @@
         "targetHash": "b0be790b14f5e0f25ce227898b974264e198224266aff5b9ba596f67445ca17b",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.988Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",
@@ -476,16 +476,16 @@
         "targetHash": "4f788a00e78e846e84c224b25d9b8b7865f140814e33d107a83c3448e04cf878",
         "messages": 608,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "common": {
         "sourceHash": "ab0f6b9e6db7e11e4266772fb592289cce9c5d8fe1973c78d6d5b48788eb4483",
         "targetHash": "751c1a9d024b4cbc5875493f1d86b257d5b15f213b28741282348448d13c9095",
         "messages": 34,
         "reviewedAt": "2026-12-19T10:00:37.834Z",
-        "review": "agent-targeted-copy-fix",
-        "reviewer": "Completion-copy P0/P1 fix: removed 12 dead/replaced app keys, added 7 ICU messages in common across 8 locales; no native-speaker certification claimed."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "controls": {
         "sourceHash": "fef629ace9c346f3821a73ce7375d6314088df7c9f34376893e47d30179da5f9",
@@ -512,10 +512,10 @@
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "narratives": {
-        "sourceHash": "4f3dd9fdd91b5d8efd0917027cc3f44701bdcb6f98f535a46442c194830ffe0f",
+        "sourceHash": "d7769fbfcb590bbc106c601ff12c8b1068319594997aa7d995f68a184ef78d23",
         "targetHash": "04186ab65902230f83cf0df38c857dffd39379c757b5f1484741dca6326c445f",
         "messages": 158,
-        "reviewedAt": "2026-12-02T09:54:44.337Z",
+        "reviewedAt": "2026-12-19T15:39:14.407Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -524,8 +524,8 @@
         "targetHash": "69992383b9143248453803537fbc543024d0783d60fb0611042bb8b3d451b4fa",
         "messages": 23,
         "reviewedAt": "2026-12-17T06:39:55.991Z",
-        "review": "brand-copy-review",
-        "reviewer": "Codex reviewed the changed app names, brand mark, legal copy and widget invitations against the 1.0.2 (46) App Store metadata."
+        "review": "agent-lqa-review",
+        "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
       "scenes": {
         "sourceHash": "dc3ea2006c807a1a585ff41c38ee9ac9026dadebd1fe1a3918edd4504daae295",

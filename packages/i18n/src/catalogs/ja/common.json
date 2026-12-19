@@ -25,5 +25,12 @@
   "app.nav.today": "今日",
   "app.nav.wishes": "願い",
   "app.nav.world": "世界",
-  "app.nav.me": "自分"
+  "app.nav.me": "自分",
+  "app.wish.heldQuote": "「{text}」",
+  "app.share.linkMessage": "この場面を開いて、一緒にこのひとときを体験しましょう。\nApp Store で見る: {url}",
+  "app.villa.deliveryCaption": "{room} · {title}",
+  "app.scene.helperAction": "補助 · {action}",
+  "app.ritual.streakLabel": "連続",
+  "app.ritual.interactionCount": "{n, number}回",
+  "app.ritual.streakCount": "{n, number}日"
 }

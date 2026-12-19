@@ -1,7 +1,9 @@
-import { translate as tr, message, translateScene, formatNumber } from '@wbr/i18n';
+import { translate as tr, message, translateScene } from '@wbr/i18n';
+import { bundledWoodfish } from '@wbr/content/bundled';
 import { useEffect, useRef, useState } from "react";
 import { isSceneFavorite, localDay, rituals, sceneIntention, type RitualId } from "@wbr/core";
 import { Icon } from "./art";
+import { addedToWorldAnnouncement } from "./localization";
 import { SceneRestartButton } from './scene-restart';
 import { now, uid, useApp } from "./context";
 import { Empty } from "./pages";
@@ -33,7 +35,7 @@ export function Ritual({ id, wishId: linkedWishId, whenIdleRef, }: {
     const [paused, setPaused] = useState(false);
     const [ending, setEnding] = useState(false);
     const [view, setView] = useState("front");
-    const [instruction, setInstruction] = useState("\u8F7B\u70B9\u6728\u9C7C\u6572\u4E00\u4E0B\uFF1B\u6309\u4F4F\u62D6\u52A8\uFF0C\u6728\u69CC\u4F1A\u8DDF\u7740\u79FB\u52A8\u3002");
+    const [instruction, setInstruction] = useState<string>(bundledWoodfish.copy.instruction);
     const r = state.activeSession;
     const kind: RitualId = r?.ritual ?? (id === "crane" || id === "lantern" ? id : "woodfish");
     const meta = rituals[kind];
@@ -192,7 +194,7 @@ export function Complete({ id, revealReward, shareSnapshot }: {
             collectibleId: `ritual:${r!.id}`,
             wishId: activeWish?.id,
             tab: "world",
-            announce: tr("{p0}\u5DF2\u653E\u8FDB\u5C0F\u5929\u5730", { p0: tr(rituals[r!.ritual].object) }),
+            announce: addedToWorldAnnouncement({ id: r!.ritual, kind: r!.ritual, title: rituals[r!.ritual].object }),
         });
         go({ page: "world" });
     }
@@ -202,18 +204,12 @@ export function Complete({ id, revealReward, shareSnapshot }: {
       {!wish && activeWish && (<p className="reward-wish-note">{message('app.wish.linkedNote', { title: activeWish.title })}</p>)}
       <div className="completion-stats">
         <div>
-          <span>{tr("\u4ECA\u65E5\u4E92\u52A8")}</span>
-          <strong>
-            {formatNumber(today)}
-            <small>{tr("\u6B21")}</small>
-          </strong>
+          <span>{message('app.ritual.cfa6dd6b05')}</span>
+          <strong>{message('app.ritual.interactionCount', { n: today })}</strong>
         </div>
         <div>
-          <span>{tr("\u5DF2\u8FDE\u7EED")}</span>
-          <strong>
-            {formatNumber(streak)}
-            <small>{tr("\u5929")}</small>
-          </strong>
+          <span>{message('app.ritual.streakLabel')}</span>
+          <strong>{message('app.ritual.streakCount', { n: streak })}</strong>
         </div>
       </div>
       <div className="scene-completion-actions">

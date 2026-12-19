@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { LocalizedText } from "@wbr/i18n";
 import { renderUI, settle } from "./dom-test-utils";
 import { RewardFlightLayer } from "./reward-flight-layer";
 import {
@@ -86,7 +87,7 @@ describe("resolveTarget", () => {
       collectibleId: "ritual:s",
       wishId: "w1",
       tab: "world",
-      announce: "",
+      announce: "" as LocalizedText,
     };
     const shelf = document.createElement("div");
     shelf.dataset.collectibleId = "ritual:s";
@@ -128,7 +129,7 @@ describe("resolveTarget", () => {
       from: { x: 0, y: 0, width: 10, height: 10 },
       collectibleId: "ritual:gone",
       tab: "wishes",
-      announce: "",
+      announce: "" as LocalizedText,
     };
     const tab = document.createElement("button");
     tab.dataset.tab = "wishes";
@@ -155,7 +156,7 @@ describe("RewardFlightLayer", () => {
   const flight = (over: Partial<RewardFlight> = {}): RewardFlight => ({
     kind: "crane",
     from: { x: 8, y: 8, width: 60, height: 60 },
-    announce: "千纸鹤已放进小天地",
+    announce: "千纸鹤已放进小天地" as LocalizedText,
     ...over,
   });
   /** A landing slot, so the flight has somewhere to go. */

@@ -6,7 +6,7 @@ import { builtInScenes } from "./scene-library";
 const MORPH_MS = 420;
 type Geometry = { closedWidth: number; closedHeight: number; expandedWidth: number; expandedHeight: number };
 
-export function RitualNarrativeBlurb({ sceneId, completion, autoOpen = 0 }: { sceneId: string; completion?: string; autoOpen?: number | boolean }) {
+export function RitualNarrativeBlurb({ sceneId, autoOpen = 0 }: { sceneId: string; autoOpen?: number | boolean }) {
   const locale = useSyncExternalStore(subscribeLocale, getLocale, getLocale);
   const app = useApp();
   const scene = builtInScenes.find((entry) => entry.id === sceneId);
@@ -207,7 +207,7 @@ export function RitualNarrativeBlurb({ sceneId, completion, autoOpen = 0 }: { sc
     };
   }, [present, modal, close]);
 
-  if (!narrative && !completion) return null;
+  if (!narrative) return null;
   const size = geometry ? {
     "--ritual-narrative-closed-width": `${geometry.closedWidth}px`,
     "--ritual-narrative-closed-height": `${geometry.closedHeight}px`,
@@ -217,7 +217,7 @@ export function RitualNarrativeBlurb({ sceneId, completion, autoOpen = 0 }: { sc
   } as CSSProperties : undefined;
   return (
     <div ref={header} className="ritual-narrative-header" style={size} data-narrative-present={present || undefined}>
-      {narrative && <div className="ritual-narrative-anchor" ref={anchor}>
+      <div className="ritual-narrative-anchor" ref={anchor}>
         {present && modal && <div className="ritual-narrative-backdrop" aria-hidden="true" />}
         <div ref={shell} className="ritual-narrative ritual-narrative-panel" data-open={open} data-reduced-motion={reducedMotion || undefined}
           style={size} role={open && modal ? "dialog" : undefined} aria-modal={open && modal ? true : undefined} aria-label={open && modal ? label : undefined}
@@ -236,8 +236,7 @@ export function RitualNarrativeBlurb({ sceneId, completion, autoOpen = 0 }: { sc
             </div>
           </div>
         </div>
-      </div>}
-      {completion && <p className="scene-complete-status" role="status">{completion}</p>}
+      </div>
     </div>
   );
 }

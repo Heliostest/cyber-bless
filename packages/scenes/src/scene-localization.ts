@@ -1,5 +1,5 @@
 import { isInteractionB } from '@wbr/shared/interaction-variant'
-import { getLocale, subscribeLocale, translate, translateScene, type MessageValues } from '@wbr/i18n'
+import { getLocale, message, subscribeLocale, translate, translateScene, type MessageValues } from '@wbr/i18n'
 import { addInteractionCue as addRuntimeInteractionCue, type InteractionCue } from '@wbr/scene-runtime/interaction-cues'
 import type { Object3D } from 'three'
 
@@ -67,7 +67,7 @@ function renderText(el: HTMLElement, value: string) {
         helper.style.whiteSpace = 'normal'
         el.replaceChildren(helper)
       }
-      helper.textContent = translate('辅助') + ' · ' + value
+      helper.textContent = message('app.scene.helperAction', { action: value })
       el.setAttribute('aria-label', value)
       return
     }

@@ -1,4 +1,4 @@
-import { getLocale, translate as tr } from '@wbr/i18n';
+import { getLocale, message, translate as tr } from '@wbr/i18n';
 import { APP_STORE_URL, buildSceneShareUrl, isPublicShareBaseUrl } from '@wbr/core/scene-share';
 import { getSceneVisualPreference } from '@wbr/core/visual-style';
 import { captureSceneImage } from '@wbr/scene-runtime';
@@ -109,7 +109,7 @@ function ShareButton({ sceneId, title, snapshot, className = '' }: {
     } catch (error) {
       const cancelled = typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
       if (!cancelled && currentRequest(request))
-        setStatus(shareImage ? tr('这一步暂时没有完成，请再试一次') : tr('暂时无法分享，请保存图片后发送。'));
+        setStatus(shareImage ? message('app.error.generic') : tr('暂时无法分享，请保存图片后发送。'));
     } finally {
       if (currentRequest(request)) { sharingNow.current = false; setSharing(false); }
     }
@@ -140,7 +140,7 @@ function ShareButton({ sceneId, title, snapshot, className = '' }: {
     const request = generation.current;
     const audioRequest = audioGeneration.current;
     sharingNow.current = true; setSharing(true); setLinkStatus('');
-    const payload = { title, text: `${tr('打开这个互动场景，一起体验这一刻。')}\n${tr('在 App Store 查看')}：${APP_STORE_URL}`, url: shareUrl };
+    const payload = { title, text: message('app.share.linkMessage', { url: APP_STORE_URL }), url: shareUrl };
     try {
       if (shareLink) await shareLink(payload);
       else {
@@ -149,7 +149,7 @@ function ShareButton({ sceneId, title, snapshot, className = '' }: {
       }
     } catch (error) {
       const cancelled = typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
-      if (!cancelled && currentRequest(request)) setLinkStatus(tr('这一步暂时没有完成，请再试一次'));
+      if (!cancelled && currentRequest(request)) setLinkStatus(message('app.error.generic'));
     } finally {
       if (currentRequest(request)) { sharingNow.current = false; setSharing(false); }
     }

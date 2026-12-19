@@ -1,4 +1,5 @@
 import { translate as tr, translateScene, hasProductCopy } from '@wbr/i18n';
+import { bundledWoodfish } from '@wbr/content/bundled';
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { SceneLoadFailure } from "./scene-load-failure";
 import { mountScene, type SceneSession } from "@wbr/scene-runtime";
@@ -7,7 +8,7 @@ import { pressOutcome } from "./woodfish-input";
 import { useContent, woodfishContent } from "./content";
 import { useApp } from "./context";
 import { useSceneVisualPreference } from "./scene-visual-preference";
-export function Woodfish({ active, reducedMotion, view, disabled, onStrike, onImpact, onInstruction, contentClient, sceneId, onFailure, whenIdleRef, strikes = 0, minimumStrikes = 12, instruction = "\u8F7B\u70B9\u6728\u9C7C\u6572\u4E00\u4E0B\uFF1B\u6309\u4F4F\u62D6\u52A8\uFF0C\u6728\u69CC\u4F1A\u8DDF\u7740\u79FB\u52A8\u3002", onFinish, }: {
+export function Woodfish({ active, reducedMotion, view, disabled, onStrike, onImpact, onInstruction, contentClient, sceneId, onFailure, whenIdleRef, strikes = 0, minimumStrikes = 12, instruction = bundledWoodfish.copy.instruction, onFinish, }: {
     active: boolean;
     reducedMotion: boolean;
     view: string;

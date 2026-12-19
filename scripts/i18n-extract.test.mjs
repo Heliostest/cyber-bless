@@ -83,3 +83,10 @@ test('the exact cue SVG shell is exempt only when its icon table contains geomet
   const accessible = auditSourceText('packages/scene-runtime/src/interaction-cues.ts', `const icons = {tap: '<path aria-label="新文案" d="M0 0"/>'}; ${shell}`, registry);
   assert.equal(accessible.issues[0].code, 'dynamic-source');
 });
+
+test('announce calls and properties require localized values', () => {
+  const bad = auditSourceText('packages/app/src/new.tsx', "const COPY_TEXT = '写好了'; announce('写好了'); announce(COPY_TEXT); const f = { announce: '写好了' };", registry);
+  assert.equal(bad.issues.filter(item => item.sink === 'announce' && item.code === 'unlocalized-sink').length, 3);
+  const good = auditSourceText('packages/app/src/new.tsx', "announce(tr('写好了')); const f = { announce: message('native.failure.retry') }; const g = { announce: addedToWorldAnnouncement(item) };", registry);
+  assert.deepEqual(good.issues, []);
+});

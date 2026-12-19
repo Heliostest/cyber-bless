@@ -2,6 +2,7 @@
 import { act, createElement, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createState, reduce, type State } from '@wbr/core';
+import type { LocalizedText } from '@wbr/i18n';
 import type { AppContext } from './context';
 import { BlessingApp } from './App';
 import { renderUI, settle, clickOn } from './dom-test-utils';
@@ -175,7 +176,7 @@ describe('semantic UI sound integration', () => {
   it('gives existing result sounds priority over UI navigation without changing haptics', async () => {
     const ui = await open();
     act(() => {
-      app().launchReward({ kind: 'leaf', from: { x: 0, y: 0, width: 20, height: 20 }, tab: 'wishes', announce: '收下' });
+      app().launchReward({ kind: 'leaf', from: { x: 0, y: 0, width: 20, height: 20 }, tab: 'wishes', announce: '收下' as LocalizedText });
       app().go({ page: 'wishes' }, { sound: 'navigate' });
     });
     expect(boundary.play).toHaveBeenCalledExactlyOnceWith('collect');

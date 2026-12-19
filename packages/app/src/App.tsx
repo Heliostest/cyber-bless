@@ -1,7 +1,7 @@
 import { translate as tr } from '@wbr/i18n';
 import { INTERNAL_TOOLS_ENABLED } from './internal-tools-config';
-import { configureLocale, getLocale, getFormatLocale, localePreferenceFromSave, subscribeLocale, ProductError, message, hasProductCopy } from '@wbr/i18n';
-import { localizedTitle } from './localization';
+import { configureLocale, getLocale, getFormatLocale, localePreferenceFromSave, subscribeLocale, ProductError, message, hasProductCopy, type LocalizedText } from '@wbr/i18n';
+import { addedToWorldAnnouncement, localizedTitle } from './localization';
 import { catalogData } from '@wbr/i18n/catalogs';
 import { configureHour12, getHour12 } from '@wbr/i18n';
 import { IntlProvider } from 'react-intl';
@@ -103,7 +103,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         if (!internalToolsEnabled)
             setRoutes(old => old.some(isInternalRoute) ? [permittedRoute(old.at(-1)!, false)] : old);
     }, [internalToolsEnabled]);
-    const [error, setError] = useState<string | ProductError>("");
+    const [error, setError] = useState<string | ProductError | { code: 'app.error.generic' }>("");
     const [fulfillmentDrafts, setFulfillmentDrafts] = useState<Record<string, FulfillmentDraft>>({});
     // One reward's trip home, and what shows once it lands. The flight lives
     // outside <main>, so the per-route remount never interrupts it.
@@ -282,7 +282,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
         });
         setFlight(next);
     }
-    const announce = useCallback((status: string) => {
+    const announce = useCallback((status: LocalizedText) => {
         setAnnouncement((old) => ({ text: status, n: (old?.n ?? 0) + 1 }));
     }, []);
     const onRewardLand = useCallback(() => {
@@ -310,7 +310,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                 kind: session.ritual,
                 from: rewardOriginOf(shell.current?.querySelector("[data-reward-origin]")),
                 tab: "world",
-                announce: tr("{p0}\u5DF2\u653E\u8FDB\u5C0F\u5929\u5730", { p0: tr(rituals[session.ritual].object) }),
+                announce: addedToWorldAnnouncement({ id: session.ritual, kind: session.ritual, title: rituals[session.ritual].object }),
             });
         go({ page: "today" });
     }
@@ -581,7 +581,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                 }
                 catch (e) {
                     setError(e instanceof ProductError ? e : e instanceof Error && hasProductCopy(e.message)
-                        ? e.message : '这一步暂时没有完成，请再试一次');
+                        ? e.message : { code: 'app.error.generic' });
                     return false;
                 }
             },
@@ -625,7 +625,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                 <button data-audio-cue="select" onClick={() => { uiSound('select'); store.retry(); }}>{tr("\u91CD\u8BD5\u4FDD\u5B58")}</button>
               </div>)}
             {error && (<div className="error-banner" role="alert">
-                <span>{error instanceof ProductError ? message(error.code, error.values) : tr(error)}</span>
+                <span>{error instanceof ProductError ? message(error.code, error.values) : typeof error === 'object' ? message(error.code) : tr(error)}</span>
                 <button data-audio-cue="close" onClick={() => { uiSound('close'); setError(""); }}>{tr("\u77E5\u9053\u4E86")}</button>
               </div>)}
             <main className="app-content" key={route.page + (route.id ?? "")} style={skipPageIn ? { animation: "none" } : undefined}>

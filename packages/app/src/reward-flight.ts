@@ -1,4 +1,5 @@
 import type { RitualId } from "@wbr/core";
+import type { LocalizedText } from "@wbr/i18n";
 
 /** A box in page coordinates (fixed-position space), as measured live. */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -17,8 +18,8 @@ export type RewardFlight = {
   wishId?: string;
   /** The tab the item falls back to (小天地), or flies to on ✕ / back. */
   tab?: "world" | "wishes";
-  /** Spoken once the item has landed. */
-  announce: string;
+  /** Localized message spoken once the item has landed. */
+  announce: LocalizedText;
 };
 
 /** An item on its way home (flying), or just landed (新 mark, tab badge). */

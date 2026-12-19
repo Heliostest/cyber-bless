@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createState, reduce, restore, type Action } from "@wbr/core";
 import { createStore } from "@wbr/runtime";
 import { WISH_WRITE_COPY } from "@wbr/gestures";
+import { translateScene } from "@wbr/i18n";
 import { assertSafeCopy } from "@wbr/shared";
 import { Context, type AppContext } from "./context";
 import { builtInScenes, SceneLibraryContext } from "./scene-library";
@@ -237,7 +238,7 @@ describe("a line written in a scene", () => {
         kind: "leaf",
         wishId: kept,
         tab: "wishes",
-        announce: WISH_WRITE_COPY.saved,
+        announce: translateScene(WISH_WRITE_COPY.saved),
       }),
     );
     expect(s.go).toHaveBeenCalledWith({ page: "wishes" });

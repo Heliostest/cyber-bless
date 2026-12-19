@@ -1,4 +1,5 @@
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -8,8 +9,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = path.join(root, 'packages/i18n/src');
 const locales = ['zh-Hans','zh-Hant','en','ja','ko','es','pt','fr'];
 const data = Object.fromEntries(locales.map(locale => [locale, {}]));
-const scratch = path.join(root, '.superpowers/sdd/2026-10-27-i18n/compiled');
-await mkdir(scratch, { recursive: true });
+const scratch = await mkdtemp(path.join(tmpdir(), 'cyber-bless-i18n-'));
+try {
 for (const locale of locales) {
   const dir = path.join(source, 'catalogs', locale);
   await mkdir(dir, { recursive: true });
@@ -57,3 +58,6 @@ if(process.argv.includes('--pseudo')){
   if(result.error||result.status!==0)throw Error(`Pseudo compilation failed: ${result.error??result.stderr}`);
 }
 console.log(`i18n: compiled ${Object.keys(index).length} source messages in ${locales.length} locale bundles`);
+} finally {
+  await rm(scratch, { recursive: true, force: true });
+}

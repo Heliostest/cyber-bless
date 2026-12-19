@@ -1,9 +1,9 @@
-import { localizedTitle } from './localization';
+import { addedToWorldAnnouncement, localizedTitle } from './localization';
 import { translate as tr, message, productError, translateScene } from '@wbr/i18n';
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getEnvironmentProfile, mountScene, type SceneSession, type SceneController, } from "@wbr/scene-runtime";
 import type { CatalogEntry } from "@wbr/content/catalog";
-import { dailyCollectibleId, hasReturnRitual, localDay, openingCollectibleId, openingExclusions, sceneIntention, } from "@wbr/core";
+import { dailyCollectibleId, hasReturnRitual, localDay, openingCollectibleId, openingExclusions, rituals, sceneIntention, } from "@wbr/core";
 import { WISH_WRITE_COPY } from "@wbr/gestures";
 import { sceneEngines } from "./scene-engines";
 import { Icon } from "./art";
@@ -119,8 +119,6 @@ export const SCENE_DISCARD_CTA = "不留下";
 export const SCENE_DISCARDED_COPY = "没有保存，只留此刻的心情。";
 /** The caption while a daily-set scene is being walked. */
 export const SCENE_DAILY_CAPTION = "今日随机仪式 · 完成后收进小天地";
-/** Announced when the daily keepsake lands. */
-export const sceneDailyAnnounce = (title: string) => tr("{p0}\u5DF2\u653E\u8FDB\u5C0F\u5929\u5730", { p0: title });
 function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, feedbackSession, onRestart, onRevealReward, }: {
     entry: CatalogEntry;
     /** On a 还愿 visit: the realized wish the ritual is walked for. */
@@ -150,7 +148,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
     const woodfishStrikes = record?.strikes ?? progress;
     const woodfishFinished = progress >= steps;
     const intention = sceneIntention(entry.id);
-    const [instruction, setInstruction] = useState("\u8F7B\u6572\u6728\u9C7C\uFF0C\u8BA9\u5FC3\u6162\u4E0B\u6765");
+    const [instruction, setInstruction] = useState<string>(rituals.woodfish.prompts[0]);
     // A 还愿 visit: a wish still waiting on its 还愿. The vessel path may walk
     // any wish scene; the legacy free walk (no vessel) only a core ritual's.
     const ritual = sceneRitual(entry.id);
@@ -300,7 +298,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
             from: rectOf(doneCta.current),
             wishId: keptWish,
             tab: "wishes",
-            announce: WISH_WRITE_COPY.saved,
+            announce: translateScene(WISH_WRITE_COPY.saved),
         });
         go({ page: "wishes" });
     };
@@ -312,7 +310,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
             from: rewardOriginOf(collectCta.current),
             collectibleId: dailyKeepsake.current,
             tab: "world",
-            announce: sceneDailyAnnounce(entry.title),
+            announce: addedToWorldAnnouncement(entry),
         });
         go({ page: "world" });
     };
@@ -336,7 +334,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
         discardedNow.current = true;
         uiSound?.('close');
         setDiscarded(true);
-        announce(SCENE_DISCARDED_COPY);
+        announce(tr(SCENE_DISCARDED_COPY));
         if (vessel)
             dispatch({ type: "vessel.clear", id: vessel });
     };
@@ -354,7 +352,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
         setHeldWish(undefined);
         if (vessel)
             dispatch({ type: "vessel.clear", id: vessel });
-        announce(WISH_WRITE_COPY.saved);
+        announce(translateScene(WISH_WRITE_COPY.saved));
     };
     return (<>
       {rewardRevealed && <SceneRewardReveal sceneId={entry.id} reducedMotion={state.settings.reducedMotion}/>}
@@ -403,7 +401,7 @@ function LoadedScene({ entry, wishId, daily, vessel, replay, opening, failed, fe
                     {tr(SCENE_DONE_CTA)}
                   </button>)}
                 </>) : heldWish ? (<>
-                  <p className="scene-keep-line">「{heldWish}」</p>
+                  <p className="scene-keep-line">{message('app.wish.heldQuote', { text: heldWish })}</p>
                   <p className="scene-keep-question">{tr(SCENE_KEEP_QUESTION)}</p>
                   <div className="scene-keep-choice">
                     <button data-audio-cue="saved" type="button" className="button primary" onClick={keepHeld}>

@@ -3,6 +3,8 @@ import { catalogData, sourceIndex, sceneSourceIndex, type CatalogMessage, type C
 import { getLocale, getFormatLocale, getHour12 } from './controller';
 import type { SupportedLocale } from './locales';
 import type { MessageArguments, MessageId } from './message-types.generated';
+export type LocalizedText = string & { readonly __localizedText: unique symbol };
+const asLocalized = (value: string) => value as LocalizedText;
 export type MessageValues = Record<string, string | number | boolean | Date | null | undefined>;
 const cache = createIntlCache();
 const missing = new Set<string>();
@@ -46,19 +48,19 @@ type MessageCall<Id extends string> = Id extends MessageId
     : [values: MessageArguments[Id], locale?: SupportedLocale]
   : [values?: MessageValues, locale?: SupportedLocale];
 /** Known IDs check ICU argument names/types; dynamic persisted error IDs remain supported. */
-export function message<Id extends string>(id: Id, ...[values, locale]: MessageCall<Id>): string {
-  return currentTranslator(locale).message(id, values);
+export function message<Id extends string>(id: Id, ...[values, locale]: MessageCall<Id>): LocalizedText {
+  return asLocalized(currentTranslator(locale).message(id, values));
 }
 export const hasProductCopy = (source: string): boolean => Object.hasOwn(sourceIndex, source);
 /** Trusted product copy ONLY. Never pass user-authored notes, titles or drafts. */
-export function translate(source: string, values?: MessageValues, locale?: SupportedLocale): string {
+export function translate(source: string, values?: MessageValues, locale?: SupportedLocale): LocalizedText {
   const id = Object.hasOwn(sourceIndex, source) ? sourceIndex[source] : undefined;
   if (id) return message(id, values, locale);
   // Unknown remote/source content remains original; catalog validation reports unindexed built-ins.
-  return values ? source.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key] ?? '') : match) : source;
+  return asLocalized(values ? source.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key] ?? '') : match) : source);
 }
 /** Scene copy has its own context: e.g. leaving a charm differs from staying on a page. */
-export function translateScene(source: string, values?: MessageValues, locale?: SupportedLocale): string {
+export function translateScene(source: string, values?: MessageValues, locale?: SupportedLocale): LocalizedText {
   const id = Object.hasOwn(sceneSourceIndex, source) ? sceneSourceIndex[source] : undefined;
   return id ? message(id, values, locale) : translate(source, values, locale);
 }

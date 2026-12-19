@@ -25,5 +25,12 @@
   "app.nav.today": "今日",
   "app.nav.wishes": "心願",
   "app.nav.world": "小天地",
-  "app.nav.me": "我的"
+  "app.nav.me": "我的",
+  "app.wish.heldQuote": "「{text}」",
+  "app.share.linkMessage": "開啟這個互動場景，一起體驗這一刻。\n在 App Store 查看：{url}",
+  "app.villa.deliveryCaption": "{room} · {title}",
+  "app.scene.helperAction": "輔助 · {action}",
+  "app.ritual.streakLabel": "已連續",
+  "app.ritual.interactionCount": "{n, number} 次",
+  "app.ritual.streakCount": "{n, number} 天"
 }

@@ -12,9 +12,11 @@ import {
 } from "@wbr/core";
 import type { CatalogEntry } from "@wbr/content/catalog";
 import type { HapticStrength } from "@wbr/runtime";
+import { configureLocale, translateScene } from "@wbr/i18n";
 import { assertSafeCopy } from "@wbr/shared";
 import { BlessingApp } from "./App";
 import { Context, type AppContext, type Route } from "./context";
+import { addedToWorldAnnouncement } from "./localization";
 import {
   SCENE_DAILY_CAPTION,
   SCENE_DAILY_CTA,
@@ -25,7 +27,6 @@ import {
   SCENE_KEEP_CTA,
   SCENE_KEEP_QUESTION,
   SCENE_RETURN_CTA,
-  sceneDailyAnnounce,
 } from "./scene-experience";
 import {
   SceneLibraryContext,
@@ -122,6 +123,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   document.body.replaceChildren();
   scene.context = undefined;
+  configureLocale("zh-Hans", ["zh-CN"]);
 });
 
 /** The App on a memory host, loaded to 今日; `saved()` reads its last save. */
@@ -1083,7 +1085,7 @@ describe("ritual scene copy", () => {
       SCENE_DISCARDED_COPY,
       SCENE_DAILY_CTA,
       SCENE_DAILY_CAPTION,
-      sceneDailyAnnounce("短册系竹"),
+      addedToWorldAnnouncement({ id: "tanzaku-tanabata", title: "短册系竹" }),
       ...Object.values(VESSEL_COPY),
       "已拿去许过愿",
       "回看这场仪式",
@@ -1270,6 +1272,68 @@ describe("optional wishes after the ritual", () => {
     await ui.tap(favCard);
     expect(ui.page()).toBe("scene");
     expect(ui.sceneTitle()).toBe(entryOf("crane").title);
+    ui.unmount();
+  });
+});
+
+describe("non-Chinese completion announcements", () => {
+  const spoken = (host: HTMLElement) =>
+    host.querySelector(".app-shell > p[role='status']")?.textContent ?? "";
+
+  it("announces daily collection, saved wish, and discarded vessel line in English without Han characters", async () => {
+    const base = createState();
+    base.settings.locale = "en";
+    const dailyUi = await openApp(base, {
+      page: "scene", id: "tanzaku-tanabata", entry: entryOf("tanzaku-tanabata"), daily: DAY,
+    });
+    await dailyUi.walk();
+    await dailyUi.tap(dailyUi.button("Collect", ".scene-done-row"));
+    const collectSpoken = spoken(dailyUi.host);
+    expect(collectSpoken).toContain("is in your Little World");
+    expect(collectSpoken).not.toMatch(/\p{Script=Han}/u);
+    dailyUi.unmount();
+
+    const saveUi = await openApp(base, {
+      page: "scene", id: "tanzaku-tanabata", entry: entryOf("tanzaku-tanabata"),
+    });
+    await saveUi.walk();
+    await saveUi.tap(saveUi.host.querySelector(".scene-wish-invite")!);
+    typeInto(saveUi.host.querySelector(".scene-post-wish input")!, "Sleep early tonight");
+    await saveUi.tap(saveUi.host.querySelector(".scene-post-wish button[type='submit']")!);
+    const saveSpoken = spoken(saveUi.host);
+    expect(saveSpoken).toBe("Saved in Wishes");
+    expect(saveSpoken).not.toMatch(/\p{Script=Han}/u);
+    saveUi.unmount();
+
+    const vesselState = createState();
+    vesselState.settings.locale = "en";
+    vesselState.collectibles.push(keepsake("crane", "2026-10-05"));
+    const vesselId = dailyCollectibleId("2026-10-05", "crane");
+    const discardUi = await openApp(vesselState, {
+      page: "scene", id: "crane", entry: entryOf("crane"), vessel: vesselId,
+    });
+    act(() => scene.context!.saveWish!("Peaceful day"));
+    await discardUi.walk();
+    expect(discardUi.host.querySelector(".scene-keep-line")?.textContent).toBe("“Peaceful day”");
+    await discardUi.tap(discardUi.button("Don't keep them", ".scene-done-row"));
+    const discardSpoken = spoken(discardUi.host);
+    expect(discardSpoken).toBe("Nothing was saved. Only this moment's feeling remains.");
+    expect(discardSpoken).not.toMatch(/\p{Script=Han}/u);
+    discardUi.unmount();
+  });
+
+  it("keeps the post-walk wish navigation announcement localized in English", async () => {
+    const state = createState();
+    state.settings.locale = "en";
+    const ui = await openApp(state, {
+      page: "scene", id: "tanzaku-tanabata", entry: entryOf("tanzaku-tanabata"),
+    });
+    act(() => scene.context!.saveWish!("Clear mind"));
+    await ui.walk();
+    await ui.tap(ui.button("See your wishes", ".scene-done-row"));
+    const navSpoken = spoken(ui.host);
+    expect(navSpoken).toBe(translateScene("已存进心愿"));
+    expect(navSpoken).not.toMatch(/\p{Script=Han}/u);
     ui.unmount();
   });
 });

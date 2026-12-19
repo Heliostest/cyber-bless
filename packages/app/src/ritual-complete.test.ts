@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createState, reduce, type State } from "@wbr/core";
+import { configureLocale } from "@wbr/i18n";
 import { BlessingApp } from "./App";
 import { clickOn, renderUI, settle } from "./dom-test-utils";
 
@@ -77,6 +78,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.replaceChildren();
+  configureLocale("zh-Hans", ["zh-CN"]);
 });
 
 /** The App on a memory host, already loaded to 今日. */
@@ -397,6 +399,24 @@ describe("the reward card's exits (P0/P1)", () => {
     clickOn(primary);
     expect(pageOf(ui)).toBe("wish");
     expect(ui.host.querySelector(".reward-flight-layer")).toBeNull();
+    ui.unmount();
+  });
+
+  it("formats legacy completion stats as complete ICU messages in English", async () => {
+    const state = reduce(withSession("crane", 4), { type: "ritual.finish", id: "s1", at: AT });
+    state.settings.locale = "en";
+    const ui = renderUI(createElement(BlessingApp, {
+      host: { read: async () => JSON.stringify(state), write: async () => {} },
+      initialRoute: { page: "complete", id: "s1" },
+    }));
+    await settle();
+    const text = ui.host.querySelector(".completion-stats")?.textContent ?? "";
+    expect(text).toContain("Today's interactions");
+    expect(text).toContain("4 times");
+    expect(text).toContain("Streak");
+    expect(text).toContain("1 day");
+    expect(text).not.toContain("Streak: ");
+    expect(text).not.toMatch(/\p{Script=Han}/u);
     ui.unmount();
   });
 });

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const sourceCalls = new Set(['tr', 'translate', 'translateScene', 'sceneCopy', 'sceneProductCopy', 'sceneTemplate', 'productError', 'ProductError', 'assertSafeCopy']);
-const translatedCalls = new Set([...sourceCalls, 'message', 'formatMessage', 'sceneJoin', 'formatNumber', 'formatDate']);
+const translatedCalls = new Set([...sourceCalls, 'message', 'formatMessage', 'sceneJoin', 'formatNumber', 'formatDate', 'addedToWorldAnnouncement']);
 const textAttributes = new Set(['aria-label', 'aria-description', 'aria-valuetext', 'aria-roledescription', 'aria-braillelabel', 'aria-brailleroledescription', 'title', 'placeholder', 'alt', 'label']);
 const textProperties = new Set(['textContent', 'innerText', 'innerHTML', 'title', 'placeholder']);
 const copyContainers = /^(?:COPY|ACTIONS|HINTS|MOVING|FINISHING|READY|WISH_WRITE_COPY|sceneNarratives\w*|rituals)$/;
@@ -179,7 +179,8 @@ export function auditSourceText(file, text, registry) {
       else if (name === 'message') {
         const id = unwrap(args[0]);
         if (id && ts.isStringLiteral(id) && !registry.ids.has(id.text)) record('issues', id, id.text, { code: 'unknown-message-id', sink: name });
-      } else if (name === 'setAttribute' && args[0] && ts.isStringLiteral(args[0]) && textAttributes.has(args[0].text)) expression(args[1], `setAttribute:${args[0].text}`, true);
+      } else if (name === 'announce') expression(args[0], 'announce', true);
+      else if (name === 'setAttribute' && args[0] && ts.isStringLiteral(args[0]) && textAttributes.has(args[0].text)) expression(args[1], `setAttribute:${args[0].text}`, true);
       else if (name === 'fillText' || name === 'strokeText') expression(args[0], name, true);
     }
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && copyContainers.test(node.name.text)) copyTree(node.initializer, node.name.text);
@@ -189,6 +190,7 @@ export function auditSourceText(file, text, registry) {
       else if (file === 'packages/core/src/scene-intentions.ts' && ['label', 'action'].includes(name)) expression(node.initializer, `intention:${name}`);
       else if (/^packages\/scenes\/src\/[^/]+\/index\.ts$/.test(file) && ['title', 'caption', 'steps', 'description'].includes(name)) expression(node.initializer, `module:${name}`);
       else if (file === 'packages/content/src/bundled.ts' && name === 'instruction') expression(node.initializer, 'bundled-copy');
+      else if (name === 'announce') expression(node.initializer, 'announce', true);
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left) && textProperties.has(node.left.name.text)) expression(node.right, `DOM:${node.left.name.text}`, true);
     if (ts.isJsxText(node)) {

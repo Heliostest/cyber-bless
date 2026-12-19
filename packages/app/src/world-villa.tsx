@@ -216,7 +216,7 @@ export function VillaDelivery({ item, dismiss }: { item: Collectible; dismiss():
   const rooms = useRooms();
   const id = villaCollectibleProfile(item).roomId;
   const { state, active, announce } = useApp();
-  const caption = `${villaRoomName(id)} · ${localizedTitle(item)}`;
+  const caption = message('app.villa.deliveryCaption', { room: villaRoomName(id), title: localizedTitle(item) });
   useEffect(() => { announce(caption); }, [announce, caption]);
   const reduced = shouldReduceMotion(state.settings.reducedMotion);
   const [step, setStep] = useState<'house' | 'zoom' | 'room'>(reduced ? 'room' : 'house');

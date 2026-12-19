@@ -24,8 +24,8 @@ afterEach(() => {
   mounted.splice(0).forEach(ui => ui.unmount());
   vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
-function mount(completion?: string, reducedMotion?: boolean) {
-  const component = createElement(RitualNarrativeBlurb, { sceneId: "woodfish", completion });
+function mount(reducedMotion?: boolean) {
+  const component = createElement(RitualNarrativeBlurb, { sceneId: "woodfish" });
   const ui = renderUI(reducedMotion === undefined ? component : createElement(Context.Provider, {
     value: { state: { ...createState(), settings: { ...createState().settings, reducedMotion } } } as AppContext,
   }, component));
@@ -66,29 +66,8 @@ describe("RitualNarrativeBlurb", () => {
     expect(body.querySelectorAll("p").length).toBeGreaterThan(1);
   });
 
-  it("keeps completion outside the expandable reading region", () => {
-    const container = document.createElement("div");
-    container.innerHTML = renderToStaticMarkup(createElement(RitualNarrativeBlurb, {
-      sceneId: "woodfish", completion: "已完成",
-    }));
-    const status = container.querySelector('[role="status"]')!;
-    expect(status.textContent).toBe("已完成");
-    expect(status.parentElement?.className).toBe("ritual-narrative-header");
-    expect(status.closest("details")).toBeNull();
-    expect(container.querySelectorAll("button")).toHaveLength(1);
-  });
-
-  it("can show completion when there is no introduction", () => {
-    const container = document.createElement("div");
-    container.innerHTML = renderToStaticMarkup(createElement(RitualNarrativeBlurb, {
-      sceneId: "no-such-scene", completion: "已完成",
-    }));
-    expect(container.querySelector("details")).toBeNull();
-    expect(container.querySelector('[role="status"]')?.textContent).toBe("已完成");
-  });
-
   it("opens a foreground dialog, focuses its reading region and restores focus on Escape", () => {
-    const ui = mount("已完成"); ui.button.focus(); clickOn(ui.button);
+    const ui = mount(); ui.button.focus(); clickOn(ui.button);
     const dialog = ui.host.querySelector<HTMLElement>('[role="dialog"]')!;
     const body = ui.host.querySelector<HTMLElement>(".ritual-narrative-body")!;
     expect(dialog).not.toBeNull(); expect(dialog.getAttribute("aria-modal")).toBe("true");
@@ -97,8 +76,6 @@ describe("RitualNarrativeBlurb", () => {
     expect(ui.button.getAttribute("aria-controls")).toBe(body.id);
     expect(document.activeElement).toBe(body);
     expect(body.getAttribute("aria-hidden")).toBe("false");
-    expect(ui.host.querySelector('[role="status"]')?.textContent).toBe("已完成");
-    expect(ui.host.querySelector('[role="status"]')?.closest('[role="dialog"]')).toBeNull();
     act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
     expect(ui.button.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(ui.button);
@@ -116,16 +93,14 @@ describe("RitualNarrativeBlurb", () => {
     underneath.remove();
   });
 
-  it("keeps one anchored shell through rapid open/close reversals without moving completion", () => {
-    vi.useFakeTimers(); const ui = mount("已完成"), shell = ui.host.querySelector(".ritual-narrative")!;
-    const status = ui.host.querySelector('[role="status"]')!, header = status.parentElement;
+  it("keeps one anchored shell through rapid open/close reversals", () => {
+    vi.useFakeTimers(); const ui = mount(), shell = ui.host.querySelector(".ritual-narrative")!;
     clickOn(ui.button); act(() => vi.advanceTimersByTime(140)); clickOn(ui.button);
     expect(ui.host.querySelector(".ritual-narrative")).toBe(shell);
     act(() => vi.advanceTimersByTime(140)); clickOn(ui.button);
     act(() => vi.advanceTimersByTime(500));
     expect(ui.button.getAttribute("aria-expanded")).toBe("true");
     expect(ui.host.querySelector(".ritual-narrative")).toBe(shell);
-    expect(status.parentElement).toBe(header); expect(status.textContent).toBe("已完成");
     clickOn(ui.button); act(() => vi.advanceTimersByTime(500));
     expect(ui.host.querySelector(".ritual-narrative-backdrop")).toBeNull();
   });
@@ -198,7 +173,7 @@ describe("RitualNarrativeBlurb", () => {
     let changed: (() => void) | undefined;
     const query = { matches: false, addEventListener: (_: string, handler: () => void) => { changed = handler; }, removeEventListener: vi.fn() };
     vi.stubGlobal("matchMedia", vi.fn(() => query));
-    const ui = mount(undefined, true); clickOn(ui.button);
+    const ui = mount(true); clickOn(ui.button);
     expect(ui.host.querySelector(".ritual-narrative")?.getAttribute("data-reduced-motion")).toBe("true");
     ui.unmount(); mounted.splice(mounted.indexOf(ui), 1);
     const system = mount(); clickOn(system.button);

@@ -25,5 +25,12 @@
   "app.nav.today": "오늘",
   "app.nav.wishes": "소원",
   "app.nav.world": "세상",
-  "app.nav.me": "나"
+  "app.nav.me": "나",
+  "app.wish.heldQuote": "“{text}”",
+  "app.share.linkMessage": "이 장면을 열고 지금 이 순간을 함께 체험해 보세요.\nApp Store에서 보기: {url}",
+  "app.villa.deliveryCaption": "{room} · {title}",
+  "app.scene.helperAction": "도움 · {action}",
+  "app.ritual.streakLabel": "연속",
+  "app.ritual.interactionCount": "{n, number}회",
+  "app.ritual.streakCount": "{n, number}일"
 }

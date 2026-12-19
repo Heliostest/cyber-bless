@@ -25,5 +25,12 @@
   "app.nav.today": "Hoy",
   "app.nav.wishes": "Deseos",
   "app.nav.world": "Mundo",
-  "app.nav.me": "Yo"
+  "app.nav.me": "Yo",
+  "app.wish.heldQuote": "“{text}”",
+  "app.share.linkMessage": "Abre esta escena interactiva y comparte este momento.\nVer en el App Store: {url}",
+  "app.villa.deliveryCaption": "{room} · {title}",
+  "app.scene.helperAction": "Ayuda · {action}",
+  "app.ritual.streakLabel": "Racha",
+  "app.ritual.interactionCount": "{n, plural, one {# vez} many {# veces} other {# veces}}",
+  "app.ritual.streakCount": "{n, plural, one {# día} many {# días} other {# días}}"
 }

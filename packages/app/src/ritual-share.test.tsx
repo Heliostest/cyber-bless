@@ -2,6 +2,7 @@
 import { act, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Context, type AppContext } from './context';
+import { configureLocale } from '@wbr/i18n';
 import { SceneShareButton, dismissRitualShare } from './ritual-share';
 import { clickOn, renderUI, settle } from './dom-test-utils';
 
@@ -19,7 +20,7 @@ beforeEach(() => {
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: function (this: HTMLDialogElement) { this.setAttribute('open', ''); } });
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: function (this: HTMLDialogElement) { this.removeAttribute('open'); this.dispatchEvent(new Event('close')); } });
 });
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); configureLocale('zh-Hans', ['zh-CN']); });
 
 const button = (root: HTMLElement, label: string) => [...root.querySelectorAll('button')].find(element => element.textContent?.trim() === label)!;
 function openShare(shareImage?: AppContext['shareImage'], extra: Partial<AppContext> = {}) {
@@ -88,6 +89,20 @@ describe('completed ritual image preview', () => {
     expect(url.searchParams.get('scene')).toBe('woodfish');
     expect(payload.text).toContain('https://apps.apple.com/app/id6821271597');
     expect(ui.host.querySelector('a[href="https://apps.apple.com/app/id6821271597"]')).not.toBeNull();
+    ui.unmount();
+  });
+  it('formats the share link message in English without a full-width colon', async () => {
+    configureLocale('en', []);
+    card.fail = true;
+    const shareLink = vi.fn().mockResolvedValue(undefined);
+    const ui = renderUI(createElement(Context.Provider, { value: { active: true, shareImage: async () => {}, publicShareBaseUrl: 'https://bless.helio.dev/app/', shareLink } as AppContext },
+      createElement(SceneShareButton, { sceneId: 'woodfish', title: 'Tap the wooden fish', snapshot: 'data:image/png;base64,iVBORw0KGgo=' })));
+    clickOn(button(ui.host, 'Share ritual')); await settle();
+    clickOn(button(ui.host, 'Share interactive scene')); await settle();
+    const payload = shareLink.mock.calls[0][0];
+    expect(payload.text).toContain('View on the App Store: https://apps.apple.com/app/id6821271597');
+    expect(payload.text).not.toContain('：');
+    expect(payload.text).not.toMatch(/\p{Script=Han}/u);
     ui.unmount();
   });
   it('never offers a localhost or unconfigured link for public sharing', async () => {

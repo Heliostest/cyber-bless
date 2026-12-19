@@ -2,6 +2,7 @@
 import { act, createElement, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createState, reduce, type State, type Action } from '@wbr/core';
+import type { LocalizedText } from '@wbr/i18n';
 import { BlessingApp } from './App';
 import type { AppContext } from './context';
 import { builtInScenes } from './scene-library';
@@ -177,7 +178,7 @@ describe('App gentle sound feedback', () => {
 
   it('sounds when an explicit reward flight starts and ignores repeated clicks during that flight', async () => {
     await open();
-    const flight = { kind: 'scene', sceneId: 'crane', from: { x: 0, y: 0, width: 30, height: 30 }, collectibleId: 'collected-crane', tab: 'world', announce: '已收好' } as const;
+    const flight = { kind: 'scene', sceneId: 'crane', from: { x: 0, y: 0, width: 30, height: 30 }, collectibleId: 'collected-crane', tab: 'world', announce: '已收好' as LocalizedText } as const;
     let first = 0;
     act(() => {
       probe.app!.launchReward(flight);

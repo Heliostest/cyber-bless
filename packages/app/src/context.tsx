@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Action, State, ReturnMethod } from "@wbr/core";
 import type { CatalogEntry } from "@wbr/content/catalog";
+import type { LocalizedText } from "@wbr/i18n";
 import type { HapticStrength, Host, InternalUpdateHost, InternalUpdateState } from "@wbr/runtime";
 import type { SoftSound } from "@wbr/shared";
 import type { RewardFlight, RewardArrival } from "./reward-flight";
@@ -83,8 +84,8 @@ export type AppContext = {
   launchReward(flight: RewardFlight): void;
   /** The reward on its way (flying) or just landed (新 mark, tab badge). */
   arrival: RewardArrival | null;
-  /** Speaks once through the App's single polite live region. */
-  announce(status: string): void;
+  /** Speaks a localized message once through the App's single polite live region. */
+  announce(status: LocalizedText): void;
 };
 export const Context = createContext<AppContext>(null!);
 export const useApp = () => useContext(Context);

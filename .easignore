@@ -27,14 +27,14 @@ design/
 docs/
 specs/
 apps/mobile-expo/public/
+apps/mobile-expo/metro-assets/
 apps/cyber-bless/public/
 apps/mobile-expo/ios/
 apps/mobile-expo/android/
+apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi/
 # Preserve source files needed to regenerate the runtime public directory.
 assets/*
 !assets/README.md
-!assets/reference-ui
-!assets/reference-ui/**
 !assets/scene-icons
 assets/scene-icons/*
 !assets/scene-icons/soft3d

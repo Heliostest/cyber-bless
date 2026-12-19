@@ -119,4 +119,3 @@ async function check(file, budget, triangleBudget) {
   );
 }
 await check("../assets/woodfish/blender-v2/woodfish.glb", 12 * 1048576, 100000);
-await check("../assets/woodfish/bundled-v1/woodfish.glb", 2 * 1048576, 30000);

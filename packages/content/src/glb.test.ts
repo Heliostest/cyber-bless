@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { validateWoodfishGLB } from "./glb";
 const bindings = { body: "WoodfishBody", mallet: "Mallet" };
 const bytes = readFileSync(
-  new URL("../../../assets/woodfish/bundled-v1/woodfish.glb", import.meta.url),
+  new URL("../../../assets/woodfish/blender-v2/woodfish.glb", import.meta.url),
 );
 const buffer = (value: Uint8Array) => value.slice().buffer as ArrayBuffer;
 const jsonLength = bytes.readUInt32LE(12);

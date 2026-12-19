@@ -25,7 +25,7 @@ const inlineCSS = async file => {
   return result;
 };
 const css = await inlineCSS(path.join(root, 'packages/app/src/style.css'));
-const model = (await readFile(path.join(root, 'assets/woodfish/bundled-v1/woodfish.glb'))).toString('base64');
+const model = (await readFile(path.join(root, 'assets/woodfish/blender-v2/woodfish.glb'))).toString('base64');
 let browser;
 try {
   const bundledBrowser = chromium.executablePath();

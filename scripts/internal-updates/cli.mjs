@@ -61,7 +61,7 @@ async function registeredAssetInputs(root, project) {
     if (!/^[a-zA-Z0-9_./+-]+$/.test(file) || file.startsWith('/') || file.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Unsafe generated registered asset path');
     const sourcePath = path.join(root, 'assets', file), sourceBytes = await assetBytes(sourcePath);
     const sourceSHA = createHash('sha256').update(sourceBytes).digest('hex'), sourceMD5 = createHash('md5').update(sourceBytes).digest('hex');
-    const declared = byFile.get(file), targetPath = path.resolve(project, modulePath), alias = path.join(project, 'public', `${file}.bin`);
+    const declared = byFile.get(file), targetPath = path.resolve(project, modulePath), alias = path.join(project, 'metro-assets', `${file}.bin`);
     if (!declared || declared.bytes !== sourceBytes.length || declared.sha256 !== sourceSHA || declaredSize !== sourceBytes.length || declaredMD5 !== sourceMD5 ||
       (targetPath !== sourcePath && targetPath !== alias)) throw new Error('Generated registered asset does not match committed source inputs');
     const targetBytes = await assetBytes(targetPath);

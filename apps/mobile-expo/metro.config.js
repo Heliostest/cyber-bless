@@ -8,6 +8,8 @@ if (process.argv.slice(2).includes('start')) {
   require('../../scripts/watch-widget-previews.mjs').watchWidgetPreviews();
 }
 const config = getDefaultConfig(projectRoot);
+// Include 'bin' for generated ./metro-assets/**/*.bin aliases (kept outside public/
+// so Expo DOM export does not copy them into www.bundle, while Android keeps them in res/raw).
 config.resolver.assetExts = [...new Set([...config.resolver.assetExts, 'glb', 'hdr', 'woff2', 'bin', 'wasm'])];
 config.serializer.customSerializer = withDomExportCompatibility(config.serializer.customSerializer);
 if (process.env.WBR_METRO_CACHE) {

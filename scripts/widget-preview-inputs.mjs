@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { builtInScenes } from '../packages/core/src/daily-scenes.ts';
+import { builtInScenes, isSceneVisibleInApp } from '../packages/core/src/daily-scenes.ts';
 import { DEFAULT_TREE_METHOD } from '../packages/scene-runtime/src/environment-defaults.ts';
 import { getEnvironmentProfile } from '../packages/scene-runtime/src/environment-profiles.ts';
 import { resolveTreeModelSet } from '../packages/scene-runtime/src/tree-models.ts';
@@ -63,7 +63,7 @@ function environmentAssets(id) {
 }
 
 /** A fresh calculation uses authored files on disk, including uncommitted changes. */
-export async function widgetPreviewInputs({ root = projectRoot, scenes = builtInScenes } = {}) {
+export async function widgetPreviewInputs({ root = projectRoot, scenes = builtInScenes.filter(isSceneVisibleInApp) } = {}) {
   const [engines, modules, css, lock] = await Promise.all([
     loaderBranches(root, engineRegistry), loaderBranches(root, moduleRegistry),
     stylesheets(root, 'packages/app/src/style.css'), readFile(path.join(root, 'package-lock.json'), 'utf8'),

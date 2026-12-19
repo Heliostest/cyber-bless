@@ -7,8 +7,16 @@ const directory = await mkdtemp(path.join(root, 'artifacts/widget-native-'));
 const app = path.join(directory, 'apps/mobile-expo');
 await mkdir(path.dirname(app), { recursive: true });
 const appSource = path.join(root, 'apps/mobile-expo');
-const generated = new Set(['node_modules', 'ios', 'android', 'public', '.expo', '.expo-export-check']);
-await cp(appSource, app, { recursive: true, filter: source => !generated.has(path.relative(appSource, source).split(path.sep)[0]) });
+const generated = new Set(['node_modules', 'ios', 'android', 'public', 'metro-assets', '.expo', '.expo-export-check']);
+await cp(appSource, app, {
+  recursive: true,
+  filter: source => {
+    const relative = path.relative(appSource, source).split(path.sep).join('/');
+    return !generated.has(relative.split('/')[0]) &&
+      relative !== 'modules/blessing-widgets/android/src/main/res/drawable-nodpi' &&
+      !relative.startsWith('modules/blessing-widgets/android/src/main/res/drawable-nodpi/');
+  },
+});
 await cp(path.join(root, 'package.json'), path.join(directory, 'package.json'));
 await cp(path.join(root, 'package-lock.json'), path.join(directory, 'package-lock.json'));
 for (const item of ['node_modules', 'packages', 'scripts', 'assets', 'content']) {

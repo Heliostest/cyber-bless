@@ -30,7 +30,7 @@ python scripts/blender/bridge.py scripts/blender/finish_woodfish.py
 node scripts/check-woodfish-glb.mjs
 ```
 
-第一步保留既有 `generated-v1/color.png` 作为连续木纹来源；第二步使用本目录已经保存的 UV 图生图结果，不会再次调用付费或外部生成服务。仅在指定的独立工程里运行，脚本拒绝替换无关的已打开 Blender 文档。
+第一步在退役旧 `generated-v1/color.png` 后改用 Blender 程序化连续木纹（也可用 `WBR_WOOD_SOURCE` 环境变量指定外部木纹图）；第二步使用本目录已经保存的 UV 图生图结果，不会再次调用付费或外部生成服务。仅在指定的独立工程里运行，脚本拒绝替换无关的已打开 Blender 文档。
 
 ## 图生图提示词（内置工具）
 

@@ -4,7 +4,8 @@ import { cp, mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prepareAppAssets } from './prepare-app-assets.mjs';
+import { prepareAppAssets, metroAssetAliasDir } from './prepare-app-assets.mjs';
+import { stageAndroidCovers } from './stage-android-widget-covers.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cache = path.join(root, 'artifacts/widget-work/gradle-clean');
@@ -49,7 +50,10 @@ linking.exclude = [...(linking.exclude ?? []).filter(name => !launcherPackages.i
 await writeFile(appPackageFile, JSON.stringify(appPackage, null, 2) + '\n');
 if (!process.argv.includes('--prepared')) {
   await cp(path.join(root, 'apps/mobile-expo/public'), path.join(app, 'public'), { recursive: true });
+  await cp(path.join(root, 'apps/mobile-expo', metroAssetAliasDir), path.join(app, metroAssetAliasDir), { recursive: true });
   await run(process.execPath, [path.join(root, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install', '--platform', 'android'], app);
+} else {
+  stageAndroidCovers(path.join(app, 'modules/blessing-widgets/android/src/main/res/drawable-nodpi'));
 }
 const android = path.join(app, 'android');
 const localArgs = [];

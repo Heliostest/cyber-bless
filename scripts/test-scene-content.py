@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 base = os.environ.get("WBR_URL", "http://localhost:5176/")
 original = json.loads((root / "artifacts/scene-content/woodfish.json").read_text(encoding="utf-8"))
 model = (root / "assets/woodfish/blender-v2/woodfish.glb").read_bytes()
-bundled_hash = hashlib.sha256((root / "assets/woodfish/bundled-v1/woodfish.glb").read_bytes()).hexdigest()
+bundled_hash = hashlib.sha256(model).hexdigest()
 audio = io.BytesIO()
 with wave.open(audio, "wb") as wav:
     wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(22050)
@@ -118,7 +118,7 @@ with sync_playwright() as p:
         q.goto(base, wait_until="networkidle"); enter(q, "bundled-woodfish-1"); wait_revision(q, "pending", original["revision"])
         back(q)
         q.evaluate("async hash=>{const db=await new Promise(ok=>{const r=indexedDB.open('wbr-scene-content-v1');r.onsuccess=()=>ok(r.result)});await new Promise(ok=>{const tx=db.transaction('assets','readwrite');tx.objectStore('assets').delete(hash);tx.oncomplete=ok});db.close()}", bundled_hash)
-        delayed = []; c.route("**/woodfish/bundled-v1/woodfish.glb", lambda r: delayed.append(r))
+        delayed = []; c.route("**/woodfish/blender-v2/woodfish.glb", lambda r: delayed.append(r))
         q.evaluate("kind=>{window.failureKind=kind;window.armed=true}", kind)
         q.get_by_role("button", name="木鱼", exact=True).click()
         try: q.wait_for_function("injected", timeout=7000)

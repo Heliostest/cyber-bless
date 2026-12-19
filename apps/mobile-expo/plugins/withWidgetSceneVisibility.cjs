@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { withDangerousMod, withXcodeProject } = require('expo/config-plugins');
-const { APP_HIDDEN_SCENE_IDS } = require('../../../packages/core/src/daily-scenes.ts');
+const { APP_HIDDEN_SCENE_IDS, builtInScenes, isSceneVisibleInApp } = require('../../../packages/core/src/daily-scenes.ts');
 
 const marker = '// Blessing native widget card v1';
 const hostView = '      WidgetsEntryView(entry: entry)';
@@ -35,17 +35,35 @@ function adaptWidgetSource(source) {
 // Register before expo-widgets because dangerous mods run in reverse order.
 const targetName = 'ExpoWidgetsTarget';
 const bundleName = 'BlessingWidgetCovers.bundle';
+const defaultCoverSource = path.join(__dirname, '../../../assets/widgets/today');
+const defaultAndroidCoverTarget = path.join(__dirname, '../modules/blessing-widgets/android/src/main/res/drawable-nodpi');
+const coverSizes = ['small', 'medium', 'large'];
 
-function stageWidgetCovers(targetDirectory) {
-  const source = path.join(__dirname, '../../../assets/widgets/today');
+function readWidgetCoverManifest(source = defaultCoverSource) {
   const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
+  if (!Array.isArray(manifest.scenes) || !manifest.scenes.length) {
+    throw Error('Widget cover manifest is empty');
+  }
+  const visibleIds = builtInScenes.filter(isSceneVisibleInApp).map(scene => scene.id).sort();
+  const manifestIds = manifest.scenes.map(scene => scene.id);
+  for (const id of manifestIds) {
+    if (!/^[a-z0-9-]+$/.test(id)) throw Error('Invalid widget resource ID: ' + id);
+    if (APP_HIDDEN_SCENE_IDS.includes(id)) throw Error('Hidden scene must not be staged as a widget cover: ' + id);
+  }
+  if (JSON.stringify([...manifestIds].sort()) !== JSON.stringify(visibleIds)) {
+    throw Error('Widget cover manifest does not match visible app scenes');
+  }
+  return manifest;
+}
+
+function stageWidgetCovers(targetDirectory, source = defaultCoverSource) {
+  const manifest = readWidgetCoverManifest(source);
   const destination = path.join(targetDirectory, bundleName);
   fs.mkdirSync(destination, { recursive: true });
   const expected = new Set(['Info.plist']);
-  const sizes = ['small', 'medium', 'large'];
   for (const id of [...manifest.scenes.map(s => s.id), 'generic']) {
     if (!/^[a-z0-9-]+$/.test(id)) throw Error('Invalid widget resource ID: ' + id);
-    for (const size of sizes) {
+    for (const size of coverSizes) {
       const file = id + '-' + size + '.png';
       expected.add(file);
       fs.copyFileSync(path.join(source, file), path.join(destination, file));
@@ -59,6 +77,28 @@ function stageWidgetCovers(targetDirectory) {
   fs.writeFileSync(path.join(destination, 'Info.plist'), plist.build({ CFBundleIdentifier: 'com.helio.cyberbless.widget-covers',
     CFBundleName: 'BlessingWidgetCovers', CFBundlePackageType: 'BNDL', CFBundleInfoDictionaryVersion: '6.0', CFBundleVersion: '1' }));
   return destination;
+}
+
+function stageAndroidWidgetCovers(targetDirectory = defaultAndroidCoverTarget, source = defaultCoverSource) {
+  const manifest = readWidgetCoverManifest(source);
+  fs.mkdirSync(targetDirectory, { recursive: true });
+  const expected = new Set();
+  for (const id of [...manifest.scenes.map(s => s.id), 'generic']) {
+    if (!/^[a-z0-9-]+$/.test(id)) throw Error('Invalid widget resource ID: ' + id);
+    for (const size of coverSizes) {
+      const sourceFile = id + '-' + size + '.png';
+      const targetFile = 'blessing_preview_' + id.replaceAll('-', '_') + '_' + size + '.png';
+      expected.add(targetFile);
+      fs.copyFileSync(path.join(source, sourceFile), path.join(targetDirectory, targetFile));
+    }
+  }
+  // This directory is generated from assets/widgets/today. Remove obsolete or hidden covers on repeat staging.
+  for (const file of fs.readdirSync(targetDirectory)) {
+    if (!expected.has(file) && /^blessing_preview_[a-z0-9_]+_(small|medium|large)\.png$/.test(file)) {
+      fs.unlinkSync(path.join(targetDirectory, file));
+    }
+  }
+  return targetDirectory;
 }
 
 function attachWidgetCovers(project) {
@@ -81,6 +121,10 @@ function attachWidgetCovers(project) {
 module.exports = function withWidgetSceneVisibility(config) {
   if (!require('expo-widgets/package.json').version.startsWith('57.')) throw Error('Unsupported Expo Widgets SDK template');
   config = withXcodeProject(config, mod => { attachWidgetCovers(mod.modResults); return mod; });
+  config = withDangerousMod(config, ['android', async config => {
+    stageAndroidWidgetCovers(path.join(config.modRequest.projectRoot, 'modules/blessing-widgets/android/src/main/res/drawable-nodpi'));
+    return config;
+  }]);
   return withDangerousMod(config, ['ios', async config => {
     const directory = path.join(config.modRequest.platformProjectRoot, 'ExpoWidgetsTarget');
     const file = path.join(directory, 'BlessingToday.swift');
@@ -96,4 +140,5 @@ module.exports = function withWidgetSceneVisibility(config) {
 };
 module.exports.adaptWidgetSource = adaptWidgetSource;
 module.exports.stageWidgetCovers = stageWidgetCovers;
+module.exports.stageAndroidWidgetCovers = stageAndroidWidgetCovers;
 module.exports.attachWidgetCovers = attachWidgetCovers;

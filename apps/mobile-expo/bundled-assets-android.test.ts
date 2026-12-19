@@ -7,14 +7,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const boundary = vi.hoisted(() => ({
   directory: '',
-  metadata: { name: 'wishes', type: 'png', hash: '', scales: [1], width: 1, height: 1, httpServerLocation: '/assets' },
+  metadata: { name: 'woodfish', type: 'webp', hash: '', scales: [1], width: 1, height: 1, httpServerLocation: '/assets' },
   registry: {} as Record<string, { module: number; bytes: number; md5: string }>,
   source: new Uint8Array(),
   managed: false,
   installed: {} as Record<string, string>,
 }));
-const resource = 'assets_referenceui_wishes';
-const image = 'reference-ui/wishes.png';
+const resource = 'assets_sceneicons_soft3d_woodfish';
+const image = 'scene-icons/soft3d/woodfish.webp';
 const md5 = (bytes: Uint8Array | string) => createHash('md5').update(bytes).digest('hex');
 
 vi.mock('./bundled-assets.generated', () => ({ bundledAssetModules: boundary.registry }));
@@ -27,7 +27,7 @@ vi.mock('../../node_modules/expo-asset/build/AssetSources.js', () => ({ selectAs
 vi.mock('../../node_modules/expo-asset/build/ImageAssets.js', () => ({}));
 vi.mock('../../node_modules/expo-asset/build/LocalAssets.js', () => ({ getLocalAssetUri: (hash: string) => boundary.installed[hash] ?? null }));
 vi.mock('../../node_modules/expo-asset/build/PlatformUtils.js', () => ({ get IS_ENV_WITH_LOCAL_ASSETS() { return boundary.managed; } }));
-vi.mock('../../node_modules/expo-asset/build/resolveAssetSource.js', () => ({ default: () => ({ uri: 'assets_referenceui_wishes' }) }));
+vi.mock('../../node_modules/expo-asset/build/resolveAssetSource.js', () => ({ default: () => ({ uri: 'assets_sceneicons_soft3d_woodfish' }) }));
 vi.mock('../../node_modules/expo-asset/build/ExpoAsset.js', () => ({
   async downloadAsync(uri: string, hash: string | null, type: string) {
     if (uri !== resource) throw Error('Unknown registered resource');
@@ -52,7 +52,7 @@ beforeEach(() => {
   for (const key of Object.keys(boundary.registry)) delete boundary.registry[key];
   for (const key of Object.keys(boundary.installed)) delete boundary.installed[key];
   boundary.managed = false;
-  boundary.metadata.type = 'png';
+  boundary.metadata.type = 'webp';
   boundary.directory = mkdtempSync(path.join(tmpdir(), 'wbr-android-assets-'));
   boundary.source = Buffer.from('old image bytes');
 });
@@ -79,7 +79,7 @@ it('repairs a stale content cache without trusting an already downloaded hashles
   const { Asset } = await import('expo-asset');
   await Asset.fromURI(resource).downloadAsync();
   setCurrent('new image bytes');
-  const contentCache = path.join(boundary.directory, `ExponentAsset-${boundary.metadata.hash}.png`);
+  const contentCache = path.join(boundary.directory, `ExponentAsset-${boundary.metadata.hash}.webp`);
   writeFileSync(contentCache, 'bad cache bytes');
   const { resolveBundledAssetUris } = await import('./bundled-assets');
   const map = await resolveBundledAssetUris();

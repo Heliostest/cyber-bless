@@ -1,19 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
-import { assetFiles, prepareAppAssets } from './prepare-app-assets.mjs';
+import { assetFiles, metroAssetAliasDir, prepareAppAssets } from './prepare-app-assets.mjs';
 import { bundledWoodfishModel } from './publish-scene-content.mjs';
 import { UI_SOUND_FILES, RESULT_SOUND_DURATIONS } from '../packages/app/src/ui-sound-assets.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-test('Metro registers every actual asset as a file, including text and JSON payloads', async () => {
+async function walk(directory) {
+  return (await Promise.all((await readdir(directory, { withFileTypes: true })).map(entry =>
+    entry.isDirectory() ? walk(path.join(directory, entry.name)) : [path.join(directory, entry.name)]))).flat();
+}
+
+test('Metro registers every actual asset as a file, including text and JSON payloads, with .bin aliases outside public/', async () => {
   await prepareAppAssets();
+  const publicDir = path.join(root, 'apps/mobile-expo/public');
+  const aliasDir = path.join(root, 'apps/mobile-expo', metroAssetAliasDir);
+  const publicFiles = await walk(publicDir);
+  assert.deepEqual(publicFiles.filter(file => file.endsWith('.bin')), [], 'apps/mobile-expo/public must not contain Metro .bin aliases');
   const registryFile = path.join(root, 'apps/mobile-expo/bundled-assets.generated.ts');
   const require = createRequire(new URL('../apps/mobile-expo/package.json', import.meta.url));
   const ts = require('typescript');
@@ -23,22 +32,35 @@ test('Metro registers every actual asset as a file, including text and JSON payl
   vm.runInContext(source, context);
   const registry = context.exports.bundledAssetModules;
   assert.deepEqual(Object.keys(registry).sort(), [...assetFiles].sort(), 'no public asset can be left outside the Metro graph');
+  assert.ok(!assetFiles.includes('reference-ui/wishes.png'), 'retired reference-ui/wishes.png must not be bundled');
   const metro = require('./metro.config.js');
-  const { getAndroidResourceFolderName } = require(path.join(root, 'node_modules/@react-native/community-cli-plugin/dist/commands/bundle/assetPathUtils.js')).default;
+  const { getAndroidResourceFolderName, getResourceIdentifier } = require(path.join(root, 'node_modules/@react-native/community-cli-plugin/dist/commands/bundle/assetPathUtils.js')).default;
+  let aliasCount = 0;
   for (const [file, entry] of Object.entries(registry)) {
-    const registeredFile = path.resolve(path.dirname(registryFile), required[entry.module - 1]);
+    const specifier = required[entry.module - 1];
+    const registeredFile = path.resolve(path.dirname(registryFile), specifier);
     const bytes = await readFile(registeredFile);
     assert.equal(bytes.length, entry.bytes, file);
     assert.equal(createHash('md5').update(bytes).digest('hex'), entry.md5, file);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), createHash('sha256').update(await readFile(path.join(root, 'assets', file))).digest('hex'), file);
-    assert.ok(metro.resolver.assetExts.includes(path.extname(registeredFile).slice(1)), `${file} must be a Metro asset`);
-    assert.ok(!metro.resolver.sourceExts.includes(path.extname(registeredFile).slice(1)), `${file} must not become a source/JSON module`);
+    const ext = path.extname(registeredFile).slice(1);
+    assert.ok(metro.resolver.assetExts.includes(ext), `${file} must be a Metro asset`);
+    assert.ok(!metro.resolver.sourceExts.includes(ext), `${file} must not become a source/JSON module`);
+    if (ext === 'bin') {
+      aliasCount++;
+      assert.ok(registeredFile.startsWith(aliasDir + path.sep), `${file} .bin alias must live inside ${metroAssetAliasDir}/`);
+      assert.ok(!registeredFile.startsWith(publicDir + path.sep), `${file} .bin alias must not live inside public/`);
+      const httpServerLocation = '/assets/' + path.relative(path.join(root, 'apps/mobile-expo'), path.dirname(registeredFile)).split(path.sep).join('/');
+      const resourceId = getResourceIdentifier({ httpServerLocation, name: path.basename(registeredFile, '.bin'), type: 'bin' });
+      assert.match(resourceId, /^[a-z0-9_]+$/, `${file} must produce a valid Android raw resource identifier`);
+    }
     if (/\.(?:png|webp)$/.test(file)) {
       // Native drawable PNGs may be crunched by AAPT. The DOM requires the
       // exact source bytes used by the manifest and runtime integrity check.
-      assert.equal(getAndroidResourceFolderName({ type: path.extname(registeredFile).slice(1) }, 1), 'raw', `${file} must bypass drawable image transforms`);
+      assert.equal(getAndroidResourceFolderName({ type: ext }, 1), 'raw', `${file} must bypass drawable image transforms`);
     }
   }
+  assert.ok(aliasCount > 0, 'Metro .bin alias mechanism must remain active for images and documents');
 });
 test('both offline hosts ship each selectable tree and its license without remote dependencies', async () => {
   const assets = await prepareAppAssets();
@@ -68,6 +90,8 @@ test('EAS upload rules include every offline resource needed to regenerate the a
   const { Ignore } = require('eas-cli/build/vcs/local');
   const ignore = await Ignore.createForCopyingAsync(root);
   for (const file of assetFiles) assert.equal(ignore.ignores(`assets/${file}`), false, file);
+  assert.equal(ignore.ignores('apps/mobile-expo/metro-assets/scene-icons/soft3d/woodfish.webp.bin'), true);
+  assert.equal(ignore.ignores('apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi/blessing_preview_woodfish_small.png'), true);
 });
 test('both hosts ship the current woodfish model with the descriptor hash and no old model copy', async () => {
   const assets = await prepareAppAssets();

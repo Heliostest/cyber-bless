@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "assets:prepare": "node ../../scripts/i18n-compile.mjs && node ../../scripts/prepare-app-assets.mjs",
+    "assets:prepare": "node ../../scripts/i18n-compile.mjs && node ../../scripts/prepare-app-assets.mjs && node ../../scripts/stage-android-widget-covers.mjs",
     "prestart": "npm run assets:prepare",
     "preandroid": "npm run assets:prepare",
     "preios": "npm run assets:prepare",

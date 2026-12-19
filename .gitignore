@@ -5,6 +5,7 @@ node_modules/
 /debug.log
 apps/mobile-expo/modules/blessing-widgets/android/.gradle/
 apps/mobile-expo/modules/blessing-widgets/android/build/
+apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi/
 dist/
 *.local
 .expo/
@@ -23,6 +24,7 @@ credentials.json
 apps/mobile-expo/ios/
 apps/mobile-expo/android/
 apps/mobile-expo/public/
+apps/mobile-expo/metro-assets/
 apps/cyber-bless/public/
 design/woodfish/*.blend[0-9]
 

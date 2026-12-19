@@ -19,14 +19,20 @@ class WidgetCoverSizeTest {
       WidgetCatalog.cover("woodfish", widgetCoverSize(300f, 300f)))
   }
 
-  @Test fun everyApprovedSceneUsesDistinctCoversAndUnknownScenesUseTheGenericCover() {
+  @Test fun everyVisibleSceneUsesDistinctCoversAndHiddenOrUnknownScenesUseTheGenericCover() {
+    val visibleIds = WidgetCatalog.scenes.keys - WidgetCatalog.hiddenSceneIds
+    assertTrue(visibleIds.isNotEmpty())
     for (size in WidgetCoverSize.entries) {
-      val covers = WidgetCatalog.scenes.keys.map { WidgetCatalog.cover(it, size) }
+      val generic = WidgetCatalog.cover(null, size)
+      val covers = visibleIds.map { WidgetCatalog.cover(it, size) }
       assertEquals(covers.size, covers.toSet().size)
-      assertFalse(covers.contains(WidgetCatalog.cover(null, size)))
-      assertEquals(WidgetCatalog.cover(null, size), WidgetCatalog.cover("unknown-scene", size))
+      assertFalse(covers.contains(generic))
+      assertEquals(generic, WidgetCatalog.cover("unknown-scene", size))
+      for (hiddenId in WidgetCatalog.hiddenSceneIds) {
+        assertEquals(generic, WidgetCatalog.cover(hiddenId, size))
+      }
     }
-    for (id in WidgetCatalog.scenes.keys) {
+    for (id in visibleIds) {
       assertEquals(3, WidgetCoverSize.entries.map { WidgetCatalog.cover(id, it) }.toSet().size)
     }
   }

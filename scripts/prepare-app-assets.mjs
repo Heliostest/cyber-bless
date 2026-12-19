@@ -8,7 +8,6 @@ import { UI_SOUND_FILES } from "../packages/app/src/ui-sound-assets.ts";
 import { generateSceneTestingRevisions } from './scene-testing-revisions.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const assetFiles = [
-  "reference-ui/wishes.png",
   ...SCENE_ICON_IDS.map(id => `scene-icons/soft3d/${id}.webp`),
   "fonts/noto-sans-sc.woff2",
   "fonts/OFL.txt",
@@ -34,12 +33,14 @@ export const assetFiles = [
   ...['cherry', 'cypress', 'willow', 'pine', 'toona', 'acer', 'maple'].flatMap(species => ['round', 'cluster'].map(variant => `environments/trees/simple-tree/${species}-${variant}.glb`)),
 ];
 
+export const metroAssetAliasDir = "metro-assets";
 const metroBinaryExtensions = new Set(['woff2', 'wav', 'glb', 'hdr']);
-/** Image bytes must bypass Android drawable transforms; documents must be assets. */
+/** Image bytes must bypass Android drawable transforms; documents must be assets.
+ * Keep Metro-only .bin aliases outside public/ so Expo DOM export never copies them into www.bundle. */
 function nativeModulePath(file) {
   return metroBinaryExtensions.has(path.extname(file).slice(1))
     ? `../../assets/${file}`
-    : `./public/${file}.bin`;
+    : `./${metroAssetAliasDir}/${file}.bin`;
 }
 
 async function writeIfChanged(file, source) {
@@ -60,8 +61,9 @@ export async function prepareAppAssets() {
   await prepareBundledContent();
   const assets = [];
   const destinations = ["apps/mobile-expo/public", "apps/cyber-bless/public"];
-  // Both directories contain generated output only, never authoring inputs.
-  for (const relative of destinations) {
+  const generatedDirs = [...destinations, `apps/mobile-expo/${metroAssetAliasDir}`];
+  // These directories contain generated output only, never authoring inputs.
+  for (const relative of generatedDirs) {
     const target = path.resolve(root, relative);
     if (path.relative(root, target) !== path.normalize(relative))
       throw Error("Unsafe generated path");
@@ -76,11 +78,14 @@ export async function prepareAppAssets() {
     }
     const bytes = await readFile(source);
     if (!metroBinaryExtensions.has(path.extname(file).slice(1))) {
-      // Keep original public paths for the browser and embedded fallback; the
-      // byte-identical binary alias keeps DOM images out of Android drawable
-      // conversion/PNG crunching and registers documents without changing the
-      // global meaning of .json/.txt/.md imports.
-      await copyFile(source, path.join(root, 'apps/mobile-expo/public', `${file}.bin`));
+      // Keep original public paths for the browser and embedded fallback; write
+      // the byte-identical .bin alias outside public/ so Expo DOM export never
+      // duplicates it into www.bundle, while Android keeps DOM images out of
+      // AAPT drawable conversion/PNG crunching and registers documents without
+      // changing the global meaning of .json/.txt/.md imports.
+      const alias = path.join(root, 'apps/mobile-expo', metroAssetAliasDir, `${file}.bin`);
+      await mkdir(path.dirname(alias), { recursive: true });
+      await copyFile(source, alias);
     }
     assets.push({
       file,

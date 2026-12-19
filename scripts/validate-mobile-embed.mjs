@@ -26,6 +26,8 @@ export async function validateMobileEmbed(root, assets) {
     if (bytes.length !== asset.bytes || createHash('sha256').update(bytes).digest('hex') !== asset.sha256)
       throw Error(`Embedded asset mismatch: ${asset.file}`);
   }
+  const domBinAliases = files.filter(file => file.startsWith(dom + path.sep) && file.endsWith('.bin'));
+  if (domBinAliases.length) throw Error(`Metro .bin aliases must not be copied into www.bundle: ${path.relative(dom, domBinAliases[0])}`);
   const domScripts = files.filter(file => file.startsWith(dom + path.sep) && file.endsWith('.js'));
   for (const file of domScripts) {
     const source = await readFile(file, 'utf8');

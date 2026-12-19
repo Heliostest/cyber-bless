@@ -55,6 +55,7 @@ module.exports = {
     '**/node_modules/@jridgewell/*/**/*.{js,cjs,mjs}',
     '**/node_modules/expo/config/**/*.{js,cjs,mjs}',
     '**/node_modules/expo/config{,-plugins}.js',
+    'modules/blessing-widgets/android/src/main/res/drawable-nodpi/**',
   ],
   extraSources: [
     { type: 'file', filePath: '../../store/ios/Podfile.lock', reasons: ['frozenNativeDependencyLock'], overrideHashKey: 'cyber-bless:frozen-ios-pod-lock' },

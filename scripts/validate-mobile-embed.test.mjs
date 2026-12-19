@@ -20,6 +20,9 @@ test('rejects missing CSS, changed offline bytes, remote scripts and traversal',
     await assert.rejects(validateMobileEmbed(root, assets), /app.css/);
     await writeFile(path.join(dom, 'app.css'), 'body{}');
     assert.equal((await validateMobileEmbed(root, assets)).assetCount, 1);
+    await writeFile(path.join(dom, 'icon.webp.bin'), 'alias');
+    await assert.rejects(validateMobileEmbed(root, assets), /\.bin/);
+    await rm(path.join(dom, 'icon.webp.bin'));
     await writeFile(path.join(dom, 'model.glb'), 'changed');
     await assert.rejects(validateMobileEmbed(root, assets), /model.glb/);
     await writeFile(path.join(dom, 'model.glb'), bytes);

@@ -32,11 +32,10 @@ async function fixture(t) {
   const metadata = () => new Map([['catalog.txt', catalog.map(scene => scene.id).join('\n')]]);
   const options = { directory, catalog, inputs: async () => new Map(revisions), metadata, capture };
   return { ...options, captures, revisions, run: extras => refreshWidgetPreviews({ ...options, ...extras }),
-    source: id => path.join(directory, 'assets/widgets/today', id + '-small.png'),
-    android: id => path.join(directory, 'apps/mobile-expo/modules/blessing-widgets/android/src/main/res/drawable-nodpi', 'blessing_preview_' + id + '_small.png') };
+    source: id => path.join(directory, 'assets/widgets/today', id + '-small.png') };
 }
 
-test('renderer checks without writes, updates one changed scene and repairs copies without a browser', async t => {
+test('renderer checks without writes, updates one changed scene, repairs generic copies and prunes obsolete covers', async t => {
   const f = await fixture(t);
   await assert.rejects(f.run({ check: true }), /need rendering/);
   assert.equal(f.captures.length, 0);
@@ -52,22 +51,20 @@ test('renderer checks without writes, updates one changed scene and repairs copi
   assert.notEqual(update.revision, initial.revision);
   const woodfish = await readFile(f.source('woodfish'));
   assert.deepEqual(await readFile(f.source('generic')), woodfish);
-  assert.deepEqual(await readFile(f.android('generic')), woodfish);
   assert.deepEqual(await readFile(f.source('crane')), previousCrane);
-  await writeFile(f.source('woodfish'), 'damaged iOS source');
-  await writeFile(f.android('crane'), 'damaged Android source');
-  await assert.rejects(f.run({ check: true }), /differs/);
-  assert.equal(await readFile(f.source('woodfish'), 'utf8'), 'damaged iOS source');
+  await writeFile(f.source('generic'), 'damaged generic copy');
+  await writeFile(f.source('lantern'), 'stray hidden cover');
+  await assert.rejects(f.run({ check: true }), /differs|Unexpected/);
+  assert.equal(await readFile(f.source('generic'), 'utf8'), 'damaged generic copy');
   assert.deepEqual(await f.run(), { changed: 2, rendered: [], revision: update.revision });
-  assert.deepEqual(await readFile(f.source('woodfish')), woodfish);
-  assert.deepEqual(await readFile(f.android('crane')), previousCrane);
+  assert.deepEqual(await readFile(f.source('generic')), woodfish);
+  await assert.rejects(readFile(f.source('lantern')), { code: 'ENOENT' });
   assert.equal((await f.run({ check: true })).changed, 0);
   assert.deepEqual((await f.run({ all: true })).rendered, ['woodfish', 'crane']);
   f.catalog.pop();
   f.revisions.delete('crane');
   assert.deepEqual((await f.run()).rendered, []);
   await assert.rejects(readFile(f.source('crane')), { code: 'ENOENT' });
-  await assert.rejects(readFile(f.android('crane')), { code: 'ENOENT' });
   assert.equal(await readFile(path.join(f.directory, 'catalog.txt'), 'utf8'), 'woodfish');
 });
 

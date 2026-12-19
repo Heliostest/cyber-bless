@@ -53,11 +53,11 @@ describe("bundled fonts", () => {
 });
 
 describe("bundled scene illustrations", () => {
-  it("retires the old ritual sheet while retaining the active badge sheet", () => {
+  it("retires the legacy reference-ui image sheets from bundled assets", () => {
     expect(assetFiles).not.toContain("reference-ui/rituals.png");
     expect(existsSync(new URL("../../../assets/reference-ui/rituals.png", import.meta.url))).toBe(false);
-    expect(assetFiles).toContain("reference-ui/wishes.png");
-    expect(existsSync(new URL("../../../assets/reference-ui/wishes.png", import.meta.url))).toBe(true);
+    expect(assetFiles).not.toContain("reference-ui/wishes.png");
+    expect(existsSync(new URL("../../../assets/reference-ui/wishes.png", import.meta.url))).toBe(false);
   });
 
   it("keeps the subject review inventory aligned with current and historical scenes", () => {

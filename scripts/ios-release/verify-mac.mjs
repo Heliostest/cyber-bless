@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { assertReleaseSource, assertSourceReceipt, sourceReceipt } from './source-identity.mjs';
 import { assertReleaseLock, assertOfficialBuildRoot } from './release-lock.mjs';
 import { assertNativeInputs } from './native-inputs.mjs';
@@ -89,16 +90,30 @@ try {
 if (!signedJs.equals(await readFile(nativeJs))) throw Error('Signed and extracted native bundles differ');
 const consoleCheck = webhook.verifyBundle(signedJs, internalUpdatesEnabled(release));
 
+const { APP_HIDDEN_SCENE_IDS, builtInScenes, isSceneVisibleInApp } = await import(
+  pathToFileURL(path.join(repo, 'packages/core/src/daily-scenes.ts')).href
+);
+const visibleSceneIds = builtInScenes.filter(isSceneVisibleInApp).map(scene => scene.id).sort();
 const coversManifestFile = path.join(repo, 'assets/widgets/today/manifest.json');
 const coversManifestBytes = await readFile(coversManifestFile);
 const covers = JSON.parse(coversManifestBytes.toString('utf8'));
 if (!Array.isArray(covers.scenes) || !covers.scenes.length) throw Error('Widget cover source manifest is empty');
+const manifestSceneIds = covers.scenes.map(scene => scene.id);
+if (manifestSceneIds.some(id => APP_HIDDEN_SCENE_IDS.includes(id))) throw Error('Widget cover source manifest must not include hidden scenes');
+if (JSON.stringify([...manifestSceneIds].sort()) !== JSON.stringify(visibleSceneIds)) throw Error('Widget cover source manifest does not match visible app scenes');
 const generic = covers.scenes.find(scene => scene.id === 'woodfish');
 if (!generic) throw Error('Widget fallback source scene is missing');
 const sizes = ['small', 'medium', 'large'];
 const expected = covers.scenes.flatMap(scene => sizes.map(size => ({ ...scene[size], sceneId: scene.id, size })));
 for (const size of sizes) expected.push({ ...generic[size], sceneId: 'generic', size, file: `generic-${size}.png` });
-if (expected.length !== expectedWidgetCoverCount) throw Error(`Review widget cover count: expected ${expectedWidgetCoverCount}, source declares ${expected.length}`);
+if (expected.length !== expectedWidgetCoverCount || expected.length !== visibleSceneIds.length * sizes.length + sizes.length) {
+  throw Error(`Review widget cover count: expected ${expectedWidgetCoverCount}, source declares ${expected.length}`);
+}
+const coverBundleDir = path.join(builtApp, 'PlugIns', 'ExpoWidgetsTarget.appex', 'BlessingWidgetCovers.bundle');
+const packagedBundlePngs = files.filter(file => path.dirname(file) === coverBundleDir && file.endsWith('.png'));
+if (packagedBundlePngs.length !== expected.length) {
+  throw Error(`Unexpected widget cover count inside extension bundle: expected ${expected.length}, found ${packagedBundlePngs.length}`);
+}
 const coverNames = new Set();
 const coverResults = [];
 for (const cover of expected) {

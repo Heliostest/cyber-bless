@@ -7,6 +7,7 @@ import bpy
 import bmesh
 import json
 import math
+import os
 from contextlib import contextmanager
 from pathlib import Path
 from mathutils import Vector
@@ -177,19 +178,38 @@ def source_material(name, obj):
     links.new(depth.outputs[0], vertical.inputs[1])
     links.new(separate.outputs["X"], mapping.inputs["X"])
     links.new(vertical.outputs[0], mapping.inputs["Y"])
-    tex = nodes.new("ShaderNodeTexImage")
-    tex.name = "AI wood source — shared color / microheight"
-    tex.image = bpy.data.images.load(str(ROOT / "assets/woodfish/generated-v1/color.png"), check_existing=True)
-    tex.extension = "MIRROR"
-    links.new(mapping.outputs[0], tex.inputs["Vector"])
-    # Existing generated wood is strongly orange. Desaturate for oiled walnut.
+    wood_source = os.environ.get("WBR_WOOD_SOURCE")
+    if wood_source:
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.name = "Custom wood source — shared color / microheight"
+        tex.image = bpy.data.images.load(str(Path(wood_source)), check_existing=True)
+        tex.extension = "MIRROR"
+        links.new(mapping.outputs[0], tex.inputs["Vector"])
+        color_output = tex.outputs["Color"]
+    else:
+        # Procedural continuous walnut grain fallback after retiring generated-v1/color.png.
+        wave = nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "Y"
+        wave.inputs["Scale"].default_value = 4.2
+        wave.inputs["Distortion"].default_value = 3.8
+        wave.inputs["Detail"].default_value = 4.0
+        wave.inputs["Detail Scale"].default_value = 1.6
+        links.new(mapping.outputs[0], wave.inputs["Vector"])
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position = 0.18
+        ramp.color_ramp.elements[0].color = (0.28, 0.16, 0.09, 1.0)
+        ramp.color_ramp.elements[1].position = 0.82
+        ramp.color_ramp.elements[1].color = (0.58, 0.37, 0.21, 1.0)
+        links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+        color_output = ramp.outputs["Color"]
     hue = nodes.new("ShaderNodeHueSaturation")
     hue.inputs["Saturation"].default_value = .65
     hue.inputs["Value"].default_value = .78
-    links.new(tex.outputs["Color"], hue.inputs["Color"])
+    links.new(color_output, hue.inputs["Color"])
     links.new(hue.outputs[0], principled.inputs["Base Color"])
     bw = nodes.new("ShaderNodeRGBToBW")
-    links.new(tex.outputs["Color"], bw.inputs[0])
+    links.new(color_output, bw.inputs[0])
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = .24
     bump.inputs["Distance"].default_value = .018

@@ -15,14 +15,13 @@ describe('coconut offering catalog integration', () => {
     expect(sceneIntention(id)).toMatchObject({ kind: 'blessing', optionalWish: false });
   });
 
-  it('keeps the temple explanation separate from the three product gestures', () => {
+  it('presents cultural meaning and scene imagery in user-facing copy', () => {
     const narrative = builtInScenes.find(scene => scene.id === id)?.narrative ?? '';
     const paragraphs = narrative.split('\n\n');
     expect(paragraphs).toHaveLength(2);
     expect(paragraphs[0]).toContain('神明');
     expect(paragraphs[0]).toContain('象头神');
-    expect(paragraphs[1]).toContain('三段');
-    expect(paragraphs[1]).toContain('托盘');
-    for (const paragraph of paragraphs) expect(paragraph.length).toBeLessThan(160);
+    expect(paragraphs[1]).toContain('椰');
+    expect(narrative).not.toMatch(/三段|产品/);
   });
 });

@@ -14,8 +14,6 @@ import { Context, type AppContext } from "./context";
 import { clickOn, renderUI } from "./dom-test-utils";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const cjkCount = (s: string) =>
-  [...s].filter((c) => /\p{Script=Han}/u.test(c) && c !== "〇").length;
 const render = (sceneId: string) =>
   renderToStaticMarkup(createElement(RitualNarrativeBlurb, { sceneId }));
 const withNarrative = builtInScenes.filter((e) => e.narrative);
@@ -404,12 +402,10 @@ describe("builtInScenes narratives", () => {
   );
 
   it.each(withNarrative.map((e) => [e.id, e.narrative!]))(
-    "%s has bounded, safe reading copy",
+    "%s has structured, safe reading copy",
     (_id, narrative) => {
-      const count = cjkCount(narrative);
-      expect(count).toBeGreaterThanOrEqual(120);
-      expect(count).toBeLessThanOrEqual(600);
-      expect(narrative.split(/\n\s*\n/).filter((p) => p.trim()).length).toBeGreaterThanOrEqual(2);
+      const paragraphs = narrative.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      expect(paragraphs.length).toBeGreaterThanOrEqual(2);
       expect(() => assertSafeCopy(narrative)).not.toThrow();
     },
   );

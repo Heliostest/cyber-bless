@@ -183,9 +183,9 @@
       },
       "narratives": {
         "sourceHash": "f5dbc99b35b8def92f3c6ca1620395272f235b4073084af3a9c080f13d3f9320",
-        "targetHash": "72896a0d0143078a52c5bc389fd5576b7afcb0993b0405feadbe50e2beb3bebd",
+        "targetHash": "40049ee505530e698cf168b1be72843d0107c428bef4c8f263c29f1e4d62809d",
         "messages": 158,
-        "reviewedAt": "2026-12-20T09:13:38.501Z",
+        "reviewedAt": "2026-12-20T10:13:07.599Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },

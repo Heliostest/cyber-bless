@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { RenderStyleHooks } from 'three-render-styles/webgl'
+import { getEnvironmentProfile } from './environment-profiles'
 
 type CutawayProfile = {
   enabled: boolean
@@ -8,9 +9,12 @@ type CutawayProfile = {
   radius: number // Scene units, independent of DPR and camera zoom.
 }
 
-// Only these five scenes default to cutaway. Keep the mallet's painted contact and the
-// cushion's existing shadow dominant. The chime treatment falls on its timber.
-const profiles = new Map<string, CutawayProfile>([
+const daylight: CutawayProfile = { enabled: true, tone: .82, contact: .60, radius: .10 }
+// The night grade already deepens shadows around the pools of warm light.
+const night: CutawayProfile = { enabled: true, tone: .68, contact: .42, radius: .10 }
+
+// Keep the five approved comparisons, including the lighter contact on woodfish.
+const overrides = new Map<string, CutawayProfile>([
   ['alasita-miniature-house', { enabled: true, tone: .94, contact: .82, radius: .14 }],
   ['pucara-rooftop-bulls',    { enabled: true, tone: .86, contact: .76, radius: .115 }],
   ['ema-votive-plaque',       { enabled: true, tone: .87, contact: .64, radius: .095 }],
@@ -19,10 +23,10 @@ const profiles = new Map<string, CutawayProfile>([
 ])
 
 export function cutawayProfile(id: string, search = typeof location === 'undefined' ? '' : location.search) {
-  const profile = profiles.get(id)
-  if (!profile?.enabled) return undefined
   const variant = new URLSearchParams(search).get('cutaway') ?? '1'
-  return variant === '1' ? profile : undefined
+  if (variant !== '1') return undefined
+  const profile = overrides.get(id) ?? (getEnvironmentProfile(id)?.night ? night : daylight)
+  return profile.enabled ? profile : undefined
 }
 
 // Reuse the subject normal pass's depth before drawing the opaque colour.

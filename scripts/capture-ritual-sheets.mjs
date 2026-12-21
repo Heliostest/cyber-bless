@@ -486,7 +486,7 @@ async function main() {
         if (info.threeRevision !== EXPECTED_THREE_REVISION) {
           throw new Error(`THREE.REVISION was ${info.threeRevision}, expected ${EXPECTED_THREE_REVISION}`);
         }
-        if (opts.cutaway !== undefined && NAMED_SETS.cutaway.includes(id)) {
+        if (opts.cutaway !== undefined) {
           if (info.cutaway !== (opts.cutaway === '1' ? '1' : undefined) || !info.ritualLook ||
               info.cssW !== STAGE_WIDTH || info.cssH !== STAGE_HEIGHT || errors.length) {
             throw new Error(`Invalid cutaway=${opts.cutaway} frame: ${JSON.stringify(info)} (${errors.length} errors)`);

@@ -52,7 +52,7 @@ export function createRitualPipeline(
 ) {
   const night = !!scene.userData.environmentNight
   const focus = ritualFocus.get(id)
-  const pilot = cutawayProfile(id)
+  const cutaway = cutawayProfile(id)
   const autoClear = renderer.autoClear
   let composer: EffectComposer
   try {
@@ -62,14 +62,14 @@ export function createRitualPipeline(
   }
   const normals = new MoebiusNormals(scene, camera)
   const subjectDepth = normals.target.depthTexture
-  const depth = pilot && pilot.contact > 0 && renderer.capabilities?.isWebGL2 &&
+  const depth = cutaway && cutaway.contact > 0 && renderer.capabilities?.isWebGL2 &&
     !renderer.capabilities.logarithmicDepthBuffer && !renderer.capabilities.reversedDepthBuffer
     ? subjectDepth : null
-  const hooks = pilot ? cutawayHooks(ritualStyleHooks, pilot, camera, depth) : ritualStyleHooks
+  const hooks = cutaway ? cutawayHooks(ritualStyleHooks, cutaway, camera, depth) : ritualStyleHooks
   const surfaces = createToonSurfaces('toon-soft', id, hooks)
   const ink = subjectDepth && createCelOutlineEffect(normals.target.texture, subjectDepth, renderer.getPixelRatio())
   // Use this frame's existing subject depth, before translucent focus shells
-  // write to the composer's scene depth. The regular pass order stays intact off-pilot.
+  // write to the composer's scene depth. Keep the original order without contact.
   if (depth) composer.addPass(normals)
   composer.addPass(new RenderPass(scene, camera))
   if (!depth) composer.addPass(normals)
@@ -170,7 +170,7 @@ export function createRitualPipeline(
 
   return {
     night,
-    cutaway: pilot ? (depth ? '1' : 'tone') : undefined,
+    cutaway: cutaway ? (depth ? '1' : 'tone') : undefined,
     resize(width: number, height: number) { composer.setSize(width, height) },
     warmupAsync: async () => { if (typeof renderer.compileAsync === 'function') await draw(true) },
     render() { draw(false) },

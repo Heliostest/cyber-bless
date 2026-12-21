@@ -1,10 +1,13 @@
 import * as THREE from 'three'
-import { builtInScenes } from '@wbr/core/daily-scenes'
+import { builtInScenes, isSceneVisibleInApp } from '@wbr/core/daily-scenes'
 import { EffectComposer, RenderPass } from 'postprocessing'
 import { createToonSurfaces, MoebiusNormals } from 'three-render-styles/webgl'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { applyBotanicalSurface } from './botanical-surfaces'
 import { cutawayHooks, cutawayProfile } from './cutaway-pilot'
+import { getEnvironmentProfile } from './environment-profiles'
 import { createRenderStyle } from './render-style'
+import { ritualFocus } from './ritual-focus'
 import { ritualStyleHooks } from './ritual-grade'
 import { createRitualMaterial } from './ritual-optics'
 import { applySubjectFinish } from './subject-finish'
@@ -41,12 +44,25 @@ describe('cutaway comparison', () => {
     expect(cutawayProfile(id, '?progress=0&cutaway=0')).toBeUndefined()
   })
 
-  it('limits both the default and explicit B to exactly the five approved scenes', () => {
-    const expected = approved.map(([id]) => id).sort()
-    for (const query of ['', '?cutaway=1']) {
-      const enabled = builtInScenes.filter(({ id }) => cutawayProfile(id, query))
-      expect(enabled.map(({ id }) => id).sort()).toEqual(expected)
+  it.each(['visible', 'hidden'])('defaults every %s ritual to cutaway and accepts the old look', visibility => {
+    const scenes = builtInScenes.filter(entry => isSceneVisibleInApp(entry) === (visibility === 'visible'))
+    expect(scenes.length).toBeGreaterThan(0)
+    for (const { id } of scenes) {
+      const environment = getEnvironmentProfile(id)
+      expect(environment, id).toBeDefined()
+      const selected = cutawayProfile(id, '')
+      expect(selected?.enabled, id).toBe(true)
+      expect(cutawayProfile(id, '?progress=0&cutaway=1'), id).toBe(selected)
+      expect(cutawayProfile(id, '?cutaway=0'), id).toBeUndefined()
+      if (!approved.some(([approvedId]) => approvedId === id)) {
+        expect(selected, id).toMatchObject(environment?.night
+          ? { tone: .68, contact: .42, radius: .10 }
+          : { tone: .82, contact: .60, radius: .10 })
+      }
     }
+  })
+
+  it('keeps malformed overrides off', () => {
     expect(cutawayProfile(house, '?cutaway')).toBeUndefined()
     expect(cutawayProfile(house, '?cutaway=true')).toBeUndefined()
   })
@@ -128,15 +144,55 @@ describe('cutaway comparison', () => {
     surfaces.dispose()
   })
 
+  it('protects flame, water, foliage and metal alongside an eligible solid at night', () => {
+    const id = 'floating-lantern-loy-krathong'
+    const depth = new THREE.DepthTexture()
+    const night = cutawayProfile(id, '')!
+    const surfaces = createToonSurfaces('toon-soft', id,
+      cutawayHooks(ritualStyleHooks, night, new THREE.PerspectiveCamera(), depth))
+    const scene = new THREE.Scene()
+    scene.userData.environmentNight = true
+    const protectedMaterials = [
+      new THREE.MeshStandardMaterial({ emissive: 0xff9c42, emissiveIntensity: .01 }),
+      createRitualMaterial({}, { kind: 'wax' }),
+      createRitualMaterial({ transparent: false, opacity: 1, depthWrite: true }, { kind: 'water' }),
+      applyBotanicalSurface(new THREE.MeshStandardMaterial(), { kind: 'leaf' }),
+      new THREE.MeshStandardMaterial({ metalness: .5 }),
+      new THREE.MeshPhysicalMaterial({ metalness: 1 }),
+      ...['waterRendering', 'komorebiSurface', 'komorebiGrass'].map(flag => {
+        const material = new THREE.MeshStandardMaterial()
+        material.userData[flag] = true
+        return material
+      }),
+    ]
+    const protectedMeshes = protectedMaterials.map(material => new THREE.Mesh(undefined, material))
+    const solid = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ metalness: .49 }))
+    scene.add(solid, ...protectedMeshes)
+    const frame = surfaces.apply(scene)
+    const { uniforms } = compile(solid.material)
+    expect(uniforms.cutawayTone?.value).toBe(night.tone)
+    expect(uniforms.cutawayContact?.value.toArray()).toEqual([night.radius, night.contact])
+    for (const mesh of protectedMeshes) {
+      expect(compile(mesh.material).fragmentShader).not.toContain('cutaway')
+    }
+    frame.restore()
+    surfaces.dispose()
+    depth.dispose()
+  })
+
   it.each([
-    ['', true, '1'],
-    ['', false, 'tone'],
-    ['?cutaway=0', true, undefined],
-    ['?cutaway=1', true, '1'],
-    ['?cutaway=1', false, 'tone'],
-  ] as const)('reuses current subject depth only on supported frames (%s, WebGL2 %s)', (search, webgl2, mode) => {
+    ['woodfish', '', true, '1'],
+    ['woodfish', '', false, 'tone'],
+    ['woodfish', '?cutaway=0', true, undefined],
+    ['woodfish', '?cutaway=1', true, '1'],
+    ['woodfish', '?cutaway=1', false, 'tone'],
+    ['daruma-eye-painting', '', true, '1'],
+    ['lantern', '', true, '1'],
+    ['votive-candle-catholic', '?cutaway=0', true, undefined],
+  ] as const)('reuses subject depth for %s only on supported frames (%s, WebGL2 %s)', (id, search, webgl2, mode) => {
     vi.stubGlobal('location', { search })
     const scene = new THREE.Scene()
+    scene.userData.environmentNight = !!getEnvironmentProfile(id)?.night
     const source = new THREE.MeshStandardMaterial()
     const mesh = new THREE.Mesh(undefined, source)
     scene.add(mesh)
@@ -155,20 +211,21 @@ describe('cutaway comparison', () => {
       const normals = mode === '1' ? first : second
       expect(normals).toBeInstanceOf(MoebiusNormals)
       expect(mode === '1' ? second : first).toBeInstanceOf(RenderPass)
-      // Normal/depth, colour, two focus axes and the existing composite.
-      expect(this.passes).toHaveLength(5)
+      // Normal/depth, colour, optional focus axes and the existing composite.
+      expect(this.passes).toHaveLength(ritualFocus.has(id) ? 5 : 3)
       const shader = compile(mesh.material)
-      expect(shader.uniforms.cutawayTone?.value).toBe(mode ? cutawayProfile('woodfish', search)?.tone : undefined)
+      expect(shader.uniforms.cutawayTone?.value).toBe(mode ? cutawayProfile(id, search)?.tone : undefined)
       expect(shader.uniforms.cutawayDepth?.value).toBe(mode === '1' ? (normals as MoebiusNormals).target.depthTexture : undefined)
       if (mode !== '1') expect(shader.fragmentShader).not.toContain('sampler2D cutawayDepth')
       if (!mode) expect(shader.fragmentShader).not.toContain('cutaway')
     })
-    const style = createRenderStyle(renderer, scene, new THREE.OrthographicCamera(), { sceneId: 'woodfish' })
+    const camera = id === 'woodfish' ? new THREE.OrthographicCamera() : new THREE.PerspectiveCamera()
+    const style = createRenderStyle(renderer, scene, camera, { sceneId: id })
     style.setStyle('toon-soft')
     style.setEnvironmentTone('komorebi')
     style.render()
     expect(render).toHaveBeenCalledOnce()
-    expect(dataset.ritualLook).toBe('vivid-focus')
+    expect(dataset.ritualLook).toBe(ritualFocus.has(id) ? 'vivid-focus' : 'vivid')
     expect(dataset.cutaway).toBe(mode)
     expect(mesh.material).toBe(source)
     style.setStyle('gouache')

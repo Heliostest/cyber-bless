@@ -71,9 +71,19 @@ ${params.get('overlay') === '0' ? '#stage .scene-overlay-host{display:none !impo
   }
 
   const progress = Number(params.get('progress') ?? 0);
+  // Only freeze the standalone still capture. Keep native frame scheduling
+  // for async loading and warmup, but give the scene, cues and adaptive bloom
+  // the same timestamp regardless of shader compilation or screenshot delay.
+  const variant = params.get('cutaway');
+  const reducedMotion = params.get('reduced') === '1';
+  if (reducedMotion && (variant === '0' || variant === '1')) {
+    const schedule = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => schedule(() => callback(0));
+    performance.now = () => 0;
+  }
   const options = {
     active: true,
-    reducedMotion: params.get('reduced') === '1',
+    reducedMotion,
     signal: new AbortController().signal,
     ready: () => {
       win.__ready = true;

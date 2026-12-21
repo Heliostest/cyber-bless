@@ -3,12 +3,14 @@
  * Standalone official-stage ritual still capture + 2x2 checkerboard sheet packer.
  *
  * Usage:
- *   node scripts/capture-ritual-sheets.mjs [--out DIR] [--all] [--set NAME] [--list] [--settle MS] [ritual-id ...]
- *   npm run preview:ritual-sheets -- [--out DIR] [--all] [--set NAME] [--list] [--settle MS] [ritual-id ...]
+ *   node scripts/capture-ritual-sheets.mjs [--out DIR] [--all] [--set NAME] [--cutaway 0|1] [--list] [--settle MS] [ritual-id ...]
+ *   npm run preview:ritual-sheets -- [--out DIR] [--all] [--set NAME] [--cutaway 0|1] [--list] [--settle MS] [ritual-id ...]
  *
  * Examples:
  *   node scripts/capture-ritual-sheets.mjs --list
  *   node scripts/capture-ritual-sheets.mjs --set trees
+ *   node scripts/capture-ritual-sheets.mjs --set cutaway --cutaway 0 --out artifacts/ab
+ *   node scripts/capture-ritual-sheets.mjs --set cutaway --cutaway 1 --out artifacts/ab
  *   node scripts/capture-ritual-sheets.mjs clootie-well-rag lam-tsuen-wishing-tree
  *   node scripts/capture-ritual-sheets.mjs --all --out /workspace/cyber-bless-ritual-sheets-preview
  *
@@ -16,7 +18,8 @@
  *   --out DIR      Output root directory (default: <repo-parent>/cyber-bless-ritual-sheets-preview)
  *                  Writes shots/<id>.png (692x664), sheets/sheet-01.png (2x2), and capture-*.json.
  *   --all          Capture every built-in ritual from builtInScenes in catalog order.
- *   --set NAME     Capture a named set (available: trees).
+ *   --set NAME     Capture a named set (trees or cutaway).
+ *   --cutaway 0|1  Capture a fixed still in cutaway-0 or cutaway-1 (default root: artifacts/ab).
  *   --list         Print all ritual ids + catalog Chinese titles, then exit.
  *   --settle MS    Post-ready settle delay in ms (default: 2500 or env SETTLE).
  *   -h, --help     Show this usage message.
@@ -57,6 +60,13 @@ const BLANK_RETRY_WAIT_MS = 4000;
 const CHROME_PATH = process.env.WBR_CHROME ?? '/usr/bin/google-chrome';
 
 const NAMED_SETS = Object.freeze({
+  cutaway: [
+    'alasita-miniature-house',
+    'pucara-rooftop-bulls',
+    'ema-votive-plaque',
+    'woodfish',
+    'furin-wind-chime',
+  ],
   trees: [
     'clootie-well-rag',
     'lam-tsuen-wishing-tree',
@@ -78,13 +88,14 @@ function printUsage(stream = process.stdout) {
   stream.write(
     [
       'Usage:',
-      '  node scripts/capture-ritual-sheets.mjs [--out DIR] [--all] [--set NAME] [--list] [--settle MS] [ritual-id ...]',
-      '  npm run preview:ritual-sheets -- [--out DIR] [--all] [--set NAME] [--list] [--settle MS] [ritual-id ...]',
+      '  node scripts/capture-ritual-sheets.mjs [--out DIR] [--all] [--set NAME] [--cutaway 0|1] [--list] [--settle MS] [ritual-id ...]',
+      '  npm run preview:ritual-sheets -- [--out DIR] [--all] [--set NAME] [--cutaway 0|1] [--list] [--settle MS] [ritual-id ...]',
       '',
       'Options:',
       `  --out DIR     Output root (default: ${defaultOutDir})`,
       '  --all         Capture all builtInScenes in catalog order',
       `  --set NAME    Capture a named set (${Object.keys(NAMED_SETS).join(', ')})`,
+      '  --cutaway 0|1 Freeze at progress 0 in cutaway-0 or cutaway-1 under --out (default: artifacts/ab)',
       '  --list        Print all ritual ids and Chinese titles, then exit',
       '  --settle MS   Settle time after ready in ms (default: 2500 or env SETTLE)',
       '  -h, --help    Show help',
@@ -95,7 +106,7 @@ function printUsage(stream = process.stdout) {
 
 function parseArgs(argv) {
   const opts = {
-    outDir: defaultOutDir,
+    outDir: undefined,
     all: false,
     list: false,
     help: false,
@@ -111,6 +122,10 @@ function parseArgs(argv) {
       opts.list = true;
     } else if (arg === '--all') {
       opts.all = true;
+    } else if (arg === '--cutaway' || arg.startsWith('--cutaway=')) {
+      const value = arg === '--cutaway' ? argv[++i] : arg.slice('--cutaway='.length);
+      if (value !== '0' && value !== '1') throw new Error('--cutaway requires 0 or 1');
+      opts.cutaway = value;
     } else if (arg === '--out') {
       const value = argv[++i];
       if (!value) throw new Error('--out requires a directory path');
@@ -159,6 +174,9 @@ function parseArgs(argv) {
     throw new Error(`Invalid settle duration: ${opts.settleMs}`);
   }
 
+  opts.outDir = opts.cutaway === undefined
+    ? opts.outDir ?? defaultOutDir
+    : path.join(opts.outDir ?? path.join(repoRoot, 'artifacts/ab'), `cutaway-${opts.cutaway}`);
   return opts;
 }
 
@@ -388,7 +406,12 @@ async function main() {
       seenCounts.set(id, count);
       const shotFilename = count === 1 ? `${id}.png` : `${id}-${count}.png`;
       const shotPath = path.join(shotsDir, shotFilename);
-      const query = `scene=${encodeURIComponent(id)}&progress=0&overlay=0`;
+      const params = new URLSearchParams({ scene: id, progress: '0', overlay: '0' });
+      if (opts.cutaway !== undefined) {
+        params.set('cutaway', opts.cutaway);
+        params.set('reduced', '1');
+      }
+      const query = params.toString();
       const label = `${entry.title}  ${id}`;
 
       const page = await browser.newPage({
@@ -437,7 +460,10 @@ async function main() {
             undefined,
             { timeout: 120000 },
           )
-          .catch(() => console.log(id, 'environment not ready in time'));
+          .catch((error) => {
+            if (opts.cutaway !== undefined) throw error;
+            console.log(id, 'environment not ready in time');
+          });
 
         if (opts.settleMs > 0) {
           await page.waitForTimeout(opts.settleMs);
@@ -459,6 +485,12 @@ async function main() {
 
         if (info.threeRevision !== EXPECTED_THREE_REVISION) {
           throw new Error(`THREE.REVISION was ${info.threeRevision}, expected ${EXPECTED_THREE_REVISION}`);
+        }
+        if (opts.cutaway !== undefined && NAMED_SETS.cutaway.includes(id)) {
+          if (info.cutaway !== (opts.cutaway === '1' ? '1' : undefined) || !info.ritualLook ||
+              info.cssW !== STAGE_WIDTH || info.cssH !== STAGE_HEIGHT || errors.length) {
+            throw new Error(`Invalid cutaway=${opts.cutaway} frame: ${JSON.stringify(info)} (${errors.length} errors)`);
+          }
         }
         if (
           info.cssW !== STAGE_WIDTH ||

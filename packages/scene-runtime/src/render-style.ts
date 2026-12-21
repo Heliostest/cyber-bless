@@ -32,7 +32,10 @@ export function createRenderStyle(
     pipeline?.dispose();
     pipeline = undefined;
     fallback = false;
-    if (renderer.domElement?.dataset) delete renderer.domElement.dataset.ritualLook;
+    if (renderer.domElement?.dataset) {
+      delete renderer.domElement.dataset.ritualLook;
+      delete renderer.domElement.dataset.cutaway;
+    }
   }
 
   function prepare() {
@@ -43,6 +46,7 @@ export function createRenderStyle(
       pipeline.resize(size.x, size.y);
       if (renderer.domElement?.dataset) {
         renderer.domElement.dataset.ritualLook = ritualFocus.has(id) ? "vivid-focus" : "vivid";
+        if (pipeline.cutaway) renderer.domElement.dataset.cutaway = pipeline.cutaway;
       }
     }
     return pipeline;

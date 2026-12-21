@@ -3,6 +3,7 @@ import { BlendFunction, BloomEffect, EffectAttribute, EffectComposer, EffectPass
 import { createCelOutlineEffect, createToonSurfaces, MoebiusNormals } from 'three-render-styles/webgl'
 import { addRitualFocus, ritualFocus } from './ritual-focus'
 import { createRitualGrade, ritualStyleHooks } from './ritual-grade'
+import { cutawayHooks, cutawayProfile } from './cutaway-pilot'
 
 // The merged pass sorts effects by attribute. Give all three the same depth
 // requirement so bloom -> display curves -> ink stays in that order.
@@ -51,7 +52,7 @@ export function createRitualPipeline(
 ) {
   const night = !!scene.userData.environmentNight
   const focus = ritualFocus.get(id)
-  const surfaces = createToonSurfaces('toon-soft', id, ritualStyleHooks)
+  const pilot = cutawayProfile(id)
   const autoClear = renderer.autoClear
   let composer: EffectComposer
   try {
@@ -60,11 +61,20 @@ export function createRitualPipeline(
     renderer.autoClear = autoClear
   }
   const normals = new MoebiusNormals(scene, camera)
-  const ink = createCelOutlineEffect(normals.target.texture, normals.target.depthTexture!, renderer.getPixelRatio())
+  const subjectDepth = normals.target.depthTexture
+  const depth = pilot && pilot.contact > 0 && renderer.capabilities?.isWebGL2 &&
+    !renderer.capabilities.logarithmicDepthBuffer && !renderer.capabilities.reversedDepthBuffer
+    ? subjectDepth : null
+  const hooks = pilot ? cutawayHooks(ritualStyleHooks, pilot, camera, depth) : ritualStyleHooks
+  const surfaces = createToonSurfaces('toon-soft', id, hooks)
+  const ink = subjectDepth && createCelOutlineEffect(normals.target.texture, subjectDepth, renderer.getPixelRatio())
+  // Use this frame's existing subject depth, before translucent focus shells
+  // write to the composer's scene depth. The regular pass order stays intact off-pilot.
+  if (depth) composer.addPass(normals)
   composer.addPass(new RenderPass(scene, camera))
-  composer.addPass(normals)
+  if (!depth) composer.addPass(normals)
   if (focus) addRitualFocus(composer, renderer, camera, focus)
-  composer.addPass(new EffectPass(camera, new RitualBloom(night), createRitualGrade(night), ink))
+  composer.addPass(new EffectPass(camera, new RitualBloom(night), createRitualGrade(night), ...(ink ? [ink] : [])))
 
   // Write the silhouettes of explicitly marked translucent objects only after
   // their colour/transmission pass. Never put these meshes into hit testing.
@@ -95,7 +105,7 @@ export function createRitualPipeline(
       frame = surfaces.apply(scene)
       if (night) lights = ritualStyleHooks.softenLighting?.(scene, id)
       normals.selection.set(frame.outlined)
-      ink.uniforms.get('pixelRatio')!.value = renderer.getPixelRatio()
+      if (ink) ink.uniforms.get('pixelRatio')!.value = renderer.getPixelRatio()
       if (focus) {
         for (const [mesh] of state) {
           if (!(mesh instanceof THREE.Mesh) || !mesh.userData.ritualFocusShell) continue
@@ -160,6 +170,7 @@ export function createRitualPipeline(
 
   return {
     night,
+    cutaway: pilot ? (depth ? '1' : 'tone') : undefined,
     resize(width: number, height: number) { composer.setSize(width, height) },
     warmupAsync: async () => { if (typeof renderer.compileAsync === 'function') await draw(true) },
     render() { draw(false) },

@@ -117,9 +117,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "7515950a7e5d1fc041e1a49e8046c17d75ec08c29b5e812492ff749c40fadf91",
+        "targetHash": "f5929c0cdeed1c70079e026e0628d6610b16f9b866cf164ec2cc6899cbfb2275",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.135Z",
+        "reviewedAt": "2026-12-21T02:20:55.357Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -183,9 +183,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "40049ee505530e698cf168b1be72843d0107c428bef4c8f263c29f1e4d62809d",
+        "targetHash": "9aab6bedefb790607ab20e560218c863beadc82104a600dae81db0f619d23334",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.141Z",
+        "reviewedAt": "2026-12-21T02:23:51.413Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -249,9 +249,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "b2937918c89ac5f278dffd58157d9479289ea004f5678bcdda4ce1d2346d633c",
+        "targetHash": "363a4f6f8b248ad8534e4968c30ddbe5dafb347c5ed327e5b8a9527603ae6a81",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.146Z",
+        "reviewedAt": "2026-12-21T02:23:51.418Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -315,9 +315,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "851c374ae876c7c20fb437a0dbbd030473b995d3199b85581b48b5a7d395521e",
+        "targetHash": "1dbc93f6691e12f8ede5d75aeba5ad5519579087fe71801e0864ca93ae6e4eb5",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.152Z",
+        "reviewedAt": "2026-12-21T02:23:51.423Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -381,9 +381,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "8cc6aba3c2c86e4111ccc1637e7c2eb375028c68cc183975515f9c80f2b3cdad",
+        "targetHash": "96a3e645bc1d2376ad152d71a5dca11ed97bd7ce52729f7b232dd091bf53f9ea",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.157Z",
+        "reviewedAt": "2026-12-21T02:23:51.428Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -447,9 +447,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "99b5371952c30d5c7139d056015b570ff57748191c2e15eb6f6222e00e56eb2a",
+        "targetHash": "213ea9dce63150feb4479e86dad86012a695140d893f474085f27ec1006d90aa",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.163Z",
+        "reviewedAt": "2026-12-21T02:23:51.433Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },
@@ -513,9 +513,9 @@
       },
       "narratives": {
         "sourceHash": "51084c3013d5cfac6cdad2a5764d0cec94e058ae651167d91e9a077cf127a7aa",
-        "targetHash": "a7db264a60b34992f0d37e21e1387d85fa506a7b7460664d658be338be1b2b27",
+        "targetHash": "8b461ace831d303abaa92757438c1918e94c4ab6a3a67c3857f9704542d96ae7",
         "messages": 158,
-        "reviewedAt": "2026-12-20T16:35:49.169Z",
+        "reviewedAt": "2026-12-21T02:23:51.438Z",
         "review": "agent-lqa-review",
         "reviewer": "Per-locale LQA copy-editing agents (line-by-line review); coordinator cross-reference & provenance check"
       },

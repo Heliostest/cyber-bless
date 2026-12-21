@@ -258,7 +258,9 @@ describe('Romanian Martisor blossom branch', () => {
     for (const returning of [false, true]) {
       const s = mount(at, { returning, isReducedMotion: () => true }); s.run()
       expect(s.progress).toEqual([]); expect(s.complete).not.toHaveBeenCalled(); expect(s.haptic).not.toHaveBeenCalled(); expect(s.saveWish).not.toHaveBeenCalled()
-      expect(cues(s).map(x => x.cue.kind)).toEqual(at < 2 ? ['drag'] : []); expect(s.button.hidden).toBe(at === 3)
+      expect(cues(s).map(x => x.cue.kind)).toEqual(at < 2 ? ['drag'] : at === 2 ? ['tap'] : [])
+      if (at === 2) expect(cues(s)[0]!.cue.compact).toBe(true)
+      expect(s.button.hidden).toBe(at === 3)
       if (at < 2) { s.button.click(); s.run() }
       if (at < 3) s.button.click()
       expect(s.progress).toEqual(at < 2 ? [2,3] : at === 2 ? [3] : []); expect(s.saveWish).not.toHaveBeenCalled(); s.instance.dispose()

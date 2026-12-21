@@ -3,7 +3,7 @@ import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import type { Line2 } from 'three/addons/lines/Line2.js'
 import type { LineMaterial } from 'three/addons/lines/LineMaterial.js'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CUE_LEADER_STANDOFF_PX } from './cue-placard'
 import { addInteractionCue, createInteractionCues } from './interaction-cues'
 import { bindSceneMotion } from './scene-motion'
@@ -499,4 +499,290 @@ it('B keeps the destination visible for 150ms after automatic handoff and cleans
     s.enable(); s.update(); arrive(); s.cues.dispose()
     expect(s.host.querySelector('[data-arrival]')).toBeNull()
   } finally { vi.useRealTimers(); setInteractionVariant('A') }
+})
+
+describe('idle gesture hints', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+  const hand = () => document.querySelector<SVGSVGElement>('.scene-idle-gesture')
+  const press = (el: Element, pointerId = 1) =>
+    el.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, clientX: 170, clientY: 220 }), { pointerId }))
+  const release = (type = 'pointerup', pointerId = 1) =>
+    window.dispatchEvent(Object.assign(new MouseEvent(type), { pointerId }))
+
+  it('waits for three idle seconds, then follows the live source and destination without restarting', () => {
+    const s = mount({ active: true, reducedMotion: false })
+    vi.advanceTimersByTime(2000)
+    s.source.position.x = -.2
+    s.update()
+    vi.advanceTimersByTime(999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    const hint = hand()!
+    expect(hint.dataset.kind).toBe('drag')
+    expect(hint.parentElement).toBe(s.host.querySelector('[data-cue-role="source"]'))
+    expect(hint.style.getPropertyValue('--drag-x')).toBe('42px')
+    expect(hint.style.getPropertyValue('--drag-y')).toBe('0px')
+    s.source.position.set(0, 0, 0)
+    s.target.position.set(0, .2, 0)
+    s.update()
+    expect(hand()).toBe(hint)
+    expect(hint.style.getPropertyValue('--drag-x')).toBe('0px')
+    const distance = 200 - Number(s.host.querySelector<HTMLElement>('[data-cue-role="target"]')!.dataset.y)
+    expect(parseFloat(hint.style.getPropertyValue('--drag-y'))).toBeCloseTo(-distance)
+    expect(hint.closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('uses a declared screen direction, and never invents an upward path when the destination disappears', () => {
+    const s = mount()
+    const cue = s.source.userData.interactionCues[0]
+    cue.direction = [-2, 0]
+    s.update()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.style.getPropertyValue('--drag-x')).toBe('-42px')
+    s.target.visible = false
+    s.update()
+    expect(hand()!.style.getPropertyValue('--drag-x')).toBe('-42px')
+    delete cue.direction
+    s.update()
+    expect(hand()!.style.getPropertyValue('--drag-y')).toBe('0px')
+    expect(hand()!.dataset.directed).toBe('false')
+  })
+
+  it('shows only the priority tap on a shared drop target, also in still mode, and resets on either action', () => {
+    const s = mount()
+    const remove = addInteractionCue(s.target, { kind: 'tap', label: '轻点眼圈', priority: 2, enabled: () => true })
+    s.update()
+    vi.advanceTimersByTime(3000)
+    expect(s.host.querySelectorAll('.scene-idle-gesture')).toHaveLength(1)
+    expect(hand()!.dataset.kind).toBe('tap')
+    expect(hand()!.parentElement!.dataset.x).toBe(s.host.querySelector<HTMLElement>('[data-cue-role="target"]')!.dataset.x)
+    expect(hand()!.closest('.scene-object-cues')!.getAttribute('data-motion')).toBe('still')
+    press(s.hit)
+    expect(hand()).toBeNull()
+    s.update()
+    vi.advanceTimersByTime(4000)
+    expect(hand()).toBeNull()
+    release('pointercancel')
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(hand()!.dataset.kind).toBe('tap')
+    remove()
+    s.update()
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.dataset.kind).toBe('drag')
+  })
+
+  it('stays off throughout tap contact, assisted starts and a handover with a second finger still down', () => {
+    const s = mount()
+    s.source.userData.interactionCues[0].kind = 'tap'
+    s.update()
+    vi.advanceTimersByTime(3000)
+    press(s.hit)
+    expect(hand()).toBeNull()
+    s.hit.addEventListener('pointerdown', e => e.stopPropagation(), { once: true })
+    press(s.hit, 2)
+    s.disable()
+    addInteractionCue(s.target, { kind: 'drag', direction: [-1, 0], label: '穿环左绕', enabled: () => true })
+    s.update()
+    release()
+    vi.advanceTimersByTime(5000)
+    expect(hand()).toBeNull()
+    release('pointerup', 2)
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(hand()!.style.getPropertyValue('--drag-x')).toBe('-42px')
+    release('pointerup', 3)
+    expect(hand()).not.toBeNull()
+  })
+
+  it('waits again when the same cue changes instruction or switches from drag to tap to rotate', () => {
+    const s = mount()
+    const cue = s.source.userData.interactionCues[0]
+    vi.advanceTimersByTime(2900)
+    cue.label = '下一步'
+    s.update()
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(hand()).not.toBeNull()
+    cue.kind = 'tap'
+    s.update()
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.dataset.kind).toBe('tap')
+    cue.kind = 'rotate'
+    s.update()
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(hand()!.dataset.kind).toBe('rotate')
+    expect(hand()!.dataset.directed).toBe('false')
+    expect(hand()!.querySelector('.scene-idle-sign path')!.getAttribute('d')).toContain('A18 18')
+    expect(hand()!.closest('.scene-object-cues')!.getAttribute('data-motion')).toBe('still')
+  })
+
+  it('keeps a single rotation on the moving primary point and withdraws it during contact and handover', () => {
+    const s = mount({ active: true, reducedMotion: false })
+    const turn = { kind: 'rotate' as const, label: '转动', priority: 3, enabled: () => true, direction: [-1, 0] as [number, number] }
+    const remove = addInteractionCue(s.target, turn)
+    s.update()
+    vi.advanceTimersByTime(3000)
+    const svg = hand()!
+    expect(s.host.querySelectorAll('.scene-idle-gesture')).toHaveLength(1)
+    expect(svg.dataset.kind).toBe('rotate')
+    expect(svg.dataset.directed).toBe('true')
+    const arrow = svg.querySelector('.scene-idle-sign')!
+    expect(arrow.getAttribute('transform')).toBe('rotate(180)')
+    expect(arrow.querySelector('path')!.getAttribute('d')).toContain('A35 35')
+    const x = svg.parentElement!.dataset.x
+    s.target.position.x -= .2
+    turn.direction = [0, -1]
+    s.update()
+    expect(hand()).toBe(svg)
+    expect(svg.parentElement!.dataset.x).not.toBe(x)
+    expect(arrow.getAttribute('transform')).toBe('rotate(-90)')
+    press(s.hit)
+    expect(hand()).toBeNull()
+    release()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.dataset.kind).toBe('rotate')
+    remove()
+    s.update()
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.dataset.kind).toBe('drag')
+  })
+
+  it('keeps both placards clear of a central umbrella handle and its turning hand', () => {
+    const s = mount()
+    const width = 346, height = 332
+    s.canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height }) as DOMRect
+    const location = (y: number) => new THREE.Vector3(0, 1 - 2 * y / height, .95).unproject(s.camera)
+    s.source.position.copy(location(128))
+    s.target.position.copy(location(187))
+    const handle = new THREE.Object3D()
+    handle.position.copy(location(252))
+    s.scene.add(handle)
+    addInteractionCue(handle, {
+      kind: 'rotate', direction: [1, 0], priority: 3, enabled: () => true,
+      label: '按住伞柄自由转动查看；也可直接沿伞轴把木环移到下方提示标记，收拢纸伞。',
+    })
+    const hint = document.createElement('p')
+    hint.className = 'scene-hint'
+    hint.dataset.placementInspection = 'true'
+    hint.title = '双指拖动可转动查看。'
+    s.hit.after(hint)
+    s.update()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.dataset.kind).toBe('rotate')
+    const boards = s.scene.getObjectByName('interaction-cue-presentations')!.children
+      .filter(node => node.name === 'interaction-cue-placard')
+    expect(boards).toHaveLength(2)
+    for (const board of boards) {
+      const edge = board.position.clone().addScaledVector(new THREE.Vector3(0, 1, 0), -board.scale.y / 2)
+      expect(toScreen(edge, s.camera, width, height).y).toBeLessThan(252 - 10)
+    }
+  })
+
+  it('does not carry idle time across an exit, pause, hidden layer, ready feedback or quiet ending', () => {
+    const motion = { active: true, reducedMotion: false }
+    const s = mount(motion)
+    const overlay = s.host.querySelector<HTMLElement>('.scene-overlay-host')!
+    const layer = s.host.querySelector<HTMLElement>('.scene-object-cues')!
+    const hint = document.createElement('p')
+    hint.className = 'scene-hint'
+    overlay.append(hint)
+    vi.advanceTimersByTime(3000)
+    for (const block of [
+      (v: boolean) => v ? s.disable() : s.enable(),
+      (v: boolean) => { motion.active = !v },
+      (v: boolean) => { layer.hidden = v },
+      (v: boolean) => { s.source.visible = !v },
+      (v: boolean) => { s.source.position.x = v ? 100 : 0 },
+      (v: boolean) => overlay.toggleAttribute('inert', v),
+      (v: boolean) => overlay.toggleAttribute('data-quiet-ending', v),
+      (v: boolean) => { hint.dataset.ready = String(v) },
+      (v: boolean) => { hint.dataset.dropReady = String(v) },
+    ]) {
+      expect(hand()).not.toBeNull()
+      block(true)
+      s.update()
+      expect(hand()).toBeNull()
+      vi.advanceTimersByTime(3500)
+      expect(hand()).toBeNull()
+      block(false)
+      s.update()
+      vi.advanceTimersByTime(2999)
+      expect(hand()).toBeNull()
+      vi.advanceTimersByTime(1)
+    }
+  })
+
+  it('rechecks eligibility on a stopped render loop and cleans up delayed work on disposal', () => {
+    const s = mount()
+    s.disable()
+    vi.advanceTimersByTime(3000)
+    expect(hand()).toBeNull()
+    s.enable()
+    s.update()
+    vi.advanceTimersByTime(3000)
+    expect(hand()).not.toBeNull()
+    window.dispatchEvent(new Event('blur'))
+    s.update()
+    vi.advanceTimersByTime(3000)
+    expect(hand()).toBeNull()
+    window.dispatchEvent(new Event('focus'))
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    s.cues.dispose()
+    vi.advanceTimersByTime(3000)
+    expect(hand()).toBeNull()
+  })
+
+  it('handles visibility loss during contact and quiet overlays even without another scene frame', async () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+    const s = mount()
+    const overlay = s.host.querySelector<HTMLElement>('.scene-overlay-host')!
+    press(s.hit)
+    hidden.mockReturnValue(true)
+    document.dispatchEvent(new Event('visibilitychange'))
+    vi.advanceTimersByTime(4000)
+    expect(hand()).toBeNull()
+    hidden.mockReturnValue(false)
+    document.dispatchEvent(new Event('visibilitychange'))
+    vi.advanceTimersByTime(2999)
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(1)
+    expect(hand()).not.toBeNull()
+    overlay.dataset.quietEnding = 'true'
+    await Promise.resolve()
+    expect(hand()).toBeNull()
+    vi.advanceTimersByTime(4000)
+    expect(hand()).toBeNull()
+    delete overlay.dataset.quietEnding
+    await Promise.resolve()
+    vi.advanceTimersByTime(3000)
+    expect(hand()).not.toBeNull()
+  })
+
+  it('keeps one static hint under system reduced motion and stops immediately on a press before the deadline', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    const s = mount({ active: true, reducedMotion: false })
+    vi.advanceTimersByTime(2900)
+    press(s.hit)
+    vi.advanceTimersByTime(3100)
+    expect(hand()).toBeNull()
+    release()
+    vi.advanceTimersByTime(3000)
+    expect(hand()!.closest('.scene-object-cues')!.getAttribute('data-motion')).toBe('still')
+    s.cues.dispose()
+    expect(hand()).toBeNull()
+    window.dispatchEvent(new Event('focus'))
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

@@ -345,9 +345,13 @@ export function createTibetanWheel(ctx: SceneContext): SceneInstance {
   const canAct = () => restoring || !ctx.isActive || ctx.isActive()
 
   addInteractionCue(drumZone, {
-    kind: 'rotate',
+    kind: 'rotate', direction: [-1, 0],
     label: COPY.cueTurn,
     enabled: () => started && !disposed && !restoring && canAct() && step === 'ready',
+  })
+  addInteractionCue(drumZone, {
+    kind: 'rotate', direction: [-1, 0], label: COPY.hintTurn, compact: true,
+    enabled: () => started && !disposed && !restoring && canAct() && step === 'turn' && !settling,
   })
   addInteractionCue(drumZone, {
     kind: 'tap',

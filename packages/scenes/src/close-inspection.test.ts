@@ -39,6 +39,22 @@ function mount(width = 390, height = 408, reduced = false, autoReturn?: boolean)
 }
 
 describe('close object inspection', () => {
+  it('offers one compact rotation only while viewing, between pickup and placement', () => {
+    const s = mount()
+    const cues = () => s.actor.userData.interactionCues.filter((cue: { enabled(): boolean }) => cue.enabled())
+    expect(cues()).toMatchObject([{ kind: 'tap' }])
+    s.ui.actionBtn.click()
+    expect(cues()).toEqual([])
+    s.run(.7)
+    expect(cues()).toMatchObject([{ kind: 'rotate', compact: true, label: s.ui.hintEl.textContent }])
+    s.ui.actionBtn.click()
+    expect(cues()).toEqual([])
+    s.run(.6)
+    expect(cues()).toEqual([])
+    s.inspection.dispose()
+    expect(s.actor.userData.interactionCues).toEqual([])
+  })
+
   it.each([[32, 0], [-32, 0], [0, 22], [0, -22]])('moves the visible surface with a finger dragged by %i,%i', (dx, dy) => {
     const s = mount(390, 408, true); s.ui.actionBtn.click()
     const center = new THREE.Box3().setFromObject(s.actor, true).getCenter(new THREE.Vector3())

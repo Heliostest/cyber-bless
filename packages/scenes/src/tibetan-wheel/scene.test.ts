@@ -57,6 +57,20 @@ function mount(at = 0, extra: Partial<SceneContext> = {}, width = 390) {
 }
 
 describe('Continuous clockwise prayer wheel', () => {
+  it('keeps a leftward cue while another push is possible and removes it on finish', () => {
+    const s = mount()
+    const active = () => {
+      const cues: unknown[] = []
+      s.scene.traverse(o => { for (const cue of o.userData.interactionCues ?? []) if (cue.enabled()) cues.push(cue) })
+      return cues
+    }
+    expect(active()).toMatchObject([{ kind: 'rotate', direction: [-1, 0] }])
+    s.button.click()
+    expect(active()).toMatchObject([{ kind: 'rotate', direction: [-1, 0], compact: true }])
+    s.overlay.querySelector<HTMLButtonElement>('.scene-continuous-finish')!.click()
+    expect(active()).toEqual([])
+  })
+
   it('keeps accepting pushes while turning, then automatically finishes after its quiet animation', () => {
     const s = mount(), finish = s.overlay.querySelector<HTMLButtonElement>('.scene-continuous-finish')!
     expect(finish.hidden).toBe(true)

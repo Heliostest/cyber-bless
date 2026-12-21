@@ -66,6 +66,10 @@ export function createRomanianMartisor(ctx: SceneContext): SceneInstance {
   }
   const restore = () => { const step = at >= 2 ? 3 : at; tasselLag = tasselVel = 0; pose(step, 0); placement.restoreCheckpoint(step); if (at === 2) hangingPose(); matrices() }
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', destination: () => placement.destination(2), targetLabel: '当前安放位置', label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && canPlace() && !motion && at < 2 && i === 2 }))
+  removeCues.push(addInteractionCue(model.targets[2]!, {
+    kind: 'tap', label: PLAY_HINT, compact: true, anchor: model.anchors[2],
+    enabled: () => inputActive() && canPlace() && !handoffPending && !motion && at === 2,
+  }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const reset = () => { placement.cancel(); invalid = false; heldHanging = false; yaw = committedYaw; sway = speed = tasselLag = tasselVel = 0; if (!motion && !disposed) restore(); if (!disposed) sync() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']

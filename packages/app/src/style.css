@@ -4119,6 +4119,63 @@ button:hover:not(:disabled) {
 .scene-object-cue[data-presenting='true'] :is(.scene-object-cue-ring, .scene-object-cue-dot) { animation: none; }
 .scene-object-cue[data-presenting='true'] .scene-object-cue-ring { opacity: 0; }
 .scene-object-cue[data-presenting='true'] .scene-object-cue-dot { opacity: .94; }
+/* The hand shares the projected point's centre. Only its children move. */
+.scene-idle-gesture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  filter: drop-shadow(0 1.5px 1.5px #38190466);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-object-cues[data-motion='active'] .scene-idle-gesture[data-kind='tap'] .scene-idle-press {
+    animation: scene-idle-press 2.4s ease-in-out infinite;
+  }
+  .scene-object-cues[data-motion='active'] .scene-idle-gesture[data-kind='tap'] .scene-idle-sign {
+    animation: scene-idle-tick 2.4s ease-out infinite;
+  }
+  .scene-object-cues[data-motion='active'] .scene-idle-gesture[data-kind='drag'] .scene-idle-slide {
+    animation: scene-idle-drag 2.4s ease-in-out infinite;
+  }
+  .scene-object-cues[data-motion='active'] .scene-idle-gesture[data-kind='rotate'][data-directed='false'] .scene-idle-slide {
+    animation: scene-idle-orbit 2.4s ease-in-out infinite;
+  }
+  .scene-object-cues[data-motion='active'] .scene-idle-gesture[data-kind='rotate'][data-directed='true'] .scene-idle-slide {
+    animation: scene-idle-turn 2.4s ease-in-out infinite;
+  }
+}
+@keyframes scene-idle-press {
+  0%, 48%, 100% { transform: translateY(6px); opacity: 0; }
+  10%, 36% { transform: translateY(5px); opacity: 1; }
+  21%, 25% { transform: translateY(0) scale(.9); opacity: 1; }
+}
+@keyframes scene-idle-tick {
+  0%, 16%, 42%, 100% { opacity: 0; }
+  21%, 28% { opacity: 1; }
+}
+@keyframes scene-idle-drag {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  10%, 19% { transform: translate(0, 0); opacity: 1; }
+  55%, 62% { transform: translate(var(--drag-x), var(--drag-y)); opacity: 1; }
+  72% { transform: translate(var(--drag-x), var(--drag-y)); opacity: 0; }
+}
+/* Opposite rotations move the fingertip along the arrow without rolling the palm. */
+@keyframes scene-idle-orbit {
+  0%, 100% { transform: none; opacity: 0; }
+  10%, 16% { transform: rotate(var(--turn-angle)) rotate(-110deg) translateY(0) rotate(110deg) rotate(var(--turn-back)); opacity: 1; }
+  26% { transform: rotate(var(--turn-angle)) rotate(-110deg) translateY(18px) rotate(110deg) rotate(var(--turn-back)); opacity: 1; }
+  62%, 68% { transform: rotate(var(--turn-angle)) rotate(110deg) translateY(18px) rotate(-110deg) rotate(var(--turn-back)); opacity: 1; }
+  78% { transform: rotate(var(--turn-angle)) rotate(110deg) translateY(18px) rotate(-110deg) rotate(var(--turn-back)); opacity: 0; }
+}
+/* A 42px chord with 7px rise keeps a turn within the swipe axis. */
+@keyframes scene-idle-turn {
+  0%, 100% { transform: none; opacity: 0; }
+  10%, 19% { transform: rotate(var(--turn-angle)) translate(21px, 28px) rotate(-36.87deg) translateY(-35px) rotate(36.87deg) rotate(var(--turn-back)); opacity: 1; }
+  55%, 62% { transform: rotate(var(--turn-angle)) translate(21px, 28px) rotate(36.87deg) translateY(-35px) rotate(-36.87deg) rotate(var(--turn-back)); opacity: 1; }
+  72% { transform: rotate(var(--turn-angle)) translate(21px, 28px) rotate(36.87deg) translateY(-35px) rotate(-36.87deg) rotate(var(--turn-back)); opacity: 0; }
+}
 .library-scene-stage:has(.scene-hint[data-drop-ready='true']) .scene-object-cue[data-cue-role='target'],
 .library-scene-stage:has(.scene-hint[data-ready='true']) .scene-object-cue[data-cue-role='source'] {
   opacity: 1;

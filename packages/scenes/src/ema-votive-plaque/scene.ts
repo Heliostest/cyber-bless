@@ -190,7 +190,7 @@ export function createEmaVotivePlaque(ctx: SceneContext): SceneInstance {
   projectWoodUVs(bodyGeometry, 'x', 0.68, 0.85, 0.5, 0.46)
   const body = add(bodyGeometry, wood, [0, 0, 0], plaque); body.name = 'ema-plaque-body'
   addInteractionCue(body, {
-    kind: 'rotate', label: '左右拖木牌翻面', priority: 2,
+    kind: 'rotate', direction: [1, 0], label: '左右拖木牌翻面', priority: 2,
     enabled: () => canAct() && !hanging && turnT >= 1 && step === 0,
   })
   addInteractionCue(body, {

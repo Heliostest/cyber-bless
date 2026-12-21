@@ -78,7 +78,11 @@ export function createJapaneseWagasa(ctx: SceneContext): SceneInstance {
     return n>0 && contact.distanceTo(goal)<=railRadius && !touch.occluded(x,y,model.targets[mechanismStep()]!,{ignore:model.subject})
   }
 
-  const removeCues = model.targets.map((target,i)=>addInteractionCue(target!,{kind:i===1?'rotate':'drag',...(i===1?{}:{destination:()=>railGoal(i),targetLabel:'伞环限位'}),label:i===1?HINTS[1]!:ACTIONS[i]!,anchor:model.anchors[i],priority:3,enabled:()=>inputActive()&&!motion&&at<3&&(i===0?at===0:at>0)}))
+  const removeCues = model.targets.map((target,i)=>addInteractionCue(target!,{
+    ...(i === 1 ? { kind: 'rotate' as const, direction: [1, 0] as [number, number], label: HINTS[1]! }
+      : { kind: 'drag' as const, destination: () => railGoal(i), targetLabel: '伞环限位', label: ACTIONS[i]! }),
+    anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && (i === 0 ? at === 0 : at > 0),
+  }))
   const touch=createTouchTarget(canvas,camera,scene), previous=new THREE.Vector2()
   const reset=()=>{invalid=false;heldRail=false;if(!motion&&!disposed)restore();sync()}
   const turn=(dx:number)=>{if(at>0&&at<3&&Number.isFinite(dx)){model.spin.rotation.y+=dx*.012;matrices()}}

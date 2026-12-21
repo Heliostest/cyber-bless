@@ -65,6 +65,10 @@ export function createTurkishNazarBead(ctx: SceneContext): SceneInstance {
   }
   const restore = () => { const step = at >= 2 ? 3 : at; pose(step, 0); placement.restoreCheckpoint(step); if (at === 2) hangingPose(); matrices() }
   const removeCues = [addInteractionCue(model.targets[2]!, { kind: 'drag', destination: () => placement.destination(2), targetLabel: '当前安放位置', label: ACTIONS[2]!, anchor: model.anchors[2], priority: 3, enabled: () => inputActive() && canPlace() && !motion && at < 2 })]
+  removeCues.push(addInteractionCue(model.targets[2]!, {
+    kind: 'tap', label: PLAY_HINT, compact: true, anchor: model.anchors[2],
+    enabled: () => inputActive() && canPlace() && !handoffPending && !motion && at === 2,
+  }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const reset = () => { placement.cancel(); invalid = false; heldHanging = false; yaw = committedYaw; sway = speed = 0; if (!motion && !disposed) restore(); if (!disposed) sync() }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']

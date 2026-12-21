@@ -209,6 +209,11 @@ export function createCloseInspection(options: Options) {
   window.addEventListener('blur', blur)
   const center = actor.worldToLocal(homeFocus.copy(bbox.setFromObject(actor,true).getCenter(new THREE.Vector3())))
   const removeCue = addInteractionCue(actor, { kind: 'tap', label: COPY.pickup, anchor: center.toArray() as [number,number,number], priority: 4, enabled: () => interactive() && phase === 'ready' })
+  // Keep the existing hint about tapping empty space to leave the close view.
+  const removeViewCue = addInteractionCue(actor, {
+    kind: 'rotate', label: COPY.viewing, compact: true, anchor: center.toArray(),
+    enabled: () => interactive() && phase === 'viewing',
+  })
 
   return {
     canPlace: () => !disposed && (completed || phase === 'placement' && !handoffPending),
@@ -261,7 +266,7 @@ export function createCloseInspection(options: Options) {
     cancel,
     dispose() {
       if (disposed) return
-      disposed = true; restore(); pointer.dispose(); removeCue()
+      disposed = true; restore(); pointer.dispose(); removeCue(); removeViewCue()
       viewLight.removeFromParent(); viewLight.dispose()
       ui.actionBtn.removeEventListener('click',click,true); ui.actionBtn.removeEventListener('keydown',keyboard,true); window.removeEventListener('blur',blur)
       ui.actionBtn.classList.remove('scene-inspection-action')

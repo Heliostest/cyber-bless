@@ -342,7 +342,7 @@ export function createTheravadaWater(ctx: SceneContext): SceneInstance {
     (!ctx.isActive || ctx.isActive())
   const canAct = () => restoring || !ctx.isActive || ctx.isActive()
   addInteractionCue(pitcherGroup, {
-    kind: 'rotate',
+    kind: 'rotate', direction: [0, -1],
     label: COPY.cueTilt,
     enabled: () => canShowCue() && step === 'tilt' && !tilting,
   })

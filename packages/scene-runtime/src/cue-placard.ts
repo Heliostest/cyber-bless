@@ -161,8 +161,8 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
     },
     advance(now: number, from: CuePoint) { sample(now, true); if (pose) { pose.from = { ...from }; draw(pose) } },
     settle,
-    update({ text, detail, kind, hasTarget = false, angle, from, view, occupied, font, locale, fontVersion = 0, motion = false, now = performance.now(), entranceDelay = 0 }: {
-      text: string; detail?: string; kind: 'tap' | 'drag' | 'rotate'; hasTarget?: boolean; angle: number; from: CuePoint;
+    update({ text, detail, sideBySide = false, kind, hasTarget = false, angle, from, view, occupied, font, locale, fontVersion = 0, motion = false, now = performance.now(), entranceDelay = 0 }: {
+      text: string; detail?: string; sideBySide?: boolean; kind: 'tap' | 'drag' | 'rotate'; hasTarget?: boolean; angle: number; from: CuePoint;
       view: { width: number; height: number }; occupied: CueBox[]; font: string; locale: string; fontVersion?: number; motion?: boolean; now?: number; entranceDelay?: number
     }, camera: THREE.Camera): CueBox {
       sample(now, motion)
@@ -179,7 +179,11 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
         }
       }
       lastHeading = heading
-      const next = JSON.stringify([text, detail, kind, hasTarget, heading, maxWidth, font, locale, ratio, fontVersion])
+      // A mixed rotation/drag step can have two cards and three markers
+      // down the middle of the stage. Keep the space over the handle clear.
+      const sideWidth = sideBySide && !compactView
+        ? Math.min(maxWidth, Math.max(132, Math.floor(view.width / 2) - 36)) : maxWidth
+      const next = JSON.stringify([text, detail, kind, hasTarget, heading, maxWidth, sideWidth, sideWidth < maxWidth ? view.height : 0, font, locale, ratio, fontVersion])
       const nextContent = JSON.stringify([text, detail, kind, locale])
       if (next !== key) {
         if (nextContent !== contentKey) {
@@ -210,15 +214,22 @@ export function createCuePlacard(parent: THREE.Group, backdrop?: CueBackdrop) {
         const image = document.createElement('canvas')
         const ink = typeof CanvasRenderingContext2D === 'undefined' ? null : image.getContext('2d')
         const size = 14, lineHeight = 20
-        if (ink) ink.font = `500 ${size}px ${font}`
         const measure = (value: string) => ink?.measureText(value).width ?? graphemes(value).length * size * .75
-        const lines = wrap(text, maxWidth - 64, measure, locale)
-        width = detail ? maxWidth : Math.min(maxWidth, Math.max(104, Math.ceil(Math.max(...lines.map(measure))) + 64))
-        if (ink) ink.font = `500 11px ${font}`
         const detailMeasure = (value: string) => ink?.measureText(value).width ?? graphemes(value).length * 8
-        const details = detail ? wrap(detail, width - 32, detailMeasure, locale) : []
-        const mainHeight = Math.max(24, lines.length * lineHeight), mainCenter = 14 + mainHeight / 2
-        height = mainHeight + 28 + (details.length ? 8 + details.length * 16 : 0)
+        function fit(limit: number) {
+          if (ink) ink.font = `500 ${size}px ${font}`
+          const lines = wrap(text, limit - 64, measure, locale)
+          width = detail ? limit : Math.min(limit, Math.max(104, Math.ceil(Math.max(...lines.map(measure))) + 64))
+          if (ink) ink.font = `500 11px ${font}`
+          const details = detail ? wrap(detail, width - 32, detailMeasure, locale) : []
+          const mainHeight = Math.max(24, lines.length * lineHeight)
+          height = mainHeight + 28 + (details.length ? 8 + details.length * 16 : 0)
+          return { lines, details, mainHeight }
+        }
+        const column = fit(sideWidth)
+        // Retain the usual width for translations too tall for a column.
+        const { lines, details, mainHeight } = sideWidth < maxWidth && height > view.height - 20 ? fit(maxWidth) : column
+        const mainCenter = 14 + mainHeight / 2
         glassSize.set(width, height)
         image.width = Math.ceil(width * ratio); image.height = Math.ceil(height * ratio)
         if (ink) {

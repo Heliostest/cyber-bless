@@ -116,7 +116,7 @@ export function createUzbekClayBowl(ctx: SceneContext): SceneInstance {
   const pullCue: InteractionCue = { kind: 'drag', direction: [0, -1], label: COPY.pullAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 1, anchor: [0, 0, 0] }
   const quietCue: InteractionCue = { kind: 'tap', label: COPY.quietAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 2, anchor: [0, 0, 0] }
   const removeCues = [
-    addInteractionCue(rim, { ...(variantB ? { kind: 'drag' as const, direction: [1, 0] as [number, number], label: COPY.turn } : { kind: 'rotate' as const, label: COPY.turnAction }), priority: 3, enabled: () => inputActive() && !transition && checkpoint === 0, anchor: [0, -.025, 1.079] }),
+    addInteractionCue(rim, { kind: variantB ? 'drag' : 'rotate', direction: [1, 0], label: variantB ? COPY.turn : COPY.turnAction, priority: 3, enabled: () => inputActive() && !transition && checkpoint === 0, anchor: [0, -.025, 1.079] }),
     addInteractionCue(clay, pullCue), addInteractionCue(clay, quietCue),
   ]
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }

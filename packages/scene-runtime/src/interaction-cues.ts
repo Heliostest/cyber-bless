@@ -4,6 +4,7 @@ import { CUE_LAYER, createCuePlacard, type CueBox } from './cue-placard'
 import { readSceneMotion } from './scene-motion'
 import { createCueBackdrop } from './cue-backdrop'
 import { createCueGlare } from './cue-glare'
+import { createIdleGesture } from './idle-gesture'
 import { environmentProfiles } from './environment-profiles'
 export type InteractionCue = {
   kind: 'tap' | 'drag' | 'rotate'
@@ -77,12 +78,27 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
   let fontLocale = '', font = 'sans-serif', fontVersion = 0
   const unavailable = () => layer.hidden || !readSceneMotion(canvas).active || document.hidden || !!host.querySelector('.scene-overlay-host[inert],.scene-overlay-host[data-quiet-ending]') || !!host.closest('.daily-set-preview')
   let suspended = unavailable()
-  const observer = new MutationObserver(() => {
+  const readySelector = '.scene-hint:is([data-ready="true"],[data-drop-ready="true"])'
+  const currentIdleSource = () => {
+    const entry = active[0]
+    if (!entry || unavailable() || host.querySelector(readySelector)) return
+    if (entry.cue.enabled() && visible(entry.object) && point(entry.object, entry.cue.anchor)) return entry
+  }
+  const idle = createIdleGesture(host, currentIdleSource)
+  function refreshIdle() {
+    if (unavailable()) idle.suspend()
+    else idle.update(currentIdleSource())
+  }
+  const observer = new MutationObserver(records => {
     const next = unavailable()
+    if (next !== suspended || records.some(record => record.attributeName === 'data-ready' || record.attributeName === 'data-drop-ready')) {
+      refreshIdle()
+    }
     if (next !== suspended && !disposed) { suspended = next; redraw() }
   })
-  document.addEventListener('visibilitychange', refreshMotion)
-  observer.observe(host, { subtree: true, attributes: true, attributeFilter: ['hidden', 'inert', 'data-quiet-ending'] })
+  function visibilityChanged() { refreshIdle(); refreshMotion() }
+  document.addEventListener('visibilitychange', visibilityChanged)
+  observer.observe(host, { subtree: true, attributes: true, attributeFilter: ['hidden', 'inert', 'data-quiet-ending', 'data-ready', 'data-drop-ready'] })
   const refreshFont = () => { if (!disposed) { fontVersion++; fontLocale = ''; redraw() } }
   document.fonts?.addEventListener('loadingdone', refreshFont)
   if (document.fonts && document.fonts.status !== 'loaded') {
@@ -310,7 +326,12 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
       if (locale !== fontLocale) { fontLocale = locale; font = getComputedStyle(host).fontFamily || 'sans-serif' }
       const occupied: CueBox[] = active.flatMap(entry => [entry.source, entry.target].filter((node): node is HTMLElement => !!node).map(node =>
         ({ x: Number(node.dataset.x)-24, y: Number(node.dataset.y)-24, width: 48, height: 48 })))
+      const sideBySide = active[0]?.cue.kind === 'rotate' && active.filter(entry => !entry.guide.hidden).length > 1
       const feedback = overlay?.querySelector<HTMLElement>('.scene-hint:is([data-ready="true"],[data-drop-ready="true"],[data-progress="true"])')
+      // The first selected cue is the primary instruction, including mixed
+      // tap/drag steps. A persistent progress counter can still be actionable.
+      if (suspended) idle.suspend()
+      else idle.update(feedback?.matches(readySelector) ? undefined : active[0])
       for (const entry of active) {
         if (entry.guide.hidden) { entry.placard?.dispose(); entry.placard = undefined; continue }
         if (suspended) continue
@@ -324,7 +345,7 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
         // Live percentages/counts must remain readable through every input frame.
         // First mount keeps entranceDelay = 0 so interactive affordance appears immediately on mobile;
         // only step handovers with an active retiring placard defer briefly for crossfade clarity.
-        occupied.push(entry.placard.update({ text, detail: helpText, kind: entry.cue.kind, hasTarget: !!to, angle, from, view: rect, occupied, font, locale, fontVersion,
+        occupied.push(entry.placard.update({ text, detail: helpText, sideBySide, kind: entry.cue.kind, hasTarget: !!to, angle, from, view: rect, occupied, font, locale, fontVersion,
           motion: motion && feedback?.dataset.progress !== 'true', now, entranceDelay: retiring.size ? 120 : 0 }, camera))
       }
       for (const entry of active) showPoint(entry)
@@ -378,7 +399,8 @@ export function createInteractionCues(canvas: HTMLCanvasElement | undefined, sce
       disposed = true
       if (variantB) { host.removeEventListener('scene:drop-ready', showArrival); clearArrival() }
       glare.dispose()
-      stopFrame(); reduced?.removeEventListener('change', refreshMotion); document.removeEventListener('visibilitychange', refreshMotion)
+      idle.dispose()
+      stopFrame(); reduced?.removeEventListener('change', refreshMotion); document.removeEventListener('visibilitychange', visibilityChanged)
       observer.disconnect(); document.fonts?.removeEventListener('loadingdone', refreshFont)
       host.removeEventListener('pointermove', move); host.removeEventListener('pointerdown', down); host.removeEventListener('pointerleave', end)
       window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); window.removeEventListener('blur', end)

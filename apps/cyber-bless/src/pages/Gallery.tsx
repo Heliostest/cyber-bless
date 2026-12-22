@@ -3,9 +3,9 @@ import { assertSafeCopy } from '@wbr/shared'
 import { sceneRegistry, isSceneImplemented } from '@wbr/scenes'
 import { translate as tr, translateScene } from '@wbr/i18n'
 import { useDeveloperLocale } from '../locale'
+import { GESTURES, gestureLabel } from './gesture-labels'
 import { SceneVisualFeatures, SceneVisualLegend } from '@wbr/app/scene-visual-features'
 
-const GESTURES = ['drag', 'tilt', 'spin', 'gyro', 'wishWrite'] as const
 const LATER = '稍后'
 const GALLERY_TITLE = '祈福廊'
 const SCENES_HEADING = '场景'
@@ -29,7 +29,7 @@ export function Gallery() {
       <ul className="list">
         {GESTURES.map((g) => (
           <li key={g}>
-            <Link to={`/playground/${g}`}>{g}</Link>
+            <Link to={`/playground/${g}`}>{gestureLabel(g)}</Link>
           </li>
         ))}
       </ul>
@@ -51,7 +51,7 @@ export function Gallery() {
                   <SceneVisualFeatures id={s.id} />
                   <code className="muted">{s.id}</code>
                   <span className="gallery-card-meta muted">
-                    {tr('{gestures} · {grade}档', { gestures: s.gestures.join(' · '), grade: s.grade })}
+                    {tr('{gestures} · {grade}档', { gestures: s.gestures.map(gestureLabel).join(' · '), grade: s.grade })}
                   </span>
                 </Link>
               ) : (

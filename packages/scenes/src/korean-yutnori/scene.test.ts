@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { configureLocale } from '@wbr/i18n'
+import { localizeSceneOverlay } from '../scene-localization'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
 import * as Shared from '@wbr/shared'
@@ -95,6 +97,26 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 
 describe('Korean yutnori single turn', () => {
+  it.each([
+    [0, '马', '모', 'モ', 'Mo', 5], [1, '猪', '도', 'ト', 'Do', 1], [3, '狗', '개', 'ケ', 'Gae', 2],
+    [7, '羊', '걸', 'コル', 'Geol', 3], [15, '牛', '윷', 'ユッ', 'Yut', 4],
+  ] as const)('relocalizes a pending throw without changing its result, mask=%i', (mask, zh, ko, ja, roman, steps) => {
+    const s = mount(2, { initialVariant: `yut1-0-${mask}-1-move` })
+    const hint = s.overlay.querySelector('.scene-hint')!, stop = localizeSceneOverlay(s.overlay)
+    try {
+      expect(hint.textContent).toContain(`结果为「${zh}」，前行 ${steps} 格`)
+      configureLocale('ko')
+      expect(hint.textContent).toContain(`· ${ko}:`)
+      expect(hint.textContent).toContain(`${steps}칸`)
+      configureLocale('ja')
+      expect(hint.textContent).toContain(`· ${ja}：`)
+      for (const locale of ['en', 'es', 'pt', 'fr'] as const) {
+        configureLocale(locale)
+        expect(hint.textContent).toContain(`· ${roman}`)
+      }
+      expect(s.progress).toEqual([])
+    } finally { stop(); configureLocale('zh-Hans') }
+  })
   it.each([false, true])('uses each random face result, accumulates moves and waits for a manual finish, reduced=%s', reduced => {
     const s = mount(0, { isReducedMotion: () => reduced })
     step(s, 0)

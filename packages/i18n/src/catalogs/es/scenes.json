@@ -2313,5 +2313,21 @@
   "scene.brat-bride-cloth.smoothing.carry": "Levanta la tela, llévala al alféizar exterior y déjala con cuidado.",
   "scene.brat-bride-cloth.smoothing.settling": "La tela se posa en el alféizar. Acércate para alisarla…",
   "scene.brat-bride-cloth.smoothing.smoothing": "Desliza el dedo de lado a lado sobre la tela para alisar los pliegues que quedan.",
-  "scene.brat-bride-cloth.smoothing.finishing": "Los pliegues se alisan y la tela queda bien extendida junto a la ventana…"
+  "scene.brat-bride-cloth.smoothing.finishing": "Los pliegues se alisan y la tela queda bien extendida junto a la ventana…",
+  "scene.placement-inspection.sentences": "{first} {second}",
+  "scene.korean-sotdae.autoPlace": "El poste se coloca automáticamente al acercarlo.",
+  "scene.chinese-steelyard.liftAndLower": "Levanta la romana con suavidad y bájala hasta que quede firme",
+  "scene.mongolian-ovoo.finishLap": "Completar la vuelta {count, number}",
+  "scene.malawi-sansi.model.name.la": "La",
+  "scene.malawi-sansi.model.name.fa": "Fa",
+  "scene.malawi-sansi.model.name.re": "Re",
+  "scene.malawi-sansi.model.name.do": "Do",
+  "scene.malawi-sansi.model.name.mi": "Mi",
+  "scene.malawi-sansi.model.name.so": "Sol",
+  "scene.malawi-sansi.model.name.si": "Si",
+  "scene.korean-yutnori.result.mo": "Mo",
+  "scene.korean-yutnori.result.do": "Do",
+  "scene.korean-yutnori.result.gae": "Gae",
+  "scene.korean-yutnori.result.geol": "Geol",
+  "scene.korean-yutnori.result.yut": "Yut"
 }

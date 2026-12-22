@@ -36,7 +36,7 @@
   "developer.Playground.b073db9c": "Ready",
   "developer.Playground.fad76a70": "Unknown gesture",
   "developer.Playground.3441c1e4": "Available: {gestures}",
-  "developer.Playground.1a97b159": "Back to drag",
+  "developer.Playground.1a97b159": "Back to the drag test",
   "developer.SceneComplete.dd59cb3a": "This moment is kept",
   "developer.SceneComplete.77927d76": "Carry this thought into the rest of your day.",
   "developer.SceneComplete.89b9437a": "Back to gallery",
@@ -118,5 +118,10 @@
   "developer.grass.help": "Preview blades and ground color. Kept for this debug session without resetting progress.",
   "developer.environment.komorebi": "Komorebi · Cool shade, warm light",
   "developer.trees.komorebi": "Komorebi · Tree 1",
-  "developer.grass.komorebi": "Komorebi"
+  "developer.grass.komorebi": "Komorebi",
+  "developer.gesture.drag": "Drag",
+  "developer.gesture.tilt": "Tilt",
+  "developer.gesture.spin": "Spin",
+  "developer.gesture.gyro": "Gyroscope",
+  "developer.gesture.wishWrite": "Write a wish"
 }

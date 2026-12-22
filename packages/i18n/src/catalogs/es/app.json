@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "Usar para expresar gratitud",
   "app.vessels.1964fc4968": "Aún no tienes recuerdos para pedir deseos. Completa un ritual de deseos en Hoy para recoger uno.",
   "app.visual-style-menu.106de8b95d": "Estilo visual",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"Cerrar estilo visual\"]",
   "app.visual-style-menu.3b06457632": "Aplicar estilo visual",
   "app.visual-style-menu.1cfdce13ab": "Para «",
   "app.visual-style-menu.3816d3043f": "», elige una vista que te guste",
@@ -606,5 +605,11 @@
   "app.villa.progress": "Espacios ocupados · {found} / {total}",
   "app.villa.hint": "Cada recuerdo que guardes ocupará el lugar de una silueta gris.",
   "app.villa.revisit": "Toca un recuerdo para volver a verlo.",
-  "app.villa.locate": "Ver «{name}» en «{room}»"
+  "app.villa.locate": "Ver «{name}» en «{room}»",
+  "app.woodfish.view.front": "Frontal",
+  "app.woodfish.view.left": "Izquierda",
+  "app.woodfish.view.right": "Derecha",
+  "app.woodfish.view.back": "Posterior",
+  "app.woodfish.view.top": "Desde arriba",
+  "app.woodfish.view.bottom": "Desde abajo"
 }

@@ -36,7 +36,7 @@
   "developer.Playground.b073db9c": "就緒",
   "developer.Playground.fad76a70": "未知手勢",
   "developer.Playground.3441c1e4": "可用：{gestures}",
-  "developer.Playground.1a97b159": "回到 drag",
+  "developer.Playground.1a97b159": "回到拖動試驗",
   "developer.SceneComplete.dd59cb3a": "這一刻已留下",
   "developer.SceneComplete.77927d76": "帶著這份心意，繼續今天的生活。",
   "developer.SceneComplete.89b9437a": "回廊",
@@ -118,5 +118,10 @@
   "developer.grass.help": "切換草葉與地表配色；保留本次除錯選擇，不重設進度。",
   "developer.environment.komorebi": "Komorebi · 冷影暖光",
   "developer.trees.komorebi": "Komorebi · 樹種1",
-  "developer.grass.komorebi": "Komorebi"
+  "developer.grass.komorebi": "Komorebi",
+  "developer.gesture.drag": "拖動",
+  "developer.gesture.tilt": "傾斜",
+  "developer.gesture.spin": "旋轉",
+  "developer.gesture.gyro": "陀螺儀",
+  "developer.gesture.wishWrite": "寫心願"
 }

@@ -18,6 +18,11 @@ import { builtInScenes, useOpenScene } from "./scene-library";
 import { captureSceneImage } from '@wbr/scene-runtime';
 import { SceneShareButton } from './ritual-share';
 import { SceneStageCard } from './scene-stage-card';
+
+const COPY = {
+    modelViews: { front: "正面", left: "左侧", right: "右侧", back: "背面", top: "俯视", bottom: "仰视" },
+};
+
 /**
  * Compatibility host for sessions begun before scene-based rituals.
  * Their saved counters and rewards are preserved; every interaction is 3D.
@@ -133,7 +138,7 @@ export function Ritual({ id, wishId: linkedWishId, whenIdleRef, }: {
       <div className="scene-experience-footer">
       {kind === "woodfish" &&
             new URLSearchParams(window.location.search).has("inspectWoodfish") && (<label className="woodfish-inspection">{tr("\u6A21\u578B\u89C6\u89D2")}<select aria-label={tr("\u6A21\u578B\u89C6\u89D2")} value={view} onChange={(e) => setView(e.target.value)}>
-              {["front", "left", "right", "back", "top", "bottom"].map((v) => (<option key={v}>{v}</option>))}
+              {Object.entries(COPY.modelViews).map(([value, label]) => (<option key={value} value={value}>{tr(label)}</option>))}
             </select>
           </label>)}
       {!r && (<div className="ritual-link">

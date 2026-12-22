@@ -36,7 +36,7 @@
   "developer.Playground.b073db9c": "Prêt",
   "developer.Playground.fad76a70": "Geste inconnu",
   "developer.Playground.3441c1e4": "Disponibles : {gestures}",
-  "developer.Playground.1a97b159": "Retour à drag",
+  "developer.Playground.1a97b159": "Retour au test de glissement",
   "developer.SceneComplete.dd59cb3a": "Cet instant est conservé",
   "developer.SceneComplete.77927d76": "Emportez cette pensée pour poursuivre votre journée.",
   "developer.SceneComplete.89b9437a": "Retour à la galerie",
@@ -118,5 +118,10 @@
   "developer.grass.help": "Aperçu des brins et du sol. Choix conservé pendant le débogage sans réinitialiser la progression.",
   "developer.environment.komorebi": "Komorebi · Ombres fraîches, lumière chaude",
   "developer.trees.komorebi": "Komorebi · Arbre 1",
-  "developer.grass.komorebi": "Komorebi"
+  "developer.grass.komorebi": "Komorebi",
+  "developer.gesture.drag": "Glisser",
+  "developer.gesture.tilt": "Incliner",
+  "developer.gesture.spin": "Tourner",
+  "developer.gesture.gyro": "Gyroscope",
+  "developer.gesture.wishWrite": "Écrire un souhait"
 }

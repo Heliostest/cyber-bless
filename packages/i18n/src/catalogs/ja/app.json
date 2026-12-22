@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "この品でお礼をする",
   "app.vessels.1964fc4968": "願いの品はまだありません。今日から願いを託す体験を一つ終えると、一つ受け取れます。",
   "app.visual-style-menu.106de8b95d": "画面のスタイル",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"画面のスタイルを閉じる\"]",
   "app.visual-style-menu.3b06457632": "画面のスタイルを適用",
   "app.visual-style-menu.1cfdce13ab": "「",
   "app.visual-style-menu.3816d3043f": "」の好きな画面を選ぶ",
@@ -606,5 +605,11 @@
   "app.villa.progress": "飾った小物　{found} / {total} 種類",
   "app.villa.hint": "小物を受け取ると、灰色のシルエットの場所に飾られます。",
   "app.villa.revisit": "小物をタップして振り返りましょう。",
-  "app.villa.locate": "「{room}」で「{name}」を見る"
+  "app.villa.locate": "「{room}」で「{name}」を見る",
+  "app.woodfish.view.front": "正面",
+  "app.woodfish.view.left": "左側",
+  "app.woodfish.view.right": "右側",
+  "app.woodfish.view.back": "背面",
+  "app.woodfish.view.top": "上から",
+  "app.woodfish.view.bottom": "下から"
 }

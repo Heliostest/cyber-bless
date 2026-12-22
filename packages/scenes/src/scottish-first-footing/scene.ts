@@ -1,10 +1,10 @@
 import { isInteractionB } from '@wbr/shared/interaction-variant'
 import { createCloseInspection } from '../close-inspection'
-import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
+import { addKeyboardPlacementInspection, placementSentences, setPlacementHint } from '../placement-inspection'
 import * as THREE from 'three'
 import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { createSoftPlume } from '@wbr/scene-runtime/soft-plume'
-import { addInteractionCue, sceneJoin } from '../scene-localization'
+import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
 import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
@@ -63,7 +63,7 @@ export function createScottishFirstFooting(ctx: SceneContext): SceneInstance {
   })
   const matrices = () => { scene.updateMatrixWorld(true); camera.updateMatrixWorld(true) }
   const restore = () => { model.pose(at,0); placement.reset(at); matrices() }
-  const carryHint = sceneJoin(HINTS[0]!,HINTS[2]!)
+  const carryHint = placementSentences(HINTS[0]!, HINTS[2]!)
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', label: ACTIONS[2]!, anchor: model.anchors[i], destination: () => placement.destination(i), targetLabel: '当前安放位置', priority: 3, enabled: () => !!inspection?.canPlace() && i === 2 && inputActive() && !motion && at < 3 }))
   const touch = createTouchTarget(canvas, camera, scene)
   const reset = () => { placement.cancel(); invalid = false; if (!motion && !disposed) { restore(); setPlacementHint(ui.hintEl,at === 3 ? HINTS[3]! : carryHint,!motion&&at<3,safe) } }

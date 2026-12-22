@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { setInteractionVariant } from '@wbr/shared/interaction-variant'
+import { configureLocale } from '@wbr/i18n'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -353,7 +354,11 @@ it.each([0, 1, 2])('accepts a deliberate release when the browser coalesces all 
 it('B guides the ring up and then home in one carry', () => {
   setInteractionVariant('B')
   try {
+    configureLocale('en')
     const s = mount(1, { isReducedMotion: () => true })
+    const action = 'Gently lift the steelyard, then lower it until steady'
+    expect(s.button.getAttribute('aria-label')).toBe(action)
+    expect(cues(s)[0].cue.label).toBe(action)
     const p = s.point(targetName(1), anchor(1))
     const goal = () => {
       const destination = cues(s)[0].cue.destination!
@@ -366,5 +371,5 @@ it('B guides the ring up and then home in one carry', () => {
     expect(goal()).toBeCloseTo(p[1])
     event(s.hit, 'pointerup', p)
     expect(s.progress).toEqual([3])
-  } finally { setInteractionVariant('A') }
+  } finally { configureLocale('zh-Hans'); setInteractionVariant('A') }
 })

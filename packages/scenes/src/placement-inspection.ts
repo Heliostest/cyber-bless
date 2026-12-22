@@ -1,22 +1,31 @@
 import { isInteractionB } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
-import { bindSceneAttribute, sceneJoin } from './scene-localization'
+import { bindSceneAttribute, sceneProductCopy, sceneTemplate } from './scene-localization'
 import { setSafeText } from './procedural-kit'
 import type { createPosePlacement } from './pose-placement'
+
+const COPY = {
+  hint: '单指拖动拿放；双指拖动可转动查看。',
+  help: '双指拖动可转动查看。',
+  helperAction: '双指拖动物品转动查看；点按辅助按钮继续操作。',
+}
 
 /** Input instructions describe product controls, never a required ritual turn. */
 export function setPlacementInspectionHelp(element: HTMLElement, enabled: boolean) {
   if (enabled) {
     element.dataset.placementInspection = 'true'
-    bindSceneAttribute(element, 'title', isInteractionB()
-      ? '双指拖动物品转动查看；点按辅助按钮继续操作。'
-      : '双指拖动可转动查看。')
+    bindSceneAttribute(element, 'title', isInteractionB() ? COPY.helperAction : COPY.help)
   } else delete element.dataset.placementInspection
+}
+
+/** Both instructions are complete sentences. Their order and spacing belong to the locale. */
+export function placementSentences(first: string, second: string) {
+  return sceneTemplate('{first}{second}', { first: sceneProductCopy(first), second: sceneProductCopy(second) })
 }
 
 export function setPlacementHint(element: HTMLElement, source: string, enabled: boolean, safe: (value: string) => void) {
   setPlacementInspectionHelp(element, enabled)
-  setSafeText(element, enabled ? sceneJoin(source, '单指拖动拿放；双指拖动可转动查看。') : source, safe)
+  setSafeText(element, enabled ? placementSentences(source, COPY.hint) : source, safe)
 }
 
 /** Reuses the existing accessible auxiliary action: Enter places; arrow keys
@@ -27,7 +36,7 @@ export function addKeyboardPlacementInspection(
   placement: Pick<ReturnType<typeof createPosePlacement>,'begin'|'rotate'|'release'>,
   options: { isActive(): boolean; step(): number; prepare(): boolean; reset(): void; rotate?(yaw:number,pitch:number):void },
 ) {
-  bindSceneAttribute(button, 'title', '双指拖动物品转动查看；点按辅助按钮继续操作。')
+  bindSceneAttribute(button, 'title', COPY.helperAction)
   const keydown = (event: KeyboardEvent) => {
     if (!options.isActive() || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 'Escape') { event.preventDefault(); options.reset(); return }

@@ -21,7 +21,8 @@ const HINTS = [
   '木柶静静落在席上，棋子停在本次落点。留住相聚时的轻松。',
 ]
 const MOVING = ['四根木柶靠拢……', '木柶轻轻翻转，落回席上……', '棋子沿外圈前行……']
-const RESULT_NAMES = ['Mo', 'Do', 'Gae', 'Geol', 'Yut']
+// Indexed by flat faces up, including zero (five spaces).
+const RESULT_NAMES = ['「马」', '「猪」', '「狗」', '「羊」', '「牛」']
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
@@ -120,7 +121,10 @@ export function createKoreanYutnori(ctx: SceneContext): SceneInstance {
     const hint = at === 3 ? sceneTemplate("已完成 {p0} 次抛掷。{p1}", { p0: play.turns, p1: sceneProductCopy(HINTS[3]!) })
       : motion ? motion.step === 2 ? sceneTemplate("棋子沿外圈前行 {p0} 格……", { p0: steps }) : MOVING[motion.step]!
       : at === 0 ? HINTS[0]!
-      : play.phase === 'move' ? sceneTemplate("第 {p0} 掷 · {p1}：{p2}，前行 {p3} 格。拿住蓝色棋子，移到本次标记的落点。", { p0: play.turns, p1: RESULT_NAMES[flats], p2: sceneProductCopy(flats === 0 ? '四根圆面朝上' : sceneTemplate("{p0} 根平面朝上", { p0: flats })), p3: steps })
+      : play.phase === 'move' ? sceneTemplate("第 {p0} 掷 · {p2}，结果为{p1}，前行 {p3} 格。拿住蓝色棋子，移到本次标记的落点。", {
+        p0: play.turns, p1: sceneProductCopy(RESULT_NAMES[flats]!),
+        p2: sceneProductCopy(flats === 0 ? '四根圆面朝上' : sceneTemplate("{p0} 根平面朝上", { p0: flats })), p3: steps,
+      })
       : play.phase === 'again' ? sceneTemplate("本次已前行 {p0} 格，累计掷了 {p1} 次。再抛木柶继续，或点「结束仪式」。", { p0: steps, p1: play.turns })
       : HINTS[1]!
     setSafeText(ui.actionBtn, play.phase === 'again' && at < 3 ? '再掷一次' : ACTIONS[actionStep()]!, safe)

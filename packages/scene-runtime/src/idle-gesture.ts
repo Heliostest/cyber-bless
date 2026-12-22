@@ -14,22 +14,25 @@ function createHand(kind: InteractionCue['kind']) {
   svg.classList.add('scene-idle-gesture')
   svg.dataset.kind = kind
   svg.setAttribute('aria-hidden', 'true')
-  svg.innerHTML = `
-    <g class="scene-idle-sign" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path stroke="#fffaf0" stroke-width="4.5"/>
-      <path stroke="${kind === 'tap' ? '#b34b20' : '#08776d'}" stroke-width="2.2"/>
-    </g>
-    <g class="scene-idle-slide">
-      <g class="scene-idle-palm">
-        <g class="scene-idle-press" fill="#fff9e9" stroke="#603825" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M-3 21V8a3 3 0 0 1 6 0v9-2a2.8 2.8 0 0 1 5.6 0v3-1.5a2.7 2.7 0 0 1 5.4 0v3-1a2.5 2.5 0 0 1 5 0V24q0 5-4 10H1l-10-12a2.9 2.9 0 0 1 4.3-3.9Z"/>
-          <rect x="0" y="32" width="16" height="5" rx="2" fill="#ffc583"/>
-        </g>
-      </g>
-    </g>`
-  const sign = svg.querySelector('.scene-idle-sign')!
-  const strokes = sign.querySelectorAll('path')
-  const palm = svg.querySelector('.scene-idle-palm')!
+  function shape(parent: SVGElement, tag: 'g' | 'path' | 'rect', attributes: Record<string, string>) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+    parent.append(element)
+    return element
+  }
+  const round = { 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+  const sign = shape(svg, 'g', { class: 'scene-idle-sign', fill: 'none', ...round })
+  const strokes = [
+    shape(sign, 'path', { stroke: '#fffaf0', 'stroke-width': '4.5' }),
+    shape(sign, 'path', { stroke: kind === 'tap' ? '#b34b20' : '#08776d', 'stroke-width': '2.2' }),
+  ]
+  const slide = shape(svg, 'g', { class: 'scene-idle-slide' })
+  const palm = shape(slide, 'g', { class: 'scene-idle-palm' })
+  const press = shape(palm, 'g', {
+    class: 'scene-idle-press', fill: '#fff9e9', stroke: '#603825', 'stroke-width': '1.6', ...round,
+  })
+  shape(press, 'path', { d: 'M-3 21V8a3 3 0 0 1 6 0v9-2a2.8 2.8 0 0 1 5.6 0v3-1.5a2.7 2.7 0 0 1 5.4 0v3-1a2.5 2.5 0 0 1 5 0V24q0 5-4 10H1l-10-12a2.9 2.9 0 0 1 4.3-3.9Z' })
+  shape(press, 'rect', { x: '0', y: '32', width: '16', height: '5', rx: '2', fill: '#ffc583' })
   let lastX: number, lastY: number, lastRotation: number
   function aim({ cue, source, target }: Source) {
     const x = Number(source.dataset.x), y = Number(source.dataset.y)

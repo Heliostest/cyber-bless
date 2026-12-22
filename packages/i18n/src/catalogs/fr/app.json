@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "Utiliser pour remercier",
   "app.vessels.1964fc4968": "Aucun souvenir de vœu pour le moment. Terminez un rituel de vœu dans Aujourd’hui pour en recueillir un.",
   "app.visual-style-menu.106de8b95d": "Style visuel",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"关闭视觉风格\"]",
   "app.visual-style-menu.3b06457632": "Appliquer le style visuel",
   "app.visual-style-menu.1cfdce13ab": "Pour « ",
   "app.visual-style-menu.3816d3043f": " », choisissez une image qui vous plaît",
@@ -606,5 +605,11 @@
   "app.villa.progress": "Emplacements occupés · {found} / {total}",
   "app.villa.hint": "Chaque souvenir recueilli prendra la place d’une silhouette grise.",
   "app.villa.revisit": "Touchez un souvenir pour le revoir.",
-  "app.villa.locate": "Voir « {name} » dans « {room} »"
+  "app.villa.locate": "Voir « {name} » dans « {room} »",
+  "app.woodfish.view.front": "Face",
+  "app.woodfish.view.left": "Gauche",
+  "app.woodfish.view.right": "Droite",
+  "app.woodfish.view.back": "Arrière",
+  "app.woodfish.view.top": "Dessus",
+  "app.woodfish.view.bottom": "Dessous"
 }

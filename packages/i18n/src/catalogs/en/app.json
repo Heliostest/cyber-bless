@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "Use to express gratitude",
   "app.vessels.1964fc4968": "No wishing keepsakes yet. Complete a wishing ritual in “Today” to collect one.",
   "app.visual-style-menu.106de8b95d": "Visual style",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"Close visual style\"]",
   "app.visual-style-menu.3b06457632": "Apply visual style",
   "app.visual-style-menu.1cfdce13ab": "For “",
   "app.visual-style-menu.3816d3043f": "”, choose a view you like",
@@ -606,5 +605,11 @@
   "app.villa.progress": "Displays filled · {found} / {total}",
   "app.villa.hint": "Each keepsake you collect will replace a grey silhouette.",
   "app.villa.revisit": "Tap a keepsake to revisit it.",
-  "app.villa.locate": "Find {name} in the {room}"
+  "app.villa.locate": "Find {name} in the {room}",
+  "app.woodfish.view.front": "Front",
+  "app.woodfish.view.left": "Left",
+  "app.woodfish.view.right": "Right",
+  "app.woodfish.view.back": "Back",
+  "app.woodfish.view.top": "Top",
+  "app.woodfish.view.bottom": "Bottom"
 }

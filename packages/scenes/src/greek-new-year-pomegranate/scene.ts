@@ -4,10 +4,9 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
-import { sceneJoin } from '../scene-localization'
 import { createTouchTarget, insideCanvas } from '../touch-target'
 import { createPosePlacement } from '../pose-placement'
-import { addKeyboardPlacementInspection, setPlacementHint } from '../placement-inspection'
+import { addKeyboardPlacementInspection, placementSentences, setPlacementHint } from '../placement-inspection'
 import { completesDirectionalDrag, directionalAxes, updateDirectionalDragHint } from '../directional-drag'
 import { addStageLights, CEL_STYLE, createSceneFeedback, createStepOverlay, createWarmStage, disposeTree, observeCanvasResize, setSafeText, sizeStage } from '../procedural-kit'
 import { createPomegranateModel } from './model'
@@ -47,7 +46,7 @@ export function createGreekNewYearPomegranate(ctx: SceneContext): SceneInstance 
   const restore = () => {  model.roots.forEach((root,i) => root.quaternion.copy(canonicalRotations[i]!)); pose(at, 0) ; placement.restoreCheckpoint(at); matrices() }
   const freePlacementStep = (step: number) => step === 0 || step === 1
   const placementStep = (step: number): 0 | 1 | 2 => step < 2 ? 1 : 2
-  const placementHint = () => at < 2 ? (variantB ? HINTS[1]! : sceneJoin(HINTS[0]!, HINTS[1]!)) : HINTS[at]!
+  const placementHint = () => at < 2 ? (variantB ? HINTS[1]! : placementSentences(HINTS[0]!, HINTS[1]!)) : HINTS[at]!
   const placementAction = () => ACTIONS[placementStep(at)]!
   const directions: [number, number][] = [[0,-1],[1,0],[0,1]]
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', ...(placementSteps.has(i) ? { destination: () => placement.destination(placementStep(i)), targetLabel: '当前安放位置' } : { direction: directions[i] }), label: ACTIONS[i]!, anchor: model.anchors[i], priority: 3, enabled: () => inputActive() && !motion && at < 3 && placementStep(at) === i }))

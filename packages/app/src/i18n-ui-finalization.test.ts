@@ -2,7 +2,7 @@
 import { act, createElement, useState, type ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createState, sceneIntention, type State, type ReturnMethod } from '@wbr/core';
-import { configureLocale, translate, translateScene, message } from '@wbr/i18n';
+import { configureLocale, translate, translateScene, message, SUPPORTED_LOCALES } from '@wbr/i18n';
 import { Context, type AppContext } from './context';
 import { builtInScenes, CATALOG_SEARCH_COPY, SceneCatalog, SceneLibraryContext } from './scene-library';
 import { FulfillWish, WishNote } from './wishes';
@@ -117,6 +117,25 @@ it('resolves the legacy ritual source instruction and intention on every render'
   expect(ui.host.querySelector('#woodfish-instruction')!.textContent).not.toBe(initialHint);
   expect(ui.host.querySelector('.scene-intention strong')!.textContent).toBe(translateScene(sceneIntention('woodfish')!.label));
   ui.unmount();
+});
+it('localizes all inspection angles without changing the selected woodfish view', async () => {
+  const original = window.location.href;
+  history.replaceState(null, '', '?inspectWoodfish');
+  const node = () => provider(createElement(Ritual, { id: 'woodfish' }));
+  const ui = renderUI(node());
+  try {
+    await settle();
+    const select = ui.host.querySelector<HTMLSelectElement>('.woodfish-inspection select')!;
+    const values = ['front', 'left', 'right', 'back', 'top', 'bottom'];
+    act(() => { select.value = 'right'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    for (const locale of SUPPORTED_LOCALES) {
+      act(() => configureLocale(locale));
+      ui.rerender(node());
+      expect(Array.from(select.options, option => [option.value, option.text])).toEqual(
+        values.map(value => [value, message(`app.woodfish.view.${value}`)]));
+      expect(select.value).toBe('right');
+    }
+  } finally { ui.unmount(); history.replaceState(null, '', original); }
 });
 it('retains unknown remote instructions verbatim and marks their unspecified language', async () => {
   configureLocale('fr', []);

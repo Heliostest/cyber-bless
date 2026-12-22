@@ -520,6 +520,10 @@ describe('idle gesture hints', () => {
     vi.advanceTimersByTime(1)
     const hint = hand()!
     expect(hint.dataset.kind).toBe('drag')
+    expect(hint.getAttribute('aria-hidden')).toBe('true')
+    expect(hint.textContent?.trim()).toBe('')
+    expect(hint.querySelector('.scene-idle-sign > path:last-child')?.getAttribute('stroke')).toBe('#08776d')
+    expect(hint.querySelector('.scene-idle-slide > .scene-idle-palm > .scene-idle-press > rect')?.namespaceURI).toBe('http://www.w3.org/2000/svg')
     expect(hint.parentElement).toBe(s.host.querySelector('[data-cue-role="source"]'))
     expect(hint.style.getPropertyValue('--drag-x')).toBe('42px')
     expect(hint.style.getPropertyValue('--drag-y')).toBe('0px')
@@ -556,6 +560,7 @@ describe('idle gesture hints', () => {
     vi.advanceTimersByTime(3000)
     expect(s.host.querySelectorAll('.scene-idle-gesture')).toHaveLength(1)
     expect(hand()!.dataset.kind).toBe('tap')
+    expect(hand()!.querySelector('.scene-idle-sign > path:last-child')?.getAttribute('stroke')).toBe('#b34b20')
     expect(hand()!.parentElement!.dataset.x).toBe(s.host.querySelector<HTMLElement>('[data-cue-role="target"]')!.dataset.x)
     expect(hand()!.closest('.scene-object-cues')!.getAttribute('data-motion')).toBe('still')
     press(s.hit)

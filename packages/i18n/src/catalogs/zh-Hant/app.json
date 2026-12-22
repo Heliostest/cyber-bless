@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "拿它還願",
   "app.vessels.1964fc4968": "還沒有許願小物。在今日完成一場許願儀式，就會收進一個。",
   "app.visual-style-menu.106de8b95d": "視覺風格",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"關閉視覺風格\"]",
   "app.visual-style-menu.3b06457632": "套用視覺風格",
   "app.visual-style-menu.1cfdce13ab": "為「",
   "app.visual-style-menu.3816d3043f": "」選一種喜歡的畫面",
@@ -606,5 +605,11 @@
   "app.villa.progress": "已點亮 {found} / {total} 個展位",
   "app.villa.hint": "收下小物後，它會出現在灰色輪廓的位置。",
   "app.villa.revisit": "輕點小物，回看收藏。",
-  "app.villa.locate": "去{room}看{name}"
+  "app.villa.locate": "去{room}看{name}",
+  "app.woodfish.view.front": "正面",
+  "app.woodfish.view.left": "左側",
+  "app.woodfish.view.right": "右側",
+  "app.woodfish.view.back": "背面",
+  "app.woodfish.view.top": "俯視",
+  "app.woodfish.view.bottom": "仰視"
 }

@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "이것으로 감사 전하기",
   "app.vessels.1964fc4968": "아직 소원 물건이 없어요. ‘오늘’에서 소원 의식 하나를 마치면 하나를 받아요.",
   "app.visual-style-menu.106de8b95d": "시각 스타일",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"시각 스타일 닫기\"]",
   "app.visual-style-menu.3b06457632": "시각 스타일 적용",
   "app.visual-style-menu.1cfdce13ab": "‘",
   "app.visual-style-menu.3816d3043f": "’에 어울리는 화면을 골라요",
@@ -606,5 +605,11 @@
   "app.villa.progress": "채운 자리 {found} / {total}",
   "app.villa.hint": "소품을 받으면 회색 실루엣 자리에 놓여요.",
   "app.villa.revisit": "소품을 눌러 다시 보세요.",
-  "app.villa.locate": "{room}에서 {name} 보기"
+  "app.villa.locate": "{room}에서 {name} 보기",
+  "app.woodfish.view.front": "정면",
+  "app.woodfish.view.left": "왼쪽",
+  "app.woodfish.view.right": "오른쪽",
+  "app.woodfish.view.back": "뒷면",
+  "app.woodfish.view.top": "위에서 보기",
+  "app.woodfish.view.bottom": "아래에서 보기"
 }

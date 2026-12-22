@@ -279,7 +279,6 @@ export interface MessageArguments {
   "app.vessels.cff6a847b7": {  };
   "app.vessels.1964fc4968": {  };
   "app.visual-style-menu.106de8b95d": {  };
-  "app.visual-style-menu.d3403ff69b": {  };
   "app.visual-style-menu.3b06457632": {  };
   "app.visual-style-menu.1cfdce13ab": {  };
   "app.visual-style-menu.3816d3043f": {  };
@@ -608,6 +607,12 @@ export interface MessageArguments {
   "app.villa.hint": {  };
   "app.villa.revisit": {  };
   "app.villa.locate": { "room": string | number | boolean | Date | null | undefined; "name": string | number | boolean | Date | null | undefined };
+  "app.woodfish.view.front": {  };
+  "app.woodfish.view.left": {  };
+  "app.woodfish.view.right": {  };
+  "app.woodfish.view.back": {  };
+  "app.woodfish.view.top": {  };
+  "app.woodfish.view.bottom": {  };
   "app.woodfish.progress": { "n": number; "min": number };
   "app.wish.returnSummary": { "status": string | number | boolean | Date | null | undefined; "method": string | number | boolean | Date | null | undefined };
   "app.wish.effortPast": {  };
@@ -817,6 +822,11 @@ export interface MessageArguments {
   "developer.environment.komorebi": {  };
   "developer.trees.komorebi": {  };
   "developer.grass.komorebi": {  };
+  "developer.gesture.drag": {  };
+  "developer.gesture.tilt": {  };
+  "developer.gesture.spin": {  };
+  "developer.gesture.gyro": {  };
+  "developer.gesture.wishWrite": {  };
   "debug.button": {  };
   "debug.title": {  };
   "debug.close": {  };
@@ -2316,7 +2326,7 @@ export interface MessageArguments {
   "scene.korean-yutnori.scene.copy.206d5ab7": { "p0": string | number | boolean | Date | null | undefined };
   "scene.korean-yutnori.scene.copy.f14453b1": { "p0": string | number | boolean | Date | null | undefined; "p1": string | number | boolean | Date | null | undefined };
   "scene.korean-yutnori.scene.copy.e5d96ea4": { "p0": string | number | boolean | Date | null | undefined };
-  "scene.korean-yutnori.scene.copy.61a69c46": { "p0": string | number | boolean | Date | null | undefined; "p1": string | number | boolean | Date | null | undefined; "p2": string | number | boolean | Date | null | undefined; "p3": string | number | boolean | Date | null | undefined };
+  "scene.korean-yutnori.scene.copy.61a69c46": { "p0": string | number | boolean | Date | null | undefined; "p2": string | number | boolean | Date | null | undefined; "p1": string | number | boolean | Date | null | undefined; "p3": string | number | boolean | Date | null | undefined };
   "scene.korean-yutnori.scene.copy.e34c5303": {  };
   "scene.korean-yutnori.scene.copy.5692554d": { "p0": string | number | boolean | Date | null | undefined };
   "scene.korean-yutnori.scene.copy.78e4acae": { "p0": string | number | boolean | Date | null | undefined; "p1": string | number | boolean | Date | null | undefined };
@@ -3497,5 +3507,21 @@ export interface MessageArguments {
   "scene.brat-bride-cloth.smoothing.settling": {  };
   "scene.brat-bride-cloth.smoothing.smoothing": {  };
   "scene.brat-bride-cloth.smoothing.finishing": {  };
+  "scene.placement-inspection.sentences": { "first": string | number | boolean | Date | null | undefined; "second": string | number | boolean | Date | null | undefined };
+  "scene.korean-sotdae.autoPlace": {  };
+  "scene.chinese-steelyard.liftAndLower": {  };
+  "scene.mongolian-ovoo.finishLap": { "count": string | number | boolean | Date | null | undefined };
+  "scene.malawi-sansi.model.name.la": {  };
+  "scene.malawi-sansi.model.name.fa": {  };
+  "scene.malawi-sansi.model.name.re": {  };
+  "scene.malawi-sansi.model.name.do": {  };
+  "scene.malawi-sansi.model.name.mi": {  };
+  "scene.malawi-sansi.model.name.so": {  };
+  "scene.malawi-sansi.model.name.si": {  };
+  "scene.korean-yutnori.result.mo": {  };
+  "scene.korean-yutnori.result.do": {  };
+  "scene.korean-yutnori.result.gae": {  };
+  "scene.korean-yutnori.result.geol": {  };
+  "scene.korean-yutnori.result.yut": {  };
 }
 export type MessageId = keyof MessageArguments;

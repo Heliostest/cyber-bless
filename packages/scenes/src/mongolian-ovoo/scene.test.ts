@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { setInteractionVariant } from '@wbr/shared/interaction-variant'
+import { configureLocale, translate } from '@wbr/i18n'
+import { localizeSceneOverlay } from '../scene-localization'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -329,4 +331,20 @@ it('B allows the helper to settle the current circuit after one second', () => {
     s.run(1)
     expect(s.progress).toEqual([1])
   } finally { setInteractionVariant('A') }
+})
+
+it('B offers to finish the pending lap while the playground reports completed revolutions', () => {
+  setInteractionVariant('B')
+  const s = mount(1), stop = localizeSceneOverlay(s.overlay)
+  try {
+    s.button.click()
+    s.run(1.05)
+    expect(s.progress).toEqual([])
+    configureLocale('en')
+    expect(s.button.textContent).toBe('Assist · Finish lap 2')
+    expect(s.button.getAttribute('aria-label')).toBe('Finish lap 2')
+    expect(translate('完成第 {count} 圈', { count: 2 })).toBe('Completed 2 revolutions')
+    s.button.click()
+    expect(s.progress).toEqual([2])
+  } finally { stop(); configureLocale('zh-Hans'); setInteractionVariant('A') }
 })

@@ -36,7 +36,7 @@
   "developer.Playground.b073db9c": "準備完了",
   "developer.Playground.fad76a70": "不明なジェスチャー",
   "developer.Playground.3441c1e4": "利用可能：{gestures}",
-  "developer.Playground.1a97b159": "dragに戻る",
+  "developer.Playground.1a97b159": "ドラッグのテストに戻る",
   "developer.SceneComplete.dd59cb3a": "このひとときが残りました",
   "developer.SceneComplete.77927d76": "この思いを胸に、今日の暮らしを続けましょう。",
   "developer.SceneComplete.89b9437a": "回廊に戻る",
@@ -118,5 +118,10 @@
   "developer.grass.help": "草の葉と地表の色をプレビュー。デバッグ中の選択と進行状況を維持します。",
   "developer.environment.komorebi": "Komorebi · 冷たい影と暖かい光",
   "developer.trees.komorebi": "Komorebi · 樹種1",
-  "developer.grass.komorebi": "Komorebi"
+  "developer.grass.komorebi": "Komorebi",
+  "developer.gesture.drag": "ドラッグ",
+  "developer.gesture.tilt": "傾ける",
+  "developer.gesture.spin": "回転",
+  "developer.gesture.gyro": "ジャイロ",
+  "developer.gesture.wishWrite": "願いを書く"
 }

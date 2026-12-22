@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "拿它还愿",
   "app.vessels.1964fc4968": "还没有许愿小物。在今日完成一场许愿仪式，就会收进一个。",
   "app.visual-style-menu.106de8b95d": "视觉风格",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"关闭视觉风格\"]",
   "app.visual-style-menu.3b06457632": "应用视觉风格",
   "app.visual-style-menu.1cfdce13ab": "为「",
   "app.visual-style-menu.3816d3043f": "」选一种喜欢的画面",
@@ -606,5 +605,11 @@
   "app.villa.progress": "已点亮 {found} / {total} 个展位",
   "app.villa.hint": "收下小物后，它会出现在灰色轮廓的位置。",
   "app.villa.revisit": "轻点小物，回看收藏。",
-  "app.villa.locate": "去{room}看{name}"
+  "app.villa.locate": "去{room}看{name}",
+  "app.woodfish.view.front": "正面",
+  "app.woodfish.view.left": "左侧",
+  "app.woodfish.view.right": "右侧",
+  "app.woodfish.view.back": "背面",
+  "app.woodfish.view.top": "俯视",
+  "app.woodfish.view.bottom": "仰视"
 }

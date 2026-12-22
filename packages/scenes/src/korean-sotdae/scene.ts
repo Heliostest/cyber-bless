@@ -15,6 +15,7 @@ import { createKoreanSotdaeModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
 const ACTIONS = ['提起鸟竿', '扶竿立正', '落竿寄愿']
+const COPY = { autoPlace: '靠近后自动放好。' }
 const HINTS = ['按住木竿向上拖，轻轻提起鸟竿。','按住木竿向上拖，将鸟竿缓缓扶正。','按住木竿向下拖，让竿脚稳稳落地。','鸟竿已立稳，愿你与牵挂的人平安。']
 const MOVING = ['木鸟与长竿缓缓提起……','长竿慢慢扶正，木鸟迎向天空……','竿脚轻落承孔，稳稳安放……']
 const ease = (t: number) => t * t * (3 - 2 * t)
@@ -51,7 +52,7 @@ export function createKoreanSotdae(ctx: SceneContext): SceneInstance {
   const removeCues = model.targets.map((target, i) => addInteractionCue(target!, { kind: 'drag', destination: () => placement.destination(2), targetLabel: '当前安放位置', label: ACTIONS[2]!, anchor: model.anchors[i], priority: 3, enabled: () => !!inspection?.canPlace() && inputActive() && !motion && at === i }))
   const touch = createTouchTarget(canvas, camera, scene), down = new THREE.Vector2(), previous = new THREE.Vector2()
   const axes = (dx: number, dy: number) => directionalAxes(directions[at]!, dx, dy)
-  const carryHint = () => interactionB && at < 3 ? '靠近后自动放好' : HINTS[at === 3 ? 3 : 2]!
+  const carryHint = () => interactionB && at < 3 ? COPY.autoPlace : HINTS[at === 3 ? 3 : 2]!
   const reset = () => { placement.cancel(); moved = invalid = false; pathTravel = maxCross = maxAlong = minAlong = backtrack = along = 0; if (!motion && !disposed) restore(); updateDirectionalDragHint(ui.hintEl, false, carryHint(), safe) }
   const guardedEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']
   const guardCallbackInput = (event: Event) => { if (notifying) event.stopImmediatePropagation() }

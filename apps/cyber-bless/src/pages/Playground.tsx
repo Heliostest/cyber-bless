@@ -8,15 +8,13 @@ import {
   createWishWrite,
   type GestureHandle,
 } from '@wbr/gestures'
-import { assertSafeCopy } from '@wbr/shared'
+import { assertSafeCopy, type GestureKind } from '@wbr/shared'
 import { translate as tr, type MessageValues } from '@wbr/i18n'
 import { useDeveloperLocale } from '../locale'
+import { GESTURES, gestureLabel } from './gesture-labels'
 
-const GESTURES = ['drag', 'tilt', 'spin', 'gyro', 'wishWrite'] as const
-type GestureName = (typeof GESTURES)[number]
-
-function isGestureName(value: string | undefined): value is GestureName {
-  return GESTURES.includes(value as GestureName)
+function isGestureName(value: string | undefined): value is GestureKind {
+  return GESTURES.some(gesture => gesture === value)
 }
 
 type Status = { source: string; values?: MessageValues }
@@ -29,7 +27,7 @@ function setSafeStatus(
 }
 
 function createGesture(
-  name: GestureName,
+  name: GestureKind,
   setStatus: (text: Status) => void,
 ): GestureHandle {
   const status = (text: string, values?: MessageValues) => setSafeStatus(setStatus, text, values)
@@ -63,7 +61,7 @@ function createGesture(
   }
 }
 
-function hintFor(name: GestureName): string {
+function hintFor(name: GestureKind): string {
   switch (name) {
     case 'drag':
       return tr('在画面上按住拖动，松手结束。')
@@ -116,8 +114,8 @@ export function Playground() {
     return (
       <main className="page">
         <h1>{tr('未知手势')}</h1>
-        <p>{tr('可用：{gestures}', { gestures: GESTURES.join(', ') })}</p>
-        <Link to="/playground/drag">{tr('回到 drag')}</Link>
+        <p>{tr('可用：{gestures}', { gestures: GESTURES.map(gestureLabel).join(' · ') })}</p>
+        <Link to="/playground/drag">{tr('回到拖动试验')}</Link>
       </main>
     )
   }
@@ -128,7 +126,7 @@ export function Playground() {
         <div className="gesture-links">
           {GESTURES.map((g) => (
             <Link key={g} to={`/playground/${g}`} aria-current={g === gesture}>
-              {g}
+              {gestureLabel(g)}
             </Link>
           ))}
         </div>

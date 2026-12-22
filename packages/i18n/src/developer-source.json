@@ -36,7 +36,6 @@
   "就绪": "developer.Playground.b073db9c",
   "未知手势": "developer.Playground.fad76a70",
   "可用：{gestures}": "developer.Playground.3441c1e4",
-  "回到 drag": "developer.Playground.1a97b159",
   "这一刻已留下": "developer.SceneComplete.dd59cb3a",
   "带着这份心意，继续今天的生活。": "developer.SceneComplete.77927d76",
   "回廊": "developer.SceneComplete.89b9437a",
@@ -57,5 +56,11 @@
   "互动 A/B": "developer.interaction.title",
   "A · 当前版": "developer.interaction.current",
   "B · 改进版": "developer.interaction.improved",
-  "切换时会重新加载当前场景。": "developer.interaction.help"
+  "切换时会重新加载当前场景。": "developer.interaction.help",
+  "拖动": "developer.gesture.drag",
+  "倾斜": "developer.gesture.tilt",
+  "旋转": "developer.gesture.spin",
+  "陀螺仪": "developer.gesture.gyro",
+  "写心愿": "developer.gesture.wishWrite",
+  "回到拖动试验": "developer.Playground.1a97b159"
 }

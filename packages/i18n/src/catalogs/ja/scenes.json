@@ -2313,5 +2313,21 @@
   "scene.brat-bride-cloth.smoothing.carry": "布を持ち上げ、屋外の窓台へ運んで、そっと置きましょう。",
   "scene.brat-bride-cloth.smoothing.settling": "布が窓台にそっと下ります。近くでゆっくりならしましょう……",
   "scene.brat-bride-cloth.smoothing.smoothing": "布の上を左右になでて、残っているしわをゆっくり伸ばしましょう。",
-  "scene.brat-bride-cloth.smoothing.finishing": "しわが伸び、布が窓辺に落ち着きます……"
+  "scene.brat-bride-cloth.smoothing.finishing": "しわが伸び、布が窓辺に落ち着きます……",
+  "scene.placement-inspection.sentences": "{first}{second}",
+  "scene.korean-sotdae.autoPlace": "近づけると自動で置かれます。",
+  "scene.chinese-steelyard.liftAndLower": "竿をそっと持ち上げ、ゆっくり下ろして安定させる",
+  "scene.mongolian-ovoo.finishLap": "{count, number}周目を終える",
+  "scene.malawi-sansi.model.name.la": "ラ",
+  "scene.malawi-sansi.model.name.fa": "ファ",
+  "scene.malawi-sansi.model.name.re": "レ",
+  "scene.malawi-sansi.model.name.do": "ド",
+  "scene.malawi-sansi.model.name.mi": "ミ",
+  "scene.malawi-sansi.model.name.so": "ソ",
+  "scene.malawi-sansi.model.name.si": "シ",
+  "scene.korean-yutnori.result.mo": "モ",
+  "scene.korean-yutnori.result.do": "ト",
+  "scene.korean-yutnori.result.gae": "ケ",
+  "scene.korean-yutnori.result.geol": "コル",
+  "scene.korean-yutnori.result.yut": "ユッ"
 }

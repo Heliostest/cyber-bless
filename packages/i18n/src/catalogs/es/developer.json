@@ -36,7 +36,7 @@
   "developer.Playground.b073db9c": "Listo",
   "developer.Playground.fad76a70": "Gesto desconocido",
   "developer.Playground.3441c1e4": "Disponibles: {gestures}",
-  "developer.Playground.1a97b159": "Volver a drag",
+  "developer.Playground.1a97b159": "Volver a la prueba de arrastre",
   "developer.SceneComplete.dd59cb3a": "Este instante queda guardado",
   "developer.SceneComplete.77927d76": "Lleva estas palabras contigo para seguir el día.",
   "developer.SceneComplete.89b9437a": "Volver a la galería",
@@ -118,5 +118,10 @@
   "developer.grass.help": "Vista previa de las hojas y el suelo. La selección se conserva durante la depuración sin reiniciar el progreso.",
   "developer.environment.komorebi": "Komorebi · Sombra fría, luz cálida",
   "developer.trees.komorebi": "Komorebi · Árbol 1",
-  "developer.grass.komorebi": "Komorebi"
+  "developer.grass.komorebi": "Komorebi",
+  "developer.gesture.drag": "Arrastrar",
+  "developer.gesture.tilt": "Inclinar",
+  "developer.gesture.spin": "Girar",
+  "developer.gesture.gyro": "Giroscopio",
+  "developer.gesture.wishWrite": "Escribir un deseo"
 }

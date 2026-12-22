@@ -2,9 +2,9 @@
 import { setInteractionVariant } from '@wbr/shared/interaction-variant'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { configureLocale, SUPPORTED_LOCALES } from '@wbr/i18n'
+import { configureLocale, SUPPORTED_LOCALES, translateScene } from '@wbr/i18n'
 import { createPosePlacement } from './pose-placement'
-import { addKeyboardPlacementInspection, setPlacementHint } from './placement-inspection'
+import { addKeyboardPlacementInspection, placementSentences, setPlacementHint } from './placement-inspection'
 import { localizeSceneOverlay } from './scene-localization'
 
 afterEach(() => configureLocale('zh-Hans'))
@@ -22,6 +22,22 @@ function fixture() {
   const key=(key:string)=>button.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
   return{root,button,placement,prepare,stop,key,inactive:()=>{active=false}}
 }
+
+it.each(SUPPORTED_LOCALES)('separates both instructions and inspection help after switching to %s', locale => {
+  const hint = document.createElement('div')
+  const first = '新年的石榴已备在门槛上。拿住果实，提到门前的提示位置。'
+  const second = '拿住石榴，把它移到门槛中央上方的提示位置。'
+  const help = '单指拖动拿放；双指拖动可转动查看。'
+  setPlacementHint(hint, placementSentences(first, second), true, () => {})
+  const stop = localizeSceneOverlay(hint)
+  try {
+    configureLocale(locale)
+    const separator = ['zh-Hans', 'zh-Hant', 'ja'].includes(locale) ? '' : ' '
+    expect(hint.textContent).toBe([first, second, help].map(text => translateScene(text)).join(separator))
+    setPlacementHint(hint, second, false, () => {})
+    expect(hint.textContent).toBe(translateScene(second))
+  } finally { stop() }
+})
 
 it.each(SUPPORTED_LOCALES)('keeps placement instructions touch-only after switching to %s', locale => {
   const s=fixture(), overlay=document.createElement('div'), hint=document.createElement('div')

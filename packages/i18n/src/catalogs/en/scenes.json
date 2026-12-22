@@ -2313,5 +2313,21 @@
   "scene.brat-bride-cloth.smoothing.carry": "Pick up the cloth, move it to the outside windowsill and gently lay it down.",
   "scene.brat-bride-cloth.smoothing.settling": "The cloth settles on the sill. Move closer to smooth it out…",
   "scene.brat-bride-cloth.smoothing.smoothing": "Stroke left and right across the cloth to gently flatten the remaining folds.",
-  "scene.brat-bride-cloth.smoothing.finishing": "The folds relax, leaving the cloth resting neatly by the window…"
+  "scene.brat-bride-cloth.smoothing.finishing": "The folds relax, leaving the cloth resting neatly by the window…",
+  "scene.placement-inspection.sentences": "{first} {second}",
+  "scene.korean-sotdae.autoPlace": "The pole settles into place when it gets close.",
+  "scene.chinese-steelyard.liftAndLower": "Gently lift the steelyard, then lower it until steady",
+  "scene.mongolian-ovoo.finishLap": "Finish lap {count, number}",
+  "scene.malawi-sansi.model.name.la": "La",
+  "scene.malawi-sansi.model.name.fa": "Fa",
+  "scene.malawi-sansi.model.name.re": "Re",
+  "scene.malawi-sansi.model.name.do": "Do",
+  "scene.malawi-sansi.model.name.mi": "Mi",
+  "scene.malawi-sansi.model.name.so": "Sol",
+  "scene.malawi-sansi.model.name.si": "Ti",
+  "scene.korean-yutnori.result.mo": "Mo",
+  "scene.korean-yutnori.result.do": "Do",
+  "scene.korean-yutnori.result.gae": "Gae",
+  "scene.korean-yutnori.result.geol": "Geol",
+  "scene.korean-yutnori.result.yut": "Yut"
 }

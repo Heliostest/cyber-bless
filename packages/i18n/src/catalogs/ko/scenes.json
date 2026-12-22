@@ -2313,5 +2313,21 @@
   "scene.brat-bride-cloth.smoothing.carry": "천을 들어 바깥 창턱으로 옮긴 뒤 살며시 내려놓으세요.",
   "scene.brat-bride-cloth.smoothing.settling": "천이 창턱에 살며시 놓여요. 가까이에서 천천히 펴 보세요…",
   "scene.brat-bride-cloth.smoothing.smoothing": "천 위를 좌우로 쓸어 남은 주름을 천천히 펴 주세요.",
-  "scene.brat-bride-cloth.smoothing.finishing": "주름이 펴지고 천이 창가에 가지런히 놓여요…"
+  "scene.brat-bride-cloth.smoothing.finishing": "주름이 펴지고 천이 창가에 가지런히 놓여요…",
+  "scene.placement-inspection.sentences": "{first} {second}",
+  "scene.korean-sotdae.autoPlace": "가까이 가져가면 자동으로 놓여요.",
+  "scene.chinese-steelyard.liftAndLower": "저울대를 살짝 들었다가 천천히 내려놓기",
+  "scene.mongolian-ovoo.finishLap": "{count, number}번째 바퀴 마치기",
+  "scene.malawi-sansi.model.name.la": "라",
+  "scene.malawi-sansi.model.name.fa": "파",
+  "scene.malawi-sansi.model.name.re": "레",
+  "scene.malawi-sansi.model.name.do": "도",
+  "scene.malawi-sansi.model.name.mi": "미",
+  "scene.malawi-sansi.model.name.so": "솔",
+  "scene.malawi-sansi.model.name.si": "시",
+  "scene.korean-yutnori.result.mo": "모",
+  "scene.korean-yutnori.result.do": "도",
+  "scene.korean-yutnori.result.gae": "개",
+  "scene.korean-yutnori.result.geol": "걸",
+  "scene.korean-yutnori.result.yut": "윷"
 }

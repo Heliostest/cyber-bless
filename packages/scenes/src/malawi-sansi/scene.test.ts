@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { setInteractionVariant } from '@wbr/shared/interaction-variant'
+import { configureLocale, message, SUPPORTED_LOCALES } from '@wbr/i18n'
+import { localizeSceneOverlay } from '../scene-localization'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import * as Gestures from '@wbr/gestures'
@@ -87,6 +89,22 @@ function first(s: ReturnType<typeof mount>, p: THREE.Vector3) {
 
 describe('Sansi free performance', () => {
   const keys = (s: ReturnType<typeof mount>) => Array.from(s.overlay.querySelectorAll<HTMLButtonElement>('.scene-sansi-key'))
+  it('keeps the same localized notes on the keys, cues, titles and accessible names', () => {
+    const s = mount(), stop = localizeSceneOverlay(s.overlay)
+    const names = ['780793f2', 'la', 'fa', 're', 'do', 'mi', 'so', 'si', 'fab82409']
+    try {
+      for (const locale of SUPPORTED_LOCALES) {
+        configureLocale(locale)
+        keys(s).forEach((button, i) => {
+          const note = message(`scene.malawi-sansi.model.name.${names[i]}`)
+          expect(button.textContent).toBe(note)
+          expect(button.title).toContain(note)
+          expect(button.getAttribute('aria-label')).toContain(note)
+          if (i !== 4) expect(s.scene.getObjectByName(targetName(i))!.userData.interactionCues[0].label).toBe(note)
+        })
+      }
+    } finally { stop(); configureLocale('zh-Hans') }
+  })
   const tap = (s: ReturnType<typeof mount>, key: number) => { const p=s.point(targetName(key),anchor(0));event(s.hit,'pointerdown',p);event(s.hit,'pointerup',p) }
   it('describes touch performance and note buttons without requiring a physical keyboard',()=>{
     const s=mount()

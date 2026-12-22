@@ -278,7 +278,6 @@
   "app.vessels.cff6a847b7": "Usar para agradecer",
   "app.vessels.1964fc4968": "Ainda não há recordações de desejos. Conclua um ritual de desejos em Hoje para recolher uma.",
   "app.visual-style-menu.106de8b95d": "Estilo visual",
-  "app.visual-style-menu.d3403ff69b": "button[aria-label=\"关闭视觉风格\"]",
   "app.visual-style-menu.3b06457632": "Aplicar o estilo visual",
   "app.visual-style-menu.1cfdce13ab": "Para «",
   "app.visual-style-menu.3816d3043f": "», escolha uma imagem de que goste",
@@ -606,5 +605,11 @@
   "app.villa.progress": "Espaços preenchidos · {found} / {total}",
   "app.villa.hint": "Cada lembrança que você guardar ocupará o lugar de uma silhueta cinza.",
   "app.villa.revisit": "Toque em uma lembrança para revê-la.",
-  "app.villa.locate": "Ver “{name}” em “{room}”"
+  "app.villa.locate": "Ver “{name}” em “{room}”",
+  "app.woodfish.view.front": "Frente",
+  "app.woodfish.view.left": "Esquerda",
+  "app.woodfish.view.right": "Direita",
+  "app.woodfish.view.back": "Trás",
+  "app.woodfish.view.top": "De cima",
+  "app.woodfish.view.bottom": "De baixo"
 }

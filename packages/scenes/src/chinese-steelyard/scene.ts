@@ -4,7 +4,6 @@ import { createDebugRenderStyle } from '@wbr/scene-runtime/debug-render-style'
 import { addInteractionCue } from '../scene-localization'
 import type { SceneContext, SceneInstance } from '../contract'
 import { createFreePlacementPointer } from '../free-placement-pointer'
-import { sceneJoin } from '../scene-localization'
 import { insideCanvas } from '../touch-target'
 import { createPosePlacement } from '../pose-placement'
 import { createTouchTarget } from '../touch-target'
@@ -14,6 +13,7 @@ import { createSteelyardModel } from './model'
 
 type Checkpoint = 0 | 1 | 2 | 3
 const ACTIONS = ['移砣找平', '轻提秤杆', '缓放停稳']
+const COPY = { liftAndLower: '轻提秤杆，再缓放停稳' }
 const HINTS = [
  '沿木杆移动完整秤砣，对准提示标记，让木杆慢慢找平。',
  '握住上方提环，将整秤提到提示标记处。',
@@ -53,7 +53,7 @@ export function createChineseSteelyard(ctx: SceneContext): SceneInstance {
   let departed = false
   const lifting = () => interactionB && at === 1 && !departed
   const placementHint = () => HINTS[lifting() ? 1 : at === 3 ? 3 : placementStep(at)]!
-  const placementAction = () => at === 0 ? ACTIONS[0]! : sceneJoin(ACTIONS[1]!, ACTIONS[2]!)
+  const placementAction = () => at === 0 ? ACTIONS[0]! : COPY.liftAndLower
   const placementRoots=[model.weight,model.root,model.root],placementAnchors=model.anchors
   const isPlacementStep=(step:number)=>step>0
   const placement=createPosePlacement(canvas,camera,{pose:model.pose,roots:placementRoots,targets:model.targets,anchors:placementAnchors},scene,{requireDeparture:()=>at===1 && (!interactionB || !departed)})

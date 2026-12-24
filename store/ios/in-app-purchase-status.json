@@ -5,7 +5,7 @@
   "createdByThisRun": false,
   "product": {
     "id": "6822274692",
-    "name": "一日一念永久解锁",
+    "name": "一日一愿永久解锁",
     "productId": "com.helio.cyberbless.full_unlock",
     "inAppPurchaseType": "NON_CONSUMABLE",
     "state": "MISSING_METADATA",
@@ -21,7 +21,7 @@
   "localizations": [
     {
       "id": "69c7a727-7f05-48e9-ae1e-a8cf0daab918",
-      "name": "一日一念永久解锁",
+      "name": "一日一愿永久解锁",
       "locale": "zh-Hans",
       "description": "永久解锁完整体验，一次购买，没有订阅。"
     }

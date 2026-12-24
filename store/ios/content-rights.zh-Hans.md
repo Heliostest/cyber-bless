@@ -1,10 +1,10 @@
-# 一日一念内容版权声明
+# 一日一愿内容版权声明
 
-确认日期：2026-10-13。应用：一日一念；App Store Connect ID：6821271597；Bundle ID：com.helio.cyberbless。
+确认日期：2026-10-13。应用：一日一愿；App Store Connect ID：6821271597；Bundle ID：com.helio.cyberbless。
 
 Copyright (c) 2026 He Li
 
-一日一念由个人开发者 He Li 制作。开发者确认，两张随包 UI 图片 `wishes.png` 和 `rituals.png` 为自行制作或为本项目生成，可用于本应用发行。
+一日一愿由个人开发者 He Li 制作。开发者确认，两张随包 UI 图片 `wishes.png` 和 `rituals.png` 为自行制作或为本项目生成，可用于本应用发行。
 
 2026-10-31 更新：旧仪式拼图 `rituals.png` 已退役删除，当前只保留纪念章使用的 `wishes.png`；仪式图标使用新生成的 soft3d 资产。上述确认及旧图片哈希、Apple 保存回执保留为历史记录；版权脚本仅校验当前资源清单中仍随包的参考图片。
 

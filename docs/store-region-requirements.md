@@ -1,6 +1,6 @@
 # 一日一愿：首发地区备案与资质核查
 
-核查日期：2026-10-13。应用：一日一念，`com.helio.cyberbless`，App Store Connect `6821271597`。本文为本次发布的资料核查记录；没有修改商店地区，也没有办理或取得任何许可证。
+核查日期：2026-10-13。应用：一日一愿，`com.helio.cyberbless`，App Store Connect `6821271597`。本文为本次发布的资料核查记录；没有修改商店地区，也没有办理或取得任何许可证。
 
 本次研究前，商店选中了 175 个地区。已知德国状态包含 `TRADER_STATUS_NOT_PROVIDED`；中国大陆和越南当时只有尚未发布相关状态，没有读到明确的缺少 ICP、游戏许可错误。因此下表中的条件性许可，不能写成 Apple 已确认本应用缺证。
 
@@ -66,7 +66,7 @@ Apple 要求在越南发行的游戏具有当地许可。越南官方最新说�
 
 Apple 指定的 RCN 条件包括 GRAC 的 KR-19 分级、特定成人 Casino 应用，或 Games/Entertainment 中频繁/强烈的模拟赌博、性裸露、酒烟毒品、写实暴力。当前低龄、无这些内容的 App 没有证据触发；所有 App 都办理 GRAC 的说法不成立。[Apple 韩国 RCN 条件](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)
 
-2026-08-12 起，已有 GRAC 官方分级的应用可在新版本提交时用 RCN 覆盖韩国年龄分级；2026 年 10 月部分低频粗俗语言/成人主题对应年龄上调。这是分级更新，并非对一日一念新增了通用营业许可。[Apple 韩国分级更新](https://developer.apple.com/news/?id=oj3r9pvw)
+2026-08-12 起，已有 GRAC 官方分级的应用可在新版本提交时用 RCN 覆盖韩国年龄分级；2026 年 10 月部分低频粗俗语言/成人主题对应年龄上调。这是分级更新，并非对一日一愿新增了通用营业许可。[Apple 韩国分级更新](https://developer.apple.com/news/?id=oj3r9pvw)
 
 如果实际触发单独审批，向 [GRAC](https://www.grac.or.kr/english/) 咨询；境外开发者可能需韩国出版商/代理或本地机构，准备游戏说明、内容摘要、画面视频、游戏文件、费用证明及当地发行主体证明。评级机构 FAQ 说明，移动开放市场符合条件的低龄游戏可由平台分类；海外主体直接申请有资格限制。[韩国 GCRB 申请说明](https://www.gcrb.or.kr/English/Enforcement/Enforcement.aspx)
 
@@ -76,7 +76,7 @@ Apple 的韩国经营信息规则另有“开发者本身位于韩国”的适�
 
 DSA经营者包括与商业、手艺或职业相关活动中的自然人，个人账号不自动等于非经营者。Apple的非经营者爱好者示例要求没有商业化意图；开发者随后明确考虑买断收费，因此本项目不再按早先非商业用途信息填写非经营者，现按经营者方向准备。[Apple DSA 自评及填写路径](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
 
-当前实测入口为：一日一念 → App 信息 → App Store法规和许可 → DSA“设置”，Apple要求先在商务 → 协议完成账号级声明。按当前商业化意图，已进入经营者联系资料表单，但尚未填资料或完成提交；经营者需要经明确授权的公开地址或邮政信箱、电话、邮箱，以及相应验证和地址证明。账号级声明完成后，再核对各应用自己的状态；不能把某个应用的纯爱好用途自动扩展到整个账号，也不能把审核用途的电话号码自动公开。即使不在欧盟发行，Apple仍要求声明身份。[Apple DSA 保存与验证步骤](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
+当前实测入口为：一日一愿 → App 信息 → App Store法规和许可 → DSA“设置”，Apple要求先在商务 → 协议完成账号级声明。按当前商业化意图，已进入经营者联系资料表单，但尚未填资料或完成提交；经营者需要经明确授权的公开地址或邮政信箱、电话、邮箱，以及相应验证和地址证明。账号级声明完成后，再核对各应用自己的状态；不能把某个应用的纯爱好用途自动扩展到整个账号，也不能把审核用途的电话号码自动公开。即使不在欧盟发行，Apple仍要求声明身份。[Apple DSA 保存与验证步骤](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
 
 27 国为：奥地利、比利时、保加利亚、克罗地亚、塞浦路斯、捷克、丹麦、爱沙尼亚、芬兰、法国、德国、希腊、匈牙利、爱尔兰、意大利、拉脱维亚、立陶宛、卢森堡、马耳他、荷兰、波兰、葡萄牙、罗马尼亚、斯洛伐克、斯洛文尼亚、西班牙、瑞典。英国、挪威、冰岛、瑞士不在这个欧盟 27 国名单内。[欧盟官方成员名单](https://european-union.europa.eu/easy-read_en)
 
@@ -102,7 +102,7 @@ Apple 提供 Declared Age Range，Google Play 提供 Age Signals；商店完成�
 
 ## 其他基础合规与当前年龄规则
 
-- 澳大利亚、新加坡、巴西的 18+ 下载成年核验由 Apple 执行；巴西开箱内容可被提高到 18+。一日一念当前不是 18+，没有付费开箱。它们不是需要个人开发者办理的通用 APP 备案。[Apple 2026-02-24 年龄规则](https://developer.apple.com/news/?id=f5zj08ey)
+- 澳大利亚、新加坡、巴西的 18+ 下载成年核验由 Apple 执行；巴西开箱内容可被提高到 18+。一日一愿当前不是 18+，没有付费开箱。它们不是需要个人开发者办理的通用 APP 备案。[Apple 2026-02-24 年龄规则](https://developer.apple.com/news/?id=f5zj08ey)
 - 美国 Texas 的规则不能沿用 2025 年“暂停”结论：Apple 于 2026-06-03 宣布禁令解除后，从 06-04 对新账户恢复相关年龄/家长许可流程；09-14 的支持页仍列 Texas。发布到美国时需专项核查 App 的年龄信号及重大更新处理，不是填一个许可证号即可。[Apple Texas 更新](https://developer.apple.com/news/?id=sg176nne)、[Apple 2026-09-14 地区账户规则](https://support.apple.com/en-us/125666)
 - Utah 开发者义务经 2026 年修法推迟至 **2027-05-06**；Louisiana 新法为 **2027-07-01**。Apple 02-24 新闻里的 2026 日期较旧，应以现行法律为准。当前不把这两州的未来义务写成已缺许可证。[Utah 现行 13-76-202](https://le.utah.gov/xcode/Title13/Chapter76/C13-76-S202_2026031820260318.pdf)、[Louisiana 2026 Act 185 第六节](https://www.legis.la.gov/Legis/ViewDocument.aspx?d=1475238)
 - 年龄问卷自 2026 年 9 月起还要求回答社交媒体能力问题。系统分享一段文字与提供社交发现流是不同功能；按实际能力作答，不能因选了 Lifestyle 而跳过。[Apple 社交媒体问卷更新](https://developer.apple.com/news/?id=tlur8uvi)

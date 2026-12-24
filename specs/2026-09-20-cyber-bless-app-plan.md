@@ -1,6 +1,6 @@
 # Cyber-Bless App Implementation Plan
 
-命名更新（2026-10-27）：当前工程与仓库名为 `cyber-bless`（英文 Cyber Bless，中文一日一念）；下文旧名保留为历史记录，执行以当前 README 和源码配置为准。
+命名更新（2026-12-24，承接 2026-10-27）：当前工程与仓库名为 `cyber-bless`，现行应用名称为「一日一愿」（英文 One Day, One Wish）；下文旧名保留为历史记录，执行以当前 README 和源码配置为准。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

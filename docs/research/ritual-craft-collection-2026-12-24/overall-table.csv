@@ -1,0 +1,111 @@
+﻿序号,名称,分类,地区/文化,Cyber Bless 状态,是否开发,场景 ID,核心触控交互,来源建议,难度,批次
+1,枯山水,沙、石、砾石,日本,新（原型 ritual-relax 已做）,是,japanese-karesansui,单指在白砂面缓慢拖动竹耙，绕石耙出平行线与波纹，可微调石位,新建专卡 `japanese-karesansui`,中,批次 1
+2,盆石,沙、石、砾石,日本,新,是,japanese-bonseki,在黑漆浅盘上先放小石，再用羽毛刷沿弧线扫、筛出白色浪纹与远山,新建专卡 `japanese-bonseki`,中,批次 1
+3,盆景（盆景式微缩山水）,沙、石、砾石,日本,新,否,—,—,不做,—,—
+4,沙坛城（彩沙曼陀罗）,沙、石、砾石,藏传佛教（西藏、尼泊尔等地）,新,是,sand-funnel-geometry,握住金属漏管沿对称引导轨慢滑铺撒彩沙成几何花纹，最后可轻扫归平,使用 `PRODUCT_ORIGINAL`,中,批次 2
+5,兰戈利,沙、石、砾石,印度次大陆,新,是,indian-rangoli,手指从彩粉碟捏取彩砂，沿地面对称花瓣分区慢滑铺填并撒点花瓣,新建专卡 `indian-rangoli`,中,批次 2
+6,科拉姆,沙、石、砾石,印度南部（泰米尔纳德等）,新,是,tamil-kolam,单指捏米粉绕过地面整齐点阵，一笔接一笔拉出连续环绕的白色曲线,新建专卡 `tamil-kolam`,中,批次 2
+7,沙瓶画,沙、石、砾石,约旦（佩特拉一带的旅游手工艺）,新,是,layered-sand-bottle,轮流将多色彩沙灌入透明玻璃瓶形成波浪层，再用细长铁针沿瓶壁下压拨出山峦纹,建议 `PRODUCT_ORIGINAL`,中,批次 2
+8,纳瓦霍沙画（干画）,沙、石、砾石,美国西南部纳瓦霍（Navajo/Diné）,新（资料库已禁）,否,—,—,不做,—,—
+9,水石鉴赏,沙、石、砾石,日本（源于中国赏石）,新,是,japanese-suiseki,拿起天然山石对准雕花木座安放摆正，再以小水滴器轻洒清水润石显色,新建专卡 `japanese-suiseki`,低,批次 4
+10,平衡叠石,沙、石、砾石,现代休闲/行为艺术（多地）,相近（sumiyoshi-godairiki、mongolian-ovoo）,是,balanced-stone-stack,逐块拖起扁圆鹅卵石在木盘上缓慢左右微调重心，稳稳叠起四层石塔,使用 `PRODUCT_ORIGINAL`,中,批次 3
+11,出云大社换砂,沙、石、砾石,日本岛根县出云大社,新,否,—,—,不做,—,—
+12,沙画（沙动画）,沙、石、砾石,现代表演艺术（多国）,新,是,lightbox-sand-art,在暖光磨砂灯箱玻璃上用手指推抹、拨开和轻撒细沙，显现明暗剪影画,使用 `PRODUCT_ORIGINAL`,中,批次 3
+13,动力沙画桌,沙、石、砾石,现代产品,新,否,—,—,不做,—,—
+14,漆扇,水面漂纹与转印,中国（现代创新的大漆工艺，常称非遗体验）,新（原型 ritual-relax 已做）,是,lacquer-dip-fan,轻点水面滴入多色漂漆、单指轻划拨纹，再将素白折扇缓慢斜插浸水并提起显色,使用 `PRODUCT_ORIGINAL`,高,批次 1
+15,墨流,水面漂纹与转印,日本,相近（turkish-ebru-paper）,是,japanese-suminagashi,交替用松烟墨笔与松香清笔轻点清水扩散同心墨环，轻拂微风荡纹后覆和纸揭印,新建专卡 `japanese-suminagashi`,中,批次 1
+16,土耳其水拓画（Ebru）,水面漂纹与转印,土耳其,已有（turkish-ebru-paper）,否,—,—,不做,—,—
+17,水拓画,水面漂纹与转印,中国（与土耳其 Ebru 同类的水面拓印，国内体验活动常用此名）,相近（turkish-ebru-paper）,否,—,—,不做,—,—
+18,欧式大理石纹纸,水面漂纹与转印,欧洲（源自中亚/波斯、土耳其一带后传入）,相近（turkish-ebru-paper）,否,—,—,不做,—,—
+19,水拓彩绘（丙烯水拓）,水面漂纹与转印,现代手工（欧美流行）,相近（turkish-ebru-paper）,否,—,—,不做,—,—
+20,香篆（打篆）,香与气味,中国,新（原型 ritual-relax 已做）,是,chinese-incense-seal,轻压平整香灰、放上铜香篆模，拖勺填满篆槽刮平后垂直提模，点燃一端静看缓燃,新建专卡 `chinese-incense-seal`,高,批次 1
+21,香道（闻香、组香）,香与气味,日本,相近（chinese-incense）,否,—,—,不做,—,—
+22,隔火熏香,香与气味,中国,相近（chinese-incense、persian-esfand）,是,chinese-indirect-incense,执香箸将红炭埋入香灰堆尖戳出气孔，放上云母隔火片再轻夹香丸置于片上慢炙生烟,新建专卡 `chinese-indirect-incense`,中,批次 2
+23,炼香（自制合香）,香与气味,日本,新,是,japanese-neriko,将数味香粉舀入陶钵、滴入琥珀蜂蜜，单指画圈反复揉和搓成润泽黑香丸,新建专卡 `japanese-neriko`,中,批次 3
+24,线香花火,香与气味,日本（夏夜民俗）,新,是,japanese-senko-hanabi,点燃细纸捻后稳稳轻托不动或微倾角度，静看火球历经蕾、牡丹、松叶、散菊四态燃尽,新建专卡 `japanese-senko-hanabi`,中,批次 1
+25,阿拉伯熏香（Bakhour）,香与气味,阿拉伯半岛及中东、北非,相近（persian-esfand）,是,arabian-bakhoor,用铜夹将浸香木片放上雕花香炉（mabkhara）热炭，待白烟升起轻引折巾掠过香烟,新建专卡 `arabian-bakhoor`,低,批次 3
+26,日本茶道（点前）,茶、咖啡与倾倒,日本,相近（blang-tea）,是,japanese-matcha-temae,舀抹茶入黑乐茶碗、注热水，再执竹茶筅快速前后轻刷打出细密翠绿茶沫,新建专卡 `japanese-matcha-temae`,中,批次 2
+27,宋代点茶,茶、咖啡与倾倒,中国（宋代）,相近（blang-tea、mexican-molinillo）,是,song-diancha,向黑釉建盏分次注汤、用茶筅击拂起雪白绵密汤花，再用茶匙轻点简易水纹,新建专卡 `song-diancha`,中,批次 2
+28,工夫茶,茶、咖啡与倾倒,中国潮汕、福建等地,相近（blang-tea）,否,—,—,不做,—,—
+29,养茶宠,茶、咖啡与倾倒,中国（现代茶席常见）,新,是,clay-tea-pet,提壶将温热茶汤缓缓淋在紫砂小偶身上，再以细茶笔轻刷出温润包浆光泽,使用 `PRODUCT_ORIGINAL`,低,批次 4
+30,埃塞俄比亚咖啡仪式,茶、咖啡与倾倒,埃塞俄比亚、厄立特里亚,相近（french-coffee-mill）,是,ethiopian-buna-coffee,在铁盘上慢摇翻炒青咖啡豆至深棕油亮，再高举黑陶长颈壶（jebena）细流注满小瓷杯,新建专卡 `ethiopian-buna-coffee`,中,批次 2
+31,土耳其咖啡占卜,茶、咖啡与倾倒,土耳其（同类读杯底习俗分布更广）,新,否,—,—,不做,—,—
+32,手冲咖啡,茶、咖啡与倾倒,现代咖啡冲煮（多国）,相近（french-coffee-mill）,是,pour-over-coffee,执细嘴手冲壶在滤杯咖啡粉上画慢速同心螺旋注水，看粉层鼓泡焖蒸与琥珀液滴落,使用 `PRODUCT_ORIGINAL`,中,批次 2
+33,咖啡拉花,茶、咖啡与倾倒,现代咖啡（意大利起源的意式咖啡文化）,新,是,espresso-latte-art,倾斜拉花缸先轻注融合，再贴近杯面左右小幅轻摆并前推收尾，拉出白色树叶纹,使用 `PRODUCT_ORIGINAL`,高,批次 3
+34,折纸,纸艺：折、剪、拓、印,日本（中国也有折纸传统）,已有（crane）,否,—,—,不做,—,—
+35,中国剪纸,纸艺：折、剪、拓、印,中国,相近（polish-paper-cut）,否,—,—,不做,—,—
+36,传拓,纸艺：折、剪、拓、印,中国,相近（chinese-woodblock-print）,是,chinese-stone-rubbing,将湿宣纸覆于石刻纹样上用棕刷轻捶贴合，再执墨扑反复轻拍使黑墨衬出白色刻纹,新建专卡 `chinese-stone-rubbing`,中,批次 2
+37,鱼拓,纸艺：折、剪、拓、印,日本,相近（chinese-woodblock-print）,是,japanese-gyotaku,顺鱼鳞方向刷墨，将素宣纸覆上轻手沿鱼身轮廓摩挲按压，再缓缓揭纸显出墨韵鱼影,新建专卡 `japanese-gyotaku`,中,批次 3
+38,揉纸,纸艺：折、剪、拓、印,日本,新,是,japanese-momigami,手指反复向中心收拢揉搓和纸，再缓缓抚平展开，纸面显出柔软细腻的布革褶皱,新建专卡 `japanese-momigami`,中,批次 4
+39,卷纸艺术,纸艺：折、剪、拓、印,欧洲（约 15 世纪末后发展）,新,是,european-paper-quilling,旋转细卷纸针将彩纸条绕成同心涡卷，轻捏一端塑成水滴花瓣并逐枚拼成花朵,新建专卡 `european-paper-quilling`,中,批次 3
+40,蓝晒,纸艺：折、剪、拓、印,英国发明（1842 年），现为手工印相,新,是,cyanotype-botanical-print,在感光纸上摆好干蕨叶与花枝，拉开日光遮板看纸面渐转深蓝，再入水盘轻摇漂出白影,新建专卡 `cyanotype-botanical-print`,中,批次 1
+41,研墨,笔墨与描画,中国及东亚书法传统,新,是,east-asian-ink-grinding,滴清水入端砚池，执墨锭垂直压在砚堂慢速画圈研磨，看清水渐化浓黑发亮墨汁,新建专卡 `east-asian-ink-grinding`,低,批次 1
+42,禅绕画,笔墨与描画,美国（2000 年代创立）,新,否,—,—,不做,—,—
+43,圆点曼陀罗画,笔墨与描画,现代手工（流行于欧美及网络）,新,是,dot-pattern-stone,用粗细点画棒蘸取暖色颜料，从圆石中心向外一圈圈点出镜像对称的同心圆点,使用 `PRODUCT_ORIGINAL`,低,批次 3
+44,指甲花彩绘,笔墨与描画,印度次大陆；北非、东非、中东也有类似习俗,新,是,henna-mehndi-drawing,握住锥形海娜颜料筒在素陶手模上沿花藤路径缓慢挤出细线，待干剥落后显棕红纹样,新建专卡 `henna-mehndi-drawing`,中,批次 3
+45,蜡染（点蜡）,蜡、糖与烛,中国贵州等地少数民族；印尼峇迪同类,相近（bai-indigo-cloth）,是,wax-resist-batik,执铜蜡刀蘸熔化蜂蜡在素布勾画花纹，浸入靛蓝染缸上色，再经热水退蜡显出冰纹白花,新建专卡 `wax-resist-batik`,高,批次 2
+46,乌克兰蜡绘彩蛋,蜡、糖与烛,乌克兰及斯拉夫地区（复活节）,相近（sorbian-painted-egg）,否,—,—,不做,—,—
+47,火漆封印,蜡、糖与烛,欧洲及各地（书信封印）,新,是,wax-seal-stamp,倾倒温融酒红火漆蜡液落于信封封口，对准压下黄铜印章静候冷却后轻提显出浮雕印,新建专卡 `wax-seal-stamp`,低,批次 1
+48,蜂蜡热蜡画,蜡、糖与烛,古希腊罗马起源，现代复兴,新,否,—,—,不做,—,—
+49,卷蜂蜡蜡烛,蜡、糖与烛,现代手工（欧美）,相近（votive-candle-catholic）,否,—,—,不做,—,—
+50,糖画,蜡、糖与烛,中国民间,新,是,chinese-sugar-painting,用小铜勺舀起琥珀色热糖液，沿大理石板流畅淋画连续糖线，粘竹签轻铲立起透光,新建专卡 `chinese-sugar-painting`,中,批次 2
+51,组纽,编织、结绳、绕线,日本,相近（mizuhiki）,是,japanese-kumihimo,在圆木编台（marudai）上按口诀对角移换成对丝线玉轴，看着中心渐垂出彩纹丝绳,新建专卡 `japanese-kumihimo`,高,批次 2
+52,手鞠,编织、结绳、绕线,日本（源自中国）,新,是,japanese-temari,转动素白线球沿赤道插珠针定分线，再牵彩丝线绕球逐层绣出对称几何星芒花纹,新建专卡 `japanese-temari`,高,批次 2
+53,中国结,编织、结绳、绕线,中国,相近（mizuhiki、hongsheng-red-string、bonfim-ribbon）,否,—,—,不做,—,—
+54,编绳（Macrame）,编织、结绳、绕线,多地（水手装饰结等），现代流行,相近（mizuhiki、amazigh-woven-rug）,否,—,—,不做,—,—
+55,绞缬（日本絞り）,编织、结绳、绕线,日本（中国绞缬同类）,相近（bai-indigo-cloth）,否,—,—,不做,—,—
+56,翻绳（翻花绳）,编织、结绳、绕线,世界各地,新,否,—,—,不做,—,—
+57,湿毡,编织、结绳、绕线,中亚等地古老技艺，现代手工流行,相近（mongolian-felt-ger）,否,—,—,不做,—,—
+58,苔玉,植物与微缩庭园,日本,新,是,japanese-kokedama,将绿苔片包裹住小植物泥球，旋转球体用细麻绳一圈圈缠绕扎稳后置于素陶浅碟,新建专卡 `japanese-kokedama`,中,批次 2
+59,插花（花道）,植物与微缩庭园,日本,新,是,japanese-ikebana,修剪花枝长度，依次将主枝、客枝与衬花稳稳插入浅水盘铜剑山并微调倾角留白,新建专卡 `japanese-ikebana`,中,批次 2
+60,盆景蟠扎修剪,植物与微缩庭园,日本（中国盆景、韩国 bunjae 同类）,新,是,east-asian-bonsai,执小园艺剪修去多余杂梢，绕细铜丝微调枝干弯度，再以细嘴铜壶轻洒水雾,新建专卡 `east-asian-bonsai`,高,批次 3
+61,金缮,漆器、金属与修复,日本,新,是,japanese-kintsugi,将碎裂陶碗对缝拼合，用细笔沿裂缝涂刷生漆，再执毛管轻撒金粉并拂去余粉见金线,新建专卡 `japanese-kintsugi`,高,批次 1
+62,莳绘,漆器、金属与修复,日本,新,是,japanese-makie,在深邃黑漆盒盖上用细笔绘出原创山水枝叶漆纹，趁湿轻撒金粉并软棉抛亮,新建专卡 `japanese-makie`,中,批次 2
+63,髹漆（层层上漆）,漆器、金属与修复,中国、日本等地,新,否,—,—,不做,—,—
+64,螺钿镶嵌,漆器、金属与修复,中国（东亚其他地区也有）,新,是,east-asian-raden-inlay,执细镊将虹彩薄贝片逐枚嵌入黑漆器凹槽，覆清漆后轻磨抛光折射青紫珠光,新建专卡 `east-asian-raden-inlay`,中,批次 2
+65,掐丝珐琅（景泰蓝）,漆器、金属与修复,中国（掐丝珐琅技术源自更广的欧亚传统）,新,是,chinese-cloisonne,将弯好的细铜丝贴定铜胎花格，再用细吸蓝管逐格滴填钴蓝、松绿、暖黄釉料并磨亮,新建专卡 `chinese-cloisonne`,高,批次 2
+66,颂钵,声音器物,喜马拉雅地区（现代常用于冥想）,相近（shrine-suzu-bell、furin-wind-chime）,是,himalayan-singing-bowl,木槌轻叩钵身起音，再贴着铜钵口沿缓慢匀速画圈摩擦，激起绵长泛音与清水驻波,新建专卡 `himalayan-singing-bowl`,中,批次 1
+67,碰铃（丁夏）,声音器物,西藏及喜马拉雅地区,相近（shrine-suzu-bell、spanish-castanets）,否,—,—,不做,—,—
+68,水琴窟,声音器物,日本庭园,相近（japanese-shishi-odoshi）,是,japanese-suikinkutsu,执竹杓从蹲踞石钵舀起清水轻泼砾石孔口，静听水滴渗入地下空瓮泛起如琴回声,新建专卡 `japanese-suikinkutsu`,中,批次 3
+69,雨声棒,声音器物,拉丁美洲（以马普切 Mapuche 的仙人掌雨声棒最知名，其他地区也有类似器物）,新,是,andean-rainstick,手指上下缓慢拖拽倾斜或翻转仙人掌雨声棒，听细籽穿过木刺流下发出绵绵雨声,新建专卡 `andean-rainstick`,低,批次 1
+70,肥皂雕刻,其他慢手工,美国（1920 年代肥皂雕刻比赛推广）；泰国也有源自果蔬雕刻的传统,新,是,soap-carving,执小雕刀沿柔滑肥皂块边缘一刀刀平稳慢削，看卷曲皂屑轻落，逐步雕出圆润花苞,新建专卡 `soap-carving`,中,批次 3
+71,瓦努阿图沙画,沙、石、砾石,瓦努阿图（美拉尼西亚）,新（资料库已评 B 档）,否,—,—,不做,—,—
+72,索纳沙画,沙、石、砾石,安哥拉东部、赞比亚西北部及刚果（金）乔奎人等,新,是,chokwe-sona-sand,先在沙盘按出奇偶互质点阵，再单指不抬手沿引导线绕点一笔画出闭合回环,新建专卡 `chokwe-sona-sand`,中,批次 2
+73,光面泥团子,沙、石、砾石,日本,新,是,japanese-dorodango,把湿泥团滚圆后薄撒细干土，再用软布沿球面反复画圈抛光直至泛出镜面光泽,新建专卡 `japanese-dorodango`,低,批次 1
+74,谐振摆画线（沙摆）,沙、石、砾石,现代科学艺术（19 世纪起流行于欧美及多地）,新,是,sand-pendulum,拖动悬挂的黄铜漏沙摆锤定好偏移角度轻放，观看细沙在摆动中自然绘出李萨如纹,使用 `PRODUCT_ORIGINAL`,低,批次 3
+75,摩洛哥薄荷茶,茶、咖啡与倾倒,摩洛哥及北非马格里布地区,相近（blang-tea）,是,maghrebi-mint-tea,执雕花长嘴银茶壶缓缓抬高，以优雅抛物细流高冲进彩纹玻璃杯激起顶部茶沫冠,新建专卡 `maghrebi-mint-tea`,中,批次 2
+76,马黛茶冲泡,茶、咖啡与倾倒,阿根廷、乌拉圭、巴拉圭及巴西南部,相近（blang-tea）,是,south-american-mate,轻倾葫芦杯晃出茶叶斜坡，插稳金属滤吸管，再沿低洼一侧缓缓注入热水,新建专卡 `south-american-mate`,低,批次 3
+77,土耳其铜壶煮咖啡,茶、咖啡与倾倒,土耳其及中东、巴尔干地区,相近（french-coffee-mill）,是,turkish-cezve-coffee,执长柄铜壶在暖热沙盘上慢移控温，待暗金咖啡泡沫升至壶口时及时提起并舀沫入杯,新建专卡 `turkish-cezve-coffee`,中,批次 3
+78,和纸抄纸,纸艺：折、剪、拓、印,日本（中国宣纸捞纸同类）,新,是,japanese-washi-making,双手执竹帘木框沉入乳白纸浆槽，前后左右有节奏轻摇交织纤维，再提起沥水成纸,新建专卡 `japanese-washi-making`,高,批次 1
+79,折染和纸,纸艺：折、剪、拓、印,日本,相近（bai-indigo-cloth）,是,japanese-orizome,将折叠成三角形的和纸两角依次轻蘸彩染碟看颜色晕开，再逐层展开显现对称花纹,新建专卡 `japanese-orizome`,中,批次 2
+80,墨西哥凿刻剪纸,纸艺：折、剪、拓、印,墨西哥,相近（polish-paper-cut）,是,mexican-papel-picado,在叠层薄彩纸上执小凿与木槌逐点轻敲冲切出几何镂空孔，再揭起垂挂成透光彩旗,新建专卡 `mexican-papel-picado`,中,批次 3
+81,东亚线装书装帧,纸艺：折、剪、拓、印,中国、日本、韩国、越南,新,是,east-asian-stab-binding,用木锥在齐整书脊压出四孔，再引丝线穿针沿书背按四目订法往复穿绕打结成册,新建专卡 `east-asian-stab-binding`,中,批次 2
+82,印度手印木版布,纸艺：折、剪、拓、印,印度（古吉拉特、拉贾斯坦）及巴基斯坦信德,相近（chinese-woodblock-print）,是,indian-block-printing,执雕花木印蘸取天然染垫，沿棉布格位逐格对准稳压拍实，印出连续对称织花,新建专卡 `indian-block-printing`,低,批次 2
+83,贝叶刻写与擦墨,纸艺：折、剪、拓、印,南亚及东南亚（印度、斯里兰卡、尼泊尔等）,新,是,palm-leaf-etching,以细铁笔在干棕榈叶面顺导轨刻出浅纹，再涂墨炭膏并用软布擦去浮墨令刻线骤然显现,新建专卡 `palm-leaf-etching`,中,批次 3
+84,马里泥染布,笔墨与描画,马里（班巴拉人等）,相近（bai-indigo-cloth）,是,malian-bogolanfini,在植物染黄的粗棉布上，执细木片蘸发酵黑河泥沿纹带勾画几何线条，再漂洗显色,新建专卡 `malian-bogolanfini`,中,批次 3
+85,波利尼西亚树皮布,笔墨与描画,波利尼西亚及太平洋群岛（汤加、萨摩亚、斐济、夏威夷等）,新,是,polynesian-tapa-cloth,用刻纹木槌沿木砧节律轻敲展平湿润树皮，再用雕纹拓板蘸天然赭墨揉擦出几何布纹,新建专卡 `polynesian-tapa-cloth`,中,批次 3
+86,水写地书,笔墨与描画,中国（现代城市公园日常休闲）,新,是,chinese-water-calligraphy,执长杆大水笔蘸清水在青石砖上缓笔挥写笔画，看着乌亮水迹在微风里渐渐淡去,新建专卡 `chinese-dishu`,低,批次 2
+87,篆刻与钤印,笔墨与描画,中国及东亚,新,是,chinese-seal-stamping,轻修印石末笔拂去石屑，再执石章轻拍蘸匀朱砂印泥，垂直对准宣纸平稳落印提起,新建专卡 `chinese-seal-stamping`,低,批次 2
+88,青花瓷手绘,笔墨与描画,中国（景德镇等）,相近（barcelos-clay-rooster、sorbian-painted-egg）,是,jingdezhen-blue-white,缓转瓷碗转盘，执细毛笔蘸钴料沿碗腹勾画青花弦纹与花瓣，再轻覆一层清透瓷釉,新建专卡 `jingdezhen-blue-white`,中,批次 2
+89,蘸蜡制烛,蜡、糖与烛,欧洲及多地传统手工,相近（votive-candle-catholic）,是,dipped-beeswax-candle,提着棉芯悬架反复缓缓沉入深桶温热蜂蜡再提起冷却，看着金黄锥形蜡烛逐层长厚,新建专卡 `dipped-beeswax-candle`,低,批次 3
+90,刺子绣,编织、结绳、绕线,日本,相近（hungarian-embroidery-hoop）,是,japanese-sashiko,持长针在深靛蓝棉布上沿格线连续平穿多个针脚，再一气顺滑抽拉白棉线显出几何纹,新建专卡 `japanese-sashiko`,中,批次 2
+91,线轴蕾丝,编织、结绳、绕线,比利时及欧洲多地,新,是,european-bobbin-lace,在蕾丝软枕上交替交叉与拧转成对小木线轴，再插下一枚珠针定住网眼花边,新建专卡 `european-bobbin-lace`,高,批次 4
+92,安第斯结绳,编织、结绳、绕线,秘鲁及安第斯地区（印加及前印加文化）,相近（mizuhiki、bonfim-ribbon）,是,andean-quipu,在主绳垂下的多根彩色棉绳不同高度分段绕系单结与长结，构成有序垂绳记数饰,新建专卡 `andean-quipu`,中,批次 3
+93,针毡戳羊毛,编织、结绳、绕线,现代手工（多国流行）,相近（mongolian-felt-ger）,是,needle-felted-wool,在海绵垫上持细钢戳针反复轻戳蓬松羊毛团，使其越戳越紧实圆润并点缀双色绒纹,使用 `PRODUCT_ORIGINAL`,低,批次 3
+94,压花艺,植物与微缩庭园,日本及多国,新,是,japanese-oshibana,执细镊子轻夹扁平干燥花瓣与叶枝，依次排布于和纸底卡上再覆压透明盖片定格,新建专卡 `japanese-oshibana`,低,批次 3
+95,苔藓生态瓶,植物与微缩庭园,现代手工（源于 19 世纪英国沃德箱）,新,是,moss-terrarium,在透明广口瓶内依次铺入鹅卵石、炭粒与黑土，再用长镊植苔放石并轻喷水雾,使用 `PRODUCT_ORIGINAL`,中,批次 2
+96,贴金箔,漆器、金属与修复,东亚（如日本金泽）及欧洲多地,新,是,gold-leaf-gilding,执竹镊屏息轻托薄如蝉翼的金箔缓落于刷胶漆板，再以极软毛刷顺纹轻扫服帖泛金光,新建专卡 `gold-leaf-gilding`,中,批次 3
+97,摩洛哥泽利吉马赛克,漆器、金属与修复,摩洛哥（北非）,相近（andalusian-ceramic-tile）,是,moroccan-zellige,将手工凿切的八角星、十字与菱形彩釉陶片逐块嵌入底盘，严丝合缝拼成几何星芒马赛克,新建专卡 `moroccan-zellige`,中,批次 2
+98,彩绘镶嵌玻璃,漆器、金属与修复,欧洲,新,是,european-stained-glass,将裁好的彩色玻璃片逐块嵌进铅条槽框，沿焊缝稳手滑过焊笔定形，立起迎光透彩,新建专卡 `european-stained-glass`,中,批次 3
+99,金属锤揲压花,漆器、金属与修复,欧洲、西亚、美洲及多地传统金工,相近（purepecha-copper-bowl）,是,metal-repousse-relief,在软垫上的薄黄铜片背面执压笔沿线反复推压顶凸，再翻转正面修边显现立体金属浮雕,新建专卡 `metal-repousse-relief`,中,批次 3
+100,波斯细木镶嵌,漆器、金属与修复,伊朗（波斯传统工艺）,新,否,—,—,不做,—,—
+101,箱根寄木细工,漆器、金属与修复,日本（箱根）,新,是,japanese-yosegi,将多色天然木条拼合成几何花纹木块，再执大木刨平稳一拉刨出纸般轻薄的花纹木片贴盒,新建专卡 `japanese-yosegi`,高,批次 3
+102,手碟,声音器物,瑞士发明（2000 年），现为全球现代乐器,相近（irish-bodhran、malawi-sansi）,是,swiss-handpan,指尖轻触金属碟壳中央与周围 8 个凹陷音区，奏出空灵柔和泛音并激起光纹涟漪,新建专卡 `swiss-handpan`,低,批次 2
+103,玻璃杯琴,声音器物,欧洲（18 世纪普及至今）,相近（shrine-suzu-bell）,是,european-glass-harp,手指沿盛有不同水位的三只高脚水晶杯口缓慢画圈摩擦，激起澄澈泛音与水面微澜,新建专卡 `european-glass-harp`,中,批次 3
+104,泥条盘筑制陶,其他慢手工,世界各地古老手工制陶传统,相近（uzbek-clay-bowl）,是,hand-coiled-pottery,将粗朴湿泥条逐圈螺旋盘叠在陶底上，再用手指由下而上反复抚平接缝塑出素陶罐,新建专卡 `hand-coiled-pottery`,中,批次 3
+105,日式刨花木工,其他慢手工,日本,新,是,japanese-kanna-planing,握住日本木刨（鉋）沿桧木方料朝自身平稳匀速长拉，刨出一张薄透卷曲的丝绸木花,新建专卡 `japanese-kanna-planing`,高,批次 2
+106,砥石磨刀,其他慢手工,日本及多地传统木工与厨具保养,新,是,japanese-whetstone-honing,向天然水砥石洒清水，握住木工平凿稳持角度前后匀速缓推磨出细腻磨浆，最后冲净见亮,新建专卡 `japanese-whetstone-honing`,低,批次 3
+107,和果子练切,其他慢手工,日本,新,是,japanese-nerikiri,将渐变粉白豆沙团轻揉整圆，再执木质三角棒沿径向逐道压出细腻菊瓣并点缀金黄花蕊,新建专卡 `japanese-nerikiri`,中,批次 2
+108,组子细工与榫卯,其他慢手工,中国、日本（东亚传统木作）,新,是,japanese-kumiko-joinery,不用一钉一胶，将带斜口凹槽的细桧木榫条逐根对准角度轻推卡入木框锁成麻叶格,新建专卡 `japanese-kumiko-joinery`,中,批次 2
+109,希腊忧虑珠,其他慢手工,希腊、塞浦路斯（世俗休闲器物）,新,是,greek-komboloi,手指沿短绳环反复轻拨琥珀珠一颗颗滑落轻撞，循着舒缓节奏盘玩听清脆碰珠声,新建专卡 `greek-komboloi`,低,批次 3
+110,保定健身球,其他慢手工,中国（河北保定）,新,是,chinese-baoding-balls,手指在丝绒托垫上慢速画圈，驱动一对景泰蓝/光面金属音球顺滑互绕并响起柔美清音,新建专卡 `chinese-baoding-balls`,低,批次 3

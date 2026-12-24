@@ -1,11 +1,11 @@
 {
   "renderer": "project-threejs-scenes",
-  "revision": "ef286ef74dde95c8a0c53b884c5e69abdc135645d7888b32beb84fb835e556b3",
+  "revision": "06d3113db07c181fdea549b4ccab3aff874892ba2728964abbcb15fc79bf0b9c",
   "scenes": [
     {
       "id": "nanakusa-gayu",
       "engine": "nanakusa-gayu@1",
-      "inputRevision": "781110502a23ab915e9567c52bb6ca24aaa4f4965dd96956d49441dc6d6cb6c9",
+      "inputRevision": "3f464e66ebf462d5e8e632bf94eb885b75e5e0f4b5365260db638ffef0d07ebd",
       "small": {
         "file": "nanakusa-gayu-small.png",
         "width": 600,
@@ -40,7 +40,7 @@
     {
       "id": "brat-bride-cloth",
       "engine": "brat-bride-cloth@1",
-      "inputRevision": "c6715787992968345c97a517f6e5a056fd2b5bdab09b08f2927a4db6740cc189",
+      "inputRevision": "d47a29f76446693c3216df00c2010df63185a560d4a88072d742017ec9b0e807",
       "small": {
         "file": "brat-bride-cloth-small.png",
         "width": 600,
@@ -75,7 +75,7 @@
     {
       "id": "korean-sotdae",
       "engine": "korean-sotdae@1",
-      "inputRevision": "632086297c384f8a633cf7601192dd9ef24f8e5f677924df23a67a6f1dea1d80",
+      "inputRevision": "6f2db945e47cfdb7daa5b14739942fc6d0746ca5c35039b420ceaa8d0648e23e",
       "small": {
         "file": "korean-sotdae-small.png",
         "width": 600,
@@ -110,7 +110,7 @@
     {
       "id": "japanese-kadomatsu",
       "engine": "japanese-kadomatsu@1",
-      "inputRevision": "fc9bb8ae708856a02aa3035baadcfcf1c0ab13c1b9c12b984c66d21424228b1c",
+      "inputRevision": "784451f78dd41889714d73e765876a3e526bcb158f3fb681f8456c3b2d94e937",
       "small": {
         "file": "japanese-kadomatsu-small.png",
         "width": 600,
@@ -145,7 +145,7 @@
     {
       "id": "pucara-rooftop-bulls",
       "engine": "pucara-rooftop-bulls@1",
-      "inputRevision": "a53e9abe138c3f7d81b876ff51e868217add9c898370f1435f528d3baf5b7e32",
+      "inputRevision": "1d0d83a992951a16786083a991fd26292ee72122b278577b8d591cba4a3ecade",
       "small": {
         "file": "pucara-rooftop-bulls-small.png",
         "width": 600,
@@ -180,7 +180,7 @@
     {
       "id": "chinese-longevity-lock",
       "engine": "chinese-longevity-lock@1",
-      "inputRevision": "9bf4d04114d043a46d6a7aa02214a94ec50605380cd36bb72b0ff0eac24fee59",
+      "inputRevision": "9106858e51488ef23e2741ad56f68b668778e002c8fe0f43305555c34dd5c06b",
       "small": {
         "file": "chinese-longevity-lock-small.png",
         "width": 600,
@@ -215,7 +215,7 @@
     {
       "id": "uchide-wishing-mallet",
       "engine": "uchide-wishing-mallet@1",
-      "inputRevision": "396e2873450878ed21e1023e1ddd88027f016649fae6ca9c9fb824039ef8c4a6",
+      "inputRevision": "12a4c8f13161751ca45996ababf7c036fe3550689612f51f7c5578aad0acbf07",
       "small": {
         "file": "uchide-wishing-mallet-small.png",
         "width": 600,
@@ -250,7 +250,7 @@
     {
       "id": "ukrainian-didukh",
       "engine": "ukrainian-didukh@1",
-      "inputRevision": "eac40af75d92f87b6bb1c3a8e38912042ac7364d3120ce0ee482135a587d9e40",
+      "inputRevision": "c4eaf9c3151689d6abd07104e2479980e61202df76f7942c2f424df48385a4e2",
       "small": {
         "file": "ukrainian-didukh-small.png",
         "width": 600,
@@ -285,7 +285,7 @@
     {
       "id": "sri-lankan-bodhi-puja",
       "engine": "sri-lankan-bodhi-puja@1",
-      "inputRevision": "47a3fe9e7db41f186f54f91f09cd16453ece82f512352f7ead77d819de777ad0",
+      "inputRevision": "1eaa8784f4c8c2a2ca08b08c7f694313388a350a5256cfbc3ab291d19b738c51",
       "small": {
         "file": "sri-lankan-bodhi-puja-small.png",
         "width": 600,
@@ -320,7 +320,7 @@
     {
       "id": "mezuzah-doorpost",
       "engine": "mezuzah-doorpost@1",
-      "inputRevision": "8a93b66c348a43018c2bb44dff5f3b333532f4deb7d7bfbfa1cd71853180c21e",
+      "inputRevision": "79dd6d380b0f0d1df219ad89e229baefd967d21a6bd6634382f90195f045664c",
       "small": {
         "file": "mezuzah-doorpost-small.png",
         "width": 600,
@@ -355,7 +355,7 @@
     {
       "id": "alasita-miniature-house",
       "engine": "alasita-miniature-house@1",
-      "inputRevision": "7bede763e275e96801f53ad756403e041dcee51fa3ce24fea9676d472ce24bd5",
+      "inputRevision": "f6b6bd213f01eeaced8ed968b43ef2a3a622650e966ca1e51d4c1459bf03f711",
       "small": {
         "file": "alasita-miniature-house-small.png",
         "width": 600,
@@ -390,7 +390,7 @@
     {
       "id": "yusheng-lohei",
       "engine": "yusheng-lohei@1",
-      "inputRevision": "e15106de6c4ff4e548d882c004dc7d3adaa05a79ff1447ef28fedec33b40ed93",
+      "inputRevision": "fffa1e2b1b8868cdf448adf9f6cd29c4604e0ba9b7d86e7fd2c5146141ddf40c",
       "small": {
         "file": "yusheng-lohei-small.png",
         "width": 600,
@@ -425,7 +425,7 @@
     {
       "id": "kitano-nadeushi",
       "engine": "kitano-nadeushi@1",
-      "inputRevision": "34ddd89dfa13b28905c323294cdeea0fb7706e0f13340bf999e8151583bf1c3a",
+      "inputRevision": "8fb488a816685eb1c8d76daa742de1edc1e6691e66b14fdaaed5d65ad7fe48ae",
       "small": {
         "file": "kitano-nadeushi-small.png",
         "width": 600,
@@ -460,7 +460,7 @@
     {
       "id": "lao-baci-wrist",
       "engine": "lao-baci-wrist@1",
-      "inputRevision": "ba6bbd6212098a4f9552a074d937e519f29a49e9a2af7b8559a507a2dc2fc930",
+      "inputRevision": "9ae830b56f19a6caec971b242bd6102d4ba002ce5088198f04bc9aba6ba9455e",
       "small": {
         "file": "lao-baci-wrist-small.png",
         "width": 600,
@@ -495,7 +495,7 @@
     {
       "id": "finnish-virpominen",
       "engine": "finnish-virpominen@1",
-      "inputRevision": "f66975f4d9aa4bc4038ad96fc3ff74bcfa186460e11a31a0d9bf8802cbd777dc",
+      "inputRevision": "189140a422ee148bf727c0ad29449121928ee79876dc4a2b89986d53420f741c",
       "small": {
         "file": "finnish-virpominen-small.png",
         "width": 600,
@@ -530,7 +530,7 @@
     {
       "id": "scottish-first-footing",
       "engine": "scottish-first-footing@1",
-      "inputRevision": "db22b529a1328bd060988dcefe6c33184a19f2872020be5982e699469e0d5fd3",
+      "inputRevision": "821df45d8515868003870610d0a023ec06679fd4a64edea3195c56e439038cbc",
       "small": {
         "file": "scottish-first-footing-small.png",
         "width": 600,
@@ -565,7 +565,7 @@
     {
       "id": "hiiragi-iwashi",
       "engine": "hiiragi-iwashi@1",
-      "inputRevision": "b66d53c029dfa1730b7d04d149465ce80cfa3c895d6f14ad3fc7e2f82fa69a8b",
+      "inputRevision": "467a2cd492c68248d925b23354949e8cbb9830df641f40803be1a6abaf048b8d",
       "small": {
         "file": "hiiragi-iwashi-small.png",
         "width": 600,
@@ -600,7 +600,7 @@
     {
       "id": "tamagushi-offering",
       "engine": "tamagushi-offering@1",
-      "inputRevision": "3f79ac1fe50b94ec3076bca76cfd251d345c4d36d75c3ad1af12f7a9be9c562a",
+      "inputRevision": "0e29da6f036eb5e9473c1ba6c15fdb3135a67e4f53523e4138fc3e299ea8b51e",
       "small": {
         "file": "tamagushi-offering-small.png",
         "width": 600,
@@ -635,7 +635,7 @@
     {
       "id": "tibetan-water-bowls",
       "engine": "tibetan-water-bowls@1",
-      "inputRevision": "e0434f27d4a05c0945be2e729ebefce206b66ff65f031c7997e1e756bfc5e5f5",
+      "inputRevision": "3682bd4b15562de90cc4fe8dfd710cb58e980124a9bcf89293cc331baa5acdc8",
       "small": {
         "file": "tibetan-water-bowls-small.png",
         "width": 600,
@@ -670,7 +670,7 @@
     {
       "id": "kagami-biraki-sake",
       "engine": "kagami-biraki-sake@1",
-      "inputRevision": "d85f554de509fd3819e2cfcc8f285d0700a357013e6f4906aeeeea5fe0223011",
+      "inputRevision": "0415c77e517202b4e2290fabf6cf627a61cd284513321c731863e10733159020",
       "small": {
         "file": "kagami-biraki-sake-small.png",
         "width": 600,
@@ -705,7 +705,7 @@
     {
       "id": "tibetan-prayer-flags",
       "engine": "tibetan-prayer-flags@1",
-      "inputRevision": "c2e2e25de0da77b182ef2384c7f6bf80eb44f4a74f0d4abee11987261f32a6ef",
+      "inputRevision": "9e907fc41729950b7bee9a728dde7e03f2ceaf7cfedd9fdec2cab6c72ae1b40a",
       "small": {
         "file": "tibetan-prayer-flags-small.png",
         "width": 600,
@@ -740,7 +740,7 @@
     {
       "id": "rosh-hashanah-apple-honey",
       "engine": "rosh-hashanah-apple-honey@1",
-      "inputRevision": "5291a6ce6a571b6825cb6a46ff5b646c8444933e4f7c5f34de1b6466a56eeaef",
+      "inputRevision": "7b70a13970781eb419cf2ae7d14ea0072e5f5896b70fddfcadc3ba644913bc3b",
       "small": {
         "file": "rosh-hashanah-apple-honey-small.png",
         "width": 600,
@@ -775,7 +775,7 @@
     {
       "id": "thai-songkran-elders",
       "engine": "thai-songkran-elders@1",
-      "inputRevision": "2aa93238efff97a369f3a16f471b2f3190da815162ee68685125c989939209a8",
+      "inputRevision": "218db4895197bc36a86f59c1999cfa33617cfb90eb6de2a93dc097637b9136bf",
       "small": {
         "file": "thai-songkran-elders-small.png",
         "width": 600,
@@ -810,7 +810,7 @@
     {
       "id": "kameido-usokae",
       "engine": "kameido-usokae@1",
-      "inputRevision": "aacd90104bceaac646cfb99c4954763b76f8d5a5b62d2c1ffd2cd3794ecef6a7",
+      "inputRevision": "3570f10b3665092bbfb53eec4a67f189899528286667f66ccaf231d81c65e6a3",
       "small": {
         "file": "kameido-usokae-small.png",
         "width": 600,
@@ -845,7 +845,7 @@
     {
       "id": "persian-esfand",
       "engine": "persian-esfand@1",
-      "inputRevision": "3cec9a4dd98553c3d320db9350c0983c6d815061368e400fbf938e66c4c96ec2",
+      "inputRevision": "46d3d8af278bf88b8c7104bd4a571e0192b0a06a55040844f6cdc20c89653ba5",
       "small": {
         "file": "persian-esfand-small.png",
         "width": 600,
@@ -880,7 +880,7 @@
     {
       "id": "mochigase-nagashibina",
       "engine": "mochigase-nagashibina@1",
-      "inputRevision": "c12dd1a80565d99f44d3fb44fe8c98d50513a948d07c3bc9dd3130f0fe3c69b9",
+      "inputRevision": "7c4860a068901195b98698becfc6310269ef7c3c658b2261deef6c34e6b198fa",
       "small": {
         "file": "mochigase-nagashibina-small.png",
         "width": 600,
@@ -915,7 +915,7 @@
     {
       "id": "greek-vasilopita",
       "engine": "greek-vasilopita@1",
-      "inputRevision": "064a95f30ab5222ebb23a68812bdbfa9966c4d516e7c1e4a90bdca29312d9ef6",
+      "inputRevision": "546d7f96c782cdabe5b54ac2e61bb6a689bb3806d6ae1389b8e92ab4b75fa5c7",
       "small": {
         "file": "greek-vasilopita-small.png",
         "width": 600,
@@ -950,7 +950,7 @@
     {
       "id": "tibetan-khata-greeting",
       "engine": "tibetan-khata-greeting@1",
-      "inputRevision": "006da67546358718c13c8cfdd4867f93d8122c1ae1a36220b75ab315ade68578",
+      "inputRevision": "cb3891df2e4a481e2ffe1f168d2ede85f1db4df35d8ae99b76e3bf8d22b07025",
       "small": {
         "file": "tibetan-khata-greeting-small.png",
         "width": 600,
@@ -985,7 +985,7 @@
     {
       "id": "shichigosan-chitose-ame",
       "engine": "shichigosan-chitose-ame@1",
-      "inputRevision": "09e5cff00f51b43ea44298abfdfe45cdf1afc09dbde15cfeac5aa9d068d1aabc",
+      "inputRevision": "4654876834491d2fa1934420d2e82997dcc6add168012c7da688c511badf092e",
       "small": {
         "file": "shichigosan-chitose-ame-small.png",
         "width": 600,
@@ -1020,7 +1020,7 @@
     {
       "id": "mongolian-ovoo",
       "engine": "mongolian-ovoo@1",
-      "inputRevision": "7a22b1dc5f236fa1d0d79dbd6b12b7146996c58ad1fc712ffec54ad906b816f7",
+      "inputRevision": "2d981c1802d9d36203894bd0ab16b20655a146660db9dfba73ebeaae2c023c62",
       "small": {
         "file": "mongolian-ovoo-small.png",
         "width": 600,
@@ -1055,7 +1055,7 @@
     {
       "id": "fgs-buddha-bathing",
       "engine": "fgs-buddha-bathing@1",
-      "inputRevision": "b0e5ad761e57ea53a76f4b05dff3ccf7a69e22df977e74d68d69d166af80c393",
+      "inputRevision": "d3f9bd4105f1b4a9b157b05a106fdf3f540c5c7a49873029f0e5bca32a169059",
       "small": {
         "file": "fgs-buddha-bathing-small.png",
         "width": 600,
@@ -1090,7 +1090,7 @@
     {
       "id": "balinese-canang-sari",
       "engine": "balinese-canang-sari@1",
-      "inputRevision": "1a6eec48432c1eb0396b78c251c4239a08670f44a1abfb54f420ff358387c1fc",
+      "inputRevision": "2afce4bcea05ffcc9cdaffc5b37d13ce9cb75e5db18fb06b53a5ff697a0c74ee",
       "small": {
         "file": "balinese-canang-sari-small.png",
         "width": 600,
@@ -1125,7 +1125,7 @@
     {
       "id": "bulgarian-survakane",
       "engine": "bulgarian-survakane@1",
-      "inputRevision": "ba57ea824539c4596f4f500fe00a70465b196970e21407b2f4f9641b5b32c042",
+      "inputRevision": "1424971c78d32d97f15cd331025bb4b664476c0f23447ba36068f66d21fdd557",
       "small": {
         "file": "bulgarian-survakane-small.png",
         "width": 600,
@@ -1160,7 +1160,7 @@
     {
       "id": "lanna-sand-pagoda",
       "engine": "lanna-sand-pagoda@1",
-      "inputRevision": "b77bb90b8bd991f9fb42046947f8737ea39882be82be1c6150749bd57d20676f",
+      "inputRevision": "3d93e0cfcac8ae37558f4ff7de3fe6d4a1627a7571f2ffa0eee91d42312ef289",
       "small": {
         "file": "lanna-sand-pagoda-small.png",
         "width": 600,
@@ -1195,7 +1195,7 @@
     {
       "id": "chinese-fu-paper",
       "engine": "chinese-fu-paper@1",
-      "inputRevision": "2decbf95a711dcc95bd6bcc33f49f326ae6922a46d73e014f92a3081ea4e9a6d",
+      "inputRevision": "f55e946355d4adf2421aa4e9065bc5b95d1af57cc1b17eb0c27e13ec22cd3061",
       "small": {
         "file": "chinese-fu-paper-small.png",
         "width": 600,
@@ -1230,7 +1230,7 @@
     {
       "id": "turkish-nazar-bead",
       "engine": "turkish-nazar-bead@1",
-      "inputRevision": "a084b9aac7d4f1cbb9c40432f457e0ac7f647729810c2fb0595ead110b15fd2d",
+      "inputRevision": "889beb505d2fa118b17382daaa97e8c3fbce96ef911585909fa968d2b73ab52c",
       "small": {
         "file": "turkish-nazar-bead-small.png",
         "width": 600,
@@ -1265,7 +1265,7 @@
     {
       "id": "japanese-hamaya",
       "engine": "japanese-hamaya@1",
-      "inputRevision": "2ddbf18a65a172fc5f2b410299a36c884976d26d0602440c59ece064d0919cf4",
+      "inputRevision": "f5ab156e672740e4b2385e6183a40adeb270e4e274e0d9070e4e5b5530b362a8",
       "small": {
         "file": "japanese-hamaya-small.png",
         "width": 600,
@@ -1300,7 +1300,7 @@
     {
       "id": "vietnamese-five-fruit-tray",
       "engine": "vietnamese-five-fruit-tray@1",
-      "inputRevision": "22beb9aa461eaf458866f61ecaa24e4770dcbe7cdabc9928e8c9dfca3251ec40",
+      "inputRevision": "3fe530ba31ae0fb2dbfabab14093167e96664687c9402a5c515cf2d2377731d6",
       "small": {
         "file": "vietnamese-five-fruit-tray-small.png",
         "width": 600,
@@ -1335,7 +1335,7 @@
     {
       "id": "chinese-ruyi-scepter",
       "engine": "chinese-ruyi-scepter@1",
-      "inputRevision": "4cefc3e841b80aab141f0a3ada486b499bb9c393f6d5f483eca2a9f54766289c",
+      "inputRevision": "ddccf781bb89482bfe4e7c981cbda4ec1cd91ebbd25558c8a1fc3d265dbcde9b",
       "small": {
         "file": "chinese-ruyi-scepter-small.png",
         "width": 600,
@@ -1370,7 +1370,7 @@
     {
       "id": "japanese-kumade",
       "engine": "japanese-kumade@1",
-      "inputRevision": "455993281c3fb7604dcb90c90e3d029b6eea55cf7d7d7b966609e7dd15d0dcc5",
+      "inputRevision": "69542f24d243eb6c33f34579ab076d0e65574be99793a925a71bcc6aa7a2fc51",
       "small": {
         "file": "japanese-kumade-small.png",
         "width": 600,
@@ -1405,7 +1405,7 @@
     {
       "id": "neapolitan-cornicello",
       "engine": "neapolitan-cornicello@1",
-      "inputRevision": "bbb091bca450645ba0c58ee2df9de773320cc1692881503db99b638e5332180c",
+      "inputRevision": "c97f0be9accfb1b80c5ac665c56b7b6da4c66d5b936b46ee387d64037ec62d36",
       "small": {
         "file": "neapolitan-cornicello-small.png",
         "width": 600,
@@ -1440,7 +1440,7 @@
     {
       "id": "spanish-twelve-grapes",
       "engine": "spanish-twelve-grapes@1",
-      "inputRevision": "bb741ac00cd287950ed71910320c61da0404d64f761ae61c900e07349f356f95",
+      "inputRevision": "1a2de4705a6f9bfb67bbc188c98b61c3688cf10884e92c2158deeaa0c2e248f6",
       "small": {
         "file": "spanish-twelve-grapes-small.png",
         "width": 600,
@@ -1475,7 +1475,7 @@
     {
       "id": "horseshoe-doorway-luck",
       "engine": "horseshoe-doorway-luck@1",
-      "inputRevision": "f2843c1b113932a0119c2edf7bcdd22b9ba83bf4476e0faf65449c4a7d6876ef",
+      "inputRevision": "d6cac8de1e3f1519987ab5d6547ce9907723d8b030c1ae76f7ff5e6937f9aa28",
       "small": {
         "file": "horseshoe-doorway-luck-small.png",
         "width": 600,
@@ -1510,7 +1510,7 @@
     {
       "id": "setsubun-mamemaki",
       "engine": "setsubun-mamemaki@1",
-      "inputRevision": "ff1686cd9304eb54e24691805a8ede9433a8d6863e47fadee9a81f988c6948f6",
+      "inputRevision": "b6a1e3b5edc0772869ad616a3738a641ce951d25896546ac3cb4c760aa896db5",
       "small": {
         "file": "setsubun-mamemaki-small.png",
         "width": 600,
@@ -1545,7 +1545,7 @@
     {
       "id": "sternsinger-house-blessing",
       "engine": "sternsinger-house-blessing@1",
-      "inputRevision": "be298206fa2fa8bc1394be647ea545c7c628b3fefcbfe8e01ad9e4367fdb3b76",
+      "inputRevision": "49f9cda3eb3f298e73f92e5cddf8adc0d0e922ef414271044abd954fdddb826c",
       "small": {
         "file": "sternsinger-house-blessing-small.png",
         "width": 600,
@@ -1580,7 +1580,7 @@
     {
       "id": "lam-tsuen-wishing-tree",
       "engine": "lam-tsuen-wishing-tree@1",
-      "inputRevision": "5689bc9760769f4b10715ec074ac9460f0d41a1073c11374b013d1a735974395",
+      "inputRevision": "eed03e2455bf3b1ae8b1484329c445e8a44eff70e173465276b00da8765ec893",
       "small": {
         "file": "lam-tsuen-wishing-tree-small.png",
         "width": 600,
@@ -1615,7 +1615,7 @@
     {
       "id": "kagami-mochi-offering",
       "engine": "kagami-mochi-offering@1",
-      "inputRevision": "1681a19306909c1c47e56f29699bf1315edcba67e71242bae4aa71d725eff04b",
+      "inputRevision": "85cfa50edf9a507ae5c22665f2e209cae4154af719e18f2cd9b585bd59e157f4",
       "small": {
         "file": "kagami-mochi-offering-small.png",
         "width": 600,
@@ -1650,7 +1650,7 @@
     {
       "id": "romanian-martisor",
       "engine": "romanian-martisor@1",
-      "inputRevision": "0856a9d2040d819ea823fcf579948c61bf1b0321a74e0039b71aae30403b9969",
+      "inputRevision": "abcbf335bb8bece62c9a5d9d4a00741b34c47a91c75c24e8bce1d98f60a50173",
       "small": {
         "file": "romanian-martisor-small.png",
         "width": 600,
@@ -1685,7 +1685,7 @@
     {
       "id": "sumiyoshi-godairiki",
       "engine": "sumiyoshi-godairiki@1",
-      "inputRevision": "63ac947b54320a8dcc779738ceb2de7c7304505e6b6db6203de97c9daab67f27",
+      "inputRevision": "c4b6fe4301f7770aaa7b6ef22b313e3cfe19975f3ca8a1a45ded5bb06d9f0513",
       "small": {
         "file": "sumiyoshi-godairiki-small.png",
         "width": 600,
@@ -1720,7 +1720,7 @@
     {
       "id": "polish-oplatek-sharing",
       "engine": "polish-oplatek-sharing@1",
-      "inputRevision": "b32f3bd7ae9c1ae05802ecb66c964f48e8bdaf5a8ddfd9a7b4ec6cd391a6d881",
+      "inputRevision": "66af09afbf97103d3f4831d75e172b200b38458510a5a19e2bd81a0d7c596027",
       "small": {
         "file": "polish-oplatek-sharing-small.png",
         "width": 600,
@@ -1755,7 +1755,7 @@
     {
       "id": "greek-new-year-pomegranate",
       "engine": "greek-new-year-pomegranate@1",
-      "inputRevision": "002fee3730080b630702d45c39b22c59c18c2973bc784632561cc1a8edc8fb61",
+      "inputRevision": "a29116e8f690eb7952778deb0eb0302ac21662b1198daf18edeafeb65b23b328",
       "small": {
         "file": "greek-new-year-pomegranate-small.png",
         "width": 600,
@@ -1790,7 +1790,7 @@
     {
       "id": "hindu-coconut-offering",
       "engine": "hindu-coconut-offering@1",
-      "inputRevision": "c4156293a973fb09ff0cf71ec692da635ef1b332e67d750f4a14518d388ed381",
+      "inputRevision": "1d609c7ef45fbd112385fd4884078c4e5fc4762165eceb49818fd3111298fdff",
       "small": {
         "file": "hindu-coconut-offering-small.png",
         "width": 600,
@@ -1825,7 +1825,7 @@
     {
       "id": "bonfim-ribbon",
       "engine": "bonfim-ribbon@1",
-      "inputRevision": "924a67aecdc45f2cee4c8f0279142248403bb2d2dd0ec5eb12524c8a164971ff",
+      "inputRevision": "dd208b2d48580e7f5ad83f9ab155e04ae0c5dc6006e34e483a032cd18f051aad",
       "small": {
         "file": "bonfim-ribbon-small.png",
         "width": 600,
@@ -1860,7 +1860,7 @@
     {
       "id": "chinowa-kuguri",
       "engine": "chinowa-kuguri@1",
-      "inputRevision": "23729df1c17e09b8decbd7ceeef19c8297c5d00560488c84acf93d35bc04bb77",
+      "inputRevision": "a77982d8451a766d8cdc6e6ea46a6fbde7a0e7ea2763adefc350e138f72930d5",
       "small": {
         "file": "chinowa-kuguri-small.png",
         "width": 600,
@@ -1895,7 +1895,7 @@
     {
       "id": "zeniarai-coin-washing",
       "engine": "zeniarai-coin-washing@1",
-      "inputRevision": "d27fc49010d76723c7dec1be7692ab8c44b5255b47431e57c4798efe394f82fc",
+      "inputRevision": "a6fe95bd84ef8dcf829c60dcf168827800c805d15eb2710e558c2f8245ca1fdc",
       "small": {
         "file": "zeniarai-coin-washing-small.png",
         "width": 600,
@@ -1930,7 +1930,7 @@
     {
       "id": "udo-undama",
       "engine": "udo-undama@1",
-      "inputRevision": "0dd79111d68d8207d00a30242e013fc03b0d17f3c82bff3896c3b52eb020e767",
+      "inputRevision": "6449d30ceafadfcde526e02f992b5bc039b95cc1512664415c68ba5b2fe326ae",
       "small": {
         "file": "udo-undama-small.png",
         "width": 600,
@@ -1965,7 +1965,7 @@
     {
       "id": "japanese-koinobori",
       "engine": "japanese-koinobori@1",
-      "inputRevision": "6f89778058012df1acaec641928401057736d55f8e52992ebf6b531325c4f69f",
+      "inputRevision": "638f28af148fbc241dd32630173c91c98c00b84703d3e5c6264467ee05397040",
       "small": {
         "file": "japanese-koinobori-small.png",
         "width": 600,
@@ -2000,7 +2000,7 @@
     {
       "id": "korean-bojagi-wrap",
       "engine": "korean-bojagi-wrap@1",
-      "inputRevision": "a9ade703d716eb9ffb80911884e73e54a30ae884d000894dcb22024365bbcd5d",
+      "inputRevision": "74d96defca78791a3ec4605d05612d63c51525204db5c6ab1025814ad00ed139",
       "small": {
         "file": "korean-bojagi-wrap-small.png",
         "width": 600,
@@ -2035,7 +2035,7 @@
     {
       "id": "welsh-love-spoon",
       "engine": "welsh-love-spoon@1",
-      "inputRevision": "7ccf7281071ccd4cc8bfa5fa1967a10afe16e5f5c8d56ea93491f126c8e8044a",
+      "inputRevision": "9d30ae10b1c7cff4d132043bd97c2b433adee7e4715979137b8a2aed28ee5492",
       "small": {
         "file": "welsh-love-spoon-small.png",
         "width": 600,
@@ -2070,7 +2070,7 @@
     {
       "id": "barcelos-clay-rooster",
       "engine": "barcelos-clay-rooster@1",
-      "inputRevision": "9e4fb5e0df901d397f4450f2326c0f709af2bccb185a5d08ca24b8345859785a",
+      "inputRevision": "2fc1dc5ac189e4e2cf1bf18dd4aa1ba426a842e0b478cd684d447cb72446a828",
       "small": {
         "file": "barcelos-clay-rooster-small.png",
         "width": 600,
@@ -2105,7 +2105,7 @@
     {
       "id": "croatian-licitar-heart",
       "engine": "croatian-licitar-heart@1",
-      "inputRevision": "94f7d2eb9231927c407832e4d80d22397e9650cb24d9cc33bb8e42751d85c455",
+      "inputRevision": "a31752015ced86c15a84e373cd891f9e112d147470388aed1181b865b3178029",
       "small": {
         "file": "croatian-licitar-heart-small.png",
         "width": 600,
@@ -2140,7 +2140,7 @@
     {
       "id": "sorbian-painted-egg",
       "engine": "sorbian-painted-egg@1",
-      "inputRevision": "ae472dc9bb0aeff679a96e1e7625b0e4d7f429756afbcd72fd5a3b16d563cdd9",
+      "inputRevision": "d7c95e6ffec7ae8bae00b139eeb3b7d396c3a9324305897655e8518210ae4f8d",
       "small": {
         "file": "sorbian-painted-egg-small.png",
         "width": 600,
@@ -2175,7 +2175,7 @@
     {
       "id": "basque-sunflower",
       "engine": "basque-sunflower@1",
-      "inputRevision": "bef0d7ef95fd31549fb07786ae612d50827ab718bcb476e2f53479b684951015",
+      "inputRevision": "eeb5677bc5c411326039ce70de1e1421a46c7f67ddd9a214dac58f07df14e521",
       "small": {
         "file": "basque-sunflower-small.png",
         "width": 600,
@@ -2210,7 +2210,7 @@
     {
       "id": "lithuanian-straw-garden",
       "engine": "lithuanian-straw-garden@1",
-      "inputRevision": "382f43bea30a80fc3040fb86916badb39b8d8236f8eba1f38220654379752c3b",
+      "inputRevision": "73f75ff18e70f6439ac5ece46cc682bba873baba02b7480803e1222c1a3ca7ff",
       "small": {
         "file": "lithuanian-straw-garden-small.png",
         "width": 600,
@@ -2245,7 +2245,7 @@
     {
       "id": "aland-votive-ship",
       "engine": "aland-votive-ship@1",
-      "inputRevision": "edc38b84da8343a2ed51cdf819ff1095c5af291418aeb6d579ab960777ee163a",
+      "inputRevision": "97c40604e5af5721ec573de21cbf6b3de58d3e441ce688c142d069c78b56eff7",
       "small": {
         "file": "aland-votive-ship-small.png",
         "width": 600,
@@ -2280,7 +2280,7 @@
     {
       "id": "chinese-incense",
       "engine": "chinese-incense@1",
-      "inputRevision": "c172722fa01ca4f14baebd7565d1b9e85e0f2c4e58f024f0874eb136934fc39b",
+      "inputRevision": "aa8b22dbb5ec96f9c32cfbd7943edff99e9df89fe1e055d5d6de73985a677555",
       "small": {
         "file": "chinese-incense-small.png",
         "width": 600,
@@ -2315,7 +2315,7 @@
     {
       "id": "italian-ex-voto",
       "engine": "italian-ex-voto@1",
-      "inputRevision": "14bc82e258e7de1a3245ca0c3b416f17f2cd22d3f442c2625faf3f0881f31dde",
+      "inputRevision": "f335fd78280ed92982afec4e48dcf15810d8b8edbcbec1c1c9d26a78cd27ef81",
       "small": {
         "file": "italian-ex-voto-small.png",
         "width": 600,
@@ -2350,7 +2350,7 @@
     {
       "id": "omikuji",
       "engine": "omikuji@1",
-      "inputRevision": "356f2c9d1f1409c0d325abcae84fe738eb8d9b2e3f3fa05bd1fbbfd49998bfb2",
+      "inputRevision": "29aad6dddfe557b16f2d7acd69d997b819d536ddb3b0a483b3c7d5e9f5221aa4",
       "small": {
         "file": "omikuji-small.png",
         "width": 600,
@@ -2385,7 +2385,7 @@
     {
       "id": "polish-blessing-basket",
       "engine": "polish-blessing-basket@1",
-      "inputRevision": "326c2541d7c839556f568b83d95c37a639e3a2c052944e55bddb0ca38acccfdc",
+      "inputRevision": "771a5393a6d028bf5c277c69b226f3e06d29287b2ad8dc4dc5904cbadca6f395",
       "small": {
         "file": "polish-blessing-basket-small.png",
         "width": 600,
@@ -2420,7 +2420,7 @@
     {
       "id": "navruz-sumalak",
       "engine": "navruz-sumalak@1",
-      "inputRevision": "85289a60611783e7d7bec40650ba83514b621cec76947b982f00a2e82d444328",
+      "inputRevision": "6c5506dd2b7b58ae60cf9e7bba2cfd9b33b8478544355f411cf1da90d663dcf7",
       "small": {
         "file": "navruz-sumalak-small.png",
         "width": 600,
@@ -2455,7 +2455,7 @@
     {
       "id": "floating-lantern-loy-krathong",
       "engine": "floating-lantern-loy-krathong@1",
-      "inputRevision": "39e8d969c5c70615b2dc5ea192a9d6a487ca68b7967eab54784eb70c46b6d65a",
+      "inputRevision": "4f9c7cf51a86a6d7ae825990b4384cbf104c0e55f9a32b843d64a8626662cb58",
       "small": {
         "file": "floating-lantern-loy-krathong-small.png",
         "width": 600,
@@ -2490,7 +2490,7 @@
     {
       "id": "omamori-cycle",
       "engine": "omamori-cycle@1",
-      "inputRevision": "9b5c1449b6ee624b91bd55e883f273367885c4294e4455e006e947d261db787e",
+      "inputRevision": "8b006893208c9e7147d8bda1a1164278202e6a355ddab27dce12a051f4bf8041",
       "small": {
         "file": "omamori-cycle-small.png",
         "width": 600,
@@ -2525,7 +2525,7 @@
     {
       "id": "shrine-suzu-bell",
       "engine": "shrine-suzu-bell@1",
-      "inputRevision": "dfb41a394346862e24602bc36c041a069d0b6455e74128e6cabdfa8125d6e698",
+      "inputRevision": "37a71fb7d0c019d8b59aea5b29fcb4b5e2c5aa5c22a467a1c399ba8c6691757d",
       "small": {
         "file": "shrine-suzu-bell-small.png",
         "width": 600,
@@ -2560,7 +2560,7 @@
     {
       "id": "st-brigids-cross",
       "engine": "st-brigids-cross@1",
-      "inputRevision": "98a401cbbdfe720f3a1e08345b4c63bf1139dcaa234ceaeb621735727b908602",
+      "inputRevision": "3daa2ed26a9272c566156410f55a18b875957af37cd66b0cba4463f6b16884b2",
       "small": {
         "file": "st-brigids-cross-small.png",
         "width": 600,
@@ -2595,7 +2595,7 @@
     {
       "id": "bokjori",
       "engine": "bokjori@1",
-      "inputRevision": "fa92fcc5089cceb882816cce98bd093197616889ae2ebb382b1cd0c44973b1ff",
+      "inputRevision": "3fafb356f843d858d731b39d017028fd367f4ebe7530d65e9bf51f099e8b4981",
       "small": {
         "file": "bokjori-small.png",
         "width": 600,
@@ -2630,7 +2630,7 @@
     {
       "id": "ema-votive-plaque",
       "engine": "ema-votive-plaque@1",
-      "inputRevision": "72d3ec80a901a0d9842b92c9ab51041633db0621f33e62c45e7f2f6f88a6e08a",
+      "inputRevision": "b4bbb21265a6f2f855a0f596e9087a0b29d9d87097981d941b2dd588b26888f1",
       "small": {
         "file": "ema-votive-plaque-small.png",
         "width": 600,
@@ -2665,7 +2665,7 @@
     {
       "id": "clootie-well-rag",
       "engine": "clootie-well-rag@1",
-      "inputRevision": "12fb0e2bc316bdb4b5f1c7d4b4ee1657a41b7c7ebbbb9842892be353ab120ccc",
+      "inputRevision": "4900a2243d0f87327fdab1d3208619c2825704a7e6d02e329291416948a50748",
       "small": {
         "file": "clootie-well-rag-small.png",
         "width": 600,
@@ -2700,7 +2700,7 @@
     {
       "id": "diya-oil-lamp",
       "engine": "diya-oil-lamp@1",
-      "inputRevision": "9e7caec9820f85779a3fef66b957a93b209b86dcb16a99f1886ad9ced1cca5c7",
+      "inputRevision": "e2a16383aebb1901dba15cb582df4a6ff4d6fbc2dc0b5f1c2a3bb9796ba93c6b",
       "small": {
         "file": "diya-oil-lamp-small.png",
         "width": 600,
@@ -2735,7 +2735,7 @@
     {
       "id": "votive-candle-catholic",
       "engine": "votive-candle-catholic@1",
-      "inputRevision": "d1a931d191712822161e9e8e10ddd6bb4651423f837f9a6229a017e378901730",
+      "inputRevision": "c86427ea07ae213bac0d4b32a4101d8565e3d7c1128d7f9fd41e832ddb1fee1c",
       "small": {
         "file": "votive-candle-catholic-small.png",
         "width": 600,
@@ -2770,7 +2770,7 @@
     {
       "id": "daruma-eye-painting",
       "engine": "daruma-eye-painting@1",
-      "inputRevision": "eef810ff811f82f4d3aa2822a6bbb566fa6498e96fcc32d3a880b26791576b68",
+      "inputRevision": "e19e7bed47a889beafca54992a462e1697c323421c1a2e13956b63dbdc2c9a26",
       "small": {
         "file": "daruma-eye-painting-small.png",
         "width": 600,
@@ -2805,7 +2805,7 @@
     {
       "id": "mizuhiki",
       "engine": "mizuhiki@1",
-      "inputRevision": "1659586086a5794de27144c18dc376b4b5faca82ba14cff52a0500df63205ab2",
+      "inputRevision": "9e2ff33a74245ba7dfd511ecf0ead9b6fb6d1064ce9e3379da845223ef995eb0",
       "small": {
         "file": "mizuhiki-small.png",
         "width": 600,
@@ -2840,7 +2840,7 @@
     {
       "id": "milagros",
       "engine": "milagros@1",
-      "inputRevision": "968c0fca1a360d9c33f3b00ebc563c0b5c95d1c9a065416cefec302fc6006878",
+      "inputRevision": "576378e7933b4c574a43d478981041f3582c3fa1ae7e1ca92c10fbc0c57bc86e",
       "small": {
         "file": "milagros-small.png",
         "width": 600,
@@ -2875,7 +2875,7 @@
     {
       "id": "phuang-malai",
       "engine": "phuang-malai@1",
-      "inputRevision": "31e34de815a43214605dd5f5117904ee3d3f36f069817cbcaddb69da2f1a6b16",
+      "inputRevision": "999c0532b3d0aafb3d3061d875f2a9aab097c83cf217d702654a7b524a1ddcbd",
       "small": {
         "file": "phuang-malai-small.png",
         "width": 600,
@@ -2910,7 +2910,7 @@
     {
       "id": "woodfish",
       "engine": "woodfish@1",
-      "inputRevision": "0e2bc810464f94ee86bfa980f0d6d3022e13aa867c36e7bd7924d97f6470f386",
+      "inputRevision": "a086806a07d75adf751e665d2584ca8c4857bc9a3d2116108c0967e99fc9f7e7",
       "small": {
         "file": "woodfish-small.png",
         "width": 600,
@@ -2945,7 +2945,7 @@
     {
       "id": "tanzaku-tanabata",
       "engine": "tanzaku-tanabata@1",
-      "inputRevision": "11122e24653c13ca01833a814f94e12da6733a2b243420f93be2b213c4888423",
+      "inputRevision": "78227bbea37676f135478ff63105d934af209bac89e52a9ceae0d5bd8fa78fc8",
       "small": {
         "file": "tanzaku-tanabata-small.png",
         "width": 600,
@@ -2980,7 +2980,7 @@
     {
       "id": "yeondeunghoe",
       "engine": "yeondeunghoe@1",
-      "inputRevision": "98a6a399df7f445475dbb91a0e7a239971bbcc2558a49a1c2e918f22872f2f0b",
+      "inputRevision": "37f0ccad47b01caf707f0a34cd99ca7bfdf6f4a461290679442ced49c9cbe4f6",
       "small": {
         "file": "yeondeunghoe-small.png",
         "width": 600,
@@ -3015,7 +3015,7 @@
     {
       "id": "furin-wind-chime",
       "engine": "furin-wind-chime@1",
-      "inputRevision": "ca519dd4af20d62b2d9ce6a2f614d67e47e4ed24fb3a862843ad9ac4f5d602fa",
+      "inputRevision": "2408ebe408883771531b0f4ccd0bd8ed67f2ca20c25d9505074c3004e741339e",
       "small": {
         "file": "furin-wind-chime-small.png",
         "width": 600,
@@ -3050,7 +3050,7 @@
     {
       "id": "shinto-torii",
       "engine": "shinto-torii@1",
-      "inputRevision": "6e6a3122a9f5339df59f01aa255cde78e39a134afd248e4b6a8e84b3c4ba5958",
+      "inputRevision": "c20b670648e099b32e13e4c660a96889012fe945906b409b3fe2896aebccb533",
       "small": {
         "file": "shinto-torii-small.png",
         "width": 600,
@@ -3085,12 +3085,12 @@
     {
       "id": "tibetan-wheel",
       "engine": "tibetan-wheel@1",
-      "inputRevision": "fc01de8db7d8a745622bc19872e83e5273b2d6bfe7b88d865c14e7b0ee296aaf",
+      "inputRevision": "886de5ec9a855d98c517fe420fe934115b8739a445e148355b9a893194520699",
       "small": {
         "file": "tibetan-wheel-small.png",
         "width": 600,
         "height": 600,
-        "sha256": "07317ebe41f069ea4bbcee91b7b8983eafb006a4548b0923ce7b800c3f171404",
+        "sha256": "43d326527acf21e5938caf2834c500c9163e6bd6ddb9031c6ef41da63d473825",
         "webgl": true,
         "canvasWidth": 600,
         "canvasHeight": 600,
@@ -3100,7 +3100,7 @@
         "file": "tibetan-wheel-medium.png",
         "width": 1280,
         "height": 600,
-        "sha256": "6e234d388fd2fe7ff6940d6393eabc8e7f77d48c110a0ecc4a70eb0e84a9c681",
+        "sha256": "783b153ca02763b9cb77149755bb51725c0675f6e4f0aa817f5c46bbe320baae",
         "webgl": true,
         "canvasWidth": 1280,
         "canvasHeight": 600,
@@ -3110,7 +3110,7 @@
         "file": "tibetan-wheel-large.png",
         "width": 1200,
         "height": 1200,
-        "sha256": "973aac18babd9eee0c2cb18d6058564c220eecef70cdd05ca27cbc60f322e5d6",
+        "sha256": "1cfc5875fe878e99f46757ada5ebb75b35d4f32bd8ea61696b883ab591defbc0",
         "webgl": true,
         "canvasWidth": 1200,
         "canvasHeight": 1200,
@@ -3120,7 +3120,7 @@
     {
       "id": "slavic-wreath",
       "engine": "slavic-wreath@1",
-      "inputRevision": "228da1e7fcedd012f49dd1c6919b1fd9a9e64eeb2ab25702b72574c7564aa45b",
+      "inputRevision": "e22ccb00e461cdac43f1915a7b7cb3e057202e323a446a9eb3a13520cb4b6bdf",
       "small": {
         "file": "slavic-wreath-small.png",
         "width": 600,
@@ -3155,7 +3155,7 @@
     {
       "id": "crane",
       "engine": "crane@1",
-      "inputRevision": "29578152313d31cdee8e697bc82ebea1c4022e6be1489e1acfd2c166c22dfd22",
+      "inputRevision": "2a5f8d63a310b2e68b60b2c854466d4e92c7bd1882be4b83f533316465ac905b",
       "small": {
         "file": "crane-small.png",
         "width": 600,

@@ -243,7 +243,7 @@ describe("今日's daily set", () => {
 
     await ui.tap(ui.button(SCENE_DAILY_CTA, ".scene-done-row"));
     expect(ui.page()).toBe("world");
-    expect(ui.host.querySelector(`[data-destination] [data-reward-collectible="${dailyCollectibleId(WISH_DAY, sceneId)}"]`)).not.toBeNull();
+    expect(ui.host.querySelector(`[data-villa-stage] [data-reward-collectible="${dailyCollectibleId(WISH_DAY, sceneId)}"]`)).not.toBeNull();
     // The sticker landed on its new shelf slot.
     expect(
       ui.host.querySelector(
@@ -397,7 +397,7 @@ describe("今日's daily set", () => {
     // 收下它 flies the sticker into 小天地; 今日 knows the walk is collected.
     await ui.tap(ui.button(SCENE_DAILY_CTA, ".scene-done-row"));
     expect(ui.page()).toBe("world");
-    expect(ui.host.querySelector('[data-destination] [data-reward-collectible]')?.getAttribute('data-reward-collectible'))
+    expect(ui.host.querySelector('[data-villa-stage] [data-reward-collectible]')?.getAttribute('data-reward-collectible'))
       .toBe(saved.collectibles[0].id);
     await ui.tap(ui.host.querySelector('[data-tab="today"]')!);
     const card = ui.host.querySelector(`.daily-set-primary[data-scene="${sceneId}"]`)!;
@@ -681,7 +681,7 @@ describe("legacy in-progress ritual-wish visits", () => {
       status: "fulfilled",
       returnMethod: "kindness",
     });
-    expect(ui.host.querySelector('.villa-delivery [data-villa-room="wishes"][data-destination]')).not.toBeNull();
+    expect(ui.host.querySelector('.villa-delivery [data-villa-stage="wishes"] [data-focused] .new-mark')).not.toBeNull();
     // The 如愿 badge joins the spent keepsake, and no merit was ever given.
     expect(saved.collectibles.map((c) => c.kind)).toEqual(["scene", "badge"]);
     expect(saved.ledger).toEqual([]);
@@ -699,7 +699,8 @@ describe("小天地's 回看", () => {
     );
     const ui = await openApp(state);
     await ui.tap(ui.host.querySelector('[data-tab="world"]')!);
-    expect(ui.host.querySelectorAll("[data-villa-room]")).toHaveLength(12);
+    expect(ui.host.querySelector('[data-villa-stage="foyer"]')).not.toBeNull();
+    expect(ui.host.querySelector('.villa-cutaway, [data-villa-room]')).toBeNull();
     expect(ui.host.querySelectorAll(".collection-grid .scene-art")).toHaveLength(2);
     await ui.tap(
       ui.host.querySelector(
@@ -775,7 +776,8 @@ describe("小天地's collection records", () => {
     expect(ui.page()).toBe('collection');
     await ui.tap(ui.host.querySelector('.back-button')!);
     expect(ui.page()).toBe('world');
-    await ui.tap(ui.host.querySelector('[data-villa-room="gallery"]')!);
+    await ui.tap(ui.host.querySelector('[data-villa-nav="next"]')!);
+    expect(ui.host.querySelector('[data-villa-stage="gallery"]')).not.toBeNull();
     await ui.tap(
       ui.host.querySelector(`[data-villa-placed="${kept.id}"]`)!,
     );

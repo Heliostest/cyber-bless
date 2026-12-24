@@ -3,7 +3,7 @@ import { translate as tr, message } from '@wbr/i18n';
 import { LanguageSetting } from './language-setting';
 import { InternalUpdatesPanel } from './internal-updates-panel';
 import { useState } from "react";
-import { collectibleSceneId, isSceneFavorite, rituals, villaCollectibleProfile } from "@wbr/core";
+import { collectibleSceneId, isSceneFavorite, rituals, villaCollectibleProfile, type VillaRoomId } from "@wbr/core";
 import { isSceneVisibleInApp } from '@wbr/core/daily-scenes';
 import { Icon } from "./art";
 import { formatDate, statusText, useApp } from "./context";
@@ -16,7 +16,7 @@ import { PageHead } from "./page-heading";
 import { WishRitualRack } from "./wish-ritual-rack";
 import { WishDetail } from "./wishes";
 import { CollectibleArt, collectibleRoute } from "./collectible-art";
-import { VillaOverview, villaRoomName } from "./world-villa";
+import { VillaRoomDeck, villaRoomName } from "./world-villa";
 export function Empty({ title, body, action, onClick, soundCue, }: {
     title: string;
     body: string;
@@ -72,7 +72,11 @@ export function Wishes() {
       <p className="privacy-note">{tr("\u5FC3\u613F\u4EC5\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002")}</p>
     </div>);
 }
-export function World() {
+export function World({ roomId, focusId, onRoomChange }: {
+    roomId?: VillaRoomId;
+    focusId?: string;
+    onRoomChange?: (id: VillaRoomId, focusId?: string) => void;
+} = {}) {
     const [search, setSearch] = useState('');
     const { state, dispatch, go, arrival } = useApp();
     const { entries } = useSceneLibrary();
@@ -85,7 +89,18 @@ export function World() {
     const items = [...state.collectibles].reverse().filter(item => localizedTitle(item).toLocaleLowerCase().includes(query));
     return (<>
       <PageHead eyebrow={tr("\u628A\u6BCF\u4E00\u4EFD\u5C0F\u7F8E\u597D\uFF0C\u90FD\u7559\u5728\u8FD9\u91CC")} title={tr("\u6211\u7684\u5C0F\u5929\u5730")}/>
-      <VillaOverview />
+      <VillaRoomDeck
+        roomId={roomId}
+        focusId={focusId}
+        onRoomChange={onRoomChange}
+        footer={<button type="button" className="villa-album-link" data-audio-cue="navigate"
+          onClick={() => document.getElementById('villa-archive')?.scrollIntoView?.({ block: 'start' })}>
+          <Icon name="search" />
+          <strong>{message('app.villa.album')}</strong>
+          <span className="count-pill">{message('app.collection.count', { n: state.collectibles.length })}</span>
+          <Icon name="arrow" />
+        </button>}
+      />
       <section id="villa-archive" className="villa-archive">
       <div className="section-heading">
         <h2>{tr("\u65F6\u5149\u91CC\u7684\u5C0F\u6536\u85CF")}</h2>
@@ -108,7 +123,7 @@ export function World() {
                 </button>
                 <button type="button" data-audio-cue="navigate" className="villa-collection-room"
                   aria-label={message('app.villa.locate', { name: localizedTitle(c), room: villaRoomName(room) })}
-                  onClick={() => go({ page: 'villa-room', id: room, focusId: c.id }, { sound: 'navigate' })}>
+                  onClick={() => go({ page: 'world', id: room, focusId: c.id }, { sound: 'navigate' })}>
                   {villaRoomName(room)}<Icon name="arrow" />
                 </button>
                 {sceneEntry && (<button data-audio-cue={favorite ? "toggleOff" : "toggleOn"} type="button" className="collection-favorite" aria-label={tr("\u6536\u85CF{p0}", { p0: localizedTitle(sceneEntry) })} aria-pressed={favorite} onClick={() => dispatch({ type: "scene.favorite", id: sceneEntry.id, favorite: !favorite })}>
@@ -141,6 +156,7 @@ export function CollectionDetail({ id }: {
     // Historical badge links share the same complete wish record, without a second badge page.
     if (item.kind === "badge" && wish?.status === "fulfilled")
         return <WishDetail id={wish.id}/>;
+    const room = villaCollectibleProfile(item).roomId;
     return (<>
       <PageHead eyebrow={tr("\u5C5E\u4E8E\u4F60\u7684\u72EC\u4E00\u4EFD\u8BB0\u5FC6")} title={localizedTitle(item)}/>
       <CollectibleArt item={item}/>
@@ -166,6 +182,10 @@ export function CollectionDetail({ id }: {
             <button data-audio-cue="navigate" className="button secondary" onPointerEnter={() => preloadSceneById(sceneEntry.id)} onPointerDown={() => preloadSceneById(sceneEntry.id)} onFocus={() => preloadSceneById(sceneEntry.id)} onClick={() => openScene(sceneEntry, { replay: true, sound: 'navigate' })}>{tr("\u56DE\u770B\u8FD9\u573A\u4EEA\u5F0F")}<Icon name="arrow"/>
             </button>
           </div>)}
+        <button data-audio-cue="navigate" type="button" className="button secondary villa-detail-locate"
+          onClick={() => go({ page: 'world', id: room, focusId: item.id }, { sound: 'navigate' })}>
+          {message('app.villa.locate', { name: localizedTitle(item), room: villaRoomName(room) })}<Icon name="arrow"/>
+        </button>
         {wish && (<button data-audio-cue="navigate" className="button secondary" onClick={() => go({ page: "wish", id: wish.id }, { sound: 'navigate' })}>{tr("\u770B\u770B\u5173\u8054\u7684\u5FC3\u613F")}<Icon name="arrow"/>
           </button>)}
       </div>

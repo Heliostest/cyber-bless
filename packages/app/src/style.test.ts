@@ -192,9 +192,9 @@ describe("polka dots", () => {
   );
 
   it("uses a separate picture surface and readable controls in the villa", () => {
-    expect(dotted(declared(".villa-cutaway, .villa-stage"))).toBe(false);
-    expect(declared(".villa-room-hotspot")).toContain("min-inline-size: 44px");
-    expect(declared(".villa-room-hotspot")).toContain("min-block-size: 44px");
+    expect(dotted(declared(".villa-stage"))).toBe(false);
+    expect(declared(".villa-room-nav")).toContain("min-inline-size: 44px");
+    expect(declared(".villa-room-nav")).toContain("min-block-size: 44px");
     expect(declared(".villa-target")).toContain("min-height: 44px");
     expect(ratio(token("--ink-soft"), token("--sand"))).toBeGreaterThanOrEqual(4.5);
   });

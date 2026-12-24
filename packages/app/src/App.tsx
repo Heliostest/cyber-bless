@@ -225,12 +225,21 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     const openingActive = !!state?.opening && state.opening.status !== 'complete';
     const roots = ["today", "wishes", "world", "me"];
     const canBack = !!delivered || routes.length > 1 || route.page !== "today";
+    const updateVillaRoom = useCallback((id: VillaRoomId, focusId?: string) => {
+        setRoutes((old) => {
+            const last = old.at(-1);
+            if (!last || (last.page !== "world" && last.page !== "villa-room")) return old;
+            if (last.id === id && last.focusId === focusId) return old;
+            return [...old.slice(0, -1), { ...last, id, focusId }];
+        });
+    }, []);
     function go(next: Route, options?: { sound?: 'navigate' | 'back' | false }) {
         if(updateReload.current)return;
         if (!internalToolsEnabled && isInternalRoute(next)) return;
-        const same = route.page === next.page && route.id === next.id && route.entry?.id === next.entry?.id
-            && route.wishId === next.wishId && route.vessel === next.vessel && route.daily === next.daily
-            && route.replay === next.replay && route.opening === next.opening && route.run === next.run;
+        const same = route.page === next.page && route.id === next.id && route.focusId === next.focusId
+            && route.entry?.id === next.entry?.id && route.wishId === next.wishId && route.vessel === next.vessel
+            && route.daily === next.daily && route.replay === next.replay && route.opening === next.opening
+            && route.run === next.run;
         if (!same && options?.sound) uiSound(options.sound);
         setError("");
         setRoutes((old) => {
@@ -476,7 +485,9 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
     // inline style stays for that <main>'s lifetime (removing it later would
     // restart the animation) and only the next visit to another route, or an
     // unlatched return to this one, gets its page-in back.
-    const routeKey = route.page + (route.id ?? "");
+    const routeKey = route.page === "world" || route.page === "villa-room"
+        ? route.page
+        : route.page + (route.id ?? "");
     if (skippedRoute.current && skippedRoute.current !== routeKey)
         skippedRoute.current = null;
     if (skipNextPageIn.current) {
@@ -504,11 +515,13 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
             ? "+1"
             : "";
     };
-    const world = <World />;
-    const villaId = route.id as VillaRoomId;
+    const isVillaRoomId = (value?: string): value is VillaRoomId =>
+        !!value && (VILLA_FLOORS.flat() as readonly string[]).includes(value);
+    const worldRoomId = route.page === "world" && isVillaRoomId(route.id) ? route.id : undefined;
+    const world = <World roomId={worldRoomId} focusId={route.page === "world" ? route.focusId : undefined} onRoomChange={updateVillaRoom}/>;
     const villaRoute = route.page === 'villa-room';
-    const page = villaRoute ? VILLA_FLOORS.flat().includes(villaId)
-        ? <VillaRoom key={routeKey} id={villaId} focusId={route.focusId} /> : world
+    const page = villaRoute ? isVillaRoomId(route.id)
+        ? <VillaRoom id={route.id} focusId={route.focusId} onRoomChange={updateVillaRoom} /> : world
         : route.page === 'privacy' || route.page === 'support' ? <LegalInformation kind={route.page}/> :
         route.page === "scenes" ? <SceneCatalog /> : route.page === "cache" ? <CacheManager /> : route.page === "scene" ? <SceneExperience key={route.run ? `${route.id ?? ""}:${route.run}` : undefined} entry={route.entry ?? state.sceneRecords.find(r => r.id === route.id)} wishId={route.wishId} daily={route.daily} vessel={route.vessel} replay={route.replay} opening={route.opening} feedbackSession={route.feedbackSession}/> : route.page === "today" ? (openingActive ? <Opening /> : <Today key={day} day={day}/>) : route.page === "wishes" ? (<Wishes />) : route.page === "world" ? world : route.page === "me" ? (<Me />) : route.page === "new" ? (<NewWish />) : route.page === "wish" ? (<WishDetail key={route.id} id={route.id!}/>) : route.page === "fulfill" ? (<FulfillWish key={route.id} id={route.id!}/>) : route.page === "note" ? (<WishNote key={route.id} id={route.id!}/>) : route.page === "ritual" ? (<Ritual id={route.id} wishId={route.wishId} whenIdleRef={woodfishIdle}/>) : route.page === "complete" ? (<Complete id={route.id!} revealReward={route.revealReward} shareSnapshot={route.shareSnapshot}/>) : route.page === "collection" ? (<CollectionDetail id={route.id!}/>) : (<History />);
     return (<IntlProvider locale={formatLocale} defaultLocale="zh-Hans" messages={catalogData[locale]}><ContentContext.Provider value={content ?? {}}>
@@ -628,7 +641,7 @@ export function BlessingApp({ host, active = true, backRequest = 0, onCanGoBack,
                 <span>{error instanceof ProductError ? message(error.code, error.values) : typeof error === 'object' ? message(error.code) : tr(error)}</span>
                 <button data-audio-cue="close" onClick={() => { uiSound('close'); setError(""); }}>{tr("\u77E5\u9053\u4E86")}</button>
               </div>)}
-            <main className="app-content" key={route.page + (route.id ?? "")} style={skipPageIn ? { animation: "none" } : undefined}>
+            <main className="app-content" key={routeKey} style={skipPageIn ? { animation: "none" } : undefined}>
               {page}
             </main>
             {delivered && <VillaDelivery key={delivered.id} item={delivered} dismiss={dismissDelivery}/>}

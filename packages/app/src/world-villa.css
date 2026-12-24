@@ -1,10 +1,128 @@
-.villa-overview {
+.villa-deck {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   min-inline-size: 0;
 }
 
-.villa-cutaway,
+.app-shell[data-page="world"] .page-heading {
+  margin-bottom: 12px;
+}
+
+.villa-room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.villa-room-nav {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--rim);
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--edge), 0 3px 0 1px var(--ledge);
+}
+
+.villa-room-nav:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 2px var(--edge), 0 1px 0 1px var(--ledge);
+}
+
+.villa-room-nav svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+}
+
+.villa-room-meta {
+  flex: 1;
+  min-inline-size: 0;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.villa-room-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.villa-room-name {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.villa-room-counter {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--butter-tint);
+  color: var(--ink-soft);
+  box-shadow: 0 0 0 1.5px var(--edge);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.villa-room-progress {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.villa-stage-viewport {
+  margin: -4px -8px -10px;
+  padding: 4px 8px 10px;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.villa-stage-viewport .villa-target {
+  touch-action: pan-y;
+}
+
+.villa-stage-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.villa-stage-viewport:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.villa-stage-track {
+  transition: transform 0.2s var(--ease);
+  will-change: transform;
+}
+
+.villa-stage-viewport.is-dragging .villa-stage-track {
+  transition: none;
+}
+
 .villa-stage {
   position: relative;
   overflow: hidden;
@@ -15,123 +133,74 @@
   box-shadow: 0 0 0 1px var(--edge), var(--soft-drop);
 }
 
-.villa-cutaway {
-  background: linear-gradient(#a6e0fc, #e2f8f9 63%, #b3de91 90%);
-}
-.villa-house { transform-origin: calc(50% - var(--pan-x, 0px)) calc(50% - var(--pan-y, 0px)); }
-.villa-cutaway[data-zoom] .villa-house {
-  animation: villa-enter var(--zoom-ms) var(--ease) both;
-}
-@keyframes villa-enter {
-  0%, 16% { transform: scale(1); }
-  100% { transform: translate(var(--pan-x), var(--pan-y)) scale(2.8); }
+.villa-stage[data-villa-slide="next"] {
+  animation: villa-slide-next 0.22s var(--ease) both;
 }
 
-.villa-roof, .villa-lawn, .villa-floor, .villa-drawing {
+.villa-stage[data-villa-slide="prev"] {
+  animation: villa-slide-prev 0.22s var(--ease) both;
+}
+
+@keyframes villa-slide-next {
+  from { opacity: 0.72; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes villa-slide-prev {
+  from { opacity: 0.72; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.villa-room-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.villa-room-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--faint);
+  opacity: 0.65;
+  transition: width 0.2s var(--ease), background-color 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.villa-room-dot[data-found] {
+  background: var(--butter-ledge);
+  opacity: 0.9;
+}
+
+.villa-room-dot[data-active] {
+  width: 20px;
+  background: var(--mint-ledge);
+  opacity: 1;
+}
+
+.villa-floor, .villa-drawing {
   display: block;
   width: 100%;
   height: auto;
   pointer-events: none;
 }
-.villa-roof { position: relative; z-index: 1; }
-.villa-lawn { position: relative; overflow: visible; }
-.villa-rooms {
-  margin: -2px 3.6% 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px 5px;
-  padding: 0 6px 4px;
-  background: #da9861;
-  box-shadow: 0 0 0 2px #b5784a;
-}
-[data-villa-room="library"], [data-villa-stage="library"] { --wall: #ffdfa6; }
-[data-villa-room="wishes"], [data-villa-stage="wishes"] { --wall: #ffcfd9; }
-[data-villa-room="garden"], [data-villa-stage="garden"] { --wall: #c3eaad; }
-[data-villa-room="season"], [data-villa-stage="season"] { --wall: #ffcc99; }
-[data-villa-room="ceremony"], [data-villa-stage="ceremony"] { --wall: #ffdaa6; }
-[data-villa-room="prayer"], [data-villa-stage="prayer"] { --wall: #dfcff8; }
-[data-villa-room="collection"], [data-villa-stage="collection"] { --wall: #bde9db; }
-[data-villa-room="water"], [data-villa-stage="water"] { --wall: #bde3fc; }
-[data-villa-room="light"], [data-villa-stage="light"] { --wall: #ffc276; }
-[data-villa-room="foyer"], [data-villa-stage="foyer"] { --wall: #ffe8a4; }
-[data-villa-room="gallery"], [data-villa-stage="gallery"] { --wall: #ffd0b2; }
-[data-villa-room="tea"], [data-villa-stage="tea"] { --wall: #c0ebee; }
 
-.villa-room-hotspot, .villa-stage {
+[data-villa-stage="library"] { --wall: #ffdfa6; }
+[data-villa-stage="wishes"] { --wall: #ffcfd9; }
+[data-villa-stage="garden"] { --wall: #c3eaad; }
+[data-villa-stage="season"] { --wall: #ffcc99; }
+[data-villa-stage="ceremony"] { --wall: #ffdaa6; }
+[data-villa-stage="prayer"] { --wall: #dfcff8; }
+[data-villa-stage="collection"] { --wall: #bde9db; }
+[data-villa-stage="water"] { --wall: #bde3fc; }
+[data-villa-stage="light"] { --wall: #ffc276; }
+[data-villa-stage="foyer"] { --wall: #ffe8a4; }
+[data-villa-stage="gallery"] { --wall: #ffd0b2; }
+[data-villa-stage="tea"] { --wall: #c0ebee; }
+
+.villa-stage {
   background: repeating-linear-gradient(90deg, #fff3 0 10px, transparent 10px 20px), var(--wall);
-}
-.villa-room-hotspot {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  align-items: stretch;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  color: var(--ink);
-  box-shadow: inset 0 4px #a45b3524, 0 2px #bc794a, 0 5px #ffd59a;
-  -webkit-touch-callout: none;
-}
-.villa-room-hotspot:is(:focus-visible, [data-destination]),
-.villa-cutaway:not(:has([data-destination])) .villa-room-hotspot:hover {
-  outline: 3px solid var(--mint-ledge);
-  outline-offset: -2px;
-  z-index: 2;
-}
-.villa-room-hotspot[data-destination] {
-  outline-color: var(--butter);
-  box-shadow: 0 0 0 3px #fff, 0 0 14px 5px #ffde75;
-}
-.villa-miniature {
-  position: relative;
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  padding-top: 10px;
-}
-.villa-miniature .villa-drawing { width: 90%; max-width: 110px; }
-.villa-room-hotspot strong {
-  width: 100%;
-  display: grid;
-  place-items: center;
-  flex: 1;
-  background: #fff6da;
-  border-top: 2px solid #edb879;
-  font-size: .8125rem;
-  line-height: 1.23;
-  padding: 3px 2px;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.villa-progress {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  padding: 0 4px;
-  border-radius: 10px;
-  color: var(--ink-soft);
-  background: #fffdf2ef;
-  font-size: .75rem;
-  font-weight: 800;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-}
-.villa-progress[data-found] { color: var(--mint-ink); background: var(--mint-hi); box-shadow: 0 1px var(--mint-ledge); }
-.villa-door {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--rim);
-  border-radius: 50%;
-  background: var(--butter-tint);
-  box-shadow: 0 0 0 2px var(--butter-ledge);
 }
 
 .villa-album-link, .villa-record {
@@ -162,9 +231,6 @@
 
 @media (max-height: 620px) {
   .app-shell[data-page="world"] .page-heading { margin-bottom: 8px; }
-  .villa-miniature { padding-top: 7px; }
-  .villa-miniature .villa-drawing { width: 78%; }
-  .villa-room-hotspot strong { padding-block: 2px; }
 }
 .villa-archive { margin-block-start: 26px; scroll-margin-block-start: 1rem; }
 .villa-archive .villa-search {
@@ -212,7 +278,7 @@
 }
 
 .villa-room-view { min-inline-size: 0; }
-.villa-record, .villa-hint { margin-block-start: 18px; }
+.villa-record, .villa-hint { margin-block-start: 2px; }
 .villa-hint { text-align: center; font-size: .875rem; color: var(--ink-soft); font-weight: 700; }
 .villa-stage > .villa-drawing { margin-top: 3%; }
 .villa-stage:has([data-focused]) { animation: villa-room-in .42s var(--ease) both; }
@@ -483,7 +549,7 @@
   object-fit: contain;
 }
 .collectible-cutout > svg { width: 55%; height: 55%; }
-:is(.villa-locked, .villa-target, .villa-door) .collectible-cutout .art-badge {
+:is(.villa-locked, .villa-target) .collectible-cutout .art-badge {
   position: relative;
   margin: 0;
   padding: 0;
@@ -500,6 +566,10 @@
 .villa-target .villa-cover {
   opacity: 0;
   animation: villa-uncover .58s var(--ease) both;
+}
+.villa-target[data-flying] .villa-cover {
+  opacity: 1;
+  animation: none;
 }
 @keyframes villa-uncover {
   0%, 30% { opacity: 1; }

@@ -8,6 +8,7 @@ export const VILLA_FLOORS = [
 ] as const;
 
 export type VillaRoomId = (typeof VILLA_FLOORS)[number][number];
+export const VILLA_ROOM_ORDER: readonly VillaRoomId[] = VILLA_FLOORS.flat();
 export type VillaDisplay = 'object' | 'hang';
 export type VillaSlot = { id: string; kind: 'surface' | 'hook' };
 export type VillaPlacement = { collectibleId: string; roomId: VillaRoomId; slotId: string };
@@ -138,7 +139,7 @@ export function villaExhibition(collectibles: readonly Collectible[]) {
   }
   const extra = [...owned.keys()].filter(key => !VILLA_COLLECTIBLE_PROFILES.has(key)).sort();
   const exhibit = (key: string): VillaExhibit => ({ key, items: owned.get(key) ?? [] });
-  return [...VILLA_FLOORS].reverse().flat().map(id => {
+  return VILLA_ROOM_ORDER.map(id => {
     const rows = shelves[id].map(row => row.map(exhibit));
     const legacy = extra.filter(key => villaCollectibleProfile(owned.get(key)![0]).roomId === id);
     for (let i = 0; i < legacy.length; i += 3) rows.push(legacy.slice(i, i + 3).map(exhibit));

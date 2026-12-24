@@ -2,38 +2,8 @@ import type { VillaRoomId } from '@wbr/core';
 import { Art } from './art';
 import { SceneIcon } from './scene-icons';
 
-// The cutaway and the full-size room use the same small set of furnishings.
-// These are parts of the house, independent of which objects the player owns.
-export function Roof() {
-  return <svg className="villa-roof" viewBox="0 0 360 70" aria-hidden="true">
-    <path fill="#fffdf7" d="M-6 18q8-15 20-8 16-7 21 10 13-2 16 9H-6zm366 0q-10-7-16 4-15-6-21 10h37z"/>
-    <g strokeLinejoin="round" strokeLinecap="round">
-      <path d="M114 10q4-1 6 3 1-5 6-6m-28 9q3-1 5 2 2-4 4-4" stroke="#699fc1" strokeWidth="2" fill="none"/>
-      <path fill="#e9a372" stroke="#b1664e" strokeWidth="2" d="M272 9h29v33h-29z"/>
-      <path stroke="#ffcd91" strokeWidth="4" d="M274 18h10m5 7h10"/>
-      <rect x="268" y="5" width="37" height="9" rx="3" fill="#ffdb9c" stroke="#bd6f4f" strokeWidth="2"/>
-      <path d="M10 59l42-37q5-4 11-4h234q6 0 11 4l42 37v10H10z" fill="#af5d4b" />
-      <path d="M7 56L52 21q5-4 12-4h232q7 0 12 4l45 35Z" fill="#ff9585" stroke="#cb6056" strokeWidth="2"/>
-      {[0,1].map(row => <g key={row} fill={row ? '#f6786d' : '#ff9280'} stroke="#d86054" strokeWidth="1.6">
-        {Array.from({length: row ? 14 : 12}, (_,i) => {
-          const x = (row ? 5 : 30) + 25 * i;
-          const tilt = (168 - x) * .12;
-          return <path key={i} d={`M${x+tilt} ${row ? 38 : 19}l${-tilt} 17c0 12 25 12 25 0l${tilt-3} -17`}/>;
-        })}
-      </g>)}
-      <path stroke="#ffb4a0" strokeWidth="5" d="M57 19h246"/>
-      <path d="M141 61L180 26 219 61" stroke="#b25844" strokeWidth="9" fill="#b25844"/>
-      <path d="M143 61V34l37-27 37 27v27z" fill="#ffe5a9" stroke="#b5674b" strokeWidth="2"/>
-      <path d="M136 37l44-32 44 32" stroke="#b7554c" strokeWidth="10" fill="none"/>
-      <path d="M136 35l44-32 44 32" stroke="#ff9281" strokeWidth="7" fill="none"/>
-      <circle cx="180" cy="38" r="17" fill="#91d4ef" stroke="#dfa468" strokeWidth="3"/>
-      <path d="M165 46q12 1 26-20 10 14-1 21-13 11-25-1" fill="#c5ecf7"/>
-      <circle cx="180" cy="38" r="15" fill="none" stroke="#fffdf2" strokeWidth="3"/>
-      <path stroke="#fffdf2" strokeWidth="3" d="M166 38h28m-14-14v28"/>
-    </g>
-  </svg>;
-}
-
+// Room interiors use a small set of fixed furnishings, independent of which
+// collectibles the player owns.
 function Plant({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`}>
     <path d="M0-10q-15-5-12-15 11-1 12 11-6-15 2-19 8 8 0 20 2-12 13-11 0 12-15 14" fill="#579b61"/>
@@ -48,21 +18,6 @@ function Flower({ x, y, color = '#fffdf2' }: { x: number; y: number; color?: str
     {[0,72,144,216,288].map(a => <circle key={a} transform={`rotate(${a})`} cy="-4" r="3.6" fill={color}/>)}
     <circle r="3" fill="#ffbc45"/>
   </g>;
-}
-
-export function Lawn() {
-  return <svg className="villa-lawn" viewBox="0 0 360 29" aria-hidden="true">
-    <path d="M0 4h360v25H0z" fill="#b9df85"/>
-    <path d="M9 7H351" strokeWidth="9" strokeLinecap="round" stroke="#b17b4b"/>
-    <rect x="140" y="6" width="80" height="7" rx="3" fill="#ebc598"/>
-    <rect x="134" y="12" width="92" height="7" rx="3" fill="#fff0c9"/>
-    {[0,1].map(side => <g key={side} transform={side ? 'translate(360) scale(-1 1)' : ''}>
-      <path d="M0 23V-8Q14-16 23 1q13-10 21 2 15-4 21 11h21v10z" fill="#78b872"/>
-      <path d="M0 23q8-21 25-12 7-9 19 1 17-6 24 10" fill="#94cf75"/>
-      <Flower x={15} y={6}/><Flower x={36} y={14} color="#ff9291"/>
-      <path d="M85 14l4 5 2-8m22 8 4 4 4-7" fill="none" stroke="#7db561" strokeWidth="3" strokeLinecap="round"/>
-    </g>)}
-  </svg>;
 }
 
 function WindowPane({ x }: { x: number }) {

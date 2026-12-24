@@ -15,6 +15,7 @@ const hookChime = { collectibleId: chime.id, roomId: 'tea', slotId: 'hook' } as 
 describe('the fixed exhibition', () => {
   it('reserves exactly one stable spot for each current type, including undiscovered ones', () => {
     const empty = villaExhibition([]);
+    expect(empty.map(room => room.id)).toEqual(VILLA_FLOORS.flat());
     const keys = empty.flatMap(room => room.rows.flat().map(spot => spot.key));
     expect(keys.sort()).toEqual([...VILLA_COLLECTIBLE_PROFILES.keys()].sort());
     expect(keys).toHaveLength(92);

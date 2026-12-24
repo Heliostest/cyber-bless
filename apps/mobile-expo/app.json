@@ -9,7 +9,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "version": "1.0.2",
+      "version": "1.0.3",
       "supportsTablet": false,
       "bundleIdentifier": "com.helio.cyberbless",
       "appleTeamId": "6PG2WW6L6N",

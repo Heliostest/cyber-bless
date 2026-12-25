@@ -1,0 +1,9 @@
+# 参考图来源记录（tamil-kolam）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-pulli-dots-and-looping-in-progress.jpg` | <https://www.sahapedia.org/significance-of-kolam-tamil-culture> | <https://www.sahapedia.org/sites/default/files/styles/sp_page_banner_800x800/public/IMG_7569_0.JPG?itok=may0uQf9> | 印度文化百科 Sahapedia 纪实实拍：画面下方清楚可见提前点出的整齐白米粉点阵（pulli），左侧绘者正手托粉杯、以指尖捏粉绕点画出连续交错的回环白线 | 步骤 1 / 步骤 2 |
+| `02-dawn-hand-pinching-rice-flour.webp` | <https://mariuscomper.uk/kolam-at-dawn/> | <https://mariuscomper.uk/kolam-at-dawn/assets/patteeswaram.webp?v=1254a09c20> | 泰米尔纳德清晨门前纪实照：一手托白米粉小碗、一手俯身以拇食指捏取米粉在地面流畅拉线的近景姿态 | 步骤 1 |
+| `03-drawing-doorstep-kolam.jpg` | <https://www.atlasobscura.com/articles/indian-rice-art-kolam> | <https://img.atlasobscura.com/S1q7OQMW2BPZKP3jj53RN0IQTsbwrMc_OAdFk1ytF7U/rs:fill:12000:12000/q:81/sm:1/scp:1/ar:1/aHR0cHM6Ly9hdGxh/cy1kZXYuczMuYW1h/em9uYXdzLmNvbS91/cGxvYWRzL2Fzc2V0/cy9mOTRiYzA0YS0w/ZTIxLTQ1ZjQtODNh/NS0yNTRhYjcxOGY0/YTBhM2NkNzVhYjUx/ODBjNDRkNTVfMjI3/ODQwNzEzMV83MTNj/NjA2NDY3X28uanBn.jpg> | Atlas Obscura 刊载实拍（McKay Savage, CC BY 2.0）：泰米尔妇女在深色门前石板路以裸指勾画大型纯白对称米粉科拉姆的高清现场 | 步骤 2 |
+| `04-finished-sikku-kolam-threshold.jpg` | <https://commons.wikimedia.org/wiki/File:SikkuKolam.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/SikkuKolam.JPG/960px-SikkuKolam.JPG> | 泰米尔住宅大门前深灰水泥坡道上的纯白点阵回环科拉姆（Sikku Kolam）实拍，清晰可见完整点阵与首尾闭合的白色环绕曲线 | 步骤 3 / 步骤 4 / 结束态 |
+| `05-finished-dot-grid-kolam.jpg` | <https://www.atlasobscura.com/articles/indian-rice-art-kolam> | <https://img.atlasobscura.com/J5QLuYB43hxhj2EymJczdG3mBtZ487V8rnD7H7XDFnI/rs:fill:12000:12000/q:81/sm:1/scp:1/ar:1/aHR0cHM6Ly9hdGxh/cy1kZXYuczMuYW1h/em9uYXdzLmNvbS91/cGxvYWRzL2Fzc2V0/cy8wMmIwYWE0YTBl/ZTQ3MWFhMWVfSU1H/LTIwMTkwNTAzLVdB/MDAyMi5qcGc.jpg> | Atlas Obscura 刊载俯拍成品照：展示微湿深色地面上严密对称的点阵排列与连贯白米粉线条质感 | 步骤 4 / 结束态 |

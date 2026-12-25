@@ -1,0 +1,12 @@
+# 参考图来源记录（layered-sand-bottle）
+
+> 定位说明：本场景对应现代旅游纪念手工艺欣赏（`overall-table.md` 建议 `PRODUCT_ORIGINAL`），不包装成古代传统或宗教仪式。以下实拍均摄自约旦佩特拉当地真实沙瓶手艺人工作现场，用于参考天然砂岩彩沙色盘、小漏斗装沙、细铁针沿玻璃内壁下压拨纹以及软木塞封口质感。
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-colored-sand-bowls-and-scooping.jpg` | <https://www.afar.com/magazine/in-jordan-a-sand-artist-captures-the-regions-geology-and-history> | <https://afar.brightspotcdn.com/dims4/default/8f9b937/2147483647/strip/true/crop/667x889+0+0/resize/660x880!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Fae%2F55%2F4c2f0ff54da3b916a122b2626983%2Fkarthika-gupta-sand-artist-petra-jordan-afar-8.jpg> | AFAR 纪实摄影（Karthika Gupta）：佩特拉手艺人 Reda Amarat 案头多只自然色调砂岩彩沙碗、金属小漏斗与向透明玻璃瓶舀沙灌入的真实场景 | 步骤 1 |
+| `02-layered-wavy-sand-bottles.jpg` | <http://www.crumbs-on-travel.com/incredible-sand-art-in-jars/> | <http://www.crumbs-on-travel.com/wp-content/gallery/sand-art-petra/img_8678.jpg> | 佩特拉工坊实拍：三只灌入多色彩沙形成清晰波浪彩层的透明水滴形玻璃瓶，背景为盛放细沙的金属盆 | 步骤 1 |
+| `03-thin-wire-pressing-along-glass.jpg` | <https://www.afar.com/magazine/in-jordan-a-sand-artist-captures-the-regions-geology-and-history> | <https://afar.brightspotcdn.com/dims4/default/c965d08/2147483647/strip/true/crop/667x889+0+55/resize/660x880!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Ff3%2F6a%2Fd36eda5d4d5cb15381855c8f89bd%2Fkarthika-gupta-sand-artist-petra-jordan-afar-11.jpg> | AFAR 纪实摄影特写（Karthika Gupta）：双手握住细长金属针垂直伸入瓶口，紧贴透明瓶壁向下按压拨动金黄与深色细沙层的微距瞬间 | 步骤 2 |
+| `04-shaping-sand-ridge-with-rod.jpg` | <http://www.crumbs-on-travel.com/incredible-sand-art-in-jars/> | <http://www.crumbs-on-travel.com/wp-content/gallery/sand-art-petra/img_8966.jpg> | 佩特拉工坊逆光近景：单手执细长金属丝伸入水滴玻璃瓶内拨塑深色砂层轮廓，四周摆满盛沙陶碗 | 步骤 2 |
+| `05-finished-mountain-dune-bottles.jpg` | <http://www.crumbs-on-travel.com/incredible-sand-art-in-jars/> | <http://www.crumbs-on-travel.com/wp-content/gallery/sand-art-petra/img_8969.jpg> | 佩特拉成品实拍：自然暖光下的多只砂岩色调沙瓶画，清晰呈现连绵起伏的沙丘与山峦层次 | 步骤 4 / 结束态 |
+| `06-sealed-sand-bottles-wood-table.jpg` | <https://www.afar.com/magazine/in-jordan-a-sand-artist-captures-the-regions-geology-and-history> | <https://afar.brightspotcdn.com/dims4/default/4c2f2e0/2147483647/strip/true/crop/1000x667+0+0/resize/900x600!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Fc4%2F6a%2Fae01e43b4f989134e26a6bf25d5e%2Fkarthika-gupta-sand-artist-petra-jordan-afar-24.jpg> | AFAR 纪实摄影（Karthika Gupta）：封口完好、静置暖木桌面的多只厚壁透明沙瓶成品，展示玻璃厚底折射与封口结构 | 步骤 3 / 步骤 4 / 结束态 |

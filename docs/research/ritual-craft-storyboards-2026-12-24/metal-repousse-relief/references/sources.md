@@ -1,0 +1,10 @@
+# 参考图来源记录（metal-repousse-relief）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤号 |
+|---|---|---|---|---|
+| `01-stylus-embossing-foil-soft-pad.jpg` | <https://basiccopper.com/embossing-tools-books/> | <https://cdn11.bigcommerce.com/s-zawexjtmnx/images/stencil/500x659/products/4799/1103/yhst-10521483515574_2269_20170176__15569.1774623695.jpg?c=1> | 薄红铜箔片铺在深色软质橡胶工作垫上，圆头压笔沿曲线推压出柔和立体凸纹的近景实拍 | 步骤 1 |
+| `02-brass-foil-and-ball-stylus.jpg` | <https://thefabledthread.com/en-us/blog/how-to-do-metal-embossing> | <https://cdn.sanity.io/images/vk5tclvq/production/4b0b270b4c5274080ede1d6dfdb720937a2783f6-3024x3024.jpg?w=1200&fm=jpg&q=85> | 工作垫上压好细密几何与叶纹浮雕的薄黄铜箔、未压红铜片与圆头压笔同框俯拍 | 步骤 1 / 步骤 2 |
+| `03-back-side-repousse-domes.jpg` | <http://metal-artist-sculptor.blogspot.com/2010/10/repousse-and-chasing-tutorial-copper.html> | <https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh2sK-uasmwAoNkEeEc7ssOhmZpFJYSHDbKo2IgvR87f0X_2ZW9_lm6idlUAhORPjEOqBL-hewmu-KOrR2oT5gBks5RYunuv8qqtKyfGJ80nn6d-AmmMJs-fZb4G3yOfdEK67_XzfMRoZE1/s1600/repousse-metal-wall-art-3.JPG> | 铜片从背面顶凸成形后翻看正面，表面已鼓起柔和圆润立体浮雕曲面的阶段实拍 | 步骤 2 |
+| `04-front-side-chased-brass-relief.jpg` | <https://thefabledthread.com/en-us/blog/how-to-do-metal-embossing> | <https://cdn.sanity.io/images/vk5tclvq/production/4f7e9877dfb214db8a0321ad7ec65e0d536abd86-4032x3024.jpg?w=1000&fm=jpg&q=85> | 翻转至正面并以压笔沿外廓修边后，薄黄铜箔呈现利落几何棱线与明暗高光的特写 | 步骤 3 |
+| `05-traditional-brass-chasing-craftsman.jpg` | <https://commons.wikimedia.org/wiki/File:The_copper_chaser.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/The_copper_chaser.jpg/1280px-The_copper_chaser.jpg> | 传统金工匠人执小锤与錾刀在黄铜器表面正面修边錾花（Chasing）的工作坊实拍 | 步骤 3 |
+| `06-finished-copper-repousse-medallion.jpg` | <http://metal-artist-sculptor.blogspot.com/2010/10/repousse-and-chasing-tutorial-copper.html> | <https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgO3F82fUmmebkunq6QBcaX7B9D_myFTCWbxlvRR1NXsB1ER5RTmU2T4Ud6mIWSoXRLJoHG49iwgVEuoA_VwkSiBkjDm1urSo5j3Zirh1KyDLsdBxoUvTnl3WDdIPQ43Uptoyzp2bKlnXDK/s1600/repousse-metal-wall-art-15.jpg> | 深色底面上的圆形铜浮雕成品，立体凹凸纹样在柔和侧光下呈现温润金属高光与阴影层次 | 步骤 4 / 结束态 |

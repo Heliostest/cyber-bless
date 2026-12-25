@@ -1,0 +1,85 @@
+﻿scene_id,collection_name_zh,batch,group,zh-Hans,zh-Hant,en,ja,ko,es,pt,fr
+japanese-karesansui,枯山水,1,1A,白砂耙纹,白砂耙紋,Raking White Gravel,白砂に砂紋を引く,흰 모래 빗살 긋기,Rastrillar la grava blanca,Rastelar a areia branca,Ratisser le gravier blanc
+japanese-bonseki,盆石,1,1A,黑盘扫砂,黑盤掃砂,Sweeping Sand on a Black Tray,黒盆に白砂を掃く,검은 쟁반에 흰 모래 쓸기,Barrer arena en bandeja negra,Varrer areia na bandeja negra,Balayer le sable sur plateau noir
+east-asian-ink-grinding,研墨,1,1A,慢研松烟,慢研松煙,Grinding Pine-Soot Ink,ゆっくりと墨を磨る,천천히 먹 갈기,Moler tinta lentamente,Moer tinta devagar,Broyer l’encre lentement
+japanese-dorodango,光面泥团子,1,1A,光润泥球,光潤泥球,Polishing a Mud Sphere,泥だんごを磨く,흙구슬 윤내기,Pulir una esfera de barro,Polir uma esfera de barro,Polir une sphère de terre
+lacquer-dip-fan,漆扇,1,1B,水漂漆扇,水漂漆扇,Floating Lacquer Fan,水面に浮かぶ漆扇,물 위에 띄운 옻칠 부채,Abanico de laca flotante,Leque de laca flutuante,Éventail de laque flottante
+japanese-suminagashi,墨流,1,1B,清水墨流,清水墨流,Ink Floating on Water,清水の墨流し,맑은 물 위 먹물결,Tinta flotante sobre agua,Tinta flutuante na água,Encre flottante sur l'eau
+cyanotype-botanical-print,蓝晒,1,1B,日光蓝晒,日光藍曬,Sunlit Cyanotype Print,日差しの青写真,햇빛 아래 청사진,Cianotipia al sol,Cianotipia ao sol,Cyanotype au soleil
+japanese-washi-making,和纸抄纸,1,1B,竹帘抄纸,竹簾抄紙,Scooping Washi Paper,竹簀で和紙を漉く,대발로 와시 뜨기,Papel washi en tamiz,Papel washi na peneira,Puiser le papier washi
+chinese-incense-seal,香篆（打篆）,1,1C,灰上打篆,灰上打篆,An Incense Seal on Ash,灰に香篆を打つ,재 위에 향전 찍기,Sello de incienso sobre ceniza,Selo de incenso sobre cinzas,Un sceau d’encens sur la cendre
+japanese-senko-hanabi,线香花火,1,1C,夏夜花火,夏夜花火,A Summer Night Sparkler,線香花火を灯す,여름밤 선향불꽃,Una bengala de verano,Faíscas na noite de verão,Étincelles d’une nuit d’été
+wax-seal-stamp,火漆封印,1,1C,火漆落印,火漆落印,Pressing a Wax Seal,封蝋を押す,밀랍 인장 찍기,Sellar con lacre,Selar com lacre,Sceller à la cire
+japanese-kintsugi,金缮,1,1D,金缮补器,金繕補器,Mending Clay with Gold,金継ぎで器を直す,금으로 그릇 잇기,Reparar barro con oro,Remendar cerâmica com ouro,Réparer l’argile à l’or
+himalayan-singing-bowl,颂钵,1,1D,钵沿泛音,缽沿泛音,Overtones Along the Rim,鉢の縁から響く音,그릇 가장자리의 울림,Armónicos en el borde,Harmônicos na borda,Harmoniques au bord du bol
+andean-rainstick,雨声棒,1,1D,缓倾雨棒,緩傾雨棒,Tilting a Rainstick,雨の筒をそっと傾ける,빗소리 막대 천천히 기울이기,Inclinar el palo de lluvia,Inclinar o pau de chuva,Incliner le bâton de pluie
+sand-funnel-geometry,沙坛城（彩沙曼陀罗）,2,2A,细沙成纹,細沙成紋,Pouring Colored Sand,彩砂で紋を描く,고운 모래로 무늬 짓기,Trazar arena de colores,Desenhar com areia colorida,Tracer un motif de sable
+indian-rangoli,兰戈利,2,2A,门前彩粉,門前彩粉,Colors at the Threshold,軒先の彩り粉,문 앞의 색가루,Colores en el umbral,Cores no limiar,Couleurs sur le seuil
+tamil-kolam,科拉姆,2,2A,点阵米粉,點陣米粉,Rice Flour Around Dots,点をめぐる米粉の線,점을 감싸는 쌀가루 선,Harina de arroz entre puntos,Farinha de arroz entre pontos,Farine de riz autour des points
+layered-sand-bottle,沙瓶画,2,2A,彩沙入瓶,彩沙入瓶,Layered Sand in Glass,小瓶に重ねる彩砂,유리병에 모래 층 쌓기,Capas de arena en botella,Camadas de areia na garrafa,Couches de sable en flacon
+chokwe-sona-sand,索纳沙画,2,2A,沙点连环,沙點連環,Loops Around Sand Dots,砂の点を結ぶ一筆,모래 점을 잇는 한 획,Un trazo entre puntos de arena,Um traço entre pontos na areia,Un trait autour des points de sable
+japanese-matcha-temae,日本茶道（点前）,2,2B,竹筅点茶,竹筅點茶,Whisking Matcha,茶筅で点てる一服,차선으로 말차 격불하기,Batir matcha con bambú,Bater matcha com bambu,Fouetter le matcha au bambou
+song-diancha,宋代点茶,2,2B,建盏分茶,建盞分茶,Whisking Song Tea Foam,建盞に白沫を点てる,건잔에 차 거품 내기,Batir espuma en cuenco Jian,Bater espuma na tigela Jian,Battre la mousse en bol Jian
+ethiopian-buna-coffee,埃塞俄比亚咖啡仪式,2,2B,陶壶长斟,陶壺長斟,Pouring from a Clay Jebena,陶壺から高く注ぐ珈琲,토기 주전자에 높이 따르는 커피,Servir café en jebena,Servir café na jebena,Verser le café en jebena
+pour-over-coffee,手冲咖啡,2,2B,绕水手冲,繞水手沖,Slow Spiral Pour-Over,ゆっくり注ぐハンドドリップ,천천히 돌려 내리는 핸드드립,Café filtrado en espiral,Café coado em espiral,Café filtre en spirale
+maghrebi-mint-tea,摩洛哥薄荷茶,2,2B,高冲薄荷茶,高沖薄荷茶,High-Poured Mint Tea,高く注ぐミントティー,높이 따르는 민트차,Té a la menta desde lo alto,Chá de hortelã vertido do alto,Verser le thé à la menthe de haut
+chinese-stone-rubbing,传拓,2,2C,捶拓碑纹,捶拓碑紋,Ink Rubbing on Stone,石の紋を拓する,돌무늬 탁본 뜨기,Estampar tinta sobre piedra,Decalcar tinta sobre pedra,Estamper la pierre à l’encre
+wax-resist-batik,蜡染（点蜡）,2,2C,点蜡蓝布,點蠟藍布,Wax on Indigo Cloth,蝋で描く藍布,밀랍으로 그린 쪽빛 천,Cera sobre tela índigo,Cera sobre tecido índigo,Cire sur toile indigo
+japanese-orizome,折染和纸,2,2C,折纸浸染,摺紙浸染,Fold-Dyed Washi,和紙を折り染める,화지 접어 물들이기,Doblar y teñir washi,Dobrar e tingir washi,Plier et teindre le washi
+east-asian-stab-binding,东亚线装书装帧,2,2C,四目线装,四目線裝,Four-Hole Thread Binding,四つ目に綴じる,네 구멍 실로 엮기,Coser un libro de cuatro ojos,Costurar um livro em quatro furos,Coudre un livre à quatre trous
+indian-block-printing,印度手印木版布,2,2C,木版印布,木版印布,Woodblock Printed Cloth,木版で布を捺す,목판으로 천 찍기,Estampar tela con madera,Estampar tecido com madeira,Imprimer la toile au bois
+chinese-sugar-painting,糖画,2,2D,铜勺糖画,銅勺糖畫,Pouring Amber Sugar,銅さじで描く飴絵,설탕물로 그림 그리기,Dibujar con azúcar fundido,Desenhar com açúcar dourado,Dessiner au sucre fondu
+chinese-water-calligraphy,水写地书,2,2D,清水地书,清水地書,Water Strokes on Stone,石畳に水で書く,돌바닥에 물로 글씨 쓰기,Escribir con agua en la piedra,Escrever com água na pedra,Écrire à l’eau sur la pierre
+chinese-seal-stamping,篆刻与钤印,2,2D,朱泥钤印,朱泥鈐印,Pressing a Vermilion Seal,朱泥の印を押す,붉은 인주로 도장 찍기,Estampar un sello bermellón,Carimbar com selo vermelhão,Apposer un sceau vermillon
+jingdezhen-blue-white,青花瓷手绘,2,2D,素坯青花,素坯青花,Painting Blue on Porcelain,素地に青花を描く,백자 위에 청화 그리기,Pintar porcelana azul y blanca,Pintar porcelana azul e branca,Peindre la porcelaine bleu et blanc
+japanese-kumihimo,组纽,2,2E,圆台组纽,圓台組紐,Braiding Silk on a Round Stand,丸台で組紐を組む,둥근 틀에 비단끈 엮기,Trenzar seda en telar redondo,Trançar seda no tear redondo,Tresser la soie sur métier rond
+japanese-temari,手鞠,2,2E,彩线手鞠,彩線手鞠,Stitching a Temari Ball,色糸で手まりをかがる,색실로 데마리 수놓기,Bordar una bola temari,Bordar uma bola temari,Broder une boule temari
+japanese-sashiko,刺子绣,2,2E,靛布刺子,靛布刺子,White Stitches on Indigo,藍布に刺し子を刺す,쪽빛 천에 사시코 놓기,Puntadas blancas sobre índigo,Pontos brancos sobre índigo,Points blancs sur toile indigo
+japanese-kokedama,苔玉,2,2F,缠线苔玉,纏線苔玉,Wrapping a Moss Ball,糸を巻く苔玉,실로 감는 이끼볼,Envolver una bola de musgo,Enrolar uma bola de musgo,Lier une boule de mousse
+japanese-ikebana,插花（花道）,2,2F,水盘插花,水盤插花,Arranging Flowers in a Basin,水盤に生ける花,수반에 꽃 꽂기,Flores en cuenco de agua,Flores na bacia rasa,Fleurs en bassin d’eau
+moss-terrarium,苔藓生态瓶,2,2F,玻璃苔境,玻璃苔境,Moss Under Glass,ガラスの苔景,유리병 속 이끼 정원,Musgo bajo cristal,Musgo sob o vidro,Mousse sous verre
+japanese-makie,莳绘,2,2G,黑漆莳绘,黑漆蒔繪,Gold Dust on Black Lacquer,黒漆に金を蒔く,검은 옻칠에 금가루 뿌리기,Polvo de oro sobre laca negra,Pó de ouro sobre laca negra,Poudre d’or sur laque noire
+east-asian-raden-inlay,螺钿镶嵌,2,2G,漆面嵌螺,漆面嵌螺,Mother-of-Pearl in Black Lacquer,漆に螺鈿を嵌める,옻칠에 자개 놓기,Nácar sobre laca negra,Madrepérola em laca negra,Nacre sur laque noire
+chinese-cloisonne,掐丝珐琅（景泰蓝）,2,2G,铜丝点蓝,銅絲點藍,Enamel in Copper Wire,銅線に釉を点す,구리선 사이 유약 채우기,Esmalte entre hilos de cobre,Esmalte em fios de cobre,Émail sur fils de cuivre
+moroccan-zellige,摩洛哥泽利吉马赛克,2,2G,星纹嵌砖,星紋嵌磚,Fitting a Star of Glazed Tiles,星紋のタイルを嵌める,별무늬 유약 타일 맞추기,Encajar una estrella de azulejos,Encaixar uma estrela de azulejos,Assembler une étoile de zellige
+chinese-indirect-incense,隔火熏香,2,2H,隔火熏香,隔火燻香,Warm Incense Over Ash,灰の上の隔火薫香,재 위의 격화 훈향,Incienso tibio sobre ceniza,Incenso morno sobre cinzas,Encens tiédi sur la cendre
+swiss-handpan,手碟,2,2H,轻叩手碟,輕叩手碟,Tap a Handpan,ハンドパンを軽く叩く,핸드팬 가볍게 두드리기,Toca el handpan,Tocar o handpan,Effleurer un handpan
+japanese-kanna-planing,日式刨花木工,2,2H,桧木推刨,檜木推刨,Plane a Hinoki Ribbon,檜を鉋で削る,편백 대패질하기,Cepillar una cinta de hinoki,Aplainar uma fita de hinoki,Raboter un ruban d’hinoki
+japanese-nerikiri,和果子练切,2,2H,练切压瓣,練切壓瓣,Press Chrysanthemum Petals,練り切りに菊を刻む,네리키리 꽃잎 새기기,Marcar pétalos de nerikiri,Moldar pétalas de nerikiri,Sculpter les pétales du nerikiri
+japanese-kumiko-joinery,组子细工与榫卯,2,2H,无钉组子,無釘組子,Fit a Nail-Free Kumiko,釘を使わぬ組子を組む,못 없이 쿠미코 짜기,Ensamblar kumiko sin clavos,Encaixar kumiko sem pregos,Assembler un kumiko sans clous
+balanced-stone-stack,平衡叠石,3,3A,静石叠衡,靜石疊衡,Balancing Smooth Stones,小石をそっと積む,조약돌 균형 쌓기,Equilibrar piedras lisas,Equilibrar pedras lisas,Empiler des galets en équilibre
+lightbox-sand-art,沙画（沙动画）,3,3A,光台沙绘,光台沙繪,Drawing Sand on Light,光の台に砂を描く,빛판 위에 모래 그리기,Dibujar con arena y luz,Desenhar na areia iluminada,Dessiner sur le sable éclairé
+sand-pendulum,谐振摆画线（沙摆）,3,3A,沙摆画韵,沙擺畫韻,Sand Pendulum Curves,砂振り子の描く線,모래 진자가 그리는 선,Curvas de péndulo de arena,Curvas de pêndulo de areia,Courbes d’un pendule de sable
+japanese-neriko,炼香（自制合香）,3,3B,合粉炼香,合粉煉香,Knead Incense Pellets,練香を丸める,향가루 반죽해 빚기,Amasar bolitas de incienso,Moldar incenso em esferas,Façonner l’encens pétri
+arabian-bakhoor,阿拉伯熏香（Bakhour）,3,3B,铜炉薰木,銅爐薰木,Scented Smoke from a Brass Censer,香炉に香木をくべる,화로에 향목 피우기,Humo aromático en brasero,Incenso no braseiro de latão,Bois parfumé sur la braise
+espresso-latte-art,咖啡拉花,3,3B,奶泡拉花,奶泡拉花,Pour a Milk Rosetta,ミルクで葉を描く,우유 거품으로 잎 그리기,Dibujar una hoja de espuma,Desenhar folha no café,Dessiner une feuille de mousse
+south-american-mate,马黛茶冲泡,3,3B,马黛斜坡,馬黛斜坡,Slope the Yerba Mate,マテ茶の斜面をつくる,마테 잎 비탈 쌓기,Formar la montañita de mate,Moldar o morro do chimarrão,Préparer la pente du maté
+turkish-cezve-coffee,土耳其铜壶煮咖啡,3,3B,铜壶起沫,銅壺起沫,Foam Rising in a Copper Cezve,銅壺に立つ珈琲の泡,구리 주전자에 오르는 거품,Espuma en el cezve de cobre,Espuma no cezve de cobre,La mousse au cezve de cuivre
+japanese-gyotaku,鱼拓,3,3C,宣纸鱼拓,宣紙魚拓,Ink a Fish Print,和紙に魚を拓す,한지에 물고기 탁본,Estampar un pez en papel,Imprimir um peixe em papel,Estamper un poisson à l’encre
+european-paper-quilling,卷纸艺术,3,3C,衍纸卷花,衍紙捲花,Rolled Paper Bloom,紙を巻く花,종이 말아 꽃 피우기,Flor de papel enrollado,Flor de papel enrolado,Fleur en papier roulé
+mexican-papel-picado,墨西哥凿刻剪纸,3,3C,彩纸凿花,彩紙鑿花,Chiseled Paper Banners,彩紙の鑿切り旗,색종이 조각 깃발,Cincelar papel picado,Cinzelar bandeiras de papel,Ciseler le papier découpé
+palm-leaf-etching,贝叶刻写与擦墨,3,3C,贝叶擦墨,貝葉擦墨,Ink on Etched Palm Leaf,貝葉に刻み墨を拭う,야자잎에 새겨 먹 닦기,Tinta en hoja de palma,Tinta na folha de palma,Encre sur feuille de palme
+dot-pattern-stone,圆点曼陀罗画,3,3D,同心点彩盘,同心點彩盤,Concentric Dots on Stone,石に彩点を打つ,돌 위에 동심원 점 찍기,Puntos concéntricos en piedra,Pontos concêntricos na pedra,Points concentriques sur pierre
+henna-mehndi-drawing,指甲花彩绘,3,3D,海娜细纹,海娜細紋,Fine Lines of Henna,ヘナの細紋を描く,헤나 가는 무늬 그리기,Trazos finos de henna,Traços finos de hena,Fins motifs au henné
+malian-bogolanfini,马里泥染布,3,3D,河泥绘布,河泥繪布,Painting Cloth with River Mud,川泥で布を描く,강진흙으로 천에 무늬 그리기,Pintar tela con barro de río,Pintar tecido com lama de rio,Peindre la toile à la boue
+polynesian-tapa-cloth,波利尼西亚树皮布,3,3D,木槌拓皮,木槌拓皮,Beating and Rubbing Barkcloth,樹皮布を打ち拓す,나무망치로 수피천 탁본하기,Golpear y frotar tela de corteza,Bater e estampar casca de árvore,Battre et frotter l'écorce tapa
+dipped-beeswax-candle,蘸蜡制烛,3,3D,层蘸蜂蜡,層蘸蜂蠟,Hand-Dipping Beeswax Candles,蜜蝋を重ねて浸す,밀랍 겹겹이 담가 초 만들기,Sumergir velas de cera de abeja,Mergulhar velas de cera de abelha,Tremper des bougies en cire d'abeille
+east-asian-bonsai,盆景蟠扎修剪,3,3E,盆树修枝,盆樹修枝,Trimming a Bonsai,盆栽の枝を整える,분재 가지 다듬기,Podar un bonsái,Podar um bonsai,Tailler un bonsaï
+andean-quipu,安第斯结绳,3,3E,安第斯结绳,安地斯結繩,Knotting an Andean Quipu,アンデスの結び縄,안데스 매듭 묶기,Anudar un quipu andino,Dar nós num quipu andino,Nouer un quipu andin
+needle-felted-wool,针毡戳羊毛,3,3E,细针戳毡,細針戳氈,Needle-Felting Wool,羊毛を針で刺し固める,바늘로 양모 펠트 만들기,Fieltrar lana con aguja,Feltrar lã com agulha,Feutrer la laine à l’aiguille
+japanese-oshibana,压花艺,3,3E,纸间压花,紙間壓花,Pressing Flowers on Paper,和紙に並べる押し花,종이 위 압화 놓기,Prensar flores sobre papel,Flores prensadas no papel,Fleurs pressées sur papier
+gold-leaf-gilding,贴金箔,3,3F,竹镊贴金,竹鑷貼金,Laying Gold Leaf,竹箸で金箔を貼る,대나무 집게로 금박 붙이기,Pan de oro con pinzas de bambú,Folha de ouro com pinça de bambu,Poser la feuille d’or au bambou
+european-stained-glass,彩绘镶嵌玻璃,3,3F,彩玻焊光,彩玻焊光,Leading Light in Glass,色ガラスを鉛で繋ぐ,색유리 납선 잇기,Luz en vidrio emplomado,Luz no vidro em chumbo,Vitrail au plomb et lumière
+metal-repousse-relief,金属锤揲压花,3,3F,铜箔压纹,銅箔壓紋,Embossing Brass Relief,薄い銅板に浮き彫る,얇은 황동판에 양각 새기기,Relieve en lámina de latón,Relevo em folha de latão,Repoussé sur feuille de laiton
+japanese-yosegi,箱根寄木细工,3,3F,寄木刨片,寄木鉋片,Shaving Patterned Wood,寄木を薄く削る,요세기 무늬목 얇게 밀기,Cepillar láminas de madera yosegi,Aplainar lâminas de madeira yosegi,Raboter le bois en motifs
+japanese-suikinkutsu,水琴窟,3,3G,砾下水琴,礫下水琴,Water Harp Beneath the Pebbles,礫の下の水琴,자갈 아래 물거문고,Arpa de agua bajo los guijarros,Harpa d'água sob os seixos,Harpe d'eau sous les galets
+european-glass-harp,玻璃杯琴,3,3G,杯口清吟,杯口清吟,Singing Glass Rims,グラスの縁に響く音,유리잔 가장자리의 맑은 울림,Bordes de cristal que cantan,Bordas de cristal que cantam,Chant au bord du verre
+greek-komboloi,希腊忧虑珠,3,3G,拨珠清响,撥珠清響,Clicking Amber Beads,琥珀の珠を繰る音,호박 구슬 튕기기,Deslizar cuentas de ámbar,Deslizar contas de âmbar,Égrener les perles d'ambre
+chinese-baoding-balls,保定健身球,3,3G,掌中双球,掌中雙球,Twin Chiming Spheres,掌に巡る双つの音球,손안의 두 소리구슬,Dos esferas sonoras,Duas esferas sonoras,Deux sphères sonores
+soap-carving,肥皂雕刻,3,3H,细刀削皂,細刀削皂,Carve a Soap Blossom,石鹸を薄く彫る,비누 꽃잎 깎기,Tallar una flor de jabón,Esculpir uma flor de sabão,Sculpter une fleur de savon
+hand-coiled-pottery,泥条盘筑制陶,3,3H,盘泥成罐,盤泥成罐,Coil a Clay Jar,粘土紐を積み上げる,흙가래 쌓아 빚기,Modelar una vasija de barro,Moldar um pote de argila,Monter un pot en argile
+japanese-whetstone-honing,砥石磨刀,3,3H,水石研凿,水石研鑿,Hone a Chisel on Waterstone,水砥石で鑿を研ぐ,숫돌에 끌 갈기,Afilar un formón al agua,Afiar um formão na pedra d’água,Affûter un ciseau sur pierre à eau
+japanese-suiseki,水石鉴赏,4,4A,水石清赏,水石清賞,Water on a Viewing Stone,水石に水を打つ,수석에 물 적시기,Agua sobre piedra de paisaje,Água sobre pedra de paisagem,Eau sur pierre de paysage
+clay-tea-pet,养茶宠,4,4A,润泽茶宠,潤澤茶寵,Pouring Tea on a Clay Pet,茶寵に茶をかける,차총에 차 붓기,Té sobre la figura de arcilla,Chá sobre a figura de argila,Thé sur figurine d'argile
+japanese-momigami,揉纸,4,4A,手揉和纸,手揉和紙,Kneading Washi by Hand,和紙を手で揉む,손으로 화지 주무르기,Amasar papel washi a mano,Amassar papel washi à mão,Froisser le washi à la main
+european-bobbin-lace,线轴蕾丝,4,4A,枕上蕾丝,枕上蕾絲,Weaving Lace on a Pillow,ボビンで編むレース,베개 위 보빈 레이스 짜기,Tejer encaje de bolillos,Tecer renda de bilros,Tisser la dentelle aux fuseaux

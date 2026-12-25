@@ -1,0 +1,9 @@
+# 日光蓝晒（cyanotype-botanical-print）参考图来源记录
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+| --- | --- | --- | --- | --- |
+| `01-arrange-botanicals-frame.jpg` | https://www.rhs.org.uk/garden-inspiration/projects/printing-with-plants | https://assets.rhs.org.uk/05836e9f-2692-012f-b4fe-e3f22d127fa9/94695db0-1804-4932-a410-226f7be32bf4/cranhill_harvestday-preparation-940x627.jpg?fm=jpg&w=800&fit=clip | 英国皇家园艺学会（RHS）蓝晒实践教程实拍：双手在木框玻璃印相框内的感光纸上细致排布植物茎叶。 | 步骤 1 |
+| `02-sunlight-exposure-frame.jpg` | https://www.rhs.org.uk/garden-inspiration/projects/printing-with-plants | https://assets.rhs.org.uk/05836e9f-2692-012f-b4fe-e3f22d127fa9/3238fe3a-ef5e-486f-b159-74bcbf23d39c/cranhill_harvestday-exposing-in-sunlight-940x627.jpg?fm=jpg&w=800&fit=clip | 同页实拍：压好玻璃的木框夹着蕨叶立于户外日光下曝光，受光纸面已呈灰蓝变色。 | 步骤 2 |
+| `03-exposed-before-rinse.jpg` | https://commons.wikimedia.org/wiki/File:Paprikazweig,_Photogramm,_Cyanotypie,_belichtet.jpg | https://upload.wikimedia.org/wikipedia/commons/2/2b/Paprikazweig%2C_Photogramm%2C_Cyanotypie%2C_belichtet.jpg | 维基共享资源实拍扫描：曝光结束、尚未入水漂洗时的植物蓝晒纸，受光区呈青铜灰蓝、遮光叶片呈淡黄绿，用于精确还原漂洗前后的色相转变。 | 步骤 2 |
+| `04-water-tray-rinsing.jpg` | https://www.rhs.org.uk/garden-inspiration/projects/printing-with-plants | https://assets.rhs.org.uk/05836e9f-2692-012f-b4fe-e3f22d127fa9/17f2adac-79fc-4e4b-9b21-ac2ff609b1e9/cranhill_harvestday_paper-rinsing-940x627.jpg?fm=jpg&w=800&fit=clip | 英国皇家园艺学会实拍：曝光后的蓝晒纸浸入清水浅盘漂洗，未感光药液褪去，深普鲁士蓝底与纯白蕨叶剪影清晰显现。 | 步骤 3 |
+| `05-anna-atkins-ferns-1840s.jpg` | https://commons.wikimedia.org/wiki/File:Anna_Atkins,_Ferns._Specimen_of_Cyanotype,_1840s,_NGA_136477.jpg | https://upload.wikimedia.org/wikipedia/commons/d/d4/Anna_Atkins%2C_Ferns._Specimen_of_Cyanotype%2C_1840s%2C_NGA_136477.jpg | 维基共享资源 / 美国国家美术馆藏品（NGA 136477）：安娜·阿特金斯（Anna Atkins）1840 年代制作的蕨类蓝晒标本，呈现干燥氧化后的沉静普鲁士蓝白质感。 | 步骤 4 / 结束态 |

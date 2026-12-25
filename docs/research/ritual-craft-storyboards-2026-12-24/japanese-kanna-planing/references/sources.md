@@ -1,0 +1,10 @@
+# 参考图来源记录（japanese-kanna-planing）
+
+| 文件名 | 来源页 URL | 图片直链 | 显示内容 | 对应步骤 | 核验信息 |
+| --- | --- | --- | --- | --- | --- |
+| `01-takenaka-museum-kanna-planes.jpg` | https://commons.wikimedia.org/wiki/File:160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan20s.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan20s.jpg/1280px-160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan20s.jpg | 日本神户竹中大工道具馆（Takenaka Carpentry Tools Museum）藏传统日式木刨（鉋）成列实拍，清晰呈现木台（台）与锻打钢刃形制（CC BY 2.5） | 步骤 1（器物与馆藏参考） | 1280×853 JPEG，经 `file` 与人工读图核验为馆藏实拍 |
+| `02-handcrafted-kanna-pair-closeup.jpg` | https://www.bigsandwoodworking.com/kezurou-kai-39/ | https://i0.wp.com/www.bigsandwoodworking.com/wp-content/uploads/2023/11/DSCF0436.jpg?resize=1024%2C683&ssl=1 | 两把传统手工日式木刨近景特写，细致可见白橡木台纹理、窄刨口与带刻印的手工锻钢刃 | 步骤 1 | 1024×683 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `03-pulling-kanna-along-hinoki-beam.jpg` | https://www.bigsandwoodworking.com/kezurou-kai-39/ | https://i0.wp.com/www.bigsandwoodworking.com/wp-content/uploads/2023/11/DSCF0302.jpg?resize=1024%2C683&ssl=1 | 第 39 届日本「削ろう会」现场近景：双手稳握 70mm 木刨沿桧木方料朝自身平稳拉刨，完整薄透的连续桧木花长带正从刨口笔直升出 | 步骤 2 | 1024×683 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `04-full-length-pull-on-planing-bench.jpg` | https://www.bigsandwoodworking.com/kezurou-kai-39/ | https://i0.wp.com/www.bigsandwoodworking.com/wp-content/uploads/2023/11/DSCF0304.jpg?resize=1024%2C683&ssl=1 | 木工立于刨台（削り台）旁沿桧木方料朝自身长拉木刨的全景姿势，连续薄木花长带流畅展开 | 步骤 2 | 1024×683 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `05-translucent-shaving-over-kanna-blade.jpg` | https://brianholcombewoodworker.com/2017/08/03/lets-plane/ | https://i0.wp.com/brianholcombewoodworker.com/wp-content/uploads/2017/07/img_7321.jpg?resize=940%2C1253&ssl=1 | 俯拍刚刨出的极薄半透明木花平滑流过日式木刨钢刃并卷落工作台，透过木花隐约可见下方钢刃刻印 | 步骤 3 | 940×1253 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `06-gossamer-hinoki-shavings-display.jpg` | https://www.bigsandwoodworking.com/kezurou-kai-39/ | https://i0.wp.com/www.bigsandwoodworking.com/wp-content/uploads/2023/11/DSCF0349.jpg?resize=1024%2C683&ssl=1 | 「削ろう会」测厚展示板上的 6–10 微米级极薄桧木刨花，呈半透明丝绸轻纱般的透光纹理 | 步骤 4（木花透光质感参考） | 1024×683 JPEG，经 `file` 与人工读图核验为真实摄影 |

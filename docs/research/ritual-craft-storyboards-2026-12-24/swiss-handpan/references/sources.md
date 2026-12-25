@@ -1,0 +1,9 @@
+# 参考图来源记录（swiss-handpan）
+
+| 文件名 | 来源页 URL | 图片直链 | 显示内容 | 对应步骤 | 核验信息 |
+| --- | --- | --- | --- | --- | --- |
+| `01-handpan-ding-and-eight-tone-fields.jpg` | https://commons.wikimedia.org/wiki/File:Handpan_player_showing_handpan_at_cathedral,_Milan,_Italy.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Handpan_player_showing_handpan_at_cathedral%2C_Milan%2C_Italy.jpg/1280px-Handpan_player_showing_handpan_at_cathedral%2C_Milan%2C_Italy.jpg | 深烟蓝与古铜渐变氮化钢手碟正面特写，清晰可见中央凸起 Ding 主音与环绕四周的 8 个椭圆凹陷音区及音心凹点（CC BY-SA 4.0） | 步骤 1、步骤 2 | 1280×1952 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `02-fingertip-touch-center-ding.jpg` | https://commons.wikimedia.org/wiki/File:Handpan-kr%C3%B6pcke-01_hg.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Handpan-kr%C3%B6pcke-01_hg.jpg/1280px-Handpan-kr%C3%B6pcke-01_hg.jpg | 演奏者指腹轻触手碟中央主音区附近、另一手轻悬待奏的放松触键手型（CC BY-SA 4.0） | 步骤 1 | 1280×1708 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `03-tapping-surrounding-tone-fields.jpg` | https://commons.wikimedia.org/wiki/File:Handpan-kr%C3%B6pcke-02_hg.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Handpan-kr%C3%B6pcke-02_hg.jpg/1280px-Handpan-kr%C3%B6pcke-02_hg.jpg | 演奏者指尖轻叩外圈椭圆凹陷音区、轻快回弹的演奏手势（CC BY-SA 4.0） | 步骤 2 | 1280×1708 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `04-two-hands-poised-over-copper-handpan.jpg` | https://commons.wikimedia.org/wiki/File:Handpan_2014.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Handpan_2014.jpg/1280px-Handpan_2014.jpg | 暖铜色手碟双壳飞碟轮廓、手工锤纹与演奏者双手悬停音区上方的近景实拍（CC BY-SA 3.0） | 步骤 2 | 1280×1024 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `05-swiss-panart-hang-profile.jpg` | https://commons.wikimedia.org/wiki/File:The_Hang_(2947923613).jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/The_Hang_%282947923613%29.jpg/1280px-The_Hang_%282947923613%29.jpg | 瑞士 PANArt 原版 Hang 静置支架侧面轮廓照，呈现哑光烟蓝钢壳、双壳扣合边缘与中央凸顶（CC BY 2.0） | 步骤 3（结束态与器物溯源） | 1280×1927 JPEG，经 `file` 与人工读图核验为真实摄影 |

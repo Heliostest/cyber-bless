@@ -1,0 +1,9 @@
+# 参考图来源记录（chinese-sugar-painting）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-melting-sugar-pot-and-tools.jpg` | <https://commons.wikimedia.org/wiki/File:Folk_artisan_making_traditional_Chinese_sugar_painting_in_Jinan.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Folk_artisan_making_traditional_Chinese_sugar_painting_in_Jinan.jpg/960px-Folk_artisan_making_traditional_Chinese_sugar_painting_in_Jinan.jpg> | 济南糖画艺人在木桌小炉上用长柄小勺搅动熔融琥珀糖液，桌旁备有一束细竹签与平口金属铲，展示起勺前全套器物 | 步骤 1 |
+| `02-pouring-sugar-spoon-on-marble.jpg` | <https://commons.wikimedia.org/wiki/File:Chinese_sugar_painting_02.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Chinese_sugar_painting_02.jpg/960px-Chinese_sugar_painting_02.jpg> | 杭州糖画实拍：手持小金属勺在白色光滑大理石板上淋画琥珀色液态糖线，右侧可见刚成形并贴好竹签的糖画，近处摆放细竹签 | 步骤 1 |
+| `03-attaching-bamboo-skewers-on-slab.jpg` | <https://commons.wikimedia.org/wiki/File:Didishenshan9.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Didishenshan9.jpg/960px-Didishenshan9.jpg> | 成都宽窄巷子糖画摊实拍：白石板上绘有多枚蝴蝶、蜻蜓糖画并逐一粘贴细竹签，一旁平放金属铲，上方插杆可见成品糖画 | 步骤 2 |
+| `04-scraping-amber-sugar-with-spatula.jpg` | <https://commons.wikimedia.org/wiki/File:Chinese_sugar_painting_01.jpg> | <https://upload.wikimedia.org/wikipedia/commons/1/19/Chinese_sugar_painting_01.jpg> | 近景特写：双手执平口金属铲紧贴光面金属板将冷却定形的琥珀色糖画轻铲离板，清晰呈现半透明焦糖质感与连贯糖线细节 | 步骤 3 |
+| `05-lifted-translucent-sugar-paintings.jpg` | <https://commons.wikimedia.org/wiki/File:%E6%B5%87%E7%B3%96%E7%94%BB%EF%BC%8D%E5%8F%AF%E4%BB%A5%E5%90%83%E7%9A%84%E8%89%BA%E6%9C%AF.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/%E6%B5%87%E7%B3%96%E7%94%BB%EF%BC%8D%E5%8F%AF%E4%BB%A5%E5%90%83%E7%9A%84%E8%89%BA%E6%9C%AF.JPG/960px-%E6%B5%87%E7%B3%96%E7%94%BB%EF%BC%8D%E5%8F%AF%E4%BB%A5%E5%90%83%E7%9A%84%E8%89%BA%E6%9C%AF.JPG> | 江西鹰潭公园糖画实拍：艺人于白大理石板上铲起成形糖画，画面上方立满插在竹签上的糖画，逆自然日光透出明亮金黄琥珀光泽 | 步骤 3 / 步骤 4 / 结束态 |

@@ -1,0 +1,8 @@
+# 参考图来源记录（japanese-bonseki）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-hosokawaryu-workshop.jpg` | <https://commons.wikimedia.org/wiki/File:Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Course_2._-_Budapest.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Course_2._-_Budapest.JPG/960px-Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Course_2._-_Budapest.JPG> | 细川流盆石公开演示桌面，展示艺人在黑漆盘中摆石，以及桌面成套天然景石、羽刷木具与多盘成品 | 步骤 1 |
+| `02-bonseki-artist-at-work.jpg` | <https://commons.wikimedia.org/wiki/File:Bonseki_artist_at_work.jpg> | <https://upload.wikimedia.org/wikipedia/commons/5/55/Bonseki_artist_at_work.jpg> | 盆石制作过程近景，清晰可见手持白色羽毛在黑漆椭圆盘上沿弧扫出白色波纹，盘上放有金属圆砂筛，旁有砂勺与小帚 | 步骤 2 |
+| `03-bonseki-tray-mountains.jpg` | <https://commons.wikimedia.org/wiki/File:Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Tray._-_Budapest.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Tray._-_Budapest.JPG/960px-Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._Tray._-_Budapest.JPG> | 细川流盆石黑漆浅盘作品，展示细白砂经轻筛与轻拂形成的远山山脊、雪坡雾气与前景小石组合 | 步骤 3 |
+| `04-bonseki-new-years-sea.jpg` | <https://commons.wikimedia.org/wiki/File:Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._%27New_Year%27s_Sea%27._-_Budapest.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._%27New_Year%27s_Sea%27._-_Budapest.JPG/960px-Japanese_Festival_in_Vigad%C3%B3._Hosokawaryu_Bonseki._%27New_Year%27s_Sea%27._-_Budapest.JPG> | 细川流盆石成品《新年之海》，高光黑漆盘衬托深色礁石、粗细白砂海浪与微光海面，适合作为完成态视觉参考 | 步骤 4 / 结束态 |

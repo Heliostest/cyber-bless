@@ -1,0 +1,10 @@
+# 参考图来源记录（japanese-gyotaku）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-brushing-sumi-ink-on-fish.webp` | <https://www.dwighthwang.com/process> | <https://images.squarespace-cdn.com/content/v1/67b660ebbe283766a2a25535/e768a1a9-b3ea-4651-bdff-6d68972cd245/ABOUT.jpg?format=1500w> | 传统直接法鱼拓作坊俯拍：以垫木支稳鱼鳍，执软毛墨刷从陶墨碟蘸取松烟墨轻刷鱼身与鳞片 | 步骤 1 |
+| `02-lowering-washi-over-inked-fish.jpg` | <https://www.latimes.com/lifestyle/story/2023-07-31/dwight-hwang-gyotaku-japanese-art-form-fish-paintings> | <https://ca-times.brightspotcdn.com/dims4/default/ddc4ffe/2147483647/strip/true/crop/6230x4191+0+0/resize/1024x689!/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Ff4%2F25%2F5a945bc1440ca41a8730b1d30d9d%2F1312720-wk-dwight-hwang-gyotaku-147.jpg> | 洛杉矶时报专题实拍：将素白和纸拉平悬空、平稳覆落于刷好黑墨的鱼体之上 | 步骤 2 |
+| `03-pressing-washi-contours.webp` | <https://www.dwighthwang.com/process> | <https://images.squarespace-cdn.com/content/v1/67b660ebbe283766a2a25535/d9c00f08-50ba-418f-b1e0-f30a4c37d592/_MG_6611.jpg?format=1500w> | 近景实拍：铺展和纸后以双手与指腹沿鱼体轮廓轻柔摩挲按压，使鳞片与鱼鳍墨迹清晰转印 | 步骤 2 |
+| `04-peeling-washi-from-fish.webp` | <https://www.dwighthwang.com/process> | <https://images.squarespace-cdn.com/content/v1/67b660ebbe283766a2a25535/cedf656a-9568-4b07-a8f4-0e12b6f87237/_MG_6563-2-2.jpg?format=1500w> | 近景实拍：捏起柔韧和纸一角缓缓离鱼揭起，展示半透植物纤维纸张离面瞬间 | 步骤 3 |
+| `05-fresh-sumi-gyotaku-on-washi.jpg` | <https://www.latimes.com/lifestyle/story/2023-07-31/dwight-hwang-gyotaku-japanese-art-form-fish-paintings> | <https://ca-times.brightspotcdn.com/dims4/default/2902f72/2147483647/strip/true/crop/6630x4420+45+0/resize/1024x683!/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Ff4%2F25%2F5a945bc1440ca41a8730b1d30d9d%2F1312720-wk-dwight-hwang-gyotaku-232.jpg> | 刚揭下的单色松烟墨鱼拓成品展示：毛边和纸上鱼鳞、背鳍、尾鳍墨韵层次分明 | 步骤 3、步骤 4 |
+| `06-historic-1839-tenpo-gyotaku.jpg` | <https://note.com/nihon_bunmyaku/n/n3c544de41347> | <https://assets.st-note.com/img/1797062141-zFWsXptERmqheI6TMHk24dGV.jpg> | 现存最早的江户时代墨拓鱼拓之一（天保十年·1839 年墨拓鲫鱼拓本），呈现传统和纸单色墨拓与题记风貌 | 步骤 4 / 结束态 |

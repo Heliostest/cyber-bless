@@ -1,0 +1,10 @@
+# 参考图来源记录（espresso-latte-art）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-high-pour-crema-integration.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/e7bb43a2f476650e7eaca190213d31f8-1200x810-c-center.jpg?v=1652678795> | Five Senses Coffee 咖啡师实拍（1200×810）：略高位置倾斜不锈钢拉花缸，向浓缩咖啡棕金油脂中央注入细直奶流进行底液融合 | 步骤 1 |
+| `02-lowering-pitcher-surface-bloom.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/f2b0bfff88517a3e6bb5d9f239d5a436-1200x810-c-center.jpg?v=1652678796> | Five Senses Coffee 咖啡师实拍（1200×810）：液面升高后压低拉花缸靠近杯面，白色微奶泡开始在油脂表面浮现扩散 | 步骤 1、步骤 2 |
+| `03-close-pour-wiggle-start.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/cb7ecf30123d718bc9ed7a387c701e33-1200x810-c-center.jpg?v=1652678796> | Five Senses Coffee 咖啡师实拍（1200×810）：拉花缸嘴几乎贴近液面，手腕开始左右小幅轻摆，乳白叶纹沿同心弧线逐层推开 | 步骤 2 |
+| `04-pulling-back-rosetta-leaves.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/5ead481c03ef21640b238e916a2dd1a7-1200x810-c-center.jpg?v=1652678796> | Five Senses Coffee 咖啡师实拍（1200×810）：持续左右轻摆并缓慢向杯沿退行，树叶纹两侧对称铺展成型 | 步骤 2 |
+| `05-rosetta-pour-24-frame-sequence.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/eb58b4493b84ac83267dc282f990c254-1200x810-c-center.jpg?v=1652678796> | Five Senses Coffee 24 格连续俯拍分解图（1200×810）：完整记录从浓缩咖啡起注融合、贴面轻摆后退到抬缸前推拉断收尾的全过程流体演变 | 步骤 1、步骤 2、步骤 3 |
+| `06-finished-rosetta-latte-art.jpg` | <https://fivesenses.com.au/blogs/news/pouring-your-first-rosetta> | <https://cdn.shopify.com/s/files/1/0613/2452/5767/files/ecd8df80802cd86824349f81d3aa7862-1200x810-c-center.jpg?v=1652678796> | Five Senses Coffee 成品特写（1200×810）：木桌白瓷杯中清晰舒展的白色树叶拉花（Rosetta）与丝绒榛果色油脂表面 | 步骤 3、步骤 4 / 结束态 |

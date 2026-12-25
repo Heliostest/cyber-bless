@@ -1,0 +1,9 @@
+# 参考图来源记录（european-glass-harp）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤号 |
+|---|---|---|---|---|
+| `01-robert-tiso-walnut-base.jpg` | <https://commons.wikimedia.org/wiki/File:Robert_tiso_glass_harp.jpg> | <https://upload.wikimedia.org/wikipedia/commons/9/95/Robert_tiso_glass_harp.jpg> | 玻璃杯琴演奏家 Robert Tiso 于深色木质底座上演奏高脚水晶杯琴的棚拍实景，清晰呈现木座、透明高脚杯器形与双手轻触杯沿姿态（Copyrighted free use） | 步骤 1–2 |
+| `02-varying-water-levels-playing.jpg` | <https://commons.wikimedia.org/wiki/File:Glasharfenspielerin.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Glasharfenspielerin.jpg/1280px-Glasharfenspielerin.jpg> | 科隆玻璃杯琴演奏者实拍近景：多只高脚玻璃杯盛有清晰可辨的不同高度清水，食指指腹轻贴薄杯沿摩擦起音（CC BY-SA 4.0） | 步骤 1–2 |
+| `03-close-up-rim-friction.jpg` | <https://commons.wikimedia.org/wiki/File:Koncert_na_szklanej_harfie._GLASS_DUO_w_Filharmonii_Warmi%C5%84sko-Mazurskiej_w_Olsztynie.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Koncert_na_szklanej_harfie._GLASS_DUO_w_Filharmonii_Warmi%C5%84sko-Mazurskiej_w_Olsztynie.jpg/1280px-Koncert_na_szklanej_harfie._GLASS_DUO_w_Filharmonii_Warmi%C5%84sko-Mazurskiej_w_Olsztynie.jpg> | 波兰奥尔什丁爱乐厅 Glass Duo 低角度特写，展现手指轻滑晶莹杯口的角度与玻璃壁高光折射细节（Public domain） | 步骤 1–2 |
+| `04-water-filled-goblets-outdoor.jpg` | <https://commons.wikimedia.org/wiki/File:2009_05_16_Old_Town_Waterfront_1012.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/2009_05_16_Old_Town_Waterfront_1012.jpg/1280px-2009_05_16_Old_Town_Waterfront_1012.jpg> | 盛有不同水位清水的大小高脚水晶杯组合实拍，呈现木台质感、清晰弯月液面与杯内壁细微水珠（CC BY-SA 2.0） | 步骤 2 |
+| `05-historic-musical-glasses-box.jpg` | <https://commons.wikimedia.org/wiki/File:Crystallophone_(3277689654).jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crystallophone_%283277689654%29.jpg/1280px-Crystallophone_%283277689654%29.jpg> | 约 1800–1840 年英国制木盒装历史玻璃杯琴馆藏实拍，呈现温润胡桃木盒与晶莹直立杯身静置质感（CC BY-SA 2.0） | 步骤 3 / 结束态（历史器物与静置氛围参考） |

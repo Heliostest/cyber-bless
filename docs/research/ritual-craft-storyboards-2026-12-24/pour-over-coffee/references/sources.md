@@ -1,0 +1,10 @@
+# 参考图来源记录（pour-over-coffee）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-grounds-in-cone-dripper.jpg` | <https://www.stumptowncoffee.com/blogs/news/perfect-pourover> | <https://www.stumptowncoffee.com/cdn/shop/files/STC_Shopify_Blog_How_to_Perfect_Pourover_Blog_Carousel_1_Desktop_2552b999-91ae-49b7-be83-86cd3b9ffd3d_1200x.jpg?v=1760559251> | Stumptown Coffee 手冲指南实拍：铺平咖啡粉的锥形白色滤纸与悬停在旁的金属鹅颈细嘴壶俯拍 | 步骤 1 |
+| `02-coffee-bed-bloom.jpg` | <https://fellowproducts.com/blogs/learn/what-is-a-coffee-bloom> | <https://fellowproducts.com/cdn/shop/articles/IMG_3711-e1439442372868-1024x994_45071f60-e1e2-43bc-b803-6341a7d008bb.jpg?v=1781641432> | Fellow Products 咖啡焖蒸微距特写：热水浸润锥形滤纸内咖啡粉后鼓起棕金色泡沫并持续排气冒小泡的状态 | 步骤 1 |
+| `03-gooseneck-stream-closeup.jpg` | <https://counterculturecoffee.com/blogs/counter-culture-coffee/guide-to-pour-over-coffee> | <https://counterculturecoffee.com/cdn/shop/articles/Blog_Header_-_Horizontal_0f2c765f-a8ea-461f-9712-bb30590e5215.jpg?v=1674253432> | Counter Culture Coffee 手冲特写：细嘴鹅颈壶倾出一道垂直柔滑的细水流落入肋纹锥形滤杯的特写镜头 | 步骤 2 |
+| `04-dripper-on-glass-server.jpg` | <https://www.stumptowncoffee.com/blogs/news/perfect-pourover> | <https://www.stumptowncoffee.com/cdn/shop/files/STC_Shopify_Blog_How_to_Perfect_Pourover_Blog_Carousel_3_Desktop_d3efea64-1f02-4334-a106-617d2ee89f52_1200x.jpg?v=1760559252> | Stumptown Coffee 手冲中景：鹅颈壶向肋纹滤杯注水，下方透明 Hario 玻璃分享壶中蓄着透亮琥珀咖啡与微沫 | 步骤 2 |
+| `05-spiral-pour-glass-carafe.jpg` | <https://www.stumptowncoffee.com/blogs/news/perfect-pourover> | <https://www.stumptowncoffee.com/cdn/shop/files/STC_Shopify_Blog_How_to_Perfect_Pourover_Blog_Carousel_4_Desktop_db42a138-939d-4908-93c0-45ff4e3eb245_1200x.jpg?v=1760559252> | Stumptown Coffee 倾注场景照：柔暖光线中鹅颈壶向锥形玻璃手冲壶缓慢注水，展示水流弧度与透光琥珀粉层 | 步骤 2 |
+| `06-finished-glass-carafe.jpg` | <https://www.stumptowncoffee.com/blogs/news/perfect-pourover> | <https://www.stumptowncoffee.com/cdn/shop/files/STC_Shopify_Blog_How_to_Perfect_Pourover_Blog_Carousel_2_Desktop_c7cecdf0-7ccd-4475-92fa-04fb62a83dd6_1200x.jpg?v=1760559251> | Stumptown Coffee 静置成品照：盛有清澈咖啡的透明玻璃壶静放于木桌折叠格纹棉布上，映出安静窗光 | 步骤 3 / 结束态 |

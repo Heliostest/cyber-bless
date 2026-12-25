@@ -1,0 +1,11 @@
+# 参考图来源记录（japanese-kumiko-joinery）
+
+| 文件名 | 来源页 URL | 图片直链 | 显示内容 | 对应步骤 | 核验信息 |
+| --- | --- | --- | --- | --- | --- |
+| `01-notched-hinoki-kumiko-pieces.jpg` | https://www.okawa-mokkoufes.net/view/item/000000001452 | https://makeshop-multi-images.akamaized.net/okawamokkou/shopimages/52/14/4_000000001452.jpg?1678209901 | 九州大川组子（仁田原建具制作所）麻叶格未组装原木零件实拍：清晰可见带精准半搭方槽（相欠き）的长桧木骨条与两端斜切的短插片，一钉一胶不用 | 步骤 1 | 1280×960 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `02-hexagonal-asanoha-frame-and-jigs.jpg` | https://rbt.tools/en/blogs/kumiko/kumiko-patterns-the-different-designs-of-the-japanese-wood-latticework | https://cdn.shopify.com/s/files/1/0798/5833/6089/files/Mitsukude_Asanoha.jpg?v=1742379355 | 六角三组手麻叶组子木格与两块斜角修刨木治具同框实拍，直观呈现六角星骨（地组）几何比例 | 步骤 1 | 1024×1024 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `03-jigumi-and-hagumiko-assembly-diagram.png` | https://www.fukui-kagutategu.or.jp/craftsmanship/kumiko | https://www.fukui-kagutategu.or.jp/sites/all/themes/fukui_kagutategu/images/craftsmanship-kumiko-diagram-04.png | 福井县家具建具协同组合官方结构示意图：直观说明三角地组（骨框）与三枝斜切叶组子（麻叶插片）无钉卡合方向 | 步骤 2（结构原理示意图） | 710×348 PNG，经 `file` 与人工读图核验为清晰工艺结构图 |
+| `04-interlocking-bevel-joints-macro.jpg` | https://www.fukui-kagutategu.or.jp/craftsmanship/kumiko | https://www.fukui-kagutategu.or.jp/sites/all/themes/fukui_kagutategu/images/craftsmanship-kumiko-image-06.jpg | 麻叶格组子局部微距实拍：细看 60°/120° 斜切木端严密顶紧三角格内角的无钉无胶咬合结构 | 步骤 2 | 608×464 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `05-partial-to-complete-asanoha-lattice.jpg` | https://www.fukui-kagutategu.or.jp/craftsmanship/kumiko | https://www.fukui-kagutategu.or.jp/sites/all/themes/fukui_kagutategu/images/craftsmanship-kumiko-image-01.jpg | 温润桧木组子实拍：左侧空三角地组自然过渡至右侧已逐片卡入锁紧的麻叶格几何纹样 | 步骤 2 | 1400×900 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `06-completed-hexagonal-asanoha-star.jpg` | https://www.okawa-mokkoufes.net/view/item/000000001452 | https://makeshop-multi-images.akamaized.net/okawamokkou/shopimages/52/14/3_000000001452.jpg?1678209901 | 拼合完成的大川组子六角麻叶格实拍，端平置灰和纸上，呈现简洁完整的单体六角星芒造型 | 步骤 3（单体成品参考） | 1280×960 JPEG，经 `file` 与人工读图核验为真实摄影 |
+| `07-kumiko-lattice-sunlight-and-shadows.jpg` | https://commons.wikimedia.org/wiki/File:Kumiko_Panel_-_Light_and_Shadows.jpg | https://upload.wikimedia.org/wikipedia/commons/a/a3/Kumiko_Panel_-_Light_and_Shadows.jpg | 竖立于窗前的传统组子细工木格在斜照日光下投出清晰温暖的几何木影实拍（CC BY-SA 4.0） | 步骤 3、步骤 4（迎光木影结束态） | 847×1175 JPEG，经 `file` 与人工读图核验为真实摄影 |

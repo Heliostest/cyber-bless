@@ -1,0 +1,10 @@
+# 参考图来源记录（soap-carving）
+
+| 文件名 | 来源页 URL | 图片直链 | 显示内容 | 对应步骤 | 核验信息 |
+| --- | --- | --- | --- | --- | --- |
+| `01-soap-bar-and-thai-carving-knife.jpg` | https://woodcarvingillustrated.com/carving-a-soap-flower/ | https://woodcarvingillustrated.com/wp-content/uploads/2018/03/WEB-STROP-TALK-Soap-Flower-Step1-Landing-Page.jpg | 未开雕的乳白色固形肥皂块、带纹饰笔帽的传统泰式细尖雕刀与毛巾底垫摆拍，清晰展现雕刀细薄尖刃与皂块比例（注：画面左上颜料瓶为上色变体用，本场景保持素白不上色） | 步骤 1（器物与起刀前准备） | 740×600 JPEG，经 `file` 与人工目检确认为真实摄影 |
+| `02-knife-tip-starting-center-cut.jpg` | https://woodcarvingillustrated.com/carving-a-soap-flower/ | https://woodcarvingillustrated.com/wp-content/uploads/2018/03/WEB-STROP-TALK-Soap-Flower-Step2-Landing-Page.jpg | 已削平顶面印字的素白肥皂胚，细尖雕刀以倾斜角度轻触皂面中心起刀定心，展现刀尖入皂质感 | 步骤 1（削棱修胚与定心） | 740×600 JPEG，经 `file` 与人工目检确认为真实摄影 |
+| `03-carving-petals-with-shavings.jpg` | https://woodcarvingillustrated.com/carving-a-soap-flower/ | https://woodcarvingillustrated.com/wp-content/uploads/2018/03/WEB-STROP-TALK-Soap-Flower-Step4-Landing-Page.jpg | 雕刀沿花瓣轮廓切入白色肥皂块并逐片削下弯月形薄皂屑，已切下的皂片整齐排在上方布垫上 | 步骤 2（逐刀削瓣） | 740×600 JPEG，经 `file` 与人工目检确认为真实摄影 |
+| `04-unpainted-soap-petals-and-shavings.jpg` | https://woodcarvingillustrated.com/carving-a-soap-flower/ | https://woodcarvingillustrated.com/wp-content/uploads/2018/03/WEB-STROP-TALK-Soap-Flower-Step5-Landing-Page.jpg | 雕出清晰立体花瓣的未上色素白肥皂花实拍，花瓣层次分明、周边布垫上散布削落的皂屑 | 步骤 3（精修花苞） | 740×600 JPEG，经 `file` 与人工目检确认为真实摄影 |
+| `05-chiang-mai-artisan-carving-soap-flower.jpg` | https://holeinthedonut.com/2017/05/30/photo-soap-carving-thailand/ | https://holeinthedonut.com/wp-content/uploads/2017/05/Thailand-Chiang-Mai-Sunday-Walking-Street-Market-Soap-Carver-lg.jpg | 泰国清迈周日夜市实拍：手工艺人左手轻托白色肥皂块、右手执细尖小雕刀现场细削花瓣，身旁陈列多枚已雕好的肥皂花 | 步骤 2–3（传统手持精雕手法） | 1050×788 JPEG，经 `file` 与人工目检确认为纪实实拍 |
+| `06-carved-ivory-soap-blossom-finished.jpg` | https://commons.wikimedia.org/wiki/File:Soap_art.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Soap_art.jpg/1280px-Soap_art.jpg | 象牙白色纯素肥皂雕成的圆润层叠花苞成品特写，柔和微哑光质地与内外层花瓣过渡清晰可见（CC BY-SA 4.0） | 步骤 4（静看花苞完成态） | 1280×1707 JPEG，经 `file` 与人工目检确认为真实摄影 |

@@ -1,0 +1,10 @@
+# 参考图来源记录（japanese-suikinkutsu）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤号 |
+|---|---|---|---|---|
+| `01-tsukubai-basin-and-hishaku.jpg` | <https://commons.wikimedia.org/wiki/File:Bishamond%C5%8D_05.jpg> | <https://upload.wikimedia.org/wikipedia/commons/f/f2/Bishamond%C5%8D_05.jpg> | 京都庭园青苔蹲踞石水钵、细流竹筧与横搁在青竹架上的竹制柄杓（CC BY 2.1 jp） | 步骤 1 |
+| `02-suikinkutsu-ladle-and-pebbles.jpg` | <https://commons.wikimedia.org/wiki/File:%E6%B0%B4%E7%90%B4%E7%AA%9F_2016_(24328914833).jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/%E6%B0%B4%E7%90%B4%E7%AA%9F_2016_%2824328914833%29.jpg/1280px-%E6%B0%B4%E7%90%B4%E7%AA%9F_2016_%2824328914833%29.jpg> | 真实庭园水琴窟全景：竹筧滴水入石钵、长柄竹杓搁于石沿、下方湿润深色卵石浅洼与右侧三步图解木牌（舀水、泼石、聆听）（CC BY 2.0） | 步骤 1–2 |
+| `03-suikinkutsu-cross-section.jpg` | <https://traditionalkyoto.com/gardens/suikinkutsu/> | <https://traditionalkyoto.com/wp-content/uploads/2017/07/Suikinkutsu1707_suikinkutsu_02_en.jpg> | 清晰水琴窟剖面结构示意图：竹筧注水入手水钵、竹杓泼水过表层水挂石与孔口、水滴坠入地下倒扣陶瓮（瓶）并溅落瓮底浅水池发声 | 步骤 2–3（声学与结构原理参考） |
+| `04-enkouji-suikinkutsu-listening-tubes.jpg` | <https://commons.wikimedia.org/wiki/File:EnkoujiSuikinkutsu.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/EnkoujiSuikinkutsu.jpg/1280px-EnkoujiSuikinkutsu.jpg> | 京都圆光寺水琴窟实拍：圆形青苔蹲踞石钵、周边湿润深色砾石排水浅洼与三根斜插导音竹筒（CC BY-SA 3.0） | 步骤 2–3 / 结束态 |
+| `05-nanshuji-pebble-bed.jpg` | <https://commons.wikimedia.org/wiki/File:130202_Nanshuji_Sakai_Osaka_pref_Japan32n.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/130202_Nanshuji_Sakai_Osaka_pref_Japan32n.jpg/1280px-130202_Nanshuji_Sakai_Osaka_pref_Japan32n.jpg> | 大阪堺市南宗寺水琴窟实拍：庭园役石组景与下方铺满圆润黑灰色河卵石的排水浅洼「海」（CC BY 2.5） | 步骤 2 / 结束态（砾石与石材材质参考） |
+| `06-kyoto-bamboo-spout-closeup.jpg` | <https://commons.wikimedia.org/wiki/File:Kyoto,_Suikinkutsu_-_Flickr_-_nekonomania.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Kyoto%2C_Suikinkutsu_-_Flickr_-_nekonomania.jpg/1280px-Kyoto%2C_Suikinkutsu_-_Flickr_-_nekonomania.jpg> | 京都水琴窟竹筧斜口与覆苔湿润石钵水面近景光影参考（CC BY 2.0） | 步骤 1 / 结束态（水光与苔石细节） |

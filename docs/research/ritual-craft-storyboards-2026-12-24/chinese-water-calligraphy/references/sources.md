@@ -1,0 +1,9 @@
+# 参考图来源记录（chinese-water-calligraphy）
+
+| 文件名 | 来源页 URL | 直链 | 显示内容 | 对应步骤 |
+|---|---|---|---|---|
+| `01-bucket-and-long-brush-park.jpg` | <https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_%E5%A4%A9%E5%9D%9B_(5283631934).jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Temple_of_Heaven_%E5%A4%A9%E5%9D%9B_%285283631934%29.jpg/960px-Temple_of_Heaven_%E5%A4%A9%E5%9D%9B_%285283631934%29.jpg> | 北京天坛公园实拍：长者左手提白色小水桶、右手执长杆海绵大水笔在灰石砖道上挥写地书，完整呈现小水桶与长杆水笔配搭 | 步骤 1 |
+| `02-sponge-brush-writing-on-stone.jpg` | <https://commons.wikimedia.org/wiki/File:Water_calligraphy_Peking_01.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Water_calligraphy_Peking_01.JPG/960px-Water_calligraphy_Peking_01.JPG> | 北京天坛公园近景：规整拼缝的浅灰青石砖面上，长杆大号海绵水笔正落笔拖出清晰乌亮的湿润水迹，构图干净克制 | 步骤 2 |
+| `03-wet-water-strokes-closeup.jpg` | <https://commons.wikimedia.org/wiki/File:Water_calligraphy_Peking_05.JPG> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Water_calligraphy_Peking_05.JPG/960px-Water_calligraphy_Peking_05.JPG> | 青石砖湿润水迹微距特写：展现干石哑光与湿痕高光反光的鲜明材质对比，以及水层边缘张力光泽 | 步骤 2 |
+| `04-fading-water-strokes-on-tiles.jpg` | <https://commons.wikimedia.org/wiki/File:Water_calligraphy_-_Wangjianglou_Park_-_Chengdu,_China_-_DSC05707.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Water_calligraphy_-_Wangjianglou_Park_-_Chengdu%2C_China_-_DSC05707.jpg/960px-Water_calligraphy_-_Wangjianglou_Park_-_Chengdu%2C_China_-_DSC05707.jpg> | 成都望江楼公园地书实拍：青石砖上新旧笔画并存，清晰呈现水迹由乌亮反光逐渐从边缘蒸发变淡的过渡状态 | 步骤 3 / 结束态 |
+| `05-quiet-park-stone-walkway.jpg` | <https://commons.wikimedia.org/wiki/File:Water_calligraphy_-_Wangjianglou_Park_-_Chengdu,_China_-_DSC05716.jpg> | <https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Water_calligraphy_-_Wangjianglou_Park_-_Chengdu%2C_China_-_DSC05716.jpg/960px-Water_calligraphy_-_Wangjianglou_Park_-_Chengdu%2C_China_-_DSC05716.jpg> | 成都望江楼公园翠竹石径全景：林荫下蜿蜒青石砖道上留有渐次消散的淡墨状水字，展现日常公园的静谧氛围 | 步骤 3 / 结束态 |

@@ -18,8 +18,13 @@ const HARNESS_ENTRY = path.join(HARNESS_ROOT, 'main.ts');
 
 function buildWbrAliases(targetRoot) {
   const norm = targetRoot.replaceAll('\\', '/');
+  const harnessNorm = HARNESS_ROOT.replaceAll('\\', '/');
   return [
     { find: '@src', replacement: norm },
+    {
+      find: '@wbr/scene-runtime/debug-render-style',
+      replacement: `${harnessNorm}/promo-debug-render-style.ts`,
+    },
     { find: /^@wbr\/scenes\/(.+)$/, replacement: `${norm}/packages/scenes/src/$1` },
     { find: '@wbr/scenes', replacement: `${norm}/packages/scenes/src/index.ts` },
     { find: /^@wbr\/scene-runtime\/(.+)$/, replacement: `${norm}/packages/scene-runtime/src/$1` },

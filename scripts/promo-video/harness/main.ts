@@ -11,6 +11,14 @@ import { sceneEngines, type WoodfishController } from '@src/packages/app/src/sce
 import { sceneStage } from '@src/packages/app/src/scene-placement';
 import { createSoftSoundPlayer } from '@wbr/shared';
 import { installPromoAudioTap } from './audio-tap';
+import {
+  calibrateOrthographicStageFraming,
+  calibratePerspectiveStageFraming,
+  measureLiveSubjectNdcBounds,
+  type FrameNdcBounds,
+  type OrthoFramingCalibration,
+  type StageFramingCalibration,
+} from './stage-framing';
 
 // 1. Ensure WebGL drawing buffers remain intact across screenshot reads & monitor shader compilation.
 const glDiagnostics = {
@@ -64,6 +72,7 @@ const showFingertip = params.get('fingertip') !== '0';
 
 const trackedScenes = new Set<THREE.Scene>();
 const trackedCameras = new Set<THREE.PerspectiveCamera>();
+const trackedOrthoCameras = new Set<THREE.OrthographicCamera>();
 
 const origAdd = THREE.Object3D.prototype.add;
 THREE.Object3D.prototype.add = function (...objects: THREE.Object3D[]) {
@@ -89,36 +98,13 @@ THREE.Object3D.prototype.add = function (...objects: THREE.Object3D[]) {
 const origUpdateProj = THREE.PerspectiveCamera.prototype.updateProjectionMatrix;
 THREE.PerspectiveCamera.prototype.updateProjectionMatrix = function () {
   trackedCameras.add(this);
-  if (
-    runtimeState.sceneId === 'floating-lantern-loy-krathong' &&
-    this.fov >= 27 &&
-    this.fov <= 29 &&
-    this.aspect > 0 &&
-    this.aspect < 0.52
-  ) {
-    this.fov = 34.5;
-    queueMicrotask(() => {
-      this.lookAt(-0.02, 0.4, 0.08);
-      this.updateMatrixWorld(true);
-    });
-  }
   return origUpdateProj.call(this);
 };
 
 const origOrthoUpdateProj = THREE.OrthographicCamera.prototype.updateProjectionMatrix;
 THREE.OrthographicCamera.prototype.updateProjectionMatrix = function () {
-  if (
-    runtimeState.sceneId === 'woodfish' &&
-    this.top - this.bottom > 6.8 &&
-    this.right - this.left > 3.0
-  ) {
-    const hw = (this.right - this.left) * 0.5 * 0.8;
-    const hh = (this.top - this.bottom) * 0.5 * 0.8;
-    const shiftY = 0.48;
-    this.left = -hw;
-    this.right = hw;
-    this.top = hh + shiftY;
-    this.bottom = -hh + shiftY;
+  if (this.right - this.left > 2.2) {
+    trackedOrthoCameras.add(this);
   }
   return origOrthoUpdateProj.call(this);
 };
@@ -334,7 +320,7 @@ function isObjectVisible(obj: THREE.Object3D): boolean {
 function inspectLiveCues(): CueSnapshot[] {
   const canvas = document.querySelector<HTMLCanvasElement>('#stage canvas');
   if (!canvas) return [];
-  const mainCam = [...trackedCameras].filter((c) => c.fov >= 20 && c.fov <= 65).at(-1);
+  const mainCam = getMainWorldCamera();
   if (!mainCam) return [];
 
   mainCam.updateMatrixWorld(true);
@@ -664,6 +650,195 @@ ${
   }
 }
 
+// 6. Narrow-portrait Stage Camera Framing & Per-Frame NDC Subject Bounds Auditor.
+const framingController = {
+  calibration: null as StageFramingCalibration | OrthoFramingCalibration | null,
+  orthoCalibration: null as OrthoFramingCalibration | null,
+  renderedWorldCamera: null as THREE.Camera | null,
+  renderedWorldScene: null as THREE.Scene | null,
+  targetCamera: null as THREE.PerspectiveCamera | null,
+  shiftApplied: false,
+  unshiftedPos: new THREE.Vector3(),
+  lastShiftedPos: new THREE.Vector3(),
+  framesAudited: 0,
+  outOfFrameActorFrames: 0,
+  outOfFrameSubjectFrames: 0,
+  worstActor: {
+    minX: Infinity,
+    minXTimeSec: 0,
+    minXObject: '',
+    maxX: -Infinity,
+    maxXTimeSec: 0,
+    maxXObject: '',
+    minY: Infinity,
+    maxY: -Infinity,
+  },
+  worstSubject: {
+    minX: Infinity,
+    minXTimeSec: 0,
+    minXObject: '',
+    maxX: -Infinity,
+    maxXTimeSec: 0,
+    maxXObject: '',
+    minY: Infinity,
+    maxY: -Infinity,
+  },
+  lastBounds: null as FrameNdcBounds | null,
+};
+
+function isInCloseInspectionView(): boolean {
+  const phase = document
+    .querySelector<HTMLElement>('#stage .scene-overlay-host')
+    ?.getAttribute('data-close-inspection');
+  return phase === 'approaching' || phase === 'viewing' || phase === 'returning';
+}
+
+function getMainWorldCamera(): THREE.Camera | null {
+  if (framingController.renderedWorldCamera) {
+    return framingController.renderedWorldCamera;
+  }
+  const persp = [...trackedCameras].filter((c) => c.fov >= 20 && c.fov <= 65).at(-1);
+  if (persp) return persp;
+  return [...trackedOrthoCameras].at(-1) ?? null;
+}
+
+function restoreUnshiftedCameraBeforeUpdate() {
+  const { calibration, targetCamera } = framingController;
+  if (!calibration || !('pullback' in calibration) || !calibration.active || !targetCamera || !framingController.shiftApplied) return;
+  if (isInCloseInspectionView()) {
+    // Close-inspection owns camera interpolation from the already-framed snapshot.
+    framingController.shiftApplied = false;
+    return;
+  }
+  // Only restore if the scene hasn't independently teleported the camera elsewhere
+  if (targetCamera.position.distanceToSquared(framingController.lastShiftedPos) < 1e-5) {
+    targetCamera.position.copy(framingController.unshiftedPos);
+    targetCamera.updateMatrixWorld(true);
+  }
+  framingController.shiftApplied = false;
+}
+
+function applyCalibratedFramingBeforeRender(camera: THREE.Camera) {
+  if (
+    framingController.orthoCalibration?.active &&
+    (camera as THREE.OrthographicCamera).isOrthographicCamera
+  ) {
+    const ortho = camera as THREE.OrthographicCamera;
+    const oc = framingController.orthoCalibration;
+    if (
+      Math.abs(ortho.left - oc.left) > 1e-4 ||
+      Math.abs(ortho.right - oc.right) > 1e-4 ||
+      Math.abs(ortho.top - oc.top) > 1e-4 ||
+      Math.abs(ortho.bottom - oc.bottom) > 1e-4
+    ) {
+      ortho.left = oc.left;
+      ortho.right = oc.right;
+      ortho.top = oc.top;
+      ortho.bottom = oc.bottom;
+      ortho.updateProjectionMatrix();
+    }
+    return;
+  }
+
+  const { calibration, targetCamera } = framingController;
+  if (!calibration || !('pullback' in calibration) || !calibration.active || !targetCamera || camera !== targetCamera) return;
+  if (isInCloseInspectionView()) {
+    framingController.shiftApplied = false;
+    return;
+  }
+  // Guard 1-tick close-inspection handoff where finishReturn() already restored lastShiftedPos
+  if (targetCamera.position.distanceToSquared(framingController.lastShiftedPos) < 1e-5) {
+    framingController.shiftApplied = true;
+    return;
+  }
+
+  framingController.unshiftedPos.copy(targetCamera.position);
+  targetCamera.updateMatrixWorld(true);
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const back = new THREE.Vector3();
+  targetCamera.matrixWorld.extractBasis(right, up, back);
+  const forward = back.clone().negate().normalize();
+  right.normalize();
+  up.normalize();
+
+  targetCamera.position
+    .addScaledVector(right, calibration.panRight)
+    .addScaledVector(up, calibration.panUp)
+    .addScaledVector(forward, -calibration.pullback);
+  targetCamera.updateMatrixWorld(true);
+  framingController.lastShiftedPos.copy(targetCamera.position);
+  framingController.shiftApplied = true;
+}
+
+function recordFrameSubjectAudit(timeSec: number) {
+  const cam = getMainWorldCamera();
+  if (!cam) return;
+  const scenesToAudit = framingController.renderedWorldScene
+    ? [framingController.renderedWorldScene]
+    : trackedScenes;
+  const bounds = measureLiveSubjectNdcBounds(scenesToAudit, cam);
+  if (!bounds) return;
+
+  framingController.lastBounds = bounds;
+  framingController.framesAudited++;
+
+  if (
+    bounds.actorMinX < -1.0 ||
+    bounds.actorMaxX > 1.0 ||
+    bounds.actorMinY < -1.0 ||
+    bounds.actorMaxY > 1.0
+  ) {
+    framingController.outOfFrameActorFrames++;
+  }
+  if (
+    bounds.minX < -1.0 ||
+    bounds.maxX > 1.0 ||
+    bounds.minY < -1.0 ||
+    bounds.maxY > 1.0
+  ) {
+    framingController.outOfFrameSubjectFrames++;
+  }
+
+  const wa = framingController.worstActor;
+  if (bounds.actorMinX < wa.minX) {
+    wa.minX = bounds.actorMinX;
+    wa.minXTimeSec = Number(timeSec.toFixed(3));
+    wa.minXObject = bounds.minXObject;
+  }
+  if (bounds.actorMaxX > wa.maxX) {
+    wa.maxX = bounds.actorMaxX;
+    wa.maxXTimeSec = Number(timeSec.toFixed(3));
+    wa.maxXObject = bounds.maxXObject;
+  }
+  if (bounds.actorMinY < wa.minY) wa.minY = bounds.actorMinY;
+  if (bounds.actorMaxY > wa.maxY) wa.maxY = bounds.actorMaxY;
+
+  const ws = framingController.worstSubject;
+  if (bounds.minX < ws.minX) {
+    ws.minX = bounds.minX;
+    ws.minXTimeSec = Number(timeSec.toFixed(3));
+    ws.minXObject = bounds.minXObject;
+  }
+  if (bounds.maxX > ws.maxX) {
+    ws.maxX = bounds.maxX;
+    ws.maxXTimeSec = Number(timeSec.toFixed(3));
+    ws.maxXObject = bounds.maxXObject;
+  }
+  if (bounds.minY < ws.minY) ws.minY = bounds.minY;
+  if (bounds.maxY > ws.maxY) ws.maxY = bounds.maxY;
+}
+
+(
+  window as unknown as {
+    __promoBeforeStyleRender: (cam: THREE.Camera, scene: THREE.Scene) => void;
+  }
+).__promoBeforeStyleRender = (cam: THREE.Camera, scene: THREE.Scene) => {
+  framingController.renderedWorldCamera = cam;
+  framingController.renderedWorldScene = scene;
+  applyCalibratedFramingBeforeRender(cam);
+};
+
 // Expose window.__promo API to Playwright choreographer.
 (window as unknown as { __promo: unknown }).__promo = {
   getDiagnostics: () => ({
@@ -674,9 +849,41 @@ ${
   }),
   getState: () => getStageState(),
   getCheckpoints: () => [...runtimeState.checkpoints],
+  getFramingReport: () => ({
+    calibration: framingController.calibration,
+    framesAudited: framingController.framesAudited,
+    outOfFrameActorFrames: framingController.outOfFrameActorFrames,
+    outOfFrameSubjectFrames: framingController.outOfFrameSubjectFrames,
+    worstActor: framingController.framesAudited > 0 ? framingController.worstActor : null,
+    worstSubject: framingController.framesAudited > 0 ? framingController.worstSubject : null,
+    lastBounds: framingController.lastBounds,
+  }),
   beginCapture: () => {
+    const activeCam = getMainWorldCamera();
+    const scenesToCalibrate = framingController.renderedWorldScene
+      ? [framingController.renderedWorldScene]
+      : trackedScenes;
+    if (activeCam && params.get('autoFrame') !== '0') {
+      if ((activeCam as THREE.PerspectiveCamera).isPerspectiveCamera) {
+        const mainPersp = activeCam as THREE.PerspectiveCamera;
+        framingController.targetCamera = mainPersp;
+        const cal = calibratePerspectiveStageFraming(scenesToCalibrate, mainPersp);
+        framingController.calibration = cal;
+        if (cal.active) {
+          applyCalibratedFramingBeforeRender(mainPersp);
+        }
+      } else if ((activeCam as THREE.OrthographicCamera).isOrthographicCamera) {
+        const mainOrtho = activeCam as THREE.OrthographicCamera;
+        const cal = calibrateOrthographicStageFraming(scenesToCalibrate, mainOrtho);
+        framingController.orthoCalibration = cal;
+        framingController.calibration = cal;
+      }
+    }
     enterDeterministicClock();
-    return { startedAtMs: captureStartPerfMs };
+    return {
+      startedAtMs: captureStartPerfMs,
+      calibration: framingController.calibration,
+    };
   },
   setFingertip: (opts: {
     x?: number;
@@ -693,6 +900,7 @@ ${
   },
   stepFrame: async (dtMs = 1000 / 60) => {
     if (!capturing) enterDeterministicClock();
+    restoreUnshiftedCameraBeforeUpdate();
     virtualNowMs += dtMs;
 
     // 1. Fire any expired virtual timers in chronological order.
@@ -724,12 +932,20 @@ ${
       }
     }
 
+    // Ensure calibrated framing remains active even if an idle scene skipped rendering this tick
+    if (framingController.targetCamera && !framingController.shiftApplied) {
+      applyCalibratedFramingBeforeRender(framingController.targetCamera);
+    }
+
+    const captureSec = (virtualNowMs - captureStartPerfMs) / 1000;
+    recordFrameSubjectAudit(captureSec);
+
     // 3. Advance virtual fingertip overlay cleanly by dt.
     updateFingertipVisual(dtMs / 1000);
 
     // 4. Flush microtasks.
     await Promise.resolve();
-    return (virtualNowMs - captureStartPerfMs) / 1000;
+    return captureSec;
   },
   woodfishMove: (ndcX: number, ndcY: number, immediate = false) => {
     const ctrl = runtimeState.controller as WoodfishController | null;

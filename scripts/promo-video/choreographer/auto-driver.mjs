@@ -564,6 +564,7 @@ export async function captureRitualRaw({
     const finalState = await page.evaluate(() => window.__promo.getState());
     const finalDiag = await page.evaluate(() => window.__promo.getDiagnostics());
     const checkpoints = await page.evaluate(() => window.__promo.getCheckpoints());
+    const framingAudit = await page.evaluate(() => window.__promo.getFramingReport());
 
     const timeline = {
       schemaVersion: 1,
@@ -587,6 +588,7 @@ export async function captureRitualRaw({
       shaderErrors: finalDiag.shaderErrors,
       pageErrors,
       consoleErrors,
+      framingAudit,
       events: driver.getEvents(),
       steps: driver.getStepSpans(),
       checkpoints,

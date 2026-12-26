@@ -482,6 +482,7 @@ async function main() {
                   rawDurationSec: timeline.rawDurationSec,
                   soundTriggers: timeline.soundTriggers,
                   audioPeakAbs: timeline.audioPeakAbs,
+                  framingAudit: timeline.framingAudit ?? null,
                   pageErrors: timeline.pageErrors,
                   shaderErrors: timeline.shaderErrors,
                 }

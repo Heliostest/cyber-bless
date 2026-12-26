@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "id": "crane-airborne-folding-not-grounded",
+      "scene": "crane",
+      "code": "scene-not-grounded",
+      "reason": "纸鹤在共享桌面上方按设计空中折叠；与 ritual-stands-grounding.test.ts 的 GROUNDING_SPECIAL_CASES 一致（该测试另行断言 minY 高于桌面 0.5 m 以上）",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "id": "crane-airborne-folding-legacy-floor",
+      "scene": "crane",
+      "code": "scene-legacy-floor",
+      "reason": "同上：空中折叠的纸是场景唯一的支撑候选，最低点自然高于 y=0",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "id": "furin-eave-hanging-not-grounded",
+      "scene": "furin-wind-chime",
+      "code": "scene-not-grounded",
+      "reason": "风铃从检查点 2 起只挂在画面上方的屋檐梁上，地面准备架已收起；与接地测试的 OVERHEAD_COMPLETED_SCENES 一致（该测试另行断言屋檐部件存在且 minY > 0.8）",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "id": "furin-eave-hanging-legacy-floor",
+      "scene": "furin-wind-chime",
+      "code": "scene-legacy-floor",
+      "reason": "同上：屋檐悬挂状态下没有落地构件",
+      "reviewed": "2026-12-26"
+    }
+  ]
+}

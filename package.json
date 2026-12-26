@@ -69,6 +69,7 @@
     "i18n:verify-layout": "node scripts/verify-i18n-layout.mjs",
     "scene:revisions": "node scripts/scene-testing-revisions.mjs",
     "scene:revisions:check": "node scripts/scene-testing-revisions.mjs --check",
+    "scene:audit": "node scripts/scene-audit.mjs",
     "preview:ritual-sheets": "node scripts/capture-ritual-sheets.mjs",
     "promo:list": "node scripts/promo-video/cli.mjs --list",
     "promo:check": "node scripts/promo-video/cli.mjs --check",

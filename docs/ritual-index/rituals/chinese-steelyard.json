@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-steelyard",
+  "order": 59,
+  "nameZh": "移砣平衡",
+  "sceneTitleZh": "移砣平衡",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "chinese-steelyard",
+  "roots": {
+    "codeDir": "packages/scenes/src/chinese-steelyard/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/chinese-steelyard.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

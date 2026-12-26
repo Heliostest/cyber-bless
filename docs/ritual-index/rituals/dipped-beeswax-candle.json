@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dipped-beeswax-candle",
+  "order": 222,
+  "nameZh": "蘸蜡制烛",
+  "sceneTitleZh": "层蘸蜂蜡",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/dipped-beeswax-candle/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/dipped-beeswax-candle/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/dipped-beeswax-candle.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 89,
+    "batch": "批次 3",
+    "group": "3D",
+    "category": "蜡、糖与烛",
+    "region": "欧洲及多地传统手工",
+    "difficulty": "低",
+    "collectionStatus": "相近（votive-candle-catholic）",
+    "proposedTradition": "新建专卡 `dipped-beeswax-candle`",
+    "interactionSummary": "提着棉芯悬架反复缓缓沉入深桶温热蜂蜡再提起冷却，看着金黄锥形蜡烛逐层长厚"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

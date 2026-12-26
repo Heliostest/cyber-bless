@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "kagami-biraki-sake",
+  "order": 20,
+  "nameZh": "开樽祝愿",
+  "sceneTitleZh": "开樽祝愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "kagami-biraki-sake",
+  "roots": {
+    "codeDir": "packages/scenes/src/kagami-biraki-sake/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/kagami-biraki-sake.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

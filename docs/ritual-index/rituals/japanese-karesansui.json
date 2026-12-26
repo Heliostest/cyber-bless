@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-karesansui",
+  "order": 159,
+  "nameZh": "枯山水",
+  "sceneTitleZh": "白砂耙纹",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-karesansui/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-karesansui/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-karesansui.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 1,
+    "batch": "批次 1",
+    "group": "1A",
+    "category": "沙、石、砾石",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新（原型 ritual-relax 已做）",
+    "proposedTradition": "新建专卡 `japanese-karesansui`",
+    "interactionSummary": "单指在白砂面缓慢拖动竹耙，绕石耙出平行线与波纹，可微调石位"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

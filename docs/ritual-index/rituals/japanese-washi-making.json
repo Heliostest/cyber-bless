@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-washi-making",
+  "order": 211,
+  "nameZh": "和纸抄纸",
+  "sceneTitleZh": "竹帘抄纸",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-washi-making/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-washi-making/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-washi-making.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 78,
+    "batch": "批次 1",
+    "group": "1B",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "日本（中国宣纸捞纸同类）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-washi-making`",
+    "interactionSummary": "双手执竹帘木框沉入乳白纸浆槽，前后左右有节奏轻摇交织纤维，再提起沥水成纸"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

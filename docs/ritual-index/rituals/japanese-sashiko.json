@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-sashiko",
+  "order": 223,
+  "nameZh": "刺子绣",
+  "sceneTitleZh": "靛布刺子",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-sashiko/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-sashiko/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-sashiko.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 90,
+    "batch": "批次 2",
+    "group": "2E",
+    "category": "编织、结绳、绕线",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "相近（hungarian-embroidery-hoop）",
+    "proposedTradition": "新建专卡 `japanese-sashiko`",
+    "interactionSummary": "持长针在深靛蓝棉布上沿格线连续平穿多个针脚，再一气顺滑抽拉白棉线显出几何纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

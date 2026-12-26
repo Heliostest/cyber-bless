@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "aland-votive-ship",
+  "order": 125,
+  "nameZh": "舟模寄谢",
+  "sceneTitleZh": "舟模寄谢",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "aland-votive-ship",
+  "roots": {
+    "codeDir": "packages/scenes/src/aland-votive-ship/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/aland-votive-ship.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

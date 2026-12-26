@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "tibetan-wheel",
+  "order": 155,
+  "nameZh": "廊前轻转",
+  "sceneTitleZh": "廊前轻转",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "tibetan-buddhism",
+  "roots": {
+    "codeDir": "packages/scenes/src/tibetan-wheel/",
+    "storyboardDir": "",
+    "referenceDirs": [
+      "design/scene-references/tibetan-wheel/"
+    ],
+    "icon": "assets/scene-icons/soft3d/tibetan-wheel.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

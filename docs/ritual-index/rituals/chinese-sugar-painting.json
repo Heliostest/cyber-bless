@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-sugar-painting",
+  "order": 191,
+  "nameZh": "糖画",
+  "sceneTitleZh": "铜勺糖画",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-sugar-painting/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-sugar-painting/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-sugar-painting.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 50,
+    "batch": "批次 2",
+    "group": "2D",
+    "category": "蜡、糖与烛",
+    "region": "中国民间",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `chinese-sugar-painting`",
+    "interactionSummary": "用小铜勺舀起琥珀色热糖液，沿大理石板流畅淋画连续糖线，粘竹签轻铲立起透光"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

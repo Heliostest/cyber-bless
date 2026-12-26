@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mexican-molinillo",
+  "order": 88,
+  "nameZh": "木旋起沫",
+  "sceneTitleZh": "木旋起沫",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "molinillo-chocolate-craft",
+  "roots": {
+    "codeDir": "packages/scenes/src/mexican-molinillo/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mexican-molinillo.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

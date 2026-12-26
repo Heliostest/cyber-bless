@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-suminagashi",
+  "order": 169,
+  "nameZh": "墨流",
+  "sceneTitleZh": "清水墨流",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suminagashi/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suminagashi/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-suminagashi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 15,
+    "batch": "批次 1",
+    "group": "1B",
+    "category": "水面漂纹与转印",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "相近（turkish-ebru-paper）",
+    "proposedTradition": "新建专卡 `japanese-suminagashi`",
+    "interactionSummary": "交替用松烟墨笔与松香清笔轻点清水扩散同心墨环，轻拂微风荡纹后覆和纸揭印"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

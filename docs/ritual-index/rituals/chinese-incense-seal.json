@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-incense-seal",
+  "order": 170,
+  "nameZh": "香篆（打篆）",
+  "sceneTitleZh": "灰上打篆",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-incense-seal/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-incense-seal/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-incense-seal.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 20,
+    "batch": "批次 1",
+    "group": "1C",
+    "category": "香与气味",
+    "region": "中国",
+    "difficulty": "高",
+    "collectionStatus": "新（原型 ritual-relax 已做）",
+    "proposedTradition": "新建专卡 `chinese-incense-seal`",
+    "interactionSummary": "轻压平整香灰、放上铜香篆模，拖勺填满篆槽刮平后垂直提模，点燃一端静看缓燃"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "nanakusa-gayu",
+  "order": 1,
+  "nameZh": "七草祈安",
+  "sceneTitleZh": "七草祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "nanakusa-gayu",
+  "roots": {
+    "codeDir": "packages/scenes/src/nanakusa-gayu/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/nanakusa-gayu.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

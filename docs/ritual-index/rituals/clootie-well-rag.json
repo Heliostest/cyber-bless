@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "clootie-well-rag",
+  "order": 141,
+  "nameZh": "井边放下",
+  "sceneTitleZh": "井边放下",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "clootie-well-rag",
+  "roots": {
+    "codeDir": "packages/scenes/src/clootie-well-rag/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/clootie-well-rag.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

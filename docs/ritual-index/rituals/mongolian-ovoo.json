@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mongolian-ovoo",
+  "order": 30,
+  "nameZh": "敖包祈护",
+  "sceneTitleZh": "敖包祈护",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "mongolian-ovoo",
+  "roots": {
+    "codeDir": "packages/scenes/src/mongolian-ovoo/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mongolian-ovoo.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

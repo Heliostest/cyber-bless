@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-suiseki",
+  "order": 165,
+  "nameZh": "水石鉴赏",
+  "sceneTitleZh": "水石清赏",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suiseki/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suiseki/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-suiseki.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 9,
+    "batch": "批次 4",
+    "group": "4A",
+    "category": "沙、石、砾石",
+    "region": "日本（源于中国赏石）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-suiseki`",
+    "interactionSummary": "拿起天然山石对准雕花木座安放摆正，再以小水滴器轻洒清水润石显色"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

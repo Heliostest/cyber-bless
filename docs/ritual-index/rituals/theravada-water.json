@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "theravada-water",
+  "order": 150,
+  "nameZh": "花水位一倾",
+  "sceneTitleZh": "花水位一倾",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "product-original",
+  "roots": {
+    "codeDir": "packages/scenes/src/theravada-water/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/theravada-water.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

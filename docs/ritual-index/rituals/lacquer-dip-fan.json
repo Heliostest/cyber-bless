@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lacquer-dip-fan",
+  "order": 168,
+  "nameZh": "漆扇",
+  "sceneTitleZh": "水漂漆扇",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/lacquer-dip-fan/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/lacquer-dip-fan/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/lacquer-dip-fan.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 14,
+    "batch": "批次 1",
+    "group": "1B",
+    "category": "水面漂纹与转印",
+    "region": "中国（现代创新的大漆工艺，常称非遗体验）",
+    "difficulty": "高",
+    "collectionStatus": "新（原型 ritual-relax 已做）",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "轻点水面滴入多色漂漆、单指轻划拨纹，再将素白折扇缓慢斜插浸水并提起显色"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

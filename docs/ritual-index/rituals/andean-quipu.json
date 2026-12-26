@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "andean-quipu",
+  "order": 225,
+  "nameZh": "安第斯结绳",
+  "sceneTitleZh": "安第斯结绳",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/andean-quipu/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/andean-quipu/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/andean-quipu.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 92,
+    "batch": "批次 3",
+    "group": "3E",
+    "category": "编织、结绳、绕线",
+    "region": "秘鲁及安第斯地区（印加及前印加文化）",
+    "difficulty": "中",
+    "collectionStatus": "相近（mizuhiki、bonfim-ribbon）",
+    "proposedTradition": "新建专卡 `andean-quipu`",
+    "interactionSummary": "在主绳垂下的多根彩色棉绳不同高度分段绕系单结与长结，构成有序垂绳记数饰"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

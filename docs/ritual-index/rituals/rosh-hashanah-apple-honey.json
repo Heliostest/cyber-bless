@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "rosh-hashanah-apple-honey",
+  "order": 22,
+  "nameZh": "蘸蜜迎岁",
+  "sceneTitleZh": "蘸蜜迎岁",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "rosh-hashanah-apple-honey",
+  "roots": {
+    "codeDir": "packages/scenes/src/rosh-hashanah-apple-honey/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/rosh-hashanah-apple-honey.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

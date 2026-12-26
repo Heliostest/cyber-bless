@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kumade",
+  "order": 40,
+  "nameZh": "熊手纳福",
+  "sceneTitleZh": "熊手纳福",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "japanese-kumade",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-kumade/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-kumade.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

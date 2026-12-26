@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "barcelos-clay-rooster",
+  "order": 116,
+  "nameZh": "陶鸡报晓",
+  "sceneTitleZh": "陶鸡报晓",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "barcelos-clay-rooster",
+  "roots": {
+    "codeDir": "packages/scenes/src/barcelos-clay-rooster/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/barcelos-clay-rooster.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

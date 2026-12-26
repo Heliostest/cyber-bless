@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "malian-bogolanfini",
+  "order": 217,
+  "nameZh": "马里泥染布",
+  "sceneTitleZh": "河泥绘布",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/malian-bogolanfini/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/malian-bogolanfini/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/malian-bogolanfini.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 84,
+    "batch": "批次 3",
+    "group": "3D",
+    "category": "笔墨与描画",
+    "region": "马里（班巴拉人等）",
+    "difficulty": "中",
+    "collectionStatus": "相近（bai-indigo-cloth）",
+    "proposedTradition": "新建专卡 `malian-bogolanfini`",
+    "interactionSummary": "在植物染黄的粗棉布上，执细木片蘸发酵黑河泥沿纹带勾画几何线条，再漂洗显色"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

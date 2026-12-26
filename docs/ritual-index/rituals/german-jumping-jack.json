@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "german-jumping-jack",
+  "order": 68,
+  "nameZh": "牵绳木偶",
+  "sceneTitleZh": "牵绳木偶",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "german-jumping-jack",
+  "roots": {
+    "codeDir": "packages/scenes/src/german-jumping-jack/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/german-jumping-jack.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

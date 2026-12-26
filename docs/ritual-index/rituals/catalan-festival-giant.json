@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "catalan-festival-giant",
+  "order": 119,
+  "nameZh": "巨偶待游",
+  "sceneTitleZh": "巨偶待游",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "catalan-gegants",
+  "roots": {
+    "codeDir": "packages/scenes/src/catalan-festival-giant/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/catalan-festival-giant.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

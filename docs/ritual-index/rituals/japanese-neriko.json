@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-neriko",
+  "order": 172,
+  "nameZh": "炼香（自制合香）",
+  "sceneTitleZh": "合粉炼香",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-neriko/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-neriko/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-neriko.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 23,
+    "batch": "批次 3",
+    "group": "3B",
+    "category": "香与气味",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-neriko`",
+    "interactionSummary": "将数味香粉舀入陶钵、滴入琥珀蜂蜜，单指画圈反复揉和搓成润泽黑香丸"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

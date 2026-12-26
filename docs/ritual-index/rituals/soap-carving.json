@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "soap-carving",
+  "order": 204,
+  "nameZh": "肥皂雕刻",
+  "sceneTitleZh": "细刀削皂",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/soap-carving/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/soap-carving/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/soap-carving.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 70,
+    "batch": "批次 3",
+    "group": "3H",
+    "category": "其他慢手工",
+    "region": "美国（1920 年代肥皂雕刻比赛推广）；泰国也有源自果蔬雕刻的传统",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `soap-carving`",
+    "interactionSummary": "执小雕刀沿柔滑肥皂块边缘一刀刀平稳慢削，看卷曲皂屑轻落，逐步雕出圆润花苞"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

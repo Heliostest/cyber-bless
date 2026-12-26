@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "indian-block-printing",
+  "order": 215,
+  "nameZh": "印度手印木版布",
+  "sceneTitleZh": "木版印布",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/indian-block-printing/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/indian-block-printing/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/indian-block-printing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 82,
+    "batch": "批次 2",
+    "group": "2C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "印度（古吉拉特、拉贾斯坦）及巴基斯坦信德",
+    "difficulty": "低",
+    "collectionStatus": "相近（chinese-woodblock-print）",
+    "proposedTradition": "新建专卡 `indian-block-printing`",
+    "interactionSummary": "执雕花木印蘸取天然染垫，沿棉布格位逐格对准稳压拍实，印出连续对称织花"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

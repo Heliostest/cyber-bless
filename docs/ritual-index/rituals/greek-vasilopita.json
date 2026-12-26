@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "greek-vasilopita",
+  "order": 27,
+  "nameZh": "新岁分糕",
+  "sceneTitleZh": "新岁分糕",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "greek-vasilopita",
+  "roots": {
+    "codeDir": "packages/scenes/src/greek-vasilopita/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/greek-vasilopita.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

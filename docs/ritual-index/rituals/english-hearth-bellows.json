@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "english-hearth-bellows",
+  "order": 72,
+  "nameZh": "风囊轻送",
+  "sceneTitleZh": "风囊轻送",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "english-hearth-bellows",
+  "roots": {
+    "codeDir": "packages/scenes/src/english-hearth-bellows/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/english-hearth-bellows.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "espresso-latte-art",
+  "order": 180,
+  "nameZh": "咖啡拉花",
+  "sceneTitleZh": "奶泡拉花",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/espresso-latte-art/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/espresso-latte-art/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/espresso-latte-art.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 33,
+    "batch": "批次 3",
+    "group": "3B",
+    "category": "茶、咖啡与倾倒",
+    "region": "现代咖啡（意大利起源的意式咖啡文化）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "倾斜拉花缸先轻注融合，再贴近杯面左右小幅轻摆并前推收尾，拉出白色树叶纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

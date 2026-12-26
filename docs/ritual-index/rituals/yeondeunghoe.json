@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "yeondeunghoe",
+  "order": 152,
+  "nameZh": "燃灯上浮",
+  "sceneTitleZh": "燃灯上浮",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "yeondeunghoe",
+  "roots": {
+    "codeDir": "packages/scenes/src/yeondeunghoe/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/yeondeunghoe.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

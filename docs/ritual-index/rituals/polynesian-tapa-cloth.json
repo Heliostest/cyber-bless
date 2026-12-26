@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "polynesian-tapa-cloth",
+  "order": 218,
+  "nameZh": "波利尼西亚树皮布",
+  "sceneTitleZh": "木槌拓皮",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/polynesian-tapa-cloth/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/polynesian-tapa-cloth/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/polynesian-tapa-cloth.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 85,
+    "batch": "批次 3",
+    "group": "3D",
+    "category": "笔墨与描画",
+    "region": "波利尼西亚及太平洋群岛（汤加、萨摩亚、斐济、夏威夷等）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `polynesian-tapa-cloth`",
+    "interactionSummary": "用刻纹木槌沿木砧节律轻敲展平湿润树皮，再用雕纹拓板蘸天然赭墨揉擦出几何布纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

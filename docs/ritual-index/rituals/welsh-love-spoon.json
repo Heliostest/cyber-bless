@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "welsh-love-spoon",
+  "order": 115,
+  "nameZh": "木勺寄情",
+  "sceneTitleZh": "木勺寄情",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "welsh-love-spoons",
+  "roots": {
+    "codeDir": "packages/scenes/src/welsh-love-spoon/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/welsh-love-spoon.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

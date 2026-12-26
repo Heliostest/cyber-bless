@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mizuhiki",
+  "order": 145,
+  "nameZh": "水引结愿",
+  "sceneTitleZh": "水引结愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "mizuhiki",
+  "roots": {
+    "codeDir": "packages/scenes/src/mizuhiki/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mizuhiki.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

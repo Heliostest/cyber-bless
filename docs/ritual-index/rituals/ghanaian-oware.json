@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ghanaian-oware",
+  "order": 78,
+  "nameZh": "木窝播籽",
+  "sceneTitleZh": "木窝播籽",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "ghanaian-oware",
+  "roots": {
+    "codeDir": "packages/scenes/src/ghanaian-oware/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/ghanaian-oware.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

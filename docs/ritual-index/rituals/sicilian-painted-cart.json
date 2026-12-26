@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sicilian-painted-cart",
+  "order": 111,
+  "nameZh": "彩车迎晴",
+  "sceneTitleZh": "彩车迎晴",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "sicilian-carretto-craft",
+  "roots": {
+    "codeDir": "packages/scenes/src/sicilian-painted-cart/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/sicilian-painted-cart.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

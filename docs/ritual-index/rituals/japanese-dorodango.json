@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-dorodango",
+  "order": 206,
+  "nameZh": "光面泥团子",
+  "sceneTitleZh": "光润泥球",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-dorodango/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-dorodango/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-dorodango.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 73,
+    "batch": "批次 1",
+    "group": "1A",
+    "category": "沙、石、砾石",
+    "region": "日本",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-dorodango`",
+    "interactionSummary": "把湿泥团滚圆后薄撒细干土，再用软布沿球面反复画圈抛光直至泛出镜面光泽"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

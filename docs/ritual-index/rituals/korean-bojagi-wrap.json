@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "korean-bojagi-wrap",
+  "order": 94,
+  "nameZh": "方巾裹礼",
+  "sceneTitleZh": "方巾裹礼",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "korean-bojagi",
+  "roots": {
+    "codeDir": "packages/scenes/src/korean-bojagi-wrap/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/korean-bojagi-wrap.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "相关脚本": [
+        "scripts/verify-bojagi-drop.mjs"
+      ],
+      "研究与计划文档": [
+        "docs/research/2026-10-19-bojagi-coverage.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

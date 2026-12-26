@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-whetstone-honing",
+  "order": 238,
+  "nameZh": "砥石磨刀",
+  "sceneTitleZh": "水石研凿",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-whetstone-honing/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-whetstone-honing/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-whetstone-honing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 106,
+    "batch": "批次 3",
+    "group": "3H",
+    "category": "其他慢手工",
+    "region": "日本及多地传统木工与厨具保养",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-whetstone-honing`",
+    "interactionSummary": "向天然水砥石洒清水，握住木工平凿稳持角度前后匀速缓推磨出细腻磨浆，最后冲净见亮"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

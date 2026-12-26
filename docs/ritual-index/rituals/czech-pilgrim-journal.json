@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "czech-pilgrim-journal",
+  "order": 131,
+  "nameZh": "旅途一页",
+  "sceneTitleZh": "旅途一页",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "product-original",
+  "roots": {
+    "codeDir": "packages/scenes/src/czech-pilgrim-journal/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/czech-pilgrim-journal.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

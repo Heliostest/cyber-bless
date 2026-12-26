@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-senko-hanabi",
+  "order": 173,
+  "nameZh": "线香花火",
+  "sceneTitleZh": "夏夜花火",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-senko-hanabi/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-senko-hanabi/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-senko-hanabi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 24,
+    "batch": "批次 1",
+    "group": "1C",
+    "category": "香与气味",
+    "region": "日本（夏夜民俗）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-senko-hanabi`",
+    "interactionSummary": "点燃细纸捻后稳稳轻托不动或微倾角度，静看火球历经蕾、牡丹、松叶、散菊四态燃尽"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

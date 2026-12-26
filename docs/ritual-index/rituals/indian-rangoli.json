@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "indian-rangoli",
+  "order": 162,
+  "nameZh": "兰戈利",
+  "sceneTitleZh": "门前彩粉",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/indian-rangoli/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/indian-rangoli/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/indian-rangoli.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 5,
+    "batch": "批次 2",
+    "group": "2A",
+    "category": "沙、石、砾石",
+    "region": "印度次大陆",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `indian-rangoli`",
+    "interactionSummary": "手指从彩粉碟捏取彩砂，沿地面对称花瓣分区慢滑铺填并撒点花瓣"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

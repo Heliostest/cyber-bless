@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mochigase-nagashibina",
+  "order": 26,
+  "nameZh": "纸雏祈安",
+  "sceneTitleZh": "纸雏祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "mochigase-nagashibina",
+  "roots": {
+    "codeDir": "packages/scenes/src/mochigase-nagashibina/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mochigase-nagashibina.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "song-diancha",
+  "order": 176,
+  "nameZh": "宋代点茶",
+  "sceneTitleZh": "建盏分茶",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/song-diancha/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/song-diancha/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/song-diancha.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 27,
+    "batch": "批次 2",
+    "group": "2B",
+    "category": "茶、咖啡与倾倒",
+    "region": "中国（宋代）",
+    "difficulty": "中",
+    "collectionStatus": "相近（blang-tea、mexican-molinillo）",
+    "proposedTradition": "新建专卡 `song-diancha`",
+    "interactionSummary": "向黑釉建盏分次注汤、用茶筅击拂起雪白绵密汤花，再用茶匙轻点简易水纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

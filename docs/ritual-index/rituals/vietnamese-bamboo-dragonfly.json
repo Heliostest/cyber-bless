@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "vietnamese-bamboo-dragonfly",
+  "order": 95,
+  "nameZh": "竹蜓点风",
+  "sceneTitleZh": "竹蜓点风",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "thach-xa-bamboo-dragonfly",
+  "roots": {
+    "codeDir": "packages/scenes/src/vietnamese-bamboo-dragonfly/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/vietnamese-bamboo-dragonfly.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "相关脚本": [
+        "scripts/verify-dragonfly-balance.mjs"
+      ],
+      "研究与计划文档": [
+        "docs/research/2026-10-19-dragonfly-balance.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

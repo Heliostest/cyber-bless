@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "pucara-rooftop-bulls",
+  "order": 5,
+  "nameZh": "陶牛护家",
+  "sceneTitleZh": "陶牛护家",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "pucara-rooftop-bulls",
+  "roots": {
+    "codeDir": "packages/scenes/src/pucara-rooftop-bulls/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/pucara-rooftop-bulls.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

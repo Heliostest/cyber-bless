@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "breton-banner",
+  "order": 122,
+  "nameZh": "节旗轻展",
+  "sceneTitleZh": "节旗轻展",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "breton-pardons",
+  "roots": {
+    "codeDir": "packages/scenes/src/breton-banner/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/breton-banner.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

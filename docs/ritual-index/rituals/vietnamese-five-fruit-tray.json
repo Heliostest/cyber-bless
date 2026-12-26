@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "vietnamese-five-fruit-tray",
+  "order": 38,
+  "nameZh": "五果迎春",
+  "sceneTitleZh": "五果迎春",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "vietnamese-five-fruit-tray",
+  "roots": {
+    "codeDir": "packages/scenes/src/vietnamese-five-fruit-tray/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/vietnamese-five-fruit-tray.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

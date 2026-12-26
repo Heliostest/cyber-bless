@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "hiiragi-iwashi",
+  "order": 17,
+  "nameZh": "柊鰯守门",
+  "sceneTitleZh": "柊鰯守门",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "hiiragi-iwashi",
+  "roots": {
+    "codeDir": "packages/scenes/src/hiiragi-iwashi/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/hiiragi-iwashi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

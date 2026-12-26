@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "persian-esfand",
+  "order": 25,
+  "nameZh": "熏籽祈安",
+  "sceneTitleZh": "熏籽祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "persian-esfand",
+  "roots": {
+    "codeDir": "packages/scenes/src/persian-esfand/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/persian-esfand.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

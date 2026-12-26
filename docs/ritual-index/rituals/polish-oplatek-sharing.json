@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "polish-oplatek-sharing",
+  "order": 50,
+  "nameZh": "薄饼相祝",
+  "sceneTitleZh": "薄饼相祝",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "polish-oplatek-sharing",
+  "roots": {
+    "codeDir": "packages/scenes/src/polish-oplatek-sharing/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/polish-oplatek-sharing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "french-coffee-mill",
+  "order": 64,
+  "nameZh": "手磨晨光",
+  "sceneTitleZh": "手磨晨光",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "french-coffee-mill",
+  "roots": {
+    "codeDir": "packages/scenes/src/french-coffee-mill/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/french-coffee-mill.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "cyanotype-botanical-print",
+  "order": 185,
+  "nameZh": "蓝晒",
+  "sceneTitleZh": "日光蓝晒",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/cyanotype-botanical-print/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/cyanotype-botanical-print/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/cyanotype-botanical-print.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 40,
+    "batch": "批次 1",
+    "group": "1B",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "英国发明（1842 年），现为手工印相",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `cyanotype-botanical-print`",
+    "interactionSummary": "在感光纸上摆好干蕨叶与花枝，拉开日光遮板看纸面渐转深蓝，再入水盘轻摇漂出白影"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

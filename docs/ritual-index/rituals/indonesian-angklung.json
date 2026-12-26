@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "indonesian-angklung",
+  "order": 97,
+  "nameZh": "竹音轻摇",
+  "sceneTitleZh": "竹音轻摇",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "indonesian-angklung",
+  "roots": {
+    "codeDir": "packages/scenes/src/indonesian-angklung/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/indonesian-angklung.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "相关脚本": [
+        "scripts/verify-angklung-free-shake.mjs"
+      ],
+      "研究与计划文档": [
+        "docs/research/2026-10-20-angklung-free-shake.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

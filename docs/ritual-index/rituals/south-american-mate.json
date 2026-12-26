@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "south-american-mate",
+  "order": 209,
+  "nameZh": "马黛茶冲泡",
+  "sceneTitleZh": "马黛斜坡",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/south-american-mate/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/south-american-mate/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/south-american-mate.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 76,
+    "batch": "批次 3",
+    "group": "3B",
+    "category": "茶、咖啡与倾倒",
+    "region": "阿根廷、乌拉圭、巴拉圭及巴西南部",
+    "difficulty": "低",
+    "collectionStatus": "相近（blang-tea）",
+    "proposedTradition": "新建专卡 `south-american-mate`",
+    "interactionSummary": "轻倾葫芦杯晃出茶叶斜坡，插稳金属滤吸管，再沿低洼一侧缓缓注入热水"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

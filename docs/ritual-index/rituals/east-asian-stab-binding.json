@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "east-asian-stab-binding",
+  "order": 214,
+  "nameZh": "东亚线装书装帧",
+  "sceneTitleZh": "四目线装",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-stab-binding/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-stab-binding/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/east-asian-stab-binding.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 81,
+    "batch": "批次 2",
+    "group": "2C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "中国、日本、韩国、越南",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `east-asian-stab-binding`",
+    "interactionSummary": "用木锥在齐整书脊压出四孔，再引丝线穿针沿书背按四目订法往复穿绕打结成册"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

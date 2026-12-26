@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-oshibana",
+  "order": 227,
+  "nameZh": "压花艺",
+  "sceneTitleZh": "纸间压花",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-oshibana/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-oshibana/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-oshibana.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 94,
+    "batch": "批次 3",
+    "group": "3E",
+    "category": "植物与微缩庭园",
+    "region": "日本及多国",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-oshibana`",
+    "interactionSummary": "执细镊子轻夹扁平干燥花瓣与叶枝，依次排布于和纸底卡上再覆压透明盖片定格"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

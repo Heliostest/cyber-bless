@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "valencian-folding-fan",
+  "order": 76,
+  "nameZh": "折扇轻风",
+  "sceneTitleZh": "折扇轻风",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "valencian-folding-fan",
+  "roots": {
+    "codeDir": "packages/scenes/src/valencian-folding-fan/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/valencian-folding-fan.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

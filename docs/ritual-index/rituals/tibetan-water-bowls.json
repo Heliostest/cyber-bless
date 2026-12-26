@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tibetan-water-bowls",
+  "order": 19,
+  "nameZh": "清水七供",
+  "sceneTitleZh": "清水七供",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "tibetan-water-bowls",
+  "roots": {
+    "codeDir": "packages/scenes/src/tibetan-water-bowls/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/tibetan-water-bowls.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

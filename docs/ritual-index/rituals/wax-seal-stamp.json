@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "wax-seal-stamp",
+  "order": 190,
+  "nameZh": "火漆封印",
+  "sceneTitleZh": "火漆落印",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/wax-seal-stamp/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/wax-seal-stamp/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/wax-seal-stamp.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 47,
+    "batch": "批次 1",
+    "group": "1C",
+    "category": "蜡、糖与烛",
+    "region": "欧洲及各地（书信封印）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `wax-seal-stamp`",
+    "interactionSummary": "倾倒温融酒红火漆蜡液落于信封封口，对准压下黄铜印章静候冷却后轻提显出浮雕印"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

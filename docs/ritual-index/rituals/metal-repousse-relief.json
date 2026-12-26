@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "metal-repousse-relief",
+  "order": 232,
+  "nameZh": "金属锤揲压花",
+  "sceneTitleZh": "铜箔压纹",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/metal-repousse-relief/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/metal-repousse-relief/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/metal-repousse-relief.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 99,
+    "batch": "批次 3",
+    "group": "3F",
+    "category": "漆器、金属与修复",
+    "region": "欧洲、西亚、美洲及多地传统金工",
+    "difficulty": "中",
+    "collectionStatus": "相近（purepecha-copper-bowl）",
+    "proposedTradition": "新建专卡 `metal-repousse-relief`",
+    "interactionSummary": "在软垫上的薄黄铜片背面执压笔沿线反复推压顶凸，再翻转正面修边显现立体金属浮雕"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

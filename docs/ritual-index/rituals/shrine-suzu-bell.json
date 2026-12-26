@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "shrine-suzu-bell",
+  "order": 137,
+  "nameZh": "庭前一铃",
+  "sceneTitleZh": "庭前一铃",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "shrine-suzu-bell",
+  "roots": {
+    "codeDir": "packages/scenes/src/shrine-suzu-bell/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/shrine-suzu-bell.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kanna-planing",
+  "order": 237,
+  "nameZh": "日式刨花木工",
+  "sceneTitleZh": "桧木推刨",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kanna-planing/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kanna-planing/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-kanna-planing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 105,
+    "batch": "批次 2",
+    "group": "2H",
+    "category": "其他慢手工",
+    "region": "日本",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-kanna-planing`",
+    "interactionSummary": "握住日本木刨（鉋）沿桧木方料朝自身平稳匀速长拉，刨出一张薄透卷曲的丝绸木花"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

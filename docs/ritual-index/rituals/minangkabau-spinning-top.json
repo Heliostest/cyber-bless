@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "minangkabau-spinning-top",
+  "order": 127,
+  "nameZh": "木陀轻转",
+  "sceneTitleZh": "木陀轻转",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "product-original",
+  "roots": {
+    "codeDir": "packages/scenes/src/minangkabau-spinning-top/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/minangkabau-spinning-top.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "研究与计划文档": [
+        "docs/research/2026-10-19-yeondeunghoe-spinning-top.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

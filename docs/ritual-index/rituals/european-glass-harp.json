@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "european-glass-harp",
+  "order": 235,
+  "nameZh": "玻璃杯琴",
+  "sceneTitleZh": "杯口清吟",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/european-glass-harp/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/european-glass-harp/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/european-glass-harp.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 103,
+    "batch": "批次 3",
+    "group": "3G",
+    "category": "声音器物",
+    "region": "欧洲（18 世纪普及至今）",
+    "difficulty": "中",
+    "collectionStatus": "相近（shrine-suzu-bell）",
+    "proposedTradition": "新建专卡 `european-glass-harp`",
+    "interactionSummary": "手指沿盛有不同水位的三只高脚水晶杯口缓慢画圈摩擦，激起澄澈泛音与水面微澜"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

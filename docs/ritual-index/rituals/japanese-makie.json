@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-makie",
+  "order": 198,
+  "nameZh": "莳绘",
+  "sceneTitleZh": "黑漆莳绘",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-makie/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-makie/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-makie.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 62,
+    "batch": "批次 2",
+    "group": "2G",
+    "category": "漆器、金属与修复",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-makie`",
+    "interactionSummary": "在深邃黑漆盒盖上用细笔绘出原创山水枝叶漆纹，趁湿轻撒金粉并软棉抛亮"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

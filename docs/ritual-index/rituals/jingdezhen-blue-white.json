@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "jingdezhen-blue-white",
+  "order": 221,
+  "nameZh": "青花瓷手绘",
+  "sceneTitleZh": "素坯青花",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/jingdezhen-blue-white/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/jingdezhen-blue-white/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/jingdezhen-blue-white.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 88,
+    "batch": "批次 2",
+    "group": "2D",
+    "category": "笔墨与描画",
+    "region": "中国（景德镇等）",
+    "difficulty": "中",
+    "collectionStatus": "相近（barcelos-clay-rooster、sorbian-painted-egg）",
+    "proposedTradition": "新建专卡 `jingdezhen-blue-white`",
+    "interactionSummary": "缓转瓷碗转盘，执细毛笔蘸钴料沿碗腹勾画青花弦纹与花瓣，再轻覆一层清透瓷釉"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

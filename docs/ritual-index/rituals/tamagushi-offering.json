@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tamagushi-offering",
+  "order": 18,
+  "nameZh": "玉串奉愿",
+  "sceneTitleZh": "玉串奉愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "tamagushi-offering",
+  "roots": {
+    "codeDir": "packages/scenes/src/tamagushi-offering/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/tamagushi-offering.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

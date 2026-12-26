@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sternsinger-house-blessing",
+  "order": 45,
+  "nameZh": "门楣祝家",
+  "sceneTitleZh": "门楣祝家",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "sternsinger-house-blessing",
+  "roots": {
+    "codeDir": "packages/scenes/src/sternsinger-house-blessing/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/sternsinger-house-blessing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "st-brigids-cross",
+  "order": 138,
+  "nameZh": "草编迎春",
+  "sceneTitleZh": "草编迎春",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "st-brigids-cross",
+  "roots": {
+    "codeDir": "packages/scenes/src/st-brigids-cross/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/st-brigids-cross.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

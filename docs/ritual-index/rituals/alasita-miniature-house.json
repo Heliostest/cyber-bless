@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "alasita-miniature-house",
+  "order": 11,
+  "nameZh": "微屋寄愿",
+  "sceneTitleZh": "微屋寄愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "aymara",
+  "roots": {
+    "codeDir": "packages/scenes/src/alasita-miniature-house/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/alasita-miniature-house.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

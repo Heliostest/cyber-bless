@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "slavic-wreath",
+  "order": 156,
+  "nameZh": "火边花环",
+  "sceneTitleZh": "火边花环",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "kupala-wreath",
+  "roots": {
+    "codeDir": "packages/scenes/src/slavic-wreath/",
+    "storyboardDir": "",
+    "referenceDirs": [
+      "design/scene-references/slavic-wreath/"
+    ],
+    "icon": "assets/scene-icons/soft3d/slavic-wreath.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

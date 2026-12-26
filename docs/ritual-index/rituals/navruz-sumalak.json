@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "navruz-sumalak",
+  "order": 134,
+  "nameZh": "春锅共煮",
+  "sceneTitleZh": "春锅共煮",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "uzbek-sumalak-cooking",
+  "roots": {
+    "codeDir": "packages/scenes/src/navruz-sumalak/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/navruz-sumalak.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

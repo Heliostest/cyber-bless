@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "neapolitan-cornicello",
+  "order": 41,
+  "nameZh": "红角赠福",
+  "sceneTitleZh": "红角赠福",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "neapolitan-cornicello",
+  "roots": {
+    "codeDir": "packages/scenes/src/neapolitan-cornicello/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/neapolitan-cornicello.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

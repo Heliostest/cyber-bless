@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-daruma-otoshi",
+  "order": 57,
+  "nameZh": "木槌落片",
+  "sceneTitleZh": "木槌落片",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "japanese-daruma-otoshi",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-daruma-otoshi/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-daruma-otoshi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

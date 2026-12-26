@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "celtic-folk-spring",
+  "order": 149,
+  "nameZh": "泉边一念",
+  "sceneTitleZh": "泉边一念",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "product-original",
+  "roots": {
+    "codeDir": "packages/scenes/src/celtic-folk-spring/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/celtic-folk-spring.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

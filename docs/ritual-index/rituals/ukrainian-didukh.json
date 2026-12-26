@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ukrainian-didukh",
+  "order": 8,
+  "nameZh": "迪杜赫麦束",
+  "sceneTitleZh": "迪杜赫麦束",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "ukrainian-didukh",
+  "roots": {
+    "codeDir": "packages/scenes/src/ukrainian-didukh/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/ukrainian-didukh.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "croatian-licitar-heart",
+  "order": 118,
+  "nameZh": "彩心相赠",
+  "sceneTitleZh": "彩心相赠",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "croatian-licitar",
+  "roots": {
+    "codeDir": "packages/scenes/src/croatian-licitar-heart/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/croatian-licitar-heart.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

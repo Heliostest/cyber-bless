@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "setsubun-mamemaki",
+  "order": 44,
+  "nameZh": "节分撒豆",
+  "sceneTitleZh": "节分撒豆",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "setsubun-mamemaki",
+  "roots": {
+    "codeDir": "packages/scenes/src/setsubun-mamemaki/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/setsubun-mamemaki.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "研究与计划文档": [
+        "docs/research/2026-10-19-setsubun-card-history.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

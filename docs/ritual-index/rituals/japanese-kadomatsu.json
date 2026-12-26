@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kadomatsu",
+  "order": 4,
+  "nameZh": "门松迎岁",
+  "sceneTitleZh": "门松迎岁",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "japanese-kadomatsu",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-kadomatsu/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-kadomatsu.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

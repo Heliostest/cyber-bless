@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "ethiopian-buna-coffee",
+  "order": 178,
+  "nameZh": "埃塞俄比亚咖啡仪式",
+  "sceneTitleZh": "陶壶长斟",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/ethiopian-buna-coffee/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/ethiopian-buna-coffee/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/ethiopian-buna-coffee.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 30,
+    "batch": "批次 2",
+    "group": "2B",
+    "category": "茶、咖啡与倾倒",
+    "region": "埃塞俄比亚、厄立特里亚",
+    "difficulty": "中",
+    "collectionStatus": "相近（french-coffee-mill）",
+    "proposedTradition": "新建专卡 `ethiopian-buna-coffee`",
+    "interactionSummary": "在铁盘上慢摇翻炒青咖啡豆至深棕油亮，再高举黑陶长颈壶（jebena）细流注满小瓷杯"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

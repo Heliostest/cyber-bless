@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "andalusian-ceramic-tile",
+  "order": 110,
+  "nameZh": "釉彩映晴",
+  "sceneTitleZh": "釉彩映晴",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "andalusian-ceramic-tile",
+  "roots": {
+    "codeDir": "packages/scenes/src/andalusian-ceramic-tile/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/andalusian-ceramic-tile.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

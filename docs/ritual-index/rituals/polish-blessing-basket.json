@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "polish-blessing-basket",
+  "order": 133,
+  "nameZh": "一篮春食",
+  "sceneTitleZh": "一篮春食",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "polish-folk-catholic",
+  "roots": {
+    "codeDir": "packages/scenes/src/polish-blessing-basket/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/polish-blessing-basket.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

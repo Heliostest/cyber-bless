@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-wagasa",
+  "order": 65,
+  "nameZh": "纸伞舒晴",
+  "sceneTitleZh": "纸伞舒晴",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "japanese-wagasa",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-wagasa/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-wagasa.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "研究与计划文档": [
+        "docs/research/2026-10-28-wagasa-i18n.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

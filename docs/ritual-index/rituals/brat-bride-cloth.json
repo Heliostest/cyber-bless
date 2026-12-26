@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "brat-bride-cloth",
+  "order": 2,
+  "nameZh": "窗布祈护",
+  "sceneTitleZh": "窗布祈护",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "brat-bride-cloth",
+  "roots": {
+    "codeDir": "packages/scenes/src/brat-bride-cloth/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/brat-bride-cloth.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

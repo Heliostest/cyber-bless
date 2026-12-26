@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "irish-bodhran",
+  "order": 63,
+  "nameZh": "鼓面轻拍",
+  "sceneTitleZh": "鼓面轻拍",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "irish-bodhran",
+  "roots": {
+    "codeDir": "packages/scenes/src/irish-bodhran/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/irish-bodhran.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

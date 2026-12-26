@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "henna-mehndi-drawing",
+  "order": 188,
+  "nameZh": "指甲花彩绘",
+  "sceneTitleZh": "海娜细纹",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/henna-mehndi-drawing/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/henna-mehndi-drawing/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/henna-mehndi-drawing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 44,
+    "batch": "批次 3",
+    "group": "3D",
+    "category": "笔墨与描画",
+    "region": "印度次大陆；北非、东非、中东也有类似习俗",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `henna-mehndi-drawing`",
+    "interactionSummary": "握住锥形海娜颜料筒在素陶手模上沿花藤路径缓慢挤出细线，待干剥落后显棕红纹样"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

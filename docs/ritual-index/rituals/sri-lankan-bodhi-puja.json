@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sri-lankan-bodhi-puja",
+  "order": 9,
+  "nameZh": "菩提供水",
+  "sceneTitleZh": "菩提供水",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "sri-lankan-bodhi-puja",
+  "roots": {
+    "codeDir": "packages/scenes/src/sri-lankan-bodhi-puja/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/sri-lankan-bodhi-puja.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

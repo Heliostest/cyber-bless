@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sumiyoshi-godairiki",
+  "order": 49,
+  "nameZh": "三石寄愿",
+  "sceneTitleZh": "三石寄愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "sumiyoshi-godairiki",
+  "roots": {
+    "codeDir": "packages/scenes/src/sumiyoshi-godairiki/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/sumiyoshi-godairiki.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-incense",
+  "order": 128,
+  "nameZh": "炉前一炷",
+  "sceneTitleZh": "炉前一炷",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "chinese-incense",
+  "roots": {
+    "codeDir": "packages/scenes/src/chinese-incense/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/chinese-incense.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

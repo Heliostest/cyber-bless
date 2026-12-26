@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "thai-songkran-elders",
+  "order": 23,
+  "nameZh": "浇水敬老",
+  "sceneTitleZh": "浇水敬老",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "thai-songkran-elders",
+  "roots": {
+    "codeDir": "packages/scenes/src/thai-songkran-elders/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/thai-songkran-elders.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

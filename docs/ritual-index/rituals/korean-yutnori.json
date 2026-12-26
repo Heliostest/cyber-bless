@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "korean-yutnori",
+  "order": 82,
+  "nameZh": "木柶行棋",
+  "sceneTitleZh": "木柶行棋",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "korean-yutnori",
+  "roots": {
+    "codeDir": "packages/scenes/src/korean-yutnori/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/korean-yutnori.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "相关脚本": [
+        "scripts/verify-yutnori-play.mjs"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

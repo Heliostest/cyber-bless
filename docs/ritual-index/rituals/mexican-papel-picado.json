@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "mexican-papel-picado",
+  "order": 213,
+  "nameZh": "墨西哥凿刻剪纸",
+  "sceneTitleZh": "彩纸凿花",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/mexican-papel-picado/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/mexican-papel-picado/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/mexican-papel-picado.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 80,
+    "batch": "批次 3",
+    "group": "3C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "墨西哥",
+    "difficulty": "中",
+    "collectionStatus": "相近（polish-paper-cut）",
+    "proposedTradition": "新建专卡 `mexican-papel-picado`",
+    "interactionSummary": "在叠层薄彩纸上执小凿与木槌逐点轻敲冲切出几何镂空孔，再揭起垂挂成透光彩旗"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

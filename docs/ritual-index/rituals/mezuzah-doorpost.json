@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mezuzah-doorpost",
+  "order": 10,
+  "nameZh": "门柱祈安",
+  "sceneTitleZh": "门柱祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "mezuzah-doorpost",
+  "roots": {
+    "codeDir": "packages/scenes/src/mezuzah-doorpost/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mezuzah-doorpost.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "tamil-kolam",
+  "order": 163,
+  "nameZh": "科拉姆",
+  "sceneTitleZh": "点阵米粉",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/tamil-kolam/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/tamil-kolam/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/tamil-kolam.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 6,
+    "batch": "批次 2",
+    "group": "2A",
+    "category": "沙、石、砾石",
+    "region": "印度南部（泰米尔纳德等）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `tamil-kolam`",
+    "interactionSummary": "单指捏米粉绕过地面整齐点阵，一笔接一笔拉出连续环绕的白色曲线"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

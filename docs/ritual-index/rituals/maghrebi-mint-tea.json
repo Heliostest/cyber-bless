@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "maghrebi-mint-tea",
+  "order": 208,
+  "nameZh": "摩洛哥薄荷茶",
+  "sceneTitleZh": "高冲薄荷茶",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/maghrebi-mint-tea/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/maghrebi-mint-tea/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/maghrebi-mint-tea.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 75,
+    "batch": "批次 2",
+    "group": "2B",
+    "category": "茶、咖啡与倾倒",
+    "region": "摩洛哥及北非马格里布地区",
+    "difficulty": "中",
+    "collectionStatus": "相近（blang-tea）",
+    "proposedTradition": "新建专卡 `maghrebi-mint-tea`",
+    "interactionSummary": "执雕花长嘴银茶壶缓缓抬高，以优雅抛物细流高冲进彩纹玻璃杯激起顶部茶沫冠"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

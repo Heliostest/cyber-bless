@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tibetan-prayer-flags",
+  "order": 21,
+  "nameZh": "经幡迎风",
+  "sceneTitleZh": "经幡迎风",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "tibetan-prayer-flags",
+  "roots": {
+    "codeDir": "packages/scenes/src/tibetan-prayer-flags/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/tibetan-prayer-flags.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "romanian-martisor",
+  "order": 48,
+  "nameZh": "红白寄春",
+  "sceneTitleZh": "红白寄春",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "romanian-martisor",
+  "roots": {
+    "codeDir": "packages/scenes/src/romanian-martisor/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/romanian-martisor.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

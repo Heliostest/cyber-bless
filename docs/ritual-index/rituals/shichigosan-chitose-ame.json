@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "shichigosan-chitose-ame",
+  "order": 29,
+  "nameZh": "千岁赠糖",
+  "sceneTitleZh": "千岁赠糖",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "shichigosan-chitose-ame",
+  "roots": {
+    "codeDir": "packages/scenes/src/shichigosan-chitose-ame/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/shichigosan-chitose-ame.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

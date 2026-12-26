@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "greek-new-year-pomegranate",
+  "order": 51,
+  "nameZh": "破榴迎新",
+  "sceneTitleZh": "破榴迎新",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "greek-new-year-pomegranate",
+  "roots": {
+    "codeDir": "packages/scenes/src/greek-new-year-pomegranate/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/greek-new-year-pomegranate.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

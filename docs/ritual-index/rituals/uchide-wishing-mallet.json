@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "uchide-wishing-mallet",
+  "order": 7,
+  "nameZh": "振槌寄愿",
+  "sceneTitleZh": "振槌寄愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "uchide-wishing-mallet",
+  "roots": {
+    "codeDir": "packages/scenes/src/uchide-wishing-mallet/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/uchide-wishing-mallet.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

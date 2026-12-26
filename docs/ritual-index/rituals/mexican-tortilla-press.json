@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mexican-tortilla-press",
+  "order": 77,
+  "nameZh": "木压成圆",
+  "sceneTitleZh": "木压成圆",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "mexican-tortilla-press",
+  "roots": {
+    "codeDir": "packages/scenes/src/mexican-tortilla-press/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mexican-tortilla-press.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

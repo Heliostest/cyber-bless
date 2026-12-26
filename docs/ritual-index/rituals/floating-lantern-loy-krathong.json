@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "floating-lantern-loy-krathong",
+  "order": 135,
+  "nameZh": "叶舟寄意",
+  "sceneTitleZh": "叶舟寄意",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "floating-lantern-loy-krathong",
+  "roots": {
+    "codeDir": "packages/scenes/src/floating-lantern-loy-krathong/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/floating-lantern-loy-krathong.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

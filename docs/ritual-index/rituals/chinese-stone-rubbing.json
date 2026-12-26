@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-stone-rubbing",
+  "order": 181,
+  "nameZh": "传拓",
+  "sceneTitleZh": "捶拓碑纹",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-stone-rubbing/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-stone-rubbing/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-stone-rubbing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 36,
+    "batch": "批次 2",
+    "group": "2C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "中国",
+    "difficulty": "中",
+    "collectionStatus": "相近（chinese-woodblock-print）",
+    "proposedTradition": "新建专卡 `chinese-stone-rubbing`",
+    "interactionSummary": "将湿宣纸覆于石刻纹样上用棕刷轻捶贴合，再执墨扑反复轻拍使黑墨衬出白色刻纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

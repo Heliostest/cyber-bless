@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "votive-candle-catholic",
+  "order": 143,
+  "nameZh": "留一盏烛光",
+  "sceneTitleZh": "留一盏烛光",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "votive-candle-catholic",
+  "roots": {
+    "codeDir": "packages/scenes/src/votive-candle-catholic/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/votive-candle-catholic.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

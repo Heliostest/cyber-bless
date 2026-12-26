@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "italian-ex-voto",
+  "order": 130,
+  "nameZh": "绘牌记谢",
+  "sceneTitleZh": "绘牌记谢",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "italian-ex-voto",
+  "roots": {
+    "codeDir": "packages/scenes/src/italian-ex-voto/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/italian-ex-voto.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

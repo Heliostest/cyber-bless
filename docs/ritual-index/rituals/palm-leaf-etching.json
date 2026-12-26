@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "palm-leaf-etching",
+  "order": 216,
+  "nameZh": "贝叶刻写与擦墨",
+  "sceneTitleZh": "贝叶擦墨",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/palm-leaf-etching/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/palm-leaf-etching/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/palm-leaf-etching.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 83,
+    "batch": "批次 3",
+    "group": "3C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "南亚及东南亚（印度、斯里兰卡、尼泊尔等）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `palm-leaf-etching`",
+    "interactionSummary": "以细铁笔在干棕榈叶面顺导轨刻出浅纹，再涂墨炭膏并用软布擦去浮墨令刻线骤然显现"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

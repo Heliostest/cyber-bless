@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kintsugi",
+  "order": 197,
+  "nameZh": "金缮",
+  "sceneTitleZh": "金缮补器",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kintsugi/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kintsugi/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-kintsugi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 61,
+    "batch": "批次 1",
+    "group": "1D",
+    "category": "漆器、金属与修复",
+    "region": "日本",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-kintsugi`",
+    "interactionSummary": "将碎裂陶碗对缝拼合，用细笔沿裂缝涂刷生漆，再执毛管轻撒金粉并拂去余粉见金线"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

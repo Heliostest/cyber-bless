@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "turkish-cezve-coffee",
+  "order": 210,
+  "nameZh": "土耳其铜壶煮咖啡",
+  "sceneTitleZh": "铜壶起沫",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/turkish-cezve-coffee/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/turkish-cezve-coffee/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/turkish-cezve-coffee.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 77,
+    "batch": "批次 3",
+    "group": "3B",
+    "category": "茶、咖啡与倾倒",
+    "region": "土耳其及中东、巴尔干地区",
+    "difficulty": "中",
+    "collectionStatus": "相近（french-coffee-mill）",
+    "proposedTradition": "新建专卡 `turkish-cezve-coffee`",
+    "interactionSummary": "执长柄铜壶在暖热沙盘上慢移控温，待暗金咖啡泡沫升至壶口时及时提起并舀沫入杯"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

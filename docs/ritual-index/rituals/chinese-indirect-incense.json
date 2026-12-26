@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-indirect-incense",
+  "order": 171,
+  "nameZh": "隔火熏香",
+  "sceneTitleZh": "隔火熏香",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-indirect-incense/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-indirect-incense/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-indirect-incense.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 22,
+    "batch": "批次 2",
+    "group": "2H",
+    "category": "香与气味",
+    "region": "中国",
+    "difficulty": "中",
+    "collectionStatus": "相近（chinese-incense、persian-esfand）",
+    "proposedTradition": "新建专卡 `chinese-indirect-incense`",
+    "interactionSummary": "执香箸将红炭埋入香灰堆尖戳出气孔，放上云母隔火片再轻夹香丸置于片上慢炙生烟"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

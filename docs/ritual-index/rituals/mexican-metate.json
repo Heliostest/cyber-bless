@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mexican-metate",
+  "order": 73,
+  "nameZh": "石面磨香",
+  "sceneTitleZh": "石面磨香",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "mexican-metate",
+  "roots": {
+    "codeDir": "packages/scenes/src/mexican-metate/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mexican-metate.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

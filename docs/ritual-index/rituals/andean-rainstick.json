@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "andean-rainstick",
+  "order": 203,
+  "nameZh": "雨声棒",
+  "sceneTitleZh": "缓倾雨棒",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/andean-rainstick/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/andean-rainstick/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/andean-rainstick.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 69,
+    "batch": "批次 1",
+    "group": "1D",
+    "category": "声音器物",
+    "region": "拉丁美洲（以马普切 Mapuche 的仙人掌雨声棒最知名，其他地区也有类似器物）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `andean-rainstick`",
+    "interactionSummary": "手指上下缓慢拖拽倾斜或翻转仙人掌雨声棒，听细籽穿过木刺流下发出绵绵雨声"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

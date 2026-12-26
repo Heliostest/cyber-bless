@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "east-asian-ink-grinding",
+  "order": 186,
+  "nameZh": "研墨",
+  "sceneTitleZh": "慢研松烟",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-ink-grinding/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-ink-grinding/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/east-asian-ink-grinding.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 41,
+    "batch": "批次 1",
+    "group": "1A",
+    "category": "笔墨与描画",
+    "region": "中国及东亚书法传统",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `east-asian-ink-grinding`",
+    "interactionSummary": "滴清水入端砚池，执墨锭垂直压在砚堂慢速画圈研磨，看清水渐化浓黑发亮墨汁"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

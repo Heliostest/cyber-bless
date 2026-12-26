@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-gyotaku",
+  "order": 182,
+  "nameZh": "鱼拓",
+  "sceneTitleZh": "宣纸鱼拓",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-gyotaku/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-gyotaku/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-gyotaku.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 37,
+    "batch": "批次 3",
+    "group": "3C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "相近（chinese-woodblock-print）",
+    "proposedTradition": "新建专卡 `japanese-gyotaku`",
+    "interactionSummary": "顺鱼鳞方向刷墨，将素宣纸覆上轻手沿鱼身轮廓摩挲按压，再缓缓揭纸显出墨韵鱼影"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

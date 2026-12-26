@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chokwe-sona-sand",
+  "order": 205,
+  "nameZh": "索纳沙画",
+  "sceneTitleZh": "沙点连环",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chokwe-sona-sand/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chokwe-sona-sand/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chokwe-sona-sand.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 72,
+    "batch": "批次 2",
+    "group": "2A",
+    "category": "沙、石、砾石",
+    "region": "安哥拉东部、赞比亚西北部及刚果（金）乔奎人等",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `chokwe-sona-sand`",
+    "interactionSummary": "先在沙盘按出奇偶互质点阵，再单指不抬手沿引导线绕点一笔画出闭合回环"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

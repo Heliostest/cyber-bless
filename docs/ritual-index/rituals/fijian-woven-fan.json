@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "fijian-woven-fan",
+  "order": 106,
+  "nameZh": "叶扇纳凉",
+  "sceneTitleZh": "叶扇纳凉",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "fijian-iri-fan",
+  "roots": {
+    "codeDir": "packages/scenes/src/fijian-woven-fan/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/fijian-woven-fan.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

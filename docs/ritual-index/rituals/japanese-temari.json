@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-temari",
+  "order": 193,
+  "nameZh": "手鞠",
+  "sceneTitleZh": "彩线手鞠",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-temari/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-temari/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-temari.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 52,
+    "batch": "批次 2",
+    "group": "2E",
+    "category": "编织、结绳、绕线",
+    "region": "日本（源自中国）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-temari`",
+    "interactionSummary": "转动素白线球沿赤道插珠针定分线，再牵彩丝线绕球逐层绣出对称几何星芒花纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

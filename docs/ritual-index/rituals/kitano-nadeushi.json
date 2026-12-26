@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "kitano-nadeushi",
+  "order": 13,
+  "nameZh": "抚牛寄愿",
+  "sceneTitleZh": "抚牛寄愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "kitano-nadeushi",
+  "roots": {
+    "codeDir": "packages/scenes/src/kitano-nadeushi/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/kitano-nadeushi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

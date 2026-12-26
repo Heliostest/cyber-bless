@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "korean-sotdae",
+  "order": 3,
+  "nameZh": "鸟竿祈安",
+  "sceneTitleZh": "鸟竿祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "korean-sotdae",
+  "roots": {
+    "codeDir": "packages/scenes/src/korean-sotdae/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/korean-sotdae.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

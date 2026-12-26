@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bulgarian-survakane",
+  "order": 33,
+  "nameZh": "彩枝贺年",
+  "sceneTitleZh": "彩枝贺年",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "bulgarian-survakane",
+  "roots": {
+    "codeDir": "packages/scenes/src/bulgarian-survakane/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/bulgarian-survakane.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

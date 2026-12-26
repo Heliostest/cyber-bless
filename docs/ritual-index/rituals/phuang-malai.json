@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "phuang-malai",
+  "order": 147,
+  "nameZh": "串花寄意",
+  "sceneTitleZh": "串花寄意",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "phuang-malai",
+  "roots": {
+    "codeDir": "packages/scenes/src/phuang-malai/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/phuang-malai.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

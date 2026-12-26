@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kumiko-joinery",
+  "order": 240,
+  "nameZh": "组子细工与榫卯",
+  "sceneTitleZh": "无钉组子",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kumiko-joinery/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kumiko-joinery/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-kumiko-joinery.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 108,
+    "batch": "批次 2",
+    "group": "2H",
+    "category": "其他慢手工",
+    "region": "中国、日本（东亚传统木作）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-kumiko-joinery`",
+    "interactionSummary": "不用一钉一胶，将带斜口凹槽的细桧木榫条逐根对准角度轻推卡入木框锁成麻叶格"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

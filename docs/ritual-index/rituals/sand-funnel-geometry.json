@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sand-funnel-geometry",
+  "order": 161,
+  "nameZh": "沙坛城（彩沙曼陀罗）",
+  "sceneTitleZh": "细沙成纹",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/sand-funnel-geometry/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/sand-funnel-geometry/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/sand-funnel-geometry.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 4,
+    "batch": "批次 2",
+    "group": "2A",
+    "category": "沙、石、砾石",
+    "region": "藏传佛教（西藏、尼泊尔等地）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "握住金属漏管沿对称引导轨慢滑铺撒彩沙成几何花纹，最后可轻扫归平"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

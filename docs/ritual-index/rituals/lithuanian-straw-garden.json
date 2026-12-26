@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "lithuanian-straw-garden",
+  "order": 123,
+  "nameZh": "草穗悬园",
+  "sceneTitleZh": "草穗悬园",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "lithuanian-straw-gardens",
+  "roots": {
+    "codeDir": "packages/scenes/src/lithuanian-straw-garden/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/lithuanian-straw-garden.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

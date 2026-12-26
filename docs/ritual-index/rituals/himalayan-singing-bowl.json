@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "himalayan-singing-bowl",
+  "order": 201,
+  "nameZh": "颂钵",
+  "sceneTitleZh": "钵沿泛音",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/himalayan-singing-bowl/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/himalayan-singing-bowl/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/himalayan-singing-bowl.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 66,
+    "batch": "批次 1",
+    "group": "1D",
+    "category": "声音器物",
+    "region": "喜马拉雅地区（现代常用于冥想）",
+    "difficulty": "中",
+    "collectionStatus": "相近（shrine-suzu-bell、furin-wind-chime）",
+    "proposedTradition": "新建专卡 `himalayan-singing-bowl`",
+    "interactionSummary": "木槌轻叩钵身起音，再贴着铜钵口沿缓慢匀速画圈摩擦，激起绵长泛音与清水驻波"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

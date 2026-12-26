@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-water-calligraphy",
+  "order": 219,
+  "nameZh": "水写地书",
+  "sceneTitleZh": "清水地书",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-water-calligraphy/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-water-calligraphy/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-water-calligraphy.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 86,
+    "batch": "批次 2",
+    "group": "2D",
+    "category": "笔墨与描画",
+    "region": "中国（现代城市公园日常休闲）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `chinese-dishu`",
+    "interactionSummary": "执长杆大水笔蘸清水在青石砖上缓笔挥写笔画，看着乌亮水迹在微风里渐渐淡去"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

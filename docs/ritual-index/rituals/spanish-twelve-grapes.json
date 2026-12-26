@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "spanish-twelve-grapes",
+  "order": 42,
+  "nameZh": "葡萄迎岁",
+  "sceneTitleZh": "葡萄迎岁",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "spanish-twelve-grapes",
+  "roots": {
+    "codeDir": "packages/scenes/src/spanish-twelve-grapes/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/spanish-twelve-grapes.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

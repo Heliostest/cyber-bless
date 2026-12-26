@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blang-tea",
+  "order": 126,
+  "nameZh": "茶山一盏",
+  "sceneTitleZh": "茶山一盏",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "jingmai-tea-forest",
+  "roots": {
+    "codeDir": "packages/scenes/src/blang-tea/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/blang-tea.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

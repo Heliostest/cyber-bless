@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "udo-undama",
+  "order": 56,
+  "nameZh": "龟岩投愿",
+  "sceneTitleZh": "龟岩投愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "udo-undama",
+  "roots": {
+    "codeDir": "packages/scenes/src/udo-undama/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/udo-undama.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

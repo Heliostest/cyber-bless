@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "woodfish",
+  "order": 148,
+  "nameZh": "敲一敲木鱼",
+  "sceneTitleZh": "敲一敲木鱼",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "chinese-buddhism",
+  "roots": {
+    "codeDir": "packages/app/src/woodfish/",
+    "storyboardDir": "",
+    "referenceDirs": [
+      "design/woodfish/"
+    ],
+    "icon": "assets/scene-icons/soft3d/woodfish.webp",
+    "extraOwnedPrefixes": [
+      "packages/app/src/woodfish",
+      "assets/woodfish/",
+      "content/woodfish/"
+    ]
+  },
+  "links": {
+    "include": {
+      "研究与计划文档": [
+        "specs/notes-mokugyo.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": "木鱼不在 packages/scenes/src/，实现位于 packages/app/src/。"
+}

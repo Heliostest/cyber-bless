@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "greek-komboloi",
+  "order": 241,
+  "nameZh": "希腊忧虑珠",
+  "sceneTitleZh": "拨珠清响",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/greek-komboloi/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/greek-komboloi/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/greek-komboloi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 109,
+    "batch": "批次 3",
+    "group": "3G",
+    "category": "其他慢手工",
+    "region": "希腊、塞浦路斯（世俗休闲器物）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `greek-komboloi`",
+    "interactionSummary": "手指沿短绳环反复轻拨琥珀珠一颗颗滑落轻撞，循着舒缓节奏盘玩听清脆碰珠声"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

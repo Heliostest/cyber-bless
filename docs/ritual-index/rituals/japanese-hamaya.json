@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-hamaya",
+  "order": 37,
+  "nameZh": "饰矢祈安",
+  "sceneTitleZh": "饰矢祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "japanese-hamaya",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-hamaya/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-hamaya.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

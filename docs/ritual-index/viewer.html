@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cyber Bless 仪式管理系统（本地只读视图）</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --panel: #fffdf9;
+      --border: #e5dec9;
+      --text: #2a251d;
+      --muted: #6f6657;
+      --accent: #7b5b2a;
+      --accent-soft: #f3e6c8;
+      --tag-existing: #e3efe6;
+      --tag-existing-text: #255734;
+      --tag-new: #ece6f6;
+      --tag-new-text: #4c3378;
+      --tag-hidden: #f0ebe1;
+      --code-bg: #f2eee4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .stats {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    input[type="search"], select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+    }
+    input[type="search"] {
+      min-width: 260px;
+      flex: 1;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 0;
+    }
+    .list-pane {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--panel);
+    }
+    .ritual-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f0eadc;
+      cursor: pointer;
+    }
+    .ritual-item:hover { background: #faf5ea; }
+    .ritual-item.active { background: var(--accent-soft); }
+    .ritual-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #f5efe2;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .ritual-item-meta { min-width: 0; flex: 1; }
+    .ritual-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ritual-item-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--tag-hidden);
+      color: var(--muted);
+    }
+    .badge.existing { background: var(--tag-existing); color: var(--tag-existing-text); }
+    .badge.new { background: var(--tag-new); color: var(--tag-new-text); }
+    .detail-pane {
+      overflow-y: auto;
+      padding: 22px 28px;
+    }
+    .hero {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .hero img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      background: #f5efe2;
+      border-radius: 12px;
+      padding: 8px;
+      flex-shrink: 0;
+    }
+    .hero h2 { margin: 0 0 6px 0; font-size: 20px; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: var(--accent);
+    }
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px 14px;
+      font-size: 13px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .ref-thumb {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      font-size: 11px;
+    }
+    .ref-thumb img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      background: #eee;
+    }
+    .ref-thumb div {
+      padding: 5px 7px;
+      word-break: break-all;
+      color: var(--muted);
+    }
+    .cat-group { margin-bottom: 12px; }
+    .cat-group-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .file-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 12.5px;
+    }
+    .file-list li {
+      padding: 3px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .file-list a {
+      color: #2f557f;
+      text-decoration: none;
+    }
+    .file-list a:hover { text-decoration: underline; }
+    .empty { color: var(--muted); padding: 24px; font-size: 14px; }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+      .list-pane { max-height: 38vh; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cyber Bless 仪式管理系统（本地只读视图）</h1>
+    <div class="stats" id="stats">正在加载 ritual-catalog.json…</div>
+  </header>
+  <div class="controls">
+    <input type="search" id="q" placeholder="搜索场景 ID、中文名、8 语种名称、分类、地区或文件路径…" />
+    <select id="cohort">
+      <option value="">全部归属</option>
+      <option value="现有仪式">现有仪式</option>
+      <option value="新增搜集">新增搜集</option>
+    </select>
+    <select id="status">
+      <option value="">全部开发状态</option>
+      <option value="已实现">已实现</option>
+      <option value="开发中">开发中</option>
+      <option value="未开发">未开发</option>
+    </select>
+    <select id="visibility">
+      <option value="">全部可见性</option>
+      <option value="可见">可见</option>
+      <option value="隐藏保留">隐藏保留</option>
+      <option value="未接入">未接入</option>
+    </select>
+    <select id="batch">
+      <option value="">全部搜集批次</option>
+      <option value="批次 1">批次 1</option>
+      <option value="批次 2">批次 2</option>
+      <option value="批次 3">批次 3</option>
+      <option value="批次 4">批次 4</option>
+    </select>
+  </div>
+  <main>
+    <div class="list-pane" id="list"></div>
+    <div class="detail-pane" id="detail"><div class="empty">请从左侧选择一个仪式查看关联文件。</div></div>
+  </main>
+
+  <script>
+    const IMAGE_EXT_RE = /\.(webp|png|jpe?g|gif|svg)$/i;
+    let catalog = null;
+    let activeId = "";
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function repoHref(relPath) {
+      return "/" + relPath.replace(/^\/+/, "");
+    }
+
+    function matchesFilter(r) {
+      const cohort = document.getElementById("cohort").value;
+      const status = document.getElementById("status").value;
+      const visibility = document.getElementById("visibility").value;
+      const batch = document.getElementById("batch").value;
+      const q = document.getElementById("q").value.trim().toLowerCase();
+
+      if (cohort && r.cohort !== cohort) return false;
+      if (status && r.status !== status) return false;
+      if (visibility && r.visibility !== visibility) return false;
+      if (batch && (r.collection?.batch || "") !== batch) return false;
+      if (!q) return true;
+
+      const hay = [
+        r.id,
+        r.nameZh,
+        r.sceneTitleZh,
+        r.traditionSlug,
+        r.notes,
+        ...Object.values(r.names || {}),
+        r.collection?.category || "",
+        r.collection?.region || "",
+        r.collection?.interactionSummary || "",
+        ...Object.values(r.files?.byCategory || {}).flat()
+      ].join(" | ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderList() {
+      if (!catalog) return;
+      const items = catalog.rituals.filter(matchesFilter);
+      const listEl = document.getElementById("list");
+      const s = catalog.summary;
+      document.getElementById("stats").textContent =
+        `当前筛选 ${items.length} / 总计 ${s.total}（现有 ${s.existing}，新增 ${s.newCollection}；关联文件 ${s.fileAssociations} 条）`;
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty">没有匹配的仪式。</div>';
+        return;
+      }
+      if (!activeId || !items.some(i => i.id === activeId)) {
+        activeId = items[0].id;
+      }
+      listEl.innerHTML = items.map(r => {
+        const cls = r.id === activeId ? "ritual-item active" : "ritual-item";
+        const badgeCls = r.cohort === "现有仪式" ? "badge existing" : "badge new";
+        const iconHtml = r.files.icon
+          ? `<img loading="lazy" src="${esc(repoHref(r.files.icon))}" alt="${esc(r.id)}" />`
+          : `<div style="width:40px;height:40px;border-radius:8px;background:#efe9da;"></div>`;
+        const subTitle = r.sceneTitleZh && r.sceneTitleZh !== r.nameZh ? ` · ${r.sceneTitleZh}` : "";
+        return `
+          <div class="${cls}" data-id="${esc(r.id)}">
+            ${iconHtml}
+            <div class="ritual-item-meta">
+              <div class="ritual-item-title">${esc(r.nameZh + subTitle)}</div>
+              <div class="ritual-item-id">${esc(r.id)}</div>
+            </div>
+            <span class="${badgeCls}">${esc(r.status)}</span>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".ritual-item").forEach(el => {
+        el.addEventListener("click", () => {
+          activeId = el.dataset.id;
+          window.location.hash = activeId;
+          renderList();
+          renderDetail();
+        });
+      });
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const detailEl = document.getElementById("detail");
+      const r = catalog?.rituals.find(item => item.id === activeId);
+      if (!r) {
+        detailEl.innerHTML = '<div class="empty">未选中仪式。</div>';
+        return;
+      }
+
+      const iconImg = r.files.icon
+        ? `<img src="${esc(repoHref(r.files.icon))}" alt="${esc(r.id)}" />`
+        : "";
+      const titleExtra = r.sceneTitleZh && r.sceneTitleZh !== r.nameZh
+        ? ` <span style="font-weight:400;color:var(--muted);">（场景名：${esc(r.sceneTitleZh)}）</span>`
+        : "";
+
+      const namesEntries = Object.entries(r.names || {});
+      const namesHtml = namesEntries.length
+        ? `<div class="card">
+            <h3>多语种名称（${namesEntries.length} 语种）</h3>
+            <div class="names-grid">
+              ${namesEntries.map(([loc, val]) => `<div><span class="mono">${esc(loc)}</span> ${esc(val)}</div>`).join("")}
+            </div>
+          </div>`
+        : "";
+
+      const introHtml = r.narrativePreviewZh
+        ? `<div class="card">
+            <h3>介绍文案预览</h3>
+            <p style="margin:0;line-height:1.65;font-size:14px;">${esc(r.narrativePreviewZh)}</p>
+          </div>`
+        : "";
+
+      const coll = r.collection;
+      const collHtml = coll
+        ? `<div class="card">
+            <h3>搜集与规划记录</h3>
+            <div style="font-size:13.5px;line-height:1.7;">
+              <div><strong>序号 / 批次 / 分组：</strong>${esc(coll.seq)} / ${esc(coll.batch)} / ${esc(coll.group || "—")}</div>
+              <div><strong>分类 / 地区 / 难度：</strong>${esc(coll.category || "—")} / ${esc(coll.region || "—")} / ${esc(coll.difficulty || "—")}</div>
+              <div><strong>来源建议：</strong>${esc(coll.proposedTradition || "—")}</div>
+              <div><strong>核心触控交互：</strong>${esc(coll.interactionSummary || "—")}</div>
+            </div>
+          </div>`
+        : "";
+
+      const imageRefs = (r.files.references || []).filter(p => IMAGE_EXT_RE.test(p));
+      const refsGalleryHtml = imageRefs.length
+        ? `<div class="card">
+            <h3>参考图预览（${imageRefs.length} 张）</h3>
+            <div class="ref-grid">
+              ${imageRefs.map(p => `
+                <a class="ref-thumb" href="${esc(repoHref(p))}" target="_blank" rel="noopener">
+                  <img loading="lazy" src="${esc(repoHref(p))}" alt="${esc(p)}" />
+                  <div>${esc(p.split("/").slice(-1)[0])}</div>
+                </a>`).join("")}
+            </div>
+          </div>`
+        : "";
+
+      const dirs = [];
+      if (r.directories.codeDir) dirs.push(["场景代码目录", r.directories.codeDir]);
+      if (r.directories.storyboardDir) dirs.push(["分镜文档目录", r.directories.storyboardDir]);
+      (r.directories.referenceDirs || []).forEach(d => dirs.push(["参考图目录", d]));
+
+      const dirsHtml = dirs.length
+        ? `<div style="margin-bottom:12px;font-size:13px;line-height:1.75;">
+            ${dirs.map(([k, v]) => `<div><strong>${esc(k)}：</strong><span class="mono">${esc(v)}</span></div>`).join("")}
+          </div>`
+        : "";
+
+      const catBlocks = Object.entries(r.files.byCategory || {}).map(([cat, paths]) => `
+        <div class="cat-group">
+          <div class="cat-group-title">${esc(cat)}（${paths.length}）</div>
+          <ul class="file-list">
+            ${paths.map(p => p.includes("*")
+              ? `<li>${esc(p)}</li>`
+              : `<li><a href="${esc(repoHref(p))}" target="_blank" rel="noopener">${esc(p)}</a></li>`
+            ).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      const sharedBlock = (r.files.shared || []).length
+        ? `<div class="cat-group">
+            <div class="cat-group-title">共享汇总文件（${r.files.shared.length}）</div>
+            <ul class="file-list">
+              ${r.files.shared.map(p => `<li><a href="${esc(repoHref(p))}" target="_blank" rel="noopener">${esc(p)}</a></li>`).join("")}
+            </ul>
+          </div>`
+        : "";
+
+      detailEl.innerHTML = `
+        <div class="hero">
+          ${iconImg}
+          <div style="flex:1;min-width:0;">
+            <h2>${esc(r.nameZh)}${titleExtra}</h2>
+            <div style="margin-bottom:8px;">
+              <span class="mono">${esc(r.id)}</span>
+              <span class="badge ${r.cohort === "现有仪式" ? "existing" : "new"}" style="margin-left:6px;">${esc(r.cohort)}</span>
+              <span class="badge" style="margin-left:4px;">${esc(r.status)}</span>
+              <span class="badge" style="margin-left:4px;">App: ${esc(r.visibility)}</span>
+              ${r.traditionSlug ? `<span class="badge" style="margin-left:4px;">slug: ${esc(r.traditionSlug)}</span>` : ""}
+              ${r.poolKind ? `<span class="badge" style="margin-left:4px;">${esc(r.poolKind)}</span>` : ""}
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;">
+              单仪式登记文件：<a href="${esc(repoHref(r.manifestFile))}" target="_blank" rel="noopener" class="mono">${esc(r.manifestFile)}</a>
+            </div>
+            ${r.notes ? `<div style="font-size:13px;color:var(--text);margin-top:6px;">${esc(r.notes)}</div>` : ""}
+          </div>
+        </div>
+        ${namesHtml}
+        ${introHtml}
+        ${collHtml}
+        ${refsGalleryHtml}
+        <div class="card">
+          <h3>分散文件与目录关联</h3>
+          ${dirsHtml}
+          ${catBlocks}
+          ${sharedBlock}
+        </div>
+      `;
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./ritual-catalog.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        catalog = await res.json();
+        const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+        if (hashId && catalog.rituals.some(r => r.id === hashId)) {
+          activeId = hashId;
+        }
+        ["q", "cohort", "status", "visibility", "batch"].forEach(id => {
+          document.getElementById(id).addEventListener("input", renderList);
+          document.getElementById(id).addEventListener("change", renderList);
+        });
+        renderList();
+      } catch (err) {
+        document.getElementById("stats").textContent =
+          "加载失败：请通过 `python3 scripts/ritual-manager.py serve` 启动本地查看服务。";
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

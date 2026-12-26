@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "welsh-drop-spindle",
+  "order": 61,
+  "nameZh": "悬锤纺线",
+  "sceneTitleZh": "悬锤纺线",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "welsh-drop-spindle",
+  "roots": {
+    "codeDir": "packages/scenes/src/welsh-drop-spindle/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/welsh-drop-spindle.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

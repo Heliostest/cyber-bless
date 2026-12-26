@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "moss-terrarium",
+  "order": 228,
+  "nameZh": "苔藓生态瓶",
+  "sceneTitleZh": "玻璃苔境",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/moss-terrarium/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/moss-terrarium/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/moss-terrarium.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 95,
+    "batch": "批次 2",
+    "group": "2F",
+    "category": "植物与微缩庭园",
+    "region": "现代手工（源于 19 世纪英国沃德箱）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "在透明广口瓶内依次铺入鹅卵石、炭粒与黑土，再用长镊植苔放石并轻喷水雾"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

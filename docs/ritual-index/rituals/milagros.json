@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "milagros",
+  "order": 146,
+  "nameZh": "留一枚感谢",
+  "sceneTitleZh": "留一枚感谢",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "milagros",
+  "roots": {
+    "codeDir": "packages/scenes/src/milagros/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/milagros.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

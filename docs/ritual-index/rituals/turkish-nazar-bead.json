@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "turkish-nazar-bead",
+  "order": 36,
+  "nameZh": "蓝珠祈安",
+  "sceneTitleZh": "蓝珠祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "turkish-nazar-bead",
+  "roots": {
+    "codeDir": "packages/scenes/src/turkish-nazar-bead/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/turkish-nazar-bead.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

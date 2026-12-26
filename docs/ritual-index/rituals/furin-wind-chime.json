@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "furin-wind-chime",
+  "order": 153,
+  "nameZh": "风铃一响",
+  "sceneTitleZh": "风铃一响",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "furin-wind-chime",
+  "roots": {
+    "codeDir": "packages/scenes/src/furin-wind-chime/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/furin-wind-chime.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "研究与计划文档": [
+        "docs/research/2026-11-05-furin-handling-flow.md"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

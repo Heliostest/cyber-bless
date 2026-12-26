@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "garden-croquet",
+  "order": 60,
+  "nameZh": "草坪过门",
+  "sceneTitleZh": "草坪过门",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "garden-croquet",
+  "roots": {
+    "codeDir": "packages/scenes/src/garden-croquet/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/garden-croquet.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

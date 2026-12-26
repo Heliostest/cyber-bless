@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bai-indigo-cloth",
+  "order": 112,
+  "nameZh": "蓝白晾晴",
+  "sceneTitleZh": "蓝白晾晴",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "bai-tie-dye",
+  "roots": {
+    "codeDir": "packages/scenes/src/bai-indigo-cloth/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/bai-indigo-cloth.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-yosegi",
+  "order": 233,
+  "nameZh": "箱根寄木细工",
+  "sceneTitleZh": "寄木刨片",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-yosegi/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-yosegi/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-yosegi.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 101,
+    "batch": "批次 3",
+    "group": "3F",
+    "category": "漆器、金属与修复",
+    "region": "日本（箱根）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-yosegi`",
+    "interactionSummary": "将多色天然木条拼合成几何花纹木块，再执大木刨平稳一拉刨出纸般轻薄的花纹木片贴盒"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

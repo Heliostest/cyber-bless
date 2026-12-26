@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-momigami",
+  "order": 183,
+  "nameZh": "揉纸",
+  "sceneTitleZh": "手揉和纸",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-momigami/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-momigami/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-momigami.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 38,
+    "batch": "批次 4",
+    "group": "4A",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-momigami`",
+    "interactionSummary": "手指反复向中心收拢揉搓和纸，再缓缓抚平展开，纸面显出柔软细腻的布革褶皱"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

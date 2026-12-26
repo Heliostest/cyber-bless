@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "omikuji",
+  "order": 132,
+  "nameZh": "签纸慢读",
+  "sceneTitleZh": "签纸慢读",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "omikuji",
+  "roots": {
+    "codeDir": "packages/scenes/src/omikuji/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/omikuji.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

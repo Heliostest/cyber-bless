@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-baoding-balls",
+  "order": 242,
+  "nameZh": "保定健身球",
+  "sceneTitleZh": "掌中双球",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-baoding-balls/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-baoding-balls/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-baoding-balls.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 110,
+    "batch": "批次 3",
+    "group": "3G",
+    "category": "其他慢手工",
+    "region": "中国（河北保定）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `chinese-baoding-balls`",
+    "interactionSummary": "手指在丝绒托垫上慢速画圈，驱动一对景泰蓝/光面金属音球顺滑互绕并响起柔美清音"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

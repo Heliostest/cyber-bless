@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "basque-sunflower",
+  "order": 121,
+  "nameZh": "太阳花迎门",
+  "sceneTitleZh": "太阳花迎门",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "basque-eguzkilore",
+  "roots": {
+    "codeDir": "packages/scenes/src/basque-sunflower/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/basque-sunflower.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

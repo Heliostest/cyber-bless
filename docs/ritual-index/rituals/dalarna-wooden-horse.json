@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dalarna-wooden-horse",
+  "order": 124,
+  "nameZh": "木马安放",
+  "sceneTitleZh": "木马安放",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "dalarna-wooden-horse",
+  "roots": {
+    "codeDir": "packages/scenes/src/dalarna-wooden-horse/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/dalarna-wooden-horse.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

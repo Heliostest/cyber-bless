@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bonfim-ribbon",
+  "order": 53,
+  "nameZh": "栏前结愿",
+  "sceneTitleZh": "栏前结愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "bonfim-ribbon",
+  "roots": {
+    "codeDir": "packages/scenes/src/bonfim-ribbon/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/bonfim-ribbon.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

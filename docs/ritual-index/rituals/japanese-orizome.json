@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-orizome",
+  "order": 212,
+  "nameZh": "折染和纸",
+  "sceneTitleZh": "折纸浸染",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-orizome/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-orizome/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-orizome.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 79,
+    "batch": "批次 2",
+    "group": "2C",
+    "category": "纸艺：折、剪、拓、印",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "相近（bai-indigo-cloth）",
+    "proposedTradition": "新建专卡 `japanese-orizome`",
+    "interactionSummary": "将折叠成三角形的和纸两角依次轻蘸彩染碟看颜色晕开，再逐层展开显现对称花纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

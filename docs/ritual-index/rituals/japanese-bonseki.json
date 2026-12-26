@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-bonseki",
+  "order": 160,
+  "nameZh": "盆石",
+  "sceneTitleZh": "黑盘扫砂",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-bonseki/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-bonseki/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-bonseki.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 2,
+    "batch": "批次 1",
+    "group": "1A",
+    "category": "沙、石、砾石",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-bonseki`",
+    "interactionSummary": "在黑漆浅盘上先放小石，再用羽毛刷沿弧线扫、筛出白色浪纹与远山"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

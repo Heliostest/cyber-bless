@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "arabian-bakhoor",
+  "order": 174,
+  "nameZh": "阿拉伯熏香（Bakhour）",
+  "sceneTitleZh": "铜炉薰木",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/arabian-bakhoor/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/arabian-bakhoor/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/arabian-bakhoor.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 25,
+    "batch": "批次 3",
+    "group": "3B",
+    "category": "香与气味",
+    "region": "阿拉伯半岛及中东、北非",
+    "difficulty": "低",
+    "collectionStatus": "相近（persian-esfand）",
+    "proposedTradition": "新建专卡 `arabian-bakhoor`",
+    "interactionSummary": "用铜夹将浸香木片放上雕花香炉（mabkhara）热炭，待白烟升起轻引折巾掠过香烟"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

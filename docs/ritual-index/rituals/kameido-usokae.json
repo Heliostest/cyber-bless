@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "kameido-usokae",
+  "order": 24,
+  "nameZh": "木鷽迎福",
+  "sceneTitleZh": "木鷽迎福",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "kameido-usokae",
+  "roots": {
+    "codeDir": "packages/scenes/src/kameido-usokae/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/kameido-usokae.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

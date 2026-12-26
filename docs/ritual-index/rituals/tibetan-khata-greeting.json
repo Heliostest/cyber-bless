@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tibetan-khata-greeting",
+  "order": 28,
+  "nameZh": "白绢迎客",
+  "sceneTitleZh": "白绢迎客",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "tibetan-khata-greeting",
+  "roots": {
+    "codeDir": "packages/scenes/src/tibetan-khata-greeting/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/tibetan-khata-greeting.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

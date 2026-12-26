@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "czech-wooden-ratchet",
+  "order": 74,
+  "nameZh": "木齿轻转",
+  "sceneTitleZh": "木齿轻转",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "czech-wooden-ratchet",
+  "roots": {
+    "codeDir": "packages/scenes/src/czech-wooden-ratchet/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/czech-wooden-ratchet.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "swiss-handpan",
+  "order": 234,
+  "nameZh": "手碟",
+  "sceneTitleZh": "轻叩手碟",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/swiss-handpan/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/swiss-handpan/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/swiss-handpan.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 102,
+    "batch": "批次 2",
+    "group": "2H",
+    "category": "声音器物",
+    "region": "瑞士发明（2000 年），现为全球现代乐器",
+    "difficulty": "低",
+    "collectionStatus": "相近（irish-bodhran、malawi-sansi）",
+    "proposedTradition": "新建专卡 `swiss-handpan`",
+    "interactionSummary": "指尖轻触金属碟壳中央与周围 8 个凹陷音区，奏出空灵柔和泛音并激起光纹涟漪"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

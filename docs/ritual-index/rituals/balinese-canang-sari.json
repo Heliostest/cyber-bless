@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "balinese-canang-sari",
+  "order": 32,
+  "nameZh": "叶盘献谢",
+  "sceneTitleZh": "叶盘献谢",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "balinese-canang-sari",
+  "roots": {
+    "codeDir": "packages/scenes/src/balinese-canang-sari/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/balinese-canang-sari.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

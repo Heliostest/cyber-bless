@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "lightbox-sand-art",
+  "order": 167,
+  "nameZh": "沙画（沙动画）",
+  "sceneTitleZh": "光台沙绘",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/lightbox-sand-art/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/lightbox-sand-art/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/lightbox-sand-art.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 12,
+    "batch": "批次 3",
+    "group": "3A",
+    "category": "沙、石、砾石",
+    "region": "现代表演艺术（多国）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "在暖光磨砂灯箱玻璃上用手指推抹、拨开和轻撒细沙，显现明暗剪影画"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

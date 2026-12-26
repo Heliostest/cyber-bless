@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "clay-tea-pet",
+  "order": 177,
+  "nameZh": "养茶宠",
+  "sceneTitleZh": "润泽茶宠",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/clay-tea-pet/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/clay-tea-pet/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/clay-tea-pet.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 29,
+    "batch": "批次 4",
+    "group": "4A",
+    "category": "茶、咖啡与倾倒",
+    "region": "中国（现代茶席常见）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "提壶将温热茶汤缓缓淋在紫砂小偶身上，再以细茶笔轻刷出温润包浆光泽"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

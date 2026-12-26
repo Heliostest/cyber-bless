@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-suikinkutsu",
+  "order": 202,
+  "nameZh": "水琴窟",
+  "sceneTitleZh": "砾下水琴",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suikinkutsu/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-suikinkutsu/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-suikinkutsu.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 68,
+    "batch": "批次 3",
+    "group": "3G",
+    "category": "声音器物",
+    "region": "日本庭园",
+    "difficulty": "中",
+    "collectionStatus": "相近（japanese-shishi-odoshi）",
+    "proposedTradition": "新建专卡 `japanese-suikinkutsu`",
+    "interactionSummary": "执竹杓从蹲踞石钵舀起清水轻泼砾石孔口，静听水滴渗入地下空瓮泛起如琴回声"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

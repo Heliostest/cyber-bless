@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-matcha-temae",
+  "order": 175,
+  "nameZh": "日本茶道（点前）",
+  "sceneTitleZh": "竹筅点茶",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-matcha-temae/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-matcha-temae/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-matcha-temae.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 26,
+    "batch": "批次 2",
+    "group": "2B",
+    "category": "茶、咖啡与倾倒",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "相近（blang-tea）",
+    "proposedTradition": "新建专卡 `japanese-matcha-temae`",
+    "interactionSummary": "舀抹茶入黑乐茶碗、注热水，再执竹茶筅快速前后轻刷打出细密翠绿茶沫"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

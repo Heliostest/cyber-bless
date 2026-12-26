@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "needle-felted-wool",
+  "order": 226,
+  "nameZh": "针毡戳羊毛",
+  "sceneTitleZh": "细针戳毡",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/needle-felted-wool/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/needle-felted-wool/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/needle-felted-wool.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 93,
+    "batch": "批次 3",
+    "group": "3E",
+    "category": "编织、结绳、绕线",
+    "region": "现代手工（多国流行）",
+    "difficulty": "低",
+    "collectionStatus": "相近（mongolian-felt-ger）",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "在海绵垫上持细钢戳针反复轻戳蓬松羊毛团，使其越戳越紧实圆润并点缀双色绒纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

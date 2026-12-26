@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pour-over-coffee",
+  "order": 179,
+  "nameZh": "手冲咖啡",
+  "sceneTitleZh": "绕水手冲",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/pour-over-coffee/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/pour-over-coffee/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/pour-over-coffee.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 32,
+    "batch": "批次 2",
+    "group": "2B",
+    "category": "茶、咖啡与倾倒",
+    "region": "现代咖啡冲煮（多国）",
+    "difficulty": "中",
+    "collectionStatus": "相近（french-coffee-mill）",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "执细嘴手冲壶在滤杯咖啡粉上画慢速同心螺旋注水，看粉层鼓泡焖蒸与琥珀液滴落"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

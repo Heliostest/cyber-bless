@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ema-votive-plaque",
+  "order": 140,
+  "nameZh": "木牌记愿",
+  "sceneTitleZh": "木牌记愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "ema-votive-plaque",
+  "roots": {
+    "codeDir": "packages/scenes/src/ema-votive-plaque/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/ema-votive-plaque.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

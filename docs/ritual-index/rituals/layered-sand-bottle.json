@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "layered-sand-bottle",
+  "order": 164,
+  "nameZh": "沙瓶画",
+  "sceneTitleZh": "彩沙入瓶",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/layered-sand-bottle/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/layered-sand-bottle/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/layered-sand-bottle.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 7,
+    "batch": "批次 2",
+    "group": "2A",
+    "category": "沙、石、砾石",
+    "region": "约旦（佩特拉一带的旅游手工艺）",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "建议 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "轮流将多色彩沙灌入透明玻璃瓶形成波浪层，再用细长铁针沿瓶壁下压拨出山峦纹"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

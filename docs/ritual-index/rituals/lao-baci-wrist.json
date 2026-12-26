@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "lao-baci-wrist",
+  "order": 14,
+  "nameZh": "白线祝归",
+  "sceneTitleZh": "白线祝归",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "lao-baci-phi",
+  "roots": {
+    "codeDir": "packages/scenes/src/lao-baci-wrist/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/lao-baci-wrist.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-koinobori",
+  "order": 84,
+  "nameZh": "鲤旗迎风",
+  "sceneTitleZh": "鲤旗迎风",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "japanese-koinobori",
+  "roots": {
+    "codeDir": "packages/scenes/src/japanese-koinobori/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/japanese-koinobori.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

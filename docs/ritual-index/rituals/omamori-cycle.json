@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "omamori-cycle",
+  "order": 136,
+  "nameZh": "御守伴行",
+  "sceneTitleZh": "御守伴行",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "omamori-cycle",
+  "roots": {
+    "codeDir": "packages/scenes/src/omamori-cycle/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/omamori-cycle.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "chinowa-kuguri",
+  "order": 54,
+  "nameZh": "茅环祈安",
+  "sceneTitleZh": "茅环祈安",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "chinowa-kuguri",
+  "roots": {
+    "codeDir": "packages/scenes/src/chinowa-kuguri/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/chinowa-kuguri.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

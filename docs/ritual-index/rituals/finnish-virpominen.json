@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "finnish-virpominen",
+  "order": 15,
+  "nameZh": "柳枝祝春",
+  "sceneTitleZh": "柳枝祝春",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "finnish-virpominen",
+  "roots": {
+    "codeDir": "packages/scenes/src/finnish-virpominen/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/finnish-virpominen.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

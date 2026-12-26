@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "east-asian-bonsai",
+  "order": 196,
+  "nameZh": "盆景蟠扎修剪",
+  "sceneTitleZh": "盆树修枝",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-bonsai/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/east-asian-bonsai/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/east-asian-bonsai.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 60,
+    "batch": "批次 3",
+    "group": "3E",
+    "category": "植物与微缩庭园",
+    "region": "日本（中国盆景、韩国 bunjae 同类）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `east-asian-bonsai`",
+    "interactionSummary": "执小园艺剪修去多余杂梢，绕细铜丝微调枝干弯度，再以细嘴铜壶轻洒水雾"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

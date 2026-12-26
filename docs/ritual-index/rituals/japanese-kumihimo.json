@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kumihimo",
+  "order": 192,
+  "nameZh": "组纽",
+  "sceneTitleZh": "圆台组纽",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kumihimo/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kumihimo/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-kumihimo.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 51,
+    "batch": "批次 2",
+    "group": "2E",
+    "category": "编织、结绳、绕线",
+    "region": "日本",
+    "difficulty": "高",
+    "collectionStatus": "相近（mizuhiki）",
+    "proposedTradition": "新建专卡 `japanese-kumihimo`",
+    "interactionSummary": "在圆木编台（marudai）上按口诀对角移换成对丝线玉轴，看着中心渐垂出彩纹丝绳"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "gold-leaf-gilding",
+  "order": 229,
+  "nameZh": "贴金箔",
+  "sceneTitleZh": "竹镊贴金",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/gold-leaf-gilding/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/gold-leaf-gilding/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/gold-leaf-gilding.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 96,
+    "batch": "批次 3",
+    "group": "3F",
+    "category": "漆器、金属与修复",
+    "region": "东亚（如日本金泽）及欧洲多地",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `gold-leaf-gilding`",
+    "interactionSummary": "执竹镊屏息轻托薄如蝉翼的金箔缓落于刷胶漆板，再以极软毛刷顺纹轻扫服帖泛金光"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "japanese-kokedama",
+  "order": 194,
+  "nameZh": "苔玉",
+  "sceneTitleZh": "缠线苔玉",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kokedama/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/japanese-kokedama/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/japanese-kokedama.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 58,
+    "batch": "批次 2",
+    "group": "2F",
+    "category": "植物与微缩庭园",
+    "region": "日本",
+    "difficulty": "中",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `japanese-kokedama`",
+    "interactionSummary": "将绿苔片包裹住小植物泥球，旋转球体用细麻绳一圈圈缠绕扎稳后置于素陶浅碟"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

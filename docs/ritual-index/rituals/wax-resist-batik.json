@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "wax-resist-batik",
+  "order": 189,
+  "nameZh": "蜡染（点蜡）",
+  "sceneTitleZh": "点蜡蓝布",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/wax-resist-batik/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/wax-resist-batik/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/wax-resist-batik.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 45,
+    "batch": "批次 2",
+    "group": "2C",
+    "category": "蜡、糖与烛",
+    "region": "中国贵州等地少数民族；印尼峇迪同类",
+    "difficulty": "高",
+    "collectionStatus": "相近（bai-indigo-cloth）",
+    "proposedTradition": "新建专卡 `wax-resist-batik`",
+    "interactionSummary": "执铜蜡刀蘸熔化蜂蜡在素布勾画花纹，浸入靛蓝染缸上色，再经热水退蜡显出冰纹白花"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

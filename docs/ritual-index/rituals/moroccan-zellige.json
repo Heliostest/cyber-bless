@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "moroccan-zellige",
+  "order": 230,
+  "nameZh": "摩洛哥泽利吉马赛克",
+  "sceneTitleZh": "星纹嵌砖",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/moroccan-zellige/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/moroccan-zellige/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/moroccan-zellige.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 97,
+    "batch": "批次 2",
+    "group": "2G",
+    "category": "漆器、金属与修复",
+    "region": "摩洛哥（北非）",
+    "difficulty": "中",
+    "collectionStatus": "相近（andalusian-ceramic-tile）",
+    "proposedTradition": "新建专卡 `moroccan-zellige`",
+    "interactionSummary": "将手工凿切的八角星、十字与菱形彩釉陶片逐块嵌入底盘，严丝合缝拼成几何星芒马赛克"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

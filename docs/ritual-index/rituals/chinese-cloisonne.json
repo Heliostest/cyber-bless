@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "chinese-cloisonne",
+  "order": 200,
+  "nameZh": "掐丝珐琅（景泰蓝）",
+  "sceneTitleZh": "铜丝点蓝",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/chinese-cloisonne/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/chinese-cloisonne/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/chinese-cloisonne.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 65,
+    "batch": "批次 2",
+    "group": "2G",
+    "category": "漆器、金属与修复",
+    "region": "中国（掐丝珐琅技术源自更广的欧亚传统）",
+    "difficulty": "高",
+    "collectionStatus": "新",
+    "proposedTradition": "新建专卡 `chinese-cloisonne`",
+    "interactionSummary": "将弯好的细铜丝贴定铜胎花格，再用细吸蓝管逐格滴填钴蓝、松绿、暖黄釉料并磨亮"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

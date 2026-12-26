@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "lam-tsuen-wishing-tree",
+  "order": 46,
+  "nameZh": "林村抛愿",
+  "sceneTitleZh": "林村抛愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "lam-tsuen-wishing-tree",
+  "roots": {
+    "codeDir": "packages/scenes/src/lam-tsuen-wishing-tree/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/lam-tsuen-wishing-tree.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

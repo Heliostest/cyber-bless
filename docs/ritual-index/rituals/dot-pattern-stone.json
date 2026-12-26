@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dot-pattern-stone",
+  "order": 187,
+  "nameZh": "圆点曼陀罗画",
+  "sceneTitleZh": "同心点彩盘",
+  "cohort": "新增搜集",
+  "status": "未开发",
+  "visibility": "未接入",
+  "traditionSlug": "",
+  "roots": {
+    "codeDir": "",
+    "storyboardDir": "docs/research/ritual-craft-storyboards-2026-12-24/dot-pattern-stone/",
+    "referenceDirs": [
+      "docs/research/ritual-craft-storyboards-2026-12-24/dot-pattern-stone/references/"
+    ],
+    "icon": "assets/scene-icons/soft3d/dot-pattern-stone.webp",
+    "extraOwnedPrefixes": []
+  },
+  "collection": {
+    "seq": 43,
+    "batch": "批次 3",
+    "group": "3D",
+    "category": "笔墨与描画",
+    "region": "现代手工（流行于欧美及网络）",
+    "difficulty": "低",
+    "collectionStatus": "新",
+    "proposedTradition": "使用 `PRODUCT_ORIGINAL`",
+    "interactionSummary": "用粗细点画棒蘸取暖色颜料，从圆石中心向外一圈圈点出镜像对称的同心圆点"
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

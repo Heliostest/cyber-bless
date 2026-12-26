@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bokjori",
+  "order": 139,
+  "nameZh": "竹筛迎岁",
+  "sceneTitleZh": "竹筛迎岁",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "bokjori",
+  "roots": {
+    "codeDir": "packages/scenes/src/bokjori/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/bokjori.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

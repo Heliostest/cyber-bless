@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "diya-oil-lamp",
+  "order": 142,
+  "nameZh": "灯旋一瞥",
+  "sceneTitleZh": "灯旋一瞥",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "diya-oil-lamp",
+  "roots": {
+    "codeDir": "packages/scenes/src/diya-oil-lamp/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/diya-oil-lamp.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

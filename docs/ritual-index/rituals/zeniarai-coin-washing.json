@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "zeniarai-coin-washing",
+  "order": 55,
+  "nameZh": "泉水净币",
+  "sceneTitleZh": "泉水净币",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "zeniarai-coin-washing",
+  "roots": {
+    "codeDir": "packages/scenes/src/zeniarai-coin-washing/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/zeniarai-coin-washing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

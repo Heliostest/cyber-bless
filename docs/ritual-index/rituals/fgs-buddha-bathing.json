@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "fgs-buddha-bathing",
+  "order": 31,
+  "nameZh": "浴佛发愿",
+  "sceneTitleZh": "浴佛发愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "fgs-buddha-bathing",
+  "roots": {
+    "codeDir": "packages/scenes/src/fgs-buddha-bathing/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/fgs-buddha-bathing.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

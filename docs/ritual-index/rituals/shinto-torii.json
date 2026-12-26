@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "shinto-torii",
+  "order": 154,
+  "nameZh": "庭前一礼",
+  "sceneTitleZh": "庭前一礼",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "shinto",
+  "roots": {
+    "codeDir": "packages/scenes/src/shinto-torii/",
+    "storyboardDir": "",
+    "referenceDirs": [
+      "design/scene-references/shinto-torii/"
+    ],
+    "icon": "assets/scene-icons/soft3d/shinto-torii.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

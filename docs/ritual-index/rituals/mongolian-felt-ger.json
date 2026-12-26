@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mongolian-felt-ger",
+  "order": 91,
+  "nameZh": "毡屋向阳",
+  "sceneTitleZh": "毡屋向阳",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "隐藏保留",
+  "traditionSlug": "mongolian-ger-craft",
+  "roots": {
+    "codeDir": "packages/scenes/src/mongolian-felt-ger/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/mongolian-felt-ger.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {
+      "相关脚本": [
+        "scripts/verify-ger-drop.mjs"
+      ]
+    },
+    "exclude": []
+  },
+  "notes": ""
+}

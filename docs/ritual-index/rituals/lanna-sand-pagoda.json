@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "lanna-sand-pagoda",
+  "order": 34,
+  "nameZh": "沙塔献幡",
+  "sceneTitleZh": "沙塔献幡",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "lanna-sand-pagoda",
+  "roots": {
+    "codeDir": "packages/scenes/src/lanna-sand-pagoda/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/lanna-sand-pagoda.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

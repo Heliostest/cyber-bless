@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "hindu-coconut-offering",
+  "order": 52,
+  "nameZh": "椰果献愿",
+  "sceneTitleZh": "椰果献愿",
+  "cohort": "现有仪式",
+  "status": "已实现",
+  "visibility": "可见",
+  "traditionSlug": "hindu-coconut-offering",
+  "roots": {
+    "codeDir": "packages/scenes/src/hindu-coconut-offering/",
+    "storyboardDir": "",
+    "referenceDirs": [],
+    "icon": "assets/scene-icons/soft3d/hindu-coconut-offering.webp",
+    "extraOwnedPrefixes": []
+  },
+  "links": {
+    "include": {},
+    "exclude": []
+  },
+  "notes": ""
+}

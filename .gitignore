@@ -40,3 +40,6 @@ design/woodfish/*.blend[0-9]
 /store/screenshots/ios/*/20261202-*.png
 /store/screenshots/ios/*/iphone-*/20261202-*.png
 /store/screenshots/ios/*/manifest.json
+
+# Generated promotional videos, raw captures, caches, and local media inputs.
+/promo-videos/

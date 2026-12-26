@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "mode": "generated-placeholder",
+  "brand": {
+    "zhName": "一日一愿",
+    "enName": "One Day, One Wish",
+    "forbiddenNames": ["一日一念"]
+  },
+  "intro": {
+    "durationSeconds": 1.8,
+    "zhTitle": "一日一愿",
+    "enTitle": "One Day, One Wish",
+    "enTagline": "A Quiet Daily Ritual",
+    "zhTagline": "每天邂逅一种小仪式",
+    "soundAsset": "assets/ui-sounds/soft-garden-v1/open.wav",
+    "soundOffsetSeconds": 0.14,
+    "soundGainDb": 0.0,
+    "externalFile": "promo-videos/_local-assets/bookends/intro.mp4"
+  },
+  "outro": {
+    "durationSeconds": 2.8,
+    "zhTitle": "一日一愿",
+    "enTitle": "One Day, One Wish",
+    "platformBadge": "Available on the iOS App Store",
+    "zhPlatformBadge": "iOS App Store 搜索「一日一愿」",
+    "soundAsset": "assets/ui-sounds/soft-garden-v1/complete.wav",
+    "soundOffsetSeconds": 0.18,
+    "soundGainDb": 0.0,
+    "externalFile": "promo-videos/_local-assets/bookends/outro.mp4"
+  }
+}

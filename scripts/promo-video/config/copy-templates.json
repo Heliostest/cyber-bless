@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "zhName": "一日一愿",
+    "enName": "One Day, One Wish",
+    "appStoreUrl": "https://apps.apple.com/app/id6821271597",
+    "forbiddenTokens": ["一日一念", "Android", "安卓", "Google Play", "微信", "公众号"]
+  },
+  "postBody": {
+    "primaryLocale": "en",
+    "secondaryLocale": "zh-Hans",
+    "accountPreference": "@heliosthultra uses English post body first so global readers can read directly or auto-translate.",
+    "enFormat": "{enTitle}\n\n{enNarrative}",
+    "zhFormat": "{zhTitle}\n\n{zhNarrative}"
+  },
+  "reply": {
+    "iosOnly": true,
+    "enPrimary": "Take a quiet moment each day with 90+ interactive rituals and a private wish journal in One Day, One Wish (一日一愿). Search \"One Day, One Wish\" or \"一日一愿\" on the iOS App Store, or download free for iPhone here: https://apps.apple.com/app/id6821271597",
+    "zhBackup": "每天几分钟，在手机上安静完成一个小仪式，把心愿与收藏留在自己的小天地里。iOS 用户可在 App Store 搜索「一日一愿」或「One Day, One Wish」免费下载体验：https://apps.apple.com/app/id6821271597"
+  }
+}

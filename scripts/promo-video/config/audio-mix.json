@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sampleRate": 48000,
+  "channels": 2,
+  "ttsEnabled": false,
+  "sfx": {
+    "enabled": true,
+    "gainDb": 0.0,
+    "targetPeakLinear": 0.22,
+    "maxAutoGainDb": 22.0
+  },
+  "bgm": {
+    "slotDir": "promo-videos/_local-assets/bgm",
+    "candidates": {
+      "default": ["default.wav", "default.mp3", "default.m4a", "default.flac"],
+      "day": ["day.wav", "day.mp3", "day.m4a"],
+      "night": ["night.wav", "night.mp3", "night.m4a"]
+    },
+    "gainDb": -15.0,
+    "fadeInSeconds": 0.8,
+    "fadeOutSeconds": 1.5,
+    "loopIfShorter": true
+  },
+  "master": {
+    "peakLimitLinear": 0.94
+  }
+}

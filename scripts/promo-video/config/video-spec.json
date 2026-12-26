@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "defaultAspect": "iphone-19.5x9",
+  "aspectNote": "19.5:9 (1080x2340) is the tentative iPhone-native portrait choice; 9:16 (1080x1920) remains unconfirmed and selectable via --aspect vertical-9x16.",
+  "aspects": {
+    "iphone-19.5x9": {
+      "id": "iphone-19.5x9",
+      "label": "19.5:9 (iPhone Native Portrait, Tentative)",
+      "cssWidth": 360,
+      "cssHeight": 780,
+      "deviceScaleFactor": 3,
+      "width": 1080,
+      "height": 2340
+    },
+    "vertical-9x16": {
+      "id": "vertical-9x16",
+      "label": "9:16 (Standard Vertical, Unconfirmed)",
+      "cssWidth": 360,
+      "cssHeight": 640,
+      "deviceScaleFactor": 3,
+      "width": 1080,
+      "height": 1920
+    }
+  },
+  "fps": 60,
+  "pixelFormat": "yuv420p",
+  "hideAppControls": true,
+  "hideInSceneCuePlacards": true,
+  "showVirtualFingertip": true,
+  "burnSubtitlesIntoVideo": false,
+  "durations": {
+    "introSeconds": 1.8,
+    "bodyMinSeconds": 10.0,
+    "bodyMaxSeconds": 14.0,
+    "outroSeconds": 2.8,
+    "totalMinSeconds": 14.6,
+    "totalMaxSeconds": 19.0
+  }
+}

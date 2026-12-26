@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sets": {
+    "samples": [
+      "crane",
+      "woodfish",
+      "furin-wind-chime",
+      "floating-lantern-loy-krathong",
+      "lam-tsuen-wishing-tree",
+      "tibetan-water-bowls"
+    ],
+    "night": [
+      "yeondeunghoe",
+      "diya-oil-lamp",
+      "votive-candle-catholic",
+      "brat-bride-cloth",
+      "floating-lantern-loy-krathong"
+    ]
+  }
+}
